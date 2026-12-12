@@ -50,12 +50,34 @@ const tapDistance = (x, y, s) => Math.hypot(x * s.x, y * s.y);
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const clampTarget = target => ({ x: clamp(target.x, 8, 376), y: clamp(target.y, 16, 432) });
 
+class TouchButton {
+  pointers = new Set();
+  toggled = false;
+
+  configure(toggle) {
+    if (this.toggle !== toggle) this.toggled = false;
+    this.toggle = toggle;
+    this.pointers.clear();
+  }
+
+  press(id) {
+    if (this.toggle && !this.pointers.size) this.toggled = !this.toggled;
+    this.pointers.add(id);
+  }
+
+  get active() {
+    return this.toggle ? this.toggled : this.pointers.size > 0;
+  }
+}
+
 export class Input {
   constructor(ready = () => true) {
     this.owners = new Map();
     this.pulses = new Map();
     this.options = {};
     this.controls = {};
+    this.fire = new TouchButton();
+    this.slow = new TouchButton();
     this.pointers = new Map();
     this.ready = ready;
     this.target = null;
@@ -108,14 +130,27 @@ export class Input {
     this.pulses.set(code, code === 'KeyZ' && !this.isGameplay?.() ? -ticks : ticks);
   }
 
+  cancelPointer(id) {
+    if (!this.pointers.has(id)) return;
+    if (this.pointers.keys().next().value === id) {
+      this.controls.joystickX = this.controls.joystickY = 0;
+      this.target = null;
+    }
+    this.lastTap = null;
+    this.pointers.delete(id);
+  }
+
   clearTouch() {
     for (const [code, set] of this.owners)
       for (const source of [...set])
-        if (source === 'touch' || source === 'joystick' || source === 'two-finger') this.key(code, false, source);
+        if (source === 'touch' || source === 'joystick') this.key(code, false, source);
     this.pulses.clear();
     this.pointers.clear();
+    this.fire.pointers.clear();
+    this.slow.pointers.clear();
     this.controls = {
       ...this.controls,
+      fireEnabled: false,
       focusEnabled: false,
       joystickX: 0,
       joystickY: 0,
@@ -148,12 +183,27 @@ export class Input {
 
   configure(options) {
     this.options = options;
+    this.fire.configure(options.touchEnabled && !options.holdFire);
+    this.slow.configure(options.touchEnabled && options.slowToggle);
     this.clearTouch();
   }
 
+  button(code, id, down) {
+    if (!down) {
+      if (code === 'KeyZ') this.fire.pointers.delete(id);
+      if (code === 'ShiftLeft') this.slow.pointers.delete(id);
+    } else if (code === 'KeyZ') {
+      if (this.isGameplay() && !this.replaying) this.fire.press(id);
+      else this.pulse(code);
+    } else if (code === 'ShiftLeft') {
+      if (!this.replaying) this.slow.press(id);
+    } else {
+      this.pulse(code, 3);
+    }
+  }
+
   isSlowActive() {
-    return !!(this.controls.focusEnabled
-      || (this.options.touchFocusMode === 'two-finger' && this.pointers.size >= 2)
+    return !!(this.controls.focusEnabled || this.slow.active || this.pointers.size >= 2
       || this.owners.has('ShiftLeft')
       || this.owners.has('ShiftRight')
       || (this.padBits & (1 << 2)));
@@ -164,9 +214,17 @@ export class Input {
   }
 
   syncTouchOwners() {
-    const enabled = this.options.touchEnabled === true, digital = enabled && this.options.touchMovementMode !== 'joystick-free';
-    this.key('KeyZ', enabled && !!this.controls.fireEnabled && this.isGameplay?.() === true, 'touch');
-    this.key('ShiftLeft', enabled && !!this.controls.focusEnabled, 'touch');
+    const enabled = this.options.touchEnabled === true && !this.replaying;
+    const digital = enabled && this.options.touchMovementMode !== 'joystick-free';
+    const fire = enabled && (this.fire.active || !!this.controls.fireEnabled) && this.isGameplay?.() === true;
+    const slow = enabled && (this.slow.active || !!this.controls.focusEnabled || this.pointers.size >= 2);
+    this.key('KeyZ', fire, 'touch');
+    this.key('ShiftLeft', slow, 'touch');
+    if (fire !== this.showFire || slow !== this.showSlow) {
+      this.showFire = fire;
+      this.showSlow = slow;
+      this.onButtonsChanged?.(fire, slow);
+    }
     if (!this.controls.joystickX && !this.controls.joystickY && !this.joystickActive) return;
     this.joystickActive = digital && !!(this.controls.joystickX || this.controls.joystickY);
     this.key('ArrowLeft', digital && this.controls.joystickX < -.22, 'joystick');
@@ -246,7 +304,6 @@ export class Input {
         this.pointers.delete(m.id);
         if (!this.pointers.size) this.target = null;
       }
-      if (this.options.touchFocusMode === 'two-finger') this.key('ShiftLeft', this.pointers.size >= 2, 'two-finger');
       return true;
     }
     default: return false;

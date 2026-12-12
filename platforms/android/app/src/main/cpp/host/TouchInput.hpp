@@ -10,6 +10,8 @@
 #include <unordered_map>
 #include <vector>
 
+namespace bridge { struct GameOptions; }
+
 namespace thkkd {
 
 class TouchInput {
@@ -29,17 +31,13 @@ public:
                       bool is_dialogue,
                       bool is_replaying);
 
-    void set_touch_sensitivity(float percent) noexcept { sensitivity_ = percent / 100.0f; }
-    void set_double_tap_bomb(bool on) noexcept { double_tap_bomb_ = on; }
-    void set_slow_toggle_mode(bool on) noexcept;
-    bool slow_toggle_mode() const noexcept { return slow_toggle_mode_; }
-    void set_unlimited_touch(bool on) noexcept { unlimited_touch_ = on; }
-    bool unlimited_touch() const noexcept { return unlimited_touch_; }
+    void configure(const bridge::GameOptions& options) noexcept;
 
     void set_edit_mode(bool on) noexcept;
     bool edit_mode() const noexcept { return edit_mode_; }
     void reset_layout();
     void set_scene_flags(bool is_gameplay, bool is_dialogue, bool is_replaying) noexcept {
+        is_replaying_ = is_replaying;
         is_gameplay_ = is_gameplay && !is_replaying;
         moves_player_ = (is_gameplay || is_dialogue) && !is_replaying;
     }
@@ -50,7 +48,7 @@ public:
         return v;
     }
 
-    const Rect& viewport() const { return layout_.game; }
+    Rect viewport() const noexcept;
     void set_screen_size(int w, int h) noexcept {
         screen_w_ = std::max(1, w);
         screen_h_ = std::max(1, h);
@@ -58,10 +56,11 @@ public:
         clear_transient();
     }
 
-    const std::vector<VirtualButtonVisual>& overlay_visuals(bool is_gameplay);
+    const std::vector<VirtualButtonVisual>& overlay_visuals();
 
 private:
     using BtnId = TouchLayout::Button;
+    enum class Movement : std::uint8_t { Limited, Unlimited, Joystick };
 
     struct PointerState {
         float x = 0, y = 0;
@@ -72,7 +71,8 @@ private:
         bool multi = false;
         bool tap_candidate = false;
         bool is_button = false;
-        BtnId btn_id = BtnId::FireToggle;
+        bool fire_press = false;
+        BtnId btn_id = BtnId::Fire;
         float drag_off_x = 0, drag_off_y = 0;
         std::uint64_t last_gesture_ms = 0;
     };
@@ -95,15 +95,18 @@ private:
     std::array<std::uint8_t, 256> hw_keys_{};
     std::unordered_map<int, int> pulses_;
 
-    bool fire_toggled_ = true;
-    bool slow_toggle_mode_ = true;
+    bool touch_enabled_ = false;
+    bool hold_fire_ = false;
+    bool fire_toggled_ = false;
+    bool slow_toggle_mode_ = false;
     bool slow_toggled_ = false;
     bool slow_held_ = false;
-    bool unlimited_touch_ = true;
+    Movement movement_mode_ = Movement::Unlimited;
     bool edit_mode_ = false;
     bool is_gameplay_ = false;
     bool moves_player_ = false;
-    bool double_tap_bomb_ = true;
+    bool is_replaying_ = false;
+    bool double_tap_bomb_ = false;
     float sensitivity_ = 1.0f;
     int screen_w_ = 1280;
     int screen_h_ = 720;

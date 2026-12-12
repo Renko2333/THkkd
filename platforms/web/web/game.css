@@ -80,7 +80,6 @@ input:checked::before{background:#162735;transform:translateX(16px)}
 input[type=range]{min-width:0;flex:1;width:45%}
 .in-game #install{text-align:center}
 .in-game #install p{display:none}
-.in-game #choose{min-width:0;letter-spacing:0;color:var(--muted);font-size:14px;background:none;border:0;padding:8px 14px}
 #pad{position:absolute;inset:0;pointer-events:none}
 #pad button{
   position:absolute;pointer-events:auto;touch-action:none;padding:0;display:flex;
@@ -92,8 +91,8 @@ input[type=range]{min-width:0;flex:1;width:45%}
 #pad small{font:400 .72em/1.2 system-ui,sans-serif;letter-spacing:.06em;color:var(--muted)}
 #pad #menu,#pad #reset,#pad #done{font-size:clamp(12px,3.1vmin,24px)}
 #pad #pause{font-family:var(--mincho);font-size:clamp(12px,3.2vmin,26px);letter-spacing:.07em}
-#pad button.active,#pad #done{background:#222930;color:#f3e2bd;border-color:#baa782}
-#pad button.active small{color:#dfccb1}
+#pad button.active,#pad:not(.editing) button.engaged,#pad #done{background:#222930;color:#f3e2bd;border-color:#baa782}
+#pad button.active small,#pad:not(.editing) button.engaged small{color:#dfccb1}
 #pad.editing button:nth-child(-n+5){cursor:grab;border-color:#8ebccc}
 #pad.editing button.active{cursor:grabbing}
 #pad.desktop button:not(#menu){display:none}
@@ -102,8 +101,8 @@ input[type=range]{min-width:0;flex:1;width:45%}
 @media(max-height:460px){
   dialog.in-game{padding:10px 18px 7px;max-height:96dvh}
   .in-game header{padding-bottom:9px}
-  #settings{gap:24px;margin:11px 0 6px}
-  label{min-height:38px}
+  #settings{gap:24px;margin:9px 0 4px}
+  label{min-height:clamp(34px,9.3dvh,38px)}
   #settings button{padding:8px;margin-top:7px}
   .in-game h1{font-size:19px}
   #close{padding:7px 14px}

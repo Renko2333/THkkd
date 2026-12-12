@@ -87,19 +87,13 @@ JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportFiles
     return env->NewStringUTF("");
 }
 
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetOption(
-    JNIEnv* /*env*/, jclass /*cls*/, jint key, jint value) {
-    switch (key) {
-    case 0: g_bridge.opt_high_refresh.store(value != 0, std::memory_order_release); break;
-    case 1: g_bridge.opt_always_hitbox.store(value != 0, std::memory_order_release); break;
-    case 2: g_bridge.opt_music.store(value != 0, std::memory_order_release); break;
-    case 3: g_bridge.opt_sensitivity.store(value, std::memory_order_release); break;
-    case 4: g_bridge.opt_slow_toggle.store(value != 0, std::memory_order_release); break;
-    case 5: g_bridge.opt_unlimited_touch.store(value != 0, std::memory_order_release); break;
-    case 6: g_bridge.opt_double_tap_bomb.store(value != 0, std::memory_order_release); break;
-    default: return;
-    }
-    g_bridge.settings_dirty.store(true);
+JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetOptions(
+    JNIEnv*, jclass, jboolean high_refresh, jboolean hitbox, jboolean music, jboolean touch,
+    jint mode, jboolean hold_fire, jboolean slow_toggle, jboolean double_tap_bomb, jint sensitivity) {
+    std::lock_guard<std::mutex> lock(g_bridge.mu);
+    g_bridge.options = {high_refresh != 0, hitbox != 0, music != 0, touch != 0, mode,
+                        hold_fire != 0, slow_toggle != 0, double_tap_bomb != 0, sensitivity};
+    g_bridge.settings_dirty.store(true, std::memory_order_release);
 }
 
 JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeTriggerAction(

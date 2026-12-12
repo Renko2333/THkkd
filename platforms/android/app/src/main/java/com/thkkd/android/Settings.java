@@ -3,6 +3,8 @@ package com.thkkd.android;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.view.Gravity;
+import android.view.View;
+import android.view.ContextThemeWrapper;
 import android.graphics.Typeface;
 import android.view.Window;
 import android.graphics.Color;
@@ -10,30 +12,93 @@ import android.content.res.ColorStateList;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
+
 final class Settings {
-    private static final String[] KEYS = {"high_refresh", "always_hitbox", "music_enabled", "sensitivity", "slow_toggle", "unlimited_touch", "double_tap_bomb"};
     private final ThkkdActivity owner;
     private final SharedPreferences prefs;
     private final int spacing;
+    private final JSONArray groups;
+    private final Map<String, Object> values = new HashMap<>();
     private AlertDialog panel;
+    private boolean changed;
 
     Settings(ThkkdActivity owner, SharedPreferences prefs) {
         this.owner = owner;
         this.prefs = prefs;
         spacing = Math.round(12 * owner.getResources().getDisplayMetrics().density);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(
+                owner.getAssets().open("settings.json"), StandardCharsets.UTF_8))) {
+            groups = new JSONArray(reader.lines().collect(Collectors.joining()));
+            Map<String, ?> saved = prefs.getAll();
+            for (int i = 0; i < groups.length(); ++i) {
+                JSONArray items = groups.getJSONObject(i).getJSONArray("items");
+                for (int j = 0; j < items.length(); ++j) {
+                    JSONObject item = items.getJSONObject(j);
+                    if (!item.has("default")) continue;
+                    String id = item.getString("id");
+                    Object value = saved.get(key(id));
+                    if (id.equals("mode") && value == null && saved.containsKey("unlimited_touch")) {
+                        value = prefs.getBoolean("unlimited_touch", true) ? 1 : 0;
+                    }
+                    values.put(id, value != null ? value : item.get("default"));
+                }
+            }
+        } catch (IOException | JSONException e) {
+            throw new IllegalStateException(e);
+        }
+        apply();
     }
 
-    static void apply(SharedPreferences prefs) {
-        for (int i = 0; i < KEYS.length; ++i) {
-            int value = i == 3 ? prefs.getInt(KEYS[i], 100) : (prefs.getBoolean(KEYS[i], true) ? 1 : 0);
-            ThkkdActivity.nativeSetOption(i, value);
+    private static String key(String id) {
+        switch (id) {
+            case "smooth": return "high_refresh";
+            case "hitbox": return "always_hitbox";
+            case "music": return "music_enabled";
+            case "slowToggle": return "slow_toggle";
+            case "doubleTapBomb": return "double_tap_bomb";
+            case "gain": return "sensitivity";
+            default: return id;
         }
+    }
+
+    private boolean enabled(String id) { return (boolean) values.get(id); }
+    private int number(String id) { return (int) values.get(id); }
+
+    private void set(String id, Object value) {
+        if (value.equals(values.put(id, value))) return;
+        SharedPreferences.Editor editor = prefs.edit();
+        if (value instanceof Boolean) editor.putBoolean(key(id), (boolean) value);
+        else editor.putInt(key(id), (int) value);
+        if (id.equals("mode")) editor.remove("unlimited_touch");
+        editor.apply();
+        changed = true;
+    }
+
+    private void apply() {
+        ThkkdActivity.nativeSetOptions(enabled("smooth"), enabled("hitbox"), enabled("music"),
+            enabled("touch"), number("mode"), enabled("holdFire"), enabled("slowToggle"),
+            enabled("doubleTapBomb"), number("gain"));
+        changed = false;
     }
 
     private GradientDrawable surface(int fill, int stroke, float radius) {
@@ -68,7 +133,7 @@ final class Settings {
         return col;
     }
 
-    private void option(LinearLayout col, int id, String label) {
+    private Switch option(LinearLayout col, String id, String label) {
         Switch view = new Switch(owner);
         view.setText(label);
         view.setTextSize(14);
@@ -79,12 +144,52 @@ final class Settings {
         int[][] states = {{android.R.attr.state_checked}, {}};
         view.setThumbTintList(new ColorStateList(states, new int[]{0xffd8e2df, 0xffb0bfcb}));
         view.setTrackTintList(new ColorStateList(states, new int[]{0xff536f7e, 0xff395065}));
-        view.setChecked(prefs.getBoolean(KEYS[id], true));
-        view.setOnCheckedChangeListener((v, enabled) -> {
-            prefs.edit().putBoolean(KEYS[id], enabled).apply();
-            ThkkdActivity.nativeSetOption(id, enabled ? 1 : 0);
-        });
+        view.setChecked(enabled(id));
+        view.setOnCheckedChangeListener((v, checked) -> set(id, checked));
         col.addView(view, -1, -2);
+        return view;
+    }
+
+    private void movement(LinearLayout parent, String label, JSONArray choices) {
+        LinearLayout row = new LinearLayout(owner);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.addView(text(label, 14, 0xffecf3fb), new LinearLayout.LayoutParams(0, -2, 1));
+        ContextThemeWrapper theme = new ContextThemeWrapper(owner, android.R.style.Theme_Material_Dialog_Alert);
+        Spinner mode = new Spinner(theme, Spinner.MODE_DROPDOWN);
+        String[] names = new String[choices.length()];
+        for (int i = 0; i < names.length; ++i) names[i] = choices.optString(i);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(theme, android.R.layout.simple_spinner_item, names);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        mode.setAdapter(adapter);
+        mode.setSelection(number("mode"));
+        mode.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(AdapterView<?> view, View child, int index, long rowId) {
+                set("mode", index);
+            }
+            public void onNothingSelected(AdapterView<?> view) {}
+        });
+        row.addView(mode, -2, -1);
+        parent.addView(row, -1, spacing * 7 / 2);
+    }
+
+    private void sensitivity(LinearLayout parent, JSONObject item) {
+        TextView label = text("", 13, 0xffc4d8e5);
+        parent.addView(label, -1, spacing * 3 / 2);
+        SeekBar gain = new SeekBar(owner);
+        int min = item.optInt("min");
+        gain.setMax(item.optInt("max") - min);
+        gain.setProgress(number("gain") - min);
+        String prefix = item.optString("label") + "  ";
+        label.setText(prefix + number("gain") + "%");
+        gain.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar bar, int value, boolean user) {
+                label.setText(prefix + (min + value) + "%");
+                if (user && !bar.isPressed()) set("gain", min + value);
+            }
+            public void onStartTrackingTouch(SeekBar bar) {}
+            public void onStopTrackingTouch(SeekBar bar) { set("gain", min + bar.getProgress()); }
+        });
+        parent.addView(gain, -1, spacing * 2);
     }
 
     private TextView button(String label, boolean primary) {
@@ -102,6 +207,37 @@ final class Settings {
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, spacing * 7 / 2);
         params.topMargin = spacing / 2;
         col.addView(view, params);
+    }
+
+    private void addGroup(LinearLayout row, JSONObject group) {
+        LinearLayout col = column(row, group.optString("title"));
+        JSONArray items = group.optJSONArray("items");
+        for (int i = 0; i < items.length(); ++i) {
+            JSONObject item = items.optJSONObject(i);
+            String id = item.optString("id");
+            String label = item.optString("label");
+            switch (id) {
+                case "play": action(col, label, () -> owner.pick(true)); break;
+                case "restart": action(col, label, () -> ThkkdActivity.nativeTriggerAction(0)); break;
+                case "reimport": action(col, label, () -> owner.pick(false)); break;
+                case "edit": action(col, label, () -> ThkkdActivity.nativeTriggerAction(3)); break;
+                case "mode": movement(col, label, item.optJSONArray("choices")); break;
+                case "gain": sensitivity(col, item); break;
+                case "touch":
+                    Switch touch = option(col, id, label);
+                    LinearLayout options = new LinearLayout(owner);
+                    options.setOrientation(LinearLayout.VERTICAL);
+                    options.setVisibility(touch.isChecked() ? View.VISIBLE : View.GONE);
+                    touch.setOnCheckedChangeListener((v, checked) -> {
+                        set(id, checked);
+                        options.setVisibility(checked ? View.VISIBLE : View.GONE);
+                    });
+                    col.addView(options, -1, -2);
+                    col = options;
+                    break;
+                default: option(col, id, label);
+            }
+        }
     }
 
     void show() {
@@ -122,41 +258,16 @@ final class Settings {
 
         LinearLayout row = new LinearLayout(owner);
         row.setPadding(0, spacing / 2, 0, 0);
-        LinearLayout display = column(row, "画面与声音");
-        option(display, 0, "高刷新率");
-        option(display, 1, "判定点常显");
-        option(display, 2, "背景音乐");
-        action(display, "导入并播放录像", () -> owner.pick(true));
-        action(display, "重新导入资源", () -> owner.pick(false));
-        LinearLayout controls = column(row, "触控");
-        option(controls, 4, "点按切换低速");
-        option(controls, 5, "移动不限速");
-        option(controls, 6, "双击使用符卡");
-        TextView label = text("", 13, 0xffc4d8e5);
-        controls.addView(label, -1, spacing * 3 / 2);
-        SeekBar gain = new SeekBar(owner);
-        gain.setMax(200);
-        int current = prefs.getInt(KEYS[3], 100);
-        gain.setProgress(current - 100);
-        label.setText("灵敏度  " + current + "%");
-        gain.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            public void onProgressChanged(SeekBar bar, int value, boolean user) {
-                label.setText("灵敏度  " + (100 + value) + "%");
-                ThkkdActivity.nativeSetOption(3, value + 100);
-            }
-            public void onStartTrackingTouch(SeekBar bar) {}
-            public void onStopTrackingTouch(SeekBar bar) {
-                prefs.edit().putInt(KEYS[3], bar.getProgress() + 100).apply();
-            }
-        });
-        controls.addView(gain, -1, spacing * 2);
-        action(controls, "自定义按键位置", () -> ThkkdActivity.nativeTriggerAction(3));
-        action(controls, "重开当前面", () -> ThkkdActivity.nativeTriggerAction(0));
+        for (int i = 0; i < groups.length(); ++i) addGroup(row, groups.optJSONObject(i));
         ScrollView scroll = new ScrollView(owner);
         scroll.addView(row);
         body.addView(scroll, -1, -2);
         panel = new AlertDialog.Builder(owner).setView(body).create();
-        panel.setOnDismissListener(d -> ThkkdActivity.nativeTriggerAction(4));
+        panel.setOnDismissListener(d -> {
+            if (changed) apply();
+            panel = null;
+            ThkkdActivity.nativeTriggerAction(4);
+        });
         Window win = panel.getWindow();
         win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         panel.show();

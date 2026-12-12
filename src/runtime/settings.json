@@ -1,0 +1,25 @@
+[
+  {
+    "title": "画面与声音",
+    "items": [
+      { "id": "smooth", "label": "高刷新率", "default": true },
+      { "id": "hitbox", "label": "判定点常显", "default": false },
+      { "id": "music", "label": "背景音乐", "default": true },
+      { "id": "play", "label": "导入并播放录像" },
+      { "id": "restart", "label": "重开当前面" },
+      { "id": "reimport", "label": "重新导入资源" }
+    ]
+  },
+  {
+    "title": "控制",
+    "items": [
+      { "id": "touch", "label": "触控操作", "default": true },
+      { "id": "mode", "label": "移动方式", "default": 1, "choices": ["原版限速", "不限速", "摇杆"] },
+      { "id": "holdFire", "label": "按住开火", "default": false },
+      { "id": "slowToggle", "label": "点按切换低速", "default": true },
+      { "id": "doubleTapBomb", "label": "双击使用符卡", "default": false },
+      { "id": "gain", "label": "灵敏度", "default": 100, "min": 100, "max": 300 },
+      { "id": "edit", "label": "自定义按键位置" }
+    ]
+  }
+]

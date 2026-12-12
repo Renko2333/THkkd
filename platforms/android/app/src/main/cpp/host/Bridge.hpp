@@ -6,6 +6,14 @@
 #include <string>
 
 namespace bridge {
+struct GameOptions {
+    bool high_refresh, hitbox, music;
+    bool touch;
+    int mode;
+    bool hold_fire, slow_toggle, double_tap_bomb;
+    int sensitivity;
+};
+
 struct SharedBridge {
     std::atomic<bool> settings_dirty{true};
     std::atomic<bool> replay_pending{false};
@@ -22,14 +30,7 @@ struct SharedBridge {
     std::atomic<bool> restart_stage{false};
     std::atomic<bool> edit_layout_req{false};
 
-    std::atomic<bool> opt_high_refresh{true};
-    std::atomic<bool> opt_always_hitbox{true};
-    std::atomic<bool> opt_music{true};
-    std::atomic<int> opt_sensitivity{100};
-    std::atomic<bool> opt_slow_toggle{true};
-    std::atomic<bool> opt_unlimited_touch{true};
-    std::atomic<bool> opt_double_tap_bomb{true};
-
+    GameOptions options{};
     std::string pending_replay_path;
 };
 

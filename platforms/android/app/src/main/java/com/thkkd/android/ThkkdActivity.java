@@ -3,7 +3,6 @@ package com.thkkd.android;
 import android.app.AlertDialog;
 import android.content.ClipData;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -26,7 +25,7 @@ public class ThkkdActivity extends SDLActivity {
     private File assetsDir;
     private File savesDir;
     private File importCacheDir;
-    private SharedPreferences prefs;
+    private Settings settings;
 
     private ImportController importer;
 
@@ -37,7 +36,8 @@ public class ThkkdActivity extends SDLActivity {
     static native void nativeInitEnv(android.content.res.AssetManager assetManager, String assetsDir, String savesDir);
     static native boolean nativeHasAssets(String assetsDir);
     static native String nativeImportFiles(String[] filePaths, String assetsDir, ImportProgressCallback callback);
-    static native void nativeSetOption(int key, int value);
+    static native void nativeSetOptions(boolean highRefresh, boolean hitbox, boolean music,
+        boolean touch, int mode, boolean holdFire, boolean slowToggle, boolean doubleTapBomb, int sensitivity);
     static native void nativeTriggerAction(int action);
     static native void nativeOpenReplay(String relPath);
 
@@ -50,7 +50,6 @@ public class ThkkdActivity extends SDLActivity {
         savesDir.mkdirs();
         importCacheDir.mkdirs();
         importer = new ImportController(this, assetsDir, savesDir, importCacheDir);
-        prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
         super.onCreate(savedInstanceState);
 
@@ -61,8 +60,8 @@ public class ThkkdActivity extends SDLActivity {
             getWindow().setAttributes(lp);
         }
 
+        settings = new Settings(this, getSharedPreferences(PREFS_NAME, MODE_PRIVATE));
         nativeInitEnv(getAssets(), assetsDir.getAbsolutePath(), savesDir.getAbsolutePath());
-        Settings.apply(prefs);
     }
 
     @Override
@@ -104,7 +103,7 @@ public class ThkkdActivity extends SDLActivity {
     }
 
     public void showNativeMenuFromNative() {
-        runOnUiThread(() -> new Settings(this, prefs).show());
+        runOnUiThread(settings::show);
     }
 
     void pick(boolean replay) {

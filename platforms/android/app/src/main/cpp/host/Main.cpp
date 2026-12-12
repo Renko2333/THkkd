@@ -136,8 +136,21 @@ int SDL_main(int /*argc*/, char* /*argv*/[]) {
     input.set_screen_size(win_w, win_h);
     input.set_config_path(saves_dir + "/touch_layout.cfg");
     input.load_config();
-    renderer.set_screen_size(win_w, win_h, input.viewport());
+    auto apply_options = [&]() {
+        bridge::GameOptions options;
+        {
+            std::lock_guard<std::mutex> lock(g_bridge.mu);
+            options = g_bridge.options;
+            g_bridge.settings_dirty.store(false, std::memory_order_relaxed);
+        }
+        core.set_high_refresh(options.high_refresh);
+        core.set_always_hitbox(options.hitbox);
+        if (audio.music_enabled() != options.music) audio.set_music_enabled(options.music);
+        input.configure(options);
+        renderer.set_screen_size(win_w, win_h, input.viewport());
+    };
 
+    apply_options();
     bool game_started = false;
     bool background = false;
     bool suspended = false;
@@ -151,11 +164,6 @@ int SDL_main(int /*argc*/, char* /*argv*/[]) {
         if (!assets.is_ready() || !assets.load_index()) {
             return false;
         }
-        core.set_high_refresh(g_bridge.opt_high_refresh.load(std::memory_order_acquire));
-        core.set_always_hitbox(g_bridge.opt_always_hitbox.load(std::memory_order_acquire));
-        audio.set_music_enabled(g_bridge.opt_music.load(std::memory_order_acquire));
-        input.set_touch_sensitivity(static_cast<float>(g_bridge.opt_sensitivity.load(std::memory_order_acquire)));
-
         if (core.start(saves_dir, &platform) != 0) {
             LOGE("GameRunner start failed: %s", core.last_error().c_str());
             return false;
@@ -205,6 +213,7 @@ int SDL_main(int /*argc*/, char* /*argv*/[]) {
         }
         if (!running) break;
 
+        if (g_bridge.settings_dirty.load(std::memory_order_acquire)) apply_options();
         if (g_bridge.edit_layout_req.exchange(false)) input.set_edit_mode(true);
         const bool editing = input.edit_mode() && !background;
         const bool paused = background || g_bridge.modal.load() || editing;
@@ -226,7 +235,7 @@ int SDL_main(int /*argc*/, char* /*argv*/[]) {
             if (editing && game_started) {
                 renderer.present(core.render_queue(), 0.f,
                     [&](std::uint32_t h, int ds) { return platform.resolve_font(h, ds); },
-                    input.overlay_visuals(false), nullptr);
+                    input.overlay_visuals(), nullptr);
                 SDL_GL_SwapWindow(window);
             }
             SDL_Delay(12);
@@ -245,15 +254,6 @@ int SDL_main(int /*argc*/, char* /*argv*/[]) {
             continue;
         }
 
-        if (g_bridge.settings_dirty.exchange(false)) {
-            core.set_high_refresh(g_bridge.opt_high_refresh.load());
-            core.set_always_hitbox(g_bridge.opt_always_hitbox.load());
-            audio.set_music_enabled(g_bridge.opt_music.load());
-            input.set_touch_sensitivity(static_cast<float>(g_bridge.opt_sensitivity.load()));
-            input.set_slow_toggle_mode(g_bridge.opt_slow_toggle.load());
-            input.set_unlimited_touch(g_bridge.opt_unlimited_touch.load());
-            input.set_double_tap_bomb(g_bridge.opt_double_tap_bomb.load());
-        }
         const bool high_ref = core.high_refresh();
 
         if (!game_started) {
@@ -337,7 +337,7 @@ int SDL_main(int /*argc*/, char* /*argv*/[]) {
                 ? static_cast<float>(static_cast<double>(accum_ns) / static_cast<double>(kStepNs))
                 : 0.0f;
 
-            const auto& buttons = input.overlay_visuals(is_gameplay);
+            const auto& buttons = input.overlay_visuals();
             const char* fps_ptr = (core.render_header().fps_shown != 0 && fps_str[0] != '\0') ? fps_str : nullptr;
             renderer.present(
                 core.render_queue(),

@@ -32,7 +32,7 @@ def web():
     for p in files:
         if p.suffix not in allowed:
             raise ValueError(f"Unexpected Web asset {p.name}")
-    for name in ["index.html", "thkkd.mjs", "thkkd.wasm", "importer.wasm", "ffmpeg-core.js", "ffmpeg-core.wasm",
+    for name in ["index.html", "settings.mjs", "thkkd.mjs", "thkkd.wasm", "importer.wasm", "ffmpeg-core.js", "ffmpeg-core.wasm",
                  "fonts/unifont.woff2", "OFL-Unifont.txt", "GARbro-LICENSE.txt", "FFmpeg-GPL-2.txt",
                  "X87-LICENSE.txt", "miniz-LICENSE.txt", "LICENSE.txt"]:
         if not (folder / name).is_file():
@@ -57,7 +57,7 @@ def android(unsigned):
             "assets/FFmpeg-LGPL-2.1.txt", "assets/SDL3-LICENSE.txt",
             "assets/OFL-Unifont.txt", "assets/GARbro-LICENSE.txt",
             "assets/x87/X87-LICENSE.txt", "assets/single_headers/LICENSE", "assets/LICENSE",
-            "assets/fonts/unifont.otf"
+            "assets/fonts/unifont.otf", "assets/settings.json"
         }
         missing = required.difference(z.namelist())
         if missing:

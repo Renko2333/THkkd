@@ -18,6 +18,8 @@ const thirdParty = resolve(root, 'third_party');
 const output = resolve(root, 'build/runtime');
 rmSync(output, { recursive: true, force: true });
 cpSync(resolve(platformDir, 'web'), output, { recursive: true });
+const settings = JSON.parse(readFileSync(resolve(root, 'src/runtime/settings.json'), 'utf8'));
+writeFileSync(resolve(output, 'settings.mjs'), `export default ${JSON.stringify(settings)};\n`);
 const version = readFileSync(resolve(root, 'version.properties'), 'utf8').match(/^version=(.+)$/m)[1];
 const html = readFileSync(resolve(output, 'index.html'), 'utf8').replace('</head>', `<meta name="version" content="${version}"></head>`);
 writeFileSync(resolve(output, 'index.html'), html);

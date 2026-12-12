@@ -207,7 +207,6 @@ export class Platform {
   playSound(sound, mode, restart) {
     if (!sound) return -1;
     if (sound.bgm) {
-      if (!this.music) return 0;
       sound.audio.loop = !!(mode & 2);
       if (restart) sound.audio.currentTime = 0;
       sound.playing = true;
@@ -235,7 +234,7 @@ export class Platform {
   }
 
   playMedia(media) {
-    if (this.silent || this.suspended || this.playbackPaused) return;
+    if (this.silent || this.suspended || this.playbackPaused || (media.bgm && !this.music)) return;
     const serial = media.playSerial = (media.playSerial || 0) + 1, element = media.audio || media.video;
     element.play().then(() => {
       if (media.audio && media.playSerial === serial && media.failure) {
@@ -370,7 +369,7 @@ export class Platform {
     }
     case 0x43fd40: { const s = this.sounds.get(a[1]); if (s) s.gain.gain.value = Math.min(255, a[0]) / 255; return 0; }
     case 0x440240: { const s = this.sounds.get(a[0]); if (s) this.stopSound(s); return 0; }
-    case 0x441b20: { const s = this.sounds.get(a[0]); return s?.audio ? +(this.silent ? s.playing : !s.audio.paused && !s.audio.ended) : +!!s?.playing; }
+    case 0x441b20: { const s = this.sounds.get(a[0]); return s?.audio && this.music && !this.silent ? +(!s.audio.paused && !s.audio.ended) : +!!s?.playing; }
     case 0x4425f0: return this.playSound(this.sounds.get(a[0]), a[1], a[2]);
     case 0x406770: { const graph = g(a[0]); if (graph?.video) { graph.seekTime = a[1] / 1000; if (!this.silent) graph.video.currentTime = graph.seekTime; } return 0; }
     case 0x406690: { const graph = g(a[0]), v = graph?.video; if (v) { v.loop = !!(a[1] & 2); graph.playing = true; this.playMedia(graph); } return 0; }

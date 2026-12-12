@@ -26,29 +26,11 @@
 <div id="error" role="alert"></div>
 <dialog aria-labelledby="heading">
   <header><h1 id="heading" tabindex="-1" autofocus>東方海恵堂</h1><button hidden id="close" aria-label="返回游戏">返回游戏</button></header>
-  <section id="settings" hidden>
-    <div class="group">
-      <h2>游戏</h2>
-      <label>高刷新率<input type="checkbox" id="smooth" role="switch"></label>
-      <label>判定点常显<input type="checkbox" id="hitbox" role="switch"></label>
-      <button id="play">导入并播放录像</button>
-      <button id="restart">重开当前面</button>
-    </div>
-    <div class="group">
-      <h2>控制</h2>
-      <label>触控操作<input type="checkbox" id="touch" role="switch"></label>
-      <div id="movement">
-        <label>移动方式<select id="mode"><option value="touch">原版限速</option><option value="touch-unlimited">不限速</option><option value="joystick-free">摇杆</option></select></label>
-        <label>双击使用符卡<input type="checkbox" id="doubleTapBomb" role="switch"></label>
-        <label>灵敏度<input type="range" id="gain" min="100" max="300" step="10"><output></output></label>
-        <button id="edit">自定义按键位置</button>
-      </div>
-    </div>
-  </section>
+  <section id="settings" hidden></section>
   <button hidden id="again">重新启动</button>
   <section id="install">
     <p>选择原版 <b>dat.dxa</b> 和 <b>bgm.dxa</b><br>或包含两者的 ZIP 文件</p>
-    <button id="choose"><span>导入游戏资源</span></button>
+    <button id="choose">导入游戏资源</button>
     <input type="file" accept=".zip,.dxa" multiple hidden id="archives">
     <input type="file" accept=".rpy" hidden id="replay">
     <progress hidden max="1"></progress>

@@ -193,21 +193,26 @@ function frame(time) {
   }
 }
 
+function applyOptions(settings) {
+  options = settings;
+  input.configure(options);
+  platform.music = options.musicEnabled;
+  platform.renderer.setSmoothing(!options.limitPresentationTo60);
+  core._thkkd_set_high_refresh(+!options.limitPresentationTo60);
+  core._thkkd_set_always_hitbox(+!!options.alwaysHitbox);
+}
+
 async function command(m) {
   if (input.command(m)) return {};
   switch (m.command) {
   case 'configure':
     if (launched) throw Error('游戏已启动');
     if (!['ogg', 'none'].includes(m.music)) throw Error('音乐模式无效');
-    options = { limitPresentationTo60: false, touchEnabled: false, ...m.options };
+    options = { ...m.options, musicEnabled: m.music === 'ogg' };
     if (options.touchSensitivity !== undefined && (!Number.isFinite(options.touchSensitivity) || options.touchSensitivity < 100 || options.touchSensitivity > 300)) {
       throw Error('触控灵敏度无效');
     }
-    input.configure(options);
-    platform.renderer.setSmoothing(!options.limitPresentationTo60);
-    core._thkkd_set_high_refresh(options.limitPresentationTo60 ? 0 : 1);
-    core._thkkd_set_always_hitbox(options.alwaysHitbox ? 1 : 0);
-    platform.music = m.music === 'ogg';
+    applyOptions(options);
     configured = true;
     return {};
   case 'launch':
@@ -282,11 +287,7 @@ const clear = () => {
 const panel = controls(input, display, {
   async pause() { clear(); await platform?.suspend(); },
   async resume(settings) {
-    options = settings;
-    input.configure(options);
-    platform.renderer.setSmoothing(!options.limitPresentationTo60);
-    core._thkkd_set_high_refresh(+!options.limitPresentationTo60);
-    core._thkkd_set_always_hitbox(+options.alwaysHitbox);
+    applyOptions(settings);
     clear();
     await platform.resume();
   },
@@ -375,7 +376,7 @@ addEventListener('pagehide', event => {
   await document.fonts.ready;
   globalThis.__thkkdRuntime = { core, platform, input, command, stop, status: () => ({ launched, first, logicFrames, displayFrames }) };
   emit('ready');
-  await command({ command: 'configure', music: 'ogg', options: panel.options });
+  await command({ command: 'configure', music: panel.options.musicEnabled ? 'ogg' : 'none', options: panel.options });
   await command({ command: 'launch' });
   panel.ready();
 })().catch(fatal);

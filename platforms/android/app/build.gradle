@@ -62,6 +62,7 @@ def prepareAssets = tasks.register('prepareAssets', Sync) {
     }
     from(new File(thirdParty, 'unifont/unifont.otf')) { into 'fonts' }
     from rootProject.file('../../LICENSE')
+    from rootProject.file('../../src/runtime/settings.json')
     into layout.buildDirectory.dir('gameAssets')
 }
 tasks.named('preBuild') { dependsOn prepareAssets }

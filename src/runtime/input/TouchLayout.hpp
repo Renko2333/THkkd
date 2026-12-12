@@ -17,7 +17,7 @@ struct Anchor {
 
 class TouchLayout {
 public:
-    enum class Button { FireToggle, Bomb, Pause, SlowHold, Settings, EditDone, EditReset };
+    enum class Button { Fire, Bomb, Pause, Slow, Settings, EditDone, EditReset };
     using Positions = std::array<Anchor, 5>;
     static constexpr Positions defaults{{
         {.45f, .51f}, {.45f, .14f}, {.38f, .08f}, {.45f, .88f}, {.62f, .08f}
@@ -83,7 +83,7 @@ private:
 
     void placeBattle(float size, float gap) {
         const auto& area = battle_;
-        std::array<int, 3> order{int(Button::Bomb), int(Button::FireToggle), int(Button::SlowHold)};
+        std::array<int, 3> order{int(Button::Bomb), int(Button::Fire), int(Button::Slow)};
         std::sort(order.begin(), order.end(), [this](int a, int b) {
             return positions[a].along < positions[b].along;
         });

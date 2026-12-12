@@ -1,4 +1,5 @@
 #include "TouchInput.hpp"
+#include "Bridge.hpp"
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_timer.h>
 #include <algorithm>
@@ -125,9 +126,22 @@ bool TouchInput::save_config() const {
     return out.good() && std::rename(temp.c_str(), config_path_.c_str()) == 0;
 }
 
-void TouchInput::set_slow_toggle_mode(bool on) noexcept {
-    slow_toggle_mode_ = on;
-    if (!on) slow_toggled_ = false;
+void TouchInput::configure(const bridge::GameOptions& options) noexcept {
+    touch_enabled_ = options.touch;
+    hold_fire_ = options.hold_fire;
+    slow_toggle_mode_ = options.slow_toggle;
+    movement_mode_ = static_cast<Movement>(options.mode);
+    sensitivity_ = options.sensitivity / 100.0f;
+    double_tap_bomb_ = options.double_tap_bomb;
+    if (!touch_enabled_ || hold_fire_) fire_toggled_ = false;
+    if (!touch_enabled_ || !slow_toggle_mode_) slow_toggled_ = false;
+}
+
+Rect TouchInput::viewport() const noexcept {
+    if (touch_enabled_) return layout_.game;
+    const int unit = std::min(screen_w_ / 4, screen_h_ / 3);
+    return {std::floor((screen_w_ - 4 * unit) / 2.f), std::floor((screen_h_ - 3 * unit) / 2.f),
+            unit * 4.f, unit * 3.f};
 }
 
 void TouchInput::set_edit_mode(bool on) noexcept {
@@ -219,6 +233,14 @@ void TouchInput::handle_event(const SDL_Event& ev) {
     const float cny = std::clamp(ny, 0.0f, 1.0f);
     const std::uint64_t now_ms = SDL_GetTicks();
 
+    if (!touch_enabled_) {
+        if (ev.type == SDL_EVENT_FINGER_DOWN &&
+            layout_.keys[int(BtnId::Settings)].contains(cnx * screen_w_, cny * screen_h_)) {
+            menu_sheet_requested_ = true;
+        }
+        return;
+    }
+
     if (edit_mode_) {
         if (ev.type == SDL_EVENT_FINGER_DOWN) {
             BtnId bid{};
@@ -267,12 +289,15 @@ void TouchInput::handle_event(const SDL_Event& ev) {
             ps.time_ms = now_ms;
             ps.is_button = true;
             ps.btn_id = bid;
+            const bool first = std::none_of(pointers_.begin(), pointers_.end(), [bid](const auto& entry) {
+                return entry.second.is_button && entry.second.btn_id == bid;
+            });
+            ps.fire_press = bid == BtnId::Fire && is_gameplay_;
             pointers_[fid] = ps;
-            if (bid == BtnId::FireToggle) {
-                if (is_gameplay_) fire_toggled_ = !fire_toggled_;
-                else pulse(kScanZ, 2);
-            }
-            else if (bid == BtnId::SlowHold && slow_toggle_mode_) slow_toggled_ = !slow_toggled_;
+            if (bid == BtnId::Fire) {
+                if (!is_gameplay_) pulse(kScanZ, 2);
+                else if (!hold_fire_ && first) fire_toggled_ = !fire_toggled_;
+            } else if (bid == BtnId::Slow && slow_toggle_mode_ && !is_replaying_ && first) slow_toggled_ = !slow_toggled_;
             else if (bid == BtnId::Bomb) pulse(kScanX, 3);
             else if (bid == BtnId::Pause) pulse(kScanEsc, 3);
             else if (bid == BtnId::Settings) menu_sheet_requested_ = true;
@@ -304,7 +329,7 @@ void TouchInput::handle_event(const SDL_Event& ev) {
                 if (!p.is_button) p.multi = true;
             }
         }
-        if (moves_player_ && non_btn_count == 0 && has_player_) {
+        if (movement_mode_ != Movement::Joystick && moves_player_ && non_btn_count == 0 && has_player_) {
             has_target_ = true;
             target_x_ = clamp_d(player_x_, 8.0, 376.0);
             target_y_ = clamp_d(player_y_, 16.0, 432.0);
@@ -319,6 +344,10 @@ void TouchInput::handle_event(const SDL_Event& ev) {
         }
         if (game_dist(nx - old.start_x, ny - old.start_y) > 8.0f) {
             old.moved = true;
+        }
+        if (moves_player_ && movement_mode_ == Movement::Joystick) {
+            old.x = nx; old.y = ny;
+            return;
         }
         std::int64_t primary_fid = fid;
         std::uint64_t earliest = UINT64_MAX;
@@ -343,7 +372,7 @@ void TouchInput::handle_event(const SDL_Event& ev) {
             for (const auto& [pid, ps] : pointers_) {
                 (void)pid;
                 if (ps.is_button) {
-                    if (ps.btn_id == BtnId::SlowHold) slow_btn_held = true;
+                    if (ps.btn_id == BtnId::Slow) slow_btn_held = true;
                 } else {
                     ++playfield_fingers;
                 }
@@ -352,7 +381,7 @@ void TouchInput::handle_event(const SDL_Event& ev) {
                 || playfield_fingers >= 2
                 || (hw_keys_[kScanShift] != 0)
                 || ((pad_bits_ & (1u << 2)) != 0);
-            const double slow_scale = (!unlimited_touch_ && slow_active && fast_speed_ > 0.0 && slow_speed_ > 0.0)
+            const double slow_scale = (movement_mode_ == Movement::Limited && slow_active && fast_speed_ > 0.0 && slow_speed_ > 0.0)
                 ? (slow_speed_ / fast_speed_)
                 : 1.0;
             const double gain = static_cast<double>(sensitivity_) * slow_scale;
@@ -456,14 +485,18 @@ void TouchInput::sync_to_core(kaikeidou::DirectInputBuffer& buf,
     }
 
     slow_held_ = false;
+    bool fire_held = false;
+    const PointerState* stick = nullptr;
     int playfield_fingers = 0;
     const std::uint64_t now_ms = SDL_GetTicks();
     bool long_press_skip = false;
     for (const auto& [id, p] : pointers_) {
         (void)id;
         if (p.is_button) {
-            if (p.btn_id == BtnId::SlowHold) slow_held_ = true;
+            if (p.btn_id == BtnId::Slow) slow_held_ = true;
+            if (p.fire_press) fire_held = true;
         } else {
+            if (movement_mode_ == Movement::Joystick && (!stick || p.time_ms < stick->time_ms)) stick = &p;
             ++playfield_fingers;
             if ((!is_gameplay || is_replaying) && !p.gesture && !p.moved && !p.multi && (now_ms - p.time_ms > 350)) {
                 long_press_skip = true;
@@ -472,7 +505,7 @@ void TouchInput::sync_to_core(kaikeidou::DirectInputBuffer& buf,
     }
 
     if (!is_replaying) {
-        if (is_gameplay && fire_toggled_) buf.keys[kScanZ] = 1;
+        if (is_gameplay && (hold_fire_ ? fire_held : fire_toggled_)) buf.keys[kScanZ] = 1;
         const bool slow_active = slow_toggle_mode_ ? slow_toggled_ : slow_held_;
         if (slow_active || playfield_fingers >= 2) buf.keys[kScanShift] = 1;
     }
@@ -550,29 +583,34 @@ void TouchInput::sync_to_core(kaikeidou::DirectInputBuffer& buf,
     confirm_held_ = confirm;
 
     buf.pad_state = bitmap;
-    buf.touch_enabled = 1;
-    buf.touch_mode = unlimited_touch_ ? 1u : 0u;
+    buf.touch_enabled = touch_enabled_;
+    buf.touch_mode = static_cast<std::uint8_t>(movement_mode_);
     buf.pointer_active = (playfield_fingers > 0 && has_target_) ? 1u : 0u;
     buf.target_x = has_target_ ? target_x_ : 0.0;
     buf.target_y = has_target_ ? target_y_ : 0.0;
-    buf.joystick_x = 0.0;
-    buf.joystick_y = 0.0;
+    if (stick && moves_player_) {
+        const double scale = 1.0 / (layout_.game.h * .12);
+        buf.joystick_x = clamp_d((stick->x - stick->start_x) * screen_w_ * scale, -1, 1);
+        buf.joystick_y = clamp_d((stick->y - stick->start_y) * screen_h_ * scale, -1, 1);
+    } else {
+        buf.joystick_x = buf.joystick_y = 0.0;
+    }
 }
 
-const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals(bool is_gameplay) {
+const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals() {
     auto& out = visuals_;
     out.clear();
-    for (int i = 0; i < (edit_mode_ ? 7 : 5); ++i) {
+    for (int i = touch_enabled_ ? 0 : int(BtnId::Settings); i < (edit_mode_ ? 7 : 5); ++i) {
         const Rect& b = layout_.keys[i];
         const auto id = static_cast<BtnId>(i);
         VirtualButtonVisual v;
         v.x = b.x / screen_w_; v.y = b.y / screen_h_;
         v.w = b.w / screen_w_; v.h = b.h / screen_h_;
         switch (id) {
-        case BtnId::FireToggle:
+        case BtnId::Fire:
             v.label = "开火";
             v.key = "Z";
-            v.active = fire_toggled_ && is_gameplay && !edit_mode_;
+            v.active = fire_toggled_ && is_gameplay_ && !edit_mode_;
             break;
         case BtnId::Bomb:
             v.label = "符卡";
@@ -581,10 +619,10 @@ const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals(bool is_game
         case BtnId::Pause:
             v.label = "ESC";
             break;
-        case BtnId::SlowHold:
+        case BtnId::Slow:
             v.label = "低速";
             v.key = "Shift";
-            v.active = !edit_mode_ && (slow_toggle_mode_ ? slow_toggled_ : slow_held_);
+            v.active = !edit_mode_ && !is_replaying_ && (slow_toggle_mode_ ? slow_toggled_ : slow_held_);
             break;
         case BtnId::Settings:
             v.label = "设置";

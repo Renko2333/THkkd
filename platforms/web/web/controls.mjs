@@ -1,35 +1,91 @@
+import settings from './settings.mjs';
+
+const $ = id => document.getElementById(id);
+const modes = ['touch', 'touch-unlimited', 'joystick-free'];
+
+function buildMenu() {
+  for (const group of settings) {
+    const section = document.createElement('div');
+    section.className = 'group';
+    const heading = document.createElement('h2');
+    heading.textContent = group.title;
+    section.append(heading);
+    let parent = section;
+    for (const item of group.items) {
+      if (!('default' in item)) {
+        const button = document.createElement('button');
+        button.id = item.id;
+        button.textContent = item.label;
+        parent.append(button);
+        continue;
+      }
+      const label = document.createElement('label');
+      const control = document.createElement(item.choices ? 'select' : 'input');
+      control.id = item.id;
+      label.append(item.label, control);
+      if (item.choices) {
+        item.choices.forEach((name, i) => control.add(new Option(name, modes[i])));
+        control.selectedIndex = item.default;
+      } else if (item.id === 'gain') {
+        Object.assign(control, { type: 'range', min: item.min, max: item.max, value: item.default });
+        label.append(document.createElement('output'));
+      } else {
+        control.type = 'checkbox';
+        control.setAttribute('role', 'switch');
+        control.checked = item.default;
+      }
+      parent.append(label);
+      if (item.id === 'touch') {
+        parent = document.createElement('div');
+        parent.id = 'movement';
+        section.append(parent);
+      }
+    }
+    $('settings').append(section);
+  }
+}
+
 export function controls(input, display, actions) {
-  const $ = id => document.getElementById(id);
+  buildMenu();
   const dialog = document.querySelector('dialog');
   const status = dialog.querySelector('[role=status]');
   const bar = dialog.querySelector('progress');
   const key = 'thkkd-controls';
-  const options = {
-    touchEnabled: matchMedia('(any-pointer: coarse)').matches,
-    touchSensitivity: 100, touchMovementMode: 'touch', alwaysHitbox: false,
-    doubleTapBombEnabled: false, limitPresentationTo60: false, ...JSON.parse(localStorage.getItem(key) || '{}')
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  const fields = {
+    hitbox: 'alwaysHitbox', music: 'musicEnabled', touch: 'touchEnabled', holdFire: 'holdFire',
+    slowToggle: 'slowToggle', doubleTapBomb: 'doubleTapBombEnabled'
   };
+  $('touch').checked &&= matchMedia('(any-pointer: coarse)').matches;
+  for (const [id, name] of Object.entries(fields)) $(id).checked = saved[name] ?? $(id).checked;
+  if (saved.limitPresentationTo60 !== undefined) $('smooth').checked = !saved.limitPresentationTo60;
+  if (modes.includes(saved.touchMovementMode)) $('mode').value = saved.touchMovementMode;
+  if (saved.touchSensitivity !== undefined) $('gain').value = saved.touchSensitivity;
+  function readOptions() {
+    const values = { touchSensitivity: +$('gain').value, touchMovementMode: $('mode').value,
+      limitPresentationTo60: !$('smooth').checked };
+    for (const [id, name] of Object.entries(fields)) values[name] = $(id).checked;
+    return values;
+  }
+  let options = readOptions();
   let ready = false, worker, editing = false;
   const pad = $('pad');
-  const chooseLabel = $('choose').querySelector('span');
+  input.onButtonsChanged = (fire, slow) => {
+    $('fire').classList.toggle('engaged', fire);
+    $('focus').classList.toggle('engaged', slow);
+  };
   const dragging = new Map();
   const refresh = () => {
     pad.hidden = !ready;
     $('movement').hidden = !$('touch').checked;
     dialog.querySelector('output').value = $('gain').value + '%';
   };
-  $('smooth').checked = !options.limitPresentationTo60;
-  $('hitbox').checked = options.alwaysHitbox;
-  $('touch').checked = options.touchEnabled;
-  $('doubleTapBomb').checked = options.doubleTapBombEnabled;
-  $('mode').value = options.touchMovementMode;
-  $('gain').value = options.touchSensitivity;
   dialog.oninput = refresh;
   function show() {
     $('settings').hidden = $('close').hidden = !ready;
     dialog.classList.toggle('in-game', ready);
     $('heading').textContent = ready ? '游戏设置' : '東方海恵堂';
-    chooseLabel.textContent = ready ? '重新导入资源' : '导入游戏资源';
+    $('choose').hidden = ready;
     status.textContent = '';
     refresh();
     if (ready) actions.pause();
@@ -37,9 +93,7 @@ export function controls(input, display, actions) {
   }
   function close(edit = false) {
     if (worker || !ready) return;
-    Object.assign(options, { touchEnabled: $('touch').checked, touchSensitivity: +$('gain').value,
-      touchMovementMode: $('mode').value, doubleTapBombEnabled: $('doubleTapBomb').checked,
-      alwaysHitbox: $('hitbox').checked, limitPresentationTo60: !$('smooth').checked });
+    options = readOptions();
     localStorage.setItem(key, JSON.stringify(options));
     dialog.close();
     editing = edit;
@@ -59,7 +113,7 @@ export function controls(input, display, actions) {
   $('reset').onclick = () => display.reset();
   dialog.oncancel = event => { event.preventDefault(); close(); };
   $('menu').onclick = () => { if (!editing) show(); };
-  $('choose').onclick = () => $('archives').click();
+  $('reimport').onclick = $('choose').onclick = () => $('archives').click();
   $('play').onclick = () => $('replay').click();
   $('restart').onclick = () => {
     if (!input.onRestart()) status.textContent = '请先在关卡中暂停。';
@@ -75,7 +129,7 @@ export function controls(input, display, actions) {
   function finish(message) {
     worker?.terminate();
     worker = null;
-    $('choose').hidden = false;
+    $('choose').hidden = ready;
     dialog.classList.remove('busy');
     $('settings').hidden = $('close').hidden = !ready;
     $('cancel').hidden = bar.hidden = true;
@@ -115,7 +169,7 @@ export function controls(input, display, actions) {
     input.command({ command: 'direct-touch', id: e.pointerId, type, x: (e.clientX - left) / width, y: (e.clientY - top) / height });
   }
   for (const type of ['down', 'move', 'up']) canvas.addEventListener('pointer' + type, e => pointer(e, type));
-  canvas.onpointercancel = () => input.clearTouch();
+  canvas.onlostpointercapture = event => input.cancelPointer(event.pointerId);
   [...pad.children].slice(0, 5).forEach((button, i) => {
     const code = button.dataset.key;
     button.onpointerdown = e => {
@@ -126,9 +180,7 @@ export function controls(input, display, actions) {
         const rect = button.getBoundingClientRect();
         dragging.set(e.pointerId, { dx: rect.left + rect.width / 2 - e.clientX, dy: rect.top + rect.height / 2 - e.clientY });
       } else if (code) {
-        if (code === 'KeyZ' && (!input.isGameplay() || input.replaying)) input.pulse(code);
-        else if (code === 'KeyX' || code === 'Escape') input.pulse(code, 3);
-        else input.key(code, true, e.pointerId);
+        input.button(code, e.pointerId, true);
       }
     };
     button.onpointermove = e => {
@@ -138,7 +190,7 @@ export function controls(input, display, actions) {
     button.onlostpointercapture = e => {
       dragging.delete(e.pointerId);
       button.classList.remove('active');
-      if (code) input.key(code, false, e.pointerId);
+      if (code) input.button(code, e.pointerId, false);
     };
     button.oncontextmenu = event => event.preventDefault();
   });
@@ -158,7 +210,7 @@ export function controls(input, display, actions) {
       $('close').hidden = $('settings').hidden = true;
       dialog.showModal();
     },
-    options, get open() { return dialog.open || editing; },
+    get options() { return options; }, get open() { return dialog.open || editing; },
     importOnly: show,
     ready() { ready = true; display.enable(options.touchEnabled); refresh(); }
   };

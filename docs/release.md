@@ -2,7 +2,7 @@
 
 [Build](../.github/workflows/build.yml) 在分支推送和 Pull Request 时并行构建 Web 与未签名的 Android APK。日常构建不读取签名密钥，也不上传安装包。
 
-[Release Draft](../.github/workflows/release.yml) 由维护者手动运行。它使用当前提交的 [version.properties](../version.properties) 确定版本，将正式签名的 APK、静态 Web 包和 Windows 本地启动包上传到同一份草稿。
+[Release Draft](../.github/workflows/release.yml) 由维护者在 `main` 分支手动运行。它读取本次运行对应提交的 [version.properties](../version.properties)，重新构建两个平台，将正式签名的 APK、静态 Web 包和 Windows 本地启动包上传到同一份草稿。
 
 ## 首次配置
 
@@ -18,7 +18,9 @@ $keys = (Resolve-Path .\platforms\android\keystore).Path
 
 ## 发布新版本
 
-1. 确认 `version` 是待发布的版本号，`versionCode` 高于上一个正式 APK。将改动推送到 `main`。
+1. 确认 `version` 是待发布的版本号，更新已有版本时递增 `versionCode`。将改动推送到 `main`，检查该提交的 Web 和 Android 构建结果。
 2. 在 GitHub 打开 Actions → Release Draft → Run workflow，选择 `main` 并运行。版本号 `1.1.0` 对应标签 `v1.1.0`，无需提前打标签。
 3. 构建成功后进入 Releases，打开草稿，核对版本和三个附件。点击编辑，在[安装和操作说明](../.github/release-notes.md)前写入更新日志。
 4. 点击 **Publish release** 公开版本。需要稍后发布时点击 **Save draft**。
+
+两个工作流共用 [Web](../.github/actions/build-web/action.yml) 和 [Android](../.github/actions/build-android/action.yml) 构建步骤。修复构建问题并推送后，查看新提交的 Build 结果。旧运行的 **Re-run jobs** 仍使用原提交。

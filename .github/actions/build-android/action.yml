@@ -7,10 +7,14 @@ runs:
       with:
         distribution: temurin
         java-version: '17'
+    - name: Install Android SDK packages
+      shell: bash
+      run: |
+        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+          'platforms;android-34' 'build-tools;34.0.0' 'ndk;28.2.13676358' 'cmake;3.31.6'
     - name: Build Android APK
       shell: bash
       run: |
-        sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;28.2.13676358' 'cmake;3.31.6'
         if [[ -n "${THKKD_SIGNING_FILE:-}" ]]; then
           (cd platforms/android && ./gradlew --no-daemon assembleRelease)
           python3 package.py android

@@ -1,6 +1,6 @@
 # 构建与打包
 
-在仓库根目录执行下列命令。版本号和 Android 内部版本号来自 [version.properties](../version.properties)，共享编译目标和浮点选项见 [CMakeLists.txt](../CMakeLists.txt)。
+除 Gradle 命令在 `platforms/android` 下执行外，其余命令都在仓库根目录执行。版本号和 Android 内部版本号来自 [version.properties](../version.properties)，共享编译目标和浮点选项见 [CMakeLists.txt](../CMakeLists.txt)。
 
 ## Web
 
@@ -16,13 +16,15 @@ python -m http.server 8080 --bind 127.0.0.1 --directory build/runtime
 
 ## Android
 
-使用 JDK 17、SDK 34、NDK 28.2.13676358、Build Tools 34.0.0 和 CMake 3.31.6。通过 `ANDROID_HOME` 或工程内的 `local.properties` 指定 Android SDK。
+使用 JDK 17。在 Android Studio 的 SDK Manager 中安装 Android SDK Platform 34、Build Tools 34.0.0、NDK 28.2.13676358 和 CMake 3.31.6。将 `ANDROID_HOME` 指向 Android SDK 根目录，或在 `platforms/android/local.properties` 中设置 `sdk.dir`。
+
+使用命令行安装时，先安装 Android SDK Command-line Tools。包名和 Linux 调用方式见 [Android 构建步骤](../.github/actions/build-android/action.yml)。在 Windows PowerShell 中用 `& "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat"` 调用相同的工具，包名保留引号。
 
 执行 [Android 构建步骤](../README.md#android)时，Gradle Wrapper 会准备 Gradle 发行包，Gradle 会解析 Android 插件及 [SDL3 源码依赖](../platforms/android/app/build.gradle)。SDL3 的 C++ 源码和 Java 绑定来自同一份经过 SHA-256 校验的官方归档。
 
 ### 正式构建
 
-进入 `platforms/android`，执行 `./gradlew assembleRelease`。APK 输出到 `app/build/outputs/apk/release/`。正式签名使用 `THKKD_SIGNING_FILE` 指定的属性文件，默认读取 `platforms/android/keystore/signing.properties`。属性为 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。密钥文件的相对路径以属性文件所在目录为准。需要在构建后单独签名时使用 `./gradlew assembleRelease -PunsignedRelease`。
+执行 `./gradlew assembleRelease`，APK 输出到 `app/build/outputs/apk/release/`。Windows 将 `./gradlew` 换为 `.\gradlew.bat`。正式签名使用 `THKKD_SIGNING_FILE` 指定的属性文件，默认读取仓库根目录下的 `platforms/android/keystore/signing.properties`。属性为 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。密钥文件的相对路径以属性文件所在目录为准。
 
 ## 离线构建
 
@@ -35,4 +37,6 @@ python -m http.server 8080 --bind 127.0.0.1 --directory build/runtime
 
 ## 交付文件
 
-Web 与签名 APK 构建完成后运行 `python package.py all`，文件保存在 `dist`。单独打包时使用 `web` 或 `android` 子命令。打包 Windows 本地启动器需要 Windows 的 .NET Framework C# 编译器或 Linux 的 Mono mcs。
+Web 与签名 APK 构建完成后，运行 `python package.py all` 将两个 Web 压缩包和签名 APK 写入 `dist/`。单独打包时使用 `python package.py web` 或 `python package.py android`。打包 Windows 本地启动器需要 Windows 的 .NET Framework C# 编译器或 Linux 的 Mono mcs。
+
+要复现日常构建的未签名 APK，在 `platforms/android` 执行 `./gradlew assembleRelease -PunsignedRelease`，再回到仓库根目录执行 `python package.py android --unsigned`。

@@ -3,4 +3,5 @@
 src/runtime/render/NativeDisplay* whitespace=cr-at-eol
 src/runtime/render/NativeRender*.cpp whitespace=cr-at-eol
 platforms/android/gradlew.bat whitespace=cr-at-eol
+platforms/web/launch.cmd whitespace=cr-at-eol
 third_party/** linguist-vendored -whitespace

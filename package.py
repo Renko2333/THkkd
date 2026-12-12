@@ -1,9 +1,7 @@
 from pathlib import Path
 import argparse
-import os
 import re
 import shutil
-import subprocess
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -39,21 +37,12 @@ def web():
                  "X87-LICENSE.txt", "miniz-LICENSE.txt", "LICENSE.txt"]:
         if not (folder / name).is_file():
             raise FileNotFoundError(name)
-    exe = ROOT / "build/THkkd.exe"
-    if os.name == "nt":
-        compiler = Path(os.environ["WINDIR"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
-        command = [str(compiler), "/nologo", "/optimize+", "/codepage:65001", "/out:" + str(exe)]
-    else:
-        command = ["mcs", "-optimize+", "-out:" + str(exe)]
-    subprocess.run(command + [str(ROOT / "platforms/web/LocalServer.cs")], check=True)
-    for local in [False, True]:
-        archive = OUT / (PREFIX + ("-Web-Local-Windows.zip" if local else "-Web.zip"))
-        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
-            for p in files:
-                z.write(p, ("web/" if local else "") + p.relative_to(folder).as_posix())
-            if local:
-                z.write(exe, exe.name)
-        inspect(archive)
+    archive = OUT / (PREFIX + "-Web.zip")
+    with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
+        z.write(ROOT / "platforms/web/launch.cmd", "启动游戏.cmd")
+        for p in files:
+            z.write(p, "web/" + p.relative_to(folder).as_posix())
+    inspect(archive)
 
 
 def android(unsigned):

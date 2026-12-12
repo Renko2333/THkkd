@@ -8,17 +8,19 @@
 
 按 [Web 构建步骤](../README.md#web)安装依赖并编译。npm 根据[锁文件](../platforms/web/package-lock.json)校验 FFmpeg。再次编译时，依赖未变可直接运行 `node platforms/web/build.mjs`。
 
-```sh
-python -m http.server 8080 --bind 127.0.0.1 --directory build/runtime
-```
+### 运行 Web 版
 
-打开 [本地页面](http://127.0.0.1:8080/)。部署时完整保留 `build/runtime`，将 `.wasm` 和 `.mjs` 分别以 `application/wasm` 和 `text/javascript` 提供。已有 DATA 的私有部署可以用 `?data=` 指定资源地址。未指定地址时优先使用导入缓存，其次读取同目录的 `thkkd.data`。构建会重建输出目录，请另外保存资源文件。
+在 Windows 上执行 `python package.py web`，完整解压 `dist/` 中的 Web ZIP，双击 `启动游戏.cmd`。启动器通过系统自带的 Windows PowerShell 在 `http://127.0.0.1:38760/` 提供网页，关闭窗口即可停止服务。玩家无需安装开发工具。
+
+部署到静态服务器时，将压缩包内 `web/` 的内容复制到站点目录。开发时也可以直接将 `build/runtime/` 作为站点目录。服务器应将 `.mjs` 作为 `text/javascript`、`.wasm` 作为 `application/wasm` 返回。
+
+已有 DATA 的私有部署可以用 `?data=` 指定资源地址。未指定地址时优先使用导入缓存，其次读取同目录的 `thkkd.data`。构建会重建输出目录，请另外保存资源文件。
 
 ## Android
 
 使用 JDK 17。在 Android Studio 的 SDK Manager 中安装 Android SDK Platform 34、Build Tools 34.0.0、NDK 28.2.13676358 和 CMake 3.31.6。将 `ANDROID_HOME` 指向 Android SDK 根目录，或在 `platforms/android/local.properties` 中设置 `sdk.dir`。
 
-使用命令行安装时，先安装 Android SDK Command-line Tools。包名和 Linux 调用方式见 [Android 构建步骤](../.github/actions/build-android/action.yml)。在 Windows PowerShell 中用 `& "$env:ANDROID_HOME\cmdline-tools\latest\bin\sdkmanager.bat"` 调用相同的工具，包名保留引号。
+使用命令行安装时，先安装 Android SDK Command-line Tools。包名和 Windows PowerShell 命令见 [Android 构建步骤](../.github/actions/build-android/action.yml)。Linux 和 macOS 使用 `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager`。
 
 执行 [Android 构建步骤](../README.md#android)时，Gradle Wrapper 会准备 Gradle 发行包，Gradle 会解析 Android 插件及 [SDL3 源码依赖](../platforms/android/app/build.gradle)。SDL3 的 C++ 源码和 Java 绑定来自同一份经过 SHA-256 校验的官方归档。
 
@@ -37,6 +39,6 @@ python -m http.server 8080 --bind 127.0.0.1 --directory build/runtime
 
 ## 交付文件
 
-Web 与签名 APK 构建完成后，运行 `python package.py all` 将两个 Web 压缩包和签名 APK 写入 `dist/`。单独打包时使用 `python package.py web` 或 `python package.py android`。打包 Windows 本地启动器需要 Windows 的 .NET Framework C# 编译器或 Linux 的 Mono mcs。
+Web 与签名 APK 构建完成后，运行 `python package.py all` 将 Web 压缩包和签名 APK 写入 `dist/`。单独打包时使用 `python package.py web` 或 `python package.py android`。
 
 要复现日常构建的未签名 APK，在 `platforms/android` 执行 `./gradlew assembleRelease -PunsignedRelease`，再回到仓库根目录执行 `python package.py android --unsigned`。

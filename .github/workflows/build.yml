@@ -10,13 +10,13 @@ permissions:
 
 jobs:
   web:
-    runs-on: ubuntu-24.04
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-web
 
   android:
-    runs-on: ubuntu-24.04
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/build-android

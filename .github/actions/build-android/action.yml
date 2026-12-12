@@ -8,17 +8,18 @@ runs:
         distribution: temurin
         java-version: '17'
     - name: Install Android SDK packages
-      shell: bash
+      shell: pwsh
       run: |
-        "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+        & "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" `
           'platforms;android-34' 'build-tools;34.0.0' 'ndk;28.2.13676358' 'cmake;3.31.6'
     - name: Build Android APK
-      shell: bash
+      shell: pwsh
       run: |
-        if [[ -n "${THKKD_SIGNING_FILE:-}" ]]; then
-          (cd platforms/android && ./gradlew --no-daemon assembleRelease)
-          python3 package.py android
-        else
-          (cd platforms/android && ./gradlew --no-daemon assembleRelease -PunsignedRelease)
-          python3 package.py android --unsigned
-        fi
+        $PSNativeCommandUseErrorActionPreference = $true
+        if ($env:THKKD_SIGNING_FILE) {
+          .\platforms\android\gradlew.bat -p platforms/android --no-daemon assembleRelease
+          python package.py android
+        } else {
+          .\platforms\android\gradlew.bat -p platforms/android --no-daemon assembleRelease -PunsignedRelease
+          python package.py android --unsigned
+        }

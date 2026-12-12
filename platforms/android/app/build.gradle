@@ -1,0 +1,127 @@
+plugins {
+    id 'com.android.application'
+}
+
+def product = new Properties()
+rootProject.file('../../version.properties').withInputStream { product.load(it) }
+def unsignedRelease = providers.gradleProperty('unsignedRelease').isPresent()
+def releaseSigningFile = rootProject.file(providers.environmentVariable('THKKD_SIGNING_FILE').getOrElse('keystore/signing.properties'))
+def releaseSigning = new Properties()
+if (!unsignedRelease && releaseSigningFile.isFile()) {
+    releaseSigningFile.withInputStream { releaseSigning.load(it) }
+}
+
+def validateReleaseSigning = tasks.register('validateReleaseSigning') {
+    doLast {
+        if (!releaseSigningFile.isFile()) {
+            throw new GradleException('缺少 keystore/signing.properties，无法签署 Release APK')
+        }
+    }
+}
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    if (!unsignedRelease) dependsOn validateReleaseSigning
+}
+
+def thirdParty = rootProject.file('../../third_party')
+def sdlSource = configurations.create('sdlSource') {
+    canBeConsumed = false
+    transitive = false
+}
+def sdlOverride = providers.environmentVariable('THKKD_SDL_ARCHIVE').orNull
+dependencies.add('sdlSource', sdlOverride ? files(sdlOverride) : 'org.libsdl:SDL3:3.4.22@zip')
+
+def sdlHash = 'a1835e60125cce9a84ebc6f8cc45895b548d6d4303ff6a35567440b21d3d0fe8'
+def sdl = layout.buildDirectory.dir('dependencies/sdl')
+def prepareSdl = tasks.register('prepareSdl') {
+    inputs.files(sdlSource)
+    inputs.property('sha256', sdlHash)
+    outputs.dir(sdl)
+    doLast {
+        def archive = sdlSource.singleFile
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(archive.bytes)
+        if (digest.encodeHex().toString() != sdlHash) {
+            throw new GradleException('SDL3 校验失败')
+        }
+        project.sync {
+            from zipTree(archive)
+            include '*/CMakeLists.txt', '*/cmake/**', '*/include/**', '*/src/**',
+                    '*/android-project/app/src/main/java/org/libsdl/**', '*/LICENSE.txt', '*/REVISION.txt'
+            includeEmptyDirs = false
+            eachFile { entry -> entry.path = entry.path.substring(entry.path.indexOf('/') + 1) }
+            into sdl
+        }
+    }
+}
+tasks.configureEach {
+    if (name.startsWith('configureCMake') || name == 'preBuild' || name.endsWith('JavaWithJavac')) dependsOn prepareSdl
+}
+def prepareAssets = tasks.register('prepareAssets', Sync) {
+    from(thirdParty) {
+        include 'x87/*', 'single_headers/LICENSE', 'FFmpeg-LGPL-2.1.txt', 'SDL3-LICENSE.txt',
+                'OFL-Unifont.txt', 'GARbro-LICENSE.txt'
+    }
+    from(new File(thirdParty, 'unifont/unifont.otf')) { into 'fonts' }
+    from rootProject.file('../../LICENSE')
+    into layout.buildDirectory.dir('gameAssets')
+}
+tasks.named('preBuild') { dependsOn prepareAssets }
+
+android {
+    namespace 'com.thkkd.android'
+    compileSdk 34
+    ndkVersion '28.2.13676358'
+
+    defaultConfig {
+        applicationId 'com.thkkd.android'
+        minSdk 24
+        targetSdk 34
+        versionCode product.versionCode.toInteger()
+        versionName product.version
+
+        ndk {
+            abiFilters 'arm64-v8a'
+        }
+
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_PLATFORM=android-24', '-DANDROID_STL=c++_static', '-DANDROID_ARM_NEON=TRUE'
+                abiFilters 'arm64-v8a'
+            }
+        }
+    }
+
+    signingConfigs {
+        release {
+            def storePath = releaseSigning.getProperty('storeFile')
+            storeFile storePath ? new File(releaseSigningFile.parentFile, storePath) : null
+            storePassword releaseSigning.getProperty('storePassword')
+            keyAlias releaseSigning.getProperty('keyAlias')
+            keyPassword releaseSigning.getProperty('keyPassword')
+        }
+    }
+
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('gameAssets')
+    sourceSets.main.java.srcDir sdl.map { it.dir('android-project/app/src/main/java') }
+
+    buildTypes {
+        release {
+            if (!unsignedRelease) signingConfig signingConfigs.release
+        }
+    }
+
+    externalNativeBuild {
+        cmake {
+            path '../../../CMakeLists.txt'
+            version '3.31.6'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+    }
+}

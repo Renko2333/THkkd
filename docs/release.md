@@ -1,0 +1,24 @@
+# 发布
+
+[Build](../.github/workflows/build.yml) 在分支推送和 Pull Request 时并行构建 Web 与未签名的 Android APK。日常构建不读取签名密钥，也不上传安装包。
+
+[Release Draft](../.github/workflows/release.yml) 由维护者手动运行。它使用当前提交的 [version.properties](../version.properties) 确定版本，将正式签名的 APK、静态 Web 包和 Windows 本地启动包上传到同一份草稿。
+
+## 首次配置
+
+使用 [GitHub CLI](https://cli.github.com/) 登录具有仓库管理权限的账号。在仓库根目录用 PowerShell 将现有签名库和配置写入两个 Actions 仓库机密。配置文件中的 `storeFile` 应为 `thkkd-release.jks`。
+
+```powershell
+$keys = (Resolve-Path .\platforms\android\keystore).Path
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$keys\thkkd-release.jks")) | gh secret set ANDROID_KEY_STORE
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$keys\signing.properties")) | gh secret set ANDROID_KEY_PROPERTIES
+```
+
+在 Settings → Secrets and variables → Actions → Repository secrets 可查看这两个名称。创建草稿使用 GitHub 内置令牌，无需另配发布令牌。
+
+## 发布新版本
+
+1. 确认 `version` 是待发布的版本号，`versionCode` 高于上一个正式 APK。将改动推送到 `main`。
+2. 在 GitHub 打开 Actions → Release Draft → Run workflow，选择 `main` 并运行。版本号 `1.1.0` 对应标签 `v1.1.0`，无需提前打标签。
+3. 构建成功后进入 Releases，打开草稿，核对版本和三个附件。点击编辑，在[安装和操作说明](../.github/release-notes.md)前写入更新日志。
+4. 点击 **Publish release** 公开版本。需要稍后发布时点击 **Save draft**。

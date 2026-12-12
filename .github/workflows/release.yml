@@ -1,0 +1,37 @@
+name: Release Draft
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build-web
+
+      - name: Restore Android signing files
+        shell: bash
+        env:
+          ANDROID_KEY_STORE: ${{ secrets.ANDROID_KEY_STORE }}
+          ANDROID_KEY_PROPERTIES: ${{ secrets.ANDROID_KEY_PROPERTIES }}
+        run: |
+          printf '%s' "${ANDROID_KEY_STORE:?Missing ANDROID_KEY_STORE}" | base64 --decode > "$RUNNER_TEMP/thkkd-release.jks"
+          printf '%s' "${ANDROID_KEY_PROPERTIES:?Missing ANDROID_KEY_PROPERTIES}" | base64 --decode > "$RUNNER_TEMP/signing.properties"
+
+      - uses: ./.github/actions/build-android
+        env:
+          THKKD_SIGNING_FILE: ${{ runner.temp }}/signing.properties
+
+      - name: Create release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(sed -n 's/^version=//p' version.properties)"
+          gh release create "$tag" --draft --target "$GITHUB_SHA" \
+            --title "東方海恵堂 $tag" --notes-file .github/release-notes.md \
+            dist/*-Android-arm64.apk dist/*.zip

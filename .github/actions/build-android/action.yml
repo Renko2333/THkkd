@@ -1,0 +1,20 @@
+name: Build Android
+description: 使用 Gradle 构建 arm64 APK
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: '17'
+    - name: Build Android APK
+      shell: bash
+      run: |
+        sdkmanager 'platforms;android-34' 'build-tools;34.0.0' 'ndk;28.2.13676358' 'cmake;3.31.6'
+        if [[ -n "${THKKD_SIGNING_FILE:-}" ]]; then
+          (cd platforms/android && ./gradlew --no-daemon assembleRelease)
+          python3 package.py android
+        else
+          (cd platforms/android && ./gradlew --no-daemon assembleRelease -PunsignedRelease)
+          python3 package.py android --unsigned
+        fi

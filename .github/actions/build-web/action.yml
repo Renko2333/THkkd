@@ -1,0 +1,27 @@
+name: Build Web
+description: 构建静态站点和 Windows 本地启动包
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: '24.19.0'
+    - name: Install Web toolchain
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y mono-mcs ninja-build
+        python3 -m venv "$RUNNER_TEMP/cmake-env"
+        "$RUNNER_TEMP/cmake-env/bin/pip" install cmake==3.31.6
+        echo "$RUNNER_TEMP/cmake-env/bin" >> "$GITHUB_PATH"
+        git clone --depth 1 --branch 6.0.9 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+        cd "$RUNNER_TEMP/emsdk"
+        ./emsdk install 6.0.9
+        ./emsdk activate 6.0.9
+    - name: Build Web packages
+      shell: bash
+      run: |
+        source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+        npm ci --prefix platforms/web --ignore-scripts
+        node platforms/web/build.mjs
+        python3 package.py web

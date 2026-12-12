@@ -1,0 +1,50 @@
+#pragma once
+#include "runtime/host/PlatformBackend.hpp"
+#include "runtime/input/DirectInput.hpp"
+#include "runtime/render/RenderQueue.hpp"
+#include <cstdint>
+#include <memory>
+#include <string>
+
+namespace kaikeidou {
+
+class GameRunner {
+public:
+    GameRunner();
+    ~GameRunner();
+
+    int start(const std::string& save_root, IPlatformBackend* backend);
+    void stop();
+    int step();
+    int restart_stage();
+    int open_replay(const std::string& rel_replay_path);
+
+    bool is_running() const noexcept;
+    std::uint32_t read_word(std::uint32_t address) const;
+    void set_high_refresh(bool enabled);
+    void set_always_hitbox(bool enabled);
+    bool always_hitbox() const noexcept;
+    bool high_refresh() const noexcept;
+
+    const RenderFrameHeader& render_header() const noexcept;
+    const RenderQueue& render_queue() const noexcept;
+    DirectMotionState& motion();
+    DirectInputBuffer& direct_input() noexcept;
+    void set_graph_meta(std::uint32_t handle, std::uint32_t tex_id,
+                        float w, float h, float u0, float v0, float du, float dv,
+                        bool has_alpha, bool is_video);
+    void remove_graph_meta(std::uint32_t handle);
+    void clear_graphs();
+
+    const std::string& last_error() const noexcept { return error_; }
+
+private:
+    struct Impl;
+    std::unique_ptr<Impl> impl_;
+    std::string save_root_;
+    std::string error_;
+    bool high_refresh_ = false;
+    bool always_hitbox_ = false;
+};
+
+} // namespace kaikeidou

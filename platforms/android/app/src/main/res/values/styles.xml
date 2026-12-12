@@ -1,0 +1,15 @@
+<resources>
+    <style name="GameTheme" parent="android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:alertDialogTheme">@style/GameDialog</item>
+        <item name="android:colorAccent">#B8D6DB</item>
+        <item name="android:colorControlActivated">#B8D6DB</item>
+        <item name="android:colorControlNormal">#869DAC</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <style name="GameDialog" parent="android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_background</item>
+        <item name="android:colorAccent">#B8D6DB</item>
+        <item name="android:textColorPrimary">#F0FAFF</item>
+        <item name="android:backgroundDimAmount">0.75</item>
+    </style>
+</resources>

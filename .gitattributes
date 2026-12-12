@@ -1,0 +1,6 @@
+# 保持工程及资源原字节，避免自动转换换行。
+* -text
+src/runtime/render/NativeDisplay* whitespace=cr-at-eol
+src/runtime/render/NativeRender*.cpp whitespace=cr-at-eol
+platforms/android/gradlew.bat whitespace=cr-at-eol
+third_party/** linguist-vendored -whitespace

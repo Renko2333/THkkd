@@ -34,7 +34,6 @@ public class ThkkdActivity extends SDLActivity {
     static native String nativeImportFiles(String[] filePaths, String assetsDir, ImportProgressCallback callback);
     static native void nativeSetOptions(boolean highRefresh, boolean hitbox, boolean music,
         boolean touch, int mode, boolean holdFire, boolean slowToggle, boolean doubleTapBomb, int sensitivity);
-    static native void nativeRestartStage();
     static native void nativeReload();
     static native void nativeEditLayout();
     static native void nativeSetModal(boolean modal);
@@ -87,10 +86,6 @@ public class ThkkdActivity extends SDLActivity {
 
     public void promptImportFromNative() {
         runOnUiThread(() -> importer.prompt());
-    }
-
-    public void restartUnavailable() {
-        runOnUiThread(() -> Toast.makeText(this, "请先在关卡中暂停。", Toast.LENGTH_SHORT).show());
     }
 
     public void replayFailed() {

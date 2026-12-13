@@ -71,16 +71,15 @@ int GameRunner::step() {
     return 0;
 }
 
-int GameRunner::restart_stage() {
-    if (!impl_->game) return 0;
+void GameRunner::restart_stage() {
+    if (!impl_->game) return;
     auto& memory = impl_->game->memory();
-    if (memory.word(0xa8ce58) != 100 || memory.word(0xa78e2c) != 1) return 0;
+    if (memory.word(0xa8ce58) != 100 || memory.word(0xa78e2c) != 1) return;
     motion().reset_recording();
     memory.word(0xa87f50, 2);
     memory.word(0xa87f48, 2);
     memory.word(0xa87f4c, 0);
     memory.reconcile();
-    return 1;
 }
 
 unsigned GameRunner::input_scene() const noexcept {

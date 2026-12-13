@@ -204,10 +204,9 @@ void Menu::render(thkkd::GameSession& game, SDL_Window* window, const Settings& 
             row(Option::smooth, 74, 0);
             row(Option::hitbox, 74, 1);
             row(Option::music, 74, 2);
-            action({76, 309, 376, 45}, label(Option::play), {Action::Replay});
-            action({76, 361, 376, 45}, label(Option::data), {Action::Library});
-            action({76, 413, 376, 45}, label(Option::restart), {Action::Restart});
-            action({76, 465, 376, 45}, label(Option::reimport), {Action::Assets});
+            action({76, 321, 376, 55}, label(Option::play), {Action::Replay});
+            action({76, 388, 376, 55}, label(Option::data), {Action::Library});
+            action({76, 455, 376, 55}, label(Option::reimport), {Action::Assets});
             row(Option::touch, 506, 0);
             row(Option::mode, 506, 1, touch);
             row(Option::holdFire, 506, 2, touch);

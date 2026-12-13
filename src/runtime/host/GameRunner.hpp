@@ -16,7 +16,6 @@ public:
     int start(const std::string& save_root, IPlatformBackend* backend);
     void stop();
     int step();
-    int restart_stage();
     enum Scene : unsigned { Gameplay = 1, Dialogue = 2, Replay = 4 };
     unsigned input_scene() const noexcept;
     void route_input(unsigned buttons, bool release_confirm, unsigned scene);
@@ -43,6 +42,7 @@ public:
     const std::string& last_error() const noexcept { return error_; }
 
 private:
+    void restart_stage();
     struct Impl;
     std::unique_ptr<Impl> impl_;
     std::string save_root_;

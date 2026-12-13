@@ -223,7 +223,6 @@ final class Settings {
             switch (id) {
                 case "play": action(col, label, () -> owner.documents.pick(Documents.REPLAY)); break;
                 case "data": action(col, label, this::showData); break;
-                case "restart": action(col, label, () -> { ThkkdActivity.nativeRestartStage(); close(); }); break;
                 case "reimport": action(col, label, () -> owner.documents.pick(Documents.ASSETS)); break;
                 case "edit": action(col, label, () -> { ThkkdActivity.nativeEditLayout(); close(); }); break;
                 case "mode": movement(col, label, item.optJSONArray("choices")); break;

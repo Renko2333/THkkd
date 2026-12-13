@@ -106,10 +106,6 @@ JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetOptions(
     g_bridge.settings_dirty.store(true, std::memory_order_release);
 }
 
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeRestartStage(JNIEnv*, jclass) {
-    g_bridge.restart_stage = true;
-}
-
 JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeReload(JNIEnv*, jclass) {
     g_bridge.reload_game = true;
 }

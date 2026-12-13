@@ -5,7 +5,7 @@
 namespace desktop {
 enum class Page { Closed, Start, Settings, Library, Confirm, Busy };
 enum class Action {
-    None, Back, Assets, Replay, Library, Restart, Edit, Toggle, Fullscreen,
+    None, Back, Assets, Replay, Library, Edit, Toggle, Fullscreen,
     Restore, Export, Play, Download, Erase, Previous, Next, Accept, Cancel
 };
 

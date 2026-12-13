@@ -20,7 +20,6 @@ struct SharedBridge {
 
     std::atomic<bool> env_ready{false};
     std::atomic<bool> reload_game{false};
-    std::atomic<bool> restart_stage{false};
     std::atomic<bool> edit_layout_req{false};
 
     thkkd::GameOptions options{};

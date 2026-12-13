@@ -45,7 +45,6 @@ function sync(restore = false) {
 }
 
 const input = new Input();
-input.onRestart = () => core?._thkkd_restart() === 1;
 
 const presentationClock = new PresentationClock();
 

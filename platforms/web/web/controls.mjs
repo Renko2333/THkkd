@@ -116,10 +116,6 @@ export function controls(input, display, actions) {
   $('menu').onclick = () => { if (!editing) show(); };
   $('reimport').onclick = $('choose').onclick = () => $('archives').click();
   $('play').onclick = () => $('replay').click();
-  $('restart').onclick = () => {
-    if (!input.onRestart()) status.textContent = '请先在关卡中暂停。';
-    else close();
-  };
   async function transfer(task, resume = false) {
     if (transferring) return;
     status.textContent = '';

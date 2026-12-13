@@ -136,12 +136,6 @@ bool GameSession::open_replay(const std::string& path) {
     return true;
 }
 
-bool GameSession::restart() {
-    if (!core_.restart_stage()) return false;
-    renderer_.invalidate_serial();
-    return true;
-}
-
 void GameSession::draw(float extra) {
     renderer_.present(core_.render_queue(), extra,
         [&](std::uint32_t h, int ds) { return backend_.resolve_font(h, ds); },

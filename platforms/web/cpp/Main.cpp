@@ -131,5 +131,4 @@ EMSCRIPTEN_KEEPALIVE const char* thkkd_export_saves() {
     transfer_result = thkkd::UserData(save_root).export_zip("/transfer/THkkd-saves.zip", skipped_replays);
     return transfer_result.c_str();
 }
-EMSCRIPTEN_KEEPALIVE int thkkd_restart() { return runner.restart_stage(); }
 }

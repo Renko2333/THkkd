@@ -95,9 +95,6 @@ int run(SDL_Window* window) {
             SDL_Delay(32);
             continue;
         }
-        if (g_bridge.restart_stage.load() && g_bridge.restart_stage.exchange(false) && !game.restart()) {
-            call_java_activity_void("restartUnavailable");
-        }
         if (g_bridge.replay_pending.load()) {
             std::string path;
             {

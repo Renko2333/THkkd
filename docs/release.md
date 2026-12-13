@@ -4,6 +4,12 @@
 
 [Release Draft](../.github/workflows/release.yml) 由维护者在 `main` 分支手动运行。四个平台从同一次提交构建。Android 任务使用仓库机密签名，各任务将打包结果临时保留一天。全部成功后，由 GitHub Actions 创建带四个附件的草稿。只有创建草稿的任务申请仓库写权限。
 
+## 版本管理
+
+[version.properties](../version.properties) 中的 `version` 是四个平台共用的版本号。准备一次正式发布时统一确定，日常提交、修复和重建同一草稿时沿用这个版本号。已发布的版本保留原标签和附件。
+
+`versionCode` 是 Android 的安装序号。制作覆盖安装包时，沿用原包名和签名，并将安装序号设为高于上一正式包和同签名测试包的值。
+
 ## 首次配置
 
 使用 [GitHub CLI](https://cli.github.com/) 登录具有仓库管理权限的账号。在仓库根目录用 PowerShell 将现有签名库和配置写入两个 Actions 仓库机密。配置文件中的 `storeFile` 应为 `thkkd-release.jks`。
@@ -18,8 +24,8 @@ $keys = (Resolve-Path .\platforms\android\keystore).Path
 
 ## 发布新版本
 
-1. 确认 `version` 是待发布的版本号，更新已有版本时递增 `versionCode`。将改动推送到 `main`，检查该提交的四个平台构建结果。
-2. 在 GitHub 打开 Actions → Release Draft → Run workflow，选择 `main` 并运行。版本号 `1.3.0` 对应标签 `v1.3.0`，无需提前打标签。
+1. 核对待发布版本和 Android 安装序号。将改动推送到 `main`，检查该提交的四个平台构建结果。
+2. 在 GitHub 打开 Actions → Release Draft → Run workflow，选择 `main` 并运行。工作流给版本号加上前缀 `v` 作为标签名，无需提前打标签。
 3. 构建成功后进入 Releases，打开草稿，核对版本和四个附件，编辑[发布说明](../.github/release-notes.md)。
 4. 点击 **Publish release** 公开版本。需要稍后发布时点击 **Save draft**。
 

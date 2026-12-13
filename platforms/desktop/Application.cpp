@@ -87,10 +87,6 @@ void Application::perform(Command cmd) {
     case Action::Library: show(Page::Library); break;
     case Action::Toggle: config_.adjust(static_cast<Option>(cmd.index), cmd.direction); break;
     case Action::Fullscreen: toggle_fullscreen(); break;
-    case Action::Restart:
-        if (game_.restart()) close();
-        else menu_.message = "请先在关卡中暂停。";
-        break;
     case Action::Edit:
         close();
         game_.edit_layout();

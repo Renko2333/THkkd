@@ -19,7 +19,6 @@ public:
     void configure(const GameOptions& options);
     bool suspend(bool suspended);
     bool open_replay(const std::string& path);
-    bool restart();
     int frame();
     void present_still(const Overlay* overlay = nullptr);
     TextAtlas& text() noexcept { return text_; }

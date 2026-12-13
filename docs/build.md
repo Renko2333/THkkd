@@ -6,7 +6,7 @@
 
 安装 Node.js 24、Python 3.11 或更新版本、Emscripten SDK 6.0.9、CMake 3.31.6 和 Ninja。激活 SDK 并载入 `emsdk_env`，确认 `EMSDK` 指向 SDK 根目录，`cmake`、`ninja` 和 `emcc` 均在 PATH 中。
 
-按 [Web 构建步骤](../README.md#web)安装依赖并编译。npm 根据[锁文件](../platforms/web/package-lock.json)校验 FFmpeg。再次编译时，依赖未变可直接运行 `node platforms/web/build.mjs`。
+执行 [Web 构建命令](../README.md#web)。CMake 分别生成游戏、资源导入器和视频解码器，打包脚本将三个模块与网页文件写入 `build/runtime/`。视频在独立 Worker 中播放时解码。
 
 ### 运行 Web 版
 
@@ -30,10 +30,9 @@
 
 ## 离线构建
 
-首次联网时完整构建一次目标平台和所需的构建类型，保留已安装的工具链和依赖缓存。Web 成品包含本地资源导入所需的 FFmpeg 模块，运行时无需访问 npm。
+Web 的视频解码库随源码提供。准备好 Emscripten SDK、Node.js、Python、CMake 和 Ninja 后可直接离线构建。需要更换媒体库时，参见[重建方法](../THIRD_PARTY.md#重建媒体库)。
 
-- Web 重新安装依赖时执行 `npm ci --prefix platforms/web --offline --ignore-scripts`。向其他机器迁移时，可先用 `npm cache add <本地包路径>` 导入和锁文件匹配的 `@ffmpeg/core` 原始 npm 压缩包。
-- Android 在 `platforms/android` 目录执行 `./gradlew --offline assembleDebug`。使用本地 SDL3 官方 ZIP 时，将 `THKKD_SDL_ARCHIVE` 设为该文件的绝对路径。两种来源使用相同的校验值。
+Android 先联网构建一次所需的构建类型，保留工具链和依赖缓存。离线时在 `platforms/android` 目录执行 `./gradlew --offline assembleDebug`。使用本地 SDL3 官方 ZIP 时，将 `THKKD_SDL_ARCHIVE` 设为该文件的绝对路径。两种来源使用相同的校验值。
 
 迁移 Android 构建环境时，在同一操作系统上安装相同版本的 JDK 和 SDK 工具。停止 Gradle 后，复制 Gradle 用户目录中的 `wrapper/dists/gradle-8.11.1-bin` 和 `caches/modules-2`，跳过锁文件和 `gc.properties`。将 `GRADLE_USER_HOME` 指向包含 `wrapper` 和 `caches` 的目录。Wrapper 首次启动需要本地发行包，`--offline` 只控制 Gradle 启动后的依赖解析。
 

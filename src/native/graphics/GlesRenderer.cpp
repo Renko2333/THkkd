@@ -290,7 +290,7 @@ void GlesRenderer::shutdown() {
     uploaded_serial_ = UINT32_MAX;
 }
 
-std::uint32_t GlesRenderer::create_texture(int w, int h, const std::uint8_t* rgba) {
+std::uint32_t GlesRenderer::create_texture(int w, int h, const std::uint8_t* rgba, std::uint32_t restore_id) {
     GLuint tex = 0;
     glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);
@@ -300,6 +300,11 @@ std::uint32_t GlesRenderer::create_texture(int w, int h, const std::uint8_t* rgb
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    if (restore_id) {
+        if (textures_.size() <= restore_id) textures_.resize(restore_id + 1);
+        textures_[restore_id] = tex;
+        return restore_id;
+    }
     textures_.push_back(tex);
     return static_cast<std::uint32_t>(textures_.size() - 1);
 }
@@ -308,7 +313,7 @@ void GlesRenderer::update_texture(std::uint32_t tex_id, int w, int h, const std:
     if (tex_id == 0 || tex_id >= textures_.size() || textures_[tex_id] == 0) return;
     glBindTexture(GL_TEXTURE_2D, textures_[tex_id]);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 }
 
 void GlesRenderer::delete_texture(std::uint32_t tex_id) {

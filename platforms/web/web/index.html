@@ -12,10 +12,10 @@
 <main id="stage">
   <canvas width="640" height="480" tabindex="0" aria-label="東方海恵堂"></canvas>
   <nav id="pad" hidden aria-label="触控按键">
-    <button id="fire" data-key="KeyZ">开火<small>Z</small></button>
-    <button id="bomb" data-key="KeyX">符卡<small>X</small></button>
-    <button id="pause" data-key="Escape">ESC</button>
-    <button id="focus" data-key="ShiftLeft">低速<small>Shift</small></button>
+    <button id="fire">开火<small>Z</small></button>
+    <button id="bomb">符卡<small>X</small></button>
+    <button id="pause">ESC</button>
+    <button id="focus">低速<small>Shift</small></button>
     <button id="menu" aria-label="游戏设置">设置</button>
     <button id="done" hidden>完成</button>
     <button id="reset" hidden>重置</button>
@@ -27,6 +27,16 @@
 <dialog aria-labelledby="heading">
   <header><h1 id="heading" tabindex="-1" autofocus>東方海恵堂</h1><button hidden id="close" aria-label="返回游戏">返回游戏</button></header>
   <section id="settings" hidden></section>
+  <section id="library" hidden>
+    <div class="transfer">
+      <button id="restore">导入存档</button>
+      <button id="export">导出存档</button>
+      <input type="file" accept=".zip,.dat,.txt" multiple hidden id="saves">
+    </div>
+    <p>存档 ZIP 包含游戏进度、成绩和录像。也可导入原版存档文件。</p>
+    <h2>录像</h2>
+    <div id="recordings"></div>
+  </section>
   <button hidden id="again">重新启动</button>
   <section id="install">
     <p>选择原版 <b>dat.dxa</b> 和 <b>bgm.dxa</b><br>或包含两者的 ZIP 文件</p>

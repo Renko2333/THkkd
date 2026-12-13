@@ -1,21 +1,17 @@
-import { Renderer, rgb } from './renderer.mjs';
+import { Renderer } from './renderer.mjs';
+import { Movies } from './movies.mjs';
 import { PresentationStats } from './presentation-stats.mjs';
 import { TextRenderer, defaultFont, fontStyle } from './text.mjs';
 
 const normalized = name => name.replaceAll('\\', '/').replace(/^\.\//, '').replace(/^assets\//, '').toLowerCase();
-const bits = new DataView(new ArrayBuffer(8));
-const f = value => { bits.setUint32(0, value, true); return bits.getFloat32(0, true); };
-const d = (lo, hi) => { bits.setUint32(0, lo, true); bits.setUint32(4, hi, true); return bits.getFloat64(0, true); };
 const signed = value => value | 0;
 
 export class Platform {
-  constructor(canvas, input, emit) {
+  constructor(canvas, emit) {
     this.renderer = new Renderer(canvas);
-    this.input = input;
     this.emit = emit;
     this.assets = new Map();
-    this.graphs = new Map();
-    this.videoGraphs = new Set();
+    this.movies = new Movies(this);
     this.sounds = new Map();
     this.fonts = new Map([
       [0, defaultFont()],
@@ -64,7 +60,6 @@ export class Platform {
     this.urls = [];
     this.presented = 0;
     this.seed = 0x6d2b79f5;
-    this.viewport = null;
   }
 
   bindWasm(core) {
@@ -75,32 +70,6 @@ export class Platform {
       const size = (handle !== 0 && this.fonts.has(handle)) ? style.size : (defaultSize || this.defaultSize);
       return { style, size };
     });
-  }
-
-  syncVideoGraph(graph) {
-    const v = graph?.video;
-    if (!v || v.readyState < 2 || v.videoWidth <= 0 || v.videoHeight <= 0) return;
-    if (graph.width !== v.videoWidth || graph.height !== v.videoHeight || !graph.hasDimensions) {
-      graph.width = v.videoWidth;
-      graph.height = v.videoHeight;
-      graph.hasDimensions = true;
-      this.core?._thkkd_set_graph_meta(graph.handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, 0, 1);
-    }
-    if (v.currentTime !== graph.uploadedTime) {
-      if (!graph.hasUploaded) {
-        graph.hasUploaded = true;
-        this.core?._thkkd_set_graph_meta(graph.handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, 0, 1);
-      }
-      const gl = this.renderer.gl;
-      gl.bindTexture(gl.TEXTURE_2D, graph.texture);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v);
-      graph.uploadedTime = v.currentTime;
-    }
-  }
-
-  syncVideos() {
-    if (!this.videoGraphs.size) return;
-    for (const graph of this.videoGraphs) this.syncVideoGraph(graph);
   }
 
   async load(buffer, progress = () => {}) {
@@ -142,17 +111,7 @@ export class Platform {
       const graph = await this.uploadImage(asset.blob, asset.file.split('.').pop(), asset.graph.texId);
       Object.assign(asset.graph, graph);
     }
-    for (const graph of this.graphs.values()) {
-      if (graph.video) {
-        const fresh = this.renderer.texture({ width: 1, height: 1, data: new Uint8Array(4) }, graph.texId);
-        graph.texture = fresh.texture;
-        graph.uploadedTime = -1;
-        graph.hasUploaded = false;
-      } else {
-        graph.texture = this.renderer.texturesById[graph.texId];
-      }
-    }
-    this.syncVideos();
+    this.movies.restore();
   }
 
   async loadEntries(entries, progress) {
@@ -165,6 +124,9 @@ export class Platform {
           item.blob = blob;
           item.graph = await this.uploadImage(blob, ext);
           item.graph.alpha = item.intrinsicAlpha;
+        } else if (ext === 'wmv') {
+          this.movies.prepare();
+          item.blob = blob;
         } else if (ext === 'wav') {
           item.buffer = await this.context.decodeAudioData(await blob.arrayBuffer());
         } else {
@@ -182,12 +144,6 @@ export class Platform {
     const a = this.assets.get(normalized(name));
     if (!a) throw Error('缺少资源：' + name);
     return a;
-  }
-
-  graph(handle) {
-    const graph = this.graphs.get(handle);
-    if (graph?.video) this.syncVideoGraph(graph);
-    return graph;
   }
 
   stopSound(sound) {
@@ -210,11 +166,9 @@ export class Platform {
       sound.audio.loop = !!(mode & 2);
       if (restart) sound.audio.currentTime = 0;
       sound.playing = true;
-      if (this.silent) { if (restart) sound.seekTime = 0; sound.playing = true; return 0; }
       this.playMedia(sound);
       return 0;
     }
-    if (this.silent) return 0;
     if (sound.node) this.stopSound(sound);
     if (restart) sound.offset = 0;
     const node = this.context.createBufferSource();
@@ -234,7 +188,7 @@ export class Platform {
   }
 
   playMedia(media) {
-    if (this.silent || this.suspended || this.playbackPaused || (media.bgm && !this.music)) return;
+    if (this.suspended || (media.bgm && !this.music)) return;
     const serial = media.playSerial = (media.playSerial || 0) + 1, element = media.audio || media.video;
     element.play().then(() => {
       if (media.audio && media.playSerial === serial && media.failure) {
@@ -242,7 +196,7 @@ export class Platform {
         this.emit('audio-health', this.audioHealth());
       }
     }).catch(error => {
-      if (media.playSerial !== serial || !media.playing || this.silent || this.suspended || this.playbackPaused) return;
+      if (media.playSerial !== serial || !media.playing || this.suspended) return;
       if (media.audio) {
         media.failure = { state: error.name === 'NotAllowedError' ? 'blocked' : 'error', error: String(error) };
         this.emit('audio-health', this.audioHealth());
@@ -258,30 +212,15 @@ export class Platform {
   }
 
   call(api, a, t, bytes) {
-    const g = h => this.graph(h), n = i => signed(a[i]);
+    const n = i => signed(a[i]);
     switch (api) {
-    case 0x43da40: return this.input.padState();
     case 0x43c090: {
       const asset = this.asset(t[0]), handle = this.next++;
       if (asset.graph) {
-        const graph = { ...asset.graph };
-        this.graphs.set(handle, graph);
-        this.core?._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
-      } else if (asset.file.endsWith('.webm')) {
-        const video = document.createElement('video');
-        video.src = asset.url;
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'auto';
-        video.load();
-        const texGraph = this.renderer.texture({ width: 1, height: 1, data: new Uint8Array([0, 0, 0, 255]) });
-        const graph = { ...texGraph, handle, video, width: 0, height: 0, alpha: false, playing: false, seekTime: 0, uploadedTime: -1, hasDimensions: false, hasUploaded: false };
-        this.graphs.set(handle, graph);
-        this.videoGraphs.add(graph);
-        this.core?._thkkd_set_graph_meta(handle, 0, 0, 0, 0, 0, 1, 1, 0, 1);
-        video.addEventListener('loadeddata', () => { if (this.graphs.has(handle)) this.syncVideoGraph(graph); });
-        video.addEventListener('seeked', () => { if (this.graphs.has(handle)) this.syncVideoGraph(graph); });
-        video.addEventListener('error', () => { if (video.getAttribute('src')) this.emit('error', { error: '视频资源解码失败：' + t[0] }); });
+        const graph = asset.graph;
+        this.core._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
+      } else if (asset.file.endsWith('.wmv') || asset.file.endsWith('.webm')) {
+        this.movies.open(handle, asset);
       } else {
         throw Error('图像格式无效：' + t[0]);
       }
@@ -293,8 +232,7 @@ export class Platform {
       for (let i = 0; i < a[0]; i++) {
         const h = this.next++;
         const x = (i % a[1]) * a[3], y = Math.floor(i / a[1]) * a[4], w = a[3], hpx = a[4];
-        const graph = { ...asset.graph, x, y, w, h: hpx };
-        this.graphs.set(h, graph);
+        const graph = asset.graph;
         this.divHandles.push(h);
         this.core?._thkkd_set_graph_meta(
           h, graph.texId, w, hpx,
@@ -305,12 +243,7 @@ export class Platform {
       return 0;
     }
     case 0x403e20: {
-      const graph = this.graphs.get(a[0]);
-      if (graph) {
-        this.videoGraphs.delete(graph);
-        this.releaseGraph(graph);
-        this.graphs.delete(a[0]);
-      }
+      this.movies.close(a[0]);
       this.core?._thkkd_remove_graph_meta(a[0]);
       return 0;
     }
@@ -340,7 +273,7 @@ export class Platform {
         audio.preload = 'auto';
         const gain = this.context.createGain();
         gain.connect(this.bgmGain);
-        const sound = { bgm: true, audio, playing: false, seekTime: 0, gain };
+        const sound = { bgm: true, audio, playing: false, gain };
         audio.addEventListener('ended', () => { sound.playing = false; });
         audio.addEventListener('error', () => {
           sound.failure = { state: 'error', error: '音乐资源解码失败：' + t[0] };
@@ -369,12 +302,12 @@ export class Platform {
     }
     case 0x43fd40: { const s = this.sounds.get(a[1]); if (s) s.gain.gain.value = Math.min(255, a[0]) / 255; return 0; }
     case 0x440240: { const s = this.sounds.get(a[0]); if (s) this.stopSound(s); return 0; }
-    case 0x441b20: { const s = this.sounds.get(a[0]); return s?.audio && this.music && !this.silent ? +(!s.audio.paused && !s.audio.ended) : +!!s?.playing; }
+    case 0x441b20: { const s = this.sounds.get(a[0]); return s?.audio && this.music ? +(!s.audio.paused && !s.audio.ended) : +!!s?.playing; }
     case 0x4425f0: return this.playSound(this.sounds.get(a[0]), a[1], a[2]);
-    case 0x406770: { const graph = g(a[0]); if (graph?.video) { graph.seekTime = a[1] / 1000; if (!this.silent) graph.video.currentTime = graph.seekTime; } return 0; }
-    case 0x406690: { const graph = g(a[0]), v = graph?.video; if (v) { v.loop = !!(a[1] & 2); graph.playing = true; this.playMedia(graph); } return 0; }
-    case 0x406700: { const graph = g(a[0]); if (graph?.video) { graph.playSerial = (graph.playSerial || 0) + 1; graph.playing = false; graph.video.pause(); } return 0; }
-    case 0x4067e0: { const graph = g(a[0]), v = graph?.video; return +(!!v && (this.silent ? graph.playing : !v.paused && !v.ended)); }
+    case 0x406770: this.movies.seek(a[0], a[1]); return 0;
+    case 0x406690: this.movies.setPlaying(a[0], true, !!(a[1] & 2)); return 0;
+    case 0x406700: this.movies.setPlaying(a[0], false); return 0;
+    case 0x4067e0: return +!!this.movies.active.get(a[0])?.playing;
     case 0x466760: this.seed ^= this.seed << 13; this.seed ^= this.seed >>> 17; this.seed ^= this.seed << 5; return (this.seed >>> 0) % (a[0] + 1);
     case 0x443d80: case 0x40db50: case 0x41f450: case 0x42e940: case 0x4463a0: case 0x446510: case 0x4494c0: case 0x444500: case 0x444530: case 0x444540: return 0;
     default: throw Error('未实现的浏览器平台调用：0x' + api.toString(16));
@@ -384,52 +317,19 @@ export class Platform {
   async suspend() {
     this.suspended = true;
     this.mediaEpoch = (this.mediaEpoch || 0) + 1;
-    this.pausedAudio = [];
     for (const sound of this.sounds.values()) if (sound.audio) { sound.playSerial = (sound.playSerial || 0) + 1; sound.audio.pause(); }
-    for (const graph of this.graphs.values()) if (graph.video) { graph.playSerial = (graph.playSerial || 0) + 1; graph.video.pause(); }
+    this.movies.syncPlayback();
     if (this.context.state !== 'closed') await this.context.suspend();
   }
 
   async resume() {
     this.suspended = false;
+    this.movies.syncPlayback();
     const epoch = this.mediaEpoch = (this.mediaEpoch || 0) + 1;
     if (this.context.state === 'closed') return;
     await this.context.resume();
     if (epoch !== this.mediaEpoch || this.suspended) return;
     for (const sound of this.sounds.values()) if (sound.audio && sound.playing) this.playMedia(sound);
-    for (const graph of this.graphs.values()) if (graph.video && graph.playing) this.playMedia(graph);
-    this.pausedAudio = [];
-  }
-
-  setSeeking(value) {
-    if (this.silent === value) return;
-    this.silent = value;
-    for (const sound of this.sounds.values()) {
-      if (sound.bgm && sound.audio) {
-        if (value) { sound.playSerial = (sound.playSerial || 0) + 1; sound.seekTime = sound.audio.currentTime; if (!sound.audio.paused) { sound.playing = true; sound.audio.pause(); } }
-        else if (sound.playing) { const seek = () => { sound.audio.currentTime = sound.seekTime || 0; this.playMedia(sound); }; if (sound.audio.readyState) seek(); else sound.audio.addEventListener('loadedmetadata', seek, { once: true }); }
-      } else if (sound.node && !sound.node.loop) this.stopSound(sound);
-    }
-    for (const graph of this.graphs.values()) if (graph.video) {
-      if (value) { graph.playSerial = (graph.playSerial || 0) + 1; graph.seekTime = graph.video.currentTime; if (!graph.video.paused) { graph.playing = true; graph.video.pause(); } }
-      else { const seek = () => { graph.video.currentTime = graph.seekTime || 0; if (graph.playing) this.playMedia(graph); }; if (graph.video.readyState) seek(); else graph.video.addEventListener('loadedmetadata', seek, { once: true }); }
-    }
-  }
-
-  seekAudioTick() {
-    if (!this.silent) return;
-    for (const sound of this.sounds.values()) if (sound.bgm && sound.playing && sound.audio) { sound.seekTime = (sound.seekTime || 0) + 1 / 60; if (Number.isFinite(sound.audio.duration) && sound.seekTime >= sound.audio.duration) { if (sound.audio.loop) sound.seekTime %= sound.audio.duration; else sound.playing = false; } }
-    for (const graph of this.graphs.values()) if (graph.video && graph.playing) { graph.seekTime = (graph.seekTime || 0) + 1 / 60; if (Number.isFinite(graph.video.duration) && graph.seekTime >= graph.video.duration) { if (graph.video.loop) graph.seekTime %= graph.video.duration; else graph.playing = false; } }
-  }
-
-  releaseGraph(graph) {
-    if (!graph?.video) return;
-    graph.playSerial = (graph.playSerial || 0) + 1;
-    graph.playing = false;
-    graph.video.pause();
-    graph.video.removeAttribute('src');
-    graph.video.load();
-    this.renderer.releaseTexture(graph);
   }
 
   resetGame() {
@@ -441,19 +341,14 @@ export class Platform {
     }
     this.sounds.clear();
     this.missingMusic?.clear();
-    for (const graph of this.graphs.values()) this.releaseGraph(graph);
-    this.graphs.clear();
-    this.videoGraphs.clear();
+    this.movies.clear();
     this.core?._thkkd_clear_graphs?.();
     this.renderer.clear();
-    this.viewport = null;
     this.fonts = new Map([
       [0, defaultFont()],
       [0xffffffff, { size: 12, weight: 400, edge: 1, antialias: true, italic: false }],
     ]);
     this.defaultSize = 16;
-    this.playbackPaused = false;
-    this.pausedAudio = [];
     if (this.fpsLabel) this.fpsLabel.hidden = true;
   }
 
@@ -461,6 +356,7 @@ export class Platform {
     this.resetGame();
     removeEventListener('resize', this.fitFPS);
     if (this.fpsLabel) this.fpsLabel.hidden = true;
+    this.movies.worker?.terminate();
     await this.context.close();
     this.textRenderer.destroy();
     this.renderer.destroy();

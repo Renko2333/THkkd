@@ -1,33 +1,25 @@
 package com.thkkd.android;
 
 import android.app.AlertDialog;
-import android.database.Cursor;
 import android.net.Uri;
-import android.provider.OpenableColumns;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import static com.thkkd.android.ThkkdActivity.*;
 
 final class ImportController {
-    private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private final ThkkdActivity owner;
-    private final File assets, saves, cache;
+    private final File assets, cache;
     private volatile boolean cancelled;
 
-    ImportController(ThkkdActivity owner, File assets, File saves, File cache) {
+    ImportController(ThkkdActivity owner, File assets, File cache) {
         this.owner = owner;
         this.assets = assets;
-        this.saves = saves;
         this.cache = cache;
     }
 
@@ -54,7 +46,7 @@ final class ImportController {
             "选择原版 dat.dxa 和 bgm.dxa，或包含两者的 ZIP 文件。两个文件也可以分次选择。";
         AlertDialog.Builder dialog = new AlertDialog.Builder(owner)
             .setTitle("東方海恵堂").setMessage(missing)
-            .setPositiveButton("选择文件", (d, w) -> owner.pick(false))
+            .setPositiveButton("选择文件", (d, w) -> owner.documents.pick(Documents.ASSETS))
             .setCancelable(ready);
         if (ready) dialog.setNegativeButton("返回游戏", null);
         else dialog.setNegativeButton("退出", (d, w) -> owner.finish());
@@ -63,35 +55,7 @@ final class ImportController {
 
     void cancel() {
         cancelled = true;
-        nativeTriggerAction(5);
-    }
-
-    private String name(Uri uri) throws IOException {
-        try (Cursor c = owner.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
-            if (c != null && c.moveToFirst() && !c.isNull(0)) return c.getString(0);
-        }
-        throw new IOException("无法读取文件名");
-    }
-
-    private void copy(Uri uri, File dst, int limit) throws IOException {
-        File temp = new File(dst.getParentFile(), ".upload");
-        try {
-            try (InputStream in = owner.getContentResolver().openInputStream(uri);
-                 FileOutputStream out = new FileOutputStream(temp)) {
-                if (in == null) throw new IOException("无法读取文件");
-                byte[] buffer = new byte[131072];
-                int n;
-                while ((n = in.read(buffer)) != -1) {
-                    if (cancelled) throw new IOException("已取消");
-                    if ((limit -= n) < 0) throw new IOException("文件过大");
-                    out.write(buffer, 0, n);
-                }
-                out.getFD().sync();
-            }
-            if (!temp.renameTo(dst)) throw new IOException("无法保存文件");
-        } finally {
-            temp.delete();
-        }
+        nativeCancelImport(true);
     }
 
     private boolean install(List<Uri> files, ImportProgressCallback progress) throws IOException {
@@ -99,10 +63,10 @@ final class ImportController {
         if (files.isEmpty() || files.size() > 2) throw new IOException("请选择两个 DXA 文件或单个 ZIP");
         boolean packed = false;
         for (Uri uri : files) {
-            String file = name(uri).toLowerCase(Locale.ROOT);
+            String file = owner.documents.name(uri).toLowerCase(Locale.ROOT);
             if (file.endsWith(".zip") && files.size() == 1) packed = true;
             else if (!file.equals("dat.dxa") && !file.equals("bgm.dxa")) throw new IOException("请选择原版 DXA 或 ZIP 文件");
-            copy(uri, packed ? zip : file.equals("dat.dxa") ? dat : bgm, 1024 * 1024 * 1024);
+            owner.documents.copy(uri, packed ? zip : file.equals("dat.dxa") ? dat : bgm, 1024 * 1024 * 1024, () -> cancelled);
         }
         if (!packed && !(dat.isFile() && bgm.isFile())) return false;
         File stage = new File(assets.getParentFile(), "assets.import");
@@ -113,13 +77,13 @@ final class ImportController {
             String[] paths = packed ? new String[]{zip.getPath()} : new String[]{dat.getPath(), bgm.getPath()};
             String error = nativeImportFiles(paths, stage.getPath(), progress);
             if (cancelled) throw new IOException("已取消");
-            if (error != null && !error.isEmpty()) throw new IOException("资源文件或可用空间异常，请检查后重试。");
+            if (error != null && !error.isEmpty()) throw new IOException(error);
             if (assets.exists() && !assets.renameTo(old)) throw new IOException("无法切换资源目录");
             if (!stage.renameTo(assets)) {
                 recover(assets);
                 throw new IOException("无法保存资源");
             }
-            nativeTriggerAction(1);
+            nativeReload();
             if (old.exists()) clear(old);
             return true;
         } finally {
@@ -130,16 +94,16 @@ final class ImportController {
         }
     }
 
-    void start(List<Uri> files, boolean replay) {
+    void start(List<Uri> files) {
         cancelled = false;
-        nativeTriggerAction(6);
-        nativeTriggerAction(2);
+        nativeCancelImport(false);
+        nativeSetModal(true);
         LinearLayout body = new LinearLayout(owner);
         body.setOrientation(LinearLayout.VERTICAL);
         int gap = Math.round(24 * owner.getResources().getDisplayMetrics().density);
         body.setPadding(gap, gap, gap, 0);
         TextView status = new TextView(owner);
-        status.setText(replay ? "正在读取录像" : "正在复制资源");
+        status.setText("正在复制资源");
         ProgressBar bar = new ProgressBar(owner, null, android.R.attr.progressBarStyleHorizontal);
         bar.setIndeterminate(true);
         body.addView(status);
@@ -147,45 +111,31 @@ final class ImportController {
         AlertDialog dialog = new AlertDialog.Builder(owner).setView(body).setCancelable(false)
             .setNegativeButton("取消", null).show();
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> { cancel(); v.setEnabled(false); });
-        IO.execute(() -> {
+        Documents.IO.execute(() -> {
             boolean done = false;
             String failure = null;
             try {
-                if (replay) {
-                    if (files.size() != 1 || !name(files.get(0)).toLowerCase(Locale.ROOT).endsWith(".rpy"))
-                        throw new IOException("请选择单个 .rpy 录像");
-                    File folder = new File(saves, "replay/import");
-                    folder.mkdirs();
-                    File target = File.createTempFile("replay-", ".rpy", folder);
-                    try {
-                        copy(files.get(0), target, 24 * 1024 * 1024);
-                        nativeOpenReplay("replay/import/" + target.getName());
-                    } catch (IOException e) {
-                        target.delete();
-                        throw e;
-                    }
-                    done = true;
-                } else {
-                    done = install(files, (count, total, file) -> owner.runOnUiThread(() -> {
-                        bar.setIndeterminate(false);
-                        bar.setMax(total);
-                        bar.setProgress(count);
-                        status.setText("正在处理资源  " + count + " / " + total);
-                    }));
-                }
-            } catch (Exception e) {
-                if (!cancelled) failure = e.getMessage();
+                done = install(files, (count, total) -> owner.runOnUiThread(() -> {
+                    bar.setIndeterminate(false);
+                    bar.setMax(total);
+                    bar.setProgress(count);
+                    status.setText("正在处理资源  " + count + " / " + total);
+                }));
+            } catch (SecurityException e) {
+                failure = "无法访问所选文件，请从本机存储进入对应目录后重试。";
+            } catch (IOException e) {
+                if (!cancelled) failure = e.getMessage() == null ? "无法访问文件" : e.getMessage();
             }
-            boolean again = !done && !replay;
+            boolean again = !done;
             String message = failure;
             owner.runOnUiThread(() -> {
-                dialog.dismiss();
-                nativeTriggerAction(4);
                 if (owner.isFinishing() || owner.isDestroyed()) return;
-                if (message != null) {
+                dialog.dismiss();
+                if (!again) owner.closeSettings();
+                else if (message != null) {
                     new AlertDialog.Builder(owner).setTitle("导入失败").setMessage(message)
-                        .setCancelable(false).setPositiveButton("确定", (d, w) -> { if (again) prompt(); }).show();
-                } else if (again && (!cancelled || !nativeHasAssets(assets.getPath()))) prompt();
+                        .setCancelable(false).setPositiveButton("确定", (d, w) -> prompt()).show();
+                } else if (!cancelled || !nativeHasAssets(assets.getPath())) prompt();
             });
         });
     }

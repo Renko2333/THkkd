@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(thkkd_core STATIC
     src/runtime/host/GameHost.cpp
     src/runtime/host/GameRunner.cpp
+    src/runtime/input/TouchControls.cpp
     src/runtime/replay/Replay.cpp
     src/runtime/render/NativeDisplayData.cpp
     src/runtime/render/NativeRenderLowered.cpp
@@ -26,6 +27,24 @@ add_library(thkkd_resources STATIC
     third_party/single_headers/miniz.c
 )
 target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single_headers)
+add_library(thkkd_storage STATIC src/runtime/storage/UserData.cpp)
+target_include_directories(thkkd_storage PUBLIC src PRIVATE third_party/single_headers)
+target_link_libraries(thkkd_storage PUBLIC thkkd_core thkkd_resources)
+
+if(EMSCRIPTEN OR ANDROID)
+    if(EMSCRIPTEN)
+        set(FFMPEG_ARCH wasm32)
+    else()
+        set(FFMPEG_ARCH android/${ANDROID_ABI})
+    endif()
+    set(FFMPEG_ROOT "${PROJECT_SOURCE_DIR}/third_party/ffmpeg")
+    add_library(thkkd_video STATIC src/runtime/media/WmvDecoder.cpp)
+    target_include_directories(thkkd_video PUBLIC src PRIVATE "${FFMPEG_ROOT}/include")
+    foreach(lib avformat avcodec swscale avutil)
+        target_link_libraries(thkkd_video PRIVATE "${FFMPEG_ROOT}/${FFMPEG_ARCH}/lib/lib${lib}.a")
+    endforeach()
+endif()
+
 if(EMSCRIPTEN)
     add_subdirectory(platforms/web)
 elseif(ANDROID)

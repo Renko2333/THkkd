@@ -72,12 +72,10 @@ void AudioEngine::shutdown() {
 }
 
 void AudioEngine::suspend() {
-    suspended_ = true;
     if (stream_) SDL_PauseAudioStreamDevice(stream_);
 }
 
 void AudioEngine::resume() {
-    suspended_ = false;
     if (stream_) SDL_ResumeAudioStreamDevice(stream_);
 }
 
@@ -165,7 +163,6 @@ void AudioEngine::mix(float* out_stereo, int frame_count) {
     std::memset(out_stereo, 0, sample_count * sizeof(float));
 
     std::lock_guard<std::mutex> lk(mu_);
-    if (suspended_) return;
 
     for (auto& [handle, sp] : sounds_) {
         (void)handle;

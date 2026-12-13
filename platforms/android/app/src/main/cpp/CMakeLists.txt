@@ -15,20 +15,19 @@ set(SDL_DIALOG OFF CACHE BOOL "" FORCE)
 
 add_subdirectory("${PROJECT_SOURCE_DIR}/platforms/android/app/build/dependencies/sdl" "${PROJECT_BINARY_DIR}/sdl")
 
-set(FFMPEG_ROOT "${THIRD_PARTY}/ffmpeg/android/${ANDROID_ABI}")
 add_library(main SHARED
+    "${NATIVE}/application/GameSession.cpp"
     "${NATIVE}/NativeBackend.cpp"
     "${NATIVE}/audio/AudioEngine.cpp"
-    "${NATIVE}/video/VideoDecoder.cpp"
+    "${NATIVE}/video/VideoStream.cpp"
     "${NATIVE}/text/TextAtlas.cpp"
     "${NATIVE}/graphics/GlesRenderer.cpp"
-    host/TouchInput.cpp
+    "${NATIVE}/input/TouchInput.cpp"
     host/Bridge.cpp
     host/Main.cpp
 )
 target_include_directories(main PRIVATE
     "${THIRD_PARTY}/single_headers"
-    "${FFMPEG_ROOT}/include"
 )
 target_compile_options(main PRIVATE
     -O2
@@ -37,12 +36,8 @@ target_compile_options(main PRIVATE
 )
 
 target_link_libraries(main PRIVATE
-    thkkd_core thkkd_resources
+    thkkd_storage thkkd_video
     SDL3::SDL3
-    "${FFMPEG_ROOT}/lib/libavformat.a"
-    "${FFMPEG_ROOT}/lib/libavcodec.a"
-    "${FFMPEG_ROOT}/lib/libswscale.a"
-    "${FFMPEG_ROOT}/lib/libavutil.a"
     GLESv3
     EGL
     android

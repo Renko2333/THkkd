@@ -32,8 +32,9 @@ def web():
     for p in files:
         if p.suffix not in allowed:
             raise ValueError(f"Unexpected Web asset {p.name}")
-    for name in ["index.html", "settings.mjs", "thkkd.mjs", "thkkd.wasm", "importer.wasm", "ffmpeg-core.js", "ffmpeg-core.wasm",
-                 "fonts/unifont.woff2", "OFL-Unifont.txt", "GARbro-LICENSE.txt", "FFmpeg-GPL-2.txt",
+    for name in ["index.html", "settings.mjs", "shell.mjs", "user-data.mjs", "thkkd.mjs", "thkkd.wasm",
+                 "importer.mjs", "importer.wasm", "import-worker.mjs", "movies.mjs", "video.mjs", "video.wasm", "video-worker.mjs",
+                 "fonts/unifont.woff2", "OFL-Unifont.txt", "GARbro-LICENSE.txt", "FFmpeg-LGPL-2.1.txt",
                  "X87-LICENSE.txt", "miniz-LICENSE.txt", "LICENSE.txt"]:
         if not (folder / name).is_file():
             raise FileNotFoundError(name)
@@ -46,7 +47,7 @@ def web():
 
 
 def android(unsigned):
-    for archive in (ROOT / "third_party/ffmpeg/android").rglob("*.a"):
+    for archive in (ROOT / "third_party/ffmpeg").rglob("*.a"):
         check_paths(archive.name, archive.read_bytes())
     base = ROOT / "platforms/android/app/build/outputs/apk/release"
     source = base / ("app-release-unsigned.apk" if unsigned else "app-release.apk")

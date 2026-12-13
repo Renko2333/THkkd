@@ -40,7 +40,6 @@ private:
     std::unordered_map<std::uint32_t, std::shared_ptr<SoundEntry>> sounds_;
     std::uint32_t next_handle_ = 1;
     bool music_enabled_ = true;
-    bool suspended_ = false;
     std::vector<float> mix_scratch_;
 };
 

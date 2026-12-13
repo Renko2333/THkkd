@@ -1,4 +1,5 @@
 #pragma once
+#include "native/application/Options.hpp"
 #include <android/asset_manager.h>
 #include <jni.h>
 #include <atomic>
@@ -6,14 +7,6 @@
 #include <string>
 
 namespace bridge {
-struct GameOptions {
-    bool high_refresh, hitbox, music;
-    bool touch;
-    int mode;
-    bool hold_fire, slow_toggle, double_tap_bomb;
-    int sensitivity;
-};
-
 struct SharedBridge {
     std::atomic<bool> settings_dirty{true};
     std::atomic<bool> replay_pending{false};
@@ -30,7 +23,7 @@ struct SharedBridge {
     std::atomic<bool> restart_stage{false};
     std::atomic<bool> edit_layout_req{false};
 
-    GameOptions options{};
+    thkkd::GameOptions options{};
     std::string pending_replay_path;
 };
 

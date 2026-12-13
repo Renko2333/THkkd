@@ -26,6 +26,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -40,6 +41,9 @@ final class Settings {
     private final JSONArray groups;
     private final Map<String, Object> values = new HashMap<>();
     private AlertDialog panel;
+    private TextView title, done;
+    private ScrollView scroll;
+    private LinearLayout game;
     private boolean changed;
 
     Settings(ThkkdActivity owner, SharedPreferences prefs) {
@@ -203,7 +207,7 @@ final class Settings {
 
     private void action(LinearLayout col, String label, Runnable task) {
         TextView view = button(label, false);
-        view.setOnClickListener(v -> { panel.dismiss(); task.run(); });
+        view.setOnClickListener(v -> task.run());
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, spacing * 7 / 2);
         params.topMargin = spacing / 2;
         col.addView(view, params);
@@ -217,10 +221,11 @@ final class Settings {
             String id = item.optString("id");
             String label = item.optString("label");
             switch (id) {
-                case "play": action(col, label, () -> owner.pick(true)); break;
-                case "restart": action(col, label, () -> ThkkdActivity.nativeTriggerAction(0)); break;
-                case "reimport": action(col, label, () -> owner.pick(false)); break;
-                case "edit": action(col, label, () -> ThkkdActivity.nativeTriggerAction(3)); break;
+                case "play": action(col, label, () -> owner.documents.pick(Documents.REPLAY)); break;
+                case "data": action(col, label, this::showData); break;
+                case "restart": action(col, label, () -> { ThkkdActivity.nativeRestartStage(); close(); }); break;
+                case "reimport": action(col, label, () -> owner.documents.pick(Documents.ASSETS)); break;
+                case "edit": action(col, label, () -> { ThkkdActivity.nativeEditLayout(); close(); }); break;
                 case "mode": movement(col, label, item.optJSONArray("choices")); break;
                 case "gain": sensitivity(col, item); break;
                 case "touch":
@@ -240,6 +245,59 @@ final class Settings {
         }
     }
 
+    void close() {
+        if (panel != null) panel.dismiss();
+        else ThkkdActivity.nativeSetModal(false);
+    }
+
+    private void switchPage(LinearLayout page) {
+        title.setText(page == game ? "游戏设置" : "存档与录像");
+        done.setText(page == game ? "返回游戏" : "返回设置");
+        scroll.removeAllViews();
+        scroll.addView(page);
+        scroll.scrollTo(0, 0);
+    }
+
+    private void navigation() {
+        if (scroll.getChildAt(0) == game) close();
+        else switchPage(game);
+    }
+
+    private void rowButton(LinearLayout row, String label, Runnable task) {
+        TextView b = button(label, false);
+        b.setOnClickListener(view -> task.run());
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, spacing * 7 / 2);
+        if (row.getChildCount() > 0) params.leftMargin = spacing / 2;
+        row.addView(b, params);
+    }
+
+    private void showData() {
+        LinearLayout list = new LinearLayout(owner);
+        list.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout tools = new LinearLayout(owner);
+        rowButton(tools, "导入存档", () -> owner.documents.pick(Documents.SAVES));
+        rowButton(tools, "导出存档", () -> owner.documents.export(null));
+        list.addView(tools, -1, -2);
+        TextView hint = text("存档 ZIP 包含游戏进度、成绩和录像。也可导入原版存档文件。", 13, 0xffa4b4c5);
+        hint.setPadding(0, spacing, 0, spacing);
+        list.addView(hint);
+        list.addView(text("录像", 15, 0xffb6cbd7));
+        String[] replays = ThkkdActivity.nativeListReplays();
+        if (replays.length == 0) list.addView(text("暂无录像", 14, 0xffa4b4c5));
+        for (String path : replays) {
+            LinearLayout row = new LinearLayout(owner);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            TextView name = text(new File(path).getName(), 14, 0xffecf3fb);
+            row.addView(name, new LinearLayout.LayoutParams(0, -2, 1));
+            rowButton(row, "播放", () -> { ThkkdActivity.nativeOpenReplay(path); close(); });
+            rowButton(row, "导出", () -> owner.documents.export(path));
+            rowButton(row, "删除", () -> owner.documents.remove(path, this::showData));
+            row.setPadding(0, spacing / 2, 0, 0);
+            list.addView(row);
+        }
+        switchPage(list);
+    }
+
     void show() {
         LinearLayout body = new LinearLayout(owner);
         body.setOrientation(LinearLayout.VERTICAL);
@@ -247,26 +305,34 @@ final class Settings {
         body.setBackground(surface(0xff0b1320, 0xff334454, 1.1f));
         LinearLayout header = new LinearLayout(owner);
         header.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = text("游戏设置", 21, Color.WHITE);
+        title = text("游戏设置", 21, Color.WHITE);
         title.setTypeface(Typeface.SERIF);
         title.setLetterSpacing(.1f);
         header.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
-        TextView done = button("返回游戏", true);
-        done.setOnClickListener(v -> panel.dismiss());
+        done = button("返回游戏", true);
+        done.setOnClickListener(v -> navigation());
         header.addView(done, -2, spacing * 7 / 2);
         body.addView(header, -1, spacing * 9 / 2);
 
-        LinearLayout row = new LinearLayout(owner);
-        row.setPadding(0, spacing / 2, 0, 0);
-        for (int i = 0; i < groups.length(); ++i) addGroup(row, groups.optJSONObject(i));
-        ScrollView scroll = new ScrollView(owner);
-        scroll.addView(row);
+        game = new LinearLayout(owner);
+        game.setPadding(0, spacing / 2, 0, 0);
+        for (int i = 0; i < groups.length(); ++i) addGroup(game, groups.optJSONObject(i));
+        scroll = new ScrollView(owner);
+        scroll.addView(game);
         body.addView(scroll, -1, -2);
         panel = new AlertDialog.Builder(owner).setView(body).create();
+        panel.setOnKeyListener((d, key, event) -> {
+            if (key != android.view.KeyEvent.KEYCODE_BACK) return false;
+            if (event.getAction() == android.view.KeyEvent.ACTION_UP) navigation();
+            return true;
+        });
         panel.setOnDismissListener(d -> {
             if (changed) apply();
             panel = null;
-            ThkkdActivity.nativeTriggerAction(4);
+            scroll = null;
+            game = null;
+            title = done = null;
+            ThkkdActivity.nativeSetModal(false);
         });
         Window win = panel.getWindow();
         win.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));

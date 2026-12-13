@@ -5,7 +5,7 @@
 #include "native/graphics/GlesRenderer.hpp"
 #include "runtime/host/PlatformBackend.hpp"
 #include "native/text/TextAtlas.hpp"
-#include "native/video/VideoDecoder.hpp"
+#include "native/video/VideoStream.hpp"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -33,6 +33,7 @@ public:
     void on_file_saved(const char* path) override;
 
     void sync_videos();
+    bool restore_textures();
     void clear_runtime_resources();
     void suspend_media();
     void resume_media();
@@ -42,14 +43,13 @@ public:
     const std::string& last_error() const noexcept { return error_; }
 
 private:
-    struct GraphHandle {
-        std::uint32_t tex_id = 0;
-        float w = 0.0f;
-        float h = 0.0f;
-        bool has_alpha = false;
-        bool owns_texture = false;
-        std::shared_ptr<VideoStream> video;
-        bool video_dims_set = false;
+    struct Image {
+        std::uint32_t texture = 0;
+        int width = 0, height = 0;
+    };
+    struct Movie {
+        VideoStream stream;
+        std::uint32_t texture = 0;
     };
 
     kaikeidou::GameRunner& core_;
@@ -58,8 +58,8 @@ private:
     TextAtlas& text_;
     AudioEngine& audio_;
 
-    std::unordered_map<std::string, std::uint32_t> cached_image_tex_;
-    std::unordered_map<std::uint32_t, GraphHandle> graphs_;
+    std::unordered_map<std::string, Image> images_;
+    std::unordered_map<std::uint32_t, Movie> movies_;
     std::vector<std::uint32_t> div_handles_;
     std::unordered_map<std::uint32_t, FontStyle> fonts_;
     std::unordered_map<std::uint32_t, std::uint32_t> sound_map_; // dx_handle -> audio_engine handle
@@ -67,11 +67,9 @@ private:
     std::uint32_t next_handle_ = 1;
     int default_font_size_ = 16;
     std::uint32_t rng_seed_ = 0x6d2b79f5u;
-    std::vector<std::uint8_t> video_upload_scratch_;
     std::string error_;
 
-    std::uint32_t load_image_texture(const AssetEntry& entry, int& out_w, int& out_h);
-    void sync_video_handle(std::uint32_t handle, GraphHandle& gh);
+    Image image(const AssetEntry& entry, std::uint32_t restore_id = 0);
 };
 
-} // namespace thkkd
+}

@@ -19,7 +19,6 @@
 需要 Emscripten、CMake、Ninja 和 Node.js。
 
 ```sh
-npm ci --prefix platforms/web --ignore-scripts
 node platforms/web/build.mjs
 ```
 

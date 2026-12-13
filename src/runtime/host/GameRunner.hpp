@@ -17,6 +17,10 @@ public:
     void stop();
     int step();
     int restart_stage();
+    enum Scene : unsigned { Gameplay = 1, Dialogue = 2, Replay = 4 };
+    unsigned input_scene() const noexcept;
+    void route_input(unsigned buttons, bool release_confirm, unsigned scene);
+    void reset_input() noexcept;
     int open_replay(const std::string& rel_replay_path);
 
     bool is_running() const noexcept;
@@ -43,6 +47,7 @@ private:
     std::unique_ptr<Impl> impl_;
     std::string save_root_;
     std::string error_;
+    bool confirm_held_ = false, dialogue_advance_ = false, restart_held_ = false;
     bool high_refresh_ = false;
     bool always_hitbox_ = false;
 };

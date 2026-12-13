@@ -16,13 +16,19 @@ struct AssetEntry {
     bool is_audio = false;
 };
 
+struct AssetBytes {
+    const std::uint8_t* bytes;
+    std::size_t size;
+    const std::uint8_t* header = nullptr;
+    std::size_t header_size = 0;
+};
+
 class AssetStore {
 public:
     explicit AssetStore(std::string assets_root);
 
-    std::function<void(const AssetEntry&)> on_entry;
+    std::function<void(const AssetEntry&, const AssetBytes&)> on_entry;
     std::function<bool()> cancelled;
-    bool is_ready() const;
     bool load_index();
     const AssetEntry* find(const std::string& raw_name) const;
 
@@ -30,7 +36,7 @@ public:
     // Returns true on success; sets out_error on failure.
     bool import_from_paths(const std::vector<std::string>& input_paths,
                            std::string& out_error,
-                           const std::function<void(int done, int total, const char* status)>& progress_cb = nullptr);
+                           const std::function<void(int done, int total)>& progress_cb = nullptr);
 
 private:
     std::string root_;

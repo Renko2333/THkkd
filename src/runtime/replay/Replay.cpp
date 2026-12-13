@@ -1,5 +1,6 @@
 #include "runtime/replay/Replay.hpp"
 #include <cstring>
+#include <filesystem>
 
 namespace kaikeidou {
 namespace {
@@ -21,7 +22,7 @@ bool ends_with_rpy(const std::string& path) {
 
 void append_replay_extension(const std::string& path, const DirectMotionState& dm) {
     if (!ends_with_rpy(path) || dm.recorded_entries.empty()) return;
-    std::ifstream in(path, std::ios::binary | std::ios::ate);
+    std::ifstream in(std::filesystem::u8path(path), std::ios::binary | std::ios::ate);
     if (!in.is_open()) return;
     const auto end_pos = in.tellg();
     if (end_pos < 63) return;
@@ -54,7 +55,7 @@ void append_replay_extension(const std::string& path, const DirectMotionState& d
     }
     entries.resize(write_idx);
 
-    std::ofstream out(path, std::ios::binary | std::ios::trunc);
+    std::ofstream out(std::filesystem::u8path(path), std::ios::binary | std::ios::trunc);
     if (!out.is_open()) return;
     out.write(reinterpret_cast<const char*>(data.data()), std::streamsize(native_count));
     std::uint8_t header[20]{};
@@ -121,7 +122,7 @@ void load_replay_extension(std::fstream& file, DirectMotionState& dm) {
 }
 
 bool replay_mode(const std::string& path, unsigned& mode) {
-    std::ifstream file(path, std::ios::binary | std::ios::ate);
+    std::ifstream file(std::filesystem::u8path(path), std::ios::binary | std::ios::ate);
     const auto total = file.tellg();
     if (total < 63) return false;
     std::uint8_t trailer[62];

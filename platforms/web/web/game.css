@@ -78,6 +78,15 @@ input[type=checkbox]::before{
 input:checked{background:var(--accent)}
 input:checked::before{background:#162735;transform:translateX(16px)}
 input[type=range]{min-width:0;flex:1;width:45%}
+.transfer,#recordings>div{display:flex;align-items:center;gap:8px}
+.transfer{margin-top:15px}
+.transfer button{flex:1}
+#library p{font-size:13px;line-height:1.5;margin:10px 0 18px}
+#recordings{color:var(--muted);font-size:14px}
+#recordings>div{padding:9px 0;border-top:1px solid var(--edge)}
+#recordings span{flex:1;min-width:0;overflow-wrap:anywhere;color:#e0ebf2}
+#recordings button{padding:7px 10px;font-size:13px}
+#recordings button:last-child{color:#e3b4af}
 .in-game #install{text-align:center}
 .in-game #install p{display:none}
 #pad{position:absolute;inset:0;pointer-events:none}

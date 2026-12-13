@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 #include <fstream>
+#include <filesystem>
 
 namespace thkkd {
 
@@ -24,17 +25,10 @@ NativeBackend::~NativeBackend() {
 }
 
 void NativeBackend::clear_runtime_resources() {
-    for (auto& [h, gh] : graphs_) {
-        (void)h;
-        if (gh.video) gh.video->close();
-        if (gh.owns_texture && gh.tex_id > 1) renderer_.delete_texture(gh.tex_id);
-    }
-    graphs_.clear();
-    for (auto& [path, tex_id] : cached_image_tex_) {
-        (void)path;
-        if (tex_id > 1) renderer_.delete_texture(tex_id);
-    }
-    cached_image_tex_.clear();
+    for (auto& [id, movie] : movies_) renderer_.delete_texture(movie.texture);
+    movies_.clear();
+    for (const auto& [path, image] : images_) renderer_.delete_texture(image.texture);
+    images_.clear();
     for (auto& [dx_h, au_h] : sound_map_) {
         (void)dx_h;
         audio_.delete_sound(au_h);
@@ -47,72 +41,51 @@ void NativeBackend::clear_runtime_resources() {
     default_font_size_ = 16;
 }
 
-std::uint32_t NativeBackend::load_image_texture(const AssetEntry& entry, int& out_w, int& out_h) {
-    std::ifstream in(entry.disk_path, std::ios::binary);
-    if (!in.is_open()) return 0;
-    std::uint8_t header[13]{};
-    in.read(reinterpret_cast<char*>(header), 13);
-    if (!in.good() || std::memcmp(header, "THIM", 4) != 0) return 0;
-    std::uint32_t uw = 0, uh = 0;
-    std::memcpy(&uw, header + 4, 4);
-    std::memcpy(&uh, header + 8, 4);
-    if (uw == 0 || uh == 0 || uw > 8192 || uh > 8192) return 0;
-    std::vector<std::uint8_t> pixels(static_cast<std::size_t>(uw) * static_cast<std::size_t>(uh) * 4u);
-    in.read(reinterpret_cast<char*>(pixels.data()), static_cast<std::streamsize>(pixels.size()));
-    if (!in.good()) return 0;
-
-    out_w = static_cast<int>(uw);
-    out_h = static_cast<int>(uh);
-    const std::uint32_t tex_id = renderer_.create_texture(out_w, out_h, pixels.data());
-    cached_image_tex_[entry.rel_path] = tex_id;
-    return tex_id;
+NativeBackend::Image NativeBackend::image(const AssetEntry& entry, std::uint32_t restore_id) {
+    if (!restore_id) {
+        const auto it = images_.find(entry.rel_path);
+        if (it != images_.end()) return it->second;
+    }
+    std::ifstream in(std::filesystem::u8path(entry.disk_path), std::ios::binary);
+    std::uint8_t header[13];
+    if (!in.read(reinterpret_cast<char*>(header), sizeof(header)) || std::memcmp(header, "THIM", 4)) return {};
+    Image result;
+    std::memcpy(&result.width, header + 4, 4);
+    std::memcpy(&result.height, header + 8, 4);
+    if (result.width <= 0 || result.width > 8192 || result.height <= 0 || result.height > 8192) return {};
+    std::vector<std::uint8_t> pixels(std::size_t(result.width) * result.height * 4);
+    if (!in.read(reinterpret_cast<char*>(pixels.data()), std::streamsize(pixels.size()))) return {};
+    result.texture = renderer_.create_texture(result.width, result.height, pixels.data(), restore_id);
+    if (!restore_id) images_.emplace(entry.rel_path, result);
+    return result;
 }
 
-void NativeBackend::sync_video_handle(std::uint32_t handle, GraphHandle& gh) {
-    if (!gh.video) return;
-    if (gh.video->consume_frame(video_upload_scratch_, *(int*)&gh.w, *(int*)&gh.h)) {
-        // Note: VideoStream::consume_frame populates int w, h; convert cleanly
+bool NativeBackend::restore_textures() {
+    for (const auto& [path, cached] : images_) {
+        const auto* entry = assets_.find(path);
+        if (!entry || !image(*entry, cached.texture).texture) return false;
     }
+    for (auto& [id, movie] : movies_) {
+        auto& v = movie.stream;
+        renderer_.create_texture(v.width(), v.height(), v.pixels(), movie.texture);
+    }
+    return true;
 }
 
 void NativeBackend::sync_videos() {
-    for (auto& [handle, gh] : graphs_) {
-        if (!gh.video) continue;
-        int vw = 0, vh = 0;
-        if (gh.video->consume_frame(video_upload_scratch_, vw, vh) && vw > 0 && vh > 0) {
-            if (!gh.video_dims_set || static_cast<int>(gh.w) != vw || static_cast<int>(gh.h) != vh) {
-                if (gh.tex_id <= 1) {
-                    gh.tex_id = renderer_.create_texture(vw, vh, video_upload_scratch_.data());
-                    gh.owns_texture = true;
-                } else {
-                    renderer_.update_texture(gh.tex_id, vw, vh, video_upload_scratch_.data());
-                }
-                gh.w = static_cast<float>(vw);
-                gh.h = static_cast<float>(vh);
-                gh.video_dims_set = true;
-                core_.set_graph_meta(handle, gh.tex_id, gh.w, gh.h, 0.0f, 0.0f, 1.0f, 1.0f, false, true);
-            } else {
-                renderer_.update_texture(gh.tex_id, vw, vh, video_upload_scratch_.data());
-            }
-        } else if (!gh.video_dims_set && gh.video->width() > 0 && gh.video->height() > 0) {
-            gh.w = static_cast<float>(gh.video->width());
-            gh.h = static_cast<float>(gh.video->height());
-            core_.set_graph_meta(handle, gh.tex_id, gh.w, gh.h, 0.0f, 0.0f, 1.0f, 1.0f, false, true);
-        }
+    for (auto& [id, movie] : movies_) {
+        auto& v = movie.stream;
+        if (v.consume()) renderer_.update_texture(movie.texture, v.width(), v.height(), v.pixels());
     }
 }
 
 void NativeBackend::suspend_media() {
     audio_.suspend();
-    for (auto& [h, gh] : graphs_) {
-        (void)h;
-        if (gh.video && gh.video->is_playing()) {
-            gh.video->pause();
-        }
-    }
+    for (auto& [id, movie] : movies_) movie.stream.suspend(true);
 }
 
 void NativeBackend::resume_media() {
+    for (auto& [id, movie] : movies_) movie.stream.suspend(false);
     audio_.resume();
 }
 
@@ -152,83 +125,32 @@ std::int32_t NativeBackend::platform_call(
         }
         const std::uint32_t handle = next_handle_++;
         if (entry->is_image) {
-            auto cit = cached_image_tex_.find(entry->rel_path);
-            std::uint32_t tex_id = 0;
-            int iw = 0, ih = 0;
-            if (cit != cached_image_tex_.end()) {
-                tex_id = cit->second;
-                // Read dims quickly from existing graph or .thimg header
-                std::ifstream in(entry->disk_path, std::ios::binary);
-                std::uint8_t h[13]{};
-                if (in.read(reinterpret_cast<char*>(h), 13)) {
-                    std::uint32_t uw = 0, uh = 0;
-                    std::memcpy(&uw, h + 4, 4);
-                    std::memcpy(&uh, h + 8, 4);
-                    iw = static_cast<int>(uw);
-                    ih = static_cast<int>(uh);
-                }
-            } else {
-                tex_id = load_image_texture(*entry, iw, ih);
-            }
-            if (tex_id == 0) {
+            const auto img = image(*entry);
+            if (!img.texture) {
                 error_ = "Failed loading image: " + name;
                 return -1;
             }
-            GraphHandle gh;
-            gh.tex_id = tex_id;
-            gh.w = static_cast<float>(iw);
-            gh.h = static_cast<float>(ih);
-            gh.has_alpha = entry->intrinsic_alpha;
-            graphs_.emplace(handle, gh);
-            core_.set_graph_meta(handle, tex_id, gh.w, gh.h, 0.0f, 0.0f, 1.0f, 1.0f, gh.has_alpha, false);
-            return static_cast<std::int32_t>(handle);
-        }
-        if (entry->is_video) {
-            auto vs = std::make_shared<VideoStream>();
-            if (!vs->open(entry->disk_path)) {
+            core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, entry->intrinsic_alpha, false);
+        } else if (entry->is_video) {
+            auto& movie = movies_.try_emplace(handle).first->second;
+            auto& stream = movie.stream;
+            if (!stream.open(entry->disk_path)) {
+                movies_.erase(handle);
                 error_ = "Failed opening video: " + name;
                 return -1;
             }
-            static const std::uint8_t kBlack[4] = {0, 0, 0, 255};
-            const std::uint32_t tex_id = renderer_.create_texture(1, 1, kBlack);
-            GraphHandle gh;
-            gh.tex_id = tex_id;
-            gh.w = static_cast<float>(vs->width());
-            gh.h = static_cast<float>(vs->height());
-            gh.owns_texture = true;
-            gh.video = vs;
-            graphs_.emplace(handle, std::move(gh));
-            core_.set_graph_meta(handle, tex_id,
-                                 static_cast<float>(vs->width()), static_cast<float>(vs->height()),
-                                 0.0f, 0.0f, 1.0f, 1.0f, false, true);
-            return static_cast<std::int32_t>(handle);
-        }
-        return -1;
+            movie.texture = renderer_.create_texture(stream.width(), stream.height(), stream.pixels());
+            core_.set_graph_meta(handle, movie.texture, stream.width(), stream.height(), 0, 0, 1, 1, false, true);
+        } else return -1;
+        return static_cast<std::int32_t>(handle);
     }
 
     case 0x43c2c0: { // LoadDivGraph
         const std::string name = txt(0);
         const AssetEntry* entry = assets_.find(name);
         if (!entry || !entry->is_image) return -1;
-        int iw = 0, ih = 0;
-        std::uint32_t tex_id = 0;
-        auto cit = cached_image_tex_.find(entry->rel_path);
-        if (cit != cached_image_tex_.end()) {
-            tex_id = cit->second;
-            std::ifstream in(entry->disk_path, std::ios::binary);
-            std::uint8_t h[13]{};
-            if (in.read(reinterpret_cast<char*>(h), 13)) {
-                std::uint32_t uw = 0, uh = 0;
-                std::memcpy(&uw, h + 4, 4);
-                std::memcpy(&uh, h + 8, 4);
-                iw = static_cast<int>(uw);
-                ih = static_cast<int>(uh);
-            }
-        } else {
-            tex_id = load_image_texture(*entry, iw, ih);
-        }
-        if (tex_id == 0 || iw <= 0 || ih <= 0) return -1;
-
+        const auto img = image(*entry);
+        if (!img.texture) return -1;
         const std::uint32_t all_num = arg(0);
         const std::uint32_t x_num = std::max(1u, arg(1));
         const std::uint32_t cell_w = arg(3);
@@ -241,16 +163,10 @@ std::int32_t NativeBackend::platform_call(
             const float y = static_cast<float>((i / x_num) * cell_h);
             const float w = static_cast<float>(cell_w);
             const float hpx = static_cast<float>(cell_h);
-            GraphHandle gh;
-            gh.tex_id = tex_id;
-            gh.w = w;
-            gh.h = hpx;
-            gh.has_alpha = entry->intrinsic_alpha;
-            graphs_.emplace(h, gh);
             div_handles_.push_back(h);
-            core_.set_graph_meta(h, tex_id, w, hpx,
-                                 x / static_cast<float>(iw), y / static_cast<float>(ih),
-                                 w / static_cast<float>(iw), hpx / static_cast<float>(ih),
+            core_.set_graph_meta(h, img.texture, w, hpx,
+                                 x / img.width, y / img.height,
+                                 w / img.width, hpx / img.height,
                                  entry->intrinsic_alpha, false);
         }
         return 0;
@@ -258,13 +174,10 @@ std::int32_t NativeBackend::platform_call(
 
     case 0x403e20: { // DeleteGraph
         const std::uint32_t h = arg(0);
-        auto it = graphs_.find(h);
-        if (it != graphs_.end()) {
-            if (it->second.video) it->second.video->close();
-            if (it->second.owns_texture && it->second.tex_id > 1) {
-                renderer_.delete_texture(it->second.tex_id);
-            }
-            graphs_.erase(it);
+        auto it = movies_.find(h);
+        if (it != movies_.end()) {
+            renderer_.delete_texture(it->second.texture);
+            movies_.erase(it);
         }
         core_.remove_graph_meta(h);
         return 0;
@@ -347,23 +260,23 @@ std::int32_t NativeBackend::platform_call(
     }
 
     case 0x406770: { // SeekMovieToGraph
-        auto it = graphs_.find(arg(0));
-        if (it != graphs_.end() && it->second.video) it->second.video->seek_ms(arg(1));
+        auto it = movies_.find(arg(0));
+        if (it != movies_.end()) it->second.stream.seek_ms(arg(1));
         return 0;
     }
     case 0x406690: { // PlayMovieToGraph
-        auto it = graphs_.find(arg(0));
-        if (it != graphs_.end() && it->second.video) it->second.video->play((arg(1) & 2u) != 0);
+        auto it = movies_.find(arg(0));
+        if (it != movies_.end()) it->second.stream.play((arg(1) & 2u) != 0);
         return 0;
     }
     case 0x406700: { // PauseMovieToGraph
-        auto it = graphs_.find(arg(0));
-        if (it != graphs_.end() && it->second.video) it->second.video->pause();
+        auto it = movies_.find(arg(0));
+        if (it != movies_.end()) it->second.stream.pause();
         return 0;
     }
     case 0x4067e0: { // GetMovieStateToGraph
-        auto it = graphs_.find(arg(0));
-        return (it != graphs_.end() && it->second.video && it->second.video->is_playing()) ? 1 : 0;
+        auto it = movies_.find(arg(0));
+        return (it != movies_.end() && it->second.stream.is_playing()) ? 1 : 0;
     }
 
     case 0x466760: { // GetRand

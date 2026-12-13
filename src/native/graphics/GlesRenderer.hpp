@@ -25,7 +25,7 @@ public:
     bool init(TextAtlas* text_atlas);
     void shutdown();
 
-    std::uint32_t create_texture(int w, int h, const std::uint8_t* rgba);
+    std::uint32_t create_texture(int w, int h, const std::uint8_t* rgba, std::uint32_t restore_id = 0);
     void update_texture(std::uint32_t tex_id, int w, int h, const std::uint8_t* rgba);
     void delete_texture(std::uint32_t tex_id);
     std::uint32_t white_tex_id() const noexcept { return white_tex_id_; }

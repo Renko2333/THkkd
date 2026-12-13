@@ -1,7 +1,0 @@
-{
-  "name": "thkkd-web",
-  "private": true,
-  "dependencies": {
-    "@ffmpeg/core": "0.12.10"
-  }
-}

@@ -17,11 +17,12 @@ GameRunner::~GameRunner() { stop(); }
 
 int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
     stop();
+    reset_input();
     save_root_ = save_root;
     error_.clear();
 
     std::error_code ec;
-    std::filesystem::create_directories(std::filesystem::path(save_root) / "replay", ec);
+    std::filesystem::create_directories(std::filesystem::u8path(save_root) / "replay", ec);
 
     impl_->world = std::make_unique<GameState>();
     impl_->world->prepare_frame(true);
@@ -74,6 +75,7 @@ int GameRunner::restart_stage() {
     if (!impl_->game) return 0;
     auto& memory = impl_->game->memory();
     if (memory.word(0xa8ce58) != 100 || memory.word(0xa78e2c) != 1) return 0;
+    motion().reset_recording();
     memory.word(0xa87f50, 2);
     memory.word(0xa87f48, 2);
     memory.word(0xa87f4c, 0);
@@ -81,9 +83,49 @@ int GameRunner::restart_stage() {
     return 1;
 }
 
+unsigned GameRunner::input_scene() const noexcept {
+    auto& mem = impl_->game->memory();
+    const unsigned live = mem.word(0xa8ce58) == 100 && mem.word(0xa78e2c) == 0
+        ? (mem.word(0xa73060) ? Dialogue : Gameplay) : 0u;
+    return live | (mem.word(0xb4310c) ? Replay : 0u);
+}
+
+void GameRunner::reset_input() noexcept {
+    confirm_held_ = dialogue_advance_ = restart_held_ = false;
+}
+
+void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned scene) {
+    auto& input = direct_input();
+    auto& keys = input.keys;
+    if (keys[19] && !restart_held_) restart_stage();
+    restart_held_ = keys[19] != 0;
+    const bool confirm = keys[44] || (!release_confirm && (buttons & 1u));
+    if ((scene & Dialogue) && !(scene & Replay)) {
+        const bool skip = keys[29] || (buttons & (1u << 8));
+        keys[29] = 0;
+        dialogue_advance_ = (confirm && !confirm_held_) || (skip && !dialogue_advance_);
+        buttons &= ~(1u << 8);
+        if (dialogue_advance_) buttons |= 1u << 8;
+    } else dialogue_advance_ = false;
+    confirm_held_ = confirm;
+    if (release_confirm) buttons &= ~1u;
+    input.pad_state = 0;
+    if (!buttons) return;
+    static constexpr std::uint8_t binding[] = {4, 5, 6, 7, 2, 3, 0, 1, 8};
+    auto& mem = impl_->game->memory();
+    for (unsigned i = 0; buttons; ++i, buttons >>= 1) {
+        if (buttons & 1u) input.pad_state |= 1u << mem.word(0xa733dc + 4u * binding[i]);
+    }
+}
+
 int GameRunner::open_replay(const std::string& rel_replay_path) {
     if (!impl_->game || !impl_->platform) {
         error_ = "Game is not running";
+        return -1;
+    }
+    unsigned recorded_mode;
+    if (!replay_mode((std::filesystem::u8path(save_root_) / std::filesystem::u8path(rel_replay_path)).u8string(), recorded_mode)) {
+        error_ = "录像格式或校验无效";
         return -1;
     }
     if (impl_->game->memory().word(0xa8ce58) == 0) {
@@ -93,11 +135,8 @@ int GameRunner::open_replay(const std::string& rel_replay_path) {
             return -1;
         }
     }
-    unsigned recorded_mode;
-    if (!replay_mode((std::filesystem::path(save_root_) / rel_replay_path).string(), recorded_mode)) {
-        error_ = "录像格式或校验无效";
-        return -1;
-    }
+    reset_input();
+    motion().reset_recording();
     impl_->platform->replay_override = rel_replay_path;
     auto& memory = impl_->game->memory();
     memory.word(0xa7e618, recorded_mode == 2 ? 1 : 0);

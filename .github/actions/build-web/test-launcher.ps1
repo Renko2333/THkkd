@@ -21,6 +21,10 @@ try {
     $types = @{
         'index.html' = 'text/html'
         'shell.mjs' = 'text/javascript'
+        'user-data.mjs' = 'text/javascript'
+        'video-worker.mjs' = 'text/javascript'
+        'video.wasm' = 'application/wasm'
+        'importer.wasm' = 'application/wasm'
         'thkkd.wasm' = 'application/wasm'
     }
     foreach ($name in $types.Keys) {

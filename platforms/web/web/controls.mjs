@@ -68,7 +68,7 @@ export function controls(input, display, actions) {
     return values;
   }
   let options = readOptions();
-  let ready = false, worker, editing = false;
+  let ready = false, worker, editing = false, transferring = false;
   const pad = $('pad');
   input.onButtonsChanged = (fire, slow) => {
     $('fire').classList.toggle('engaged', fire);
@@ -92,7 +92,8 @@ export function controls(input, display, actions) {
     dialog.showModal();
   }
   function close(edit = false) {
-    if (worker || !ready) return;
+    if (worker || transferring || !ready) return;
+    if (!$('library').hidden) library(false);
     options = readOptions();
     localStorage.setItem(key, JSON.stringify(options));
     dialog.close();
@@ -103,7 +104,7 @@ export function controls(input, display, actions) {
     if (!editing) actions.resume(options);
     refresh();
   }
-  $('close').onclick = () => close();
+  $('close').onclick = () => $('library').hidden ? close() : library(false);
   $('edit').onclick = () => close(true);
   $('done').onclick = () => {
     dragging.clear();
@@ -111,7 +112,7 @@ export function controls(input, display, actions) {
     close();
   };
   $('reset').onclick = () => display.reset();
-  dialog.oncancel = event => { event.preventDefault(); close(); };
+  dialog.oncancel = event => { event.preventDefault(); $('close').click(); };
   $('menu').onclick = () => { if (!editing) show(); };
   $('reimport').onclick = $('choose').onclick = () => $('archives').click();
   $('play').onclick = () => $('replay').click();
@@ -119,12 +120,70 @@ export function controls(input, display, actions) {
     if (!input.onRestart()) status.textContent = '请先在关卡中暂停。';
     else close();
   };
-  $('replay').onchange = async event => {
+  async function transfer(task, resume = false) {
+    if (transferring) return;
+    status.textContent = '';
+    transferring = dialog.inert = true;
+    try {
+      await task();
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    } finally {
+      transferring = dialog.inert = false;
+    }
+    if (resume) close();
+  }
+  function library(open) {
+    $('settings').hidden = open;
+    $('library').hidden = !open;
+    $('close').textContent = open ? '返回设置' : '返回游戏';
+    $('close').setAttribute('aria-label', $('close').textContent);
+    $('heading').textContent = open ? '存档与录像' : '游戏设置';
+    status.textContent = '';
+    dialog.scrollTop = 0;
+    if (!open) return;
+    const list = $('recordings');
+    list.replaceChildren();
+    for (const path of actions.data.list()) {
+      const row = document.createElement('div');
+      const name = document.createElement('span');
+      name.textContent = path.split('/').pop();
+      row.append(name);
+      const action = (text, fn) => {
+        const button = document.createElement('button');
+        button.textContent = text;
+        button.onclick = fn;
+        row.append(button);
+      };
+      action('播放', () => transfer(() => actions.data.play(path), true));
+      action('导出', () => transfer(() => actions.data.exportReplay(path)));
+      action('删除', () => {
+        if (confirm('删除录像「' + name.textContent + '」？')) {
+          transfer(async () => { await actions.data.remove(path); library(true); });
+        }
+      });
+      list.append(row);
+    }
+    if (!list.childElementCount) list.textContent = '暂无录像';
+  }
+  $('data').onclick = () => library(true);
+  $('export').onclick = () => transfer(() => {
+    const skipped = actions.data.export();
+    if (skipped) status.textContent = '已导出，跳过 ' + skipped + ' 份无效录像。';
+  });
+  $('restore').onclick = () => $('saves').click();
+  $('saves').onchange = event => {
+    const files = [...event.target.files];
+    event.target.value = '';
+    if (files.length && confirm('导入将覆盖同名存档和录像，并重新启动游戏。继续吗？')) {
+      transfer(() => actions.data.restore(files));
+    }
+  };
+  $('replay').onchange = event => {
     const file = event.target.files[0];
     event.target.value = '';
-    if (!file) return;
-    try { await actions.replay(file); close(); }
-    catch (error) { status.textContent = error.message; }
+    if (file) transfer(() => actions.data.replay(file), true);
   };
   function finish(message) {
     worker?.terminate();
@@ -166,12 +225,11 @@ export function controls(input, display, actions) {
     if (type === 'down') canvas.setPointerCapture(e.pointerId);
     else if (!canvas.hasPointerCapture(e.pointerId)) return;
     const { left, top, width, height } = canvas.getBoundingClientRect();
-    input.command({ command: 'direct-touch', id: e.pointerId, type, x: (e.clientX - left) / width, y: (e.clientY - top) / height });
+    input.touch(type, e.pointerId, (e.clientX - left) * 640 / width, (e.clientY - top) * 480 / height);
   }
   for (const type of ['down', 'move', 'up']) canvas.addEventListener('pointer' + type, e => pointer(e, type));
   canvas.onlostpointercapture = event => input.cancelPointer(event.pointerId);
   [...pad.children].slice(0, 5).forEach((button, i) => {
-    const code = button.dataset.key;
     button.onpointerdown = e => {
       if (!ready || dialog.open || e.button !== 0) return;
       button.setPointerCapture(e.pointerId);
@@ -179,8 +237,8 @@ export function controls(input, display, actions) {
       if (editing) {
         const rect = button.getBoundingClientRect();
         dragging.set(e.pointerId, { dx: rect.left + rect.width / 2 - e.clientX, dy: rect.top + rect.height / 2 - e.clientY });
-      } else if (code) {
-        input.button(code, e.pointerId, true);
+      } else if (i < 4) {
+        input.press(e.pointerId, i);
       }
     };
     button.onpointermove = e => {
@@ -190,7 +248,7 @@ export function controls(input, display, actions) {
     button.onlostpointercapture = e => {
       dragging.delete(e.pointerId);
       button.classList.remove('active');
-      if (code) input.button(code, e.pointerId, false);
+      if (i < 4) input.cancelPointer(e.pointerId);
     };
     button.oncontextmenu = event => event.preventDefault();
   });
@@ -211,7 +269,11 @@ export function controls(input, display, actions) {
       dialog.showModal();
     },
     get options() { return options; }, get open() { return dialog.open || editing; },
-    importOnly: show,
+    importOnly(message = '') {
+      ready = false;
+      show();
+      status.textContent = message;
+    },
     ready() { ready = true; display.enable(options.touchEnabled); refresh(); }
   };
 }

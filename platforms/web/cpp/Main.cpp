@@ -1,7 +1,8 @@
 #include "runtime/host/GameRunner.hpp"
+#include "runtime/storage/UserData.hpp"
 #include <emscripten.h>
 #include <cstdlib>
-#include "runtime/input/TouchLayout.hpp"
+#include "runtime/input/TouchControls.hpp"
 
 EM_JS(int, thkkd_platform, (unsigned api, const unsigned* args, unsigned count, const char* const* texts, const unsigned* lengths, unsigned text_count, const unsigned char* bytes, unsigned byte_count), {
     const a = Array.from(HEAPU32.subarray(args >>> 2, (args >>> 2) + count));
@@ -38,9 +39,13 @@ public:
 };
 
 thkkd::TouchLayout layout;
+thkkd::TouchControls controls;
 WebBackend backend;
 GameRunner runner;
+constexpr const char* save_root = "/savesthkkd";
 char replay_path[512]{};
+std::string transfer_result;
+unsigned skipped_replays;
 }
 
 extern "C" {
@@ -66,13 +71,65 @@ EMSCRIPTEN_KEEPALIVE void thkkd_set_graph_meta(unsigned h, unsigned id, float w,
 EMSCRIPTEN_KEEPALIVE void thkkd_remove_graph_meta(unsigned handle) { runner.remove_graph_meta(handle); }
 EMSCRIPTEN_KEEPALIVE void thkkd_clear_graphs() { runner.clear_graphs(); }
 EMSCRIPTEN_KEEPALIVE void thkkd_set_always_hitbox(int enabled) { runner.set_always_hitbox(enabled); }
-EMSCRIPTEN_KEEPALIVE void thkkd_reset_motion() { runner.motion().reset_recording(); }
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_input_scene() {
+    const unsigned scene = runner.input_scene();
+    controls.set_scene(scene);
+    return scene;
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_input_reset() {
+    controls.clear();
+    runner.reset_input();
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_configure_touch(int enabled, int mode, int hold, int toggle, int bomb, int sensitivity) {
+    controls.configure({enabled != 0, mode, hold != 0, toggle != 0, bomb != 0, sensitivity});
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_touch_press(int id, int key) {
+    controls.press(id, static_cast<thkkd::TouchLayout::Button>(key));
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_touch_down(int id, double x, double y, double ms) {
+    controls.down(id, x, y, ms, runner.direct_input());
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_touch_move(int id, double x, double y, double ms, int shift) {
+    controls.move(id, x, y, ms, runner.direct_input(), shift != 0);
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_touch_release(int id, double x, double y, double ms, int cancel) {
+    controls.release(id, x, y, ms, cancel != 0);
+}
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_sample_input(unsigned pad, double ms) {
+    return controls.sample(runner, pad, ms);
+}
 EMSCRIPTEN_KEEPALIVE void thkkd_set_high_refresh(int enabled) { runner.set_high_refresh(enabled); }
 EMSCRIPTEN_KEEPALIVE void thkkd_stop() { runner.stop(); }
-EMSCRIPTEN_KEEPALIVE int thkkd_start() { return runner.start("/savesthkkd", &backend); }
+EMSCRIPTEN_KEEPALIVE int thkkd_start() { return runner.start(save_root, &backend); }
 EMSCRIPTEN_KEEPALIVE int thkkd_step() { return runner.step(); }
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_word(unsigned address) { return runner.read_word(address); }
 EMSCRIPTEN_KEEPALIVE char* thkkd_replay_path() { return replay_path; }
 EMSCRIPTEN_KEEPALIVE int thkkd_replay_open() { return runner.open_replay(replay_path); }
+EMSCRIPTEN_KEEPALIVE const char* thkkd_list_replays() {
+    transfer_result.clear();
+    for (const auto& name : thkkd::UserData(save_root).replays()) {
+        transfer_result += name;
+        transfer_result += '\n';
+    }
+    return transfer_result.c_str();
+}
+EMSCRIPTEN_KEEPALIVE const char* thkkd_import_replay(const char* source) {
+    std::string name;
+    transfer_result = thkkd::UserData(save_root).import_replay(source, name);
+    if (transfer_result.empty()) std::copy_n(name.c_str(), name.size() + 1, replay_path);
+    return transfer_result.c_str();
+}
+EMSCRIPTEN_KEEPALIVE const char* thkkd_import_saves() {
+    std::vector<std::string> files;
+    std::error_code ec;
+    for (const auto& entry : std::filesystem::directory_iterator("/transfer", ec)) files.push_back(entry.path().string());
+    transfer_result = thkkd::UserData(save_root).import_saves(files);
+    return transfer_result.c_str();
+}
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_skipped_replays() { return skipped_replays; }
+EMSCRIPTEN_KEEPALIVE const char* thkkd_export_saves() {
+    transfer_result = thkkd::UserData(save_root).export_zip("/transfer/THkkd-saves.zip", skipped_replays);
+    return transfer_result.c_str();
+}
 EMSCRIPTEN_KEEPALIVE int thkkd_restart() { return runner.restart_stage(); }
 }

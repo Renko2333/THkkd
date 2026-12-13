@@ -1,9 +1,7 @@
 package com.thkkd.android;
 
 import android.app.AlertDialog;
-import android.content.ClipData;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -13,24 +11,22 @@ import android.widget.Toast;
 import org.libsdl.app.SDLActivity;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 
 public class ThkkdActivity extends SDLActivity {
 
-    private static final int REQ_IMPORT_ASSETS = 1001;
-    private static final int REQ_IMPORT_REPLAY = 1002;
     private static final String PREFS_NAME = "thkkd_prefs";
 
     private File assetsDir;
     private File savesDir;
     private File importCacheDir;
     private Settings settings;
+    private AlertDialog recovery;
 
-    private ImportController importer;
+    ImportController importer;
+    Documents documents;
 
     public interface ImportProgressCallback {
-        void onProgress(int done, int total, String status);
+        void onProgress(int done, int total);
     }
 
     static native void nativeInitEnv(android.content.res.AssetManager assetManager, String assetsDir, String savesDir);
@@ -38,8 +34,16 @@ public class ThkkdActivity extends SDLActivity {
     static native String nativeImportFiles(String[] filePaths, String assetsDir, ImportProgressCallback callback);
     static native void nativeSetOptions(boolean highRefresh, boolean hitbox, boolean music,
         boolean touch, int mode, boolean holdFire, boolean slowToggle, boolean doubleTapBomb, int sensitivity);
-    static native void nativeTriggerAction(int action);
+    static native void nativeRestartStage();
+    static native void nativeReload();
+    static native void nativeEditLayout();
+    static native void nativeSetModal(boolean modal);
+    static native void nativeCancelImport(boolean cancel);
     static native void nativeOpenReplay(String relPath);
+    static native String[] nativeListReplays();
+    static native String nativeImportReplay(String path);
+    static native String nativeImportSaves(String[] paths);
+    static native String nativeExportSaves(String output, int[] skipped);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -49,7 +53,8 @@ public class ThkkdActivity extends SDLActivity {
         ImportController.recover(assetsDir);
         savesDir.mkdirs();
         importCacheDir.mkdirs();
-        importer = new ImportController(this, assetsDir, savesDir, importCacheDir);
+        documents = new Documents(this, savesDir);
+        importer = new ImportController(this, assetsDir, importCacheDir);
 
         super.onCreate(savedInstanceState);
 
@@ -94,42 +99,36 @@ public class ThkkdActivity extends SDLActivity {
     }
 
     public void gameFailed() {
-        runOnUiThread(() -> new AlertDialog.Builder(this)
-            .setTitle("游戏运行中断")
-            .setMessage("可以重新启动游戏，或重新选择原版资源。")
-            .setPositiveButton("重新启动", (d, w) -> nativeTriggerAction(1))
-            .setNegativeButton("选择资源", (d, w) -> pick(false))
-            .setCancelable(false).show());
+        runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed() || recovery != null) return;
+            recovery = new AlertDialog.Builder(this)
+                .setTitle("游戏运行中断")
+                .setMessage("可以重新启动游戏，或重新选择原版资源。")
+                .setPositiveButton("重新启动", (d, w) -> { nativeReload(); closeSettings(); })
+                .setNegativeButton("选择资源", null)
+                .setCancelable(false).show();
+            recovery.getButton(AlertDialog.BUTTON_NEGATIVE).setOnClickListener(v -> documents.pick(Documents.ASSETS));
+        });
     }
 
     public void showNativeMenuFromNative() {
         runOnUiThread(settings::show);
     }
 
-    void pick(boolean replay) {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("*/*");
-        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, !replay);
-        startActivityForResult(intent, replay ? REQ_IMPORT_REPLAY : REQ_IMPORT_ASSETS);
+    void closeSettings() {
+        if (recovery != null) {
+            recovery.dismiss();
+            recovery = null;
+        }
+        settings.close();
     }
 
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
-        if (request != REQ_IMPORT_ASSETS && request != REQ_IMPORT_REPLAY) return;
-        if (result != RESULT_OK || data == null) {
-            if (!nativeHasAssets(assetsDir.getAbsolutePath())) importer.prompt();
-            return;
-        }
-        List<Uri> files = new ArrayList<>();
-        ClipData clip = data.getClipData();
-        if (clip != null) {
-            for (int i = 0; i < clip.getItemCount(); i++) files.add(clip.getItemAt(i).getUri());
-        } else if (data.getData() != null) {
-            files.add(data.getData());
-        }
-        importer.start(files, request == REQ_IMPORT_REPLAY);
+        if (request < Documents.ASSETS || request > Documents.EXPORT) return;
+        if (result == RESULT_OK && data != null) documents.result(request, data);
+        else if (request == Documents.ASSETS && !nativeHasAssets(assetsDir.getPath())) importer.prompt();
     }
 
     @Override

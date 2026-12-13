@@ -6,6 +6,7 @@
       { "id": "hitbox", "label": "判定点常显", "default": false },
       { "id": "music", "label": "背景音乐", "default": true },
       { "id": "play", "label": "导入并播放录像" },
+      { "id": "data", "label": "存档与录像" },
       { "id": "restart", "label": "重开当前面" },
       { "id": "reimport", "label": "重新导入资源" }
     ]

@@ -125,10 +125,10 @@ bool GameHost::try_data_path(std::string_view name, std::string& out_path) const
     if (name.empty() || save_root_.empty()) return false;
     std::string normalized(name);
     std::replace(normalized.begin(), normalized.end(), '\\', '/');
-    auto p = std::filesystem::path(normalized).lexically_normal();
+    auto p = std::filesystem::u8path(normalized).lexically_normal();
     if (p.is_absolute()) return false;
     for (const auto& part : p) if (part == "..") return false;
-    std::filesystem::path resolved(save_root_);
+    auto resolved = std::filesystem::u8path(save_root_);
     for (const auto& part : p) {
         if (part.empty() || part == ".") continue;
         auto next = resolved / part;
@@ -138,9 +138,9 @@ bool GameHost::try_data_path(std::string_view name, std::string& out_path) const
                 for (auto& c : text) if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
                 return text;
             };
-            const auto wanted = folded(part.string());
+            const auto wanted = folded(part.u8string());
             for (const auto& entry : std::filesystem::directory_iterator(resolved, ec)) {
-                if (folded(entry.path().filename().string()) == wanted) {
+                if (folded(entry.path().filename().u8string()) == wanted) {
                     next = entry.path();
                     break;
                 }
@@ -148,7 +148,7 @@ bool GameHost::try_data_path(std::string_view name, std::string& out_path) const
         }
         resolved = next;
     }
-    out_path = resolved.string();
+    out_path = resolved.u8string();
     return true;
 }
 
@@ -381,13 +381,13 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
         std::string path;
         if (!try_data_path(name, path)) { out.eax = U(-1); break; }
         std::error_code ec;
-        std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
+        std::filesystem::create_directories(std::filesystem::u8path(path).parent_path(), ec);
         auto mode = std::ios::binary | std::ios::in;
         if (arg(1) & 0x40000000u) mode |= std::ios::out;
         if (arg(4) == 2) mode |= std::ios::trunc;
-        std::fstream file(path, mode);
+        std::fstream file(std::filesystem::u8path(path), mode);
         if (!file.is_open() && arg(4) == 2) {
-            file.open(path, std::ios::out | std::ios::binary | std::ios::trunc);
+            file.open(std::filesystem::u8path(path), std::ios::out | std::ios::binary | std::ios::trunc);
         }
         if (!file.is_open()) { out.eax = U(-1); break; }
         if (memory && memory->word(0xb4310c) != 0 && arg(4) == 3) {
@@ -456,10 +456,10 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
         const bool writing = r.texts[1].find('w') != std::string::npos;
         if (writing) {
             std::error_code ec;
-            std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
+            std::filesystem::create_directories(std::filesystem::u8path(path).parent_path(), ec);
         }
         auto mode = writing ? (std::ios::out | std::ios::binary | std::ios::trunc) : (std::ios::in | std::ios::binary);
-        std::fstream file(path, mode);
+        std::fstream file(std::filesystem::u8path(path), mode);
         if (!file.is_open()) { out.eax = 0; break; }
         out.eax = ++next_handle_;
         config_files_.emplace(out.eax, std::move(file));
@@ -518,10 +518,10 @@ bool GameHost::open(std::string_view name, bool writing) {
     std::string path;
     if (!try_data_path(name, path)) return false;
     std::error_code ec;
-    if (!writing && !std::filesystem::exists(path, ec)) return false;
-    if (writing) std::filesystem::create_directories(std::filesystem::path(path).parent_path(), ec);
+    if (!writing && !std::filesystem::exists(std::filesystem::u8path(path), ec)) return false;
+    if (writing) std::filesystem::create_directories(std::filesystem::u8path(path).parent_path(), ec);
     auto mode = writing ? (std::ios::out | std::ios::binary | std::ios::trunc) : (std::ios::in | std::ios::binary);
-    save_file_.open(path, mode);
+    save_file_.open(std::filesystem::u8path(path), mode);
     save_write_path_ = writing ? path : std::string();
     return save_file_.is_open();
 }

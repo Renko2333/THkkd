@@ -9,6 +9,9 @@ permissions:
   contents: read
 
 jobs:
+  desktop:
+    uses: ./.github/workflows/desktop.yml
+
   web:
     runs-on: windows-2025
     steps:

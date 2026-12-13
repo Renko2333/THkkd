@@ -6,6 +6,20 @@
     "binaryDir": "${sourceDir}/build/web",
     "toolchainFile": "$env{EMSDK}/upstream/emscripten/cmake/Modules/Platform/Emscripten.cmake",
     "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+  }, {
+    "name": "desktop",
+    "generator": "Ninja",
+    "binaryDir": "${sourceDir}/build/desktop",
+    "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+  }, {
+    "name": "windows",
+    "inherits": "desktop",
+    "binaryDir": "${sourceDir}/build/windows",
+    "toolchainFile": "${sourceDir}/platforms/desktop/mingw.cmake"
   }],
-  "buildPresets": [{ "name": "web", "configurePreset": "web" }]
+  "buildPresets": [
+    { "name": "web", "configurePreset": "web" },
+    { "name": "desktop", "configurePreset": "desktop" },
+    { "name": "windows", "configurePreset": "windows" }
+  ]
 }

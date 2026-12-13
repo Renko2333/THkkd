@@ -23,21 +23,6 @@ final class ImportController {
         this.cache = cache;
     }
 
-    private static File previous(File root) {
-        return new File(root.getParentFile(), "assets.previous");
-    }
-
-    static void recover(File root) {
-        File old = previous(root);
-        if (!root.exists() && old.exists()) old.renameTo(root);
-    }
-
-    private static void clear(File target) throws IOException {
-        File[] files = target.listFiles();
-        if (files != null) for (File file : files) clear(file);
-        if (target.exists() && !target.delete()) throw new IOException("无法清理临时资源");
-    }
-
     void prompt() {
         if (owner.isFinishing() || owner.isDestroyed()) return;
         boolean ready = nativeHasAssets(assets.getPath());
@@ -69,28 +54,16 @@ final class ImportController {
             owner.documents.copy(uri, packed ? zip : file.equals("dat.dxa") ? dat : bgm, 1024 * 1024 * 1024, () -> cancelled);
         }
         if (!packed && !(dat.isFile() && bgm.isFile())) return false;
-        File stage = new File(assets.getParentFile(), "assets.import");
-        File old = previous(assets);
-        clear(stage);
-        clear(old);
         try {
             String[] paths = packed ? new String[]{zip.getPath()} : new String[]{dat.getPath(), bgm.getPath()};
-            String error = nativeImportFiles(paths, stage.getPath(), progress);
-            if (cancelled) throw new IOException("已取消");
+            String error = nativeImportFiles(paths, assets.getPath(), progress);
             if (error != null && !error.isEmpty()) throw new IOException(error);
-            if (assets.exists() && !assets.renameTo(old)) throw new IOException("无法切换资源目录");
-            if (!stage.renameTo(assets)) {
-                recover(assets);
-                throw new IOException("无法保存资源");
-            }
             nativeReload();
-            if (old.exists()) clear(old);
             return true;
         } finally {
             dat.delete();
             bgm.delete();
             zip.delete();
-            clear(stage);
         }
     }
 

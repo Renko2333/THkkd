@@ -50,7 +50,6 @@ public class ThkkdActivity extends SDLActivity {
         assetsDir = new File(getFilesDir(), "assets");
         savesDir = new File(getFilesDir(), "saves");
         importCacheDir = new File(getCacheDir(), "import");
-        ImportController.recover(assetsDir);
         savesDir.mkdirs();
         importCacheDir.mkdirs();
         documents = new Documents(this, savesDir);

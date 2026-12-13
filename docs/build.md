@@ -28,6 +28,40 @@
 
 执行 `./gradlew assembleRelease`，APK 输出到 `app/build/outputs/apk/release/`。Windows 将 `./gradlew` 换为 `.\gradlew.bat`。正式签名使用 `THKKD_SIGNING_FILE` 指定的属性文件，默认读取仓库根目录下的 `platforms/android/keystore/signing.properties`。属性为 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。密钥文件的相对路径以属性文件所在目录为准。
 
+## Windows 和 Linux
+
+两个原生版共用 SDL3、OpenGL 3.3、音频和视频后端。以下命令与 [CI](../.github/workflows/desktop.yml) 使用相同的构建预设。构建环境为 x86_64 Debian 12，Windows 上也可在 WSL 2 的 Debian 环境中执行。
+
+安装 GCC、CMake、Ninja、GNU Make、NASM、Python 3 和 pkg-config。Linux 目标需要图形、窗口系统和音频开发库，Windows 目标需要 MinGW-w64 的 POSIX 线程版本。具体包名见 [Install build dependencies](../.github/workflows/desktop.yml)。CMake 会获取并编译 SDL3 和 FFmpeg，版本见[依赖清单](../third_party/versions.properties)。
+
+### Linux x86_64
+
+```sh
+cmake --preset desktop
+cmake --build --preset desktop --parallel 3
+python3 package.py linux
+```
+
+直接运行 `build/desktop/bin/THkkd`，或解压 `dist/` 中的 tar.gz 后运行 `THkkd/THkkd`。发行包使用 glibc 2.36 和系统 OpenGL。支持 X11 和 Wayland，文件选择器使用桌面门户或 Zenity。
+
+游戏内附带 Unifont。精简系统可安装 `fonts-noto-cjk` 以显示系统标题栏的中文。需要应用自行绘制窗口边框的 Wayland 桌面还需 libdecor 插件，Debian 可安装 `libdecor-0-plugin-1-cairo`。
+
+### Windows x64
+
+```sh
+cmake --preset windows
+cmake --build --preset windows --parallel 3
+python3 package.py windows
+```
+
+将 `dist/` 中的 Windows ZIP 完整解压，在 Windows 上运行 `THkkd.exe`。单独复制可执行文件时需一并复制同目录下的 `resources/`。
+
+### 本地运行
+
+首次运行时可选择或拖入原版资源，也可将两个 DXA 路径或一个 ZIP 路径作为命令行参数。已安装资源后可以直接传入一个 `.rpy` 文件。
+
+桌面版将资源、存档和应用设置分别放在用户数据目录的 `assets/`、`saves/` 和 `settings.ini` 中。默认路径由 SDL 确定，Windows 为 `%APPDATA%\THkkd`，Linux 为 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时为 `~/.local/share/THkkd/`。可用环境变量 `THKKD_DATA_HOME` 指定独立目录。
+
 ## 离线构建
 
 Web 的视频解码库随源码提供。准备好 Emscripten SDK、Node.js、Python、CMake 和 Ninja 后可直接离线构建。需要更换媒体库时，参见[重建方法](../THIRD_PARTY.md#重建媒体库)。
@@ -36,8 +70,10 @@ Android 先联网构建一次所需的构建类型，保留工具链和依赖缓
 
 迁移 Android 构建环境时，在同一操作系统上安装相同版本的 JDK 和 SDK 工具。停止 Gradle 后，复制 Gradle 用户目录中的 `wrapper/dists/gradle-8.11.1-bin` 和 `caches/modules-2`，跳过锁文件和 `gc.properties`。将 `GRADLE_USER_HOME` 指向包含 `wrapper` 和 `caches` 的目录。Wrapper 首次启动需要本地发行包，`--offline` 只控制 Gradle 启动后的依赖解析。
 
+桌面版可将 `THKKD_SDL_ARCHIVE` 和 `THKKD_FFMPEG_ARCHIVE` 分别设为本机 SDL3 源码 ZIP 和 FFmpeg 源码 tar.xz 的绝对路径。CMake 对本地文件和在线下载使用相同的校验值。
+
 ## 交付文件
 
-Web 与签名 APK 构建完成后，运行 `python package.py all` 将 Web 压缩包和签名 APK 写入 `dist/`。单独打包时使用 `python package.py web` 或 `python package.py android`。
+[打包脚本](../package.py) 将成品写入 `dist/`。Web 用 `python package.py web`，Android 正式包用 `python package.py android`。桌面端命令见上文。四个构建目录齐全时可执行 `python package.py all`。
 
 要复现日常构建的未签名 APK，在 `platforms/android` 执行 `./gradlew assembleRelease -PunsignedRelease`，再回到仓库根目录执行 `python package.py android --unsigned`。

@@ -1,6 +1,6 @@
 #pragma once
 #include "runtime/render/RenderQueue.hpp"
-#include <GLES3/gl3.h>
+#include "native/graphics/GlApi.hpp"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -23,6 +23,7 @@ public:
     TextAtlas();
     ~TextAtlas();
 
+    static std::vector<std::uint8_t> read_font(const std::string& path);
     bool load_fonts(const std::vector<const char*>& system_fonts, std::vector<std::uint8_t> fallback);
     void attach_gl();
     void detach_gl();

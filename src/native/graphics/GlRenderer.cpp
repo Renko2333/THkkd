@@ -1,4 +1,4 @@
-#include "native/graphics/GlesRenderer.hpp"
+#include "native/graphics/GlRenderer.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -9,7 +9,13 @@ namespace {
 
 GLuint compile_shader(GLenum type, const char* src) {
     GLuint s = glCreateShader(type);
-    glShaderSource(s, 1, &src, nullptr);
+#if defined(__ANDROID__)
+    constexpr const char* version = "#version 300 es\n";
+#else
+    constexpr const char* version = "#version 330 core\n";
+#endif
+    const char* sources[] = {version, src};
+    glShaderSource(s, 2, sources, nullptr);
     glCompileShader(s);
     GLint ok = 0;
     glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
@@ -43,7 +49,7 @@ GLuint link_program(const char* vs_src, const char* fs_src) {
     return prog;
 }
 
-constexpr const char* kInstVs = R"(#version 300 es
+constexpr const char* kInstVs = R"(
 layout(location=0) in vec2 aCorner;
 layout(location=1) in vec2 aPos;
 layout(location=2) in vec2 aSize;
@@ -80,8 +86,10 @@ void main(){
 }
 )";
 
-constexpr const char* kInstFs = R"(#version 300 es
+constexpr const char* kInstFs = R"(
+#ifdef GL_ES
 precision mediump float;
+#endif
 uniform sampler2D uImage;
 in vec2 vTexCoord;
 in vec4 vColor;
@@ -133,7 +141,7 @@ void main(){
 }
 )";
 
-constexpr const char* kFreeVs = R"(#version 300 es
+constexpr const char* kFreeVs = R"(
 layout(location=0) in vec2 aPos;
 layout(location=1) in vec2 aDepth;
 layout(location=2) in vec2 aUV;
@@ -153,8 +161,10 @@ void main(){
 }
 )";
 
-constexpr const char* kFreeFs = R"(#version 300 es
+constexpr const char* kFreeFs = R"(
+#ifdef GL_ES
 precision mediump float;
+#endif
 uniform sampler2D uImage;
 in vec2 vTexCoord;
 in vec4 vColor;
@@ -207,10 +217,13 @@ void setup_inst_vao(GLuint vao, GLuint quad_vbo, GLuint inst_vbo) {
 
 } // namespace
 
-GlesRenderer::GlesRenderer() = default;
-GlesRenderer::~GlesRenderer() { shutdown(); }
+GlRenderer::GlRenderer() = default;
+GlRenderer::~GlRenderer() { shutdown(); }
 
-bool GlesRenderer::init(TextAtlas* text_atlas) {
+bool GlRenderer::init(TextAtlas* text_atlas) {
+#ifdef _WIN32
+    if (!load_gl()) return false;
+#endif
     shutdown();
     text_atlas_ = text_atlas;
 
@@ -272,7 +285,7 @@ bool GlesRenderer::init(TextAtlas* text_atlas) {
     return true;
 }
 
-void GlesRenderer::shutdown() {
+void GlRenderer::shutdown() {
     for (std::size_t i = 1; i < textures_.size(); ++i) {
         if (textures_[i]) glDeleteTextures(1, &textures_[i]);
     }
@@ -290,7 +303,7 @@ void GlesRenderer::shutdown() {
     uploaded_serial_ = UINT32_MAX;
 }
 
-std::uint32_t GlesRenderer::create_texture(int w, int h, const std::uint8_t* rgba, std::uint32_t restore_id) {
+std::uint32_t GlRenderer::create_texture(int w, int h, const std::uint8_t* rgba, std::uint32_t restore_id) {
     GLuint tex = 0;
     glGenTextures(1, &tex);
     glBindTexture(GL_TEXTURE_2D, tex);
@@ -309,14 +322,14 @@ std::uint32_t GlesRenderer::create_texture(int w, int h, const std::uint8_t* rgb
     return static_cast<std::uint32_t>(textures_.size() - 1);
 }
 
-void GlesRenderer::update_texture(std::uint32_t tex_id, int w, int h, const std::uint8_t* rgba) {
+void GlRenderer::update_texture(std::uint32_t tex_id, int w, int h, const std::uint8_t* rgba) {
     if (tex_id == 0 || tex_id >= textures_.size() || textures_[tex_id] == 0) return;
     glBindTexture(GL_TEXTURE_2D, textures_[tex_id]);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 }
 
-void GlesRenderer::delete_texture(std::uint32_t tex_id) {
+void GlRenderer::delete_texture(std::uint32_t tex_id) {
     if (tex_id <= 1 || tex_id >= textures_.size()) return;
     if (textures_[tex_id]) {
         glDeleteTextures(1, &textures_[tex_id]);
@@ -324,7 +337,7 @@ void GlesRenderer::delete_texture(std::uint32_t tex_id) {
     }
 }
 
-void GlesRenderer::set_screen_size(int width, int height, Rect viewport) {
+void GlRenderer::set_screen_size(int width, int height, Rect viewport) {
     screen_w_ = width;
     screen_h_ = height;
     vp_x_ = int(viewport.x);
@@ -333,7 +346,34 @@ void GlesRenderer::set_screen_size(int width, int height, Rect viewport) {
     vp_h_ = int(viewport.h);
 }
 
-void GlesRenderer::present(const kaikeidou::RenderQueue& queue,
+void GlRenderer::draw_ui(const std::vector<kaikeidou::RenderInstance>& instances, GLuint texture) {
+    if (instances.empty()) return;
+    glBindVertexArray(ui_vao_);
+    glBindBuffer(GL_ARRAY_BUFFER, ui_vbo_);
+    glBufferData(GL_ARRAY_BUFFER, static_cast<GLsizeiptr>(instances.size() * sizeof(kaikeidou::RenderInstance)),
+                 instances.data(), GL_STREAM_DRAW);
+    glBindTexture(GL_TEXTURE_2D, texture);
+    glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(instances.size()));
+}
+
+void GlRenderer::begin_overlay() {
+    glViewport(0, 0, screen_w_, screen_h_);
+    glScissor(0, 0, screen_w_, screen_h_);
+    glBlendEquation(GL_FUNC_ADD);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glUseProgram(inst_prog_);
+    glUniform1f(inst_extra_loc_, 0.0f);
+    glUniform2f(inst_half_loc_, screen_w_ * 0.5f, screen_h_ * 0.5f);
+}
+
+void GlRenderer::present_overlay(const Overlay& overlay) {
+    begin_overlay();
+    draw_ui(overlay.shapes, textures_[white_tex_id_]);
+    draw_ui(overlay.labels, text_atlas_->atlas_texture());
+    glBindVertexArray(0);
+}
+
+void GlRenderer::present(const kaikeidou::RenderQueue& queue,
                            float extra_alpha,
                            const ResolveFontFn& resolve_font,
                            const std::vector<VirtualButtonVisual>& overlay_buttons,
@@ -500,26 +540,12 @@ void GlesRenderer::present(const kaikeidou::RenderQueue& queue,
             glUseProgram(inst_prog_);
             glUniform1f(inst_extra_loc_, 0.0f);
             glUniform2f(inst_half_loc_, 320.0f, 240.0f);
-            glBindVertexArray(ui_vao_);
-            glBindBuffer(GL_ARRAY_BUFFER, ui_vbo_);
-            glBufferData(GL_ARRAY_BUFFER,
-                         static_cast<GLsizeiptr>(ui_instances_.size() * sizeof(kaikeidou::RenderInstance)),
-                         ui_instances_.data(), GL_STREAM_DRAW);
-            setup_inst_vao(ui_vao_, quad_vbo_, ui_vbo_);
-            glBindTexture(GL_TEXTURE_2D, text_atlas_->atlas_texture());
-            glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(ui_instances_.size()));
+            draw_ui(ui_instances_, text_atlas_->atlas_texture());
         }
     }
 
     if (!overlay_buttons.empty() && white_tex_id_ < textures_.size()) {
-        glViewport(0, 0, screen_w_, screen_h_);
-        glScissor(0, 0, screen_w_, screen_h_);
-        glBlendEquation(GL_FUNC_ADD);
-        glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-        glUseProgram(inst_prog_);
-        glUniform1f(inst_extra_loc_, 0.0f);
-        glUniform2f(inst_half_loc_, screen_w_ * 0.5f, screen_h_ * 0.5f);
-
+        begin_overlay();
         const float sw = static_cast<float>(screen_w_);
         const float sh = static_cast<float>(screen_h_);
         ui_instances_.clear();
@@ -536,16 +562,7 @@ void GlesRenderer::present(const kaikeidou::RenderQueue& queue,
             ui_instances_.push_back({cx, cy, width + 2, height + 2, radius, width / 2, height / 2,
                                      stroke, 0, rim, 5u << 1, 0, 0});
         }
-        if (!ui_instances_.empty()) {
-            glBindVertexArray(ui_vao_);
-            glBindBuffer(GL_ARRAY_BUFFER, ui_vbo_);
-            glBufferData(GL_ARRAY_BUFFER,
-                         static_cast<GLsizeiptr>(ui_instances_.size() * sizeof(kaikeidou::RenderInstance)),
-                         ui_instances_.data(), GL_STREAM_DRAW);
-            setup_inst_vao(ui_vao_, quad_vbo_, ui_vbo_);
-            glBindTexture(GL_TEXTURE_2D, textures_[white_tex_id_]);
-            glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(ui_instances_.size()));
-        }
+        draw_ui(ui_instances_, textures_[white_tex_id_]);
 
         if (text_atlas_ && text_atlas_->atlas_texture()) {
             ui_instances_.clear();
@@ -567,16 +584,7 @@ void GlesRenderer::present(const kaikeidou::RenderQueue& queue,
                 line(btn.label, .237f, btn.key ? -.122f : 0, btn.active ? 0xffbde2f3u : 0xffe9eeefu);
                 if (btn.key) line(btn.key, .172f, .163f, btn.active ? 0xffb2cdddu : 0xffbaa897u);
             }
-            if (!ui_instances_.empty()) {
-                glBindVertexArray(ui_vao_);
-                glBindBuffer(GL_ARRAY_BUFFER, ui_vbo_);
-                glBufferData(GL_ARRAY_BUFFER,
-                             static_cast<GLsizeiptr>(ui_instances_.size() * sizeof(kaikeidou::RenderInstance)),
-                             ui_instances_.data(), GL_STREAM_DRAW);
-                setup_inst_vao(ui_vao_, quad_vbo_, ui_vbo_);
-                glBindTexture(GL_TEXTURE_2D, text_atlas_->atlas_texture());
-                glDrawArraysInstanced(GL_TRIANGLE_STRIP, 0, 4, static_cast<GLsizei>(ui_instances_.size()));
-            }
+            draw_ui(ui_instances_, text_atlas_->atlas_texture());
         }
     }
 

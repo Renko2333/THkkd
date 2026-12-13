@@ -2,7 +2,7 @@
 #include "native/text/TextAtlas.hpp"
 #include "runtime/render/RenderQueue.hpp"
 #include "runtime/input/TouchLayout.hpp"
-#include <GLES3/gl3.h>
+#include "native/graphics/GlApi.hpp"
 #include <cstdint>
 #include <functional>
 #include <unordered_map>
@@ -17,10 +17,14 @@ struct VirtualButtonVisual {
     bool active = false, editable = false;
 };
 
-class GlesRenderer {
+struct Overlay {
+    std::vector<kaikeidou::RenderInstance> shapes, labels;
+};
+
+class GlRenderer {
 public:
-    GlesRenderer();
-    ~GlesRenderer();
+    GlRenderer();
+    ~GlRenderer();
 
     bool init(TextAtlas* text_atlas);
     void shutdown();
@@ -40,9 +44,13 @@ public:
                  const std::vector<VirtualButtonVisual>& overlay_buttons,
                  const char* fps_text);
 
+    void present_overlay(const Overlay& overlay);
     void invalidate_serial() noexcept { uploaded_serial_ = UINT32_MAX; }
 
 private:
+    void begin_overlay();
+    void draw_ui(const std::vector<kaikeidou::RenderInstance>& instances, GLuint texture);
+
     GLuint inst_prog_ = 0;
     GLuint free_prog_ = 0;
     GLint inst_extra_loc_ = -1;

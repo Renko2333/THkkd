@@ -1,11 +1,14 @@
 #include "native/application/GameSession.hpp"
+#include "native/application/Installation.hpp"
 #include <algorithm>
 #include <cstdio>
 
 namespace thkkd {
 GameSession::GameSession(SDL_Window* window, std::string assets, std::string saves)
-    : window_(window), saves_(std::move(saves)), assets_(std::move(assets)),
-      backend_(core_, assets_, renderer_, text_, audio_) {}
+    : window_(window), saves_(std::move(saves)), assets_(assets),
+      backend_(core_, assets_, renderer_, text_, audio_) {
+    Installation::recover(std::filesystem::u8path(assets));
+}
 
 GameSession::~GameSession() {
     backend_.clear_runtime_resources();
@@ -19,7 +22,7 @@ bool GameSession::initialize(const GameOptions& options, const std::vector<const
                              std::vector<std::uint8_t> fallback) {
     context_ = SDL_GL_CreateContext(window_);
     if (!context_ || !SDL_GL_MakeCurrent(window_, context_)) return false;
-    SDL_GL_SetSwapInterval(1);
+    set_refresh();
     if (!text_.load_fonts(fonts, std::move(fallback)) || !renderer_.init(&text_)) return false;
     audio_.init();
     input_.set_config_path(saves_ + "/touch_layout.cfg");
@@ -43,11 +46,25 @@ void GameSession::resize() {
     renderer_.set_screen_size(width_, height_, input_.viewport());
 }
 
+void GameSession::set_refresh() {
+    const bool synced = SDL_GL_SetSwapInterval(1);
+    const auto* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window_));
+    const double hz = mode ? mode->refresh_rate : 0;
+    frame_period_ = synced && hz > 0 ? 0 : Uint64(SDL_NS_PER_SECOND / std::max(60., hz));
+    next_frame_ = 0;
+}
+
 void GameSession::reset_clock() {
-    accumulator_ = 0;
+    accumulator_ = next_frame_ = 0;
     fps_time_ = previous_ = SDL_GetTicksNS();
     fps_[0] = '\0';
     frames_ = 0;
+}
+
+void GameSession::unload() {
+    running_ = false;
+    backend_.clear_runtime_resources();
+    core_.stop();
 }
 
 bool GameSession::start() {
@@ -73,6 +90,9 @@ bool GameSession::restore() {
 
 bool GameSession::event(const SDL_Event& event) {
     switch (event.type) {
+    case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
+        set_refresh();
+        break;
     case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
         resize();
         break;
@@ -98,7 +118,7 @@ bool GameSession::suspend(bool suspended) {
                 if (!restore()) return false;
             }
         } else if (!SDL_GL_MakeCurrent(window_, context_)) return false;
-        SDL_GL_SetSwapInterval(1);
+        set_refresh();
         renderer_.invalidate_serial();
         backend_.resume_media();
         reset_clock();
@@ -126,17 +146,16 @@ void GameSession::draw(float extra) {
     renderer_.present(core_.render_queue(), extra,
         [&](std::uint32_t h, int ds) { return backend_.resolve_font(h, ds); },
         input_.overlay_visuals(), core_.render_header().fps_shown && fps_[0] ? fps_ : nullptr);
-    SDL_GL_SwapWindow(window_);
 }
 
-void GameSession::present_still() {
-    if (running_) {
-        draw(0);
-        return;
+void GameSession::present_still(const Overlay* overlay) {
+    if (running_) draw(0);
+    else {
+        glScissor(0, 0, width_, height_);
+        glClearColor(0.025f, 0.052f, 0.092f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
     }
-    glScissor(0, 0, width_, height_);
-    glClearColor(0.05f, 0.06f, 0.09f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT);
+    if (overlay) renderer_.present_overlay(*overlay);
     SDL_GL_SwapWindow(window_);
 }
 
@@ -146,6 +165,14 @@ int GameSession::frame() {
     accumulator_ = std::min<Uint64>(accumulator_ + (now - previous_) * 60, 4 * unit);
     previous_ = now;
     const bool high = core_.high_refresh();
+    if (high && frame_period_) {
+        if (now < next_frame_) {
+            SDL_DelayNS(next_frame_ - now);
+            return 0;
+        }
+        if (now - next_frame_ > frame_period_) next_frame_ = now;
+        next_frame_ += frame_period_;
+    }
     if (!high && accumulator_ < unit) {
         SDL_DelayNS((unit - accumulator_) / 60);
         return 0;
@@ -166,6 +193,7 @@ int GameSession::frame() {
     }
     backend_.sync_videos();
     draw(high ? static_cast<float>(double(accumulator_) / unit) : 0.f);
+    SDL_GL_SwapWindow(window_);
     if (core_.render_header().fps_shown) {
         ++frames_;
         if (now - fps_time_ >= unit / 4) {

@@ -1,0 +1,73 @@
+name: Desktop
+
+on:
+  workflow_call:
+    inputs:
+      upload:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    container: debian:bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux
+            preset: desktop
+          - target: windows
+            preset: windows
+    steps:
+      - name: Install build dependencies
+        shell: bash
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          TARGET: ${{ matrix.target }}
+        run: |
+          apt-get update
+          if [[ "$TARGET" == windows ]]; then
+            deps=(gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix)
+          else
+            deps=(libasound2-dev libpulse-dev libx11-dev libxext-dev libxrandr-dev libxfixes-dev
+                  libxcursor-dev libxi-dev libxkbcommon-dev libxss-dev libxtst-dev libxrender-dev
+                  libdrm-dev libgbm-dev libgl1-mesa-dev libegl1-mesa-dev libgles2-mesa-dev libudev-dev
+                  libdbus-1-dev libwayland-dev libdecor-0-dev libgl1-mesa-dri xvfb xauth xdotool)
+          fi
+          apt-get install -y --no-install-recommends build-essential cmake ninja-build git ca-certificates \
+            pkg-config python3 xz-utils nasm "${deps[@]}"
+      - uses: actions/checkout@v7
+      - name: Build package
+        env:
+          TARGET: ${{ matrix.target }}
+          PRESET: ${{ matrix.preset }}
+        run: |
+          cmake --preset "$PRESET"
+          cmake --build --preset "$PRESET" --parallel 3
+          python3 package.py "$TARGET"
+      - name: Check Linux startup
+        if: matrix.target == 'linux'
+        env:
+          SDL_AUDIO_DRIVER: dummy
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          THKKD_DATA_HOME: ${{ runner.temp }}/THkkd
+        run: |
+          timeout 25s xvfb-run -a sh -ec '
+            ./build/desktop/bin/THkkd &
+            pid=$!
+            xdotool search --onlyvisible --sync --name "Marine Benefit" windowfocus key Escape
+            wait "$pid"
+          '
+      - uses: actions/upload-artifact@v7
+        if: inputs.upload
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1

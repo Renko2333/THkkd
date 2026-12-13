@@ -2,6 +2,8 @@ from pathlib import Path
 import argparse
 import re
 import shutil
+import sys
+import tarfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent
@@ -67,9 +69,52 @@ def android(unsigned):
     shutil.copyfile(source, target)
 
 
+def desktop(windows):
+    preset = "windows" if windows and sys.platform != "win32" else "desktop"
+    folder = ROOT / "build" / preset / "bin"
+    executable = "THkkd.exe" if windows else "THkkd"
+    content = {
+        executable: folder / executable,
+        "resources/icon.png": folder / "resources/icon.png",
+        "resources/unifont.otf": folder / "resources/unifont.otf",
+        "LICENSE.txt": ROOT / "LICENSE",
+    }
+    licenses = ["SDL3-LICENSE.txt", "GARbro-LICENSE.txt", "OFL-Unifont.txt", "FFmpeg-LGPL-2.1.txt",
+                "x87/X87-LICENSE.txt", "single_headers/LICENSE", "GCC-Runtime-Library.txt"]
+    if windows:
+        licenses.append("MinGW-w64-NOTICES.txt")
+    for name in licenses:
+        entry = "miniz-LICENSE.txt" if name == "single_headers/LICENSE" else Path(name).name
+        content["licenses/" + entry] = ROOT / "third_party" / name
+
+    binary = content[executable].read_bytes()
+    if windows:
+        header = int.from_bytes(binary[60:64], "little")
+        valid = binary.startswith(b"MZ") and binary[header:header + 6] == b"PE\x00\x00\x64\x86"
+    else:
+        valid = binary.startswith(b"\x7fELF\x02\x01") and binary[18:20] == b"\x3e\x00"
+    if not valid:
+        raise ValueError(f"Expected x86-64 executable: {executable}")
+    check_paths(executable, binary)
+    if windows:
+        with zipfile.ZipFile(OUT / (PREFIX + "-Windows-x64.zip"), "w", compression=zipfile.ZIP_DEFLATED) as z:
+            for name, path in content.items():
+                z.write(path, name)
+    else:
+        with tarfile.open(OUT / (PREFIX + "-Linux-x86_64.tar.gz"), "w:gz", compresslevel=6) as tar:
+            for name, path in content.items():
+                entry = tarfile.TarInfo("THkkd/" + name)
+                stat = path.stat()
+                entry.size = stat.st_size
+                entry.mtime = int(stat.st_mtime)
+                entry.mode = 0o755 if name == executable else 0o644
+                with path.open("rb") as data:
+                    tar.addfile(entry, data)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("target", choices=["web", "android", "all"])
+    parser.add_argument("target", choices=["web", "android", "windows", "linux", "all"])
     parser.add_argument("--unsigned", action="store_true")
     args = parser.parse_args()
     OUT.mkdir(exist_ok=True)
@@ -77,3 +122,7 @@ if __name__ == "__main__":
         web()
     if args.target in ("android", "all"):
         android(args.unsigned)
+    if args.target in ("windows", "all"):
+        desktop(True)
+    if args.target in ("linux", "all"):
+        desktop(False)

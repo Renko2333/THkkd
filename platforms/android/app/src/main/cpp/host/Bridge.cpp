@@ -1,4 +1,5 @@
 #include "Bridge.hpp"
+#include "native/application/Installation.hpp"
 #include "runtime/resources/DxaArchive.hpp"
 #include "runtime/storage/UserData.hpp"
 #include <SDL3/SDL_system.h>
@@ -86,18 +87,14 @@ JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportFiles
     jclass cb_cls = callback ? env->GetObjectClass(callback) : nullptr;
     jmethodID on_progress = cb_cls ? env->GetMethodID(cb_cls, "onProgress", "(II)V") : nullptr;
 
-    thkkd::AssetStore store(dir);
-    store.cancelled = [] { return g_bridge.cancel_import.load(); };
-    std::string err;
-    const bool ok = store.import_from_paths(paths, err, [&](int done, int total) {
+    thkkd::Installation install(std::filesystem::u8path(dir));
+    std::string err = install.prepare(paths, [] { return g_bridge.cancel_import.load(); }, [&](int done, int total) {
         if (on_progress) env->CallVoidMethod(callback, on_progress, done, total);
     });
     if (cb_cls) env->DeleteLocalRef(cb_cls);
 
-    if (!ok) {
-        return env->NewStringUTF(err.empty() ? "资源导入失败" : err.c_str());
-    }
-    return env->NewStringUTF("");
+    if (err.empty()) err = install.activate();
+    return env->NewStringUTF(err.c_str());
 }
 
 JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetOptions(
@@ -105,7 +102,7 @@ JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetOptions(
     jint mode, jboolean hold_fire, jboolean slow_toggle, jboolean double_tap_bomb, jint sensitivity) {
     std::lock_guard<std::mutex> lock(g_bridge.mu);
     g_bridge.options = {high_refresh != 0, hitbox != 0, music != 0, {touch != 0, mode,
-                        hold_fire != 0, slow_toggle != 0, double_tap_bomb != 0, sensitivity}};
+                        hold_fire != 0, slow_toggle != 0, double_tap_bomb != 0, sensitivity}, true};
     g_bridge.settings_dirty.store(true, std::memory_order_release);
 }
 

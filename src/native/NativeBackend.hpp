@@ -2,7 +2,7 @@
 #include "native/audio/AudioEngine.hpp"
 #include "runtime/host/GameRunner.hpp"
 #include "runtime/resources/DxaArchive.hpp"
-#include "native/graphics/GlesRenderer.hpp"
+#include "native/graphics/GlRenderer.hpp"
 #include "runtime/host/PlatformBackend.hpp"
 #include "native/text/TextAtlas.hpp"
 #include "native/video/VideoStream.hpp"
@@ -18,7 +18,7 @@ class NativeBackend final : public kaikeidou::IPlatformBackend {
 public:
     NativeBackend(kaikeidou::GameRunner& core,
                     AssetStore& assets,
-                    GlesRenderer& renderer,
+                    GlRenderer& renderer,
                     TextAtlas& text,
                     AudioEngine& audio);
     ~NativeBackend() override;
@@ -54,7 +54,7 @@ private:
 
     kaikeidou::GameRunner& core_;
     AssetStore& assets_;
-    GlesRenderer& renderer_;
+    GlRenderer& renderer_;
     TextAtlas& text_;
     AudioEngine& audio_;
 

@@ -1,0 +1,50 @@
+#include "native/application/GameSession.hpp"
+#include <SDL3/SDL_main.h>
+#include <filesystem>
+
+namespace desktop {
+int run(SDL_Window* window, const std::filesystem::path& root, int argc, char* argv[]);
+
+static std::filesystem::path user_root() {
+    if (const char* dir = SDL_getenv("THKKD_DATA_HOME")) return std::filesystem::u8path(dir);
+    char* path = SDL_GetPrefPath(nullptr, "THkkd");
+    if (!path) return {};
+    auto result = std::filesystem::u8path(path);
+    SDL_free(path);
+    return result;
+}
+}
+
+int main(int argc, char* argv[]) {
+    constexpr const char* title = "東方海恵堂　～ Marine Benefit";
+    SDL_SetAppMetadata(title, THKKD_VERSION, "com.thkkd.desktop");
+    SDL_SetHint(SDL_HINT_MOUSE_TOUCH_EVENTS, "0");
+    SDL_SetHint(SDL_HINT_TOUCH_MOUSE_EVENTS, "0");
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, SDL_GetError(), nullptr);
+        return 1;
+    }
+    SDL_InitSubSystem(SDL_INIT_AUDIO);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+    const auto root = desktop::user_root();
+    std::error_code error;
+    if (!root.empty()) std::filesystem::create_directories(root / "saves", error);
+    int result = 1;
+    if (root.empty() || error) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建游戏数据目录", nullptr);
+    } else if (auto* window = SDL_CreateWindow(title, 960, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE |
+                                                SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN)) {
+        SDL_SetWindowMinimumSize(window, 640, 480);
+        if (auto* icon = SDL_LoadPNG((std::string(SDL_GetBasePath()) + "resources/icon.png").c_str())) {
+            SDL_SetWindowIcon(window, icon);
+            SDL_DestroySurface(icon);
+        }
+        result = desktop::run(window, root, argc, argv);
+        SDL_DestroyWindow(window);
+    } else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, SDL_GetError(), nullptr);
+    SDL_Quit();
+    return result;
+}

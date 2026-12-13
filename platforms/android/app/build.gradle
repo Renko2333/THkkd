@@ -23,14 +23,16 @@ tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
 }
 
 def thirdParty = rootProject.file('../../third_party')
+def versions = new Properties()
+new File(thirdParty, 'versions.properties').withInputStream { versions.load(it) }
 def sdlSource = configurations.create('sdlSource') {
     canBeConsumed = false
     transitive = false
 }
 def sdlOverride = providers.environmentVariable('THKKD_SDL_ARCHIVE').orNull
-dependencies.add('sdlSource', sdlOverride ? files(sdlOverride) : 'org.libsdl:SDL3:3.4.22@zip')
+dependencies.add('sdlSource', sdlOverride ? files(sdlOverride) : "org.libsdl:SDL3:${versions.SDL_VERSION}@zip")
 
-def sdlHash = 'a1835e60125cce9a84ebc6f8cc45895b548d6d4303ff6a35567440b21d3d0fe8'
+def sdlHash = versions.SDL_SHA256
 def sdl = layout.buildDirectory.dir('dependencies/sdl')
 def prepareSdl = tasks.register('prepareSdl') {
     inputs.files(sdlSource)
@@ -65,7 +67,12 @@ def prepareAssets = tasks.register('prepareAssets', Sync) {
     from rootProject.file('../../src/runtime/settings.json')
     into layout.buildDirectory.dir('gameAssets')
 }
-tasks.named('preBuild') { dependsOn prepareAssets }
+def prepareIcon = tasks.register('prepareIcon', Sync) {
+    from rootProject.file('../icon.png')
+    rename 'icon.png', 'ic_launcher.png'
+    into layout.buildDirectory.dir('gameRes/mipmap-ldpi')
+}
+tasks.named('preBuild') { dependsOn prepareAssets, prepareIcon }
 
 android {
     namespace 'com.thkkd.android'
@@ -102,6 +109,7 @@ android {
     }
 
     sourceSets.main.assets.srcDir layout.buildDirectory.dir('gameAssets')
+    sourceSets.main.res.srcDir layout.buildDirectory.dir('gameRes')
     sourceSets.main.java.srcDir sdl.map { it.dir('android-project/app/src/main/java') }
 
     buildTypes {

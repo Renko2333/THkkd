@@ -12,7 +12,7 @@ std::int32_t as_i32(std::uint32_t v) noexcept { return static_cast<std::int32_t>
 
 NativeBackend::NativeBackend(kaikeidou::GameRunner& core,
                                  AssetStore& assets,
-                                 GlesRenderer& renderer,
+                                 GlRenderer& renderer,
                                  TextAtlas& text,
                                  AudioEngine& audio)
     : core_(core), assets_(assets), renderer_(renderer), text_(text), audio_(audio) {

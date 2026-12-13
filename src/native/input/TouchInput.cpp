@@ -127,6 +127,7 @@ bool TouchInput::save_config() const {
 
 void TouchInput::configure(const GameOptions& options) noexcept {
     touch_enabled_ = options.touch.enabled;
+    show_buttons_ = touch_enabled_ || options.always_show_settings;
     controls_.configure(options.touch);
 }
 
@@ -201,6 +202,7 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
         return;
     }
 
+    if (!show_buttons_) return;
     if (ev.type != SDL_EVENT_FINGER_DOWN &&
         ev.type != SDL_EVENT_FINGER_MOTION &&
         ev.type != SDL_EVENT_FINGER_UP &&
@@ -265,6 +267,7 @@ void TouchInput::sync_to_core(kaikeidou::GameRunner& core) {
 const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals() {
     auto& out = visuals_;
     out.clear();
+    if (!show_buttons_) return out;
     const auto active = controls_.active_buttons();
     for (int i = touch_enabled_ ? 0 : int(BtnId::Settings); i < (edit_mode_ ? 7 : 5); ++i) {
         const Rect& b = layout_.keys[i];

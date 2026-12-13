@@ -1,5 +1,5 @@
 #pragma once
-#include "native/graphics/GlesRenderer.hpp"
+#include "native/graphics/GlRenderer.hpp"
 #include "native/application/Options.hpp"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
@@ -62,7 +62,7 @@ private:
     TouchControls controls_;
     std::unordered_map<std::int64_t, Drag> drags_;
     std::array<std::uint8_t, 256> hw_keys_{};
-    bool touch_enabled_ = false;
+    bool touch_enabled_ = false, show_buttons_ = false;
     bool edit_mode_ = false;
     int screen_w_ = 1280;
     int screen_h_ = 720;

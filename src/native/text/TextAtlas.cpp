@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 
 namespace thkkd {
@@ -15,18 +16,17 @@ namespace thkkd {
 namespace {
 constexpr int kAtlasSize = 2048;
 constexpr int kAtlasPad = 1;
-
-bool read_file_bytes(const char* path, std::vector<std::uint8_t>& out) {
-    std::ifstream in(path, std::ios::binary | std::ios::ate);
-    if (!in.is_open()) return false;
-    const auto sz = in.tellg();
-    if (sz <= 0 || sz > 64 * 1024 * 1024) return false;
-    out.resize(static_cast<std::size_t>(sz));
-    in.seekg(0, std::ios::beg);
-    return static_cast<bool>(in.read(reinterpret_cast<char*>(out.data()), sz));
 }
 
-} // namespace
+std::vector<std::uint8_t> TextAtlas::read_font(const std::string& path) {
+    std::ifstream in(std::filesystem::u8path(path), std::ios::binary | std::ios::ate);
+    const auto sz = in.tellg();
+    if (sz <= 0 || sz > 64 * 1024 * 1024) return {};
+    std::vector<std::uint8_t> out(static_cast<std::size_t>(sz));
+    in.seekg(0, std::ios::beg);
+    if (!in.read(reinterpret_cast<char*>(out.data()), sz)) return {};
+    return out;
+}
 
 struct TextAtlas::Impl {
     std::vector<std::uint8_t> primary_data;
@@ -68,26 +68,23 @@ TextAtlas::TextAtlas() : impl_(std::make_unique<Impl>()) {}
 TextAtlas::~TextAtlas() { detach_gl(); }
 
 bool TextAtlas::load_fonts(const std::vector<const char*>& system_fonts, std::vector<std::uint8_t> fallback) {
-    impl_->fallback_data = std::move(fallback);
     for (const char* p : system_fonts) {
-        std::vector<std::uint8_t> bytes;
-        if (read_file_bytes(p, bytes) && impl_->init_font_data(bytes, impl_->primary_font)) {
+        auto bytes = read_font(p);
+        if (impl_->init_font_data(bytes, impl_->primary_font)) {
             impl_->primary_data = std::move(bytes);
             impl_->has_primary = true;
             break;
         }
     }
 
-    if (!impl_->fallback_data.empty() &&
-        impl_->init_font_data(impl_->fallback_data, impl_->fallback_font)) {
-        impl_->has_fallback = true;
-        if (!impl_->has_primary) {
-            impl_->primary_data = impl_->fallback_data;
-            impl_->init_font_data(impl_->primary_data, impl_->primary_font);
-            impl_->has_primary = true;
-        }
+    if (impl_->has_primary) {
+        impl_->fallback_data = std::move(fallback);
+        impl_->has_fallback = impl_->init_font_data(impl_->fallback_data, impl_->fallback_font);
+    } else {
+        impl_->primary_data = std::move(fallback);
+        impl_->has_primary = impl_->init_font_data(impl_->primary_data, impl_->primary_font);
     }
-    return impl_->has_primary || impl_->has_fallback;
+    return impl_->has_primary;
 }
 
 void TextAtlas::attach_gl() {

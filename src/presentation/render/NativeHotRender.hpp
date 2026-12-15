@@ -2,6 +2,7 @@
 #include "presentation/render/NativeDisplayRuntime.hpp"
 #include "game/session/GameHost.hpp"
 #include "presentation/render/StageSprites.hpp"
+#include "presentation/render/Projectiles.hpp"
 #include "core/shared/MusicPresentation.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
@@ -10,7 +11,7 @@
 
 namespace kaikeidou {
 
-inline void native_draw_items(NativeDisplayCtx& ctx, GameState& world, RenderQueue& q,
+inline void native_draw_items(const GameState& world, RenderQueue& q,
                               MotionTracker& motion, bool continuous) {
     const double shake_x = crt_sse2::real(world.shake.x);
     const double shake_y = crt_sse2::real(world.shake.y);
@@ -25,97 +26,12 @@ inline void native_draw_items(NativeDisplayCtx& ctx, GameState& world, RenderQue
         const double iy = crt_sse2::real(item.position.y);
         const auto [dx, dy] = MotionTracker::step_coord(motion.items[i], ix, iy, i, type, continuous);
         q.set_motion(dx, dy);
-        const std::uint32_t gr = static_cast<std::uint32_t>(ctx.load<4>(0xa77394u + type * 4u));
+        const std::uint32_t gr = world.assets.items[type];
         q.draw_rota_graph_f(static_cast<float>(ix + 32.0 + shake_x),
                             static_cast<float>(iy + 16.0 + shake_y),
                             1.0, 0.0, gr, 1, 0);
     }
     q.clear_motion();
-}
-
-struct HotBulletMotionSlot {
-    std::uint16_t index;
-    float dx, dy;
-};
-
-inline void invoke_bullet_draw(NativeDisplayCtx& ctx, void (*fn)(NativeDisplayCtx&), std::uint32_t idx) {
-    ctx.push(idx);
-    ctx.push(0u);
-    fn(ctx);
-    ctx.pop();
-}
-
-inline void native_draw_bullets(NativeDisplayCtx& ctx, GameState& world, RenderQueue& q,
-                                MotionTracker& motion, bool continuous) {
-    HotBulletMotionSlot pass2[1000];
-    HotBulletMotionSlot pass3[1000];
-    for (std::uint32_t group = 0; group < 3u; ++group) {
-        const std::uint32_t base = group * 1000u;
-        const std::uint32_t end = base + 1000u;
-        std::uint32_t p2_count = 0, p3_count = 0;
-
-        q.set_blend(0, 255);
-        for (std::uint32_t i = base; i < end; ++i) {
-            const auto& b = world.projectiles.bullets[i];
-            const std::uint32_t state = b.state;
-            if (state == 0u || state > 3u) {
-                motion.bullets[i].valid = 0;
-                continue;
-            }
-            const std::uint32_t kind = b.kind;
-            const std::uint32_t id = b.slot;
-            const double bx = crt_sse2::real(b.position.x);
-            const double by = crt_sse2::real(b.position.y);
-            const auto [dx, dy] = MotionTracker::step_coord(motion.bullets[i], bx, by, id, (state << 16) | kind, continuous);
-            if (state == 1u) {
-                const std::uint32_t blend = b.blend;
-                const std::uint32_t alpha = b.opacity;
-                if (blend == 0u) {
-                    q.set_motion(dx, dy);
-                    invoke_bullet_draw(ctx, &native_display_6168a0, i);
-                } else if (blend == 2u && alpha == 255u) {
-                    pass2[p2_count++] = {static_cast<std::uint16_t>(i), dx, dy};
-                } else {
-                    pass3[p3_count++] = {static_cast<std::uint16_t>(i), dx, dy};
-                }
-            } else {
-                pass3[p3_count++] = {static_cast<std::uint16_t>(i), dx, dy};
-            }
-        }
-
-        if (p2_count > 0u) {
-            q.set_blend(2, 255);
-            for (std::uint32_t k = 0; k < p2_count; ++k) {
-                const auto& slot = pass2[k];
-                q.set_motion(slot.dx, slot.dy);
-                invoke_bullet_draw(ctx, &native_display_6168a0, slot.index);
-            }
-        }
-
-        if (p3_count > 0u) {
-            for (std::uint32_t k = 0; k < p3_count; ++k) {
-                const auto& slot = pass3[k];
-                const auto& b = world.projectiles.bullets[slot.index];
-                const std::uint32_t state = b.state;
-                q.set_motion(slot.dx, slot.dy);
-                if (state == 1u) {
-                    q.set_blend(static_cast<int>(b.blend), static_cast<int>(b.opacity));
-                    invoke_bullet_draw(ctx, &native_display_6168a0, slot.index);
-                } else if (state == 2u) {
-                    invoke_bullet_draw(ctx, &native_display_6157a0, slot.index);
-                } else if (state == 3u) {
-                    invoke_bullet_draw(ctx, &native_display_614280, slot.index);
-                }
-            }
-        }
-    }
-    q.clear_motion();
-    q.set_blend(0, 255);
-}
-
-inline void native_draw_bullets_smooth(NativeDisplayCtx& ctx, GameState& world, RenderQueue& q,
-                                       MotionTracker& motion, bool continuous) {
-    native_draw_bullets(ctx, world, q, motion, continuous);
 }
 
 inline void drawEnemies(const GameState& world, RenderQueue& queue, MotionTracker& motion, bool continuous) {
@@ -185,7 +101,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
         if (tint != 255u) q.set_bright(tint, tint, tint);
         native_display_6128f0(ctx);
         native_display_618c30(ctx);
-        native_draw_items(ctx, world, q, motion, continuous);
+        native_draw_items(world, q, motion, continuous);
 
         drawEnemies(world,q,motion,continuous);
         if (tint != 255u) q.set_bright(254, 254, 254);
@@ -200,7 +116,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
         q.clear_motion();
 
         if (tint != 255u) q.set_bright(tint, tint, tint);
-        native_draw_bullets_smooth(ctx, world, q, motion, continuous);
+        drawProjectiles(world,q,motion,continuous);
         native_display_612480(ctx);
         if (tint != 255u) q.set_bright(254, 254, 254);
 

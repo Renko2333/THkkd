@@ -149,5 +149,4 @@ struct DirectMotionState {
     }
 };
 
-inline DirectMotionState direct_motion_state;
 } // namespace kaikeidou

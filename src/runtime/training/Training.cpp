@@ -1,6 +1,6 @@
 #include "runtime/host/GameHost.hpp"
 #include "runtime/training/Training.hpp"
-#include "runtime/replay/Session.hpp"
+#include "game/session/Session.hpp"
 #include "core/player/ItemPickup.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -206,7 +206,7 @@ std::vector<Attack> training_attacks(const RunSpec& spec) {
     return result;
 }
 
-void ReplaySession::apply_resources() {
+void GameSession::apply_resources() {
     auto& s = tape_.run;
     auto& player = world_.player;
     player = initial_player_;
@@ -221,7 +221,7 @@ void ReplaySession::apply_resources() {
     game_.memory().reconcile();
 }
 
-bool ReplaySession::start_section() {
+bool GameSession::start_section() {
     initial_player_ = world_.player;
     initial_options_ = world_.options;
     if (tape_.run.section != 0 && tape_.run.stage != 7) {
@@ -234,7 +234,7 @@ bool ReplaySession::start_section() {
     return snapshot();
 }
 
-bool ReplaySession::prepare_section() {
+bool GameSession::prepare_section() {
     const auto& spec = tape_.run;
     const auto& l = world_.lifecycle;
     auto& input = host_.direct_motion.buf;

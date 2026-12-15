@@ -52,7 +52,7 @@ void MenuController::save_slot() {
 }
 
 void MenuController::begin_training() {
-    practice.mode = RunMode::Training;
+    practice.mode = GameMode::Training;
     if (save_training(root,practice)) host.saved(root + "/training.ini");
     if (!session.record(practice)) {
         status=session.error();

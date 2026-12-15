@@ -9,7 +9,7 @@ using S = Setting;
 int cycle(int v, int limit, int delta) { return (v + limit + delta) % limit; }
 }
 
-MenuController::MenuController(GameState& state, GameHost& h, CombinedGameHost& g, ReplaySession& r, std::string rootPath)
+MenuController::MenuController(GameState& state, GameHost& h, CombinedGameHost& g, GameSession& r, std::string rootPath)
     : w(state), host(h), game(g), session(r), root(std::move(rootPath)) {
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     display.desktop = true;

@@ -12,10 +12,12 @@ constexpr unsigned logical[]{1,2,3,0,5,4,11,13,6};
 }
 
 struct GameRunner::Impl {
+    RenderQueue queue;
+    DirectMotionState input;
     std::unique_ptr<GameState> world;
     std::unique_ptr<GameHost> platform;
     std::unique_ptr<CombinedGameHost> game;
-    std::unique_ptr<ReplaySession> session;
+    std::unique_ptr<GameSession> session;
     std::unique_ptr<MenuController> menu;
 };
 
@@ -34,15 +36,19 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
     impl_->world = std::make_unique<GameState>();
     impl_->world->prepare_frame(true);
     impl_->world->replay.allocations.push_back({0x2000000u, std::vector<std::uint8_t>(maxReplaySteps)});
-    impl_->platform = std::make_unique<GameHost>(*impl_->world, save_root_, backend);
+    impl_->platform = std::make_unique<GameHost>(*impl_->world, save_root_, backend, impl_->queue, impl_->input);
     impl_->platform->high_refresh = high_refresh_;
     impl_->platform->always_hitbox = always_hitbox_;
-    shared_render_queue().header.high_refresh = high_refresh_ ? 1u : 0u;
+    impl_->queue.header.high_refresh = high_refresh_ ? 1u : 0u;
 
     impl_->game = std::make_unique<CombinedGameHost>(
         impl_->world->combined_refs(),
         impl_->platform->combined_platform(),
         true, 24, impl_->platform->math);
+    auto& gameplay = impl_->game->gameplay_context();
+    gameplay.move_player = [this, &gameplay] {
+        move_player(impl_->input, gameplay.gameplay_memory, gameplay.physical, true, 24);
+    };
     impl_->platform->memory = &impl_->game->memory();
     impl_->world->initialize(*impl_->game, true);
 
@@ -53,7 +59,7 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
         stop();
         return -1;
     }
-    impl_->session = std::make_unique<ReplaySession>(*impl_->world, *impl_->platform, *impl_->game);
+    impl_->session = std::make_unique<GameSession>(*impl_->world, *impl_->platform, *impl_->game);
     impl_->menu = std::make_unique<MenuController>(*impl_->world, *impl_->platform, *impl_->game, *impl_->session, save_root_);
     set_high_refresh(settings()[Setting::Smooth] != 0);
     set_always_hitbox(settings()[Setting::Hitbox] != 0);
@@ -66,10 +72,10 @@ void GameRunner::stop() {
     impl_->game.reset();
     impl_->platform.reset();
     impl_->world.reset();
-    shared_render_queue().clear_graphs();
-    shared_render_queue().begin_frame();
-    shared_render_queue().end_frame();
-    direct_motion_state = {};
+    impl_->queue.clear_graphs();
+    impl_->queue.begin_frame();
+    impl_->queue.end_frame();
+    impl_->input = {};
 }
 
 int GameRunner::step() {
@@ -88,9 +94,9 @@ int GameRunner::step() {
         spec.weapon = w.scene.selection.weapon;
         spec.stage = w.resources.stage;
         spec.challenge = spec.stage == 7 ? w.scene.selection.practice_selected : 0;
-        spec.mode = spec.stage == 7 ? RunMode::Omniverse : spec.stage == 6 ? RunMode::Extra :
-                    w.menu.game_mode ? RunMode::Practice : RunMode::Story;
-        spec.matchless = spec.mode == RunMode::Practice && w.savedata.options[0];
+        spec.mode = spec.stage == 7 ? GameMode::Omniverse : spec.stage == 6 ? GameMode::Extra :
+                    w.menu.game_mode ? GameMode::Practice : GameMode::Story;
+        spec.matchless = spec.mode == GameMode::Practice && w.savedata.options[0];
         reset_input();
         if (!run.record(spec)) { error_ = run.error(); return -1; }
         return 0;
@@ -185,7 +191,7 @@ void GameRunner::restart_stage() {
     if (!impl_->game) return;
     auto& memory = impl_->game->memory();
     if (memory.word(0xa8ce58) != 100 || memory.word(0xa78e2c) != 1) return;
-    direct_motion_state.reset_recording();
+    impl_->input.reset_recording();
     memory.word(0xa87f50, 2);
     memory.word(0xa87f48, 2);
     memory.word(0xa87f4c, 0);
@@ -272,7 +278,7 @@ const GameState& GameRunner::world() const noexcept { return *impl_->world; }
 
 void GameRunner::set_high_refresh(bool enabled) {
     high_refresh_ = enabled;
-    shared_render_queue().header.high_refresh = enabled ? 1u : 0u;
+    impl_->queue.header.high_refresh = enabled ? 1u : 0u;
     if (impl_->platform) impl_->platform->high_refresh = enabled;
 }
 
@@ -285,30 +291,30 @@ bool GameRunner::always_hitbox() const noexcept { return always_hitbox_; }
 bool GameRunner::high_refresh() const noexcept { return high_refresh_; }
 
 const RenderFrameHeader& GameRunner::render_header() const noexcept {
-    return shared_render_queue().header;
+    return impl_->queue.header;
 }
 
 const RenderQueue& GameRunner::render_queue() const noexcept {
-    return shared_render_queue();
+    return impl_->queue;
 }
 
 DirectInputBuffer& GameRunner::direct_input() noexcept {
-    return direct_motion_state.buf;
+    return impl_->input.buf;
 }
 
 void GameRunner::set_graph_meta(std::uint32_t handle, std::uint32_t tex_id,
                                 float w, float h, float u0, float v0, float du, float dv,
                                 bool has_alpha, bool is_video) {
-    shared_render_queue().set_graph_meta(handle, tex_id, w, h, u0, v0, du, dv,
+    impl_->queue.set_graph_meta(handle, tex_id, w, h, u0, v0, du, dv,
                                          has_alpha ? 1u : 0u, is_video ? 1u : 0u);
 }
 
 void GameRunner::remove_graph_meta(std::uint32_t handle) {
-    shared_render_queue().remove_graph_meta(handle);
+    impl_->queue.remove_graph_meta(handle);
 }
 
 void GameRunner::clear_graphs() {
-    shared_render_queue().clear_graphs();
+    impl_->queue.clear_graphs();
 }
 
 } // namespace kaikeidou

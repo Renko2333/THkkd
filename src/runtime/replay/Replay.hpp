@@ -1,20 +1,11 @@
 #pragma once
 #include "runtime/input/DirectInput.hpp"
+#include "game/session/Run.hpp"
 #include <array>
 #include <string>
 #include <vector>
 
 namespace kaikeidou {
-enum class RunMode : std::uint32_t { Story, Extra, Omniverse, Practice, Training };
-
-struct RunSpec {
-    RunMode mode = RunMode::Story;
-    std::uint32_t difficulty = 1, character = 0, weapon = 0, stage = 0, challenge = 0;
-    std::uint32_t section = 0, attack = 0;
-    std::uint32_t lives = 8, bombs = 8, power = 400, oxygen = 0, hydrogen = 0;
-    bool matchless = false;
-};
-
 struct MediaPosition {
     static constexpr std::array<unsigned,4> slots{0,2,3,4};
     static constexpr std::uint32_t inactive = 0xffffffffu;

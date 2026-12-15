@@ -38,7 +38,7 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
     ReplayInfo info;
     if (len < headerSize + 4 || read_u32(src + 8) != version) return info;
     auto& s = info.run;
-    s.mode = static_cast<RunMode>(read_u32(src + 12));
+    s.mode = static_cast<GameMode>(read_u32(src + 12));
     s.difficulty = read_u32(src + 16);
     s.character = read_u32(src + 20);
     s.weapon = read_u32(src + 24);
@@ -54,16 +54,16 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
     s.matchless = read_u32(src + 64) != 0;
     info.count = read_u32(src + 68);
     const Word motions = read_u32(src + 72), stages = read_u32(src + 76);
-    if (s.mode > RunMode::Training || s.difficulty > 5 || s.character >= 3 || s.weapon >= 3 ||
+    if (s.mode > GameMode::Training || s.difficulty > 5 || s.character >= 3 || s.weapon >= 3 ||
         s.stage > 7 || s.challenge > 7 || s.lives > 8 || s.bombs > 8 || s.power > 400 ||
         s.oxygen >= 64 || s.hydrogen >= 384 || !info.count || info.count > maxReplaySteps ||
-        motions > info.count || !stages || stages > 6 || (stages > 1 && s.mode != RunMode::Story) ||
+        motions > info.count || !stages || stages > 6 || (stages > 1 && s.mode != GameMode::Story) ||
         (s.difficulty < 4 ? s.stage >= 6 : s.stage != s.difficulty + 2) ||
-        (s.mode == RunMode::Story && (s.stage || s.difficulty >= 4)) ||
-        (s.mode == RunMode::Extra && s.stage != 6) ||
-        (s.mode == RunMode::Omniverse && s.stage != 7) ||
-        (s.mode == RunMode::Training ? !valid_training(s) : (s.section || s.attack)) ||
-        (s.matchless && s.mode != RunMode::Practice) ||
+        (s.mode == GameMode::Story && (s.stage || s.difficulty >= 4)) ||
+        (s.mode == GameMode::Extra && s.stage != 6) ||
+        (s.mode == GameMode::Omniverse && s.stage != 7) ||
+        (s.mode == GameMode::Training ? !valid_training(s) : (s.section || s.attack)) ||
+        (s.matchless && s.mode != GameMode::Practice) ||
         headerSize + info.count + motions * 12 + stages * recordSize + 4 > len) return info;
     info.lastStage = s.stage + stages - 1;
     std::memcpy(info.name.data(), src + 80, 8);
@@ -83,9 +83,9 @@ ReplayInfo legacy(const std::uint8_t* tail, Word len) {
     if (!info.count || info.count > maxReplaySteps || info.count + 62 > len || s.difficulty > 5 ||
         mode > 2 || s.weapon > 2 || info.lastStage > 7 || s.character > 2 ||
         replay_checksum(read_u32(tail + 54), read_u32(tail + 28), read_u32(tail + 32)) != read_u32(tail + 58)) return info;
-    s.mode = info.lastStage == 7 ? RunMode::Omniverse : info.lastStage == 6 ? RunMode::Extra :
-             mode == 2 ? RunMode::Practice : RunMode::Story;
-    s.stage = s.mode == RunMode::Story ? 0 : info.lastStage;
+    s.mode = info.lastStage == 7 ? GameMode::Omniverse : info.lastStage == 6 ? GameMode::Extra :
+             mode == 2 ? GameMode::Practice : GameMode::Story;
+    s.stage = s.mode == GameMode::Story ? 0 : info.lastStage;
     if (s.difficulty < 4 ? s.stage >= 6 : s.stage != s.difficulty + 2) return {};
     if (s.stage == 7) {
         s.challenge = read_u32(tail + 16);
@@ -104,7 +104,7 @@ bool valid_point(const GameCheckpoint& p, const RunSpec& spec) {
         u(0xa78ff0)<1000 || u(0xa78ff0)>2000 || u(0xa78ff4)<2000 || u(0xa78ff4)>3000 ||
         u(0xa8ce48) == 0 || u(0xa7a234) >= 1000 || u(0xa7ea40) >= 80 ||
         u(0xa7eba4) > 166 || u(0xa7ea98) > 2 || p.music > 16) return false;
-    if (spec.mode != RunMode::Training && p.stage < 7 && (u(0xa77390) || u(0xa733c0))) return false;
+    if (spec.mode != GameMode::Training && p.stage < 7 && (u(0xa77390) || u(0xa733c0))) return false;
     if (p.stage == 7 && u(0xa77390) != spec.challenge) return false;
     const auto* bullet = p.state.data() + checkpoint::offset(0xa8e660);
     for (unsigned i = 0; i < 3000; ++i, bullet += 240)

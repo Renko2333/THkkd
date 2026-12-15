@@ -1,5 +1,5 @@
 #pragma once
-#include "runtime/replay/Replay.hpp"
+#include "game/session/Run.hpp"
 
 namespace kaikeidou {
 enum class Section : unsigned { Opening, Midboss, SecondHalf, Boss, FirstHalf };

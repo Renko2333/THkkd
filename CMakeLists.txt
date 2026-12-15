@@ -13,7 +13,8 @@ add_library(thkkd_core STATIC
     src/runtime/host/GameHost.cpp
     src/runtime/host/GameRunner.cpp
     src/runtime/input/TouchControls.cpp
-    src/runtime/replay/Session.cpp
+    src/runtime/input/DirectMovement.cpp
+    src/game/session/Session.cpp
     src/runtime/menu/Menu.cpp
     src/runtime/menu/MenuRenderer.cpp
     src/runtime/menu/Library.cpp

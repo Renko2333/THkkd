@@ -8,9 +8,9 @@ struct GameState;
 class GameHost;
 class CombinedGameHost;
 
-class ReplaySession {
+class GameSession {
 public:
-    ReplaySession(GameState&, GameHost&, CombinedGameHost&);
+    GameSession(GameState&, GameHost&, CombinedGameHost&);
     bool record(const RunSpec&);
     bool play(const std::string& path, unsigned index, bool converting);
     void leave();
@@ -19,8 +19,10 @@ public:
     bool prepare_section();
     std::string write(const std::string& path, const std::array<char,8>& name);
     bool active() const { return active_; }
-    bool can_save() const { return active_ && !playing_ && captured_; }
-    bool playing() const { return playing_; }
+    bool training() const { return active_ && !playing() && tape_.run.mode == GameMode::Training; }
+    SessionState state() const noexcept;
+    bool can_save() const { return active_ && !playing() && captured_; }
+    bool playing() const { return input_ == InputSource::Replay; }
     bool converting() const { return converting_; }
     bool preparing() const { return preparing_; }
     bool speeding() const { return speeding_; }
@@ -48,7 +50,8 @@ private:
     OptionsPool initial_options_{};
     unsigned captured_ = 0;
     unsigned selected_ = 0, last_stage_ = 0;
-    bool active_ = false, playing_ = false, converting_ = false, preparing_ = false, speeding_ = false;
+    InputSource input_ = InputSource::Live;
+    bool active_ = false, converting_ = false, preparing_ = false, speeding_ = false;
     std::string error_;
 };
 }

@@ -98,8 +98,8 @@ void MenuController::build() {
                     desc = pilot(run) + "   " + ranks[run.difficulty];
                     if (format == ReplayFormat::Legacy) desc += "   旧版";
                     else {
-                        if (run.mode == RunMode::Training) desc += "   Training";
-                        if (run.mode == RunMode::Practice) desc += "   Practice";
+                        if (run.mode == GameMode::Training) desc += "   Training";
+                        if (run.mode == GameMode::Practice) desc += "   Practice";
                         if (info.lastStage < 6) desc += "   " + stage_name(info.lastStage);
                         if (info.lastStage == 7) {
                             desc += "   ";
@@ -122,14 +122,14 @@ void MenuController::build() {
         if (f.format == ReplayFormat::Current) {
             const auto& run = f.run;
             if (run.stage == 7) {
-                add(run.mode == RunMode::Training ? "Training" : "Omniverse",
+                add(run.mode == GameMode::Training ? "Training" : "Omniverse",
                     std::string(menu_character_practice_detail::boss_text(run.challenge)),true,true);
-            } else if (run.mode == RunMode::Training) {
+            } else if (run.mode == GameMode::Training) {
                 auto a = run.attack ? chosen_attack(run) : Attack{0,section_name(run.section),false};
                 add("Training  " + stage_name(run.stage),std::move(a.name),true,a.gbk);
             } else {
                 for (auto n=run.stage;n<=f.lastStage;++n)
-                    add(run.mode == RunMode::Practice ? "Practice  " + stage_name(n) : stage_name(n));
+                    add(run.mode == GameMode::Practice ? "Practice  " + stage_name(n) : stage_name(n));
             }
         } else if (f.format == ReplayFormat::Legacy) add("备份并转换");
         add("导出录像");

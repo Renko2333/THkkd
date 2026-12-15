@@ -1,6 +1,6 @@
 #pragma once
 #include "runtime/menu/Settings.hpp"
-#include "runtime/replay/Session.hpp"
+#include "game/session/Session.hpp"
 #include <array>
 #include <string>
 #include <vector>
@@ -8,7 +8,7 @@
 namespace kaikeidou {
 class MenuController {
 public:
-    MenuController(GameState&, GameHost&, CombinedGameHost&, ReplaySession&, std::string);
+    MenuController(GameState&, GameHost&, CombinedGameHost&, GameSession&, std::string);
     RuntimeSettings options;
     DisplayOptions display;
     unsigned revision = 1;
@@ -40,7 +40,7 @@ private:
     GameState& w;
     GameHost& host;
     CombinedGameHost& game;
-    ReplaySession& session;
+    GameSession& session;
     std::string root;
     std::vector<Location> trail;
     std::vector<Row> rows;

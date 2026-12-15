@@ -3,9 +3,9 @@
 #include "runtime/input/DirectInput.hpp"
 #include <cmath>
 namespace kaikeidou {
-bool apply_direct_movement(std::uint64_t& x,std::uint64_t& y,std::uint64_t old_x,std::uint64_t old_y,
+bool apply_direct_movement(DirectMotionState& motion, std::uint64_t& x,std::uint64_t& y,std::uint64_t old_x,std::uint64_t old_y,
     std::uint64_t speed,std::uint32_t state,std::uint32_t cursor,bool replay);
-void sync_direct_speeds(std::uint64_t fast_bits,std::uint64_t slow_bits);
+void sync_direct_speeds(DirectMotionState& motion, std::uint64_t fast_bits,std::uint64_t slow_bits);
 namespace movement_detail {
 inline double real_quad(std::uint64_t bits){double out;std::memcpy(&out,&bits,8);return out;}
 struct DirectionFlags{bool left=false,right=false,down=false;};
@@ -19,18 +19,18 @@ inline DirectionFlags direction_from_delta(double dx,double dy)noexcept{
     return out;
 }
 }
-template<class Memory>ReplayGameplayInputOutcome direct_update_replay_gameplay_movement(Memory& memory,PlayerShotFireInput& physical,bool replay_variant,unsigned precision){
-    const auto& input = direct_motion_state.buf;
+template<class Memory>ReplayGameplayInputOutcome move_player(DirectMotionState& motion, Memory& memory,PlayerShotFireInput& physical,bool replay_variant,unsigned precision){
+    const auto& input = motion.buf;
     if (!input.touch_enabled && !input.replay_has_motion)
         return update_replay_gameplay_movement(memory,physical,replay_variant,precision);
-    if (input.touch_enabled) sync_direct_speeds(memory.quad(0xa8ce18),memory.quad(0xa8ce28));
+    if (input.touch_enabled) sync_direct_speeds(motion,memory.quad(0xa8ce18),memory.quad(0xa8ce28));
     const auto old_x=memory.quad(0xa8cdf8),old_y=memory.quad(0xa8ce00);
     auto outcome=update_replay_gameplay_movement(memory,physical,replay_variant,precision);
     auto x=memory.quad(0xa8cdf8),y=memory.quad(0xa8ce00);
     const bool blocked=outcome.dead_return;
     const auto slow=outcome.input.slow&&!(outcome.input.slow>>31);
     const bool replay_playback=memory.word(0xb4310c)!=0;
-    if(apply_direct_movement(x,y,old_x,old_y,memory.quad(slow?0xa8ce28:0xa8ce18),blocked?1:0,
+    if(apply_direct_movement(motion,x,y,old_x,old_y,memory.quad(slow?0xa8ce28:0xa8ce18),blocked?1:0,
         memory.word(0xb43110),replay_playback)){
         memory.quad(0xa8cdf8,x);memory.quad(0xa8ce00,y);
         const auto dir=movement_detail::direction_from_delta(

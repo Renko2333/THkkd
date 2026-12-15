@@ -2,9 +2,7 @@
 #include "runtime/host/PlatformBackend.hpp"
 #include "runtime/replay/Replay.hpp"
 #include "runtime/input/DirectMovement.hpp"
-#define update_replay_gameplay_movement direct_update_replay_gameplay_movement
 #include "GamePlatformServices.hpp"
-#undef update_replay_gameplay_movement
 #include "runtime/input/DirectInput.hpp"
 #include "runtime/render/NativeDisplayRuntime.hpp"
 #include "runtime/render/NativeHotRender.hpp"
@@ -64,7 +62,7 @@ public:
     void conversion_audio(bool enabled);
     void saved(const std::string& path) { if (backend_) backend_->on_file_saved(path.c_str()); }
 
-    GameHost(GameState& state, std::string save_root, IPlatformBackend* backend);
+    GameHost(GameState& state, std::string save_root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input);
 
     using GamePlatformServices::invoke;
     MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
@@ -83,7 +81,5 @@ public:
     void present_gameplay() override;
     void finish_gameplay() override { suppress_drawing_ = false; }
 };
-
-RenderQueue& shared_render_queue();
 
 } // namespace kaikeidou

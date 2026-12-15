@@ -24,9 +24,9 @@ struct Engine{
         return index == enemies.enemies.size() ? player.lives : enemies.enemies[index].hp;
     }
     void transport();
-    void directed_outside(std::uint32_t low,std::uint32_t xhigh,std::uint32_t yhigh){if(compare(m.i(0),m.q(b().velocity.y))<=0){if(compare(m.c(yhigh),m.q(b().position.y))<0)b().state = 0;}else if(compare(m.c(low),m.q(b().position.y))>0)b().state = 0;if(compare(m.i(0),m.q(b().velocity.x))<=0){if(compare(m.c(xhigh),m.q(b().position.x))<0)b().state = 0;}else if(compare(m.c(low),m.q(b().position.x))>0)b().state = 0;}
+    void directed_outside(double low,double xhigh,double yhigh){if(compare(m.i(0),m.q(b().velocity.y))<=0){if(compare(m.c(yhigh),m.q(b().position.y))<0)b().state = 0;}else if(compare(m.c(low),m.q(b().position.y))>0)b().state = 0;if(compare(m.i(0),m.q(b().velocity.x))<=0){if(compare(m.c(xhigh),m.q(b().position.x))<0)b().state = 0;}else if(compare(m.c(low),m.q(b().position.x))>0)b().state = 0;}
 
-    void outside(std::uint32_t low,std::uint32_t xhigh,std::uint32_t yhigh){if(compare(m.c(low),m.q(b().position.x))>0||compare(m.c(xhigh),m.q(b().position.x))<0||compare(m.c(low),m.q(b().position.y))>0||compare(m.c(yhigh),m.q(b().position.y))<0)b().state = 0;}
+    void outside(double low,double xhigh,double yhigh){if(compare(m.c(low),m.q(b().position.x))>0||compare(m.c(xhigh),m.q(b().position.x))<0||compare(m.c(low),m.q(b().position.y))>0||compare(m.c(yhigh),m.q(b().position.y))<0)b().state = 0;}
     void normal123();void normal124();void normal125();void normal126();void normal127();void normal167();void normal168();void normal169();
     void normal177();void normal178();void normal179();void normal180();void normal181();void normal182();void normal183();void normal184();void normal185();void normal186();void normal187();void normal188();void normal192();void normal193();
 };

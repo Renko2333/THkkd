@@ -1,4 +1,5 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossHeavyEngine.hpp"
 namespace kaikeidou { namespace ex_boss_heavy_detail {
 inline void Engine::normal171(){switch(b().counters[0]){case 1:mode1();break;case 2:mode2();break;case 3:mode3();break;case 4:mode4();break;case 5:mode5();break;default:break;}}
@@ -6,14 +7,14 @@ inline void Engine::mode1(){
     vertical_line();
     if(b().age==0)effect();
     else if(age()>=40&&age()<=signed_word(b().counters[5]+40u)){
-        const auto variant=signed_word(b().counters[3]);b().position.y = m.store(m.add(m.q(b().position.y),m.c(variant==5||variant==-5?0x6d1f40:0x6d1f68)));
-        if(variant==1){if(compare(m.q(b().position.y),m.c(0x6d1ab0))>=0&&compare(m.c(0x6d1f60),m.q(b().position.y))>=0)b().values[0] = m.store(m.add(m.q(b().values[0]),m.c(0x6d1f58)));}
-        else if(variant==-1)b().values[0] = m.store(m.sub(m.q(b().values[0]),m.c(0x6d1f50)));
-        else if(variant==2){const auto value=math.cosine(m.store(m.mul(m.i(b().age),m.c(0x6d1f48))));b().values[0] = m.store(m.mul(value,m.c(0x6d1b38)));}
-        else if(variant==-2){const auto value=math.sine(m.store(m.add(m.mul(m.i(b().age),m.c(0x6d1990)),m.c(0x6d1960))));b().values[0] = m.store(m.mul(value,m.c(0x6d1a90)));}
-        else if(variant==3||variant==-3){auto value=math.cosine(m.store(m.mul(m.i(b().age),m.c(0x6d1900))));if(variant<0)value.negative=!value.negative;b().values[0] = m.store(m.mul(value,m.c(0x6b25f8)));}
-        else if(variant==4||variant==-4){const auto angle=m.store(m.mul(m.i(b().age),m.c(0x6d1960)));auto value=variant==4?math.sine(angle):math.cosine(angle);value=m.q(ex_boss_heavy_absolute_direct(m.store(value)));if(variant==4)value.negative=!value.negative;b().values[0] = m.store(m.mul(value,m.c(0x6d1ae8)));}
-        else if(variant==5||variant==-5){const auto value=random.real_number(constant(0x6d1f38),precision);b().values[0] = m.store(m.sub(m.mul(value,m.c(0x6d1960)),m.c(0x6d1a90)));}
+        const auto variant=signed_word(b().counters[3]);b().position.y = m.store(m.add(m.q(b().position.y),m.c(variant==5||variant==-5?7.2:4.8)));
+        if(variant==1){if(compare(m.q(b().position.y),m.c(200.0))>=0&&compare(m.c(280.0),m.q(b().position.y))>=0)b().values[0] = m.store(m.add(m.q(b().values[0]),m.c(5.2)));}
+        else if(variant==-1)b().values[0] = m.store(m.sub(m.q(b().values[0]),m.c(1.1)));
+        else if(variant==2){const auto value=math.cosine(m.store(m.mul(m.i(b().age),m.c(0.098))));b().values[0] = m.store(m.mul(value,m.c(90.0)));}
+        else if(variant==-2){const auto value=math.sine(m.store(m.add(m.mul(m.i(b().age),m.c(0.14)),m.c(0.1))));b().values[0] = m.store(m.mul(value,m.c(80.0)));}
+        else if(variant==3||variant==-3){auto value=math.cosine(m.store(m.mul(m.i(b().age),m.c(0.2))));if(variant<0)value.negative=!value.negative;b().values[0] = m.store(m.mul(value,m.c(30.0)));}
+        else if(variant==4||variant==-4){const auto angle=m.store(m.mul(m.i(b().age),m.c(0.1)));auto value=variant==4?math.sine(angle):math.cosine(angle);value=m.q(ex_boss_heavy_absolute_direct(m.store(value)));if(variant==4)value.negative=!value.negative;b().values[0] = m.store(m.mul(value,m.c(40.0)));}
+        else if(variant==5||variant==-5){const auto value=random.real_number(crt_sse2::bits(1600.0),precision);b().values[0] = m.store(m.sub(m.mul(value,m.c(0.1)),m.c(80.0)));}
         const auto slot=b().age+b().counters[1]-40u;initialize(slot,21);auto& c=at(slot);c.counters[0] = b().counters[2];c.counters[1] = 0;c.values[0] = b().values[0];c.position.x = m.store(m.add(m.q(b().position.x),m.q(b().values[0])));c.position.y = b().position.y;c.velocity.x = 0;c.behavior = 172;
     }
     if(b().age==b().counters[5]+190u)b().counters[0] = 0;
@@ -27,12 +28,12 @@ inline void Engine::mode2(){
 inline void Engine::mode3(){
     horizontal_line();if(b().age==0)effect();else if(age()>=40&&age()<=signed_word(b().counters[5]+40u)){
         const auto variant=signed_word(b().counters[3]);
-        if(variant==6){b().position.x = m.store(m.add(m.q(b().position.x),m.c(0x6d1910)));b().values[0] = 0;}
-        else if(variant==-6){b().position.x = m.store(m.sub(m.q(b().position.x),m.c(0x6d1910)));b().values[0] = m.store(m.i((static_cast<std::uint32_t>(remainder(b().age,11))-5u)*3u));}
-        else if(variant==7){b().position.x = m.store(m.add(m.q(b().position.x),m.c(0x6d1910)));const auto angle=m.store(m.sub(m.mul(m.i(b().age),m.c(0x6d19b8)),m.i(p.integers[3])));const auto value=math.sine(angle);b().values[0] = m.store(m.mul(value,m.c(0x6d1f30)));}
-        else if(variant==-7){b().position.x = m.store(m.sub(m.q(b().position.x),m.c(0x6d1910)));const auto angle=m.store(m.add(m.mul(m.i(b().age),m.c(0x6d1f28)),m.i(p.integers[4])));const auto value=math.sine(angle);b().values[0] = m.store(m.mul(value,m.c(0x6d1d50)));}
-        else if(variant==8||variant==-8){b().position.x = m.store(variant==8?m.add(m.q(b().position.x),m.c(0x6d1910)):m.sub(m.q(b().position.x),m.c(0x6d1910)));const auto value=random.real_number(constant(variant==8?0x6d1e50:0x6d1f20),precision);b().values[0] = m.store(m.sub(m.mul(value,m.c(0x6d1960)),m.c(variant==8?0x6d1a88:0x6d1aa8)));}
-        else b().position.y = m.store(m.add(m.q(b().position.y),m.c(0x6d1f68)));
+        if(variant==6){b().position.x = m.store(m.add(m.q(b().position.x),m.c(5.0)));b().values[0] = 0;}
+        else if(variant==-6){b().position.x = m.store(m.sub(m.q(b().position.x),m.c(5.0)));b().values[0] = m.store(m.i((static_cast<std::uint32_t>(remainder(b().age,11))-5u)*3u));}
+        else if(variant==7){b().position.x = m.store(m.add(m.q(b().position.x),m.c(5.0)));const auto angle=m.store(m.sub(m.mul(m.i(b().age),m.c(0.18)),m.i(p.integers[3])));const auto value=math.sine(angle);b().values[0] = m.store(m.mul(value,m.c(95.0)));}
+        else if(variant==-7){b().position.x = m.store(m.sub(m.q(b().position.x),m.c(5.0)));const auto angle=m.store(m.add(m.mul(m.i(b().age),m.c(0.242)),m.i(p.integers[4])));const auto value=math.sine(angle);b().values[0] = m.store(m.mul(value,m.c(70.0)));}
+        else if(variant==8||variant==-8){b().position.x = m.store(variant==8?m.add(m.q(b().position.x),m.c(5.0)):m.sub(m.q(b().position.x),m.c(5.0)));const auto value=random.real_number(crt_sse2::bits(variant==8?1000.0:1200.0),precision);b().values[0] = m.store(m.sub(m.mul(value,m.c(0.1)),m.c(variant==8?50.0:60.0)));}
+        else b().position.y = m.store(m.add(m.q(b().position.y),m.c(4.8)));
         const auto slot=signed_word(b().counters[3])>0?b().age+b().counters[1]-40u:83u-(b().age-40u)+b().counters[1];initialize(slot,21);auto& c=at(slot);c.counters[0] = b().counters[2];c.counters[1] = 0;c.values[0] = b().values[0];c.position.x = b().position.x;c.position.y = m.store(m.add(m.q(b().position.y),m.q(b().values[0])));c.velocity.y = 0;c.behavior = 174;
     }if(b().age==b().counters[5]+40u)b().counters[0] = 0;
 }
@@ -44,6 +45,6 @@ inline void Engine::mode4(){
 }
 inline void Engine::mode5(){
     vertical_line();if(b().age==0){effect();return;}if(age()<40||age()>signed_word(b().counters[5]+40u))return;
-    b().position.y = m.store(m.add(m.q(b().position.y),m.c(0x6d1f68)));const auto slot=b().age+b().counters[1]-40u;initialize(slot,0);auto& c=at(slot);c.values[0] = b().values[0];c.values[1] = 0;c.values[2] = b().position.x;c.values[3] = constant(0x6d1af8);c.values[4] = constant(b().counters[2]==1?0x6d1ab8:b().counters[2]==0?0x6d1f18:0x6d1f10);const auto value=math.cosine(c.values[0]);c.position.x = m.store(m.add(m.mul(value,m.q(c.values[1])),m.q(c.values[2])));c.position.y = b().position.y;c.behavior = 176;b().values[0] = m.store(m.add(m.q(b().values[0]),m.c(0x6d1920)));
+    b().position.y = m.store(m.add(m.q(b().position.y),m.c(4.8)));const auto slot=b().age+b().counters[1]-40u;initialize(slot,0);auto& c=at(slot);c.values[0] = b().values[0];c.values[1] = 0;c.values[2] = b().position.x;c.values[3] = crt_sse2::bits(300.0);c.values[4] = crt_sse2::bits(b().counters[2]==1?0.008:b().counters[2]==0?-0.0098:0.0085);const auto value=math.cosine(c.values[0]);c.position.x = m.store(m.add(m.mul(value,m.q(c.values[1])),m.q(c.values[2])));c.position.y = b().position.y;c.behavior = 176;b().values[0] = m.store(m.add(m.q(b().values[0]),m.c(0.3)));
 }
 }}

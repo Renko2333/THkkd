@@ -1,5 +1,6 @@
 // 完整610020背景更新、65F590视口偏移与42F870矩阵构造。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/BackgroundViewport.hpp"
 #include "core/entities/EnemyDeathContext.hpp"

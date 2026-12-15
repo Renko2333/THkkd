@@ -1,6 +1,6 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage5BossEarlyConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/math/FiniteSqrt.hpp"
@@ -13,6 +13,6 @@ inline binary_float::Number stage5_boss_early_sqrt(std::uint64_t square,unsigned
 namespace stage5_boss_early_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 inline std::int64_t remainder(std::uint32_t a,std::uint32_t b){if(!b)THKKD_THROW((std::domain_error("Stage5 early zero divisor")));if(a==0x80000000u&&b==0xffffffffu)THKKD_THROW((std::domain_error("Stage5 early quotient overflow")));return signed_word(a)%signed_word(b);}
-struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(std::uint32_t address)const{return q(constant(address));}};
+struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(double value)const{return q(crt_sse2::bits(value));}};
 }
 }

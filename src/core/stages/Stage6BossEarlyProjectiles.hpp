@@ -1,5 +1,6 @@
 // 六面关底普通弹93..99；每个原浮点存回与服务后读取分别保留。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossEarlyArithmetic.hpp"
@@ -9,11 +10,11 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
  StageState& p,const std::uint32_t& integer5,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_boss_early_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
 
- const auto selector=[&](){return stage6_boss_early_pick_real(p.difficulty,{{constant(0x6d19d8),constant(0x6d1880),constant(0x6d18f0),0x3ff0000000000000ull,0,0}});};
+ const auto selector=[&](){return stage6_boss_early_pick_real(p.difficulty,{{crt_sse2::bits(0.7),crt_sse2::bits(0.8),crt_sse2::bits(0.9),0x3ff0000000000000ull,0,0}});};
  const auto random_shot=[&](bool green){
-  const auto position_angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
-  const auto direction=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
-  const auto radius=m.store(m.mul(random.real_number(constant(0x6d2188),precision),m.c(0x6a7708)));
+  const auto position_angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
+  const auto direction=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
+  const auto radius=m.store(m.mul(random.real_number(crt_sse2::bits(4000.0),precision),m.c(0.01)));
   const bool blue=!green&&b.counters[0]==1;const auto speed=p.reals[0];
   const auto sine=math.sine(position_angle);const auto y=m.store(m.add(m.mul(sine,m.q(radius)),m.q(b.position.y)));
   const auto cosine=math.cosine(position_angle);const auto x=m.store(m.add(m.mul(cosine,m.q(radius)),m.q(b.position.x)));
@@ -22,28 +23,28 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
  if(behavior==93){
   const auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.q(b.position.x)));
   const auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.q(b.position.y)));b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[2])));
-  if(signed_word(b.age)<=60){b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0x6d1b08)));b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(0x6d1bd0)));}
-  else{b.values[1] = ease_option_value(b.values[1],constant(0x6d1c18),constant(0x6d1ae8),m.precision);b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(0x6d1bd0)));}
+  if(signed_word(b.age)<=60){b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0.97)));b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(0.99)));}
+  else{b.values[1] = ease_option_value(b.values[1],crt_sse2::bits(4.0),crt_sse2::bits(40.0),m.precision);b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(0.99)));}
   if(remainder(b.age,p.integers[2])==0)random_shot(false);if(remainder(b.age,p.integers[4])==0)random_shot(false);
   if(crt_sse2::real(b.position.x)<-80.||crt_sse2::real(b.position.x)>464.||crt_sse2::real(b.position.y)<-80.||crt_sse2::real(b.position.y)>528.)b.state = 0;return;
  }
  if(behavior==94){
-  if(signed_word(b.age)<=60){const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[0])),m.c(0x6d1a60)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[0])),m.c(0x6d1af0)));b.values[0] = ease_option_value(b.values[0],b.values[1],constant(0x6d1a40),m.precision);}
-  else{const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.c(0x6d1a60)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.c(0x6d1af0)));b.values[4] = m.store(m.add(m.q(b.values[4]),m.q(b.values[2])));b.values[2] = ease_option_value(b.values[2],b.values[3],constant(0x6d1ae8),m.precision);}
+  if(signed_word(b.age)<=60){const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[0])),m.c(192.0)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[0])),m.c(224.0)));b.values[0] = ease_option_value(b.values[0],b.values[1],crt_sse2::bits(20.0),m.precision);}
+  else{const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.c(192.0)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.c(224.0)));b.values[4] = m.store(m.add(m.q(b.values[4]),m.q(b.values[2])));b.values[2] = ease_option_value(b.values[2],b.values[3],crt_sse2::bits(40.0),m.precision);}
   if(remainder(b.age,p.integers[2])==0)random_shot(false);if(remainder(b.age,p.integers[3])==0)random_shot(false);return;
  }
  if(behavior==95){
-  if(signed_word(b.age)<=59){b.position.x = ease_option_value(b.position.x,b.values[0],constant(0x6d1a40),m.precision);b.position.y = ease_option_value(b.position.y,b.values[1],constant(0x6d1a40),m.precision);return;}
+  if(signed_word(b.age)<=59){b.position.x = ease_option_value(b.position.x,b.values[0],crt_sse2::bits(20.0),m.precision);b.position.y = ease_option_value(b.position.y,b.values[1],crt_sse2::bits(20.0),m.precision);return;}
   if(remainder(b.age,p.integers[2])==0||remainder(b.age,p.integers[3])==0){const bool blue=b.counters[0]==0;const auto angle=b.values[2],speed=b.values[4],y=b.position.y,x=b.position.x;stage6_boss_early_emit(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,angle,1,96},player,p,random,precision,math);}
   b.values[2] = m.store(m.add(m.q(b.values[2]),m.q(b.values[3])));if(b.age!=200)return;
-  const auto offset=constant(random.integer_bits(1,precision,true)?0x6d18f0:0x6d2a50);
+  const auto offset=crt_sse2::bits(random.integer_bits(1,precision,true)?0.9:-0.9);
   for(std::uint32_t i=0;signed_word(i)<=signed_word(integer5);++i){
-   const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));const bool blue=b.counters[0]==0;
+   const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));const bool blue=b.counters[0]==0;
    const auto direction=m.store(m.add(m.q(angle),m.q(offset)));const auto selected=selector();const auto speed=m.store(m.mul(m.q(selected),m.q(p.reals[0])));
-   const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.c(0x6d1ae8)),m.q(b.position.y)));const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.c(0x6d1ae8)),m.q(b.position.x)));
+   const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.c(40.0)),m.q(b.position.y)));const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.c(40.0)),m.q(b.position.x)));
    stage6_boss_early_emit(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,direction,1,2},player,p,random,precision,math);
   }
-  if(p.difficulty==2||p.difficulty==3){const bool third=p.difficulty==3;const bool blue=b.counters[0]==0;const auto y=b.position.y,x=b.position.x;stage6_boss_early_emit(pool,{{1,0,{{blue?0u:255u,0,blue?255u:0u}},2,255,1,41},x,y,third?13u:5u,constant(third?0x6d31a8:0x6d2290),0x3ff0000000000000ull,0,0,2},player,p,random,precision,math);}
+  if(p.difficulty==2||p.difficulty==3){const bool third=p.difficulty==3;const bool blue=b.counters[0]==0;const auto y=b.position.y,x=b.position.x;stage6_boss_early_emit(pool,{{1,0,{{blue?0u:255u,0,blue?255u:0u}},2,255,1,41},x,y,third?13u:5u,crt_sse2::bits(third?0.4833219467061231:0.6981317007977333),0x3ff0000000000000ull,0,0,2},player,p,random,precision,math);}
   remove_projectile(pool,index,100);return;
  }
  if(behavior==96){
@@ -55,13 +56,13 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   if(crt_sse2::real(b.position.x)<-8.||crt_sse2::real(b.position.y)<-8.||crt_sse2::real(b.position.x)>392.||crt_sse2::real(b.position.y)>456.)b.state = 0;return;
  }
  if(behavior==97){
-  const auto x_angle=m.store(m.add(m.q(p.reals[1]),m.q(b.values[1])));const auto cosine=math.cosine(x_angle);b.position.x = m.store(m.add(m.mul(cosine,m.c(0x6d1f08)),m.c(0x6d1a60)));
-  const auto base=m.add(m.q(p.reals[1]),m.q(b.values[1]));const auto y_angle=m.store(m.add(base,base));const auto sine=math.sine(y_angle);b.position.y = m.store(m.add(m.mul(sine,m.c(0x6d1a90)),m.c(0x6d21f0)));
+  const auto x_angle=m.store(m.add(m.q(p.reals[1]),m.q(b.values[1])));const auto cosine=math.cosine(x_angle);b.position.x = m.store(m.add(m.mul(cosine,m.c(140.0)),m.c(192.0)));
+  const auto base=m.add(m.q(p.reals[1]),m.q(b.values[1]));const auto y_angle=m.store(m.add(base,base));const auto sine=math.sine(y_angle);b.position.y = m.store(m.add(m.mul(sine,m.c(80.0)),m.c(130.0)));
   if(remainder(b.age,p.integers[2])==0)random_shot(false);if(remainder(b.age,p.integers[3])==0)random_shot(false);return;
  }
  if(behavior==98){
   const auto dx=m.store(m.sub(m.q(player.position.x),m.q(b.position.x))),dy=m.store(m.sub(m.q(player.position.y),m.q(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));
-  const auto distance2=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));const auto root=stage6_boss_early_sqrt(distance2,m.precision);const auto speed=m.store(m.mul(root,m.c(0x6d21e0)));
+  const auto distance2=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));const auto root=stage6_boss_early_sqrt(distance2,m.precision);const auto speed=m.store(m.mul(root,m.c(0.007)));
   const auto cosine=math.cosine(angle);b.position.x = m.store(m.add(m.mul(cosine,m.q(speed)),m.q(b.position.x)));const auto sine=math.sine(angle);b.position.y = m.store(m.add(m.mul(sine,m.q(speed)),m.q(b.position.y)));
   if(p.difficulty==0)return;if(remainder(b.age,p.integers[2])==0)random_shot(true);if(remainder(b.age,p.integers[3])==0)random_shot(true);return;
  }

@@ -1,4 +1,5 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExMidbossConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -15,7 +16,7 @@ using stage5_boss_final_detail::compare;
 using stage5_boss_final_detail::signed_word;
 using stage5_boss_final_detail::remainder;
 struct Arithmetic:options_motion_detail::Arithmetic{
-    binary_float::Number c(std::uint32_t address)const{return q(constant(address));}
+    binary_float::Number c(double value)const{return q(crt_sse2::bits(value));}
 };
 }
 }

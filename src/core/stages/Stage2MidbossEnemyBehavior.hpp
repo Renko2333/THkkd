@@ -1,5 +1,6 @@
 // 原63E110..63E5E5：二面中Boss敌行为29，保留两轮六色循环及参数重复写入。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage2MidbossArithmetic.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -9,10 +10,10 @@ namespace kaikeidou {
 inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     StageState& parameters,const BossStageContext& stage,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;using namespace stage2_midboss_detail;const auto bits=static_cast<unsigned>(precision);
-    const auto c=[](std::uint32_t a){return binary64(constant(a));};
-    enemy.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]),c(0x6d1a88),bits),c(0x6d1a60),bits));
-    enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]),c(0x6d2b30),bits));
-    enemy.position.y = ease_option_value(enemy.position.y,constant(0x6d18c0),constant(0x6d1898),bits);
+    const auto c=[](double a){return binary64(crt_sse2::bits(a));};
+    enemy.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]),c(50.0),bits),c(192.0),bits));
+    enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]),c(0.017),bits));
+    enemy.position.y = ease_option_value(enemy.position.y,crt_sse2::bits(160.0),crt_sse2::bits(10.0),bits);
     if(enemy.parameters.counters[0]!=1||remainder(enemy.age,parameters.integers[1])!=0)return;
     constexpr std::array<std::array<std::uint32_t,3>,6> colors{{{{0,0,255}},{{255,0,255}},{{255,0,0}},{{255,255,0}},{{0,255,0}},{{0,255,255}}}};
     const auto fire=[&](unsigned color,std::uint64_t angle,std::uint64_t speed,bool first){
@@ -22,7 +23,7 @@ inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectile
     for(std::uint32_t ring=0;ring<=4;++ring){
         parameters.integers[0]=0u-ring*4u;
         for(unsigned color=0;color<=5;++color){
-            const auto angle=to_binary64(add(multiply(integer(color),c(0x6d2750),bits),binary64(enemy.parameters.values[1]),bits));
+            const auto angle=to_binary64(add(multiply(integer(color),c(1.0471975511966),bits),binary64(enemy.parameters.values[1]),bits));
             fire(color,angle,stage.extra_reals[1],true);
         }
     }
@@ -34,9 +35,9 @@ inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectile
         auto ring=midboss_pick_integer(parameters.difficulty,{{0,0,0xfffffffeu,0xfffffffdu,0,0}});
         for(;signed_word(ring)<=signed_word(end);++ring){
             for(unsigned color=0;color<=5;++color){
-                const auto angle=to_binary64(add(multiply(integer(color+enemy.parameters.counters[2]),c(0x6d2750),bits),multiply(integer(ring),c(0x6d1fa8),bits),bits));
-                const auto base=midboss_pick_real(parameters.difficulty,{{constant(0x6d1c80),constant(0x6d1948),constant(0x6d1ce8),constant(0x6d1b18),0,0}});
-                const auto speed=to_binary64(add(binary64(base),multiply(integer(ring),c(0x6d1920),bits),bits));
+                const auto angle=to_binary64(add(multiply(integer(color+enemy.parameters.counters[2]),c(1.0471975511966),bits),multiply(integer(ring),c(0.12),bits),bits));
+                const auto base=midboss_pick_real(parameters.difficulty,{{crt_sse2::bits(1.7),crt_sse2::bits(2.0),crt_sse2::bits(2.3),crt_sse2::bits(2.5),0,0}});
+                const auto speed=to_binary64(add(binary64(base),multiply(integer(ring),c(0.3),bits),bits));
                 fire(color,angle,speed,false);
             }
         }

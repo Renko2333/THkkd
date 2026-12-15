@@ -1,7 +1,6 @@
 // 三面关底早段局部整数语义和原x87运算落点。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3BossEarlyConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include <stdexcept>
 #include <array>

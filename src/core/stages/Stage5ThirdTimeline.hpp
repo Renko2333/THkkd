@@ -1,5 +1,7 @@
 // 原674F90..67562C；背景先更新，池满后仍推进两个角度缓存。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/entities/BossStageContext.hpp"
@@ -11,42 +13,42 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     BossStageContext& context,StageResourceContext& background,Random&,GameMath& math,RandomPrecision precision){
     using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& bg=background.reals;
     const auto frame=[&](){return signed_word(stage.frame);};
-    auto sine=math.sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.c(0x6d1cf8)),m.c(0x6d19e0)),m.q(bg[0])));
-    sine=math.sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.c(0x6d1cf8)),m.c(0x6d1aa0)),m.q(bg[2])));
-    sine=math.sine(bg[2]);bg[4]=m.store(m.mul(sine,m.c(0x6d1aa8)));
-    auto cosine=math.cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.q(bg[4])),m.c(0x6d1a60)));
-    sine=math.sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.q(bg[4])),m.c(0x6d1af0)));
+    auto sine=math.sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.c(0.003)),m.c(0.004)),m.q(bg[0])));
+    sine=math.sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.c(0.003)),m.c(0.006)),m.q(bg[2])));
+    sine=math.sine(bg[2]);bg[4]=m.store(m.mul(sine,m.c(60.0)));
+    auto cosine=math.cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.q(bg[4])),m.c(192.0)));
+    sine=math.sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.q(bg[4])),m.c(224.0)));
     const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
     const auto header=[&](Enemy& e,std::uint32_t kind,std::uint32_t hp_base,std::uint32_t items,std::uint32_t behavior){
         e.kind = kind;e.maxHp = stage.difficulty*20u+hp_base;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;
     };
     if(stage.frame==1){
-        stage.reals[0]=constant(0x6d1de0);
-        stage.reals[1]=stage5_third_pick_real(stage.difficulty,{{constant(0x6d1948),constant(0x6d1ce8),constant(0x6d25f0),constant(0x6d1ad8),0,0}});
-        context.extra_reals[0]=constant(0x6d25e8);stage.integers[0]=100;stage.integers[1]=220;
+        stage.reals[0]=crt_sse2::bits(-angle::halfPi);
+        stage.reals[1]=stage5_third_pick_real(stage.difficulty,{{crt_sse2::bits(2.0),crt_sse2::bits(2.3),crt_sse2::bits(2.6),crt_sse2::bits(3.0),0,0}});
+        context.extra_reals[0]=crt_sse2::bits(-0.3);stage.integers[0]=100;stage.integers[1]=220;
         stage.integers[2]=stage5_third_pick_integer(stage.difficulty,{{50,45,40,35,0,0}});stage.integers[3]=80;
     }else if((frame()>=100&&frame()<=800)||(frame()>=1200&&frame()<=1900)){
         const bool first=frame()<=800;
         if(remainder(stage.frame,first?22u:26u)==0){
             for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
                 header(*e,first?1u:2u,100,1,first?87u:88u);
-                const auto angle=m.store(m.add(m.mul(m.i(i),m.c(0x6d2138)),m.q(stage.reals[0])));
-                cosine=math.cosine(angle);e->position.x = m.store(m.add(m.mul(cosine,m.c(0x6d1e48)),m.q(bg[5])));
-                sine=math.sine(angle);e->position.y = m.store(m.add(m.mul(sine,m.c(0x6d1e48)),m.q(bg[6])));
-                cosine=math.cosine(angle);e->parameters.values[0] = m.store(m.mul(cosine,m.c(0x6d2180)));
-                sine=math.sine(angle);e->parameters.values[1] = m.store(m.mul(sine,m.c(0x6d2180)));
+                const auto angle=m.store(m.add(m.mul(m.i(i),m.c(2.0943951023932)),m.q(stage.reals[0])));
+                cosine=math.cosine(angle);e->position.x = m.store(m.add(m.mul(cosine,m.c(32.0)),m.q(bg[5])));
+                sine=math.sine(angle);e->position.y = m.store(m.add(m.mul(sine,m.c(32.0)),m.q(bg[6])));
+                cosine=math.cosine(angle);e->parameters.values[0] = m.store(m.mul(cosine,m.c(1.9)));
+                sine=math.sine(angle);e->parameters.values[1] = m.store(m.mul(sine,m.c(1.9)));
             }
-            stage.reals[0]=m.store(m.add(m.q(stage.reals[0]),m.c(0x6d19c0)));
+            stage.reals[0]=m.store(m.add(m.q(stage.reals[0]),m.c(0.5)));
         }
     }else if(frame()>=2300&&frame()<=3200){
         if(remainder(stage.frame,20)==0){
             if(auto* e=spawn()){
-                header(*e,0,80,2,89);e->parameters.values[0] = context.extra_reals[0];e->parameters.values[1] = constant(0x6d19d0);
+                header(*e,0,80,2,89);e->parameters.values[0] = context.extra_reals[0];e->parameters.values[1] = crt_sse2::bits(420.0);
                 cosine=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.q(e->parameters.values[1])),m.q(bg[5])));
                 sine=math.sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(sine,m.q(e->parameters.values[1])),m.q(bg[6])));
                 e->age = stage.frame;
             }
-            context.extra_reals[0]=m.store(m.sub(m.q(context.extra_reals[0]),m.c(0x6d19c0)));
+            context.extra_reals[0]=m.store(m.sub(m.q(context.extra_reals[0]),m.c(0.5)));
         }
     }else if(stage.frame==3650)clear_projectiles(projectiles,100);
     else if(stage.frame==3750){++stage.part;stage.subphase=0;stage.frame=0;}

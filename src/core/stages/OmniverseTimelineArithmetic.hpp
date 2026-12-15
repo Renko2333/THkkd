@@ -1,4 +1,5 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossTimelineArithmetic.hpp"
 #include "core/stages/OmniverseTimelineConstants.hpp"
@@ -18,7 +19,7 @@ inline Number quiet(Number n){if(n.nan())n.special|=0x8000000000000ull;return n;
 inline Number negated(Number n){if(n.special)n.special^=0x8000000000000000ull;else n.finite.negative=!n.finite.negative;return n;}
 struct Arithmetic{
  unsigned precision;Number q(std::uint64_t b)const{return (b&0x7ff0000000000000ull)==0x7ff0000000000000ull?exceptional(b):Number(binary_float::binary64(b));}
- Number c(std::uint32_t a)const{return q(constant(a));}Number i(std::uint32_t w)const{return binary_float::integer(w);}
+ Number c(double a)const{return q(crt_sse2::bits(a));}Number i(std::uint32_t w)const{return binary_float::integer(w);}
  Number add(Number a,Number b)const{if(a.nan())return quiet(a);if(b.nan())return quiet(b);if(a.infinite()&&b.infinite()&&a.negative()!=b.negative())return exceptional(0xfff8000000000000ull);if(a.infinite())return a;if(b.infinite())return b;return binary_float::add(a.finite,b.finite,precision);}
  Number sub(Number a,Number b)const{if(a.nan())return quiet(a);if(b.nan())return quiet(b);return add(a,negated(b));}
  Number mul(Number a,Number b)const{if(a.nan())return quiet(a);if(b.nan())return quiet(b);if((a.infinite()&&b.zero())||(b.infinite()&&a.zero()))return exceptional(0xfff8000000000000ull);if(a.infinite()||b.infinite())return exceptional(((std::uint64_t(a.negative()!=b.negative()))<<63)|0x7ff0000000000000ull);return binary_float::multiply(a.finite,b.finite,precision);}

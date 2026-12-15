@@ -1,5 +1,6 @@
 // 三面中Boss完整679360..679750，缓存入口Boss槽并保留服务后的字段重读。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -29,8 +30,8 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
     switch(stage.subphase){
     case 0:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(2));enemy().behavior = 14;
-            enemy().position.x = constant(0x6d1bb8);enemy().position.y = constant(0x6d2678);
-            enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1f08);}
+            enemy().position.x = crt_sse2::bits(414.0);enemy().position.y = crt_sse2::bits(83.0);
+            enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(140.0);}
         else if(stage.frame==60)services.dialog(4);
         break;
     case 1:
@@ -44,11 +45,11 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         break;
     case 3:
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.counters[0] = 1;
-            enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = constant(0x6d1d00);}
+            enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = crt_sse2::bits(120.0);}
         else if(stage.frame==140){effect(0,255,255);
             switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6930);break;case 1:copy_name(context.spell_name,name_6c6948);break;case 2:copy_name(context.spell_name,name_6c6960);break;case 3:copy_name(context.spell_name,name_6c6978);break;default:break;}
             services.configure_phase(1,40,11000,27);enemy().position.x = integer(enemy().parameters.counters[0]*120u+192u);
-            enemy().position.y = constant(0x6d1d00);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
+            enemy().position.y = crt_sse2::bits(120.0);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
         break;
     case 4:
         if(stage.frame==32)services.retire_boss(1);

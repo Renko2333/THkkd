@@ -1,7 +1,6 @@
 // 三面敌47..50使用的有符号整数余数、难度选择器与显式精度减法。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3EnemyLateConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include <array>

@@ -1,4 +1,5 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/OmniverseTimelineState.hpp"
 #include "core/stages/OmniverseTimelineArithmetic.hpp"
@@ -19,10 +20,10 @@ struct Engine{
  Item& item(std::uint32_t i){return s.items.items[i];}
  Effect& effect_view(std::uint32_t i){return i==0xffffffffu?s.runtime.effect_prefix:s.effects.effects[i];}
  Number cosine(std::uint64_t a){return omniverse_timeline_cosine(math,a);}Number sine(std::uint64_t a){return omniverse_timeline_sine(math,a);}
- Number rnd(std::uint32_t a){return random.real_number(constant(a),precision);}std::uint32_t random_integer(std::uint32_t n){return random.integer_bits(n,precision,true);}
+ Number rnd(double a){return random.real_number(crt_sse2::bits(a),precision);}std::uint32_t random_integer(std::uint32_t n){return random.integer_bits(n,precision,true);}
  std::uint32_t read(unsigned i){return omniverse_timeline_input(bindings[i],fire,input);}
  void name(std::uint32_t a){copy_name(s.boss.spell_name,a);}void reset(std::uint32_t n){t().frame=n;}
- void begin(std::uint32_t kind,std::uint32_t track,std::uint32_t target_y){if(frame()==1){if(s.player.continues==0)services.music(track,1);boss=static_cast<std::uint32_t>(services.allocate_boss(kind));enemy().behavior = 14;enemy().position.x = constant(0x6d1a60);enemy().position.y = constant(0x6d1b58);enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(target_y);}else if(frame()==10)services.begin_boss_effect();else if(frame()==60){t().subphase=1;reset(0xffffffffu);}}
+ void begin(std::uint32_t kind,std::uint32_t track,double target_y){if(frame()==1){if(s.player.continues==0)services.music(track,1);boss=static_cast<std::uint32_t>(services.allocate_boss(kind));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-30.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(target_y);}else if(frame()==10)services.begin_boss_effect();else if(frame()==60){t().subphase=1;reset(0xffffffffu);}}
  void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
  void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
  std::int32_t allocate(std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend=0,std::uint32_t delayed=0){return allocate_projectile(s.projectiles,{kind,group,color,blend,255,delayed,41});}

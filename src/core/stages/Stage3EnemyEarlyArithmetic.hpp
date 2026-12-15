@@ -1,7 +1,6 @@
 // 三面敌43至46的原有符号除法、精度落点及难度选择。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3EnemyEarlyConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include <array>
 #include <stdexcept>

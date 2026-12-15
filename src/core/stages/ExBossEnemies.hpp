@@ -1,5 +1,7 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/Angles.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -25,38 +27,38 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         const auto speed=m.store(m.mul(m.q(distance),m.q(p.reals[0])));
         auto value=math.cosine(angle);e.position.x = m.store(m.add(m.mul(value,m.q(speed)),m.q(e.position.x)));
         value=math.sine(angle);e.position.y = m.store(m.add(m.mul(value,m.q(speed)),m.q(e.position.y)));
-        if(compare(m.add(m.q(center.radius),m.c(0x6d1c18)),m.q(distance))<0){
+        if(compare(m.add(m.q(center.radius),m.c(4.0)),m.q(distance))<0){
             e.hp = 0;player.score = player.score+10u;services.kill_enemy(index);
-            p.integers[2]=140;p.reals[0]=constant(0x6b2620);p.reals[1]=0;
-            center.targetRadius = constant(0x6d18c0);pool.sound_triggers[18]=1;return;
+            p.integers[2]=140;p.reals[0]=crt_sse2::bits(0.005);p.reals[1]=0;
+            center.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;return;
         }
         if(signed_word(e.age)<30)return;
         e.parameters.counters[0] = e.parameters.counters[0]-1u;if(e.parameters.counters[0])return;
         p.integers[0]=0;p.integers[1]=120;
         ex_boss_enemies_emit(pool,{{9,0,{{0,0,255}},2,255,1,41},e.position.x,e.position.y,11,
-            constant(0x6d27b0),constant(0x6d25f0),e.parameters.values[0],0,2},player,p,random,precision,math);
+            crt_sse2::bits(0.5711986642890546),crt_sse2::bits(2.6),e.parameters.values[0],0,2},player,p,random,precision,math);
         p.integers[0]=0;p.integers[1]=40;
         ex_boss_enemies_emit(pool,{{9,0,{{255,0,0}},2,255,1,41},e.position.x,e.position.y,8,
-            constant(0x6d22d8),constant(0x6d1ad0),e.parameters.values[1],0,2},player,p,random,precision,math);
+            crt_sse2::bits(angle::quarterPi),crt_sse2::bits(1.5),e.parameters.values[1],0,2},player,p,random,precision,math);
         e.parameters.counters[0] = e.parameters.counters[1];if(signed_word(e.parameters.counters[1])>20)e.parameters.counters[1] = e.parameters.counters[1]-4u;
-        e.parameters.values[0] = m.store(m.add(m.q(e.parameters.values[0]),m.c(0x6d2ee8)));
-        e.parameters.values[1] = m.store(m.add(m.q(e.parameters.values[1]),m.c(0x6d27f8)));return;
+        e.parameters.values[0] = m.store(m.add(m.q(e.parameters.values[0]),m.c(0.2855993321445273)));
+        e.parameters.values[1] = m.store(m.add(m.q(e.parameters.values[1]),m.c(0.392699081698725)));return;
     }
     if(behavior==137){
         if(e.parameters.counters[1]||remainder(e.age,120)!=0)return;
-        auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
+        auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
         const bool early=signed_word(protection.secondsRemaining)>=30;
         for(unsigned j=0;j<(early?42u:72u);++j){
             const auto slot=allocate_projectile(pool,early?ProjectileAllocation{1,2,{{255,0,0}},2,255,0,41}:ProjectileAllocation{33,2,{{0,0,0}},0,255,0,41});
             if(slot!=-1){
                 auto& b=pool.bullets[static_cast<std::uint32_t>(slot)];
                 b.position.x = e.position.x;b.position.y = e.position.y;b.values[0] = angle;
-                b.values[1] = constant(early?0x6d2130:0x6d1c90);
-                b.values[2] = m.store(m.mul(m.i(e.parameters.counters[2]),m.c(0x6d2128)));b.behavior = 190;
+                b.values[1] = crt_sse2::bits(early?2.1:3.5);
+                b.values[2] = m.store(m.mul(m.i(e.parameters.counters[2]),m.c(0.024)));b.behavior = 190;
                 if(early&&e.parameters.counters[0]==1)pool.bullets[slot].color={0,0,255};
                 else if(early&&e.parameters.counters[0]==2)pool.bullets[slot].color={0,255,0};
             }
-            angle=m.store(m.add(m.q(angle),m.c(early?0x6d2120:0x6d2118)));
+            angle=m.store(m.add(m.q(angle),m.c(early?0.14959965017094287:0.08726646259971667)));
         }
         e.parameters.counters[2] = 0u-e.parameters.counters[2];return;
     }
@@ -68,8 +70,8 @@ inline void update_ex_boss_enemy_projectile(ProjectilePools& pool,std::uint32_t 
     auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.q(b.values[1])),m.q(b.position.x)));
     value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.q(b.values[1])),m.q(b.position.y)));
     const auto age=signed_word(b.age);
-    if(age>=30&&age<=59){b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[2])));b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0x6d1940)));}
-    if(compare(m.c(0x6d1a68),m.q(b.position.y))<0||compare(m.c(0x6d1a80),m.q(b.position.y))>0||
-       compare(m.c(0x6d1a78),m.q(b.position.x))<0||compare(m.c(0x6d1a80),m.q(b.position.x))>0)b.state = 0;
+    if(age>=30&&age<=59){b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[2])));b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0.98)));}
+    if(compare(m.c(464.0),m.q(b.position.y))<0||compare(m.c(-16.0),m.q(b.position.y))>0||
+       compare(m.c(400.0),m.q(b.position.x))<0||compare(m.c(-16.0),m.q(b.position.x))>0)b.state = 0;
 }
 }

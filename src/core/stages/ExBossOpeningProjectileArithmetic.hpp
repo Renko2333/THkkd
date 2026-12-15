@@ -1,7 +1,6 @@
 // 本批复用公共精度算术与原5E4BB0缓动。
 #pragma once
 #include "core/entities/ProjectilePool.hpp"
-#include "core/stages/ExBossOpeningProjectileConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou {
 namespace ex_boss_opening_projectile_detail {

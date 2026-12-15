@@ -1,5 +1,7 @@
 // 原弹57..64；动态参数EA、分配自别名、随机调用顺序及x87中间落点按原指令保留。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage4BossFinalArithmetic.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
@@ -28,61 +30,61 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
             if(child!=-1){
                 auto& c=pool.bullets[child];
                 c.position.x = b.position.x;c.position.y = b.position.y;c.behavior = 58;c.contactDisabled = 0;
-                const auto dx=m.store(m.sub(m.q(c.position.x),m.c(0x6d1a60)));const auto dy=m.store(m.sub(m.q(c.position.y),m.c(0x6d1af0)));
+                const auto dx=m.store(m.sub(m.q(c.position.x),m.c(192.0)));const auto dy=m.store(m.sub(m.q(c.position.y),m.c(224.0)));
                 c.values[0] = m.store(math.atan2(dy,dx));
                 const auto square=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));
                 c.values[1] = m.store(stage4_boss_final_sqrt(square,m.precision));c.counters[1] = b.counters[1];
             }
         }
-        const auto bounce=[&](std::uint64_t& position,std::uint64_t& velocity,std::uint32_t low,std::uint32_t high){
-            if(crt_sse2::real(position)<crt_sse2::real(constant(low))){velocity = m.store(m.mul(m.q(velocity),m.c(0x6aca58)));position = m.store(m.add(m.q(position),m.c(0x6d1960)));}
-            else if(crt_sse2::real(position)>crt_sse2::real(constant(high))){velocity = m.store(m.mul(m.q(velocity),m.c(0x6aca58)));position = m.store(m.sub(m.q(position),m.c(0x6d1960)));}
+        const auto bounce=[&](std::uint64_t& position,std::uint64_t& velocity,double low,double high){
+            if(crt_sse2::real(position)<low){velocity = m.store(m.mul(m.q(velocity),m.c(-1.0)));position = m.store(m.add(m.q(position),m.c(0.1)));}
+            else if(crt_sse2::real(position)>high){velocity = m.store(m.mul(m.q(velocity),m.c(-1.0)));position = m.store(m.sub(m.q(position),m.c(0.1)));}
         };
         if(b.counters[0]==0){
             b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));
-            if(crt_sse2::real(b.position.x)<crt_sse2::real(constant(0x6d28a8)))b.position.x = m.store(m.add(m.q(b.position.x),m.c(0x6d28a0)));
-            if(crt_sse2::real(b.position.y)<crt_sse2::real(constant(0x6d2898)))b.position.y = m.store(m.add(m.q(b.position.y),m.c(0x6d2890)));
-        }else if(b.counters[0]==1){b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));bounce(b.position.x,b.velocity.x,0x6d28a8,0x6d2888);bounce(b.position.y,b.velocity.y,0x6d2898,0x6d2880);}
-        else{b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));bounce(b.position.x,b.velocity.x,0x6d28a8,0x6d2888);}
+            if(crt_sse2::real(b.position.x)<-115.0)b.position.x = m.store(m.add(m.q(b.position.x),m.c(614.0)));
+            if(crt_sse2::real(b.position.y)<-85.0)b.position.y = m.store(m.add(m.q(b.position.y),m.c(618.0)));
+        }else if(b.counters[0]==1){b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));bounce(b.position.x,b.velocity.x,-115.0,499.0);bounce(b.position.y,b.velocity.y,-85.0,533.0);}
+        else{b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));bounce(b.position.x,b.velocity.x,-115.0,499.0);}
         return;
     }
     if(behavior==58){
         if(signed_word(b.counters[1])>=0){
-            const auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.c(0x6d1a60)));
-            const auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.c(0x6d1af0)));
+            const auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.c(192.0)));
+            const auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.c(224.0)));
             const auto increment=real_address(0xa87dc0u+b.counters[1]*8u,p,boss,extra,final);b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(increment)));
         }else{
             const auto cosine=m.store(math.cosine(b.values[0]));const auto radius_x=math.cosine(b.values[2]);
-            b.position.x = m.store(m.add(m.mul(m.add(m.mul(radius_x,m.c(0x6d1e48)),m.q(b.values[1])),m.q(cosine)),m.c(0x6d1a60)));
+            b.position.x = m.store(m.add(m.mul(m.add(m.mul(radius_x,m.c(32.0)),m.q(b.values[1])),m.q(cosine)),m.c(192.0)));
             const auto sine=m.store(math.sine(b.values[0]));const auto radius_y=math.cosine(b.values[2]);
-            b.position.y = m.store(m.add(m.mul(m.add(m.mul(radius_y,m.c(0x6d1e48)),m.q(b.values[1])),m.q(sine)),m.c(0x6d1af0)));
+            b.position.y = m.store(m.add(m.mul(m.add(m.mul(radius_y,m.c(32.0)),m.q(b.values[1])),m.q(sine)),m.c(224.0)));
             const auto increment=m.q(real_address(0xa87db8u+(0u-b.counters[1])*8u,p,boss,extra,final));
-            b.values[0] = m.store(m.add(m.add(increment,increment),m.q(b.values[0])));b.values[2] = m.store(m.add(m.q(b.values[2]),m.c(0x6d1b48)));
+            b.values[0] = m.store(m.add(m.add(increment,increment),m.q(b.values[0])));b.values[2] = m.store(m.add(m.q(b.values[2]),m.c(0.015)));
         }
         if(b.age==700)remove_projectile(pool,index,100);
         return;
     }
     if(behavior==59||behavior==61){
-        b.position.x = stage4_boss_final_approach(b.position.x,b.values[0],constant(0x6d1aa8),m.precision);
-        b.position.y = stage4_boss_final_approach(b.position.y,b.values[1],constant(0x6d1a40),m.precision);
+        b.position.x = stage4_boss_final_approach(b.position.x,b.values[0],crt_sse2::bits(60.0),m.precision);
+        b.position.y = stage4_boss_final_approach(b.position.y,b.values[1],crt_sse2::bits(20.0),m.precision);
         if(signed_word(p.frame)<260)return;
         if(remainder(b.age,282)==281){
-            const auto base=m.store(m.sub(m.q(b.values[2]),m.c(0x6d1a90)));const auto value=random.real_number(constant(0x6d18c0),precision);
-            b.values[0] = m.store(m.add(value,m.q(base)));b.values[1] = m.store(m.add(random.real_number(constant(0x6d1ae8),precision),m.c(0x6d1a90)));
+            const auto base=m.store(m.sub(m.q(b.values[2]),m.c(80.0)));const auto value=random.real_number(crt_sse2::bits(160.0),precision);
+            b.values[0] = m.store(m.add(value,m.q(base)));b.values[1] = m.store(m.add(random.real_number(crt_sse2::bits(40.0),precision),m.c(80.0)));
         }
         if(remainder(b.age,p.integers[3]))return;
         const bool first=behavior==59;const auto kind=first?23u:24u,configuration=first?60u:62u;
         if(b.counters[0]==0){
-            const auto angle=first?0:m.store(m.add(m.mul(random.real_number(constant(0x6d1d88),precision),m.c(0x6a7708)),m.c(0x6d1e70)));
-            const auto speed=p.reals[1];const auto spacing=m.store(m.mul(random.real_number(constant(0x6d1af8),precision),m.c(0x6a7708)));
+            const auto angle=first?0:m.store(m.add(m.mul(random.real_number(crt_sse2::bits(240.0),precision),m.c(0.01)),m.c(-1.2)));
+            const auto speed=p.reals[1];const auto spacing=m.store(m.mul(random.real_number(crt_sse2::bits(300.0),precision),m.c(0.01)));
             const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?2u:3u,spacing,speed,angle,0,configuration,0);
         }else if(b.counters[0]==1){
-            const auto angle=boss.extra_reals[0];const auto speed=first?m.store(m.add(m.q(p.reals[1]),m.c(0x6d1900))):p.reals[1];
-            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?5u:6u,constant(first?0x6d2618:0x6d2750),speed,angle,1,configuration,0);
-            boss.extra_reals[0]=m.store(m.add(m.q(boss.extra_reals[0]),m.c(0x6d3088)));
+            const auto angle=boss.extra_reals[0];const auto speed=first?m.store(m.add(m.q(p.reals[1]),m.c(0.2))):p.reals[1];
+            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?5u:6u,crt_sse2::bits(first?1.2566370614359201:1.0471975511966),speed,angle,1,configuration,0);
+            boss.extra_reals[0]=m.store(m.add(m.q(boss.extra_reals[0]),m.c(0.111)));
         }else{
-            const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));const auto speed=p.reals[1];
-            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?4u:5u,constant(first?0x6d1b60:0x6d2618),speed,angle,1,configuration,0);
+            const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));const auto speed=p.reals[1];
+            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?4u:5u,crt_sse2::bits(first?angle::halfPi:1.2566370614359201),speed,angle,1,configuration,0);
         }
         return;
     }
@@ -90,41 +92,42 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         const auto dx=m.store(m.sub(m.q(b.position.x),m.q(px))),dy=m.store(m.sub(m.q(b.position.y),m.q(py)));
         const auto square=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));
         const auto distance=stage4_boss_final_sqrt(square,m.precision);
-        if(compare(distance,m.c(0x6d1c58))<=0){b.contactDisabled = 0;b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));}
-        else{b.contactDisabled = 1;b.position.x = m.store(m.add(m.mul(m.q(b.velocity.x),m.c(0x6d1c18)),m.q(b.position.x)));b.position.y = m.store(m.add(m.mul(m.q(b.velocity.y),m.c(0x6d1c18)),m.q(b.position.y)));}
+        if(compare(distance,m.c(96.0))<=0){b.contactDisabled = 0;b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));}
+        else{b.contactDisabled = 1;b.position.x = m.store(m.add(m.mul(m.q(b.velocity.x),m.c(4.0)),m.q(b.position.x)));b.position.y = m.store(m.add(m.mul(m.q(b.velocity.y),m.c(4.0)),m.q(b.position.y)));}
         const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);const bool first=behavior==60;
-        if(y>crt_sse2::real(constant(first?0x6d1a48:0x6d1c50))||x<crt_sse2::real(constant(first?0x6d1a30:0x6d1c48))||x>crt_sse2::real(constant(first?0x6d1a28:0x6d1c40))||y<crt_sse2::real(constant(first?0x6d1a30:0x6d1c48)))b.state = 0;
+        const auto lower=first?-8.0:-60.0;
+        if(y>(first?456.0:508.0)||x<lower||x>(first?392.0:444.0)||y<lower)b.state = 0;
         return;
     }
     if(behavior==63){
-        b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));b.values[0] = m.store(m.add(m.q(b.values[0]),m.c(0x6d1b48)));
+        b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));b.values[0] = m.store(m.add(m.q(b.values[0]),m.c(0.015)));
         if(age()>=60&&age()<=280){
             if(b.age==60)b.blend = 0;
             const auto dx=m.store(m.sub(m.q(px),m.q(b.position.x))),dy=m.store(m.sub(m.q(py),m.q(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));
-            const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.add(m.mul(cosine,m.c(0x6a7708)),m.q(b.velocity.x)));
-            const auto sine=math.sine(angle);b.velocity.y = m.store(m.add(m.mul(sine,m.c(0x6a7708)),m.q(b.velocity.y)));
-            b.velocity.x = m.store(m.mul(m.q(b.velocity.x),m.c(0x6d1ac0)));b.velocity.y = m.store(m.mul(m.q(b.velocity.y),m.c(0x6d1ac0)));
-        }else if(age()>=281&&age()<=300){b.velocity.x = m.store(m.mul(m.q(b.velocity.x),m.c(0x6d1c38)));b.velocity.y = m.store(m.mul(m.q(b.velocity.y),m.c(0x6d1c38)));}
+            const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.add(m.mul(cosine,m.c(0.01)),m.q(b.velocity.x)));
+            const auto sine=math.sine(angle);b.velocity.y = m.store(m.add(m.mul(sine,m.c(0.01)),m.q(b.velocity.y)));
+            b.velocity.x = m.store(m.mul(m.q(b.velocity.x),m.c(0.999)));b.velocity.y = m.store(m.mul(m.q(b.velocity.y),m.c(0.999)));
+        }else if(age()>=281&&age()<=300){b.velocity.x = m.store(m.mul(m.q(b.velocity.x),m.c(0.995)));b.velocity.y = m.store(m.mul(m.q(b.velocity.y),m.c(0.995)));}
         else if(age()>=301){
             const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);
-            if(y>crt_sse2::real(constant(0x6d1a68))||x<crt_sse2::real(constant(0x6d1a80))||x>crt_sse2::real(constant(0x6d1a78))||y<crt_sse2::real(constant(0x6d1a80)))b.state = 0;
+            if(y>464.0||x<-16.0||x>400.0||y<-16.0)b.state = 0;
         }
         return;
     }
     if(behavior==64){
-        if(b.age==40){b.position.y = b.values[0];b.values[1] = m.store(m.mul(random.real_number(constant(0x6d18c0),precision),m.c(0x6d1960)));b.values[3] = 0;}
+        if(b.age==40){b.position.y = b.values[0];b.values[1] = m.store(m.mul(random.real_number(crt_sse2::bits(160.0),precision),m.c(0.1)));b.values[3] = 0;}
         else if(age()>=80){
             if(remainder(b.age,20)==0){
-                b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(0x6aca58)));
-                const auto phase=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
+                b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(-1.0)));
+                const auto phase=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
                 for(std::uint32_t i=0;signed_word(i)<signed_word(integer5);++i){
-                    const auto angle=m.store(m.add(m.mul(m.div(m.c(0x6d2208),m.i(integer5)),m.i(i)),m.q(phase)));
+                    const auto angle=m.store(m.add(m.mul(m.div(m.c(angle::twoPi),m.i(integer5)),m.i(i)),m.q(phase)));
                     const auto direction=m.store(m.add(m.q(angle),m.q(b.values[2])));const auto speed=m.store(m.add(m.q(p.reals[0]),m.q(b.values[3])));
                     const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.q(b.values[1])),m.q(b.position.y)));
                     const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.q(b.position.x)));
                     emit(9,2,{{0,255,200}},2,x,y,1,0,speed,direction,1,53,1);
                 }
-                b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(0x6d1828)));b.values[3] = m.store(m.add(m.q(b.values[3]),m.c(0x6d1900)));
+                b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(24.0)));b.values[3] = m.store(m.add(m.q(b.values[3]),m.c(0.2)));
             }
             if(b.age==200)b.age = extra.integers_6_to_19[0];
         }

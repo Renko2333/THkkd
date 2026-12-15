@@ -1,7 +1,6 @@
 // 中Boss局部数值入口，便于分别观察原选择器、IDIV及数学调用。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage2MidbossConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include <array>
 namespace kaikeidou {

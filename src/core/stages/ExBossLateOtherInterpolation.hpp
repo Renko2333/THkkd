@@ -19,5 +19,5 @@ inline void interpolate(ProjectilePools& pool,Projectile& child,std::uint32_t de
     ProjectileLinks links(pool);
     for(auto axis:{&Position::x,&Position::y}){const auto& first=links[child.counters[0]];const auto& second=links[child.counters[1]];const auto delta=interpolation_sub(InterpolationValue::bits(second.position.*axis,m),InterpolationValue::bits(first.position.*axis,m),m);const auto product=interpolation_mul(delta,ratio,m);child.position.*axis = interpolation_add(product,InterpolationValue::bits(first.position.*axis,m),m).store(m);}
 }
-inline bool interpolation_outside(std::uint64_t value,std::uint32_t low,std::uint32_t high,const Arithmetic& m){if((value&0x7ff0000000000000ull)==0x7ff0000000000000ull)return(value&0x000fffffffffffffull)==0;return compare(m.c(low),m.q(value))>0||compare(m.c(high),m.q(value))<0;}
+inline bool interpolation_outside(std::uint64_t value,double low,double high,const Arithmetic& m){if((value&0x7ff0000000000000ull)==0x7ff0000000000000ull)return(value&0x000fffffffffffffull)==0;return compare(m.c(low),m.q(value))>0||compare(m.c(high),m.q(value))<0;}
 }}

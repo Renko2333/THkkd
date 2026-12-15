@@ -1,96 +1,10 @@
-// 四面关底时间轴的精确binary64常量与原编码零终止符卡名称。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
 #include <array>
 #include <cstdint>
 #include <stdexcept>
 namespace kaikeidou::stage4_boss_timeline_detail {
-inline std::uint64_t constant(std::uint32_t address){switch(address){
-case 0x6b25b8:return 0x4059000000000000ull;
-case 0x6d1810:return 0x3fa47ae147ae147bull;
-case 0x6d1860:return 0x400921fb54442d28ull;
-case 0x6d1880:return 0x3fe999999999999aull;
-case 0x6d18b0:return 0x3fe3333333333333ull;
-case 0x6d18f0:return 0x3feccccccccccccdull;
-case 0x6d1920:return 0x3fd3333333333333ull;
-case 0x6d1948:return 0x4000000000000000ull;
-case 0x6d1960:return 0x3fb999999999999aull;
-case 0x6d19c8:return 0x3fcd70a3d70a3d71ull;
-case 0x6d19d8:return 0x3fe6666666666666ull;
-case 0x6d19e0:return 0x3f70624dd2f1a9fcull;
-case 0x6d19e8:return 0x4079400000000000ull;
-case 0x6d1a00:return 0x3ff3333333333333ull;
-case 0x6d1a50:return 0x4079800000000000ull;
-case 0x6d1a60:return 0x4068000000000000ull;
-case 0x6d1a88:return 0x4049000000000000ull;
-case 0x6d1a98:return 0x4007333333333333ull;
-case 0x6d1aa8:return 0x404e000000000000ull;
-case 0x6d1ab8:return 0x3f80624dd2f1a9fcull;
-case 0x6d1ad0:return 0x3ff8000000000000ull;
-case 0x6d1ad8:return 0x4008000000000000ull;
-case 0x6d1ae0:return 0x40c1940000000000ull;
-case 0x6d1ae8:return 0x4044000000000000ull;
-case 0x6d1af0:return 0x406c000000000000ull;
-case 0x6d1b18:return 0x4004000000000000ull;
-case 0x6d1b28:return 0x3ff6666666666666ull;
-case 0x6d1b60:return 0x3ff921fb54442d28ull;
-case 0x6d1b70:return 0x3fb1eb851eb851ecull;
-case 0x6d1c80:return 0x3ffb333333333333ull;
-case 0x6d1c90:return 0x400c000000000000ull;
-case 0x6d1ce0:return 0x4006666666666666ull;
-case 0x6d1ce8:return 0x4002666666666666ull;
-case 0x6d1cf0:return 0x3fd6666666666666ull;
-case 0x6d1d00:return 0x405e000000000000ull;
-case 0x6d1d18:return 0x4048000000000000ull;
-case 0x6d1d50:return 0x4051800000000000ull;
-case 0x6d1d78:return 0x4060000000000000ull;
-case 0x6d1de0:return 0xbff921fb54442d28ull;
-case 0x6d1df0:return 0x4065800000000000ull;
-case 0x6d1df8:return 0x406a800000000000ull;
-case 0x6d1e40:return 0x3ff999999999999aull;
-case 0x6d1e48:return 0x4040000000000000ull;
-case 0x6d1f50:return 0x3ff199999999999aull;
-case 0x6d1fa0:return 0x3fa1eb851eb851ecull;
-case 0x6d1ff8:return 0x3ffccccccccccccdull;
-case 0x6d2130:return 0x4000cccccccccccdull;
-case 0x6d2150:return 0x400999999999999aull;
-case 0x6d2208:return 0x401921fb54442d28ull;
-case 0x6d2238:return 0x3f726e978d4fdf3bull;
-case 0x6d2240:return 0x4065400000000000ull;
-case 0x6d22b0:return 0x4060800000000000ull;
-case 0x6d22c8:return 0x4076000000000000ull;
-case 0x6d22d8:return 0x3fe921fb54442d28ull;
-case 0x6d2370:return 0x3f9cac083126e979ull;
-case 0x6d23e0:return 0x4075800000000000ull;
-case 0x6d2488:return 0x3ff4cccccccccccdull;
-case 0x6d2588:return 0x4046000000000000ull;
-case 0x6d25a8:return 0x400599999999999aull;
-case 0x6d25f0:return 0x4004cccccccccccdull;
-case 0x6d2668:return 0xbfb1eb851eb851ecull;
-case 0x6d2748:return 0x4057000000000000ull;
-case 0x6d2750:return 0x3ff0c152382d7370ull;
-case 0x6d2828:return 0x3f889374bc6a7efaull;
-case 0x6d2878:return 0x3f90624dd2f1a9fcull;
-case 0x6d2998:return 0x4072400000000000ull;
-case 0x6d29a8:return 0x406f800000000000ull;
-case 0x6d2a58:return 0x3f86872b020c49baull;
-case 0x6d2bb0:return 0x3feb333333333333ull;
-case 0x6d30b0:return 0xc00599999999999aull;
-case 0x6d30b8:return 0x3f8999999999999aull;
-case 0x6d30c0:return 0x3f8ad42c3c9eecc0ull;
-case 0x6d30c8:return 0xbf8c432ca57a786cull;
-case 0x6d30d0:return 0xbfcae147ae147ae1ull;
-case 0x6d30d8:return 0xbf70624dd2f1a9fcull;
-case 0x6d30e0:return 0xbf726e978d4fdf3bull;
-case 0x6d30e8:return 0xbf6f212d77318fc5ull;
-case 0x6d30f0:return 0xbf76872b020c49baull;
-case 0x6d30f8:return 0x40160a3d70a3d70aull;
-case 0x6d3100:return 0xbffb333333333333ull;
-case 0x6d3108:return 0xc010333333333333ull;
-case 0x6d3110:return 0x3fe1eb851eb851ecull;
-case 0x6d3118:return 0x4071a00000000000ull;
-case 0x6d3120:return 0x4059800000000000ull;
-default:THKKD_THROW((std::out_of_range("Stage4 boss timeline constant")));}}
+
 inline constexpr std::array<std::uint8_t,19> name_6c653c{{0xd1,0xf4,0xd1,0xd7,0xa1,0xb8,0xf2,0xdf,0xbb,0xf0,0xd6,0xae,0xc1,0xc7,0xb4,0xba,0xa1,0xb9,0x00}};
 inline constexpr std::array<std::uint8_t,19> name_6c6558{{0xd1,0xf4,0xd1,0xd7,0xa1,0xb8,0xf2,0xdf,0xbb,0xf0,0xd6,0xae,0xc1,0xc7,0xb4,0xba,0xa1,0xb9,0x00}};
 inline constexpr std::array<std::uint8_t,17> name_6c6574{{0xf2,0xd7,0xc2,0xa5,0xa1,0xb8,0xbb,0xc3,0xd6,0xae,0xc2,0xa5,0xb8,0xf3,0xa1,0xb9,0x00}};

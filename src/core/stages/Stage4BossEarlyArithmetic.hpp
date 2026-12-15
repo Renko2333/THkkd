@@ -1,6 +1,6 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage4BossEarlyConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -15,7 +15,7 @@ inline std::uint64_t stage4_boss_early_approach(std::uint64_t value,std::uint64_
 namespace stage4_boss_early_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 inline std::int64_t remainder(std::uint32_t a,std::uint32_t b){if(!b)THKKD_THROW((std::domain_error("Stage4 boss early zero divisor")));if(a==0x80000000u&&b==0xffffffffu)THKKD_THROW((std::domain_error("Stage4 boss early quotient overflow")));return signed_word(a)%signed_word(b);}
-struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(std::uint32_t a)const{return q(constant(a));}};
+struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(double a)const{return q(crt_sse2::bits(a));}};
 inline std::uint32_t color_component(const StageState& p,const StagePatternContext& extra,const Stage4PatternContext& fourth,const std::uint32_t& integer5,std::uint32_t group,std::uint32_t component){
  const std::uint32_t address=0xa78580u+group*40u+component*4u;const auto offset=address-0xa78558u;
  if(offset>=160u||(offset&3u))THKKD_THROW((std::out_of_range("Stage4 early color address outside integers0..39")));const auto index=offset/4;

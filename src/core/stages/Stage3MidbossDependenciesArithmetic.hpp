@@ -1,7 +1,6 @@
 // 三面中Boss局部整数语义和原x87运算落点。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3MidbossDependenciesConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include <stdexcept>
 namespace kaikeidou { namespace stage3_midboss_dependencies_detail {

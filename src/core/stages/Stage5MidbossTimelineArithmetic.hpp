@@ -1,4 +1,5 @@
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage5MidbossTimelineConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -8,6 +9,6 @@ inline std::uint64_t stage5_midboss_timeline_pick_real(const std::uint32_t& diff
 inline std::uint64_t stage5_midboss_timeline_approach(std::uint64_t value,std::uint64_t target,std::uint64_t divisor,unsigned precision){return ease_option_value(value,target,divisor,precision);}
 namespace stage5_midboss_timeline_detail {
 inline std::int64_t signed_word(std::uint32_t value){return value>>31?std::int64_t(value)-0x100000000ll:value;}
-struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(std::uint32_t address)const{return q(constant(address));}};
+struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(double value)const{return q(crt_sse2::bits(value));}};
 }
 }

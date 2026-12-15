@@ -1,5 +1,6 @@
 // 六面关底局部整数选择与逐指令精度算术；共享数值库保持原字节。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossTimelineConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
@@ -27,7 +28,7 @@ inline bool greater(binary_float::Number a,binary_float::Number b){if(!a.mantiss
 struct Arithmetic {
     using Number=binary_float::Number;unsigned precision;
     Number q(std::uint64_t value)const{return binary_float::binary64(value);}
-    Number c(std::uint32_t address)const{return q(constant(address));}
+    Number c(double value)const{return q(crt_sse2::bits(value));}
     Number i(std::uint32_t value)const{return binary_float::integer(value);}
     Number add(Number a,Number b)const{return binary_float::add(a,b,precision);}
     Number sub(Number a,Number b)const{b.negative=!b.negative;return add(a,b);}

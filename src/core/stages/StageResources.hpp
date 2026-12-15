@@ -1,5 +1,6 @@
 // 完整60ECB0背景切换与60E900视频控制；资源返回句柄及回调后的状态重读保持原序。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/BackgroundMesh.hpp"
 #include "core/math/Random.hpp"

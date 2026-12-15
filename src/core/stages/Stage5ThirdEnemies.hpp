@@ -1,5 +1,7 @@
 // 原敌87..89；保留重复难度分支、两次独立选择器及每个服务后的坐标重读。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5ThirdArithmetic.hpp"
@@ -22,9 +24,9 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         if(x< -30.||x>414.||y< -30.||y>478.){e.active = 0;return;}
         const auto divisor=behavior==87?p.integers[2]:p.integers[2]<<1;
         if(remainder(e.age,divisor)!=0||age()>signed_word(p.integers[3]))return;
-        if(behavior==87)emit(10,0,{{0,0,255}},4,constant(0x6d1b60),p.reals[1],constant(0x6d22d8),0);
+        if(behavior==87)emit(10,0,{{0,0,255}},4,crt_sse2::bits(angle::halfPi),p.reals[1],crt_sse2::bits(angle::quarterPi),0);
         else{
-            const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
+            const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
             const auto speed=p.reals[1];
             const auto denominator=stage5_third_pick_integer(p.difficulty,{{8,9,10,11,0,0}});
             const auto spacing=stage3_initial_turn_rate(denominator,m.precision);
@@ -36,24 +38,24 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
     if(behavior==89){
         const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,q(e.parameters.values[1])),m.q(background.reals[5])));
         const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,q(e.parameters.values[1])),m.q(background.reals[6])));
-        put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(0x6d2180)));
+        put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(1.9)));
         if(crt_sse2::real(e.parameters.values[1])<=0.){e.active = 0;return;}
         if(remainder(e.age,p.integers[2]+20u)!=0)return;
         const auto x=crt_sse2::real(e.position.x),y=crt_sse2::real(e.position.y);
         if(x<0.||x>384.||y<0.||y>448.)return;
         if(p.difficulty==0){
-            emit(4,1,{{255,255,0}},1,0,constant(0x6d1920),constant(0x6d1860),0);
-            emit(10,2,{{255,0,0}},3,constant(0x6d2138),p.reals[1],0,0);
+            emit(4,1,{{255,255,0}},1,0,crt_sse2::bits(0.3),crt_sse2::bits(angle::pi),0);
+            emit(10,2,{{255,0,0}},3,crt_sse2::bits(2.0943951023932),p.reals[1],0,0);
         }else if(p.difficulty==1){
-            emit(4,1,{{255,255,0}},3,constant(0x6d2138),constant(0x6d1920),constant(0x6d1860),0);
-            emit(10,2,{{255,0,0}},3,constant(0x6d2138),p.reals[1],0,0);
+            emit(4,1,{{255,255,0}},3,crt_sse2::bits(2.0943951023932),crt_sse2::bits(0.3),crt_sse2::bits(angle::pi),0);
+            emit(10,2,{{255,0,0}},3,crt_sse2::bits(2.0943951023932),p.reals[1],0,0);
         }else if(p.difficulty==1){
             // 原63290B仍比较1；保留这个不可达分支对应的两次发射。
-            emit(4,1,{{255,255,0}},3,constant(0x6d2138),constant(0x6d1920),constant(0x6d1860),0);
-            emit(10,2,{{255,0,0}},5,constant(0x6d2618),p.reals[1],0,0);
+            emit(4,1,{{255,255,0}},3,crt_sse2::bits(2.0943951023932),crt_sse2::bits(0.3),crt_sse2::bits(angle::pi),0);
+            emit(10,2,{{255,0,0}},5,crt_sse2::bits(1.2566370614359201),p.reals[1],0,0);
         }else{
-            emit(4,1,{{255,255,0}},5,constant(0x6d2618),constant(0x6d1920),0,0);
-            emit(10,2,{{255,0,0}},5,constant(0x6d2618),p.reals[1],0,0);
+            emit(4,1,{{255,255,0}},5,crt_sse2::bits(1.2566370614359201),crt_sse2::bits(0.3),0,0);
+            emit(10,2,{{255,0,0}},5,crt_sse2::bits(1.2566370614359201),p.reals[1],0,0);
         }
         return;
     }

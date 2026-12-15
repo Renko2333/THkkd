@@ -1,5 +1,7 @@
 // 原675630..675C43；背景计算先于Boss槽缓存，阶段服务之后按原位置重读字段。
 #pragma once
+#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/Angles.hpp"
 #include "core/stages/Stage5MidbossTimelineArithmetic.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
@@ -18,15 +20,15 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  using namespace stage5_midboss_timeline_detail;const Arithmetic m{{precision}};
  {
   const auto wave=math.sine(background.reals[1]);
-  background.reals[0]=m.store(m.add(m.add(m.mul(wave,m.c(0x6d1cf8)),m.c(0x6d19e0)),m.q(background.reals[0])));
+  background.reals[0]=m.store(m.add(m.add(m.mul(wave,m.c(0.003)),m.c(0.004)),m.q(background.reals[0])));
  }
  {
   const auto wave=math.sine(background.reals[3]);
-  background.reals[2]=m.store(m.add(m.add(m.mul(wave,m.c(0x6d1cf8)),m.c(0x6d1aa0)),m.q(background.reals[2])));
+  background.reals[2]=m.store(m.add(m.add(m.mul(wave,m.c(0.003)),m.c(0.006)),m.q(background.reals[2])));
  }
- {const auto wave=math.sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.c(0x6d1aa8)));}
- {const auto wave=math.cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.q(background.reals[4])),m.c(0x6d1a60)));}
- {const auto wave=math.sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.q(background.reals[4])),m.c(0x6d1af0)));}
+ {const auto wave=math.sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.c(60.0)));}
+ {const auto wave=math.cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.q(background.reals[4])),m.c(192.0)));}
+ {const auto wave=math.sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.q(background.reals[4])),m.c(224.0)));}
  auto boss=phase.boss_index;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
  switch(stage.subphase){
@@ -47,7 +49,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    services.configure_phase(0,30,extra.boss_hp_multiplier*12000u,0xfffffff6u);enemy().parameters.counters[0] = 1;
    enemy().parameters.counters[1] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{22,22,14,12,0,0}});
    enemy().parameters.counters[2] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{28,28,20,14,0,0}});
-   enemy().parameters.values[0] = constant(0x6d1de0);enemy().parameters.values[1] = constant(0x6d1de0);
+   enemy().parameters.values[0] = crt_sse2::bits(-angle::halfPi);enemy().parameters.values[1] = crt_sse2::bits(-angle::halfPi);
   }
   break;
  case 2:
@@ -56,23 +58,23 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    const auto hp=stage5_midboss_timeline_pick_integer(stage.difficulty,{{16000,18000,18000,18000,0,0}});
    services.configure_phase(1,48,hp,67);enemy().behavior = 86;
    enemy().parameters.counters[0] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{220,190,160,150,0,0}});
-   enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1b38);
-   enemy().parameters.values[2] = stage5_midboss_timeline_pick_real(stage.difficulty,{{constant(0x6d25f8),constant(0x6d2600),constant(0x6d2608),constant(0x6d2610),0,0}});
+   enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);
+   enemy().parameters.values[2] = stage5_midboss_timeline_pick_real(stage.difficulty,{{crt_sse2::bits(-0.016),crt_sse2::bits(-0.017),crt_sse2::bits(-0.018),crt_sse2::bits(-0.019),0,0}});
    stage.integers[0]=stage5_midboss_timeline_pick_integer(stage.difficulty,{{1,1,1,3,0,0}});
-   stage.reals[0]=stage5_midboss_timeline_pick_real(stage.difficulty,{{constant(0x6d18b0),constant(0x6d1880),0x3ff0000000000000ull,0x3ff0000000000000ull,0,0}});
+   stage.reals[0]=stage5_midboss_timeline_pick_real(stage.difficulty,{{crt_sse2::bits(0.6),crt_sse2::bits(0.8),0x3ff0000000000000ull,0x3ff0000000000000ull,0,0}});
    stage.reals[1]=stage3_initial_turn_rate(stage.integers[0],precision);
-   background.reals[10]=0x3ff0000000000000ull;background.reals[11]=constant(0x6d1900);background.reals[12]=constant(0x6d1900);
+   background.reals[10]=0x3ff0000000000000ull;background.reals[11]=crt_sse2::bits(0.2);background.reals[12]=crt_sse2::bits(0.2);
   }
   break;
  case 3:
-  enemy().position.x = stage5_midboss_timeline_approach(enemy().position.x,background.reals[5],constant(0x6b25f8),precision);
-  enemy().position.y = stage5_midboss_timeline_approach(enemy().position.y,background.reals[6],constant(0x6b25f8),precision);
+  enemy().position.x = stage5_midboss_timeline_approach(enemy().position.x,background.reals[5],crt_sse2::bits(30.0),precision);
+  enemy().position.y = stage5_midboss_timeline_approach(enemy().position.y,background.reals[6],crt_sse2::bits(30.0),precision);
   if(stage.frame==1)presentation.entry_state=3;
   else if(stage.frame==160)services.retire_boss(2);
   else if(stage.frame==220){++stage.part;stage.subphase=0;stage.frame=0;}
   if(signed_word(stage.frame)>=2){
-   enemy().parameters.values[2] = m.store(m.sub(m.q(enemy().parameters.values[2]),m.c(0x6d18e0)));
-   enemy().parameters.values[3] = m.store(m.sub(m.q(enemy().parameters.values[3]),m.c(0x6d18e0)));allocation.opacity-=2;
+   enemy().parameters.values[2] = m.store(m.sub(m.q(enemy().parameters.values[2]),m.c(0.4)));
+   enemy().parameters.values[3] = m.store(m.sub(m.q(enemy().parameters.values[3]),m.c(0.4)));allocation.opacity-=2;
   }
   break;
  default:break;

@@ -32,12 +32,12 @@ def web():
     files = sorted(p for p in folder.rglob("*") if p.is_file())
     allowed = {".js", ".mjs", ".wasm", ".txt", ".woff2", ".css", ".html"}
     for p in files:
-        if p.suffix not in allowed:
+        if p.suffix not in allowed and p != folder / "training.bin":
             raise ValueError(f"Unexpected Web asset {p.name}")
     for name in ["index.html", "controls.mjs", "input.mjs", "game.css", "display.mjs", "shell.mjs",
                  "user-data.mjs", "thkkd.mjs", "thkkd.wasm",
                  "importer.mjs", "importer.wasm", "import-worker.mjs", "movies.mjs", "video.mjs", "video.wasm", "video-worker.mjs",
-                 "fonts/unifont.woff2", "OFL-Unifont.txt", "GARbro-LICENSE.txt", "FFmpeg-LGPL-2.1.txt",
+                 "training.bin", "fonts/unifont.woff2", "OFL-Unifont.txt", "GARbro-LICENSE.txt", "FFmpeg-LGPL-2.1.txt",
                  "X87-LICENSE.txt", "miniz-LICENSE.txt", "LICENSE.txt"]:
         if not (folder / name).is_file():
             raise FileNotFoundError(name)
@@ -63,7 +63,7 @@ def android(unsigned):
             "assets/FFmpeg-LGPL-2.1.txt", "assets/SDL3-LICENSE.txt",
             "assets/OFL-Unifont.txt", "assets/GARbro-LICENSE.txt",
             "assets/x87/X87-LICENSE.txt", "assets/single_headers/LICENSE", "assets/LICENSE",
-            "assets/fonts/unifont.otf"
+            "assets/fonts/unifont.otf", "assets/resources/training.bin"
         }
         missing = required.difference(z.namelist())
         if missing:
@@ -81,6 +81,7 @@ def desktop(windows):
     content = {
         executable: folder / executable,
         "resources/icon.png": folder / "resources/icon.png",
+        "resources/training.bin": folder / "resources/training.bin",
         "resources/unifont.otf": folder / "resources/unifont.otf",
         "LICENSE.txt": ROOT / "LICENSE",
     }

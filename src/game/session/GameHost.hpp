@@ -48,6 +48,7 @@ public:
     MediaPosition position() const;
     void position(const MediaPosition&);
     void reset_music_clock() { music_start_ = world_.replay.cursor; }
+    std::vector<std::uint8_t> trainingData(){return backend_.trainingData();}
     void reset_media() {
         movies_ = {};
         reset_music_clock();

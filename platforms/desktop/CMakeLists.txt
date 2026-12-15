@@ -28,4 +28,5 @@ target_link_options(THkkd PRIVATE "$<$<CONFIG:Release>:-s>")
 
 set_target_properties(THkkd PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 configure_file("${THIRD_PARTY}/unifont/unifont.otf" "${CMAKE_BINARY_DIR}/bin/resources/unifont.otf" COPYONLY)
+configure_file("${PROJECT_SOURCE_DIR}/resources/training.bin" "${CMAKE_BINARY_DIR}/bin/resources/training.bin" COPYONLY)
 configure_file("${icon}" "${CMAKE_BINARY_DIR}/bin/resources/icon.png" COPYONLY)

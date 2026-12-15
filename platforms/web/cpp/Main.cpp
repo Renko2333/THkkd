@@ -59,6 +59,12 @@ EM_JS(void, thkkd_file_saved, (const char* path), {
 EM_JS(void, thkkd_transport, (int fast, unsigned handle, unsigned music), {
     Module.thkkdPlatform.transport?.(fast, handle, music);
 });
+EM_JS(unsigned, web_training, (unsigned char* dst), {
+    const table = Module.trainingData;
+    if (!table) return 0;
+    if (dst) HEAPU8.set(table, dst);
+    return table.length;
+});
 EM_JS(int, touch_device, (), {
     return globalThis.matchMedia?.('(any-pointer: coarse)').matches ? 1 : 0;
 });
@@ -68,6 +74,11 @@ using namespace kaikeidou;
 
 class WebBackend final : public IPlatformBackend {
 public:
+    std::vector<std::uint8_t> trainingData() override {
+        std::vector<std::uint8_t> bytes(web_training(nullptr));
+        if (!bytes.empty()) web_training(bytes.data());
+        return bytes;
+    }
     Handle loadGraph(std::string_view path) override { return web_loadGraph(path.data(), path.size()); }
     void loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) override { web_loadSheet(path.data(), path.size(), layout.count, layout.columns, layout.width, layout.height, frames); }
     void releaseGraph(Handle graph) override { web_releaseGraph(graph); }

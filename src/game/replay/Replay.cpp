@@ -1,6 +1,7 @@
 #include "game/replay/Checkpoint.hpp"
 #include "game/training/Training.hpp"
-#include "core/frontend/Replay.hpp"
+#include "storage/Binary.hpp"
+#include <cstring>
 #include "miniz.h"
 #include <cerrno>
 #include <filesystem>
@@ -16,8 +17,8 @@ constexpr Word version = 1;
 constexpr Word headerSize = 8 + 18 * 4 + 8;
 constexpr Word recordSize = (6 + MediaPosition::slots.size()) * 4;
 
-void put(Bytes& bytes, Word v) {
-    for (unsigned i = 0; i < 32; i += 8) bytes.push_back(static_cast<std::uint8_t>(v >> i));
+constexpr Word replay_checksum(Word accumulator, Word name0, Word name1) {
+    return accumulator % 119u + (name0 + name1) % 119u;
 }
 
 Word bits(float v) {
@@ -32,7 +33,9 @@ float real(Word v) {
     return f;
 }
 
-bool current(const std::uint8_t* src) { return !std::memcmp(src, signature, 8); }
+bool current(const std::uint8_t* src) {
+    return !std::memcmp(src, signature, 8);
+}
 
 ReplayInfo header(const std::uint8_t* src, Word len) {
     ReplayInfo info;
@@ -54,17 +57,17 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
     s.matchless = read_u32(src + 64) != 0;
     info.count = read_u32(src + 68);
     const Word motions = read_u32(src + 72), stages = read_u32(src + 76);
-    if (s.mode > GameMode::Training || s.difficulty > 5 || s.character >= 3 || s.weapon >= 3 ||
-        s.stage > 7 || s.challenge > 7 || s.lives > 8 || s.bombs > 8 || s.power > 400 ||
-        s.oxygen >= 64 || s.hydrogen >= 384 || !info.count || info.count > maxReplaySteps ||
-        motions > info.count || !stages || stages > 6 || (stages > 1 && s.mode != GameMode::Story) ||
+    if (s.mode > GameMode::Training || s.difficulty > 5 || s.character >= 3 || s.weapon >= 3 || s.stage > 7 ||
+        s.challenge > 7 || s.lives > 8 || s.bombs > 8 || s.power > 400 || s.oxygen >= 64 || s.hydrogen >= 384 ||
+        !info.count || info.count > maxReplaySteps || motions > info.count || !stages || stages > 6 ||
+        (stages > 1 && s.mode != GameMode::Story) ||
         (s.difficulty < 4 ? s.stage >= 6 : s.stage != s.difficulty + 2) ||
         (s.mode == GameMode::Story && (s.stage || s.difficulty >= 4)) ||
-        (s.mode == GameMode::Extra && s.stage != 6) ||
-        (s.mode == GameMode::Omniverse && s.stage != 7) ||
+        (s.mode == GameMode::Extra && s.stage != 6) || (s.mode == GameMode::Omniverse && s.stage != 7) ||
         (s.mode == GameMode::Training ? !valid_training(s) : (s.section || s.attack)) ||
         (s.matchless && s.mode != GameMode::Practice) ||
-        headerSize + info.count + motions * 12 + stages * recordSize + 4 > len) return info;
+        headerSize + info.count + motions * 12 + stages * recordSize + 4 > len)
+        return info;
     info.lastStage = s.stage + stages - 1;
     std::memcpy(info.name.data(), src + 80, 8);
     info.format = ReplayFormat::Structured;
@@ -80,11 +83,14 @@ ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
     info.lastStage = read_u32(tail + 12);
     info.count = read_u32(tail + 20);
     s.character = read_u32(tail + 24);
-    if (!info.count || info.count > maxReplaySteps || info.count + 62 != len || s.difficulty > 5 ||
-        mode > 2 || s.weapon > 2 || info.lastStage > 7 || s.character > 2 ||
-        replay_checksum(read_u32(tail + 54), read_u32(tail + 28), read_u32(tail + 32)) != read_u32(tail + 58)) return info;
-    s.mode = info.lastStage == 7 ? GameMode::Omniverse : info.lastStage == 6 ? GameMode::Extra :
-             mode == 2 ? GameMode::Practice : GameMode::Story;
+    if (!info.count || info.count > maxReplaySteps || info.count + 62 != len || s.difficulty > 5 || mode > 2 ||
+        s.weapon > 2 || info.lastStage > 7 || s.character > 2 ||
+        replay_checksum(read_u32(tail + 54), read_u32(tail + 28), read_u32(tail + 32)) != read_u32(tail + 58))
+        return info;
+    s.mode = info.lastStage == 7   ? GameMode::Omniverse
+             : info.lastStage == 6 ? GameMode::Extra
+             : mode == 2           ? GameMode::Practice
+                                   : GameMode::Story;
     s.stage = s.mode == GameMode::Story ? 0 : info.lastStage;
     if (s.difficulty < 4 ? s.stage >= 6 : s.stage != s.difficulty + 2) return {};
     if (s.stage == 7) {
@@ -101,7 +107,8 @@ bool decode(const Bytes& bytes, ReplayData& data, int requested) {
     if (!current(p)) {
         static_cast<ReplayInfo&>(data) = eight_way(p + bytes.size() - 62, Word(bytes.size()));
         if (data.format != ReplayFormat::EightWay ||
-            (requested >= 0 && unsigned(requested) > data.lastStage - data.run.stage)) return false;
+            (requested >= 0 && unsigned(requested) > data.lastStage - data.run.stage))
+            return false;
         data.inputs.assign(p, p + data.count);
         return true;
     }
@@ -118,7 +125,8 @@ bool decode(const Bytes& bytes, ReplayData& data, int requested) {
         Word cursor = read_u32(p);
         float x = real(read_u32(p + 4)), y = real(read_u32(p + 8));
         if (cursor >= data.count || (i && data.motion.back().cursor >= cursor) ||
-            !(x >= 8 && x <= 376 && y >= 16 && y <= 432)) return false;
+            !(x >= 8 && x <= 376 && y >= 16 && y <= 432))
+            return false;
         data.motion.push_back({cursor, x, y});
     }
     data.checkpoints.resize(stages);
@@ -131,21 +139,22 @@ bool decode(const Bytes& bytes, ReplayData& data, int requested) {
         point.position.music = read_u32(p + 12);
         point.platformSeed = read_u32(p + 16);
         if (point.position.music > maxReplaySteps) return false;
-        for (unsigned j=0; j<point.position.movies.size(); ++j) {
+        for (unsigned j = 0; j < point.position.movies.size(); ++j) {
             auto& ticks = point.position.movies[j];
-            ticks = read_u32(p + 20 + 4*j);
+            ticks = read_u32(p + 20 + 4 * j);
             if (ticks != MediaPosition::inactive && ticks > maxReplaySteps) return false;
         }
         const Word size = read_u32(p + recordSize - 4);
         p += recordSize;
         if (point.stage != data.run.stage + i || point.cursor >= data.count ||
-            (i ? data.checkpoints[i-1].cursor >= point.cursor : point.cursor != 0) ||
-            !size || end - p < size) return false;
+            (i ? data.checkpoints[i - 1].cursor >= point.cursor : point.cursor != 0) || !size || end - p < size)
+            return false;
         if (requested < 0 || int(i) == requested) {
             point.state.resize(checkpoint::size());
             mz_ulong out = point.state.size();
-            if (mz_uncompress(point.state.data(), &out, p, size) != MZ_OK ||
-                out != point.state.size() || !checkpoint::valid(point, data.run)) return false;
+            if (mz_uncompress(point.state.data(), &out, p, size) != MZ_OK || out != point.state.size() ||
+                !checkpoint::valid(point, data.run))
+                return false;
         }
         p += size;
     }
@@ -159,28 +168,33 @@ const char* write_error(int code) {
 bool encode(const ReplayData& data, Bytes& out) {
     const auto& s = data.run;
     out.insert(out.end(), signature, signature + 8);
-    for (Word v : {version, Word(s.mode), s.difficulty, s.character, s.weapon, s.stage, s.challenge,
-                   s.section, s.attack, s.lives, s.bombs, s.power, s.oxygen, s.hydrogen, Word(s.matchless),
-                   Word(data.inputs.size()), Word(data.motion.size()), Word(data.checkpoints.size())}) put(out, v);
+    for (Word v : {version, Word(s.mode), s.difficulty, s.character, s.weapon, s.stage, s.challenge, s.section,
+                   s.attack, s.lives, s.bombs, s.power, s.oxygen, s.hydrogen, Word(s.matchless),
+                   Word(data.inputs.size()), Word(data.motion.size()), Word(data.checkpoints.size())})
+        append_u32(out, v);
     out.insert(out.end(), data.name.begin(), data.name.end());
     out.insert(out.end(), data.inputs.begin(), data.inputs.end());
     for (const auto& e : data.motion) {
-        put(out, e.cursor);
-        put(out, bits(float(e.x)));
-        put(out, bits(float(e.y)));
+        append_u32(out, e.cursor);
+        append_u32(out, bits(float(e.x)));
+        append_u32(out, bits(float(e.y)));
     }
     for (const auto& point : data.checkpoints) {
         if (point.state.size() != checkpoint::size()) return false;
-        for (Word v : {point.stage,point.cursor,point.music,point.position.music,point.platformSeed}) put(out,v);
-        for (auto ticks : point.position.movies) put(out,ticks);
+        for (Word v : {point.stage, point.cursor, point.music, point.position.music, point.platformSeed})
+            append_u32(out, v);
+        for (auto ticks : point.position.movies)
+            append_u32(out, ticks);
         const auto start = out.size();
         mz_ulong n = mz_compressBound(point.state.size());
         out.resize(start + 4 + n);
-        if (mz_compress2(out.data() + start + 4, &n, point.state.data(), point.state.size(), MZ_BEST_SPEED) != MZ_OK) return false;
-        for (unsigned i = 0; i < 4; ++i) out[start + i] = static_cast<std::uint8_t>(n >> (i * 8));
+        if (mz_compress2(out.data() + start + 4, &n, point.state.data(), point.state.size(), MZ_BEST_SPEED) !=
+            MZ_OK)
+            return false;
+        put_u32(out.data() + start, static_cast<Word>(n));
         out.resize(start + 4 + n);
     }
-    put(out, Word(mz_crc32(0, out.data(), out.size())));
+    append_u32(out, Word(mz_crc32(0, out.data(), out.size())));
     return out.size() <= maxReplayBytes;
 }
 }
@@ -213,21 +227,24 @@ bool same_recording(const std::string& path, const ReplayInfo& info, const Repla
     const auto& a = info.run;
     const auto& b = incoming.run;
     if (info.count != incoming.count || info.name != incoming.name || a.mode != b.mode ||
-        a.difficulty != b.difficulty || a.character != b.character || a.weapon != b.weapon ||
-        a.stage != b.stage || (a.stage == 7 && a.challenge != b.challenge) || a.matchless != b.matchless ||
-        a.section != b.section || a.attack != b.attack) return false;
+        a.difficulty != b.difficulty || a.character != b.character || a.weapon != b.weapon || a.stage != b.stage ||
+        (a.stage == 7 && a.challenge != b.challenge) || a.matchless != b.matchless || a.section != b.section ||
+        a.attack != b.attack)
+        return false;
     ReplayData existing;
-    if (!load_replay(path,existing) || existing.inputs != incoming.inputs ||
-        existing.motion.size() != incoming.motion.size()) return false;
+    if (!load_replay(path, existing) || existing.inputs != incoming.inputs ||
+        existing.motion.size() != incoming.motion.size())
+        return false;
     if (existing.format == ReplayFormat::EightWay) return true;
     if (existing.checkpoints.size() != incoming.checkpoints.size()) return false;
-    for (std::size_t i=0; i<existing.checkpoints.size(); ++i) {
+    for (std::size_t i = 0; i < existing.checkpoints.size(); ++i) {
         const auto& left = existing.checkpoints[i];
         const auto& right = incoming.checkpoints[i];
         if (left.cursor != right.cursor || left.state != right.state) return false;
     }
-    return std::equal(existing.motion.begin(),existing.motion.end(),incoming.motion.begin(),
-        [](const auto& l, const auto& r){return l.cursor==r.cursor && l.x==r.x && l.y==r.y;});
+    return std::equal(
+        existing.motion.begin(), existing.motion.end(), incoming.motion.begin(),
+        [](const auto& l, const auto& r) { return l.cursor == r.cursor && l.x == r.x && l.y == r.y; });
 }
 
 std::string save_replay(const std::string& path, const ReplayData& data) {

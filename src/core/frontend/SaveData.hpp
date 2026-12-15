@@ -1,5 +1,6 @@
 // 依据 0x005e50e0、0x005e5930、0x005e5ae0 恢复的存档布局与调用顺序。
 #pragma once
+#include "game/input/Bindings.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -99,7 +100,7 @@ inline void load_savedata(SaveData& state, SaveIO& io) {
         read_words(io, state.progress);
         io.close();
     } else {
-        state.bindings = {{1, 2, 3, 0, 5, 4, 11, 13, 6}};
+        state.bindings = logicalBindings;
         state.options = {{0, 100, 80, 1, 0}};
         state.progress.fill(0);
     }

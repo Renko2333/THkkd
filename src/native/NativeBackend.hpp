@@ -20,6 +20,7 @@ public:
                   AudioEngine& audio);
     ~NativeBackend() override;
 
+    std::vector<std::uint8_t> trainingData() override;
     Handle loadGraph(std::string_view path) override;
     void loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) override;
     void releaseGraph(Handle graph) override;

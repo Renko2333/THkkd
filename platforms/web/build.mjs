@@ -23,6 +23,7 @@ writeFileSync(resolve(output, 'index.html'), html);
 for (const name of ['thkkd.mjs', 'thkkd.wasm', 'importer.mjs', 'importer.wasm', 'video.mjs', 'video.wasm']) {
   copyFileSync(resolve(build, name), resolve(output, name));
 }
+copyFileSync(resolve(root, 'resources/training.bin'), resolve(output, 'training.bin'));
 mkdirSync(resolve(output, 'fonts'), { recursive: true });
 copyFileSync(resolve(thirdParty, 'unifont/unifont.woff2'), resolve(output, 'fonts/unifont.woff2'));
 for (const name of ['OFL-Unifont.txt', 'GARbro-LICENSE.txt']) {

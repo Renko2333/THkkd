@@ -5,6 +5,11 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(THKKD_TRAINING_TOOLS "Build the offline training catalog generator" OFF)
+if(MSVC)
+    add_compile_options(/utf-8 /bigobj /fp:strict)
+endif()
+
 if(ANDROID)
     add_compile_options("$<$<CONFIG:Debug>:-fmacro-prefix-map=${PROJECT_SOURCE_DIR}/=>")
 endif()
@@ -25,14 +30,17 @@ add_library(thkkd_core STATIC
     src/game/menu/Library.cpp
     src/game/menu/Settings.cpp
     src/game/training/Training.cpp
+    src/game/training/Archive.cpp
     src/presentation/render/GameplayRenderer.cpp
     src/presentation/dialogue/Dialogue.cpp
 )
-target_include_directories(thkkd_core PUBLIC src)
-target_compile_options(thkkd_core PRIVATE
-    -O3 -fno-exceptions -fno-rtti -fno-fast-math -ffp-contract=off -fsigned-char
-    -Wno-narrowing -Wno-switch
-)
+target_include_directories(thkkd_core PUBLIC src PRIVATE third_party/single_headers)
+if(NOT MSVC)
+    target_compile_options(thkkd_core PRIVATE
+        -O3 -fno-exceptions -fno-rtti -fno-fast-math -ffp-contract=off -fsigned-char
+        -Wno-narrowing -Wno-switch
+    )
+endif()
 
 add_library(thkkd_resources STATIC
     src/resources/archive/ArchiveFile.cpp
@@ -46,6 +54,11 @@ add_library(thkkd_storage OBJECT src/storage/UserData.cpp src/game/replay/Replay
 target_include_directories(thkkd_storage PUBLIC src PRIVATE third_party/single_headers)
 target_link_libraries(thkkd_storage PUBLIC thkkd_resources)
 target_link_libraries(thkkd_core PUBLIC thkkd_storage)
+
+if(THKKD_TRAINING_TOOLS)
+    add_subdirectory(tools/training)
+    return()
+endif()
 
 set(THIRD_PARTY "${PROJECT_SOURCE_DIR}/third_party")
 if(EMSCRIPTEN)

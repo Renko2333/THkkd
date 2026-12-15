@@ -1,8 +1,7 @@
 #pragma once
-#include "simulation/player/PlayerState.hpp"
+#include "game/training/Archive.hpp"
 #include "game/replay/Replay.hpp"
 #include "core/frontend/SaveData.hpp"
-#include "core/player/OptionsPool.hpp"
 #include <memory>
 
 namespace kaikeidou {
@@ -25,7 +24,6 @@ public:
     bool play(const std::string& path, unsigned index);
     void leave();
     void speed(bool enabled);
-    bool prepare_section();
     std::string write(const std::string& path, const std::array<char,8>& name);
     bool active() const { return active_; }
     bool training() const { return active_ && !playing() && tape_.run.mode == GameMode::Training; }
@@ -34,7 +32,6 @@ public:
     bool playing() const { return input_ == InputSource::Replay; }
     bool seeking() const { return seeking_; }
     bool seek_frame();
-    bool preparing() const { return preparing_; }
     bool speeding() const { return speeding_; }
     bool complete() const;
     const ReplayData& data() const { return tape_; }
@@ -45,7 +42,6 @@ private:
     bool restore_start(bool restart);
     void allocate_checkpoints();
     void reset_progress();
-    void apply_resources();
     bool start_section();
     bool init(unsigned stage);
     void start_stage();
@@ -72,12 +68,11 @@ private:
     ReplayData indexed_;
     SaveData previous_{};
     std::uint32_t previous_seed_ = 0;
-    PlayerState initial_player_{};
-    OptionsPool initial_options_{};
+    training::Archive entries_;
     unsigned captured_ = 0;
     unsigned selected_ = 0, last_stage_ = 0;
     InputSource input_ = InputSource::Live;
-    bool active_ = false, seeking_ = false, preparing_ = false, speeding_ = false;
+    bool active_ = false, seeking_ = false, speeding_ = false;
     std::string error_;
 };
 }

@@ -1,5 +1,7 @@
 #pragma once
 #include "game/session/Run.hpp"
+#include <string>
+#include <vector>
 
 namespace kaikeidou {
 enum class Section : unsigned { Opening, Midboss, SecondHalf, Boss, FirstHalf };

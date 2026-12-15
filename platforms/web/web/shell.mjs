@@ -276,7 +276,11 @@ addEventListener('pagehide', event => {
     return;
   }
   loadedCache = true;
-  await platform.loadArchives(archives, progress);
+  const training = fetch(new URL('./training.bin', import.meta.url)).then(async response => {
+    if (!response.ok) throw Error('练习入口数据读取失败');
+    core.trainingData = new Uint8Array(await response.arrayBuffer());
+  });
+  await Promise.all([platform.loadArchives(archives, progress), training]);
   await document.fonts.load('16px "Thkkd Unifont"');
   await document.fonts.ready;
   globalThis.__thkkdRuntime = { core, platform, input, data, status: () => ({ launched, first }) };

@@ -191,7 +191,7 @@ void MenuController::build() {
         break;
     }
     case Page::Busy:
-        title = session.preparing() ? "Training" : "Replay";
+        title = "Replay";
         add(A::Back, "取消"); break;
     case Page::Confirm: case Page::SavePrompt: case Page::Overwrite:
         title = page == Page::Confirm ? "Option" : "Save Replay";
@@ -436,7 +436,7 @@ void MenuController::draw() {
             }
             if (busy()) {
                 auto n = session.progress();
-                auto desc = session.preparing() ? "正在准备练习" : "正在定位关卡";
+                auto desc = "正在定位关卡";
                 label(q,120,125,desc,0xffffca,22);
                 q.draw_box(120,180,520,185,0x303450);
                 q.draw_box(120,180,120+int(n)*4,185,0x69ebff);

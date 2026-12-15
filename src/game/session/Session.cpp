@@ -223,7 +223,7 @@ void GameSession::leave() {
     }
     host_.music.start_session(false);
     input_ = InputSource::Live;
-    active_ = seeking_ = preparing_ = false;
+    active_ = seeking_ = false;
     if (tape_.format == ReplayFormat::EightWay && captured_) {
         tape_.checkpoints.resize(captured_);
         indexed_ = std::move(tape_);
@@ -239,7 +239,7 @@ void GameSession::speed(bool enabled) {
         host_.skip_pixels = false;
         host_.reset_motion();
     }
-    host_.sync_media(!seeking_ && !preparing_);
+    host_.sync_media(!seeking_);
 }
 
 bool GameSession::after_frame() {
@@ -260,14 +260,6 @@ bool GameSession::complete() const {
 }
 
 unsigned GameSession::progress() const {
-    if (preparing_) {
-        const auto& s = tape_.run;
-        const auto& life = world_.stage;
-        const unsigned stages = s.stage == 5 && s.section == 3 ? 2 : s.section;
-        const unsigned sections = life.part == 3 && s.stage == 5 ? 2 : life.part;
-        const unsigned progress = sections * 10 + (life.part == s.section ? life.subphase : 0);
-        return std::min(99u, progress * 100u / (stages * 10 + s.attack));
-    }
     return tape_.count ? std::min(100u, (world_.replay.cursor + 1) * 100u / tape_.count) : 0;
 }
 

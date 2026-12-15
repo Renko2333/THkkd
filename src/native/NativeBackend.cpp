@@ -1,5 +1,6 @@
 #include "native/NativeBackend.hpp"
 #include <algorithm>
+#include <SDL3/SDL.h>
 #include <cstring>
 
 namespace thkkd {
@@ -13,6 +14,24 @@ NativeBackend::NativeBackend(kaikeidou::GameRunner& core, AssetStore& assets, Gl
 
 NativeBackend::~NativeBackend() {
     clear_runtime_resources();
+}
+
+std::vector<std::uint8_t> NativeBackend::trainingData() {
+    std::string path;
+#ifndef SDL_PLATFORM_ANDROID
+    path = SDL_GetBasePath();
+#endif
+    path += "resources/training.bin";
+    auto* stream = SDL_IOFromFile(path.c_str(), "rb");
+    if (!stream) return {};
+    const auto size = SDL_GetIOSize(stream);
+    std::vector<std::uint8_t> data;
+    if (size > 0) {
+        data.resize(static_cast<std::size_t>(size));
+        if (SDL_ReadIO(stream, data.data(), data.size()) != data.size()) data.clear();
+    }
+    SDL_CloseIO(stream);
+    return data;
 }
 
 void NativeBackend::clear_runtime_resources() {

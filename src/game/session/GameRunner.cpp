@@ -1,4 +1,5 @@
 #include "game/replay/Replay.hpp"
+#include "game/input/Bindings.hpp"
 #include "game/session/GameRunner.hpp"
 #include "game/session/GameHost.hpp"
 #include <filesystem>
@@ -7,9 +8,6 @@
 #include <chrono>
 
 namespace kaikeidou {
-namespace {
-constexpr unsigned logical[]{1,2,3,0,5,4,11,13,6};
-}
 
 struct GameRunner::Impl {
     RenderQueue queue;
@@ -55,7 +53,7 @@ int GameRunner::step() {
     auto& w = run.world();
     if (!w.menu.outer_scene) {
         run.host().load_assets();
-        std::copy(std::begin(logical), std::end(logical), w.savedata.bindings.begin());
+        w.savedata.bindings = logicalBindings;
         run.open_title(false);
         impl_->menu->reset_input();
     }
@@ -182,7 +180,7 @@ void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned sc
     if (!buttons) return;
     static constexpr std::uint8_t binding[] = {4, 5, 6, 7, 2, 3, 0, 1, 8};
     for (unsigned i = 0; buttons; ++i, buttons >>= 1) {
-        if (buttons & 1u) input.pad_state |= 1u << logical[binding[i]];
+        if (buttons & 1u) input.pad_state |= 1u << logicalBindings[binding[i]];
     }
 }
 

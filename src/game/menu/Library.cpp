@@ -54,7 +54,8 @@ void MenuController::begin_training() {
     if (!session.record(practice)) {
         status=session.error();
         session.leave();
-    } else if (session.preparing()) push(Page::Busy);
+        session.open_title(false);
+    }
 }
 
 void MenuController::completed(std::string message, std::string replay) {
@@ -103,12 +104,11 @@ int MenuController::advance(unsigned micros) {
     input.pad_state = 0;
     host.skip_pixels = true;
     do {
-        const auto ok = session.preparing() ? session.prepare_section() : session.seek_frame();
-        if (!ok) {
+        if (!session.seek_frame()) {
             finish_job(session.error());
             return 0;
         }
-        if (!session.preparing() && !session.seeking()) {
+        if (!session.seeking()) {
             const auto dest = trail.back();
             trail.pop_back();
             set_page(dest.page, dest.cursor);

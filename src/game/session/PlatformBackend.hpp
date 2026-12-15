@@ -1,6 +1,7 @@
 #pragma once
 #include <cstdint>
 #include <string_view>
+#include <vector>
 
 namespace kaikeidou {
 
@@ -12,6 +13,7 @@ public:
     };
 
     virtual ~IPlatformBackend() = default;
+    virtual std::vector<std::uint8_t> trainingData()=0;
     virtual Handle loadGraph(std::string_view path) = 0;
     virtual void loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) = 0;
     virtual void releaseGraph(Handle graph) = 0;

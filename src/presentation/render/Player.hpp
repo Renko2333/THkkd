@@ -13,7 +13,7 @@ inline void drawPlayer(const GameState& world, RenderQueue& queue) {
     }
     StageSprites(queue, world.shake)
         .draw(crt_sse2::real(player.position.x), crt_sse2::real(player.position.y), 1, 0,
-              world.assets.players[world.lifecycle.character][player.sprite]);
+              world.assets.players[world.stage.character][player.sprite]);
     queue.set_bright(254, 254, 254);
     queue.set_blend(0, 255);
 }

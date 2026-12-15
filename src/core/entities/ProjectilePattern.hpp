@@ -1,17 +1,13 @@
 // 从 0x005eb160 恢复弹幕行为参数初始化，保留未列出配置的原字段。
 #pragma once
+#include "simulation/stages/StageState.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/math/Random.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
-struct PatternParameters {
-    std::array<std::uint32_t, 5> integers{};
-    std::array<std::uint64_t, 2> reals{};
-    std::uint32_t difficulty = 0, game_frame = 0;
-};
 inline void initialize_projectile_pattern(ProjectilePools& pools, std::size_t index, std::uint32_t configuration,
-    const PatternParameters& parameters, Random& random, RandomPrecision precision) {
+    const StageState& parameters, Random& random, RandomPrecision precision) {
     auto& bullet = pools.bullets.at(index);
     const auto negative_or_nan = [](std::uint64_t value) {
         const auto absolute = value & 0x7fffffffffffffffull;
@@ -67,7 +63,7 @@ inline void initialize_projectile_pattern(ProjectilePools& pools, std::size_t in
     case 60: set(60); break;
     case 62: set(62); break;
     case 63:
-        if (parameters.game_frame == 121) bullet.values[0] = 0;
+        if (parameters.frame == 121) bullet.values[0] = 0;
         else bullet.values[0] = binary_float::to_binary64(binary_float::multiply(
             random.real_number(crt_sse2::bits(3141.), precision), binary_float::binary64(crt_sse2::bits(.001)), static_cast<unsigned>(precision)));
         set(63); break;

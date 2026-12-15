@@ -5,7 +5,7 @@
 #include "core/entities/EnemyPool.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_enemy_final(std::uint32_t behavior,Enemy& e,ProjectilePools&,std::uint64_t px,std::uint64_t,
-    PatternParameters&,Random& random,RandomPrecision precision,GameMath&){
+    StageState&,Random& random,RandomPrecision precision,GameMath&){
     using namespace stage4_boss_final_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};
     if(behavior!=77&&behavior!=78)THKKD_THROW((std::out_of_range("Stage4 final enemy outside77/78")));
     e.position.x = stage4_boss_final_approach(e.position.x,e.parameters.values[0],constant(behavior==77?0x6d1ae8:0x6d1aa8),m.precision);

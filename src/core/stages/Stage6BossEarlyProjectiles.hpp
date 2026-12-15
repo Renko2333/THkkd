@@ -6,7 +6,7 @@
 #include "core/stages/Stage6BossEarlyEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,
- PatternParameters& p,const std::uint32_t& integer5,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,const std::uint32_t& integer5,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_boss_early_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
 
  const auto selector=[&](){return stage6_boss_early_pick_real(p.difficulty,{{constant(0x6d19d8),constant(0x6d1880),constant(0x6d18f0),0x3ff0000000000000ull,0,0}});};

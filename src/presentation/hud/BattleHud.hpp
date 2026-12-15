@@ -29,8 +29,8 @@ class BattleHud {
         text(506, y, {digits, sizeof digits}, 6);
     }
     unsigned highScore() const {
-        const auto difficulty = world.lifecycle.difficulty;
-        const auto loadout = world.lifecycle.character * 3 + world.options_context.weapon;
+        const auto difficulty = world.stage.difficulty;
+        const auto loadout = world.stage.character * 3 + world.options_context.weapon;
         const auto& records = world.savedata;
         return difficulty == 5 ? records.extra_scores[omniRecordIndex(loadout, world.boss_phase.spell_index)]
                                : records.scores[difficulty * 9 + loadout];
@@ -45,7 +45,7 @@ class BattleHud {
         static constexpr Label labels[]{{"EASY", 505, white, 0x20c420},  {"NORMAL", 490, white, 0x208080},
                                         {"HARD", 505, white, 0x2020c4},  {"LUNATIC", 485, white, 0x8c208c},
                                         {"EXTRA", 500, 0x101010, white}, {"OMNIVERSE", 470, white, 0x202020}};
-        const auto& label = labels[world.lifecycle.difficulty];
+        const auto& label = labels[world.stage.difficulty];
         text(label.x, 13, label.name, 8, label.fill, label.edge);
     }
 
@@ -131,8 +131,8 @@ class BattleHud {
         constexpr unsigned gold = 0xffdca0;
         right(pixel(static_cast<float>(x - 42)), baseline, "History", 12, gold);
         const auto& stats =
-            spellRecord(world.savedata, world.lifecycle.character * 3 + world.options_context.weapon,
-                        phase.spell_index, world.lifecycle.difficulty == 5);
+            spellRecord(world.savedata, world.stage.character * 3 + world.options_context.weapon,
+                        phase.spell_index, world.stage.difficulty == 5);
         char history[12];
         auto end = std::to_chars(history, history + sizeof history, std::min(999u, stats.captures)).ptr;
         *end++ = '/';
@@ -141,7 +141,7 @@ class BattleHud {
               white);
         right(pixel(static_cast<float>(x - 126)), baseline, "Bonus", 12, gold);
         const auto bonusX = pixel(static_cast<float>(x - 84));
-        if (phase.hit_flag || phase.bomb_flag)
+        if (world.stage.hit_flag || phase.bomb_flag)
             right(bonusX, baseline, "Failed ", 12, white);
         else {
             char value[12];
@@ -165,8 +165,8 @@ class BattleHud {
 public:
     void boss() const {
         spellResult();
-        if (!world.lifecycle.boss_state) return;
-        if (world.lifecycle.boss_state == 2) spell();
+        if (!world.stage.boss_state) return;
+        if (world.stage.boss_state == 2) spell();
         fadeNearPlayer();
         const auto slot = world.boss_phase.boss_index;
         const auto& enemy = slot == UINT32_MAX ? world.boss_stage.enemy_prefix : world.enemies.enemies[slot];

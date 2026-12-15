@@ -10,7 +10,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_midboss_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,
- PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+ StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace stage5_midboss_dependencies_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::uint64_t o){return m.q(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  if(behavior==85){e.position.x = background.reals[5];e.position.y = background.reals[6];if(e.parameters.counters[0]!=1)return;
   if(!remainder(e.age,120))for(const auto& point:points){const auto index=allocate_projectile(pool,{1,1,point.color,0,255,1,41});if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.position.x = e.position.x;b.position.y = e.position.y;b.behavior = 71;b.values[0] = point.x;b.values[1] = point.y;}}

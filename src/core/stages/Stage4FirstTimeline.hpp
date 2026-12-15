@@ -7,8 +7,8 @@
 #include "core/math/GameMath.hpp"
 #include "core/stages/Stage4FirstConstants.hpp"
 namespace kaikeidou {
-inline void stage4_first_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
- PatternParameters& p,BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageServices& services){
+inline void stage4_first_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+ StageState& p,BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageServices& services){
  using namespace binary_float;using stage4_first_detail::constant;
  const stage_detail::Arithmetic m{static_cast<unsigned>(precision)};
  const auto c=[](std::uint32_t a){return constant(a);};const auto n=[&](std::uint32_t a){return binary64(c(a));};
@@ -64,11 +64,11 @@ inline void stage4_first_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
   }
  }else if(timeline.frame==3700){
   if(auto* e=spawn()){header(*e,5,9000,1,66);e->position.x = c(0x6d1a60);e->position.y = c(0x6d1b58);e->parameters.values[0] = 0;e->parameters.counters[0] = pick({{24,18,12,8,0,0}});e->parameters.counters[1] = pick({{60,40,15,10,0,0}});p.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}
- }else if(frame()>=3701&&frame()<=5500){if(!tracked_active()){timeline.frame=5900;p.game_frame=5900;}}
+ }else if(frame()>=3701&&frame()<=5500){if(!tracked_active()){timeline.frame=5900;p.frame=5900;}}
  else if(timeline.frame==6000){
   if(auto* e=spawn()){header(*e,5,9000,1,67);e->position.x = c(0x6d1b58);e->position.y = c(0x6d1a88);e->parameters.counters[0] = pick({{35,25,15,10,0,0}});e->parameters.values[0] = 0;p.reals[0]=real({{c(0x6d2628),c(0x6d2630),c(0x6d2638),c(0x6d19c8),0,0}});p.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}
- }else if(frame()>=6001&&frame()<=8500){if(!tracked_active()){timeline.frame=8800;p.game_frame=8800;}}
+ }else if(frame()>=6001&&frame()<=8500){if(!tracked_active()){timeline.frame=8800;p.frame=8800;}}
  else if(timeline.frame==9000)clear_projectiles(projectiles,100);
- else if(timeline.frame==9040){++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+ else if(timeline.frame==9040){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
 }
 }

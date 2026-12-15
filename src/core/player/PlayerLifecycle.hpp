@@ -1,17 +1,11 @@
 // 恢复 0x00660860..0x00660b10 的完整角色状态机；外部作用按原顺序交给服务接口。
 #pragma once
+#include "simulation/stages/StageState.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ObjectRecord.hpp"
 #include "core/math/Random.hpp"
 
 namespace kaikeidou {
-struct LifecycleContext {
-    std::uint32_t character = 0, difficulty = 0, practice = 0;
-    std::uint32_t stage = 0, part = 0, subphase = 0, boss_state = 0;
-    std::uint32_t hit_flag = 0, scene = 0, scene_phase = 0, scene_selection = 0;
-    std::uint8_t flash = 0;
-    std::uint64_t playerBubbleRadius = 0;
-};
 struct LifecycleServices {
     virtual ~LifecycleServices() = default;
     virtual void drop_items() = 0;
@@ -26,7 +20,7 @@ inline std::int64_t signed_word(std::uint32_t value) {
     return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
 }
 }
-inline void update_player_lifecycle(PlayerState& player, LifecycleContext& context, Random& random,
+inline void update_player_lifecycle(PlayerState& player, StageState& context, Random& random,
     RandomPrecision precision, LifecycleServices& services) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);

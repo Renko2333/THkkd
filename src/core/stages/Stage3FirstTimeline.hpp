@@ -9,8 +9,8 @@
 #include "core/stages/Stage3InitialMath.hpp"
 #include "core/stages/Stage3FirstArithmetic.hpp"
 namespace kaikeidou {
-inline void stage3_first_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    PatternParameters& p,BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageServices& services){
+inline void stage3_first_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    StageState& p,BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageServices& services){
     using namespace binary_float;using stage3_first_detail::constant;using stage3_first_detail::signed_word;
     const auto bits=static_cast<unsigned>(precision);const stage_detail::Arithmetic m{bits};
     const auto c=[](std::uint32_t address){return constant(address);};const auto n=[&](std::uint32_t address){return binary64(c(address));};
@@ -82,6 +82,6 @@ inline void stage3_first_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
             header(*e,5,11000,1,50);e->position.x = c(0x6d23c8);e->position.y = c(0x6d1b58);e->parameters.counters[0] = pick({{11,9,7,5,0,0}});e->parameters.counters[1] = 255;e->parameters.counters[2] = pick({{4,7,11,15,0,0}});
             e->parameters.values[0] = stage3_initial_turn_rate(e->parameters.counters[2],bits);e->parameters.values[1] = real({{c(0x6d1ad0),c(0x6d1948),c(0x6d1b18),c(0x6d1ce0),0,0}});e->parameters.values[2] = 0;e->parameters.values[3] = c(0x6d1960);
         }
-    }else if(timeline.frame==3800){clear_projectiles(projectiles,100);++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+    }else if(timeline.frame==3800){clear_projectiles(projectiles,100);++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
 }
 }

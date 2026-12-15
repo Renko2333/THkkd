@@ -8,7 +8,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage2_third_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pool,
-    std::uint64_t player_x,std::uint64_t player_y,PatternParameters& parameters,Random& random,RandomPrecision precision,GameMath& math){
+    std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;using stage2_enemy_detail::subtract;using stage2_enemy_detail::signed_word;
     using stage2_third_dependencies_detail::constant;const auto bits=static_cast<unsigned>(precision);
     const auto c=[](std::uint32_t a){return binary64(constant(a));};

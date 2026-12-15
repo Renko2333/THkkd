@@ -27,7 +27,7 @@ inline void drawBombs(const GameState& world, RenderQueue& queue) {
     if (!ticks) return;
     const auto& bombs = world.bombs.bombs;
     const auto& first = bombs.front();
-    const auto pilot = world.lifecycle.character, weapon = world.options_context.weapon;
+    const auto pilot = world.stage.character, weapon = world.options_context.weapon;
     const StageSprites sprites(queue, world.shake);
     const auto image = world.assets.bombs[pilot][weapon];
     const auto draw = [&](const PlayerBomb& bomb, double scale, double angle) {

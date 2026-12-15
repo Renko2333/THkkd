@@ -12,8 +12,8 @@
 #include "core/shared/EffectPool.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
-inline void stage5_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,
- PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
+inline void stage5_midboss_segment(StageState& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,
+ StageState& p,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
  BossPresentationContext& presentation,const StagePatternContext& extra,StageResourceContext& background,
  GameMath& math,StageBossServices& services,unsigned precision){
  using namespace stage5_midboss_timeline_detail;const Arithmetic m{{precision}};
@@ -70,7 +70,7 @@ inline void stage5_midboss_segment(StageTimeline& t,EnemyPool& enemies,Projectil
   enemy().position.y = stage5_midboss_timeline_approach(enemy().position.y,background.reals[6],constant(0x6b25f8),precision);
   if(t.frame==1)presentation.entry_state=3;
   else if(t.frame==160)services.retire_boss(2);
-  else if(t.frame==220){++t.part;t.subphase=0;t.frame=0;p.game_frame=0;}
+  else if(t.frame==220){++t.part;t.subphase=0;t.frame=0;p.frame=0;}
   if(signed_word(t.frame)>=2){
    enemy().parameters.values[2] = m.store(m.sub(m.q(enemy().parameters.values[2]),m.c(0x6d18e0)));
    enemy().parameters.values[3] = m.store(m.sub(m.q(enemy().parameters.values[3]),m.c(0x6d18e0)));allocation.opacity-=2;

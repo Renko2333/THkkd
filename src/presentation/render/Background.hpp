@@ -100,7 +100,7 @@ class StageBackground {
         const auto layer = [&](double x, double y, double scale, double speed) {
             sprites.draw(x, y, scale, static_cast<float>(frame * speed), image);
         };
-        if (world.lifecycle.character == 2) {
+        if (world.stage.character == 2) {
             layer(192, 144, 12, -0.0033);
             layer(192, 304, 12, -0.006);
             layer(232, 224, 12, 0.005);
@@ -224,10 +224,10 @@ class StageBackground {
                 return slot == UINT32_MAX ? world.boss_stage.enemy_prefix : world.enemies.enemies[slot];
             };
             if (visual.entry_state == 4)
-                marker(world.patterns.reals[0], world.patterns.reals[1]);
+                marker(world.stage.reals[0], world.stage.reals[1]);
             else if (visual.entry_timer && (visual.entry_state == 1 || visual.entry_state == 2)) {
                 for (unsigned i = 2; i <= 4; ++i) {
-                    const auto& target = enemy(world.patterns.integers[i]);
+                    const auto& target = enemy(world.stage.integers[i]);
                     if (visual.entry_state == 1 || target.active == 1) marker(target.position.x, target.position.y);
                 }
             } else {
@@ -241,13 +241,13 @@ class StageBackground {
 public:
     StageBackground(const GameState& state, RenderQueue& output)
         : world(state), queue(output), sprites(output, state.shake), images(state.resources),
-          stage(state.lifecycle.stage), part(state.lifecycle.part), phase(state.lifecycle.subphase),
-          frame(state.patterns.game_frame), brightness(static_cast<std::uint8_t>(state.lifecycle.flash)),
+          stage(state.stage.stage), part(state.stage.part), phase(state.stage.subphase),
+          frame(state.stage.frame), brightness(static_cast<std::uint8_t>(state.stage.flash)),
           left(32 + pixel(sprites.horizontal)), top(16 + pixel(sprites.vertical)) {}
     void paint() const {
         if (world.savedata.options[3]) {
             queue.set_area(left, top, left + 384, top + 448);
-            if (world.lifecycle.boss_state == 2 || stage == 7)
+            if (world.stage.boss_state == 2 || stage == 7)
                 spellBackground();
             else
                 scenery();

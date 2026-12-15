@@ -16,10 +16,10 @@
 #include "core/stages/Stage5BossTimelineArithmetic.hpp"
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 namespace kaikeidou {
-inline void stage5_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
- const PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,
+inline void stage5_boss_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
+ const PlayerState& player,StageState& p,BossPhaseContext& phase,BossAllocationContext& allocation,
  BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,StagePatternContext& extra,
- Stage3BossTimelineContext& extended,EnemyDeathContext& death,StageResourceContext& background,Random& random,
+ Stage3BossTimelineContext& extended,StageState& death,StageResourceContext& background,Random& random,
  RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
  (void)platform;using namespace stage5_boss_timeline_detail;using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const Arithmetic m{bits};auto boss=phase.boss_index;const auto route=timeline.subphase;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -148,7 +148,7 @@ inline void stage5_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
 
 
  case 12:if(timeline.frame==32)services.retire_boss(0);else if(timeline.frame==196)services.dialog(11);break;
- case 13:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.game_frame=0;services.change_stage_resources(death.stage);}break;
+ case 13:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.frame=0;services.change_stage_resources(death.stage);}break;
  default:break;
  }
 }

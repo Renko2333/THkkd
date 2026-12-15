@@ -6,7 +6,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
- PatternParameters& p,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage4_first_dependencies_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};
  const auto q=[&](std::uint64_t o){return m.q(o);};const auto put=[&](std::uint64_t& o,binary_float::Number n){o = m.store(n);};
  const auto age=[&](){return signed_word(e.age);};const auto num=[&](std::array<std::uint32_t,6> v){return stage4_first_pick_integer(p.difficulty,v);};const auto real=[&](std::array<std::uint64_t,6> v){return stage4_first_pick_real(p.difficulty,v);};
@@ -18,7 +18,7 @@ inline void update_stage4_first_enemy(std::uint32_t behavior,Enemy& e,Projectile
   const auto sine=m.store(math.sine(e.parameters.values[2]));const auto sy=math.sine(e.parameters.values[3]);put(e.position.y,m.add(m.mul(m.mul(sy,m.q(sine)),m.c(0x6d1d78)),q(e.parameters.values[1])));
   e.parameters.values[0] = stage4_first_approach(e.parameters.values[0],px,constant(0x6d1aa8),m.precision);const auto distance=stage4_first_absolute(m.store(m.sub(q(e.parameters.values[0]),m.q(px))));put(e.parameters.values[2],m.add(m.mul(m.sub(m.c(0x6d1cb0),m.q(distance)),m.c(0x6a7888)),q(e.parameters.values[2])));put(e.parameters.values[3],m.add(q(e.parameters.values[3]),m.c(0x6d21c8)));
   if(crt_sse2::real(e.parameters.values[0])>0.&&!remainder(e.age,e.parameters.counters[0]))emit(2,0,{{210,16,230}},2,1,0,constant(0x6d1a00),constant(0x6d1b60),1,0);
-  if(signed_word(p.game_frame)>=3600){put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(0x6d1948)));if(crt_sse2::real(e.parameters.values[1])< -170.)e.active = 0;}
+  if(signed_word(p.frame)>=3600){put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(0x6d1948)));if(crt_sse2::real(e.parameters.values[1])< -170.)e.active = 0;}
   else if(crt_sse2::real(e.parameters.values[1])<60.)put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.c(0x6d1948)));return;
  }
  if(behavior==62){const auto sine=math.sine(e.parameters.values[1]);put(e.position.x,m.add(m.mul(sine,m.c(0x6d2658)),q(e.parameters.values[0])));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.c(0x6d1e40)));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.c(0x6d1918)));if(!remainder(e.age,p.integers[0])){emit(1,0,{{255,0,0}},0,4,constant(0x6d1860),context.extra_reals[0],e.parameters.values[2],1,1);put(e.parameters.values[2],m.add(q(e.parameters.values[2]),m.c(0x6d1920)));}if(crt_sse2::real(e.position.x)>424.)e.active = 0;return;}

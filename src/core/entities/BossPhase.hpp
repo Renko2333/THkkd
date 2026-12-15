@@ -6,10 +6,10 @@
 namespace kaikeidou {
 inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerState& player,
     ItemPool& items, EffectPool& effects, EffectShake& shake, ProjectilePools& projectiles, SaveData& savedata,
-    PatternParameters& parameters, EnemyDeathContext& death, BossPhaseContext& context,
+    StageState& parameters, StageState& death, BossPhaseContext& context,
     Random& random, GameMath& math, RandomPrecision precision, BossPhaseServices& services) {
     if (death.boss_state == 2) services.restore_stage_music(0);
-    ++death.subphase; parameters.game_frame = 0;
+    ++death.subphase; parameters.frame = 0;
     enemies.enemies[context.boss_index].behavior = 0;
     enemies.enemies[context.boss_index].contactDisabled = 1;
     enemies.enemies[context.boss_index].animation = 0;
@@ -31,12 +31,12 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     if (mode == 0) {
         if (death.boss_state == 2) {
             increment_record(0); context.result_timer = 160;
-            if (!context.hit_flag && !context.bomb_flag) {
+            if (!death.hit_flag && !context.bomb_flag) {
                 context.result = 1; increment_record(1); player.score = player.score + context.bonus;
             } else context.result = 0;
             services.persist_spell_records(savedata);
         }
-        if (!context.hit_flag) drop();
+        if (!death.hit_flag) drop();
         const auto y = enemies.enemies[context.boss_index].position.y;
         const auto x = enemies.enemies[context.boss_index].position.x;
         const auto color = services.color(255, 255, 255);
@@ -47,10 +47,10 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
             increment_record(0);
             if (!enemies.enemies[context.boss_index].maxHp) {
                 context.result_timer = 160;
-                if (!context.hit_flag && !context.bomb_flag) {
+                if (!death.hit_flag && !context.bomb_flag) {
                     context.result = 1; player.score = player.score + context.bonus; increment_record(1);
                 } else context.result = 0;
-                if (!context.hit_flag) drop();
+                if (!death.hit_flag) drop();
             } else { context.result_timer = 160; context.result = 0; }
             services.persist_spell_records(savedata);
         }

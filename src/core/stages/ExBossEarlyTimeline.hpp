@@ -9,9 +9,9 @@
 #include "core/stages/ExBossEarlyTimelinePhase7.hpp"
 #include "core/stages/ExBossEarlyTimelinePhase8.hpp"
 namespace kaikeidou {
-inline void ex_boss_early_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
-    PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
-    StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,const std::uint32_t& character,
+inline void ex_boss_early_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
+    StageState& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
+    StagePatternContext& extra,Stage3BossTimelineContext& extended,StageState& death,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossEarlyTimelineServices& services,PlayerShotFireInput& input,
     const std::array<std::uint32_t,5>& bindings,const PlayerShotFireContext& fire){
     ex_boss_early_timeline_detail::Engine e{timeline,enemies,projectiles,effects,player,p,allocation,protection,context,extra,extended,death,character,random,precision,math,services,input,bindings,fire,phase.boss_index,{{static_cast<unsigned>(precision)}}};

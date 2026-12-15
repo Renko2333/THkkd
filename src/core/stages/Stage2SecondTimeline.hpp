@@ -18,8 +18,8 @@ inline std::int64_t remainder(std::uint32_t dividend,std::uint32_t divisor){
     return signed_word(dividend)%signed_word(divisor);
 }
 }
-inline void stage2_second_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
+inline void stage2_second_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,StageState& p,BossPhaseContext& phase,BossStageContext& context,
     Random& random,RandomPrecision precision,BossStageServices& services){
     using namespace binary_float;using stage2_second_detail::signed_word;
     const auto bits=static_cast<unsigned>(precision);const stage_detail::Arithmetic m{bits};
@@ -36,7 +36,7 @@ inline void stage2_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
         }else if(timeline.frame==10)services.begin_boss_effect();
         else if(timeline.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
             const auto color=services.color(0,255,255);allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
-        }else if(timeline.frame==60){timeline.subphase=1;timeline.frame=0;p.game_frame=0;}
+        }else if(timeline.frame==60){timeline.subphase=1;timeline.frame=0;p.frame=0;}
         break;
     case 1:
         if(timeline.frame==1){enemy().parameters.counters[0] = 1;services.configure_phase(0,30,9000,0xfffffff6u);
@@ -84,7 +84,7 @@ inline void stage2_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
             enemy().parameters.values[1] = 0xc064000000000000ull;enemy().parameters.values[2] = 0x4046800000000000ull;enemy().parameters.values[3] = 0x4041800000000000ull;
             enemy().age = 0;enemy().behavior = 17;
         }else if(timeline.frame==114)services.retire_boss(2);
-        else if(timeline.frame==128){++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+        else if(timeline.frame==128){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
         break;
     default:break;
     }

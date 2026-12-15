@@ -9,7 +9,7 @@
 namespace kaikeidou {
 struct OmniverseBehaviorContext {
  EffectPool& effects;Effect& effect_prefix;EffectShake& shake;PlayerState& player;
- PatternParameters& parameters;BossStageContext& boss;StageResourceContext& background;
+ StageState& parameters;BossStageContext& boss;StageResourceContext& background;
 };
 struct OmniverseBehaviorServices:StageBossServices {virtual void kill_enemy(std::uint32_t index)=0;};
 }

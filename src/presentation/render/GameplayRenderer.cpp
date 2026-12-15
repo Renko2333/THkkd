@@ -67,7 +67,7 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
         q.draw_string(x + 1, 447, label.data(), label.size(), 0, font, 0, 0);
         q.draw_string(x, 446, label.data(), label.size(), 0xf0f0f0, font, 0, 0);
     };
-    if (line.music && !world.dialogue.fields.elapsed && !world.lifecycle.scene &&
+    if (line.music && !world.dialogue.fields.elapsed && !world.stage.scene &&
         line.music != world.music.current_track) {
         MusicBanner banner;
         announce_music(banner, line.music);
@@ -78,15 +78,15 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
 
 void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, MotionTracker& motion,
                    bool high_refresh) {
-    const bool continuous = high_refresh && motion.has_prev_frame && world.lifecycle.scene == 0u &&
-                            motion.prev_scene == 0u && motion.prev_stage == world.lifecycle.stage;
+    const bool continuous = high_refresh && motion.has_prev_frame && world.stage.scene == 0u &&
+                            motion.prev_scene == 0u && motion.prev_stage == world.stage.stage;
 
-    const std::uint8_t tint = static_cast<std::uint8_t>(world.lifecycle.flash);
+    const std::uint8_t tint = static_cast<std::uint8_t>(world.stage.flash);
     if (tint != 255u) q.set_bright(tint, tint, tint);
 
     StageBackground(world, q).paint();
 
-    if (!(world.lifecycle.scene == 1u && world.lifecycle.practice == 0u)) {
+    if (!(world.stage.scene == 1u && world.stage.practice == 0u)) {
         if (tint != 255u) q.set_bright(tint, tint, tint);
         drawRearEffects(world, q);
         ShotPainter(world, q).paint(host);
@@ -98,7 +98,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
 
         const double px = crt_sse2::real(world.player.position.x);
         const double py = crt_sse2::real(world.player.position.y);
-        const auto [pdx, pdy] = MotionTracker::step_coord(motion.player, px, py, world.lifecycle.character,
+        const auto [pdx, pdy] = MotionTracker::step_coord(motion.player, px, py, world.stage.character,
                                                           world.options_context.weapon, continuous);
         q.set_motion(pdx, pdy);
         drawPlayer(world, q);
@@ -110,7 +110,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
         if (tint != 255u) q.set_bright(254, 254, 254);
 
         if (host.input_count(world.savedata.bindings[6]) > 0 ||
-            (host.always_hitbox && !world.lifecycle.scene && world.player.state != 1)) {
+            (host.always_hitbox && !world.stage.scene && world.player.state != 1)) {
             const double sx = crt_sse2::real(world.shake.x);
             const double sy = crt_sse2::real(world.shake.y);
             q.set_motion(pdx, pdy);
@@ -139,8 +139,8 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
     }
 
     motion.has_prev_frame = true;
-    motion.prev_scene = world.lifecycle.scene;
-    motion.prev_stage = world.lifecycle.stage;
+    motion.prev_scene = world.stage.scene;
+    motion.prev_stage = world.stage.stage;
 }
 
 }

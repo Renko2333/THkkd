@@ -14,8 +14,8 @@ template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& targe
     if(i+2<=N){std::memcpy(target.data()+i,source.data()+i,2);i+=2;}if(i<N)target[i]=source[i];
 }
 }
-inline void stage3_second_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
+inline void stage3_second_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,StageState& p,BossPhaseContext& phase,BossStageContext& context,
     StagePatternContext& extra,StageBossServices& services){
     using namespace stage3_second_detail;
     auto boss=phase.boss_index;
@@ -35,7 +35,7 @@ inline void stage3_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
         break;
     case 1:
         if(timeline.frame==1)services.begin_boss_effect();
-        else if(timeline.frame==40){timeline.subphase=2;timeline.frame=0;p.game_frame=0;effect(0,255,0);}
+        else if(timeline.frame==40){timeline.subphase=2;timeline.frame=0;p.frame=0;effect(0,255,0);}
         break;
     case 2:
         if(timeline.frame==1){services.configure_phase(0,30,extra.boss_hp_multiplier*13000u,0xfffffff6u);
@@ -52,7 +52,7 @@ inline void stage3_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
         break;
     case 4:
         if(timeline.frame==32)services.retire_boss(1);
-        else if(timeline.frame==64){++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+        else if(timeline.frame==64){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
         break;
     default:break;
     }

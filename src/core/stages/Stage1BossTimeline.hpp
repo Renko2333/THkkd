@@ -15,9 +15,9 @@ namespace stage1_boss_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
 }
-inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,const PlayerState& player,PatternParameters& parameters,BossPhaseContext& phase,
-    BossStageContext& context,StagePatternContext& extra,EnemyDeathContext& death,
+inline void stage1_boss_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,const PlayerState& player,StageState& parameters,BossPhaseContext& phase,
+    BossStageContext& context,StagePatternContext& extra,StageState& death,
     Random& random,GameMath& math,RandomPrecision precision,StageBossServices& services){
     using namespace binary_float;using namespace stage1_boss_detail;
     const auto bits=static_cast<unsigned>(precision);const auto boss=phase.boss_index;
@@ -31,7 +31,7 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
     const auto deg=[&](std::uint64_t value){return to_binary64(divide(multiply(binary64(value),n(0x6d1860),bits),integer(180),bits));};
     const auto rad=[&](std::uint64_t value){return divide(multiply(binary64(value),integer(180),bits),n(0x6d1860),bits);};
     const auto frame=[&](){return signed_word(timeline.frame);};
-    const auto set_frame=[&](std::uint32_t value){timeline.frame=value;parameters.game_frame=value;};
+    const auto set_frame=[&](std::uint32_t value){timeline.frame=value;parameters.frame=value;};
     const auto effect=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,bool red=false){const auto color=services.color(red?255u:0u,red?0u:255u,0);allocate_effect(effects,projectiles.sound_triggers,{kind,color,x,y});};
     const auto transition=[&](std::uint64_t x,std::uint64_t y){effect(12,x,y);enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;};
     const auto emit=[&](const ProjectileEmission& input){emit_projectiles(projectiles,input,player.position.x,player.position.y,parameters,random,precision,math);};

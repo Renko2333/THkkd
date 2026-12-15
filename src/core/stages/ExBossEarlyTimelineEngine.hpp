@@ -15,9 +15,9 @@
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 struct Engine{
-    StageTimeline& t;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const PlayerState& player;
-    PatternParameters& p;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
-    StagePatternContext& extra;Stage3BossTimelineContext& extended;EnemyDeathContext& death;const std::uint32_t& character;
+    StageState& t;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const PlayerState& player;
+    StageState& p;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
+    StagePatternContext& extra;Stage3BossTimelineContext& extended;StageState& death;const std::uint32_t& character;
     Random& random;RandomPrecision precision;GameMath& math;ExBossEarlyTimelineServices& services;
     PlayerShotFireInput& input;const std::array<std::uint32_t,5>& bindings;const PlayerShotFireContext& fire;
     std::uint32_t boss;Arithmetic m;
@@ -29,7 +29,7 @@ struct Engine{
     std::uint32_t& integer(unsigned i){if(i<5)return p.integers[i];if(i==5)return death.pattern_integer_5;return extra.integers_6_to_19.at(i-6);}
     std::uint64_t& real(unsigned i){if(i<2)return p.reals[i];if(i<4)return context.extra_reals[i-2];if(i==4)return extra.real_4;if(i<10)return extended.reals_5_to_9[i-5];if(i<20)return extra.reals_10_to_19[i-10];return extended.reals_20_to_29.at(i-20);}
     std::int64_t frame(){return signed_word(t.frame);}
-    void reset(){t.frame=0;p.game_frame=0;}
+    void reset(){t.frame=0;p.frame=0;}
     void costume(std::uint32_t kind){enemy().animation = kind;enemy().animationTicks = 0;enemy().animationFrame = 0;}
     void target(std::uint32_t y=0x6d1a90,std::uint32_t rate=0x6d1ae8){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(y);enemy().parameters.values[2] = constant(rate);enemy().parameters.values[3] = constant(rate);}
     void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}

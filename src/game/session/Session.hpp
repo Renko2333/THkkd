@@ -18,7 +18,6 @@ public:
     GameState& world() { return world_; }
     GameHost& host() { return host_; }
     void open_title(bool offer_save);
-    void synchronize();
     bool step();
     void request_retry();
     bool can_retry() const;

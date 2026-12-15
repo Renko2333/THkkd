@@ -6,7 +6,7 @@
 #include "core/math/GameMath.hpp"
 #include "core/stages/Stage2FirstArithmetic.hpp"
 namespace kaikeidou {
-inline void stage2_first_segment(StageTimeline& timeline,EnemyPool& pool,PatternParameters& parameters,
+inline void stage2_first_segment(StageState& timeline,EnemyPool& pool,StageState& parameters,
     StageResourceContext& resources,StageServices& services,GameMath& math,unsigned precision){
     using namespace binary_float;using stage2_first_detail::constant;
     const auto c=[](std::uint32_t a){return constant(a);};
@@ -57,7 +57,7 @@ inline void stage2_first_segment(StageTimeline& timeline,EnemyPool& pool,Pattern
             initialize(*e,5,150000,1,28);e->parameters.values[0] = c(0x6d1ad8);e->parameters.counters[0] = 0;e->position.x = c(0x6d1a60);e->position.y = c(0x6d2758);
         }
     }else if(frame==1300){
-        services.clear(100);++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.game_frame=0;
+        services.clear(100);++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.frame=0;
     }
 }
 }

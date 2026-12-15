@@ -4,7 +4,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void stage5_third_emit(ProjectilePools& pool,const ProjectileEmission& input,const PlayerState& player,
- const PatternParameters& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ const StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
  emit_projectiles(pool,input,player.position.x,player.position.y,parameters,random,precision,math);
 }
 }

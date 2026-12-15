@@ -8,7 +8,7 @@
 #include "core/stages/ExThirdEmitter.hpp"
 #include "core/stages/StagePatternContext.hpp"
 namespace kaikeidou {
-inline void update_ex_third_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,BossStageContext& context,const PlayerState& player,PatternParameters& p,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_ex_third_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,BossStageContext& context,const PlayerState& player,StageState& p,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math){
  using namespace ex_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];const auto c=[](std::uint32_t a){return crt_sse2::real(constant(a));};
  const auto outside=[&](){return crt_sse2::real(b.position.x)<c(0x6d19f0)||crt_sse2::real(b.position.x)>c(0x6d19e8)||crt_sse2::real(b.position.y)>c(0x6d19f8)||crt_sse2::real(b.position.y)<c(0x6d19f0);};
  if(behavior==113){if(signed_word(b.age)<=60){b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.values[0])));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.values[1])));b.values[0] = m.store(m.mul(m.q(b.values[0]),m.c(0x6d1a20)));b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0x6d1a20)));}else{b.position.y = m.store(m.add(m.q(b.position.y),m.c(0x6d1b18)));if(crt_sse2::real(b.position.y)>c(0x6d1a48))b.state = 0;}return;}

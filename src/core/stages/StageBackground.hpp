@@ -9,7 +9,7 @@
 #include "core/player/OptionsMotion.hpp"
 #include "core/player/PlayerOptions.hpp"
 namespace kaikeidou {
-inline void update_stage_background(StageResourceContext& c,const EnemyDeathContext& life,
+inline void update_stage_background(StageResourceContext& c,const StageState& life,
     const std::uint32_t& frame,const PlayerState& player,Random& random,RandomPrecision precision,
     GameMath& math,StageBackgroundServices& services){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const options_motion_detail::Arithmetic m{bits};

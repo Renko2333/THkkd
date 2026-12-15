@@ -3,8 +3,8 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
-inline void stage2_third_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    PatternParameters& parameters,Random& random,RandomPrecision precision){
+inline void stage2_third_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    StageState& parameters,Random& random,RandomPrecision precision){
     const stage_detail::Arithmetic m{static_cast<unsigned>(precision)};
     const auto signed_frame=[&](){return timeline.frame>>31?std::int64_t(timeline.frame)-0x100000000ll:std::int64_t(timeline.frame);};
     const auto spawn=[&](std::uint32_t kind,std::uint32_t hp,std::uint32_t behavior,std::uint32_t items)->Enemy*{
@@ -33,6 +33,6 @@ inline void stage2_third_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
             const std::array<std::uint32_t,6> rates{{50,30,25,20,0,0}};enemy->parameters.counters[0] = rates[parameters.difficulty<6?parameters.difficulty:3];enemy->parameters.counters[1] = 0;enemy->parameters.values[0] = 0x4028000000000000ull;
             enemy->parameters.values[1] = select({{0x3ff8000000000000ull,0x3ffb333333333333ull,0x3ffe666666666666ull,0x4000cccccccccccdull,0,0}});}
     }else if(timeline.frame==2200)clear_projectiles(projectiles,100);
-    else if(timeline.frame==2240){++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.game_frame=0;}
+    else if(timeline.frame==2240){++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.frame=0;}
 }
 }

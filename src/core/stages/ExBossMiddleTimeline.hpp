@@ -13,9 +13,9 @@
 #include "core/stages/ExBossMiddleTimelinePhase14.hpp"
 #include "core/stages/ExBossMiddleTimelinePhase15.hpp"
 namespace kaikeidou {
-inline void ex_boss_middle_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
-    PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
-    StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,const std::uint32_t& character,
+inline void ex_boss_middle_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
+    StageState& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
+    StagePatternContext& extra,Stage3BossTimelineContext& extended,StageState& death,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossMiddleTimelineServices& services,ExtraPoints& ex_vectors,Effect& effect_prefix){
     ex_boss_middle_timeline_detail::Engine e{timeline,enemies,projectiles,effects,player,p,allocation,protection,context,extra,extended,death,character,random,precision,math,services,ex_vectors,effect_prefix,phase.boss_index,{{static_cast<unsigned>(precision)}}};
     switch(timeline.subphase){case 9:e.phase9();break;case 10:e.phase10();break;case 11:e.phase11();break;case 12:e.phase12();break;case 13:e.phase13();break;case 14:e.phase14();break;case 15:e.phase15();break;

@@ -13,13 +13,13 @@
 
 namespace kaikeidou {
 inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& allocation,BossPhaseContext& phase,
-    EnemyDeathContext& death,EnemyDamageContext& damage,BossPresentationContext& presentation,
-    PatternParameters& parameters,BossPresentationServices& services,RandomPrecision precision,
+    StageState& death,EnemyDamageContext& damage,BossPresentationContext& presentation,
+    StageState& parameters,BossPresentationServices& services,RandomPrecision precision,
     std::uint32_t spell,std::uint32_t seconds,std::uint32_t hp,std::uint32_t spell_index){
     const auto index=phase.boss_index;
     auto& enemy=enemies.enemies.at(index);
     enemy.maxHp = hp;enemy.hp = hp;enemy.age = 0;enemy.contactDisabled = 0;
-    phase.hit_flag=0;phase.bomb_flag=0;allocation.showMarker=1;
+    death.hit_flag=0;phase.bomb_flag=0;allocation.showMarker=1;
     damage.secondsRemaining=seconds-1u;presentation.frameInSecond=0;
     damage.duration=seconds;damage.graceSeconds=2;damage.immunity=0;
     if(spell==0)death.boss_state=1;

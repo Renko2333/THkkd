@@ -4,8 +4,8 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
-inline void stage4_third_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    PatternParameters& p,Random&,GameMath&,RandomPrecision precision){
+inline void stage4_third_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    StageState& p,Random&,GameMath&,RandomPrecision precision){
     using namespace stage4_third_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};
     const auto pick=[&](std::array<std::uint32_t,6> values){return stage4_third_pick_integer(p.difficulty,values);};
     const auto spawn=[&]()->Enemy*{const auto index=allocate_enemy(enemies);return index<0?nullptr:&enemies.enemies[static_cast<std::size_t>(index)];};
@@ -44,6 +44,6 @@ inline void stage4_third_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
             e->parameters.values[1] = m.store(m.mul(m.i(static_cast<std::uint32_t>(side)),m.c(0x6d1a08)));e->parameters.counters[0] = pick({{44,36,28,24,0,0}});e->parameters.counters[1] = static_cast<std::uint32_t>(side);
         }
     }else if(timeline.frame==3500)clear_projectiles(projectiles,100);
-    else if(timeline.frame==3540){++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+    else if(timeline.frame==3540){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
 }
 }

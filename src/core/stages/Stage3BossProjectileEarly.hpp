@@ -6,7 +6,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_projectile_early(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
- std::uint64_t player_x,std::uint64_t player_y,const PatternParameters& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
  using namespace binary_float;using namespace stage3_boss_early_detail;const auto bits=static_cast<unsigned>(precision);auto& b=pools.bullets[index];
  const auto c=[](std::uint32_t a){return binary64(constant(a));};
  if(behavior==42){

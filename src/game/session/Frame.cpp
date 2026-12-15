@@ -32,25 +32,15 @@ void GameSession::play_effects() {
 bool GameSession::simulate() {
     auto& w = world_;
     auto& context = runtime_->gameplay;
-    context.timeline.frame = w.patterns.game_frame;
-    context.timeline.part = w.lifecycle.part;
-    context.timeline.subphase = w.lifecycle.subphase;
-    context.timeline.difficulty = w.lifecycle.difficulty;
     execute_gameplay_frame(context);
-    w.patterns.game_frame = context.timeline.frame;
-    w.lifecycle.part = context.timeline.part;
-    w.lifecycle.subphase = context.timeline.subphase;
-    synchronize();
     if (!playing())
         tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.fire.replay_buttons);
     ++w.replay.cursor;
-    ++w.patterns.game_frame;
-    synchronize();
-    if (w.lifecycle.scene && training() && state() == SessionState::Defeated) {
-        w.lifecycle.scene_phase = 1;
-        w.lifecycle.scene_selection = w.lifecycle.scene == 5 ? 0 : 1;
+    ++w.stage.frame;
+    if (w.stage.scene && training() && state() == SessionState::Defeated) {
+        w.stage.scene_phase = 1;
+        w.stage.scene_selection = w.stage.scene == 5 ? 0 : 1;
         w.menu.timer = 0;
-        synchronize();
         draw_pause();
     }
     return after_frame();
@@ -60,9 +50,8 @@ bool GameSession::step() {
     if (!host_.skip_pixels) host_.render_queue.begin_frame();
     sample_input();
     world_.projectiles.sound_triggers.fill(0);
-    synchronize();
     if (world_.menu.outer_scene == 100) {
-        if (world_.lifecycle.scene) {
+        if (world_.stage.scene) {
             if (!update_pause()) return false;
         } else {
             const bool pause = world_.scene.logical_input[world_.savedata.bindings[7]] == 1;

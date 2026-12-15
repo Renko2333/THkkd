@@ -12,7 +12,7 @@
 namespace kaikeidou {
 inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
     const PlayerState& player,const EnemyPool& enemies,const BossPhaseContext& phase,const Enemy& enemy_prefix,
-    const PatternParameters& parameters,Random& random,GameMath& math,RandomPrecision precision){
+    const StageState& parameters,Random& random,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using namespace final_projectile_detail;
     auto& p=pools.bullets[index];const auto bits=static_cast<unsigned>(precision);
     const auto c=[](std::uint32_t a){return constant(a);};const auto n=[&](std::uint32_t a){return binary64(c(a));};

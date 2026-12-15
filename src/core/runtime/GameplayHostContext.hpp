@@ -2,7 +2,6 @@
 #pragma once
 #include "simulation/player/PlayerState.hpp"
 #include "core/runtime/GameplayFrame.hpp"
-#include "core/memory/IndexedGameMemory.hpp"
 #include "GameState.hpp"
 #include "game/input/DirectMovement.hpp"
 #include "core/runtime/GameplayHostServices.hpp"
@@ -41,7 +40,6 @@ struct GameplayHostContext {
 
     using U = std::uint32_t;
     GameState* state;
-    GameStartEntryMemory& gameplay_memory;
     const std::array<std::uint32_t, 9>& bindings;
     std::array<std::uint32_t, 16>& counters;
     std::uint32_t& current_line;
@@ -50,12 +48,9 @@ struct GameplayHostContext {
     const std::vector<std::uint8_t>& samples;
     const std::uint32_t& cursor;
     PlayerShotFireContext& firing;
-    LifecycleContext& lifecycle;
-    StageTimeline timeline;
     Random& random;
     RandomPrecision precision;
     GameMath& math;
-    PatternParameters& parameters;
     DialogueContext& dialogue_context;
     PlayerBombContext& bomb_context;
     CollisionContext& collision;
@@ -90,34 +85,23 @@ struct GameplayHostContext {
                                state->replay.mode != 0);
     }
     void present_fps() {}
-    GameplayHostContext(GameState& refs, GameStartEntryMemory& memory, GameHost& api, DirectMotionState& direct,
+    GameplayHostContext(GameState& refs, GameHost& api, DirectMotionState& direct,
                         const std::vector<std::uint8_t>& inputs)
-        : state(&refs), gameplay_memory(memory), bindings(refs.savedata.bindings),
-          counters(refs.scene.logical_input), current_line(refs.dialogue.fields.line),
-          buttons(refs.fire.replay_buttons), motion(direct), samples(inputs), cursor(refs.replay.cursor),
-          firing(refs.fire), lifecycle(refs.lifecycle), random(refs.random), precision(RandomPrecision::bits24),
-          math(api.math), parameters(refs.patterns), dialogue_context(refs.dialogue_context),
+        : state(&refs), bindings(refs.savedata.bindings), counters(refs.scene.logical_input),
+          current_line(refs.dialogue.fields.line), buttons(refs.fire.replay_buttons), motion(direct),
+          samples(inputs), cursor(refs.replay.cursor), firing(refs.fire), random(refs.random),
+          precision(RandomPrecision::bits24), math(api.math), dialogue_context(refs.dialogue_context),
           bomb_context(refs.bomb_context), collision(refs.collision), platform(api),
-          death_services(refs, timeline, platform, math, precision, refs.scene), player_services(death_services),
+          death_services(refs, platform, math, precision, refs.scene), player_services(death_services),
           services(death_services), physical(platform), fire_input(platform), midboss_input(fire_input),
           item_input(fire_input), replay_counter(physical), title_return(death_services),
           ex_late_services(death_services, title_return), ex_boss_services(death_services),
           ex_middle_services(death_services), ex_heavy_services(death_services),
           omni_services(death_services, ex_late_services), enemy_services(death_services),
           omni_context{
-              refs.effects,  refs.runtime.effect_prefix, refs.shake, refs.player, refs.patterns, refs.boss_stage,
+              refs.effects,  refs.runtime.effect_prefix, refs.shake, refs.player, refs.stage, refs.boss_stage,
               refs.resources},
           collision_services(24), title_resources(death_services) {
-        timeline.frame = refs.patterns.game_frame;
-        timeline.part = refs.lifecycle.part;
-        timeline.subphase = refs.lifecycle.subphase;
-        timeline.difficulty = refs.lifecycle.difficulty;
-        memory.bind(0xb3e2e8, timeline.frame);
-        memory.bind(0xa77390, timeline.part);
-        memory.bind(0xa733c0, timeline.subphase);
-        memory.bind(0xa7e610, timeline.difficulty);
-        memory.bind(0xb43108, refs.fire.replay_buttons);
-        memory.bind(0xb43108, refs.dialogue_context.replay_buttons);
         ex_boss_services.pixel = [this](U x, U y, U ink) { platform.draw_pixel(x, y, ink); };
         ex_middle_services.line = [this](U x1, U y1, U x2, U y2, U ink, U width) {
             platform.draw_line(x1, y1, x2, y2, ink, width);

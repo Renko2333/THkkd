@@ -36,9 +36,7 @@ struct BattleWorld {
     PlayerBombContext bomb_context;
     DialogueState dialogue;
     DialogueContext dialogue_context;
-    LifecycleContext lifecycle;
-    PatternParameters patterns;
-    EnemyDeathContext death;
+    StageState stage;
     StagePatternContext stage_patterns;
     Stage3BossTimelineContext extended_patterns;
     Stage4PatternContext stage4_patterns;

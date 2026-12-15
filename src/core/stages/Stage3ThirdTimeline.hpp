@@ -6,8 +6,8 @@
 #include "core/math/FiniteDivide.hpp"
 #include "core/stages/Stage3ThirdConstants.hpp"
 namespace kaikeidou {
-inline void stage3_third_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    PatternParameters& p,Random& random,GameMath& math,RandomPrecision precision){
+inline void stage3_third_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    StageState& p,Random& random,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using stage3_third_detail::constant;
     const auto bits=static_cast<unsigned>(precision);const stage_detail::Arithmetic m{bits};
     const auto n=[](std::uint32_t a){return binary64(constant(a));};
@@ -49,6 +49,6 @@ inline void stage3_third_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
             e->parameters.counters[0] = period;e->behavior = 45;
         }
     }else if(timeline.frame==2400)clear_projectiles(projectiles,100);
-    else if(timeline.frame==2440){++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+    else if(timeline.frame==2440){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
 }
 }

@@ -9,7 +9,7 @@
 
 namespace kaikeidou {
 inline void update_boss_projectile_motion(Projectile& projectile,std::uint32_t behavior,EnemyPool& enemies,
-    const BossPhaseContext& phase,PatternParameters& parameters,unsigned precision){
+    const BossPhaseContext& phase,StageState& parameters,unsigned precision){
     using namespace binary_float;
     const auto add_to=[&](std::uint64_t& field,std::uint64_t value){field = to_binary64(add(binary64(field),binary64(value),precision));};
     const auto multiply_by=[&](std::uint64_t& field,std::uint64_t value){field = to_binary64(multiply(binary64(field),binary64(value),precision));};

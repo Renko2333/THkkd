@@ -8,7 +8,7 @@
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
- std::uint64_t player_x,std::uint64_t player_y,PatternParameters& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
  using namespace binary_float;using namespace stage3_boss_early_detail;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](std::uint32_t a){return binary64(constant(a));};const auto q=[&](std::uint64_t o){return binary64(o);};
  const auto pose=[&](){enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;};
@@ -34,7 +34,7 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
  if(behavior==57){
-  const auto rem=remainder(parameters.game_frame,60);
+  const auto rem=remainder(parameters.frame,60);
   if(rem==0||rem==30){
    const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 43;
     const auto angle=to_binary64(rem?subtract(c(0x6d18e0),multiply(random.real_number(constant(0x6d1e38),precision),c(0x6d1950),bits),bits):add(multiply(random.real_number(constant(0x6d1e38),precision),c(0x6d1950),bits),c(0x6d22d0),bits));

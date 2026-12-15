@@ -19,19 +19,18 @@ constexpr std::array<std::string_view, 9> bombNames{
 void resetBoss(GameState& world) {
     world.boss_allocation = {};
     auto& phase = world.boss_phase;
-    const auto weapon = phase.weapon;
-    const auto playback = phase.replay_mode;
     phase = {};
-    phase.weapon = weapon;
-    phase.replay_mode = playback;
+    phase.weapon = world.options_context.weapon;
+    phase.replay_mode = world.replay.mode;
     phase.replay_variant = true;
+    world.stage.hit_flag = 0;
     world.boss_presentation = {};
     world.protection = {};
     world.boss_stage.spell_name.fill(0);
     world.boss_stage.extra_reals.fill(0);
     auto& prefix = world.boss_stage.enemy_prefix;
     prefix.active = prefix.kind = prefix.behavior = prefix.age = 0;
-    world.lifecycle.boss_state = 0;
+    world.stage.boss_state = 0;
 }
 
 void resetObjects(GameState& world) {
@@ -52,10 +51,10 @@ void resetObjects(GameState& world) {
     world.title = {};
     world.items = {};
     world.music.banner = {};
-    world.patterns.integers.fill(0);
-    world.patterns.reals.fill(0);
-    world.patterns.game_frame = 0;
-    world.death.pattern_integer_5 = 0;
+    world.stage.integers.fill(0);
+    world.stage.reals.fill(0);
+    world.stage.frame = 0;
+    world.stage.pattern_integer_5 = 0;
     world.stage_patterns = {};
     world.stage_patterns.boss_hp_multiplier = 1;
     world.stage4_patterns = {};
@@ -70,7 +69,7 @@ void configurePlayer(GameState& world) {
     using crt_sse2::bits;
     constexpr std::array<std::uint32_t, 6> grazeCost{6, 8, 10, 12, 10, 12};
     constexpr std::array<std::uint32_t, 6> hydrogen{160, 128, 96, 64, 96, 64};
-    const auto& life = world.lifecycle;
+    const auto& life = world.stage;
     const auto pilot = life.character;
     const auto weapon = world.options_context.weapon;
     auto& player = world.player;
@@ -114,17 +113,18 @@ void configurePlayer(GameState& world) {
 }
 
 void GameSession::start_stage() {
-    auto& life = world_.lifecycle;
+    auto& life = world_.stage;
     life.scene = 0;
     life.part = life.stage == 7 ? tape_.run.challenge : 0;
     life.subphase = 0;
     resetObjects(world_);
     configurePlayer(world_);
-    synchronize();
+    world_.resources.stage = life.stage;
+    world_.resources.character = life.character;
+    world_.resources.part = life.part;
     change_stage_resources(life.stage, world_.resources, world_.meshes, world_.player, world_.random,
                            RandomPrecision::bits24, host_.math, host_);
     control_stage_movies(1, world_.resources, host_);
     life.flash = 255;
-    synchronize();
 }
 }

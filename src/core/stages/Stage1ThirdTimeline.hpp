@@ -5,7 +5,7 @@
 #include "core/stages/StagePatternContext.hpp"
 
 namespace kaikeidou {
-inline void stage1_third_segment(StageTimeline& timeline, EnemyPool& enemies, PatternParameters& parameters,
+inline void stage1_third_segment(StageState& timeline, EnemyPool& enemies, StageState& parameters,
     StagePatternContext& context, const Enemy& enemy_prefix, StageServices& services, unsigned precision) {
     const stage_detail::Arithmetic arithmetic{precision};
     const auto frame = timeline.frame;
@@ -73,10 +73,10 @@ inline void stage1_third_segment(StageTimeline& timeline, EnemyPool& enemies, Pa
         }
         const auto tracked = parameters.integers[1];
         const auto& enemy = tracked == 0xffffffffu ? enemy_prefix : enemies.enemies[tracked];
-        if (enemy.active == 0) { timeline.frame = 2400; parameters.game_frame = 2400; }
+        if (enemy.active == 0) { timeline.frame = 2400; parameters.frame = 2400; }
     } else if (frame == 2560) services.clear(100);
     else if (frame == 2600) {
-        ++timeline.part; timeline.subphase = 0; timeline.frame = 0; parameters.game_frame = 0;
+        ++timeline.part; timeline.subphase = 0; timeline.frame = 0; parameters.frame = 0;
     }
 }
 }

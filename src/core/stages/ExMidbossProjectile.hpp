@@ -7,7 +7,7 @@
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectUpdate.hpp"
 namespace kaikeidou {
-inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,PatternParameters& p,EffectShake& shake,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,StageState& p,EffectShake& shake,Random& random,RandomPrecision precision,GameMath& math){
     using namespace ex_midboss_detail;
     const Arithmetic m{{static_cast<unsigned>(precision)}};
     auto& b=pool.bullets[index];

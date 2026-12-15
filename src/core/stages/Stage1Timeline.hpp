@@ -1,13 +1,11 @@
 // 一面首段 0x0067e2f0 的完整出敌时间轴，包含转入下一段的帧处理。
 #pragma once
+#include "simulation/stages/StageState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/math/BinaryFloat.hpp"
 #include <cstring>
 
 namespace kaikeidou {
-struct StageTimeline {
-    std::uint32_t frame = 0, part = 0, subphase = 0, difficulty = 0;
-};
 struct StageServices {
     virtual ~StageServices() = default;
     virtual void music(std::uint32_t track, std::uint32_t mode) = 0;
@@ -29,7 +27,7 @@ struct Arithmetic {
 };
 }
 
-inline void stage1_first_segment(StageTimeline& timeline, EnemyPool& pool, StageServices& services, unsigned precision) {
+inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageServices& services, unsigned precision) {
     using stage_detail::bits;
     const stage_detail::Arithmetic math{precision};
     const auto frame = timeline.frame;

@@ -27,8 +27,8 @@ struct StageSprites {
 inline void drawBoss(const StageSprites& sprites, const GameState& world, const Enemy& enemy, unsigned kind) {
     if (kind >= 8) return;
     double scale = 1.0;
-    if (kind == 4 && world.lifecycle.stage == 3 && world.lifecycle.part == 3 && world.lifecycle.subphase == 6)
-        scale = crt_sse2::real(world.patterns.reals[0]);
+    if (kind == 4 && world.stage.stage == 3 && world.stage.part == 3 && world.stage.subphase == 6)
+        scale = crt_sse2::real(world.stage.reals[0]);
     unsigned bank = 0, frame = enemy.animationFrame;
     bool flip = false;
     if (kind == 5 && enemy.animation >= 3 && enemy.animation <= 5) {

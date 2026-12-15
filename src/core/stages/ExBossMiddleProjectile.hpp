@@ -9,10 +9,10 @@
 #include "core/shared/EffectPool.hpp"
 
 namespace kaikeidou::ex_boss_middle_projectile_detail {
-inline std::uint32_t integer_slot(const PatternParameters& p,const EnemyDeathContext& death,const StagePatternContext& extra,std::uint32_t index){const auto a=0xa78558u+index*4u;if(a>=0xa78558u&&a<0xa7856cu)return p.integers[(a-0xa78558u)/4u];if(a==0xa7856cu)return death.pattern_integer_5;if(a>=0xa78570u&&a<0xa785a8u)return extra.integers_6_to_19[(a-0xa78570u)/4u];THKKD_THROW((std::out_of_range("EX middle global integer outside0..19")));}
+inline std::uint32_t integer_slot(const StageState& p,const StageState& death,const StagePatternContext& extra,std::uint32_t index){const auto a=0xa78558u+index*4u;if(a>=0xa78558u&&a<0xa7856cu)return p.integers[(a-0xa78558u)/4u];if(a==0xa7856cu)return death.pattern_integer_5;if(a>=0xa78570u&&a<0xa785a8u)return extra.integers_6_to_19[(a-0xa78570u)/4u];THKKD_THROW((std::out_of_range("EX middle global integer outside0..19")));}
 }
 namespace kaikeidou {
-inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EffectPool& effects,const PlayerState& player,const PatternParameters& p,const BossStageContext& context,const EnemyDeathContext& death,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EffectPool& effects,const PlayerState& player,const StageState& p,const BossStageContext& context,const StageState& death,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace ex_boss_middle_projectile_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];const auto c=[](std::uint32_t a){return crt_sse2::real(constant(a));};
  if(behavior==128){b.position.x = m.store(m.add(m.mul(m.q(b.velocity.x),m.q(b.values[0])),m.q(b.position.x)));b.position.y = m.store(m.add(m.mul(m.q(b.velocity.y),m.q(b.values[0])),m.q(b.position.y)));b.values[0] = ease_option_value(b.values[0],constant(0x6d1900),constant(0x6b25f8),m.precision);if(b.age==350)remove_projectile(pool,index,0);return;}
  if(behavior==129){b.position.x = ease_option_value(b.position.x,constant(0x6d1a60),constant(0x6d1ba8),m.precision);b.position.y = ease_option_value(b.position.y,constant(0x6d1af0),constant(0x6d1ba8),m.precision);

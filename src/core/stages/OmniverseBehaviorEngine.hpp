@@ -11,7 +11,7 @@ struct Engine {
  Enemy& enemy(std::uint32_t i){ return stageEnemy(enemies,s.boss,i); }
  Projectile& bullet(std::uint32_t i){ return links[i]; }
  Effect& effect(std::uint32_t i){return i==0xffffffffu?s.effect_prefix:s.effects.effects[i];}
- PatternParameters& p(){return s.parameters;}std::uint32_t frame(){return p().game_frame;}
+ StageState& p(){return s.parameters;}std::uint32_t frame(){return p().frame;}
  Number sine(std::uint64_t angle){return omniverse_behavior_sine(math,angle);}Number cosine(std::uint64_t angle){return omniverse_behavior_cosine(math,angle);}
  Number atan2(std::uint64_t y,std::uint64_t x){return omniverse_behavior_atan2(math,y,x);}
  Number rnd(std::uint32_t constant_address){return random.real_number(constant(constant_address),precision);}std::uint32_t random_integer(std::uint32_t max){return random.integer_bits(max,precision,true);}

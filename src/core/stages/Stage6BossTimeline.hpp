@@ -20,9 +20,9 @@
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 #include "core/stages/Stage6Float3Rotation.hpp"
 namespace kaikeidou {
-inline void stage6_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,ItemPool& items,
- const PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,
- BossStageContext& context,StagePatternContext& extra,Stage3BossTimelineContext& extended,Stage6RuntimeContext& runtime,EnemyDeathContext& death,
+inline void stage6_boss_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,ItemPool& items,
+ const PlayerState& player,StageState& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,
+ BossStageContext& context,StagePatternContext& extra,Stage3BossTimelineContext& extended,Stage6RuntimeContext& runtime,StageState& death,
  StageResourceContext& background,const std::uint32_t& character,Random& random,RandomPrecision precision,GameMath& math,Stage6BossTimelineServices& services){
  using namespace stage6_boss_timeline_detail;using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const Arithmetic m{bits};auto boss=phase.boss_index;
  const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return slot==0xffffffffu?context.enemy_prefix:enemies.enemies.at(slot);};const auto enemy=[&]()->Enemy&{return enemy_at(boss);};
@@ -191,7 +191,7 @@ inline void stage6_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
  case 10:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(timeline.frame==0)protection.immunity=2;else if(timeline.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = c(0x6d18c0);enemy().parameters.values[2] = c(0x6d1ac8);}else if(timeline.frame==160){circle.active = 1;projectiles.sound_triggers[18]=1;circle.position.x = c(0x6d1a60);circle.position.y = c(0x6d1c70);circle.radius = c(0x6d1e38);circle.targetRadius = c(0x6d1d00);circle.color[0] = 0x3ff0000000000000ull;circle.color[1] = 0x3ff0000000000000ull;circle.color[2] = 0x3ff0000000000000ull;circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
   if(greater(m.add(m.q(circle.targetRadius),m.c(0x6d1868)),m.q(circle.radius))&&stage5_boss_secondary_contact(projectiles,player,bits)){++timeline.subphase;timeline.frame=0;circle.phase = 1;circle.radius = circle.targetRadius;}break;}
  case 12:if(timeline.frame==32)services.retire_boss(0);else if(timeline.frame==196){++timeline.subphase;timeline.frame=0;}break;
- case 13:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==256)runtime.ending.fade=1;else if(timeline.frame==511){services.pause_background();services.music(15,1);runtime.outer_scene=101;runtime.ending.begin(character,player.continues!=0);}break;
+ case 13:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==256)runtime.ending.fade=1;else if(timeline.frame==511){services.pause_background();services.music(15,1);services.beginEnding(character,player.continues!=0);}break;
  default:break;
  }
 }

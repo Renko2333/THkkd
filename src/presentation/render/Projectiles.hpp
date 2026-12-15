@@ -28,7 +28,7 @@ class ProjectilePainter {
             layers(p, images[0], images[1], scale, angle);
         } else {
             switch (p.kind) {
-            case 30: layers(p, world.lifecycle.part, assets.items[0], scale, angle); break;
+            case 30: layers(p, world.stage.part, assets.items[0], scale, angle); break;
             case 31: layers(p, assets.items[3], assets.items[4], scale, angle); break;
             case 32: layers(p, assets.items[7], 0, scale, angle); break;
             default: neutral(); break;
@@ -148,8 +148,8 @@ public:
         }
         case 22: {
             const auto enlarged =
-                world.lifecycle.stage == 3 && world.lifecycle.part == 3 && world.lifecycle.subphase == 6;
-            familiar(p, enlarged ? static_cast<float>(crt_sse2::real(world.patterns.reals[0])) : 1.0);
+                world.stage.stage == 3 && world.stage.part == 3 && world.stage.subphase == 6;
+            familiar(p, enlarged ? static_cast<float>(crt_sse2::real(world.stage.reals[0])) : 1.0);
             break;
         }
         case 25: star(p); break;

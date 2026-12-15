@@ -7,7 +7,7 @@
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
 inline void update_stage3_midboss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
- std::uint64_t player_x,std::uint64_t player_y,const PatternParameters& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
  using namespace binary_float;using namespace stage3_midboss_dependencies_detail;const auto bits=static_cast<unsigned>(precision);auto& b=pools.bullets[index];
  const auto c=[](std::uint32_t a){return binary64(constant(a));};
  const auto move=[&](){b.position.x = to_binary64(add(binary64(b.position.x),binary64(b.values[0]),bits));b.position.y = to_binary64(add(binary64(b.position.y),binary64(b.values[1]),bits));};

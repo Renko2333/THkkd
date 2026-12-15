@@ -7,7 +7,7 @@
 #include "core/entities/BossAllocationContext.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_enemy_early(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
- PatternParameters& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage4PatternContext& fourth,const std::uint32_t& integer5,
+ StageState& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage4PatternContext& fourth,const std::uint32_t& integer5,
  BossAllocationContext& allocation,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage4_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::uint64_t o){return m.q(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  const auto make=[&](std::uint32_t group){return allocate_projectile(pool,{21,0,color(p,extra,fourth,integer5,group),0,255,1,41});};
@@ -29,6 +29,6 @@ inline void update_stage4_boss_enemy_early(std::uint32_t behavior,Enemy& e,Proje
   const auto first=remainder(e.age,e.parameters.counters[0]);const bool second=first!=0&&remainder(e.age,e.parameters.counters[0])==6;
   if(!first||second){std::uint64_t angle=0;for(std::uint32_t i=0;signed_word(i)<=signed_word(e.parameters.counters[1]);++i){const auto index=make(second?1u:0u);if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.position.x = constant(0x6d1a60);b.position.y = constant(0x6d1af0);b.behavior = 54;b.values[0] = m.store(second?m.sub(q(e.parameters.values[1]),m.q(angle)):m.add(q(e.parameters.values[0]),m.q(angle)));b.values[1] = p.reals[second?1:0];b.values[2] = 0;b.values[3] = boss.extra_reals[0];b.counters[0] = second?1u:0u;}angle=m.store(m.add(m.q(angle),q(e.parameters.values[2])));}auto& angleOrigin = e.parameters.values[second ? 1 : 0]; angleOrigin = m.store(m.add(m.q(angleOrigin), m.q(e.parameters.values[second ? 4 : 3])));}
  }else THKKD_THROW((std::out_of_range("Stage4 early enemy outside73..76")));
- if(!remainder(p.game_frame,100)){p.integers[3]=1-p.integers[3];pool.sound_triggers[44]=1;}
+ if(!remainder(p.frame,100)){p.integers[3]=1-p.integers[3];pool.sound_triggers[44]=1;}
 }
 }

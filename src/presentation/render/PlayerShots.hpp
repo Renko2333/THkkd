@@ -116,13 +116,13 @@ class ShotPainter {
 public:
     ShotPainter(const GameState& state, RenderQueue& output)
         : world(state), sprites(output, world.shake), queue(output), count(world.player.power / 100),
-          ticks(world.player.animationTicks), character(world.lifecycle.character),
+          ticks(world.player.animationTicks), character(world.stage.character),
           weapon(world.options_context.weapon) {}
 
     void paint(const GameHost& host) const {
         for (const auto& shot : world.shots.common)
             if (static_cast<int>(shot.active) > 0) draw(shot.position, 1, 0, world.assets.primaryShots[character]);
-        const auto firing = [&] { return !world.fire.fire_lock && host.input_count(world.fire.fire_binding); };
+        const auto firing = [&] { return !world.dialogue.fields.line && host.input_count(world.fire.fire_binding); };
         switch (loadout(character, weapon)) {
         case Loadout::ReimuA:
         case Loadout::MarisaA: weaponShots(40, 1, false); break;

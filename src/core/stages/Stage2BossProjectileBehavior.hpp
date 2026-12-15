@@ -24,7 +24,7 @@ inline void orbit_step(Projectile& p,GameMath& math,unsigned bits){
 }
 }
 inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    const PatternParameters& parameters,const BossStageContext& stage,GameMath& math,RandomPrecision precision){
+    const StageState& parameters,const BossStageContext& stage,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using stage2_midboss_detail::subtract;using stage2_midboss_detail::signed_word;using stage2_boss_dependencies_detail::constant;
     const auto bits=static_cast<unsigned>(precision);auto& p=pool.bullets[index];
     const auto c=[](std::uint32_t a){return binary64(constant(a));};

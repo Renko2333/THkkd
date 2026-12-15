@@ -94,7 +94,7 @@ template <class IO, class State> void boss(IO& io, State& w) {
     auto& boss = w.boss_allocation;
     io(boss.active, boss.kind, boss.showMarker, boss.opacity);
     auto& phase = w.boss_phase;
-    io(w.lifecycle.boss_state, phase.boss_index, phase.hit_flag, phase.bomb_flag, phase.spell_remaining,
+    io(w.stage.boss_state, phase.boss_index, w.stage.hit_flag, phase.bomb_flag, phase.spell_remaining,
        phase.spell_index, phase.result, phase.result_timer, phase.bonus, phase.spell_overlay);
     auto& timer = w.protection;
     io(timer.immunity, timer.secondsRemaining, timer.duration, timer.graceSeconds);
@@ -107,10 +107,10 @@ template <class IO, class State> void boss(IO& io, State& w) {
 }
 
 template <class IO, class State> void stage(IO& io, State& w) {
-    io(w.lifecycle.part, w.lifecycle.subphase, w.patterns.game_frame, w.lifecycle.flash);
-    io(w.patterns.integers, w.death.pattern_integer_5, w.stage_patterns.integers_6_to_19,
+    io(w.stage.part, w.stage.subphase, w.stage.frame, w.stage.flash);
+    io(w.stage.integers, w.stage.pattern_integer_5, w.stage_patterns.integers_6_to_19,
        w.stage4_patterns.integers_20_to_39);
-    io(w.patterns.reals, w.boss_stage.extra_reals, w.stage_patterns.real_4, w.extended_patterns.reals_5_to_9,
+    io(w.stage.reals, w.boss_stage.extra_reals, w.stage_patterns.real_4, w.extended_patterns.reals_5_to_9,
        w.stage_patterns.reals_10_to_19, w.extended_patterns.reals_20_to_29, w.stage_patterns.boss_hp_multiplier);
     io(w.runtime.vectors, w.ex_vectors);
     io(w.title.active, w.title.age, w.title.opacity, w.resources.integers, w.resources.reals);
@@ -126,7 +126,7 @@ template <class IO, class State> void stage(IO& io, State& w) {
         }
     auto& music = w.music.banner;
     io(music.ticks, music.x, music.text);
-    io(w.fire.replay_buttons, w.lifecycle.scene_phase, w.lifecycle.scene_selection, w.menu.timer);
+    io(w.fire.replay_buttons, w.stage.scene_phase, w.stage.scene_selection, w.menu.timer);
 }
 template <class IO, class State> void fields(IO& io, State& w, std::uint32_t& cursor) {
     io(cursor);
@@ -140,7 +140,7 @@ std::uint32_t decode(GameState& w, const GameCheckpoint& point) {
     Fields<Reader> input{{point.state.data()}};
     std::uint32_t cursor = 0;
     fields(input, w, cursor);
-    w.lifecycle.stage = point.stage;
+    w.stage.stage = point.stage;
     w.replay.cursor = point.cursor;
     return cursor;
 }
@@ -158,7 +158,7 @@ std::size_t size() {
 }
 
 void capture(const GameState& w, GameCheckpoint& point) {
-    point.stage = w.lifecycle.stage;
+    point.stage = w.stage.stage;
     point.cursor = w.replay.cursor;
     point.music = w.music.current_track;
     point.state.resize(size());
@@ -177,7 +177,7 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
     auto& w = *state;
     if (decode(w, point) >= random_table.size()) return false;
     const auto& c = w.projectiles.cursors;
-    const auto& life = w.lifecycle;
+    const auto& life = w.stage;
     const auto& boss = w.boss_phase;
     if (life.part > 7 || life.subphase > 25 || life.boss_state > 2 || w.player.power > 400 ||
         !w.player.grazePerOxygen || w.player.sprite >= 12 || w.enemies.next_id >= 1000 || c[0] > 3000 ||

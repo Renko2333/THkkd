@@ -7,7 +7,6 @@ namespace kaikeidou {
 struct GameSession::Runtime {
     GameState world;
     GameHost host;
-    GameStartEntryMemory memory;
     GameplayHostContext gameplay;
 
     Runtime(const std::string&, IPlatformBackend&, RenderQueue&, DirectMotionState&, const ReplayData&);

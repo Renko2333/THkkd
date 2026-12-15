@@ -36,7 +36,7 @@ void whiteScreen(RenderQueue& q, unsigned opacity) {
 
 void storyFrame(const GameState& world, RenderQueue& q) {
     const auto& state = world.runtime.ending;
-    const auto image = world.assets.endings[world.lifecycle.character][state.picture];
+    const auto image = world.assets.endings[world.stage.character][state.picture];
     const auto font = world.assets.fonts[14];
     q.draw_rota_graph_f(320, 240, 1.0, 0, image, 1, 0);
     for (unsigned i = 0; i < state.captions.size(); ++i) {
@@ -66,7 +66,6 @@ void GameSession::run_ending() {
             if (state.fade >= 255) {
                 world_.menu.outer_scene = 102;
                 state.frame = 0;
-                synchronize();
                 host_.music.request(16, 1);
                 for (unsigned i = 0; i < staffPaths.size(); ++i)
                     staff_[i] = host_.load_graph(staffPaths[i], 0);
@@ -94,6 +93,5 @@ void GameSession::run_ending() {
             open_title(true);
         }
     }
-    synchronize();
 }
 }

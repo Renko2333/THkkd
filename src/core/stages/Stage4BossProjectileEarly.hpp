@@ -6,7 +6,7 @@
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_projectile_early(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,std::uint64_t px,std::uint64_t py,
- PatternParameters& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage4PatternContext& fourth,const std::uint32_t& integer5,
+ StageState& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage4PatternContext& fourth,const std::uint32_t& integer5,
  Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage4_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};auto& b=pool.bullets[index];
  if(behavior==54){const auto cx=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cx,m.q(b.values[2])),m.c(0x6d1a60)));const auto sy=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sy,m.q(b.values[2])),m.c(0x6d1af0)));b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[1])));b.values[2] = m.store(m.add(m.q(b.values[2]),m.q(b.values[3])));if(crt_sse2::real(b.values[2])>330.)b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];return;}

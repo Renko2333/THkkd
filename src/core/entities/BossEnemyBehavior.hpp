@@ -13,12 +13,12 @@ inline binary_float::Number subtract(binary_float::Number a,binary_float::Number
 inline void ease(std::uint64_t& field,std::uint64_t target,std::uint64_t divisor,RandomPrecision precision){
     field = ease_option_value(field,target,divisor,static_cast<unsigned>(precision));
 }
-inline void move(Enemy& enemy,const PatternParameters& parameters,std::uint64_t divisor,RandomPrecision precision){
+inline void move(Enemy& enemy,const StageState& parameters,std::uint64_t divisor,RandomPrecision precision){
     ease(enemy.position.x,parameters.reals[0],divisor,precision);ease(enemy.position.y,parameters.reals[1],divisor,precision);
 }
 inline std::uint64_t to_degrees(std::uint64_t angle,unsigned bits){using namespace binary_float;return to_binary64(divide(multiply(binary64(angle),integer(180),bits),binary64(0x400921fb54442d28ull),bits));}
 inline std::uint64_t to_radians(std::uint64_t angle,unsigned bits){using namespace binary_float;return to_binary64(divide(multiply(binary64(angle),binary64(0x400921fb54442d28ull),bits),integer(180),bits));}
-inline void choose_target(Enemy& enemy,std::uint64_t player_x,PatternParameters& parameters,Random& random,RandomPrecision precision,bool sixteenth){
+inline void choose_target(Enemy& enemy,std::uint64_t player_x,StageState& parameters,Random& random,RandomPrecision precision,bool sixteenth){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     enemy.age = 0;
     const auto px=crt_sse2::real(player_x);const auto clamped=px<120.?120.:(px>264.?264.:px);
@@ -34,7 +34,7 @@ inline void choose_target(Enemy& enemy,std::uint64_t player_x,PatternParameters&
     parameters.reals[1]=to_binary64(add(random.real_number(crt_sse2::bits(sixteenth?40.:70.),precision),integer(sixteenth?35u:40u),bits));
 }
 inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    const PatternParameters& parameters,const BossStageContext& context,RandomPrecision precision,GameMath& math,bool sixteenth){
+    const StageState& parameters,const BossStageContext& context,RandomPrecision precision,GameMath& math,bool sixteenth){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     const auto dx=to_binary64(subtract(binary64(player_x),binary64(enemy.position.x),bits));
     const auto dy=to_binary64(subtract(binary64(player_y),binary64(enemy.position.y),bits));
@@ -72,7 +72,7 @@ inline void update_seventeenth_enemy(Enemy& enemy,RandomPrecision precision){
     boss_enemy_detail::ease(enemy.position.y,enemy.parameters.values[1],enemy.parameters.values[3],precision);
 }
 inline void update_fifteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    PatternParameters& parameters,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
     boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(30.),precision);
     const auto age=enemy.age;
     if(age==parameters.integers[0]||age==parameters.integers[1]||age==parameters.integers[2])
@@ -80,7 +80,7 @@ inline void update_fifteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
     else if(age==parameters.integers[3])boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,false);
 }
 inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    PatternParameters& parameters,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(boss_enemy_detail::signed_word(enemy.age)>=150?18.:30.),precision);
     const auto age=enemy.age;
@@ -92,7 +92,7 @@ inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
     }else if(age==270)boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,true);
 }
 inline void update_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    PatternParameters& parameters,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
     switch(behavior){case 0:return;case 14:update_fourteenth_enemy(enemy,precision);return;case 15:update_fifteenth_enemy(enemy,projectiles,player_x,player_y,parameters,context,random,precision,math);return;
     case 16:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,context,random,precision,math);return;case 17:update_seventeenth_enemy(enemy,precision);return;default:THKKD_THROW((std::out_of_range("Boss enemy behavior outside recovered range")));}
 }

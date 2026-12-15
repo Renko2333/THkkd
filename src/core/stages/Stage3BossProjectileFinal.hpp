@@ -6,7 +6,7 @@
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    std::uint64_t px,std::uint64_t py,PatternParameters& p,BossStageContext& boss,StagePatternContext& extra,
+    std::uint64_t px,std::uint64_t py,StageState& p,BossStageContext& boss,StagePatternContext& extra,
     Stage3BossTimelineContext& context,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage3_boss_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
  const auto r=[&](std::int64_t n){return real(n,p,boss,extra,context);};

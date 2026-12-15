@@ -6,7 +6,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,EffectPool& effects,
-    std::uint64_t px,std::uint64_t py,PatternParameters& p,StagePatternContext& extra,Stage3BossTimelineContext& context,
+    std::uint64_t px,std::uint64_t py,StageState& p,StagePatternContext& extra,Stage3BossTimelineContext& context,
     Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace stage3_boss_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const auto age=[&](){return signed_word(e.age);};
@@ -48,7 +48,7 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
   const auto target=left?m.sub(m.c(0x6d2980),value):m.add(value,m.c(0x6d2468));e.parameters.values[0] = m.store(m.div(m.sub(target,m.q(e.position.x)),m.c(0x6d1d50)));
   const auto y=random.real_number(constant(0x6b25f8),precision);e.parameters.values[1] = m.store(m.div(m.sub(m.add(y,m.c(0x6d1f08)),m.q(e.position.y)),m.c(0x6d1d50)));
  }
- if(!remainder(p.game_frame,e.parameters.counters[1])){
+ if(!remainder(p.frame,e.parameters.counters[1])){
   for(unsigned side=0;side<2;++side){
    const auto height_bits=random.integer_bits(side?30u:60u,precision,true)+(side?15u:0u);const auto height=m.store(m.i(height_bits));const auto shade=250u-stage3_boss_final_convert(height)*4u;
    const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = 45;

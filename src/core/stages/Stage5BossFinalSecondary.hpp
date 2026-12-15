@@ -9,7 +9,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_final_secondary(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,
- const BossPhaseContext& phase,BossStageContext& context,const PlayerState& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math,bool sse_conversion=true){
+ const BossPhaseContext& phase,BossStageContext& context,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision,GameMath& math,bool sse_conversion=true){
  using namespace stage5_boss_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b = pool.secondary[index];
 
  const auto approach=[&](std::uint64_t target,std::uint32_t divisor){b.radius=ease_option_value(b.radius,target,constant(divisor),m.precision);};

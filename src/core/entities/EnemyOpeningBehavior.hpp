@@ -7,7 +7,7 @@
 
 namespace kaikeidou {
 inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    const PatternParameters& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    const StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     const stage_detail::Arithmetic math{static_cast<unsigned>(precision)};
     const auto age_bits = enemy.age;
     const auto age = age_bits >> 31 ? static_cast<std::int64_t>(age_bits) - 0x100000000ll : static_cast<std::int64_t>(age_bits);

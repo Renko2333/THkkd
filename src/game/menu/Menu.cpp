@@ -58,9 +58,8 @@ void MenuController::home(int item) {
     trail.clear();
     set_page(Page::Title,item);
     w.menu.main_selected = item;
-    w.menu.phase = w.menu.timer = w.lifecycle.practice = 0;
+    w.stage.scene_phase = w.menu.timer = w.stage.practice = 0;
     w.menu.outer_scene = 10;
-    session.synchronize();
 }
 
 void MenuController::returned(bool save) {
@@ -133,7 +132,7 @@ void MenuController::back(bool commit) {
     if (waiting || capture >= 0) { waiting = false; capture = -1; held = true; return; }
     if (page == Page::Busy) { finish_job("已取消"); return; }
     if (page == Page::Music && w.music.current_track)
-        switch_music(0, 1, w.music, w.menu.outer_scene, w.lifecycle.scene, w.savedata.options[1], 24, host);
+        switch_music(0, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options[1], 24, host);
     if (page == Page::SavePrompt) { session.leave(); home(w.menu.main_selected); return; }
     if (!commit) {
         if (page == Page::Bindings) (gamepad ? options.pad : options.keyboard) = priorBindings;
@@ -189,7 +188,6 @@ void MenuController::change_settings(bool commit) {
     } else {
         options = original;
         w.savedata.options = oldGameSettings;
-        session.synchronize();
         volumes();
     }
     if (restoreDisplay) action = HostAction::ApplyDisplay;
@@ -273,7 +271,6 @@ void MenuController::adjust(int delta) {
     case A::Gain: options[S::Gain] = std::clamp(options[S::Gain] + delta * 5, 100, 300); break;
     default: return;
     }
-    session.synchronize();
     ++revision;
 }
 
@@ -363,7 +360,7 @@ int MenuController::activate() {
     case A::ChooseStage: campaign.stage = row.index; launch(); break;
     case A::ChooseOpponent: campaign.challenge = row.index; launch(); break;
     case A::Track:
-        switch_music(row.index, 1, w.music, w.menu.outer_scene, w.lifecycle.scene, w.savedata.options[1], 24, host);
+        switch_music(row.index, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options[1], 24, host);
         break;
     case A::Open:
         if (page == Page::Options) {

@@ -19,9 +19,9 @@ template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& targe
     if(i+2<=N){std::memcpy(target.data()+i,source.data()+i,2);i+=2;}if(i<N)target[i]=source[i];
 }
 }
-inline void stage2_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
-    StagePatternContext& extra,EnemyDeathContext& death,StageResourceContext& resources,
+inline void stage2_boss_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,PlayerState& player,StageState& p,BossPhaseContext& phase,BossStageContext& context,
+    StagePatternContext& extra,StageState& death,StageResourceContext& resources,
     RandomPrecision precision,StageBossServices& services,StageResourceServices& platform){
     using namespace stage2_boss_detail;const auto bits=static_cast<unsigned>(precision);
     const auto boss=phase.boss_index;
@@ -104,7 +104,7 @@ inline void stage2_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
         }
         break;
     case 6:if(timeline.frame==32)services.retire_boss(0);else if(timeline.frame==196)services.dialog(3);break;
-    case 7:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.game_frame=0;services.change_stage_resources(death.stage);}break;
+    case 7:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.frame=0;services.change_stage_resources(death.stage);}break;
     }
 }
 }

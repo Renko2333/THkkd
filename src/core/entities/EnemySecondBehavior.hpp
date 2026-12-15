@@ -6,7 +6,7 @@
 
 namespace kaikeidou {
 inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    PatternParameters& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     const auto signed_word = [](std::uint32_t value) {
         return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : static_cast<std::int64_t>(value);
     };

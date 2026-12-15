@@ -85,7 +85,7 @@ int GameRunner::advance(unsigned micros) {
     int result = 0;
     do {
         result = step();
-        if (result || impl_->session->world().lifecycle.scene || run.complete() ||
+        if (result || impl_->session->world().stage.scene || run.complete() ||
             impl_->session->world().menu.outer_scene != 100) {
             interrupt_transport();
             break;
@@ -132,7 +132,7 @@ unsigned GameRunner::input_scene() const noexcept {
     if (!impl_->session || advancing()) return 0;
     const auto& w = impl_->session->world();
     if (w.menu.outer_scene != 100) return 0;
-    const unsigned live = w.lifecycle.scene == 0 ? (w.fire.fire_lock ? Dialogue : Gameplay) :
+    const unsigned live = w.stage.scene == 0 ? (w.dialogue.fields.line ? Dialogue : Gameplay) :
                           impl_->session->can_retry() ? Paused : 0u;
     return live | (w.replay.mode ? Replay : 0u);
 }

@@ -6,7 +6,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
-    PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& p,Random& random,RandomPrecision precision,GameMath& math){
     using namespace stage4_third_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};
     const auto q=[&](std::uint64_t offset){return m.q(offset);};
     const auto put=[&](std::uint64_t& offset,binary_float::Number value){offset = m.store(value);};
@@ -22,7 +22,7 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
             const auto count=stage4_third_pick_integer(p.difficulty,{{1,3,5,5,0,0}});
             emit(2,{{210,16,230}},2,e.position.x,e.position.y,count,spacing,constant(0x6d1a00),angle,1,0);
         }
-        if(signed_word(p.game_frame)>=3300){
+        if(signed_word(p.frame)>=3300){
             if(crt_sse2::real(e.position.x)<192.){put(e.position.x,m.sub(q(e.position.x),m.c(0x6d19c0)));if(crt_sse2::real(e.position.x)< -30.)e.active = 0;}
             else{put(e.position.x,m.add(q(e.position.x),m.c(0x6d19c0)));if(crt_sse2::real(e.position.x)>414.)e.active = 0;}
         }else e.position.y = stage4_third_approach(e.position.y,py,constant(0x6b25b8),m.precision);

@@ -7,7 +7,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,
- PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage5_midboss_dependencies_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};auto& b=pool.bullets[index];
  if(behavior==71){b.position.x = m.store(m.add(m.add(m.mul(m.signed_integer(b.age),m.q(b.values[0])),m.q(background.reals[5])),m.mul(m.sub(m.c(0x6d1a60),m.q(background.reals[5])),m.c(0x6a7708))));b.position.y = m.store(m.add(m.add(m.mul(m.signed_integer(b.age),m.q(b.values[1])),m.q(background.reals[6])),m.mul(m.sub(m.c(0x6d1af0),m.q(background.reals[6])),m.c(0x6a7708))));const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);if(x<crt_sse2::real(constant(0x6d1bf8))||y<crt_sse2::real(constant(0x6d1bf8))||x>crt_sse2::real(constant(0x6d1a68))||y>crt_sse2::real(constant(0x6d1bf0)))b.state = 0;return;}
  if(behavior!=72)THKKD_THROW((std::out_of_range("Stage5 midboss projectile outside71..72")));

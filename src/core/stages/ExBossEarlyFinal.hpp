@@ -10,7 +10,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,PatternParameters& p,const BossPhaseContext& phase,BossStageContext& boss,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossPhaseContext& phase,BossStageContext& boss,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace ex_boss_early_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==146||behavior==149||behavior==151;
 

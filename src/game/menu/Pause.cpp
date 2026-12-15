@@ -49,12 +49,11 @@ void GameSession::request_retry() {
 }
 
 void GameSession::enter_pause(bool finished) {
-    auto& life = world_.lifecycle;
+    auto& life = world_.stage;
     life.scene = 1;
     life.scene_phase = 0;
     life.scene_selection = playing();
     world_.replay.ended = finished;
-    synchronize();
     pause_stage_background(world_.resources, static_cast<StageBackgroundServices&>(host_));
     host_.music.pause();
     host_.present_gameplay();
@@ -62,7 +61,7 @@ void GameSession::enter_pause(bool finished) {
 
 void GameSession::draw_pause() {
     if (host_.skip_pixels) return;
-    const auto& life = world_.lifecycle;
+    const auto& life = world_.stage;
     auto& q = host_.render_queue;
     if (life.scene != 1) {
         q.set_blend(3, life.scene_phase ? 180 : int(world_.menu.timer * 2));
@@ -83,7 +82,7 @@ void GameSession::draw_pause() {
 }
 
 void GameSession::count_attempt() {
-    if (host_.isolated || world_.lifecycle.boss_state != 2) return;
+    if (host_.isolated || world_.stage.boss_state != 2) return;
     const auto& run = tape_.run;
     const unsigned pilot = run.character * 3 + run.weapon;
     const auto spell = world_.boss_phase.spell_index;
@@ -100,7 +99,7 @@ bool GameSession::retry() {
 }
 
 bool GameSession::continue_game() {
-    const auto stage = world_.lifecycle.stage;
+    const auto stage = world_.stage.stage;
     start_stage();
     world_.scene.title.save_disabled = 1;
     auto& player = world_.player;
@@ -111,13 +110,12 @@ bool GameSession::continue_game() {
     captured_ = 0;
     host_.direct_motion.reset_recording();
     host_.reset_motion();
-    synchronize();
     return true;
 }
 
 bool GameSession::update_pause() {
     auto& w = world_;
-    auto& life = w.lifecycle;
+    auto& life = w.stage;
     auto& phase = life.scene_phase;
     auto& cursor = life.scene_selection;
     auto& timer = w.menu.timer;
@@ -137,7 +135,6 @@ bool GameSession::update_pause() {
                 store_scores_and_settings(w.savedata, host_);
             }
         }
-        synchronize();
         return true;
     }
     const auto pressed = [&](unsigned action) {
@@ -178,7 +175,6 @@ bool GameSession::update_pause() {
             }
         }
     }
-    synchronize();
     if (commit) {
         if (page.choices[cursor] == Choice::Title) {
             count_attempt();

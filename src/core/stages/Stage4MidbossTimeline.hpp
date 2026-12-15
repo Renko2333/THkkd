@@ -9,8 +9,8 @@
 #include "core/stages/Stage4PatternContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void stage4_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,
- PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
+inline void stage4_midboss_segment(StageState& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,
+ StageState& p,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
  StagePatternContext& extra,Stage4PatternContext& fourth,const std::uint32_t& character,StageBossServices& services,unsigned precision){
  using namespace stage4_midboss_detail;const Arithmetic m{{precision}};auto boss=phase.boss_index;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -24,7 +24,7 @@ inline void stage4_midboss_segment(StageTimeline& t,EnemyPool& enemies,Projectil
    extra.integers_6_to_19[4]=stage4_midboss_pick_character(character,{{64,64,255}});extra.integers_6_to_19[5]=stage4_midboss_pick_character(character,{{64,255,64}});extra.integers_6_to_19[6]=stage4_midboss_pick_character(character,{{255,64,64}});
    fourth.integers_20_to_39[0]=stage4_midboss_pick_character(character,{{64,255,64}});fourth.integers_20_to_39[1]=stage4_midboss_pick_character(character,{{255,64,64}});fourth.integers_20_to_39[2]=stage4_midboss_pick_character(character,{{64,64,255}});
    boss=static_cast<std::uint32_t>(services.allocate_boss(4));enemy().behavior = 17;enemy().position.x = constant(0x6d1a60);enemy().position.y = constant(0x6d1c00);enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1a90);enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25b8);allocation.opacity=0;
-  }else if(t.frame==190)services.begin_boss_effect();else if(t.frame==230){t.subphase=1;t.frame=0;p.game_frame=0;}
+  }else if(t.frame==190)services.begin_boss_effect();else if(t.frame==230){t.subphase=1;t.frame=0;p.frame=0;}
   if(signed_word(t.frame)>=2){change(enemy().parameters.values[2],0x6d18e0,true);change(enemy().parameters.values[3],0x6d18e0,true);++allocation.opacity;}break;
  case 1:
   if(t.frame==1)effect(extra.integers_6_to_19.data()+4);
@@ -33,7 +33,7 @@ inline void stage4_midboss_segment(StageTimeline& t,EnemyPool& enemies,Projectil
   if(signed_word(allocation.opacity)<=254)++allocation.opacity;break;
  case 2:
   if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25b8);allocation.opacity=255;}
-  else if(t.frame==160)services.retire_boss(2);else if(t.frame==220){++t.part;t.subphase=0;t.frame=0;p.game_frame=0;}
+  else if(t.frame==160)services.retire_boss(2);else if(t.frame==220){++t.part;t.subphase=0;t.frame=0;p.frame=0;}
   if(signed_word(t.frame)>=2){change(enemy().parameters.values[1],0x6d2620,false);change(enemy().parameters.values[2],0x6d18e0,true);change(enemy().parameters.values[3],0x6d18e0,true);--allocation.opacity;}break;
  default:break;
  }

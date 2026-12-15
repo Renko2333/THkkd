@@ -19,63 +19,35 @@ public:
     using U = std::uint32_t;
     using Q = std::uint64_t;
     GameState& game;
-    StageTimeline& timeline;
     GameHost& platform;
     GameMath& math;
     RandomPrecision precision;
     MenuSceneRuntimeContext& menu;
-    GameplayHostServices(GameState& r, StageTimeline& time, GameHost& api, GameMath& functions,
-                         RandomPrecision bits, MenuSceneRuntimeContext& scene)
-        : game(r), timeline(time), platform(api), math(functions), precision(bits), menu(scene) {}
-    void synchronize() {
-        auto& life = game.lifecycle;
-        auto& d = game.death;
-        d.stage = life.stage;
-        d.part = timeline.part;
-        d.subphase = timeline.subphase;
-        d.character = life.character;
-        d.boss_state = life.boss_state;
-        game.boss_phase.hit_flag = life.hit_flag;
-        game.boss_phase.weapon = game.options_context.weapon;
-        game.patterns.game_frame = timeline.frame;
-    }
-    void publish() {
-        auto& d = game.death;
-        auto& l = game.lifecycle;
-        timeline.part = d.part;
-        timeline.subphase = d.subphase;
-        timeline.frame = game.patterns.game_frame;
-        l.stage = d.stage;
-        l.part = d.part;
-        l.subphase = d.subphase;
-        l.boss_state = d.boss_state;
-        l.hit_flag = game.boss_phase.hit_flag;
-    }
+    GameplayHostServices(GameState& r, GameHost& api, GameMath& functions, RandomPrecision bits,
+                         MenuSceneRuntimeContext& scene)
+        : game(r), platform(api), math(functions), precision(bits), menu(scene) {}
     U color(U r, U g, U b) override { return (r << 16) | (g << 8) | b; }
+    void beginEnding(U character, bool continued) override {
+        game.menu.outer_scene = 101;
+        game.runtime.ending.begin(character, continued);
+    }
     void resolve_enemy_death(U index) override {
-        synchronize();
         kaikeidou::resolve_enemy_death(game.enemies, index, game.items, game.effects, game.shake, game.projectiles,
-                                       game.player, game.patterns, game.death, game.random, math, precision, *this);
-        publish();
+                                       game.player, game.stage, game.stage, game.random, math, precision, *this);
     }
     void advance_phase(U mode) override {
         advance_boss_phase(mode, game.enemies, game.player, game.items, game.effects, game.shake, game.projectiles,
-                           game.savedata, game.patterns, game.death, game.boss_phase, game.random, math, precision,
+                           game.savedata, game.stage, game.stage, game.boss_phase, game.random, math, precision,
                            *this);
-        publish();
     }
     std::int32_t allocate_boss(U kind) override {
-        synchronize();
-        auto index = kaikeidou::allocate_boss(game.enemies, game.boss_allocation, game.boss_phase, game.death,
+        auto index = kaikeidou::allocate_boss(game.enemies, game.boss_allocation, game.boss_phase, game.stage,
                                               game.protection, kind);
-        publish();
         return index;
     }
     void configure_phase(U spell, U seconds, U hp, U index) override {
-        synchronize();
-        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.death, game.protection,
-                             game.boss_presentation, game.patterns, *this, precision, spell, seconds, hp, index);
-        publish();
+        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection,
+                             game.boss_presentation, game.stage, *this, precision, spell, seconds, hp, index);
     }
     void begin_boss_effect() override { kaikeidou::begin_boss_effect(game.boss_presentation); }
     void retire_boss(U mode) override {
@@ -84,9 +56,9 @@ public:
                                game.boss_presentation, *this);
     }
     void sync_background() {
-        game.resources.stage = game.lifecycle.stage;
-        game.resources.part = timeline.part;
-        game.resources.character = game.lifecycle.character;
+        game.resources.stage = game.stage.stage;
+        game.resources.part = game.stage.part;
+        game.resources.character = game.stage.character;
     }
     void restore_stage_music(U mode) override {
         sync_background();
@@ -104,12 +76,11 @@ public:
     }
     void award_stage_clear() override {
         kaikeidou::award_stage_clear(game.player, game.savedata,
-                                     {game.lifecycle.stage, game.lifecycle.difficulty, game.lifecycle.character,
-                                      game.options_context.weapon, game.lifecycle.practice},
+                                     {game.stage.stage, game.stage.difficulty, game.stage.character,
+                                      game.options_context.weapon, game.stage.practice},
                                      *this);
     }
     void change_stage_resources(U stage) override {
-        game.lifecycle.stage = game.death.stage;
         sync_background();
         kaikeidou::change_stage_resources(stage, game.resources, game.meshes, game.player, game.random, precision,
                                           math, *this);
@@ -124,27 +95,15 @@ public:
         return platform.set_viewport_matrix(m);
     }
     bool open(std::string_view path, bool writing) override {
-        platform.memory->reconcile();
         auto result = platform.open(path, writing);
-        platform.memory->reconcile();
         return result;
     }
     std::size_t read(std::uint8_t* data, std::size_t size) override {
-        platform.memory->reconcile();
         auto result = platform.read(data, size);
-        platform.memory->reconcile();
         return result;
     }
-    void write(const std::uint8_t* data, std::size_t size) override {
-        platform.memory->reconcile();
-        platform.write(data, size);
-        platform.memory->reconcile();
-    }
-    void close() override {
-        platform.memory->reconcile();
-        platform.close();
-        platform.memory->reconcile();
-    }
+    void write(const std::uint8_t* data, std::size_t size) override { platform.write(data, size); }
+    void close() override { platform.close(); }
     std::int32_t set_create_sound_data_type(U type) override { return platform.set_create_sound_data_type(type); }
     std::int32_t stop_sound(U handle) override { return platform.stop_sound(handle); }
     std::int32_t delete_sound(U handle, U flag) override { return platform.delete_sound(handle, flag); }
@@ -155,9 +114,7 @@ public:
     std::int32_t play_sound(U handle, U type, U top) override { return platform.play_sound(handle, type, top); }
     void music(U track, U mode) override { platform.play_track(track, mode); }
     U read_counter(U binding) override { return platform.physical_input_count(binding); }
-    void drop_items() override {
-        drop_death_items(game.items, game.player, game.lifecycle.character, math, precision);
-    }
+    void drop_items() override { drop_death_items(game.items, game.player, game.stage.character, math, precision); }
     void effect(U kind, U ink, Q x, Q y) override {
         allocate_effect(game.effects, game.projectiles.sound_triggers, {kind, ink, x, y});
     }
@@ -165,7 +122,7 @@ public:
         reset_player_options(game.options, game.player, game.options_context, first, last);
     }
     void reset_speed(Q scale) override {
-        reset_player_bomb_speed(game.player, game.lifecycle.character, scale, static_cast<unsigned>(precision));
+        reset_player_bomb_speed(game.player, game.stage.character, scale, static_cast<unsigned>(precision));
     }
     void original_action(U track, U mode) override { music(track, mode); }
 };
@@ -205,14 +162,11 @@ public:
     void stop_music() override { h_.stop_sound(h_.game.music.audio_handle); }
     void return_to_title(bool replay) override {
         // 先发布关卡写入的返回场景，再由录像保存询问决定最终菜单场景。
-        h_.platform.memory->reconcile();
         return_menu_title(h_.game.menu, h_.menu.title, h_.game.resources, title_, replay);
-        h_.platform.memory->reconcile();
     }
     void initialize_title_visuals() override {
-        initialize_menu_title(h_.menu.title, h_.game.menu, h_.game.music, h_.game.lifecycle.scene, h_.game.savedata,
+        initialize_menu_title(h_.menu.title, h_.game.menu, h_.game.music, h_.game.stage.scene, h_.game.savedata,
                               static_cast<unsigned>(h_.precision), title_);
-        h_.platform.memory->reconcile();
     }
     void draw_line(U x1, U y1, U x2, U y2, U ink, U width) override {
         h_.platform.draw_line(x1, y1, x2, y2, ink, width);
@@ -232,16 +186,8 @@ public:
     }
     void check_enemy_death(std::uint32_t slot) override {
         kaikeidou::resolve_enemy_death(h_.game.enemies, slot, h_.game.items, h_.game.effects, h_.game.shake,
-                                       h_.game.projectiles, h_.game.player, h_.game.patterns, h_.game.death,
+                                       h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.stage,
                                        h_.game.random, h_.math, h_.precision, h_);
-    }
-    void synchronize(const LifecycleContext& life, const StageTimeline& time) {
-        auto& d = h_.game.death;
-        d.stage = life.stage;
-        d.part = time.part;
-        d.subphase = time.subphase;
-        d.character = life.character;
-        d.boss_state = life.boss_state;
     }
 };
 class GameplayHostFirst final : public ExFirstServices, public ExBossEnemyServices {
@@ -251,7 +197,7 @@ public:
     explicit GameplayHostFirst(GameplayHostServices& h) : h_(h) {}
     void kill_enemy(std::uint32_t index) override { h_.resolve_enemy_death(index); }
     void music(std::uint32_t track, std::uint32_t mode) override { h_.music(track, mode); }
-    void title() override { start_stage_title(h_.game.title, h_.game.lifecycle.stage, h_); }
+    void title() override { start_stage_title(h_.game.title, h_.game.stage.stage, h_); }
     void clear(std::int32_t mode) override { clear_projectiles(h_.game.projectiles, mode); }
     binary_float::Number cosine(std::uint64_t value) override { return h_.math.cosine(value); }
 };

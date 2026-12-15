@@ -6,7 +6,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pool,
-    std::uint64_t player_x,std::uint64_t player_y,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
+    std::uint64_t player_x,std::uint64_t player_y,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;using namespace stage3_third_enemy_detail;
     const auto bits=static_cast<unsigned>(precision);const auto c=[](std::uint32_t a){return binary64(constant(a));};
     const auto pick=[&](std::array<std::uint64_t,6> values){return stage3_third_enemy_pick_real(p.difficulty,values);};

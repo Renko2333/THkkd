@@ -7,12 +7,12 @@
 #include "core/stages/StagePatternContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
-inline void ex_first_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools& pool,PatternParameters& p,BossStageContext& context,
+inline void ex_first_segment(StageState& t,EnemyPool& enemies,ProjectilePools& pool,StageState& p,BossStageContext& context,
  const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,ExFirstServices& services,PlayerShotFireInput& input,const std::array<std::uint32_t,5>& bindings,const PlayerShotFireContext& fire){
  using namespace ex_first_detail;const Arithmetic m{static_cast<unsigned>(precision)};const auto frame=[&](){return signed_word(t.frame);};
  const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;};
- const auto set_frame=[&](std::uint32_t f){t.frame=f;p.game_frame=f;};
+ const auto set_frame=[&](std::uint32_t f){t.frame=f;p.frame=f;};
  const auto consume=[&](const std::array<unsigned,5>& counts){for(unsigned key=0;key<5;++key)if(signed_word(ex_first_read_input(bindings[key],fire,input))>0)for(unsigned j=0;j<counts[key];++j)random.real_number(0x3ff0000000000000ull,precision);};
  const auto curve=[&](Enemy& e,bool right,std::uint32_t items,std::uint32_t hp,std::uint32_t period){header(e,right?1u:0u,hp,items,right?121u:120u);e.position.x = constant(right?0x6d1b58:0x6d1bb8);e.position.y = constant(0x6d1898);e.parameters.values[0] = constant(0x6d2180);e.parameters.values[1] = constant(0x6d2fe0);e.parameters.values[2] = constant(0x6d2668);if(right){e.parameters.values[3] = 0;e.parameters.values[4] = constant(0x6d1918);e.parameters.values[5] = constant(0x6d2fd8);}e.parameters.counters[0] = period;};
  const auto orbit=[&](bool second,unsigned group){if(auto* e=spawn()){header(*e,second?2u:0u,extra.boss_hp_multiplier*150u,2,122);e->parameters.values[0] = group==0?constant(0x6d1860):group==1?constant(0x6d1ea8):group==2?0:constant(0x6d1b60);e->parameters.values[1] = constant(0x6d2fd0);e->parameters.values[2] = constant(group%2==0?(second?0x6d1ec8:0x6d2fc8):(second?0x6d2a48:0x6d1888));e->parameters.values[3] = constant(group==1?0x6d1bb8:group==3?0x6d1b58:0x6d1a60);e->parameters.values[4] = constant(group==0?0x6d1b58:group==2?0x6d1d68:0x6d1af0);e->parameters.counters[0] = ex_first_absolute_integer(m.store(m.div(m.c(0x6d1860),m.q(e->parameters.values[1]))));auto v=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(v,m.q(e->parameters.values[2])),m.q(e->parameters.values[3])));v=math.sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(v,m.q(e->parameters.values[2])),m.q(e->parameters.values[4])));}};

@@ -13,7 +13,7 @@ inline std::uint32_t count(std::uint32_t difficulty) {
 }
 }
 inline void update_ninth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    PatternParameters& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(-.9)), working));

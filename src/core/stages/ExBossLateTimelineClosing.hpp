@@ -31,6 +31,6 @@ inline void Engine::phase23(){
 inline void Engine::phase24(){if(t.frame==128)services.dialog(15);}
 inline void Engine::phase25(){
     if(t.frame==1)services.award_stage_clear();else if(t.frame==256)runtime.ending.fade=1;
-    else if(t.frame==511){services.pause_background();services.stop_music();runtime.outer_scene=10;services.return_to_title(fire.replay_variant);services.initialize_title_visuals();}
+    else if(t.frame==511){services.pause_background();services.stop_music();services.return_to_title(fire.replay_variant);services.initialize_title_visuals();}
 }
 }}

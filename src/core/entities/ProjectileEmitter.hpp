@@ -12,7 +12,7 @@ struct ProjectileEmission {
     std::uint32_t absolute = 0, configuration = 0;
 };
 inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& input,
-    std::uint64_t player_x, std::uint64_t player_y, const PatternParameters& parameters,
+    std::uint64_t player_x, std::uint64_t player_y, const StageState& parameters,
     Random& random, RandomPrecision precision, GameMath& math) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);

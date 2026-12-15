@@ -10,7 +10,7 @@
 #include "core/math/FiniteSqrt.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
-    const BossPhaseContext& phase,const Enemy& enemy_prefix,const PatternParameters& parameters,GameMath& math,RandomPrecision precision){
+    const BossPhaseContext& phase,const Enemy& enemy_prefix,const StageState& parameters,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using namespace stage2_midboss_detail;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
     const auto c=[](std::uint32_t a){return binary64(constant(a));};
     if(behavior==22||behavior==23){

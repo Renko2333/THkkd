@@ -15,7 +15,7 @@
 #include <cstring>
 namespace kaikeidou {
 inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
-    std::uint64_t player_x,std::uint64_t player_y,PatternParameters& parameters,BossStageContext& stage,const StagePatternContext& extra,
+    std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,BossStageContext& stage,const StagePatternContext& extra,
     Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services,const Stage2BossTarget& destination,const std::array<std::uint32_t,3>* original_stack_rgb=nullptr){
     using namespace binary_float;using stage2_midboss_detail::subtract;using stage2_midboss_detail::signed_word;using stage2_boss_dependencies_detail::constant;
     const auto bits=static_cast<unsigned>(precision);const auto c=[](std::uint32_t a){return binary64(constant(a));};

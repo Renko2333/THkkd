@@ -275,7 +275,7 @@ void GameHost::load_assets() {
     load_savedata(world_.savedata, *this);
     const U se = music_presentation_detail::volume(world_.savedata.options[2], 24);
     for (const auto handle : assets.sounds) if (handle) set_volume(se, handle);
-    world_.lifecycle.difficulty = 1;
+    world_.stage.difficulty = 1;
     world_.collision.projectile_radii = projectile_collision_radii;
 }
 }

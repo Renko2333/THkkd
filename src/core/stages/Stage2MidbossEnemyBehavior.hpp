@@ -7,7 +7,7 @@
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    PatternParameters& parameters,const BossStageContext& stage,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,const BossStageContext& stage,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;using namespace stage2_midboss_detail;const auto bits=static_cast<unsigned>(precision);
     const auto c=[](std::uint32_t a){return binary64(constant(a));};
     enemy.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]),c(0x6d1a88),bits),c(0x6d1a60),bits));

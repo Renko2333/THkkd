@@ -8,12 +8,12 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void ex_midboss_segment(StageState& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,StageState& p,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
     using namespace ex_midboss_detail;
     const Arithmetic m{{static_cast<unsigned>(precision)}};
     auto boss=phase.boss_index;
     const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
-    const auto reset=[&](){t.frame=0;p.game_frame=0;};
+    const auto reset=[&](){t.frame=0;p.frame=0;};
     const auto costume=[&](std::uint32_t value){enemy().animation = value;enemy().animationTicks = 0;enemy().animationFrame = 0;};
     const auto target=[&](std::uint32_t y){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(y);enemy().parameters.values[2] = constant(0x6d1ae8);enemy().parameters.values[3] = constant(0x6d1ae8);};
     const auto move_target=[&](){

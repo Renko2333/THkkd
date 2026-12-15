@@ -5,7 +5,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    std::uint64_t px,std::uint64_t py,const PatternParameters& p,BossStageContext& boss,const StagePatternContext& extra,
+    std::uint64_t px,std::uint64_t py,const StageState& p,BossStageContext& boss,const StagePatternContext& extra,
     const Stage3BossTimelineContext& final,const Stage4PatternContext& stage4,const std::uint32_t& integer5,
     Random& random,RandomPrecision precision,GameMath& math){
     using namespace stage4_boss_final_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};auto& b=pool.bullets[index];
@@ -65,7 +65,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
     if(behavior==59||behavior==61){
         b.position.x = stage4_boss_final_approach(b.position.x,b.values[0],constant(0x6d1aa8),m.precision);
         b.position.y = stage4_boss_final_approach(b.position.y,b.values[1],constant(0x6d1a40),m.precision);
-        if(signed_word(p.game_frame)<260)return;
+        if(signed_word(p.frame)<260)return;
         if(remainder(b.age,282)==281){
             const auto base=m.store(m.sub(m.q(b.values[2]),m.c(0x6d1a90)));const auto value=random.real_number(constant(0x6d18c0),precision);
             b.values[0] = m.store(m.add(value,m.q(base)));b.values[1] = m.store(m.add(random.real_number(constant(0x6d1ae8),precision),m.c(0x6d1a90)));

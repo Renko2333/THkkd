@@ -8,7 +8,7 @@
 #include "core/stages/ExBossMiddleFinalEmitter.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 namespace kaikeidou {
-inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const PatternParameters& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const StageState& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,GameMath& math){
  using namespace ex_boss_middle_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==147||behavior==158||behavior==163||behavior==166;
 

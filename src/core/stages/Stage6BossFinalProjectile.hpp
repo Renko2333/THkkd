@@ -5,7 +5,7 @@
 #include "core/stages/Stage6BossFinalArithmetic.hpp"
 #include "core/stages/Stage6BossFinalEmission.hpp"
 namespace kaikeidou {
-inline void update_stage6_boss_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_stage6_boss_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_boss_final_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto real=[](std::uint64_t v){return crt_sse2::real(v);};
  if(behavior==106){auto& s=pool.secondary.at(index);if(!s.phase)s.radius = stage6_boss_final_approach(s.radius,s.targetRadius,constant(0x6d1a40),m.precision);else if(s.phase==1){const auto dx=m.store(m.sub(m.q(player.position.x),m.q(s.position.x))),dy=m.store(m.sub(m.q(player.position.y),m.q(s.position.y)));const auto angle=m.store(math.atan2(dy,dx));const auto square=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));const auto distance=m.store(m.mul(stage6_boss_final_sqrt(square,m.precision),m.c(0x6a7708)));const auto cosine=math.cosine(angle);s.position.x = m.store(m.add(m.mul(cosine,m.q(distance)),m.q(s.position.x)));const auto sine=math.sine(angle);s.position.y = m.store(m.add(m.mul(sine,m.q(distance)),m.q(s.position.y)));s.radius = stage6_boss_final_approach(s.radius,pool.secondary[0].targetRadius,constant(0x6d1a88),m.precision);}else if(s.phase==0xffffffffu){s.radius = stage6_boss_final_approach(s.radius,0,constant(0x6d1a40),m.precision);if(real(s.radius)<=1.)s.active = 0;}return;}
  auto& b=pool.bullets[index];

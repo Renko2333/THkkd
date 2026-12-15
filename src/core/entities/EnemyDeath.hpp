@@ -11,7 +11,7 @@ namespace kaikeidou {
 namespace enemy_death_detail {
 inline std::int64_t signed_word(std::uint32_t value) { return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value; }
 inline double real(std::uint64_t bits) { double result; std::memcpy(&result, &bits, 8); return result; }
-inline bool special_five(const EnemyDeathContext& c) { return c.stage == 5 && c.part == 3 && c.subphase == 11; }
+inline bool special_five(const StageState& c) { return c.stage == 5 && c.part == 3 && c.subphase == 11; }
 inline std::uint64_t sum(std::uint64_t left, std::uint64_t right, unsigned precision) {
     return binary_float::to_binary64(binary_float::add(binary_float::binary64(left), binary_float::binary64(right), precision));
 }
@@ -78,7 +78,7 @@ inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, st
 }
 }
 inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uint32_t index,
-    const PlayerState& player, const PatternParameters& parameters, const EnemyDeathContext& context,
+    const PlayerState& player, const StageState& parameters, const StageState& context,
     Random& random, GameMath& math, RandomPrecision precision) {
     using namespace enemy_death_detail;
     const auto& enemy = enemies.enemies[index]; const auto kind = enemy.kind;
@@ -108,8 +108,8 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
     scatter(items, enemy.drops, item_kind, special_five(context) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, math, precision);
 }
 inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPool& items, EffectPool& effects,
-    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, PatternParameters& parameters,
-    EnemyDeathContext& context, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
+    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& parameters,
+    StageState& context, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
     if (signed_word(enemy.hp) >= 1) return;

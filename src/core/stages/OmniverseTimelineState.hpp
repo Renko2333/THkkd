@@ -17,10 +17,10 @@
 #include "core/shared/EffectUpdate.hpp"
 namespace kaikeidou {
 struct OmniverseTimelineState{
- StageTimeline& timeline;EnemyPool& enemies;ProjectilePools& projectiles;EffectPool& effects;PlayerState& player;
- const OptionsPool& options;const PlayerShotPools& player_shots;ItemPool& items;PatternParameters& parameters;
+ StageState& timeline;EnemyPool& enemies;ProjectilePools& projectiles;EffectPool& effects;PlayerState& player;
+ const OptionsPool& options;const PlayerShotPools& player_shots;ItemPool& items;StageState& parameters;
  BossPhaseContext& phase;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& boss;
- StagePatternContext& extra;BossPresentationContext& presentation;LifecycleContext& lifecycle;Stage6RuntimeContext& runtime;EffectShake& shake;
+ StagePatternContext& extra;BossPresentationContext& presentation;StageState& lifecycle;Stage6RuntimeContext& runtime;EffectShake& shake;
 };
 struct OmniverseTimelineServices:StageBossServices{
  virtual void music(std::uint32_t track,std::uint32_t mode)=0;

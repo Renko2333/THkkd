@@ -12,17 +12,17 @@ inline std::uint32_t word(const GameState& w, std::uint32_t address) {
         case 0xb43a08: return w.replay.count;
         case 0xb43108: return w.fire.replay_buttons;
         case 0xa74c08: return w.random.cursor();
-        case 0xb3e2ec: return w.lifecycle.stage;
-        case 0xb3e2e8: return w.patterns.game_frame;
-        case 0xa77390: return w.lifecycle.part;
-        case 0xa733c0: return w.lifecycle.subphase;
-        case 0xa78e2c: return w.lifecycle.scene;
-        case 0xa73060: return w.fire.fire_lock;
+        case 0xb3e2ec: return w.stage.stage;
+        case 0xb3e2e8: return w.stage.frame;
+        case 0xa77390: return w.stage.part;
+        case 0xa733c0: return w.stage.subphase;
+        case 0xa78e2c: return w.stage.scene;
+        case 0xa73060: return w.dialogue.fields.line;
         case 0xa78e28: return w.music.current_track;
         case 0xa8ce58: return w.menu.outer_scene;
         case 0xa87f20: return w.menu.main_selected;
-        case 0xa87f48: return w.menu.phase;
-        case 0xa87f50: return w.lifecycle.scene_selection;
+        case 0xa87f48: return w.stage.scene_phase;
+        case 0xa87f50: return w.stage.scene_selection;
         case 0xa7a234: return w.enemies.next_id;
     }
     auto at = [address](const auto& object, std::uint32_t start) {

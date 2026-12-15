@@ -7,7 +7,7 @@
 #include "core/math/GameMath.hpp"
 #include "core/stages/Stage5ThirdArithmetic.hpp"
 namespace kaikeidou {
-inline void stage5_third_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,PatternParameters& p,
+inline void stage5_third_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,StageState& p,
     BossStageContext& context,StageResourceContext& background,Random&,GameMath& math,RandomPrecision precision){
     using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& bg=background.reals;
     const auto frame=[&](){return signed_word(timeline.frame);};
@@ -49,6 +49,6 @@ inline void stage5_third_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
             context.extra_reals[0]=m.store(m.sub(m.q(context.extra_reals[0]),m.c(0x6d19c0)));
         }
     }else if(timeline.frame==3650)clear_projectiles(projectiles,100);
-    else if(timeline.frame==3750){++timeline.part;timeline.subphase=0;timeline.frame=0;p.game_frame=0;}
+    else if(timeline.frame==3750){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
 }
 }

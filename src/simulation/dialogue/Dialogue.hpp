@@ -28,7 +28,7 @@ inline void initialize_boss_pose(Enemy& enemy, std::uint64_t x, std::uint64_t y,
     enemy.parameters.values[0] = target_x;
     enemy.parameters.values[1] = target_y;
 }
-inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, PatternParameters& parameters,
+inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, StageState& parameters,
                                std::int32_t slot, unsigned source, std::uint32_t kind, std::uint64_t angle,
                                std::uint64_t speed, GameMath& math, unsigned precision) {
     auto& item = items.items[static_cast<std::size_t>(slot)];
@@ -50,7 +50,7 @@ inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, Pa
         binary_float::multiply(math.sine(angle), binary_float::binary64(speed), precision));
     item.fallSpeed = crt_sse2::bits(-3.0);
 }
-inline void drop_items(ItemPool& items, ProjectilePools& projectiles, PatternParameters& parameters, Random& random,
+inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState& parameters, Random& random,
                        GameMath& math, unsigned precision) {
     using namespace binary_float;
     for (unsigned source = 0; source < 2; ++source) {
@@ -118,7 +118,7 @@ inline bool animate(DialogueState& state, DialogueContext& context, unsigned pre
 
 inline void update(DialogueState& state, DialogueContext& context, EnemyPool& enemies, Enemy& prefix,
                    BossAllocationContext& allocation, ProjectilePools& projectiles, const PlayerState& player,
-                   DialogueServices& services, unsigned precision, PatternParameters& parameters, ItemPool& items,
+                   DialogueServices& services, unsigned precision, StageState& parameters, ItemPool& items,
                    Random& random, GameMath& math) {
     using crt_sse2::bits;
     auto& f = state.fields;

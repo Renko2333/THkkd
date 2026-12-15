@@ -13,9 +13,9 @@
 #include "core/stages/Stage3BossTimelineContext.hpp"
 #include "core/stages/Stage3BossTimelineArithmetic.hpp"
 namespace kaikeidou {
-inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
-    StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,StageResourceContext& resources,
+inline void stage3_boss_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,PlayerState& player,StageState& p,BossPhaseContext& phase,BossStageContext& context,
+    StagePatternContext& extra,Stage3BossTimelineContext& extended,StageState& death,StageResourceContext& resources,
     Random& random,RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
     (void)player;(void)resources;(void)platform;
     using namespace stage3_boss_timeline_detail;using Number=binary_float::Number;
@@ -41,7 +41,7 @@ inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
         if(timeline.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(3));enemy().behavior = 55;enemy().position.x = c(0x6d1bb8);enemy().position.y = c(0x6d1b38);enemy().parameters.values[0] = c(0x6d3168);enemy().parameters.values[1] = 0;}
         else if(timeline.frame==40)services.begin_boss_effect();
         else if(timeline.frame==80)enemy().behavior = 0;
-        else if(timeline.frame==130){timeline.subphase=1;timeline.frame=0;p.game_frame=0;}
+        else if(timeline.frame==130){timeline.subphase=1;timeline.frame=0;p.frame=0;}
         break;
     case 1:
         if(timeline.frame==10){services.configure_phase(0,30,extra.boss_hp_multiplier*12000u,0xfffffff6u);enemy().behavior = 56;
@@ -146,7 +146,7 @@ inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
             }
         }break;
     case 8:if(timeline.frame==32)services.retire_boss(0);else if(timeline.frame==196)services.dialog(6);break;
-    case 9:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.game_frame=0;services.change_stage_resources(death.stage);}break;
+    case 9:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.frame=0;services.change_stage_resources(death.stage);}break;
     }
 }
 }

@@ -10,7 +10,7 @@ struct EnemyLaterDivisionByZero : std::domain_error {
     EnemyLaterDivisionByZero() : std::domain_error("Enemy 21 firing period is zero") {}
 };
 inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectilePools& projectiles,
-    std::uint64_t player_x, std::uint64_t player_y, PatternParameters& parameters,
+    std::uint64_t player_x, std::uint64_t player_y, StageState& parameters,
     Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);

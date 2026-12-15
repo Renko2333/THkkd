@@ -7,7 +7,7 @@ inline void Engine::closing(){
    if(enemy().kind-10u==7&&character()==1){enemy_at(integer(0)).behavior = 0;enemy_at(integer(0)).contactDisabled = 1;enemy_at(integer(0)).animation = 0;}}
   else if(frame()==32){if(enemy().kind-10u==7){if(character()==0)effect_at(1,{{0,0,0}},constant(0x6d1a60),constant(0x6d1a90));else if(character()==1&&enemy_at(integer(0)).active==1){enemy_at(integer(0)).hp = 0;enemy_at(integer(0)).drops = 0;enemy_at(integer(0)).active = 0;const auto y=enemy_at(integer(0)).position.y,x=enemy_at(integer(0)).position.x;effect_at(1,{{0,0,0}},x,y);}}services.retire_boss(0);}
   else if(frame()==256)s.runtime.ending.fade=1;
-  else if(frame()==511){services.pause_background();services.stop_music();s.runtime.outer_scene=10;services.return_to_title(fire.replay_variant);services.initialize_title_visuals();}
+  else if(frame()==511){services.pause_background();services.stop_music();services.return_to_title(fire.replay_variant);services.initialize_title_visuals();}
   return;
  }
  if(t().subphase!=3)return;

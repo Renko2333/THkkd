@@ -7,7 +7,7 @@
 #include "core/entities/EnemyPool.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState&,
- PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage5_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::uint64_t o){return m.q(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  const auto approach=[&](std::uint64_t& o,std::uint64_t target,std::uint64_t divisor){o = stage5_boss_early_approach(o,target,divisor,m.precision);};
  if(behavior==90){approach(e.position.x,e.parameters.values[0],e.parameters.values[2]);approach(e.position.y,e.parameters.values[1],e.parameters.values[2]);approach(e.parameters.values[2],constant(0x6d1a40),constant(0x6b25f8));return;}

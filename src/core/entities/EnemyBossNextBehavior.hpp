@@ -15,7 +15,7 @@ inline void update_twenty_second_enemy(Enemy& enemy,RandomPrecision precision){
     }else enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[2]),working));
 }
 inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
-    std::uint64_t player_x,std::uint64_t player_y,const PatternParameters& parameters,Random& random,
+    std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,
     RandomPrecision precision,GameMath& math,BossStageServices& services){
     using namespace binary_float;const auto working=static_cast<unsigned>(precision);
     const auto signed_word=[](std::uint32_t value){return value>>31?std::int64_t(value)-0x100000000ll:std::int64_t(value);};

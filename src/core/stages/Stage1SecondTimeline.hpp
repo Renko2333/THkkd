@@ -12,8 +12,8 @@ namespace stage1_second_detail {
 inline std::int64_t signed_word(std::uint32_t value) { return value >> 31 ? std::int64_t(value) - 0x100000000ll : value; }
 template<class T> inline T select(std::uint32_t difficulty, const std::array<T,6>& values) { return values[difficulty < 6 ? difficulty : 3]; }
 }
-inline void stage1_second_segment(StageTimeline& timeline, EnemyPool& enemies, ProjectilePools& projectiles,
-    EffectPool& effects, PatternParameters& parameters, BossPhaseContext& phase, BossStageContext& context,
+inline void stage1_second_segment(StageState& timeline, EnemyPool& enemies, ProjectilePools& projectiles,
+    EffectPool& effects, StageState& parameters, BossPhaseContext& phase, BossStageContext& context,
     Random& random, GameMath& math, RandomPrecision precision, BossStageServices& services) {
     using namespace binary_float;
     using stage1_second_detail::signed_word;
@@ -40,7 +40,7 @@ inline void stage1_second_segment(StageTimeline& timeline, EnemyPool& enemies, P
             enemy.behavior = 14;enemy.position.x = 0x4068000000000000ull;enemy.position.y = 0xc03e000000000000ull;
             enemy.parameters.values[0] = 0x4068000000000000ull;enemy.parameters.values[1] = 0x4054000000000000ull;
         } else if(timeline.frame==10) services.begin_boss_effect();
-        else if(timeline.frame==60) { timeline.subphase=1;timeline.frame=0;parameters.game_frame=0;transition_effect(0x4054000000000000ull); }
+        else if(timeline.frame==60) { timeline.subphase=1;timeline.frame=0;parameters.frame=0;transition_effect(0x4054000000000000ull); }
         break;
     case 1:
         if(timeline.frame==1) {
@@ -125,7 +125,7 @@ inline void stage1_second_segment(StageTimeline& timeline, EnemyPool& enemies, P
             enemy.parameters.values[1] = 0xc064000000000000ull;enemy.parameters.values[2] = 0x4046800000000000ull;enemy.parameters.values[3] = 0x4041800000000000ull;
             enemy.age = 0;enemy.behavior = 17;
         } else if(timeline.frame==114)services.retire_boss(2);
-        else if(timeline.frame==128){++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.game_frame=0;}
+        else if(timeline.frame==128){++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.frame=0;}
         break;
     default:break;
     }

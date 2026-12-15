@@ -10,7 +10,7 @@
 #include "core/entities/BossStageContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
- const BossPhaseContext& phase,BossStageContext& boss,const PlayerState& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
+ const BossPhaseContext& phase,BossStageContext& boss,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage5_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};
  if(behavior==75){auto& s=pool.secondary.at(index);
   if(s.phase==0)s.radius = stage5_boss_early_approach(s.radius,s.targetRadius,constant(0x6d1a40),m.precision);
@@ -23,19 +23,19 @@ inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint3
  const auto speed=[&](std::uint32_t scale,std::uint32_t base,std::uint32_t second_scale){const auto first_sine=math.sine(boss.extra_reals[0]);const auto first=m.store(m.add(m.mul(first_sine,m.c(scale)),m.c(base)));const auto second_sine=math.sine(boss.extra_reals[1]);return m.store(m.add(m.mul(second_sine,m.c(second_scale)),m.q(first)));};
  const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y,std::uint64_t velocity,std::uint64_t angle){emit_projectiles(pool,{{kind,group,color,0,255,1,41},x,y,1,0,velocity,angle,1,1},player.position.x,player.position.y,p,random,precision,math);};
  const auto phase_step=[&](std::uint32_t first,std::uint32_t second){boss.extra_reals[0]=m.store(m.add(m.q(boss.extra_reals[0]),m.c(first)));boss.extra_reals[1]=m.store(m.add(m.q(boss.extra_reals[1]),m.c(second)));};
- if(behavior==76||behavior==77){b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.values[0])));const auto first_period=behavior==76?8u:b.counters[0];if(!remainder(p.game_frame,first_period)){
+ if(behavior==76||behavior==77){b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.values[0])));const auto first_period=behavior==76?8u:b.counters[0];if(!remainder(p.frame,first_period)){
    const auto velocity=speed(behavior==76?0x6d18b0:0x6d19d8,behavior==76?0x6d1f50:0x6d3078,behavior==76?0x6d18e0:0x6d24e0);bool odd=false;if(behavior==77){odd=(b.counters[1]&1u)!=0;b.counters[1] = b.counters[1]+1;}
    emit(odd?0:1,odd?2:1,odd?std::array<std::uint32_t,3>{{0,230,230}}:std::array<std::uint32_t,3>{{0,255,255}},b.position.x,0,velocity,constant(0x6d1b60));phase_step(0x6d2ad0,behavior==76?0x6d24e0:0x6d31e0);
   }
-  if((behavior==77||p.difficulty==1)&&!remainder(p.game_frame,behavior==76?10u:b.counters[2])){emit(4,3,{{255,190,64}},b.position.x,0,b.values[1],constant(0x6d1b60));b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(0x6d2538)));}
+  if((behavior==77||p.difficulty==1)&&!remainder(p.frame,behavior==76?10u:b.counters[2])){emit(4,3,{{255,190,64}},b.position.x,0,b.values[1],constant(0x6d1b60));b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(0x6d2538)));}
   const auto x=crt_sse2::real(b.position.x);if(x<=-25.||x>=409.)b.state = 0;return;
  }
  if(behavior!=78)THKKD_THROW((std::out_of_range("Stage5 early projectile outside73..78")));const auto raw_side=b.counters[3];const auto side=raw_side<3?raw_side:3u;const bool horizontal=(side&1u)==0;auto& coordinate=horizontal?b.position.x:b.position.y;
  coordinate = m.store(side<2?m.add(m.q(coordinate),m.c(horizontal?0x6d2660:0x6d25a8)):m.sub(m.q(coordinate),m.c(horizontal?0x6d2660:0x6d25a8)));
  const auto angle=side==0?constant(0x6d1b60):side==1?constant(0x6d1860):side==2?constant(0x6d1de0):0;
  const auto x=[&](){return horizontal?b.position.x:side==1?constant(0x6d1cb0):0;};const auto y=[&](){return horizontal?(side==2?constant(0x6d19a0):0):b.position.y;};
- if(!remainder(p.game_frame,horizontal?6u:5u)){const auto velocity=speed(0x6d1f78,0x6d31d8,0x6d24e0);const bool odd=(b.counters[1]&1u)!=0;b.counters[1] = b.counters[1]+1;emit(odd?0:1,odd?2:1,odd?std::array<std::uint32_t,3>{{0,230,230}}:std::array<std::uint32_t,3>{{0,255,255}},x(),y(),velocity,angle);phase_step(0x6d2630,0x6d2b90);}
- if(!remainder(p.game_frame,horizontal?8u:7u)){emit(4,3,{{255,190,64}},x(),y(),b.values[1],angle);b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(0x6d2538)));}
+ if(!remainder(p.frame,horizontal?6u:5u)){const auto velocity=speed(0x6d1f78,0x6d31d8,0x6d24e0);const bool odd=(b.counters[1]&1u)!=0;b.counters[1] = b.counters[1]+1;emit(odd?0:1,odd?2:1,odd?std::array<std::uint32_t,3>{{0,230,230}}:std::array<std::uint32_t,3>{{0,255,255}},x(),y(),velocity,angle);phase_step(0x6d2630,0x6d2b90);}
+ if(!remainder(p.frame,horizontal?8u:7u)){emit(4,3,{{255,190,64}},x(),y(),b.values[1],angle);b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(0x6d2538)));}
  const auto v=crt_sse2::real(coordinate);if(side<2?v>=(horizontal?409.:473.):v<=-25.)b.state = 0;
 }
 }

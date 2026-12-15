@@ -231,7 +231,6 @@ void GameSession::apply_resources() {
     world_.shots = {};
     world_.options = initial_options_;
     reset_player_options(world_.options,player,world_.options_context,0,item_pickup_detail::power_level(s.power,24));
-    synchronize();
 }
 
 bool GameSession::start_section() {
@@ -240,7 +239,6 @@ bool GameSession::start_section() {
     if (tape_.run.section != 0 && tape_.run.stage != 7) {
         preparing_ = true;
         world_.savedata.options[0] = 1;
-        synchronize();
         speed(true);
         return true;
     }
@@ -250,7 +248,7 @@ bool GameSession::start_section() {
 
 bool GameSession::prepare_section() {
     const auto& spec = tape_.run;
-    const auto& l = world_.lifecycle;
+    const auto& l = world_.stage;
     auto& input = host_.direct_motion.buf;
     input.keys.fill(0);
     input.pad_state = 0;
@@ -279,7 +277,7 @@ bool GameSession::prepare_section() {
         }
     } else {
         input.keys[44] = 1;
-        input.keys[29] = world_.fire.fire_lock && !(world_.replay.cursor & 1);
+        input.keys[29] = world_.dialogue.fields.line && !(world_.replay.cursor & 1);
     }
     return step() || fail("练习准备中断");
 }

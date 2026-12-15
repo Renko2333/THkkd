@@ -11,8 +11,8 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     const auto& state = world.dialogue;
     const auto& f = state.fields;
     const auto& assets = world.assets;
-    const auto character = world.lifecycle.character;
-    const auto scene = world.lifecycle.scene;
+    const auto character = world.stage.character;
+    const auto scene = world.stage.scene;
     const auto speaker = f.speaker;
     const auto sprite = [&](double x, double y, double scale, std::uint32_t handle) {
         const auto shift = [precision](double x, double offset, double shake) {
@@ -83,7 +83,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     }
     if (state.titleTicks) {
         q.set_blend(1, state.titleOpacity);
-        sprite(320, 352, 1.0, assets.bossNames[world.lifecycle.stage]);
+        sprite(320, 352, 1.0, assets.bossNames[world.stage.stage]);
     }
     q.set_blend(1, 128);
     sprite(192, 376, 1.0, assets.dialoguePanel);

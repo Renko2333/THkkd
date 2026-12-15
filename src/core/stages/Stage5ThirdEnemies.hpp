@@ -7,7 +7,7 @@
 #include "core/stages/StageResourceContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
-    PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
     using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};
     const auto q=[&](std::uint64_t at){return m.q(at);};const auto put=[&](std::uint64_t& at,binary_float::Number value){at = m.store(value);};
     const auto age=[&](){return signed_word(e.age);};

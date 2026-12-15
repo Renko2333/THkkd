@@ -10,7 +10,7 @@
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
-    ProjectilePools& pool,PlayerState& player,PatternParameters& p,BossStageContext& context,
+    ProjectilePools& pool,PlayerState& player,StageState& p,BossStageContext& context,
     const EnemyDamageContext& protection,Random& random,RandomPrecision precision,GameMath& math,ExBossEnemyServices& services){
     using namespace ex_boss_enemies_detail;
     const Arithmetic m{static_cast<unsigned>(precision)};

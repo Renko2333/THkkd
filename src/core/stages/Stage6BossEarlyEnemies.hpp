@@ -8,7 +8,7 @@
 #include "core/entities/EnemyDeathContext.hpp"
 namespace kaikeidou {
 inline void update_stage6_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,
- PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services){
+ StageState& p,Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services){
  using namespace stage6_boss_early_detail;const Arithmetic m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t off){return m.q(off);};const auto put=[&](std::uint64_t& off,binary_float::Number value){off = m.store(value);};const auto value=[&](std::uint64_t off){return crt_sse2::real(off);};
  const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.position.x),q(e.position.x)));const auto dy=m.store(m.sub(m.q(player.position.y),q(e.position.y)));return math.atan2(dy,dx);};
  if(behavior==109||behavior==110){

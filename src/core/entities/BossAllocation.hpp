@@ -7,7 +7,7 @@
 
 namespace kaikeidou {
 inline std::int32_t allocate_boss(EnemyPool& pool,BossAllocationContext& allocation,BossPhaseContext& phase,
-    EnemyDeathContext& death,EnemyDamageContext& damage,std::uint32_t id) {
+    StageState& death,EnemyDamageContext& damage,std::uint32_t id) {
     for(std::size_t index=0;index<pool.enemies.size();++index) {
         auto& enemy=pool.enemies[index];if(enemy.active!=0)continue;
         enemy.active = 1;enemy.kind = id+10u;enemy.age = 0;

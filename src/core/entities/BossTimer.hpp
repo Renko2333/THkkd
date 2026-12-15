@@ -6,7 +6,7 @@
 #include "core/player/OptionsMotion.hpp"
 #include "core/player/PlayerOptions.hpp"
 namespace kaikeidou{
-inline void update_boss_timer(BossPhaseContext& phase,EnemyDeathContext& death,EnemyDamageContext& damage,
+inline void update_boss_timer(BossPhaseContext& phase,StageState& death,EnemyDamageContext& damage,
     BossPresentationContext& presentation,EnemyDeathServices& services,unsigned precision){
     if(phase.result_timer!=0)--phase.result_timer;
     if(death.boss_state==0)return;

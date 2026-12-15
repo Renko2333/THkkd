@@ -6,7 +6,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
- std::uint64_t player_x,std::uint64_t player_y,PatternParameters& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
  using namespace binary_float;using namespace stage3_enemy_early_detail;
  const auto bits=static_cast<unsigned>(precision);
  const auto c=[](std::uint32_t a){return binary64(constant(a));};

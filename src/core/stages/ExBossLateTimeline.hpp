@@ -18,9 +18,9 @@
 #include "core/stages/ExBossLateTimelinePhase20Sanae.hpp"
 #include "core/stages/ExBossLateTimelineClosing.hpp"
 namespace kaikeidou {
-inline void ex_boss_late_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,PlayerState& player,
-    PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
-    StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,const std::uint32_t& character,
+inline void ex_boss_late_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,PlayerState& player,
+    StageState& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
+    StagePatternContext& extra,Stage3BossTimelineContext& extended,StageState& death,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossLateTimelineServices& services,ItemPool& items,BossPresentationContext& presentation,
     StageResourceContext& background,EffectShake& shake,Stage6RuntimeContext& runtime,PlayerShotFireInput& input,
     const std::array<std::uint32_t,5>& bindings,const PlayerShotFireContext& fire){

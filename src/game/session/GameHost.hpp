@@ -15,7 +15,6 @@
 
 namespace kaikeidou {
 
-class GameStartEntryMemory;
 class GameHost final : public SaveIO, public StageBackgroundServices, public MusicPresentationServices {
     using U = std::uint32_t;
     GameState& world_;
@@ -34,7 +33,6 @@ class GameHost final : public SaveIO, public StageBackgroundServices, public Mus
     bool try_data_path(std::string_view name, std::string& out_path) const;
 
 public:
-    GameStartEntryMemory* memory = nullptr;
     RecoveredGameMath math;
     unsigned frames = 0;
     bool exiting = false;

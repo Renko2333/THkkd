@@ -12,6 +12,11 @@ struct MovementInput {
     std::array<std::uint32_t, 4> directions{};
     std::uint32_t slow = 0;
 };
+inline void faceMovement(PlayerState& player, bool left, bool right) {
+    if (left) player.sprite += 8u;
+    else if (right) player.sprite += 4u;
+}
+
 inline void update_movement(PlayerState& player, MovementInput input, unsigned precision) {
     if (player.state == 1) return;
     auto& left = input.directions[0];
@@ -21,8 +26,7 @@ inline void update_movement(PlayerState& player, MovementInput input, unsigned p
     if (left && right) left = right = 0;
     if (up && down) up = down = 0;
     const auto positive = [](std::uint32_t value) { return value && !(value >> 31); };
-    if (positive(left)) player.sprite += 8u;
-    else if (positive(right)) player.sprite += 4u;
+    faceMovement(player, positive(left), positive(right));
     const auto horizontal = left ? -1 : (right ? 1 : 0);
     const auto vertical = up ? -1 : (down ? 1 : 0);
     const bool diagonal = horizontal && vertical;

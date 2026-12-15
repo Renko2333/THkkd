@@ -59,7 +59,7 @@ inline void initialize(GameStartEntryRefs& r,GameStartEntryMemory& memory,std::u
  control_stage_movies(1,r.resources,api);memory.reconcile();memory.byte(0xa7e5ec,255);
 }
 }
-inline void initialize_game_start(GameStartEntryRefs& refs,GameStartEntryGaps& gaps,GameStartEntryReplayContext& replay,std::uint32_t parameter,bool replay_variant,unsigned precision,GameMath& math,GameStartEntryServices& services,const GameStartEntryMemoryExtensions& extensions={}){
+inline void initialize_game_start(GameStartEntryRefs& refs,GameStartEntryGaps& gaps,ReplayState& replay,std::uint32_t parameter,bool replay_variant,unsigned precision,GameMath& math,GameStartEntryServices& services,const GameStartEntryMemoryExtensions& extensions={}){
  GameStartEntryMemory memory(refs.random);bind_game_start_entry(memory,refs,gaps,replay,replay_variant);for(const auto& extra:extensions)memory.bind_bytes(extra.address,extra.data,extra.size);memory.seal();game_start_entry_detail::initialize(refs,memory,parameter,replay_variant,precision,math,services);
 }
 }

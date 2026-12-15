@@ -2,7 +2,7 @@
 #pragma once
 #include "core/runtime/GameStartEntryMemory.hpp"
 namespace kaikeidou {
-inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRefs& r,GameStartEntryGaps& g,GameStartEntryReplayContext& replay,bool replay_variant){
+inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRefs& r,GameStartEntryGaps& g,ReplayState& replay,bool replay_variant){
  memory.bind(0xa8cd68,r.player);
  memory.bind(0xa87fe8,r.enemies.enemies);
  memory.bind(0xa7a234,r.enemies.next_id);
@@ -168,31 +168,15 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa73550,r.runtime.effect_prefix.data);
  memory.bind(0xb3e350,r.runtime.vectors.data);
  if(replay_variant){
-  memory.bind(0xb43100,replay.buffer_address);
   memory.bind(0xb4310c,replay.mode);
   memory.bind(0xb43110,replay.cursor);
-  memory.bind(0xb43255,replay.metadata_mode);
-  memory.bind(0xb43288,replay.filename_bytes);
-  memory.bind(0xb433b3,replay.file_table_tail);
-  memory.bind(0xb4337f,replay.file_names);
-  memory.bind(0xb43800,replay.destinations);
-  memory.bind(0xb43900,replay.bytes_read);
-  memory.bind(0xb43904,replay.metadata_index);
-  memory.bind(0xb4390c,replay.metadata_bytes_read);
-  memory.bind(0xb43940,replay.file_selected);
-  memory.bind(0xb43a00,replay.accumulated_score);
-  memory.bind(0xb43a04,replay.practice_record);
   memory.bind(0xb43a08,replay.count);
-  memory.bind(0xb43c08,replay.checksum_word);
-  memory.bind(0xb43c0c,replay.checksum_sum);
-  memory.bind(0xb43c14,replay.name_second);
   memory.bind(0xb4310c,r.pause.replay_mode);
   memory.bind(0xb4310c,r.fire.replay_mode);
   memory.bind(0xb4310c,r.boss_phase.replay_mode);
   memory.bind(0xb4310c,r.dialogue_context.replay_mode);
   memory.bind(0xb43110,r.pause.replay_cursor);
   memory.bind(0xb43a08,r.pause.replay_count);
-  for(auto& allocation:replay.allocations)memory.bind_bytes(allocation.address,allocation.bytes.data(),allocation.bytes.size());
  }
 }
 }

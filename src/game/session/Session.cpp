@@ -6,14 +6,13 @@
 namespace kaikeidou {
 
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend, RenderQueue& queue,
-                              DirectMotionState& input)
+                              DirectMotionState& input, const ReplayData& tape)
     : host(world, root, backend, queue, input), memory(world.random),
       view(world.references(), world.ex_vectors, world.fire.fire_lock, world.fire.replay_buttons,
            playback, world.savedata.bindings, world.scene.logical_input),
       gameplay(world.references(), view, memory, world.frame, world.scene, world.collision,
-               host, host.math, 24, presentation) {
+               host, host.math, 24, input, tape.inputs, world.replay.cursor) {
     world.prepare_frame(true);
-    world.replay.allocations.push_back({0x2000000u, std::vector<std::uint8_t>(maxReplaySteps)});
     auto refs = world.references();
     bind_game_start_entry(memory, refs, world.gaps, world.replay, true);
     auto extra = outer_scene_extensions(refs, world.scene, world.collision, world.ending, world.assets,
@@ -22,9 +21,6 @@ GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend
     bind_gameplay_hud_tail(memory, world.hud);
     memory.bind(0xb3e3e0, world.ex_vectors.data);
     host.memory = &memory;
-    gameplay.move_player = [this] {
-        move_player(host.direct_motion, memory, gameplay.physical, true, 24);
-    };
     for (auto region : memory.regions()) memory.clear(region[0], region[1]);
     initialize_menu_replay_shared_cold(memory);
     world.music.current_track = ~0u;
@@ -33,7 +29,7 @@ GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend
 }
 
 GameSession::GameSession(const std::string& root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input)
-    : runtime_(std::make_unique<Runtime>(root, backend, queue, input)),
+    : runtime_(std::make_unique<Runtime>(root, backend, queue, input, tape_)),
       world_(runtime_->world), host_(runtime_->host) {}
 
 GameSession::~GameSession() = default;
@@ -113,13 +109,10 @@ bool GameSession::init(unsigned stage) {
     m.word(0xb3e2ec, stage);
     m.word(0xa87f30, stage == 7 ? s.challenge : stage);
     m.word(0xa7e618, practice);
-    m.word(0xb43100, world_.replay.allocations.front().address);
     m.word(0xb4310c, playing());
     m.word(0xb43a08, playing() ? tape_.count : 0);
     m.word(0xb43a00, 0);
-    m.word(0xb43a04, practice);
     m.word(0xb41215, 0);
-    m.word(0xb43255, 0);
     m.word(0xa8ce58, 99);
     host_.reset_media();
     auto refs = world_.references();
@@ -153,6 +146,7 @@ bool GameSession::record(const RunSpec& run) {
     error_.clear();
     tape_.run = run;
     tape_.format = ReplayFormat::Structured;
+    tape_.inputs.resize(maxReplaySteps);
     allocate_checkpoints();
     if (!init(run.stage)) return false;
     if (run.mode == GameMode::Training) return start_section();
@@ -165,8 +159,6 @@ bool GameSession::play(const std::string& path, unsigned index) {
     if (!load_replay(path, tape_, int(index))) return fail("录像格式或校验无效");
     input_ = InputSource::Replay;
     selected_ = index;
-    auto& storage = world_.replay.allocations.front().bytes;
-    std::copy(tape_.inputs.begin(), tape_.inputs.end(), storage.begin());
     host_.direct_motion.replay_entries = std::move(tape_.motion);
     if (tape_.format == ReplayFormat::Structured) return restore_start(false);
 
@@ -303,9 +295,8 @@ unsigned GameSession::progress() const {
 }
 
 std::string GameSession::write(const std::string& path, const std::array<char,8>& name) {
-    auto& input = world_.replay.allocations.front().bytes;
-    tape_.inputs.assign(input.begin(), input.begin() + world_.replay.cursor);
-    tape_.inputs.push_back(0);
+    tape_.inputs.resize(world_.replay.cursor + 1);
+    tape_.inputs.back() = 0;
     tape_.motion = std::move(host_.direct_motion.recorded_entries);
     tape_.count = unsigned(tape_.inputs.size());
     tape_.checkpoints.resize(captured_);

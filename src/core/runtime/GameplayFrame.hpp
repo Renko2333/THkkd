@@ -1,7 +1,6 @@
 // 已恢复六面、EX和Omniverse的共同逻辑/展示帧；外层负责输入发布、Replay尾及帧递增。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/frontend/ReplayGameplayInputCounterAdapter.hpp"
 #include "core/entities/EnemyOpeningBehavior.hpp"
 #include "core/entities/BasicProjectileBehavior.hpp"
 #include "core/entities/EnemySecondBehavior.hpp"
@@ -225,13 +224,13 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         kaikeidou::update_player_options(state->options, player, state->options_context, options_input, static_cast<unsigned>(precision), math);
         kaikeidou::update_player_shots(state->shots, state->options, state->enemies, state->options_context, precision, math,
             boss_world ? &state->boss.stage.enemy_prefix : nullptr,&player);
-        frame_context.replay_counter.begin_fire();
+        frame_context.gameplay_memory.reconcile();
         kaikeidou::fire_player_shots(state->shots, player, state->options, state->enemies, firing, frame_context.replay_counter, state->projectiles.sound_triggers, math, precision);
         frame_context.gameplay_memory.reconcile();
         if(action_world) {
             auto& bomb_context=frame_context.bomb_context;
             bomb_context.bomb_binding=state->bindings[5];bomb_context.screen_tint=lifecycle.flash;
-            frame_context.replay_counter.begin_bomb();
+            frame_context.gameplay_memory.reconcile();
             kaikeidou::update_player_bombs(player,state->action.bombs,bomb_context,firing,state->boss.phase,
                 state->boss.protection,state->enemies,state->shake,random,frame_context.replay_counter,math,static_cast<unsigned>(precision));
             frame_context.gameplay_memory.reconcile();

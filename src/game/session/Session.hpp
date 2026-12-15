@@ -64,10 +64,10 @@ private:
     bool continue_game();
     bool restart_requested_ = false;
     struct Runtime;
+    ReplayData tape_;
     std::unique_ptr<Runtime> runtime_;
     GameState& world_;
     GameHost& host_;
-    ReplayData tape_;
     ReplayData indexed_;
     SaveData previous_{};
     std::uint32_t previous_seed_ = 0;

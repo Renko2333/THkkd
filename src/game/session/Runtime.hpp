@@ -9,9 +9,8 @@ struct GameSession::Runtime {
     GameStartEntryMemory memory;
     bool playback = false;
     GameplayFrameWorldView view;
-    GameplayFramePresentationRegisters presentation;
     GameplayHostContext gameplay;
 
-    Runtime(const std::string&, IPlatformBackend*, RenderQueue&, DirectMotionState&);
+    Runtime(const std::string&, IPlatformBackend*, RenderQueue&, DirectMotionState&, const ReplayData&);
 };
 }

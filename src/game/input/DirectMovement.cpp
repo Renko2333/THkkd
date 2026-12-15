@@ -36,4 +36,39 @@ bool apply_direct_movement(DirectMotionState& motion, std::uint64_t& x, std::uin
     return true;
 }
 
+void move_player(DirectMotionState& motion, PlayerState& player, std::array<std::uint32_t, 16>& counters,
+                 const std::array<std::uint32_t, 9>& bindings, std::uint32_t& buttons,
+                 const std::vector<std::uint8_t>& samples, std::uint32_t cursor, bool playback) {
+    MovementInput input;
+    if (playback) {
+        buttons = samples[cursor];
+        input = replay_movement(buttons);
+    } else {
+        input = live_movement(counters, bindings, buttons);
+    }
+
+    const auto previous = player.position;
+    update_movement(player, input, 24);
+    if (!motion.buf.touch_enabled && !motion.buf.replay_has_motion) return;
+    if (motion.buf.touch_enabled) sync_direct_speeds(motion, player.fastSpeed, player.slowSpeed);
+    auto& at = player.position;
+    const auto speed = input.slow ? player.slowSpeed : player.fastSpeed;
+    if (!apply_direct_movement(motion, at.x, at.y, previous.x, previous.y, speed, player.state == 1, cursor, playback))
+        return;
+
+    using namespace movement_detail;
+    const auto dir = direction_from_delta(real_quad(at.x) - real_quad(previous.x), real_quad(at.y) - real_quad(previous.y));
+    if (playback) {
+        if (!(buttons & 6u)) buttons |= dir.left ? 2u : dir.right ? 4u : 0u;
+        if (!(buttons & 8u) && dir.down) buttons |= 1u;
+    } else {
+        const auto set = [&](unsigned action, unsigned opposite, bool moving) {
+            auto& count = counters[bindings[action]];
+            if (moving && !counters[bindings[opposite]] && !count) count = 1;
+        };
+        set(0, 1, dir.left);
+        set(1, 0, dir.right);
+        set(3, 2, dir.down);
+    }
+}
 }

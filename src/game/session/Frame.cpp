@@ -41,7 +41,7 @@ bool GameSession::simulate() {
     w.lifecycle.subphase = context.timeline.subphase;
     synchronize();
     if (!playing())
-        w.replay.allocations.front().bytes[w.replay.cursor] = static_cast<std::uint8_t>(w.fire.replay_buttons);
+        tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.fire.replay_buttons);
     ++w.replay.cursor;
     ++w.patterns.game_frame;
     synchronize();

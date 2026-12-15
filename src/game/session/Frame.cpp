@@ -24,7 +24,7 @@ void GameSession::play_effects() {
     for (unsigned i = 0; i < flags.size(); ++i) {
         if (flags[i] != 1) continue;
         auto handle = world_.assets.sounds[i];
-        if (host_.invoke({MenuSceneApi::check_sound, {handle}, {}, {}}).eax) host_.stop_sound(handle);
+        if (host_.sound_playing(handle)) host_.stop_sound(handle);
         host_.play_sound(handle, 1, 1);
     }
 }

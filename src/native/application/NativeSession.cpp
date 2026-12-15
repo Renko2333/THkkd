@@ -94,7 +94,7 @@ bool NativeSession::start() {
     backend_.clear_runtime_resources();
     input_.clear_transient();
     renderer_.invalidate_serial();
-    running_ = core_.start(saves_, &backend_) == 0;
+    running_ = core_.start(saves_, backend_) == 0;
     if (!running_) {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s", core_.last_error().c_str());
         return false;

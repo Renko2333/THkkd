@@ -5,7 +5,7 @@
 
 namespace kaikeidou {
 
-GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend, RenderQueue& queue,
+GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
     : host(world, root, backend, queue, input), memory(world.random),
       view(world.references(), world.ex_vectors, world.fire.fire_lock, world.fire.replay_buttons,
@@ -26,7 +26,7 @@ GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend
     memory.seal();
 }
 
-GameSession::GameSession(const std::string& root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input)
+GameSession::GameSession(const std::string& root, IPlatformBackend& backend, RenderQueue& queue, DirectMotionState& input)
     : runtime_(std::make_unique<Runtime>(root, backend, queue, input, tape_)),
       world_(runtime_->world), host_(runtime_->host) {}
 

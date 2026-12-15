@@ -1,14 +1,13 @@
 // 常驻单字形图集与文本宽度测量；消除逐串 Canvas 分配、JSON.stringify 与 getImageData 回读。
 const family = '"Microsoft YaHei","Noto Sans CJK SC","PingFang SC",Arial,"Thkkd Unifont",sans-serif';
 export const defaultFont = () => ({ size: 16, weight: 400, edge: 0, antialias: false, italic: false });
-export function fontStyle(args) {
-  const signed = value => value | 0, type = signed(args[2]), thick = signed(args[1]);
+export function fontStyle(size, thickness, type) {
   return {
-    size: Math.max(1, signed(args[0])),
-    weight: thick <= 4 ? 400 : Math.min(900, thick * 100),
-    edge: type & 1 ? Math.max(1, signed(args[4])) : 0,
+    size,
+    weight: thickness <= 4 ? 400 : Math.min(900, thickness * 100),
+    edge: type & 1,
     antialias: type >= 2,
-    italic: !!args[5],
+    italic: false,
   };
 }
 

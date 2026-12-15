@@ -13,7 +13,7 @@ class RenderQueue;
 
 class GameSession {
 public:
-    GameSession(const std::string& root, IPlatformBackend*, RenderQueue&, DirectMotionState&);
+    GameSession(const std::string& root, IPlatformBackend&, RenderQueue&, DirectMotionState&);
     ~GameSession();
     GameState& world() { return world_; }
     GameHost& host() { return host_; }

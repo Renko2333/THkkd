@@ -1,6 +1,7 @@
 #pragma once
 #include "game/session/GameHost.hpp"
 #include "game/session/Session.hpp"
+#include "core/runtime/GameplayHostContext.hpp"
 
 namespace kaikeidou {
 struct GameSession::Runtime {
@@ -11,6 +12,6 @@ struct GameSession::Runtime {
     GameplayFrameWorldView view;
     GameplayHostContext gameplay;
 
-    Runtime(const std::string&, IPlatformBackend*, RenderQueue&, DirectMotionState&, const ReplayData&);
+    Runtime(const std::string&, IPlatformBackend&, RenderQueue&, DirectMotionState&, const ReplayData&);
 };
 }

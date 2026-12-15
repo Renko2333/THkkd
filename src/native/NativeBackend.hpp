@@ -16,20 +16,25 @@ namespace thkkd {
 
 class NativeBackend final : public kaikeidou::IPlatformBackend {
 public:
-    NativeBackend(kaikeidou::GameRunner& core,
-                    AssetStore& assets,
-                    GlRenderer& renderer,
-                    TextAtlas& text,
-                    AudioEngine& audio);
+    NativeBackend(kaikeidou::GameRunner& core, AssetStore& assets, GlRenderer& renderer, TextAtlas& text,
+                  AudioEngine& audio);
     ~NativeBackend() override;
 
-    std::int32_t platform_call(
-        std::uint32_t api,
-        const std::uint32_t* args, std::uint32_t arg_count,
-        const std::string_view* texts, std::uint32_t text_count,
-        const std::uint8_t* bytes, std::uint32_t byte_count) override;
-
-    void read_div_handles(std::uint32_t* out, std::uint32_t count) override;
+    Handle loadGraph(std::string_view path) override;
+    void loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) override;
+    void releaseGraph(Handle graph) override;
+    Handle createFont(unsigned size, unsigned thickness, unsigned style) override;
+    unsigned textWidth(Handle font, std::string_view text) override;
+    Handle loadSound(std::string_view path) override;
+    void releaseSound(Handle sound) override;
+    void setVolume(Handle sound, unsigned volume) override;
+    void stopSound(Handle sound) override;
+    bool soundPlaying(Handle sound) override;
+    void playSound(Handle sound, unsigned type, bool restart) override;
+    void seekMovie(Handle movie, unsigned milliseconds) override;
+    void playMovie(Handle movie, unsigned mode) override;
+    void pauseMovie(Handle movie) override;
+    bool moviePlaying(Handle movie) override;
     void on_file_saved(const char* path) override;
 
     void transport(bool seeking, std::uint32_t handle, std::uint32_t music) override;
@@ -62,14 +67,12 @@ private:
 
     std::unordered_map<std::string, Image> images_;
     std::unordered_map<std::uint32_t, Movie> movies_;
-    std::vector<std::uint32_t> div_handles_;
     std::unordered_map<std::uint32_t, FontStyle> fonts_;
     std::unordered_map<std::uint32_t, std::uint32_t> sound_map_; // dx_handle -> audio_engine handle
 
     std::uint32_t next_handle_ = 1;
     bool seeking_ = false, suspended_ = false;
     void update_media();
-    int default_font_size_ = 16;
     std::string error_;
 
     Image image(const AssetEntry& entry, std::uint32_t restore_id = 0);

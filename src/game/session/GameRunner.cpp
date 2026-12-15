@@ -21,7 +21,7 @@ struct GameRunner::Impl {
 GameRunner::GameRunner() : impl_(std::make_unique<Impl>()) {}
 GameRunner::~GameRunner() { stop(); }
 
-int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
+int GameRunner::start(const std::string& save_root, IPlatformBackend& backend) {
     stop();
     reset_input();
     save_root_ = save_root;

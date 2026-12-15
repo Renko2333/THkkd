@@ -154,8 +154,6 @@
 namespace kaikeidou {
 template<class C>auto begin_pixel_frame(C& c,int)->decltype(c.render_gameplay(),void()){c.render_gameplay();}
 template<class C>void begin_pixel_frame(C&,...){ }
-template<class C>auto end_pixel_frame(C& c,int)->decltype(c.finish_gameplay_render(),void()){c.finish_gameplay_render();}
-template<class C>void end_pixel_frame(C&,...){ }
 
 // Context以引用提供下列状态和服务，与菜单/暂停使用相同生产对象。
 template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_context){
@@ -637,7 +635,6 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         frame_context.present_fps();
         const auto fade_before_presentation=state->stage6.ending.fade;
         if(full_six_world&&static_cast<std::int32_t>(fade_before_presentation)>0)++state->stage6.ending.fade;
-    end_pixel_frame(frame_context,0);
     return fade_before_presentation;
 }
 }

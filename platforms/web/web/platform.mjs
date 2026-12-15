@@ -4,7 +4,6 @@ import { PresentationStats } from './presentation-stats.mjs';
 import { TextRenderer, defaultFont, fontStyle } from './text.mjs';
 
 const normalized = name => name.replaceAll('\\', '/').replace(/^\.\//, '').replace(/^assets\//, '').toLowerCase();
-const signed = value => value | 0;
 
 export class Platform {
   constructor(canvas, emit) {
@@ -49,8 +48,6 @@ export class Platform {
     };
 
     this.next = 1;
-    this.defaultSize = 16;
-    this.divHandles = [];
     this.music = true;
     this.context = new AudioContext();
     this.bgmGain = this.context.createGain();
@@ -66,7 +63,7 @@ export class Platform {
     this.renderHeaderPtr = core._thkkd_render_header();
     this.renderer.bindWasm(core, this.renderHeaderPtr, this.textRenderer, (handle, defaultSize) => {
       const style = this.fonts.get(handle) || this.fonts.get(0);
-      const size = (handle !== 0 && this.fonts.has(handle)) ? style.size : (defaultSize || this.defaultSize);
+      const size = (handle !== 0 && this.fonts.has(handle)) ? style.size : (defaultSize || 16);
       return { style, size };
     });
   }
@@ -195,106 +192,110 @@ export class Platform {
     return failure || { state: this.context.state };
   }
 
-  call(api, a, t, bytes) {
-    const n = i => signed(a[i]);
-    switch (api) {
-    case 0x43c090: {
-      const asset = this.asset(t[0]), handle = this.next++;
-      if (asset.graph) {
-        const graph = asset.graph;
-        this.core._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
-      } else if (asset.archive) {
-        this.movies.open(handle, asset);
-      } else {
-        throw Error('图像格式无效：' + t[0]);
-      }
-      return handle;
+  loadGraph(path) {
+    const asset = this.asset(path), handle = this.next++;
+    if (asset.graph) {
+      const graph = asset.graph;
+      this.core._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
+    } else if (asset.archive) {
+      this.movies.open(handle, asset);
+    } else {
+      throw Error('图像格式无效：' + path);
     }
-    case 0x43c2c0: {
-      const asset = this.asset(t[0]);
-      this.divHandles = [];
-      for (let i = 0; i < a[0]; i++) {
-        const h = this.next++;
-        const x = (i % a[1]) * a[3], y = Math.floor(i / a[1]) * a[4], w = a[3], hpx = a[4];
-        const graph = asset.graph;
-        this.divHandles.push(h);
-        this.core?._thkkd_set_graph_meta(
-          h, graph.texId, w, hpx,
-          x / graph.width, y / graph.height, w / graph.width, hpx / graph.height,
-          graph.alpha ? 1 : 0, 0
-        );
-      }
-      return 0;
-    }
-    case 0x403e20: {
-      this.movies.close(a[0]);
-      this.core?._thkkd_remove_graph_meta(a[0]);
-      return 0;
-    }
-    case 0x432800: { const h = this.next++; this.fonts.set(h, fontStyle(a)); return h; }
-    case 0x432c20: return 0;
-    case 0x4331b0: this.defaultSize = n(0); return 0;
-    case 0x437bd0: case 0x437c20: {
-      const font = (api === 0x437c20 && a[0] !== 0 ? this.fonts.get(a[0]) : null) || this.fonts.get(0);
-      const size = api === 0x437c20 && a[0] !== 0 ? font.size : this.defaultSize;
-      return this.textRenderer.width(t[0], font, size);
-    }
-    case 0x4434d0: {
-      const name = normalized(t[0]), bgm = name.startsWith('bgm/'), asset = this.assets.get(name);
-      if (!asset) {
-        if (!bgm) throw Error('缺少资源：' + t[0]);
-        if (this.music) {
-          this.missingMusic ??= new Map();
-          this.missingMusic.set(name, { state: 'error', error: '缺少音乐资源：' + t[0] });
-          this.emit('audio-health', this.audioHealth());
-        }
-        return -1;
-      }
-      this.missingMusic?.delete(name);
+    return handle;
+  }
+
+  loadSheet(path, count, columns, width, height, frames) {
+    const { graph } = this.asset(path);
+    for (let i = 0; i < count; i++) {
       const handle = this.next++;
-      if (bgm) {
-        const audio = new Audio(asset.url);
-        audio.preload = 'auto';
-        const gain = this.context.createGain();
-        gain.connect(this.bgmGain);
-        const sound = { bgm: true, audio, playing: false, gain };
-        audio.addEventListener('ended', () => { sound.playing = false; });
-        audio.addEventListener('error', () => {
-          sound.failure = { state: 'error', error: '音乐资源解码失败：' + t[0] };
-          this.emit('audio-health', this.audioHealth());
-        });
-        try { const media = this.context.createMediaElementSource(audio); media.connect(gain); sound.media = media; } catch {}
-        this.sounds.set(handle, sound);
-      } else {
-        const gain = this.context.createGain();
-        gain.connect(this.sfxGain);
-        this.sounds.set(handle, { buffer: asset.buffer, gain, offset: 0, playing: false });
-      }
-      return handle;
-    }
-    case 0x43e0d0: return 0;
-    case 0x43e010: {
-      const s = this.sounds.get(a[0]);
-      if (s) {
-        this.stopSound(s);
-        s.media?.disconnect();
-        if (s.gain && s.gain !== this.bgmGain && s.gain !== this.sfxGain) s.gain.disconnect();
-        if (s.audio) { s.audio.removeAttribute('src'); s.audio.load(); }
-        this.sounds.delete(a[0]);
-      }
-      return 0;
-    }
-    case 0x43fd40: { const s = this.sounds.get(a[1]); if (s) s.gain.gain.value = Math.min(255, a[0]) / 255; return 0; }
-    case 0x440240: { const s = this.sounds.get(a[0]); if (s) this.stopSound(s); return 0; }
-    case 0x441b20: { const s = this.sounds.get(a[0]); return s?.audio && this.music ? +(!s.audio.paused && !s.audio.ended) : +!!s?.playing; }
-    case 0x4425f0: return this.playSound(this.sounds.get(a[0]), a[1], a[2]);
-    case 0x406770: this.movies.seek(a[0], a[1]); return 0;
-    case 0x406690: this.movies.setPlaying(a[0], true, !!(a[1] & 2)); return 0;
-    case 0x406700: this.movies.setPlaying(a[0], false); return 0;
-    case 0x4067e0: return +!!this.movies.active.get(a[0])?.playing;
-    default: throw Error('未实现的浏览器平台调用：0x' + api.toString(16));
+      frames[i] = handle;
+      const x = (i % columns) * width, y = Math.floor(i / columns) * height;
+      this.core._thkkd_set_graph_meta(handle, graph.texId, width, height,
+        x / graph.width, y / graph.height, width / graph.width, height / graph.height,
+        graph.alpha ? 1 : 0, 0);
     }
   }
+
+  releaseGraph(handle) {
+    this.movies.close(handle);
+    this.core._thkkd_remove_graph_meta(handle);
+  }
+
+  createFont(size, thickness, style) {
+    const handle = this.next++;
+    this.fonts.set(handle, fontStyle(size, thickness, style));
+    return handle;
+  }
+
+  textWidth(handle, text) {
+    const font = this.fonts.get(handle) || this.fonts.get(0);
+    return this.textRenderer.width(text, font, font.size);
+  }
+
+  loadSound(path) {
+    const name = normalized(path), bgm = name.startsWith('bgm/'), asset = this.assets.get(name);
+    if (!asset) {
+      if (!bgm) throw Error('缺少资源：' + path);
+      if (this.music) {
+        this.missingMusic ??= new Map();
+        this.missingMusic.set(name, { state: 'error', error: '缺少音乐资源：' + path });
+        this.emit('audio-health', this.audioHealth());
+      }
+      return -1;
+    }
+    this.missingMusic?.delete(name);
+    const handle = this.next++;
+    if (bgm) {
+      const audio = new Audio(asset.url);
+      audio.preload = 'auto';
+      const gain = this.context.createGain();
+      gain.connect(this.bgmGain);
+      const sound = { bgm: true, audio, playing: false, gain };
+      audio.addEventListener('ended', () => { sound.playing = false; });
+      audio.addEventListener('error', () => {
+        sound.failure = { state: 'error', error: '音乐资源解码失败：' + path };
+        this.emit('audio-health', this.audioHealth());
+      });
+      try { const media = this.context.createMediaElementSource(audio); media.connect(gain); sound.media = media; } catch {}
+      this.sounds.set(handle, sound);
+    } else {
+      const gain = this.context.createGain();
+      gain.connect(this.sfxGain);
+      this.sounds.set(handle, { buffer: asset.buffer, gain, offset: 0, playing: false });
+    }
+    return handle;
+  }
+
+  releaseSound(handle) {
+    const s = this.sounds.get(handle);
+    if (s) {
+      this.stopSound(s);
+      s.media?.disconnect();
+      if (s.gain && s.gain !== this.bgmGain && s.gain !== this.sfxGain) s.gain.disconnect();
+      if (s.audio) { s.audio.removeAttribute('src'); s.audio.load(); }
+      this.sounds.delete(handle);
+    }
+  }
+
+  setVolume(handle, volume) {
+    const sound = this.sounds.get(handle);
+    if (sound) sound.gain.gain.value = Math.min(255, volume) / 255;
+  }
+
+  stopAudio(handle) {
+    const sound = this.sounds.get(handle);
+    if (sound) this.stopSound(sound);
+  }
+  soundPlaying(handle) {
+    const sound = this.sounds.get(handle);
+    return sound?.audio && this.music ? !sound.audio.paused && !sound.audio.ended : !!sound?.playing;
+  }
+  playAudio(handle, mode, restart) { this.playSound(this.sounds.get(handle), mode, restart); }
+  seekMovie(handle, ms) { this.movies.seek(handle, ms); }
+  playMovie(handle, mode) { this.movies.setPlaying(handle, true, !!(mode & 2)); }
+  pauseMovie(handle) { this.movies.setPlaying(handle, false); }
+  moviePlaying(handle) { return !!this.movies.active.get(handle)?.playing; }
 
   transport(seeking, handle, music) {
     this.seeking = !!seeking;
@@ -347,7 +348,6 @@ export class Platform {
       [0, defaultFont()],
       [0xffffffff, { size: 12, weight: 400, edge: 1, antialias: true, italic: false }],
     ]);
-    this.defaultSize = 16;
     if (this.fpsLabel) this.fpsLabel.hidden = true;
   }
 

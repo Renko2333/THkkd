@@ -1,4 +1,5 @@
 #include "presentation/render/NativeDisplayRuntime.hpp"
+#include "game/session/GameHost.hpp"
 #include <algorithm>
 
 namespace kaikeidou {
@@ -15377,7 +15378,7 @@ void NativeDisplayCtx::external(U entry) {
         store<4>(0xa74c08, random.cursor()); break;
     }
     case 0x656c70: {
-        if (host_platform) reg[0] = host_platform->invoke({static_cast<MenuSceneApi>(0x656c70), {a(0)}, {}, {}}).eax;
+        if (host_platform) reg[0] = host_platform->input_count(a(0));
         else reg[0] = 0;
         break;
     }
@@ -15422,27 +15423,13 @@ void NativeDisplayCtx::external(U entry) {
     case 0x437c20: {
         if (host_platform) {
             char sbuf[1024]; read_cstr(a(1), sbuf, sizeof(sbuf));
-            reg[0] = host_platform->invoke({static_cast<MenuSceneApi>(0x437c20), {a(0)}, {std::string_view(sbuf)}, {}}).eax;
+            reg[0] = host_platform->text_width(a(0),sbuf);
         } else reg[0] = 0;
         break;
     }
-    case 0x406690: case 0x406770: case 0x4067e0:
-    case 0x43e010: case 0x43e0d0: case 0x43fd40: case 0x440240: case 0x4425f0:
-    case 0x4434d0: {
-        if (host_platform) {
-            std::vector<U> words;
-            unsigned count = entry == 0x406690 || entry == 0x4425f0 ? 3 :
-                             (entry == 0x406770 || entry == 0x43e010 || entry == 0x43fd40) ? 2 : 1;
-            if (entry == 0x4434d0) {
-                char sbuf[512]; read_cstr(a(0), sbuf, sizeof(sbuf));
-                reg[0] = host_platform->invoke({static_cast<MenuSceneApi>(entry), {a(1), a(2)}, {std::string_view(sbuf)}, {}}).eax;
-                break;
-            }
-            for (unsigned i = 0; i < count; ++i) words.push_back(a(i));
-            reg[0] = host_platform->invoke({static_cast<MenuSceneApi>(entry), std::move(words), {}, {}}).eax;
-        } else reg[0] = 0;
-        break;
-    }
+    case 0x406690: reg[0]=host_platform->movie_play(a(0),a(1),a(2));break;
+    case 0x406770: reg[0]=host_platform->movie_seek(a(0),a(1));break;
+    case 0x4067e0: reg[0]=host_platform->movie_playing(a(0));break;
     default: std::abort();
     }
     pop();

@@ -3,7 +3,7 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/runtime/GameplayFrame.hpp"
 #include "core/runtime/GameplayFrameWorldView.hpp"
-#include "core/runtime/GameplayHostPlatform.hpp"
+#include "game/session/GameHost.hpp"
 #include "core/frontend/MenuSceneRuntimeContext.hpp"
 #include "game/menu/Title.hpp"
 namespace kaikeidou {
@@ -11,9 +11,9 @@ class GameplayHostServices:public BossPhaseServices,public Stage6BossTimelineSer
  public DialogueServices,public SaveIO,public StageBackgroundServices,public MusicPresentationServices,public LifecycleServices {
 public:
  using U=std::uint32_t;using Q=std::uint64_t;
- GameStartEntryRefs game;GameplayFrameWorldView& state;StageTimeline& timeline;GameplayHostPlatform& platform;
+ GameStartEntryRefs game;GameplayFrameWorldView& state;StageTimeline& timeline;GameHost& platform;
  GameMath& math;RandomPrecision precision;MenuSceneRuntimeContext& menu;
- GameplayHostServices(GameStartEntryRefs r,GameplayFrameWorldView& world,StageTimeline& time,GameplayHostPlatform& api,GameMath& functions,RandomPrecision bits,MenuSceneRuntimeContext& scene):game(r),state(world),timeline(time),platform(api),math(functions),precision(bits),menu(scene){}
+ GameplayHostServices(GameStartEntryRefs r,GameplayFrameWorldView& world,StageTimeline& time,GameHost& api,GameMath& functions,RandomPrecision bits,MenuSceneRuntimeContext& scene):game(r),state(world),timeline(time),platform(api),math(functions),precision(bits),menu(scene){}
  void synchronize(){auto& life=game.lifecycle;auto& d=game.death;d.stage=life.stage;d.part=timeline.part;d.subphase=timeline.subphase;d.character=life.character;d.boss_state=life.boss_state;game.boss_phase.hit_flag=life.hit_flag;game.boss_phase.weapon=game.options_context.weapon;game.patterns.game_frame=timeline.frame;}
  void publish(){auto& d=game.death;auto& l=game.lifecycle;timeline.part=d.part;timeline.subphase=d.subphase;timeline.frame=game.patterns.game_frame;l.stage=d.stage;l.part=d.part;l.subphase=d.subphase;l.boss_state=d.boss_state;l.hit_flag=game.boss_phase.hit_flag;}
  U color(U r,U g,U b)override{return (r << 16) | (g << 8) | b;}
@@ -31,25 +31,25 @@ public:
  void dialog(U mode)override{initialize_dialogue(game.dialogue,mode);state.fire_lock=game.dialogue.fields.line;}
  void award_stage_clear()override{kaikeidou::award_stage_clear(game.player,game.savedata,{game.lifecycle.stage,game.lifecycle.difficulty,game.lifecycle.character,game.options_context.weapon,game.lifecycle.practice},*this);}
  void change_stage_resources(U stage)override{game.lifecycle.stage=game.death.stage;sync_background();kaikeidou::change_stage_resources(stage,game.resources,game.meshes,game.player,game.random,precision,math,*this);}
- std::int32_t delete_graph(U graph,U flag)override{return static_cast<std::int32_t>(platform.call(0x403e20,{graph,flag}).eax);}
- U load_graph(std::string_view path,U flag)override{return platform.call(0x43c090,{flag},{path}).eax;}
- U platform_random(U maximum)override{return platform.call(0x466760,{maximum}).eax;}
- std::int32_t movie_seek(U handle,U position)override{return static_cast<std::int32_t>(platform.call(0x406770,{handle,position}).eax);}
- std::int32_t movie_play(U handle,U mode,U flag)override{return static_cast<std::int32_t>(platform.call(0x406690,{handle,mode,flag}).eax);}
- std::int32_t movie_pause(U handle,U flag)override{return static_cast<std::int32_t>(platform.call(0x406700,{handle,flag}).eax);}
- std::int32_t set_viewport_matrix(const std::array<U,16>& m)override{return static_cast<std::int32_t>(platform.call(0x40a9a0,std::vector<U>(m.begin(),m.end())).eax);}
- bool open(std::string_view path,bool writing)override{platform.memory.reconcile();auto result=platform.platform.savedata_io().open(path,writing);platform.memory.reconcile();return result;}
- std::size_t read(std::uint8_t* data,std::size_t size)override{platform.memory.reconcile();auto result=platform.platform.savedata_io().read(data,size);platform.memory.reconcile();return result;}
- void write(const std::uint8_t* data,std::size_t size)override{platform.memory.reconcile();platform.platform.savedata_io().write(data,size);platform.memory.reconcile();}
- void close()override{platform.memory.reconcile();platform.platform.savedata_io().close();platform.memory.reconcile();}
- std::int32_t set_create_sound_data_type(U type)override{return static_cast<std::int32_t>(platform.call(0x43e0d0,{type}).eax);}
- std::int32_t stop_sound(U handle)override{return static_cast<std::int32_t>(platform.call(0x440240,{handle}).eax);}
- std::int32_t delete_sound(U handle,U flag)override{return static_cast<std::int32_t>(platform.call(0x43e010,{handle,flag}).eax);}
- std::int32_t load_sound(std::string_view path,U buffers,U union_handle)override{return static_cast<std::int32_t>(platform.call(0x4434d0,{buffers,union_handle},{path}).eax);}
- std::int32_t set_volume(U volume,U handle)override{return static_cast<std::int32_t>(platform.call(0x43fd40,{volume,handle}).eax);}
- std::int32_t play_sound(U handle,U type,U top)override{return static_cast<std::int32_t>(platform.call(0x4425f0,{handle,type,top}).eax);}
- void music(U track,U mode)override{platform.platform.play_track(track,mode);}
- U read_counter(U binding)override{return platform.physical(binding);}
+ std::int32_t delete_graph(U graph,U flag)override{return platform.delete_graph(graph,flag);}
+ U load_graph(std::string_view path,U flag)override{return platform.load_graph(path,flag);}
+ U platform_random(U maximum)override{return platform.platform_random(maximum);}
+ std::int32_t movie_seek(U handle,U position)override{return platform.movie_seek(handle,position);}
+ std::int32_t movie_play(U handle,U mode,U flag)override{return platform.movie_play(handle,mode,flag);}
+ std::int32_t movie_pause(U handle,U flag)override{return platform.movie_pause(handle,flag);}
+ std::int32_t set_viewport_matrix(const std::array<U,16>& m)override{return platform.set_viewport_matrix(m);}
+ bool open(std::string_view path,bool writing)override{platform.memory->reconcile();auto result=platform.open(path,writing);platform.memory->reconcile();return result;}
+ std::size_t read(std::uint8_t* data,std::size_t size)override{platform.memory->reconcile();auto result=platform.read(data,size);platform.memory->reconcile();return result;}
+ void write(const std::uint8_t* data,std::size_t size)override{platform.memory->reconcile();platform.write(data,size);platform.memory->reconcile();}
+ void close()override{platform.memory->reconcile();platform.close();platform.memory->reconcile();}
+ std::int32_t set_create_sound_data_type(U type)override{return platform.set_create_sound_data_type(type);}
+ std::int32_t stop_sound(U handle)override{return platform.stop_sound(handle);}
+ std::int32_t delete_sound(U handle,U flag)override{return platform.delete_sound(handle,flag);}
+ std::int32_t load_sound(std::string_view path,U buffers,U union_handle)override{return platform.load_sound(path,buffers,union_handle);}
+ std::int32_t set_volume(U volume,U handle)override{return platform.set_volume(volume,handle);}
+ std::int32_t play_sound(U handle,U type,U top)override{return platform.play_sound(handle,type,top);}
+ void music(U track,U mode)override{platform.play_track(track,mode);}
+ U read_counter(U binding)override{return platform.physical_input_count(binding);}
  void drop_items()override{drop_death_items(game.items,game.player,game.lifecycle.character,math,precision);}
  void effect(U kind,U ink,Q x,Q y)override{allocate_effect(game.effects,game.projectiles.sound_triggers,{kind,ink,x,y});}
  void reset_options(U first,U last)override{reset_player_options(game.options,game.player,game.options_context,first,last);}
@@ -73,10 +73,10 @@ public:
  void dialog(U m)override{h_.dialog(m);}void award_stage_clear()override{h_.award_stage_clear();}void pause_background()override{h_.pause_background();}void stop_music()override{h_.stop_sound(h_.game.music.audio_handle);}
  void return_to_title(bool replay)override{
   // 先发布关卡写入的返回场景，再由录像保存询问决定最终菜单场景。
-  h_.platform.memory.reconcile();return_menu_title(h_.game.menu,h_.menu.title,h_.game.resources,title_,replay);h_.platform.memory.reconcile();
+  h_.platform.memory->reconcile();return_menu_title(h_.game.menu,h_.menu.title,h_.game.resources,title_,replay);h_.platform.memory->reconcile();
  }
- void initialize_title_visuals()override{initialize_menu_title(h_.menu.title,h_.game.menu,h_.game.music,h_.game.lifecycle.scene,h_.game.savedata,static_cast<unsigned>(h_.precision),title_);h_.platform.memory.reconcile();}
- void draw_line(U x1,U y1,U x2,U y2,U ink,U width)override{h_.platform.call(0x42d190,{x1,y1,x2,y2,ink,width});}
+ void initialize_title_visuals()override{initialize_menu_title(h_.menu.title,h_.game.menu,h_.game.music,h_.game.lifecycle.scene,h_.game.savedata,static_cast<unsigned>(h_.precision),title_);h_.platform.memory->reconcile();}
+ void draw_line(U x1,U y1,U x2,U y2,U ink,U width)override{h_.platform.draw_line(x1,y1,x2,y2,ink,width);}
 };
 class GameplayHostEnemies final:public PlayerBombHitServices,public EnemyDamageServices {
  GameplayHostServices& h_;

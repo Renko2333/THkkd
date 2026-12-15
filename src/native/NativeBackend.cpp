@@ -4,15 +4,8 @@
 
 namespace thkkd {
 
-namespace {
-std::int32_t as_i32(std::uint32_t v) noexcept { return static_cast<std::int32_t>(v); }
-} // namespace
-
-NativeBackend::NativeBackend(kaikeidou::GameRunner& core,
-                                 AssetStore& assets,
-                                 GlRenderer& renderer,
-                                 TextAtlas& text,
-                                 AudioEngine& audio)
+NativeBackend::NativeBackend(kaikeidou::GameRunner& core, AssetStore& assets, GlRenderer& renderer, TextAtlas& text,
+                             AudioEngine& audio)
     : core_(core), assets_(assets), renderer_(renderer), text_(text), audio_(audio) {
     fonts_[0] = FontStyle{16, 400, 0, false, false};
     fonts_[0xffffffffu] = FontStyle{12, 400, 1, true, false};
@@ -23,10 +16,15 @@ NativeBackend::~NativeBackend() {
 }
 
 void NativeBackend::clear_runtime_resources() {
-    for (auto& [id, movie] : movies_) renderer_.delete_texture(movie.texture);
+    for (auto& [id, movie] : movies_)
+        renderer_.delete_texture(movie.texture);
     movies_.clear();
-    if (seeking_) { seeking_ = false; update_media(); }
-    for (const auto& [path, image] : images_) renderer_.delete_texture(image.texture);
+    if (seeking_) {
+        seeking_ = false;
+        update_media();
+    }
+    for (const auto& [path, image] : images_)
+        renderer_.delete_texture(image.texture);
     images_.clear();
     for (auto& [dx_h, au_h] : sound_map_) {
         (void)dx_h;
@@ -37,7 +35,6 @@ void NativeBackend::clear_runtime_resources() {
     fonts_[0] = FontStyle{16, 400, 0, false, false};
     fonts_[0xffffffffu] = FontStyle{12, 400, 1, true, false};
     next_handle_ = 1;
-    default_font_size_ = 16;
 }
 
 NativeBackend::Image NativeBackend::image(const AssetEntry& entry, std::uint32_t restore_id) {
@@ -88,9 +85,12 @@ void NativeBackend::resume_media() {
 
 void NativeBackend::update_media() {
     const bool pause = suspended_ || seeking_;
-    for (auto& [id, movie] : movies_) movie.stream.suspend(pause);
-    if (pause) audio_.suspend();
-    else audio_.resume();
+    for (auto& [id, movie] : movies_)
+        movie.stream.suspend(pause);
+    if (pause)
+        audio_.suspend();
+    else
+        audio_.resume();
 }
 
 void NativeBackend::transport(bool seeking, std::uint32_t handle, std::uint32_t music) {
@@ -106,197 +106,136 @@ FontStyle NativeBackend::resolve_font(std::uint32_t handle, int default_size) co
     auto it = fonts_.find(handle);
     if (it != fonts_.end()) return it->second;
     FontStyle fs = fonts_.at(0);
-    fs.size = default_size > 0 ? default_size : default_font_size_;
+    fs.size = default_size > 0 ? default_size : 16;
     return fs;
 }
 
-void NativeBackend::read_div_handles(std::uint32_t* out, std::uint32_t count) {
-    const std::uint32_t n = std::min<std::uint32_t>(count, static_cast<std::uint32_t>(div_handles_.size()));
-    for (std::uint32_t i = 0; i < n; ++i) out[i] = div_handles_[i];
+void NativeBackend::on_file_saved(const char*) {
 }
 
-void NativeBackend::on_file_saved(const char* /*path*/) {}
-
-std::int32_t NativeBackend::platform_call(
-    std::uint32_t api,
-    const std::uint32_t* args, std::uint32_t arg_count,
-    const std::string_view* texts, std::uint32_t text_count,
-    const std::uint8_t* /*bytes*/, std::uint32_t /*byte_count*/) {
-
-    auto arg = [&](std::uint32_t i) -> std::uint32_t { return i < arg_count ? args[i] : 0u; };
-    auto txt = [&](std::uint32_t i) -> std::string {
-        return i < text_count ? std::string(texts[i]) : std::string();
-    };
-
-    switch (api) {
-    case 0x43c090: { // LoadGraph / movie
-        const std::string name = txt(0);
-        const AssetEntry* entry = assets_.find(name);
-        if (!entry) {
-            error_ = "Missing asset: " + name;
+std::uint32_t NativeBackend::loadGraph(std::string_view path) {
+    const std::string name(path);
+    const AssetEntry* entry = assets_.find(name);
+    if (!entry) {
+        error_ = "Missing asset: " + name;
+        return -1;
+    }
+    const std::uint32_t handle = next_handle_++;
+    if (entry->kind == AssetKind::Image) {
+        const auto img = image(*entry);
+        if (!img.texture) {
+            error_ = "Failed loading image: " + name;
             return -1;
         }
-        const std::uint32_t handle = next_handle_++;
-        if (entry->kind == AssetKind::Image) {
-            const auto img = image(*entry);
-            if (!img.texture) {
-                error_ = "Failed loading image: " + name;
-                return -1;
-            }
-            core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, img.intrinsic_alpha, false);
-        } else if (entry->kind == AssetKind::Movie) {
-            auto& movie = movies_.try_emplace(handle).first->second;
-            auto& stream = movie.stream;
-            if (suspended_ || seeking_) stream.suspend(true);
-            if (!stream.open(assets_.movie(*entry))) {
-                movies_.erase(handle);
-                error_ = "Failed opening video: " + name;
-                return -1;
-            }
-            movie.texture = renderer_.create_texture(stream.width(), stream.height(), stream.pixels());
-            core_.set_graph_meta(handle, movie.texture, stream.width(), stream.height(), 0, 0, 1, 1, false, true);
-        } else return -1;
-        return static_cast<std::int32_t>(handle);
-    }
-
-    case 0x43c2c0: { // LoadDivGraph
-        const std::string name = txt(0);
-        const AssetEntry* entry = assets_.find(name);
-        if (!entry || entry->kind != AssetKind::Image) return -1;
-        const auto img = image(*entry);
-        if (!img.texture) return -1;
-        const std::uint32_t all_num = arg(0);
-        const std::uint32_t x_num = std::max(1u, arg(1));
-        const std::uint32_t cell_w = arg(3);
-        const std::uint32_t cell_h = arg(4);
-        div_handles_.clear();
-        div_handles_.reserve(all_num);
-        for (std::uint32_t i = 0; i < all_num; ++i) {
-            const std::uint32_t h = next_handle_++;
-            const float x = static_cast<float>((i % x_num) * cell_w);
-            const float y = static_cast<float>((i / x_num) * cell_h);
-            const float w = static_cast<float>(cell_w);
-            const float hpx = static_cast<float>(cell_h);
-            div_handles_.push_back(h);
-            core_.set_graph_meta(h, img.texture, w, hpx,
-                                 x / img.width, y / img.height,
-                                 w / img.width, hpx / img.height,
-                                 img.intrinsic_alpha, false);
+        core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, img.intrinsic_alpha, false);
+    } else if (entry->kind == AssetKind::Movie) {
+        auto& movie = movies_.try_emplace(handle).first->second;
+        auto& stream = movie.stream;
+        if (suspended_ || seeking_) stream.suspend(true);
+        if (!stream.open(assets_.movie(*entry))) {
+            movies_.erase(handle);
+            error_ = "Failed opening video: " + name;
+            return -1;
         }
-        return 0;
-    }
+        movie.texture = renderer_.create_texture(stream.width(), stream.height(), stream.pixels());
+        core_.set_graph_meta(handle, movie.texture, stream.width(), stream.height(), 0, 0, 1, 1, false, true);
+    } else
+        return -1;
 
-    case 0x403e20: { // DeleteGraph
-        const std::uint32_t h = arg(0);
-        auto it = movies_.find(h);
-        if (it != movies_.end()) {
-            renderer_.delete_texture(it->second.texture);
-            movies_.erase(it);
-        }
-        core_.remove_graph_meta(h);
-        return 0;
-    }
+    return handle;
+}
 
-    case 0x432800: { // CreateFontToHandle
+void NativeBackend::loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) {
+    const std::string name(path);
+    const AssetEntry* entry = assets_.find(name);
+    if (!entry || entry->kind != AssetKind::Image) return;
+    const auto img = image(*entry);
+    if (!img.texture) return;
+    for (std::uint32_t i = 0; i < layout.count; ++i) {
         const std::uint32_t h = next_handle_++;
-        const std::int32_t size = std::max(1, as_i32(arg(0)));
-        const std::int32_t thick = as_i32(arg(1));
-        const std::int32_t type = as_i32(arg(2));
-        const std::int32_t edge = (type & 1) ? std::max(1, as_i32(arg(4))) : 0;
-        FontStyle fs;
-        fs.size = size;
-        fs.weight = (thick <= 4) ? 400 : std::min(900, thick * 100);
-        fs.edge = edge;
-        fs.antialias = (type >= 2);
-        fs.italic = (arg(5) != 0);
-        fonts_[h] = fs;
-        return static_cast<std::int32_t>(h);
-    }
-
-    case 0x432c20: return 0; // GetDefaultFontHandle
-    case 0x4331b0:
-        default_font_size_ = std::max(1, as_i32(arg(0)));
-        return 0;
-
-    case 0x437bd0:
-    case 0x437c20: {
-        const std::string s = txt(0);
-        FontStyle fs = fonts_[0];
-        if (api == 0x437c20 && arg(0) != 0) {
-            auto it = fonts_.find(arg(0));
-            if (it != fonts_.end()) fs = it->second;
-        } else {
-            fs.size = default_font_size_;
-        }
-        return text_.measure_width(s.data(), s.size(), false, fs);
-    }
-
-    case 0x4434d0: { // LoadSoundMem
-        const std::string name = txt(0);
-        const AssetEntry* entry = assets_.find(name);
-        if (!entry || (entry->kind != AssetKind::Effect && entry->kind != AssetKind::Music)) return -1;
-        std::vector<std::uint8_t> bytes;
-        if (!assets_.read(*entry, bytes, error_)) return -1;
-        const auto au_h = audio_.load_sound(std::move(bytes), entry->kind == AssetKind::Music);
-        if (au_h == 0) return -1;
-        const std::uint32_t dx_h = next_handle_++;
-        sound_map_[dx_h] = au_h;
-        return static_cast<std::int32_t>(dx_h);
-    }
-
-    case 0x43e0d0: return 0; // SetCreateSoundDataType
-    case 0x43e010: { // DeleteSoundMem
-        auto it = sound_map_.find(arg(0));
-        if (it != sound_map_.end()) {
-            audio_.delete_sound(it->second);
-            sound_map_.erase(it);
-        }
-        return 0;
-    }
-    case 0x43fd40: { // ChangeVolumeSoundMem
-        auto it = sound_map_.find(arg(1));
-        if (it != sound_map_.end()) audio_.set_volume(it->second, arg(0));
-        return 0;
-    }
-    case 0x440240: { // StopSoundMem
-        auto it = sound_map_.find(arg(0));
-        if (it != sound_map_.end()) audio_.stop_sound(it->second);
-        return 0;
-    }
-    case 0x441b20: { // CheckSoundMem
-        auto it = sound_map_.find(arg(0));
-        return (it != sound_map_.end() && audio_.is_playing(it->second)) ? 1 : 0;
-    }
-    case 0x4425f0: { // PlaySoundMem
-        auto it = sound_map_.find(arg(0));
-        if (it == sound_map_.end()) return -1;
-        audio_.play_sound(it->second, arg(1), arg(2));
-        return 0;
-    }
-
-    case 0x406770: { // SeekMovieToGraph
-        auto it = movies_.find(arg(0));
-        if (it != movies_.end()) it->second.stream.seek_ms(arg(1));
-        return 0;
-    }
-    case 0x406690: { // PlayMovieToGraph
-        auto it = movies_.find(arg(0));
-        if (it != movies_.end()) it->second.stream.play((arg(1) & 2u) != 0);
-        return 0;
-    }
-    case 0x406700: { // PauseMovieToGraph
-        auto it = movies_.find(arg(0));
-        if (it != movies_.end()) it->second.stream.pause();
-        return 0;
-    }
-    case 0x4067e0: { // GetMovieStateToGraph
-        auto it = movies_.find(arg(0));
-        return (it != movies_.end() && it->second.stream.is_playing()) ? 1 : 0;
-    }
-
-    default:
-        return 0;
+        const float x = static_cast<float>((i % layout.columns) * layout.width);
+        const float y = static_cast<float>((i / layout.columns) * layout.height);
+        const float w = static_cast<float>(layout.width);
+        const float hpx = static_cast<float>(layout.height);
+        frames[i] = h;
+        core_.set_graph_meta(h, img.texture, w, hpx, x / img.width, y / img.height, w / img.width, hpx / img.height,
+                             img.intrinsic_alpha, false);
     }
 }
 
-} // namespace thkkd
+void NativeBackend::releaseGraph(Handle graph) {
+    auto it = movies_.find(graph);
+    if (it != movies_.end()) {
+        renderer_.delete_texture(it->second.texture);
+        movies_.erase(it);
+    }
+    core_.remove_graph_meta(graph);
+}
+
+std::uint32_t NativeBackend::createFont(unsigned size, unsigned thickness, unsigned style) {
+    const auto handle = next_handle_++;
+    FontStyle font{};
+    font.size = static_cast<int>(size);
+    font.weight = thickness <= 4 ? 400 : std::min(900u, thickness * 100);
+    font.edge = style & 1u;
+    font.antialias = style >= 2;
+    fonts_[handle] = font;
+    return handle;
+}
+
+unsigned NativeBackend::textWidth(Handle font, std::string_view text) {
+    return text_.measure_width(text.data(), text.size(), false, resolve_font(font, 16));
+}
+
+std::uint32_t NativeBackend::loadSound(std::string_view path) {
+    const std::string name(path);
+    const AssetEntry* entry = assets_.find(name);
+    if (!entry || (entry->kind != AssetKind::Effect && entry->kind != AssetKind::Music)) return -1;
+    std::vector<std::uint8_t> bytes;
+    if (!assets_.read(*entry, bytes, error_)) return -1;
+    const auto au_h = audio_.load_sound(std::move(bytes), entry->kind == AssetKind::Music);
+    if (au_h == 0) return -1;
+    const std::uint32_t handle = next_handle_++;
+    sound_map_[handle] = au_h;
+    return handle;
+}
+
+void NativeBackend::releaseSound(Handle sound) {
+    auto it = sound_map_.find(sound);
+    if (it == sound_map_.end()) return;
+    audio_.delete_sound(it->second);
+    sound_map_.erase(it);
+}
+void NativeBackend::setVolume(Handle sound, unsigned volume) {
+    auto it = sound_map_.find(sound);
+    if (it != sound_map_.end()) audio_.set_volume(it->second, volume);
+}
+void NativeBackend::stopSound(Handle sound) {
+    auto it = sound_map_.find(sound);
+    if (it != sound_map_.end()) audio_.stop_sound(it->second);
+}
+bool NativeBackend::soundPlaying(Handle sound) {
+    auto it = sound_map_.find(sound);
+    return it != sound_map_.end() && audio_.is_playing(it->second);
+}
+void NativeBackend::playSound(Handle sound, unsigned type, bool restart) {
+    auto it = sound_map_.find(sound);
+    if (it != sound_map_.end()) audio_.play_sound(it->second, type, restart);
+}
+void NativeBackend::seekMovie(Handle movie, unsigned milliseconds) {
+    auto it = movies_.find(movie);
+    if (it != movies_.end()) it->second.stream.seek_ms(milliseconds);
+}
+void NativeBackend::playMovie(Handle movie, unsigned mode) {
+    auto it = movies_.find(movie);
+    if (it != movies_.end()) it->second.stream.play((mode & 2u) != 0);
+}
+void NativeBackend::pauseMovie(Handle movie) {
+    auto it = movies_.find(movie);
+    if (it != movies_.end()) it->second.stream.pause();
+}
+bool NativeBackend::moviePlaying(Handle movie) {
+    auto it = movies_.find(movie);
+    return it != movies_.end() && it->second.stream.is_playing();
+}
+}

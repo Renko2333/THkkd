@@ -5,11 +5,10 @@ namespace kaikeidou {
 void GameHost::load_assets() {
     auto& assets = world_.assets;
     const auto sheet = [&](auto& frames, std::string_view path, U count, U columns, U rows, U width, U height) {
-        call_backend({MenuSceneApi::load_sheet, {count, columns, rows, width, height}, {path}, {}});
-        if (backend_) backend_->read_div_handles(frames.data(), count);
+        backend_.loadSheet(path,{count,columns,width,height},frames.data());
     };
     const auto font = [&](U size, U thickness, U style) {
-        return static_cast<U>(call_backend({MenuSceneApi::create_font, {size, thickness, style}, {}, {}}));
+        return backend_.createFont(size,thickness,style);
     };
 
     assets.boardFrame[0] = load_graph("dat/img/board/frame00.png", 0);

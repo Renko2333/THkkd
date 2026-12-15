@@ -16,7 +16,7 @@ public:
     GameRunner();
     ~GameRunner();
 
-    int start(const std::string& save_root, IPlatformBackend* backend);
+    int start(const std::string& save_root, IPlatformBackend& backend);
     void stop();
     int step();
     int advance(unsigned micros);

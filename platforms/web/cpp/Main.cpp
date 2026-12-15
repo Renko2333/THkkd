@@ -8,15 +8,51 @@
 #endif
 #include "game/input/TouchControls.hpp"
 
-EM_JS(int, thkkd_platform, (unsigned api, const unsigned* args, unsigned count, const char* const* texts, const unsigned* lengths, unsigned text_count, const unsigned char* bytes, unsigned byte_count), {
-    const a = Array.from(HEAPU32.subarray(args >>> 2, (args >>> 2) + count));
-    const decoder = Module.thkkdDecoder || (Module.thkkdDecoder = new TextDecoder('gbk'));
-    const t = Array.from(HEAPU32.subarray(texts >>> 2, (texts >>> 2) + text_count), (p, i) => decoder.decode(HEAPU8.subarray(p, p + HEAPU32[(lengths >>> 2) + i])));
-    const b = HEAPU8.subarray(bytes, bytes + byte_count);
-    return Module.thkkdPlatform.call(api, a, t, b) | 0;
+EM_JS(unsigned, web_loadGraph, (const char* path, unsigned length), {
+    return Module.thkkdPlatform.loadGraph(UTF8ToString(path, length));
 });
-EM_JS(void, thkkd_div_handles, (unsigned* output, unsigned count), {
-    HEAPU32.set(Module.thkkdPlatform.divHandles.slice(0, count), output >>> 2);
+EM_JS(void, web_loadSheet, (const char* path, unsigned length, unsigned count, unsigned columns, unsigned width, unsigned height, unsigned* frames), {
+    Module.thkkdPlatform.loadSheet(UTF8ToString(path, length), count, columns, width, height, HEAPU32.subarray(frames >>> 2, (frames >>> 2) + count));
+});
+EM_JS(void, web_releaseGraph, (unsigned graph), {
+    Module.thkkdPlatform.releaseGraph(graph);
+});
+EM_JS(unsigned, web_createFont, (unsigned size, unsigned thickness, unsigned style), {
+    return Module.thkkdPlatform.createFont(size, thickness, style);
+});
+EM_JS(unsigned, web_textWidth, (unsigned font, const char* text, unsigned length), {
+    const decoder = Module.thkkdDecoder || (Module.thkkdDecoder = new TextDecoder('gbk'));
+    return Module.thkkdPlatform.textWidth(font, decoder.decode(HEAPU8.subarray(text, text + length)));
+});
+EM_JS(unsigned, web_loadSound, (const char* path, unsigned length), {
+    return Module.thkkdPlatform.loadSound(UTF8ToString(path, length));
+});
+EM_JS(void, web_releaseSound, (unsigned sound), {
+    Module.thkkdPlatform.releaseSound(sound);
+});
+EM_JS(void, web_setVolume, (unsigned sound, unsigned volume), {
+    Module.thkkdPlatform.setVolume(sound, volume);
+});
+EM_JS(void, web_stopSound, (unsigned sound), {
+    Module.thkkdPlatform.stopAudio(sound);
+});
+EM_JS(unsigned, web_soundPlaying, (unsigned sound), {
+    return Module.thkkdPlatform.soundPlaying(sound);
+});
+EM_JS(void, web_playSound, (unsigned sound, unsigned type, unsigned restart), {
+    Module.thkkdPlatform.playAudio(sound, type, restart);
+});
+EM_JS(void, web_seekMovie, (unsigned movie, unsigned milliseconds), {
+    Module.thkkdPlatform.seekMovie(movie, milliseconds);
+});
+EM_JS(void, web_playMovie, (unsigned movie, unsigned mode), {
+    Module.thkkdPlatform.playMovie(movie, mode);
+});
+EM_JS(void, web_pauseMovie, (unsigned movie), {
+    Module.thkkdPlatform.pauseMovie(movie);
+});
+EM_JS(unsigned, web_moviePlaying, (unsigned movie), {
+    return Module.thkkdPlatform.moviePlaying(movie);
 });
 EM_JS(void, thkkd_file_saved, (const char* path), {
     Module.thkkdPlatform.onFileSaved?.(UTF8ToString(path));
@@ -33,18 +69,21 @@ using namespace kaikeidou;
 
 class WebBackend final : public IPlatformBackend {
 public:
-    std::int32_t platform_call(unsigned api, const unsigned* args, unsigned count,
-                               const std::string_view* text, unsigned n,
-                               const std::uint8_t* bytes, unsigned size) override {
-        std::vector<const char*> ptr(n);
-        std::vector<unsigned> len(n);
-        for (unsigned i = 0; i < n; ++i) {
-            ptr[i] = text[i].data();
-            len[i] = text[i].size();
-        }
-        return thkkd_platform(api, args, count, ptr.data(), len.data(), n, bytes, size);
-    }
-    void read_div_handles(unsigned* out, unsigned n) override { thkkd_div_handles(out, n); }
+    Handle loadGraph(std::string_view path) override { return web_loadGraph(path.data(), path.size()); }
+    void loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) override { web_loadSheet(path.data(), path.size(), layout.count, layout.columns, layout.width, layout.height, frames); }
+    void releaseGraph(Handle graph) override { web_releaseGraph(graph); }
+    Handle createFont(unsigned size, unsigned thickness, unsigned style) override { return web_createFont(size, thickness, style); }
+    unsigned textWidth(Handle font, std::string_view text) override { return web_textWidth(font, text.data(), text.size()); }
+    Handle loadSound(std::string_view path) override { return web_loadSound(path.data(), path.size()); }
+    void releaseSound(Handle sound) override { web_releaseSound(sound); }
+    void setVolume(Handle sound, unsigned volume) override { web_setVolume(sound, volume); }
+    void stopSound(Handle sound) override { web_stopSound(sound); }
+    bool soundPlaying(Handle sound) override { return web_soundPlaying(sound); }
+    void playSound(Handle sound, unsigned type, bool restart) override { web_playSound(sound, type, restart); }
+    void seekMovie(Handle movie, unsigned milliseconds) override { web_seekMovie(movie, milliseconds); }
+    void playMovie(Handle movie, unsigned mode) override { web_playMovie(movie, mode); }
+    void pauseMovie(Handle movie) override { web_pauseMovie(movie); }
+    bool moviePlaying(Handle movie) override { return web_moviePlaying(movie); }
     void on_file_saved(const char* path) override { thkkd_file_saved(path); }
     void transport(bool fast, unsigned handle, unsigned music) override {
         thkkd_transport(fast,handle,music);
@@ -115,7 +154,7 @@ EMSCRIPTEN_KEEPALIVE unsigned thkkd_sample_input(unsigned pad, double ms) {
 EMSCRIPTEN_KEEPALIVE void thkkd_set_high_refresh(int enabled) { runner.set_high_refresh(enabled); }
 EMSCRIPTEN_KEEPALIVE void thkkd_stop() { runner.stop(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_start() {
-    const int result = runner.start(save_root, &backend);
+    const int result = runner.start(save_root, backend);
     if (!result && !std::filesystem::exists("/savesthkkd/controls.ini"))
         runner.settings()[Setting::Touch] = touch_device();
     return result;

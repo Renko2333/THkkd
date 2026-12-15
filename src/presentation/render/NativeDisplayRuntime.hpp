@@ -1,7 +1,6 @@
 #pragma once
 #include "presentation/render/RenderQueue.hpp"
 #include "core/runtime/GameStartEntryMemory.hpp"
-#include "core/frontend/MenuScenePlatform.hpp"
 #include "core/math/Random.hpp"
 #include "core/math/GameMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -31,6 +30,7 @@ struct NativeMemRegion {
     std::uint8_t* ptr;
 };
 
+class GameHost;
 struct BackgroundMeshPool;
 struct NativeDisplayCtx {
     const BackgroundMeshPool* meshes = nullptr;
@@ -58,7 +58,7 @@ struct NativeDisplayCtx {
     GameStartEntryMemory* fallback_memory = nullptr;
 
     RenderQueue* queue = nullptr;
-    MenuScenePlatform* host_platform = nullptr;
+    GameHost* host_platform = nullptr;
 
     static constexpr std::uint8_t kProjectileStyles[33]{
         0,1,14,14,14,14,14,14,14,14,14,14,14,2,14,14,14,

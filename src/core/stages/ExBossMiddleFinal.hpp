@@ -66,9 +66,9 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
  if(behavior==156||behavior==159||behavior==165){
   if(behavior==156)put(96,m.add(m.q(p.reals[0]),q(176)));
   auto enemy_index=phase.boss_index;auto angle=behavior==156?m.store(m.add(m.add(m.q(p.reals[0]),q(176)),q(168))):b.quad(160);auto trig=math.cosine(angle);
-  put(64,m.add(m.mul(trig,q(behavior==156?160u:168u)),m.q(enemy_record(enemies,boss,enemy_index).quad(56))));
+  put(64,m.add(m.mul(trig,q(behavior==156?160u:168u)),m.q(enemy_record(enemies,boss,enemy_index).position.x)));
   enemy_index=phase.boss_index;angle=behavior==156?m.store(m.add(m.add(m.q(p.reals[0]),q(176)),q(168))):b.quad(160);trig=math.sine(angle);
-  put(72,m.add(m.mul(trig,q(behavior==156?160u:168u)),m.q(enemy_record(enemies,boss,enemy_index).quad(64))));
+  put(72,m.add(m.mul(trig,q(behavior==156?160u:168u)),m.q(enemy_record(enemies,boss,enemy_index).position.y)));
   if(behavior==159){put(160,m.add(q(160),m.c(0x6d1b30)));put(168,m.add(q(168),m.c(0x6d1b28)));if(value(168)>c(0x6d19d0))b.word(0,0);}
   else if(behavior==165){put(160,m.sub(q(160),m.c(0x6d1aa0)));put(168,m.add(q(168),m.c(0x6d1b00)));if(value(168)>c(0x6d1af8))b.word(0,0);}return;
  }

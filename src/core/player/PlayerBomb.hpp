@@ -20,7 +20,7 @@ inline void reset_player_bomb_speed(PlayerState& player,std::uint32_t character,
     player.slowDiagonal = m.store(m.div(m.q(player.slowSpeed),finite_square_root(crt_sse2::bits(2.),precision)));
 }
 inline bool player_bomb_enemy_visible(const Enemy& enemy){
-    const auto x=crt_sse2::real(enemy.quad(0x38)),y=crt_sse2::real(enemy.quad(0x40));return x>0.&&x<384.&&y>0.&&y<448.;
+    const auto x=crt_sse2::real(enemy.position.x),y=crt_sse2::real(enemy.position.y);return x>0.&&x<384.&&y>0.&&y<448.;
 }
 inline void initialize_player_bomb(PlayerState& player,PlayerBombPool& pool,const PlayerShotFireContext& fire,
     BossPhaseContext& boss,EffectShake& shake,GameMath& math,unsigned precision){
@@ -73,9 +73,9 @@ inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerB
         b.spin = m.store(m.mul(math.sine(b.phase),m.q(b.rotation)));
     }else if(selector==1){
         if(timer<=signed_word(player_bomb_durations[1]-10u)){addc(b.spin, .0001);if(timer<20)addc(b.orbScale, -.05);}
-        for(const auto& e:enemies.enemies)if(e.word(0)==1&&player_bomb_enemy_visible(e)){
-            const auto x=m.store(m.sub(m.q(e.quad(0x38)),m.q(b.center.x)));
-            const auto y=m.store(m.sub(m.q(e.quad(0x40)),m.q(b.center.y)));const auto angle=m.store(math.atan2(y,x));
+        for(const auto& e:enemies.enemies)if(e.active==1&&player_bomb_enemy_visible(e)){
+            const auto x=m.store(m.sub(m.q(e.position.x),m.q(b.center.x)));
+            const auto y=m.store(m.sub(m.q(e.position.y),m.q(b.center.y)));const auto angle=m.store(math.atan2(y,x));
             add(b.center.x, m.mul(math.cosine(angle),m.q(b.intensity)));add(b.center.y, m.mul(math.sine(angle),m.q(b.intensity)));break;
         }
         for(std::uint32_t i=0;i<8;++i){

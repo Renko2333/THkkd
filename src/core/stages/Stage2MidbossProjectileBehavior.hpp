@@ -10,13 +10,13 @@
 #include "core/math/FiniteSqrt.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
-    const BossPhaseContext& phase,const ObjectRecord<248>& enemy_prefix,const PatternParameters& parameters,GameMath& math,RandomPrecision precision){
+    const BossPhaseContext& phase,const Enemy& enemy_prefix,const PatternParameters& parameters,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using namespace stage2_midboss_detail;const auto bits=static_cast<unsigned>(precision);final_projectile_detail::Record bullet{pool,index};
     const auto c=[](std::uint32_t a){return binary64(constant(a));};
     if(behavior==22||behavior==23){
         const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies.at(phase.boss_index);
-        const auto dx=to_binary64(subtract(binary64(boss.quad(0x38)),binary64(bullet.quad(0x40)),bits));
-        const auto dy=to_binary64(subtract(binary64(boss.quad(0x40)),binary64(bullet.quad(0x48)),bits));
+        const auto dx=to_binary64(subtract(binary64(boss.position.x),binary64(bullet.quad(0x40)),bits));
+        const auto dy=to_binary64(subtract(binary64(boss.position.y),binary64(bullet.quad(0x48)),bits));
         const auto angle=to_binary64(math.atan2(dy,dx));
         const auto square=to_binary64(add(multiply(binary64(dx),binary64(dx),bits),multiply(binary64(dy),binary64(dy),bits),bits));
         const auto distance=to_binary64(finite_square_root(square,bits));

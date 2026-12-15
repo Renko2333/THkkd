@@ -2,7 +2,7 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_marisa(){
-    if(t.frame==1){enemy().word(8,17);enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(0x6d1cc0));enemy().quad(0xb8,constant(0x6b25f8));enemy().quad(0xc0,constant(0x6b25f8));}
+    if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1cc0);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);}
     else if(t.frame==150){
         ex_boss_early_timeline_name(context.spell_name,0x6c5c78);services.configure_phase(1,61,27000,126);
         real(0)=constant(0x6d1a60);real(1)=constant(0x6d1cc0);real(2)=m.store(m.add(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)),m.c(0x6d1de0)));real(3)=0;
@@ -52,6 +52,6 @@ inline void Engine::phase2_marisa(){
             auto value=math.cosine(real(2));b.quad(0xa0,m.store(m.add(value,value)));value=math.sine(real(2));b.quad(0xa8,m.store(m.add(value,value)));b.word(0x78,4);b.word(8,132);
         }
     }else if(integer(6)==100){real(5)=m.store(m.add(m.mul(random.real_number(constant(0x6d1f38),precision),m.c(0x6d1960)),m.c(0x6d1de8)));real(6)=m.store(m.add(m.mul(random.real_number(constant(0x6d1e38),precision),m.c(0x6d1960)),m.c(0x6d2780)));}
-    else if(integer(6)==200){auto value=random.real_number(constant(0x6d1f20),precision);put(0xa8,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d22b0)));value=random.real_number(constant(0x6d1a78),precision);put(0xb0,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d21f0)));}
+    else if(integer(6)==200){auto value=random.real_number(constant(0x6d1f20),precision);put(enemy().parameters.values[0],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d22b0)));value=random.real_number(constant(0x6d1a78),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d21f0)));}
 }
 }}

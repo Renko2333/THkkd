@@ -16,12 +16,12 @@ inline void update_ninth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
     PatternParameters& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    enemy.quad(0x38, to_binary64(add(binary64(enemy.quad(0x38)), binary64(crt_sse2::bits(-.9)), working)));
-    enemy.quad(0x40, to_binary64(add(binary64(enemy.quad(0x40)), binary64(enemy.quad(0x50)), working)));
-    enemy.quad(0x50, to_binary64(add(binary64(enemy.quad(0x50)), binary64(0x3f8eb851eb851eb8ull), working)));
-    if (crt_sse2::real(enemy.quad(0x40)) >= 468.) enemy.word(0, 0);
+    enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(-.9)), working));
+    enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(enemy.velocity.y), working));
+    enemy.velocity.y = to_binary64(add(binary64(enemy.velocity.y), binary64(0x3f8eb851eb851eb8ull), working));
+    if (crt_sse2::real(enemy.position.y) >= 468.) enemy.active = 0;
     const auto signed_difficulty = parameters.difficulty >> 31 ? static_cast<std::int64_t>(parameters.difficulty) - 0x100000000ll : parameters.difficulty;
-    if (!((signed_difficulty >= 2 && enemy.word(0xc) == 80) || enemy.word(0xc) == 170)) return;
+    if (!((signed_difficulty >= 2 && enemy.age == 80) || enemy.age == 170)) return;
     parameters.integers[0] = 0; parameters.integers[1] = 120;
     const std::array<double, 6> speeds{{1.3, 1.6, 2.2, 2.5, 0., 0.}};
     const auto speed = crt_sse2::bits(speeds[enemy_ninth_detail::difficulty_index(parameters.difficulty)]);
@@ -33,7 +33,7 @@ inline void update_ninth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
     emission.allocation.blend = 0; emission.allocation.opacity = 255;
     emission.allocation.delayed = 1; emission.allocation.sound = 41;
     emission.speed = speed; emission.spacing = spacing; emission.count = count;
-    emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40);
+    emission.x = enemy.position.x; emission.y = enemy.position.y;
     emission.angle = 0; emission.absolute = 0; emission.configuration = 2;
     emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
 }

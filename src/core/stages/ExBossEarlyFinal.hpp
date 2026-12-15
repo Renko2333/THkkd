@@ -35,10 +35,10 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
  if(behavior==140){
   if(signed_word(b.word(12))<=120){ex_boss_early_final_ease(b,64,constant(0x6d19f0),constant(0x6d1ae8),m.precision);ex_boss_early_final_ease(b,72,constant(0x6d1a88),constant(0x6d1ae8),m.precision);return;}
   if(signed_word(b.word(12))<=200){ex_boss_early_final_ease(b,64,constant(0x6d19f0),constant(0x6d1a40),m.precision);ex_boss_early_final_ease(b,72,constant(0x6d1af0),constant(0x6d1a40),m.precision);
-   if(b.word(12)==160){const auto y=enemy().quad(64),x=enemy().quad(56);const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});}
+   if(b.word(12)==160){const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});}
    else if(b.word(12)==200){b.quad(64,constant(0x6d19f0));b.quad(72,constant(0x6d1af0));}return;
   }
-  enemy().quad(56,m.store(m.sub(m.q(enemy().quad(56)),m.c(0x6d2868))));enemy().quad(64,m.store(m.add(m.q(enemy().quad(64)),m.c(0x6d2860))));
+  enemy().position.x = m.store(m.sub(m.q(enemy().position.x),m.c(0x6d2868)));enemy().position.y = m.store(m.add(m.q(enemy().position.y),m.c(0x6d2860)));
   put(96,m.add(q(96),m.q(p.reals[0])));
   const auto ring=[&](std::uint64_t radius,bool red){for(std::uint32_t j=0;j<6;++j){const auto slot=allocate_projectile(pool,{10,0,{{red?255u:0u,red?0u:255u,red?0u:255u}},0,255,0,41});if(slot==-1)continue;
    PoolRecord target{pool,0xa8e660u+static_cast<std::uint32_t>(slot)*240u,&player};target.word(8,141);target.quad(160,radius);
@@ -53,7 +53,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
  if(behavior==142){
   const auto ellipse=[&](){auto trig=math.cosine(b.quad(160));auto a=m.store(m.mul(trig,m.q(p.reals[0])));trig=math.cosine(boss.extra_reals[0]);auto left=m.store(m.mul(trig,m.q(a)));trig=math.sine(b.quad(160));a=m.store(m.mul(trig,m.q(p.reals[1])));trig=math.sine(boss.extra_reals[0]);put(64,m.add(m.sub(m.q(left),m.mul(trig,m.q(a))),m.q(boss.extra_reals[1])));
    trig=math.cosine(b.quad(160));a=m.store(m.mul(trig,m.q(p.reals[0])));trig=math.sine(boss.extra_reals[0]);left=m.store(m.mul(trig,m.q(a)));trig=math.sine(b.quad(160));a=m.store(m.mul(trig,m.q(p.reals[1])));trig=math.cosine(boss.extra_reals[0]);put(72,m.add(m.add(m.mul(trig,m.q(a)),m.q(left)),m.q(extra.real_4)));};
-  if(signed_word(b.word(12))<=200){ellipse();put(160,m.add(q(160),q(168)));const auto dx=m.store(m.sub(q(64),m.q(enemy().quad(56)))),dy=m.store(m.sub(q(72),m.q(enemy().quad(64))));const auto angle=m.store(math.atan2(dy,dx));
+  if(signed_word(b.word(12))<=200){ellipse();put(160,m.add(q(160),q(168)));const auto dx=m.store(m.sub(q(64),m.q(enemy().position.x))),dy=m.store(m.sub(q(72),m.q(enemy().position.y)));const auto angle=m.store(math.atan2(dy,dx));
    const auto emit=[&](std::uint32_t kind,std::uint32_t red,std::uint32_t green,std::uint32_t blue,std::uint32_t speed,std::uint64_t direction){const auto y=b.quad(72),x=b.quad(64);ex_boss_early_final_emit(pool,{{kind,0,{{red,green,blue}},0,255,1,41},x,y,1,0,constant(speed),direction,1,0},player,p,random,precision,math);};
    if(remainder(b.word(12),4)==0){constexpr std::uint32_t speeds[]{0x6d2548,0x6d1ad8,0x6d26e0,0x6d31a0,0x6d1f68};for(unsigned j=0;j<5;++j)emit(11,j*32,j*32,255,speeds[j],angle);}
    else if(remainder(b.word(12),4)==2){constexpr std::uint32_t speeds[]{0x6d2480,0x6d26e8,0x6d1f68,0x6d2cb8,0x6d2be8};for(unsigned j=0;j<5;++j)emit(11,j*32,j*32,255,speeds[j],angle);}

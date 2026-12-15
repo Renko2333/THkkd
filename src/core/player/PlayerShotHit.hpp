@@ -48,20 +48,20 @@ struct Arithmetic {
 inline std::int64_t signed_word(std::uint32_t value) { return value>>31?static_cast<std::int64_t>(value)-0x100000000ll:value; }
 inline std::uint32_t count_visible(const EnemyPool& enemies) {
     std::uint32_t count=0;
-    for(const auto& enemy:enemies.enemies)if(enemy.word(0)==1&&player_shot_target_in_view(enemy))++count;
+    for(const auto& enemy:enemies.enemies)if(enemy.active==1&&player_shot_target_in_view(enemy))++count;
     return count;
 }
 template<class Target> inline bool rectangle(const WeaponShot& shot,const Target& enemy,const std::array<std::uint32_t,4>& extents,unsigned precision) {
     const Arithmetic m{precision};
-    const auto radius=[&](){return m.i(enemy_contact_radius(enemy.word(4)));};
+    const auto radius=[&](){return m.i(enemy_contact_radius(enemy.kind));};
     const auto left=m.store(m.sub(m.q(shot.position.x),m.i(extents[0])));
-    if(!m.le(m.q(left),m.add(radius(),m.q(enemy.quad(0x38)))))return false;
+    if(!m.le(m.q(left),m.add(radius(),m.q(enemy.position.x))))return false;
     const auto right=m.store(m.add(m.i(extents[1]),m.q(shot.position.x)));
-    if(!m.le(m.sub(m.q(enemy.quad(0x38)),radius()),m.q(right)))return false;
+    if(!m.le(m.sub(m.q(enemy.position.x),radius()),m.q(right)))return false;
     const auto top=m.store(m.sub(m.q(shot.position.y),m.i(extents[2])));
-    if(!m.le(m.q(top),m.add(radius(),m.q(enemy.quad(0x40)))))return false;
+    if(!m.le(m.q(top),m.add(radius(),m.q(enemy.position.y))))return false;
     const auto bottom=m.store(m.add(m.i(extents[3]),m.q(shot.position.y)));
-    return m.le(m.sub(m.q(enemy.quad(0x40)),radius()),m.q(bottom));
+    return m.le(m.sub(m.q(enemy.position.y),radius()),m.q(bottom));
 }
 inline std::uint64_t distance(const Arithmetic& m,std::uint64_t ax,std::uint64_t ay,std::uint64_t bx,std::uint64_t by) {
     const auto dx=m.q(m.store(m.sub(m.q(ax),m.q(bx))));
@@ -78,17 +78,17 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
     PlayerShotHitContext& context,PlayerShotFireInput& source,PlayerShotHitServices& services,RandomPrecision precision,const Enemy* enemy_prefix=nullptr) {
     using namespace player_shot_hit_detail;
     const auto working=static_cast<unsigned>(precision);const Arithmetic m{working};
-    const auto eligible=[](const auto& enemy){return enemy.word(0)==1&&player_shot_target_in_view(enemy);};
-    const auto radius=[&](const Enemy& enemy){return m.i(enemy_contact_radius(enemy.word(4)));};
+    const auto eligible=[](const auto& enemy){return enemy.active==1&&player_shot_target_in_view(enemy);};
+    const auto radius=[&](const Enemy& enemy){return m.i(enemy_contact_radius(enemy.kind));};
     for(auto& shot:pools.common)if(shot.active==1) {
         for(std::uint32_t slot=0;slot<80;++slot) {
             const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-            if(!m.le(m.sub(m.q(shot.position.y),m.n(32.)),m.add(radius(enemy),m.q(enemy.quad(0x40)))))continue;
-            if(!m.le(m.sub(m.q(shot.position.x),m.n(6.)),m.add(radius(enemy),m.q(enemy.quad(0x38)))))continue;
+            if(!m.le(m.sub(m.q(shot.position.y),m.n(32.)),m.add(radius(enemy),m.q(enemy.position.y))))continue;
+            if(!m.le(m.sub(m.q(shot.position.x),m.n(6.)),m.add(radius(enemy),m.q(enemy.position.x))))continue;
             const auto right=m.store(m.add(m.q(shot.position.x),m.n(6.)));
-            if(!m.le(m.sub(m.q(enemy.quad(0x38)),radius(enemy)),m.q(right)))continue;
+            if(!m.le(m.sub(m.q(enemy.position.x),radius(enemy)),m.q(right)))continue;
             const auto bottom=m.store(m.add(m.q(shot.position.y),m.n(32.)));
-            if(!m.le(m.sub(m.q(enemy.quad(0x40)),radius(enemy)),m.q(bottom)))continue;
+            if(!m.le(m.sub(m.q(enemy.position.y),radius(enemy)),m.q(bottom)))continue;
             shot.active = 0;services.damage(slot,shot.damage);break;
         }
     }
@@ -125,11 +125,11 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             const auto& option=options.options.at(static_cast<std::size_t>(index));
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                if(!m.le(m.sub(m.q(option.position.x),m.n(2.)),m.add(radius(enemy),m.q(enemy.quad(0x38)))))continue;
+                if(!m.le(m.sub(m.q(option.position.x),m.n(2.)),m.add(radius(enemy),m.q(enemy.position.x))))continue;
                 const auto right=m.store(m.add(m.q(option.position.x),m.n(2.)));
-                if(!m.le(m.sub(m.q(enemy.quad(0x38)),radius(enemy)),m.q(right)))continue;
+                if(!m.le(m.sub(m.q(enemy.position.x),radius(enemy)),m.q(right)))continue;
                 const auto bottom=m.store(m.add(m.q(option.position.y),m.n(8.)));
-                if(m.le(m.sub(m.q(enemy.quad(0x40)),radius(enemy)),m.q(bottom)))services.damage(slot,2);
+                if(m.le(m.sub(m.q(enemy.position.y),radius(enemy)),m.q(bottom)))services.damage(slot,2);
             }
         }
         break;
@@ -141,7 +141,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             for(std::size_t index=0;index<3;++index)for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
                 const auto& option=options.options[index];
-                if(circles_overlap(option.position.x,option.position.y,enemy.quad(0x38),enemy.quad(0x40),crt_sse2::bits(60.),m.store(radius(enemy)),working))services.damage(slot,amount);
+                if(circles_overlap(option.position.x,option.position.y,enemy.position.x,enemy.position.y,crt_sse2::bits(60.),m.store(radius(enemy)),working))services.damage(slot,amount);
             }
         }
         entity_shots(80,{{8,8,8,8}});break;
@@ -153,7 +153,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             const auto amount=m.rounded_integer(m.add(m.div(m.q(option.trail.x[alternate ? 1 : 0]),divisor),m.n(alternate?.1:1.)),true);
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                const auto range=m.q(distance(m,player.position.x,player.position.y,enemy.quad(0x38),enemy.quad(0x40)));
+                const auto range=m.q(distance(m,player.position.x,player.position.y,enemy.position.x,enemy.position.y));
                 if(!m.le(m.sub(m.q(option.offset.y),radius(enemy)),range))continue;
                 if(m.le(range,m.add(radius(enemy),m.q(option.offset.y))))services.damage(slot,amount);
             }
@@ -164,7 +164,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             const auto& shot=pools.weapon[index];if(shot.active!=1)continue;
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                const auto range=m.q(distance(m,shot.position.x,shot.position.y,enemy.quad(0x38),enemy.quad(0x40)));
+                const auto range=m.q(distance(m,shot.position.x,shot.position.y,enemy.position.x,enemy.position.y));
                 const auto size=m.q(m.store(m.mul(m.q(shot.scale),m.n(50.))));
                 if(m.le(range,m.add(radius(enemy),size)))services.damage(slot,shot.damage);
             }

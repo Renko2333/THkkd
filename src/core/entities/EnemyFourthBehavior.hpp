@@ -11,20 +11,20 @@ inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
     const auto signed_word = [](std::uint32_t value) {
         return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
     };
-    const auto horizontal = multiply(functions.sine(enemy.quad(0xb0)), binary64(crt_sse2::bits(20.)), working);
-    enemy.quad(0x38, to_binary64(add(horizontal, binary64(enemy.quad(0xa8)), working)));
-    auto drift = multiply(binary64(enemy.quad(0xb8)), binary64(crt_sse2::bits(30.)), working);
+    const auto horizontal = multiply(functions.sine(enemy.parameters.values[1]), binary64(crt_sse2::bits(20.)), working);
+    enemy.position.x = to_binary64(add(horizontal, binary64(enemy.parameters.values[0]), working));
+    auto drift = multiply(binary64(enemy.parameters.values[2]), binary64(crt_sse2::bits(30.)), working);
     drift.negative = !drift.negative;
-    enemy.quad(0xa8, to_binary64(add(binary64(enemy.quad(0xa8)), drift, working)));
-    enemy.quad(0x40, to_binary64(add(binary64(enemy.quad(0x40)), binary64(crt_sse2::bits(.9)), working)));
-    enemy.quad(0xb0, to_binary64(add(binary64(enemy.quad(0xb0)), binary64(enemy.quad(0xb8)), working)));
-    const auto x = crt_sse2::real(enemy.quad(0x38));
-    if (x < -50. || x > 434.) enemy.word(0, 0);
+    enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]), drift, working));
+    enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(crt_sse2::bits(.9)), working));
+    enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]), binary64(enemy.parameters.values[2]), working));
+    const auto x = crt_sse2::real(enemy.position.x);
+    if (x < -50. || x > 434.) enemy.active = 0;
     const bool low_difficulty = signed_word(parameters.difficulty) <= 1;
-    const auto age = enemy.word(0xc);
+    const auto age = enemy.age;
     if ((low_difficulty && age == 120) || (!low_difficulty && (age == 14 || age == 80))) {
         parameters.reals[0] = crt_sse2::bits(2.); parameters.reals[1] = crt_sse2::bits(.95);
-        const bool nonpositive = crt_sse2::real(enemy.quad(0xb8)) <= 0.;
+        const bool nonpositive = crt_sse2::real(enemy.parameters.values[2]) <= 0.;
         const std::array<double, 6> speeds{{1.1, 1.3, 1.8, 2., 0., 0.}};
         const std::array<double, 6> low_spacing{{.8, .7, 0., 0., 0., 0.}};
         const std::array<double, 6> high_spacing{{0., 0., .2, .18, 0., 0.}};
@@ -34,7 +34,7 @@ inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.allocation.color = nonpositive ? std::array<std::uint32_t, 3>{{34, 255, 34}} : std::array<std::uint32_t, 3>{{255, 119, 0}};
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
-        emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40);
+        emission.x = enemy.position.x; emission.y = enemy.position.y;
         emission.count = low_difficulty ? (nonpositive ? 2u : 1u) : (nonpositive ? 6u : 7u);
         emission.spacing = crt_sse2::bits(low_difficulty ? low_spacing[difficulty] : high_spacing[difficulty]);
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;

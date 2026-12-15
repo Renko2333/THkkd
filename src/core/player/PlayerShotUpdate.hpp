@@ -10,7 +10,7 @@
 
 namespace kaikeidou {
 template<class Target> inline bool player_shot_target_in_view(const Target& enemy) {
-    const auto x = enemy.quad(0x38), y = enemy.quad(0x40);
+    const auto x = enemy.position.x, y = enemy.position.y;
     if ((x & 0x7fffffffffffffffull) > 0x7ff0000000000000ull ||
         (y & 0x7fffffffffffffffull) > 0x7ff0000000000000ull) return false;
     return crt_sse2::real(x) > 0. && crt_sse2::real(x) < 384. &&
@@ -103,9 +103,9 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
             have_head = true;
             const auto target_index = option.target;
             const PlayerShotEnemyView target(enemies,target_index,enemy_prefix,enemy_suffix);
-            if (target.word(0) != 0 && target.word(0x24) == option.targetId && player_shot_target_in_view(target)) {
-                const auto dx = m.store(m.sub(m.q(target.quad(0x38)), m.q(shot.position.x)));
-                const auto dy = m.store(m.sub(m.q(target.quad(0x40)), m.q(shot.position.y)));
+            if (target.active != 0 && target.id == option.targetId && player_shot_target_in_view(target)) {
+                const auto dx = m.store(m.sub(m.q(target.position.x), m.q(shot.position.x)));
+                const auto dy = m.store(m.sub(m.q(target.position.y), m.q(shot.position.y)));
                 shot.angle = m.store(functions.atan2(dy, dx));
             }
             shot.position.x = m.store(m.add(m.mul(functions.cosine(shot.angle), m.q(shot.speed)), m.q(shot.position.x)));

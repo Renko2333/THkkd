@@ -7,16 +7,16 @@ namespace kaikeidou {
 inline void update_eleventh_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
     PatternParameters& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
-    const auto age = enemy.word(0xc);
+    const auto age = enemy.age;
     const auto working = static_cast<unsigned>(precision);
-    const auto move = [&](std::size_t offset, double amount) {
-        enemy.quad(offset, to_binary64(add(binary64(enemy.quad(offset)), binary64(crt_sse2::bits(amount)), working)));
+    const auto move = [&](std::uint64_t& offset, double amount) {
+        offset = to_binary64(add(binary64(offset), binary64(crt_sse2::bits(amount)), working));
     };
-    if (age <= 80 || age >= 0x80000000u) move(0x38, 2.);
-    else if (age <= 110) move(0x40, 2.);
+    if (age <= 80 || age >= 0x80000000u) move(enemy.position.x, 2.);
+    else if (age <= 110) move(enemy.position.y, 2.);
     else {
-        move(0x38, -3.);
-        if (crt_sse2::real(enemy.quad(0x38)) < -30.) enemy.word(0, 0);
+        move(enemy.position.x, -3.);
+        if (crt_sse2::real(enemy.position.x) < -30.) enemy.active = 0;
     }
     const auto difficulty = parameters.difficulty;
     const bool high = difficulty >= 2 && difficulty < 0x80000000u;
@@ -31,7 +31,7 @@ inline void update_eleventh_enemy(Enemy& enemy, ProjectilePools& projectiles, st
         emission.allocation.color = {{0, 255, 255}};
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
-        emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40); emission.count = counts[index];
+        emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[index];
         emission.spacing = crt_sse2::bits(spacings[index]); emission.speed = crt_sse2::bits(speeds[index]);
         emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);

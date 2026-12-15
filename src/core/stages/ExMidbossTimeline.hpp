@@ -14,20 +14,20 @@ inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePoo
     auto boss=phase.boss_index;
     const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
     const auto reset=[&](){t.frame=0;p.game_frame=0;};
-    const auto costume=[&](std::uint32_t value){enemy().word(0x2c,value);enemy().word(0x30,0);enemy().word(0x34,0);};
-    const auto target=[&](std::uint32_t y){enemy().word(8,17);enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(y));enemy().quad(0xb8,constant(0x6d1ae8));enemy().quad(0xc0,constant(0x6d1ae8));};
+    const auto costume=[&](std::uint32_t value){enemy().animation = value;enemy().animationTicks = 0;enemy().animationFrame = 0;};
+    const auto target=[&](std::uint32_t y){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(y);enemy().parameters.values[2] = constant(0x6d1ae8);enemy().parameters.values[3] = constant(0x6d1ae8);};
     const auto move_target=[&](){
-        enemy().quad(0xa8,player.position.x);
+        enemy().parameters.values[0] = player.position.x;
         const auto ry=random.real_number(constant(0x6d2028),precision);
-        enemy().quad(0xb0,m.store(m.add(m.mul(ry,m.c(0x6d1960)),m.c(0x6d1d50))));
-        if(compare(m.c(0x6d21f0),m.q(enemy().quad(0xa8)))>0)enemy().quad(0xa8,constant(0x6d21f0));
-        else if(compare(m.c(0x6d2fa0),m.q(enemy().quad(0xa8)))<0)enemy().quad(0xa8,constant(0x6d2fa0));
+        enemy().parameters.values[1] = m.store(m.add(m.mul(ry,m.c(0x6d1960)),m.c(0x6d1d50)));
+        if(compare(m.c(0x6d21f0),m.q(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = constant(0x6d21f0);
+        else if(compare(m.c(0x6d2fa0),m.q(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = constant(0x6d2fa0);
         const auto rx=random.real_number(constant(0x6d1aa8),precision);
-        enemy().quad(0xa8,m.store(m.add(m.add(rx,m.c(0x6d1b58)),m.q(enemy().quad(0xa8)))));
+        enemy().parameters.values[0] = m.store(m.add(m.add(rx,m.c(0x6d1b58)),m.q(enemy().parameters.values[0])));
     };
     switch(t.subphase){
     case 0:
-        if(t.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(6));enemy().word(8,14);enemy().quad(0x38,constant(0x6d1a60));enemy().quad(0x40,constant(0x6d1b58));enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(0x6d1f08));}
+        if(t.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(6));enemy().behavior = 14;enemy().position.x = constant(0x6d1a60);enemy().position.y = constant(0x6d1b58);enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1f08);}
         else if(t.frame==10)services.begin_boss_effect();
         else if(t.frame==60){t.subphase=1;reset();}
         break;
@@ -36,28 +36,28 @@ inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePoo
         else if(t.frame==100){ex_midboss_name(context.spell_name,0x6c5f8c);services.configure_phase(1,60,27000,122);}
         else if(t.frame==160){const auto color=services.color(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,constant(0x6d1a60),constant(0x6d1b38)});costume(3);}
         else if(t.frame==200){
-            enemy().quad(0x40,constant(0x6d1b38));p.reals[0]=constant(0x6d2aa0);
+            enemy().position.y = constant(0x6d1b38);p.reals[0]=constant(0x6d2aa0);
             const auto slot=allocate_projectile(pool,{18,0,{{0,0,255}},2,255,1,41});
-            if(slot!=-1){auto& b=pool.bullets[slot];b.quad(0x40,enemy().quad(0x38));b.quad(0x48,enemy().quad(0x40));b.word(8,109);b.word(0x34,1);b.quad(0x68,0);const auto side=random.integer_bits(1,precision,true);b.word(0x78,side);b.quad(0xa0,b.word(0x78)?constant(0x6d1860):0);b.quad(0xa8,constant(0x6d1960));}
-            enemy().word(0x2c,0);
+            if(slot!=-1){auto& b=pool.bullets[slot];b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,109);b.word(0x34,1);b.quad(0x68,0);const auto side=random.integer_bits(1,precision,true);b.word(0x78,side);b.quad(0xa0,b.word(0x78)?constant(0x6d1860):0);b.quad(0xa8,constant(0x6d1960));}
+            enemy().animation = 0;
         }
         if(signed_word(t.frame)>=200){p.reals[0]=m.store(m.sub(m.q(p.reals[0]),m.c(0x6d1e00)));if(remainder(t.frame,300)==199)move_target();}
         break;
     case 2:
         if(t.frame==200){target(0x6d2780);ex_midboss_name(context.spell_name,0x6c5f9c);services.configure_phase(1,60,8000,123);}
-        else if(t.frame==260){const auto y=enemy().quad(0x40),x=enemy().quad(0x38);const auto color=services.color(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
+        else if(t.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
         else if(t.frame==300){
             for(auto& b:pool.bullets)if(b.word(4)==18&&b.word(8)==25){b.word(8,111);b.quad(0xa8,constant(0x6d1960));break;}
             p.reals[0]=constant(0x6d1f08);
             const auto slot=allocate_projectile(pool,{18,0,{{255,0,0}},2,255,1,41});
-            if(slot!=-1){auto& b=pool.bullets[slot];b.quad(0x40,enemy().quad(0x38));b.quad(0x48,enemy().quad(0x40));b.word(8,112);b.word(0x34,1);b.quad(0xa0,0);}
-            enemy().word(0x2c,0);
+            if(slot!=-1){auto& b=pool.bullets[slot];b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,112);b.word(0x34,1);b.quad(0xa0,0);}
+            enemy().animation = 0;
         }
         if(signed_word(t.frame)>=300&&remainder(t.frame,300)==299)move_target();
         break;
     case 3:
         if(t.frame==200){target(0x6d1d00);ex_midboss_name(context.spell_name,0x6c5fac);services.configure_phase(1,60,21000,124);costume(3);}
-        else if(t.frame==260){p.reals[0]=constant(0x6d1b60);p.reals[1]=0;p.integers[0]=5;p.integers[1]=255;p.integers[2]=0;p.integers[3]=5;enemy().word(0x2c,0);}
+        else if(t.frame==260){p.reals[0]=constant(0x6d1b60);p.reals[1]=0;p.integers[0]=5;p.integers[1]=255;p.integers[2]=0;p.integers[3]=5;enemy().animation = 0;}
         if(signed_word(t.frame)>=260){
             switch(p.integers[0]){
             case 0:p.integers[2]+=5;if(p.integers[2]==255)p.integers[0]=1;break;

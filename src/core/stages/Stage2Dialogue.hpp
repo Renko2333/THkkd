@@ -46,8 +46,8 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
         if(context.scene==0){
             f.word(0x0c,64);const auto index=services.allocate_boss(1);
             auto& enemy=index==-1?prefix:enemies.enemies.at(static_cast<std::size_t>(index));
-            enemy.word(8,36);enemy.quad(0x38,dialogue_detail::constant(0x6d1df0));enemy.quad(0x40,dialogue_detail::constant(0x6d1848));
-            enemy.quad(0xa8,dialogue_detail::constant(0x6d1a60));enemy.quad(0xb0,dialogue_detail::constant(0x6d1a90));enemy.word(0x80,0);
+            enemy.behavior = 36;enemy.position.x = dialogue_detail::constant(0x6d1df0);enemy.position.y = dialogue_detail::constant(0x6d1848);
+            enemy.parameters.values[0] = dialogue_detail::constant(0x6d1a60);enemy.parameters.values[1] = dialogue_detail::constant(0x6d1a90);enemy.parameters.counters[0] = 0;
         }
         return text;
     }

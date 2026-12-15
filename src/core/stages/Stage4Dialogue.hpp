@@ -22,9 +22,9 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
         if(context.scene==0){
             fields.word(0x0c,128);const auto slot=services.allocate_boss(4);
             auto& enemy=slot==-1?prefix:enemies.enemies.at(static_cast<std::size_t>(slot));
-            enemy.word(8,73);enemy.quad(0x38,boss_constant(0x6d1a60));enemy.quad(0x40,boss_constant(0x6d1c00));
-            enemy.quad(0xa8,0);enemy.quad(0xb0,boss_constant(0x6b25b8));
-            enemy.quad(0xb8,boss_constant(0x6d18c0));enemy.quad(0xc0,boss_constant(0x6d1ae8));
+            enemy.behavior = 73;enemy.position.x = boss_constant(0x6d1a60);enemy.position.y = boss_constant(0x6d1c00);
+            enemy.parameters.values[0] = 0;enemy.parameters.values[1] = boss_constant(0x6b25b8);
+            enemy.parameters.values[2] = boss_constant(0x6d18c0);enemy.parameters.values[3] = boss_constant(0x6d1ae8);
             allocation.field_a7ea5c=0;
         }
         return text;

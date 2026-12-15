@@ -23,6 +23,6 @@ inline void Engine::phase4_sanae(){
             value=math.sine(real(3));b.quad(0x58,m.store(m.add(m.add(value,value),m.c(0x6d1938))));b.word(0x78,50);b.word(0x7c,49);
         }
         real(3)=m.store(m.add(m.q(real(3)),m.c(0x6d19c0)));
-    }else if(integer(0)==19){auto value=random.real_number(constant(0x6b25b8),precision);put(0xa8,m.add(value,m.c(0x6d2108)));value=random.real_number(constant(0x6d1a78),precision);put(0xb0,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25b8)));}
+    }else if(integer(0)==19){auto value=random.real_number(constant(0x6b25b8),precision);put(enemy().parameters.values[0],m.add(value,m.c(0x6d2108)));value=random.real_number(constant(0x6d1a78),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25b8)));}
 }
 }}

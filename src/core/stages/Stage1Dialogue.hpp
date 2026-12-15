@@ -57,8 +57,8 @@ inline Lines stage1_script(DialogueState& state,DialogueContext& context,EnemyPo
         if(context.scene==0) {
             f.word(0x0c,85);const auto index=services.allocate_boss(0);
             auto& enemy=index==-1?prefix:enemies.enemies.at(static_cast<std::size_t>(index));
-            enemy.word(8,14);enemy.quad(0x38,constant(0x6d1df0));enemy.quad(0x40,constant(0x6d1848));
-            enemy.quad(0xa8,constant(0x6d1a60));enemy.quad(0xb0,constant(0x6d1a90));
+            enemy.behavior = 14;enemy.position.x = constant(0x6d1df0);enemy.position.y = constant(0x6d1848);
+            enemy.parameters.values[0] = constant(0x6d1a60);enemy.parameters.values[1] = constant(0x6d1a90);
         }
         return text;
     }

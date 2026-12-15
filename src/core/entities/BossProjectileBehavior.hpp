@@ -43,9 +43,9 @@ inline void update_boss_projectile_motion(Projectile& projectile,std::uint32_t b
         if(behavior==13&&age==182){
             parameters.integers[0]=x<192.?0u:1u;
             if(parameters.difficulty==3){
-                auto& enemy=enemies.enemies.at(phase.boss_index);enemy.word(0xc,0);
-                enemy.quad(0xa8,to_binary64(integer(parameters.integers[0]*200u+92u)));
-                enemy.quad(0xb0,0x4051800000000000ull);
+                auto& enemy=enemies.enemies.at(phase.boss_index);enemy.age = 0;
+                enemy.parameters.values[0] = to_binary64(integer(parameters.integers[0]*200u+92u));
+                enemy.parameters.values[1] = 0x4051800000000000ull;
             }
         }else if(behavior==14&&age==200&&((parameters.integers[0]==0&&x<192.)||(parameters.integers[0]!=0&&x>=192.))){
             projectile.word(4,2);projectile.word(0xc,201);projectile.word(0x2c,2);projectile.word(8,13);

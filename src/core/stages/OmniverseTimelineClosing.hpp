@@ -17,6 +17,6 @@ inline void Engine::closing(){
   else if(lt(m.c(0x6d1dc8),q(56))){enemy().quad(168,constant(0x6d1dc0));const bool subtract=ge(m.c(0x6d2398),q(64));const auto value=rnd(0x6d2028);put(176,subtract?m.sub(q(64),m.mul(value,m.c(0x6d1960))):m.add(m.mul(value,m.c(0x6d1960)),q(64)));}
   else{const auto base=m.store(m.sub(q(56),m.c(0x6d1aa8)));const auto value=rnd(0x6d1f20);put(168,m.add(m.mul(value,m.c(0x6d1960)),m.q(base)));enemy().quad(176,gt(m.c(0x6d2398),q(64))?constant(0x6d1dd0):constant(0x6d2c00));}
   auto value=rnd(0x6b25b8);put(184,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25f8)));value=rnd(0x6b25b8);put(192,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25f8)));
- }else if(frame()==140)services.retire_boss(2);else if(frame()==170){s.lifecycle.scene=6;s.boss.enemy_prefix.word(0x58,0);s.boss.enemy_prefix.word(0x60,0);}
+ }else if(frame()==140)services.retire_boss(2);else if(frame()==170){s.lifecycle.scene=6;s.boss.enemy_prefix.transition.phase = 0;s.boss.enemy_prefix.transition.selection = 0;}
 }
 }

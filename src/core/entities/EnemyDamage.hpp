@@ -18,14 +18,14 @@ inline void apply_enemy_damage(EnemyPool& enemies, PlayerState& player, std::arr
     const auto signed_word = [](std::uint32_t value) {
         return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : static_cast<std::int64_t>(value);
     };
-    const auto kind = enemy.word(4);
+    const auto kind = enemy.kind;
     const auto elapsed = context.field_a7eaac - context.field_a7eaa4;
     if (kind >= 10 && kind <= 99 &&
         (signed_word(elapsed) <= signed_word(context.field_a7eab0) || signed_word(context.boss_state_a7ea60) >= 1)) {
         if (context.boss_state_a7ea60 != 2) player.score = player.score + 10u;
         return;
     }
-    enemy.word(0x14, enemy.word(0x14) - damage);
+    enemy.hp = enemy.hp - damage;
     player.score = player.score + 10u;
     services.check_enemy_death(slot);
 }

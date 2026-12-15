@@ -21,17 +21,17 @@ inline void Engine::phase6_sanae(){
         for(unsigned i=0;i<=4;++i){
             const auto rx=m.store(m.i(i*30u+25u)),ry=m.store(m.i(i*18u+15u));const auto rotation=m.store(m.add(m.mul(m.mul(m.i(i),m.c(0x6d1a18)),m.i(integer(3))),m.q(real(0))));
             const auto slot=allocate_projectile(pool,{9,0,{{0,255,255}},2,255,1,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));
-            b.quad(0x40,m.store(ellipse(false,[&](){return real(1);},[&](){return rotation;},[&](){return m.q(rx);},[&](){return m.q(ry);},[&](){return q(0x38);})));
-            b.quad(0x48,m.store(ellipse(true,[&](){return real(1);},[&](){return rotation;},[&](){return m.q(rx);},[&](){return m.q(ry);},[&](){return q(0x40);})));
-            const auto dx=m.store(m.sub(m.q(b.quad(0x40)),q(0x38))),dy=m.store(m.sub(m.q(b.quad(0x48)),q(0x40)));
+            b.quad(0x40,m.store(ellipse(false,[&](){return real(1);},[&](){return rotation;},[&](){return m.q(rx);},[&](){return m.q(ry);},[&](){return q(enemy().position.x);})));
+            b.quad(0x48,m.store(ellipse(true,[&](){return real(1);},[&](){return rotation;},[&](){return m.q(rx);},[&](){return m.q(ry);},[&](){return q(enemy().position.y);})));
+            const auto dx=m.store(m.sub(m.q(b.quad(0x40)),q(enemy().position.x))),dy=m.store(m.sub(m.q(b.quad(0x48)),q(enemy().position.y)));
             auto value=math.atan2(dy,dx);const auto direction=m.store(m.sub(value,m.mul(m.i(integer(3)),m.c(0x6d18f0))));
-            const auto x=m.sub(m.q(b.quad(0x40)),q(0x38)),y=m.sub(m.q(b.quad(0x48)),q(0x40));const auto square=m.store(m.add(m.mul(x,x),m.mul(y,y)));
+            const auto x=m.sub(m.q(b.quad(0x40)),q(enemy().position.x)),y=m.sub(m.q(b.quad(0x48)),q(enemy().position.y));const auto square=m.store(m.add(m.mul(x,x),m.mul(y,y)));
             value=ex_boss_early_timeline_sqrt(square,m.precision);const auto speed=m.store(m.mul(value,m.c(0x6d1968)));
             value=math.cosine(direction);b.quad(0x50,m.store(m.mul(value,m.add(m.c(0x6d1ff8),m.q(speed)))));value=math.sine(direction);b.quad(0x58,m.store(m.mul(value,m.add(m.c(0x6d1ff8),m.q(speed)))));
             b.word(12,integer(2)-550u);b.word(0x78,0);b.word(0x7c,60);if(i==0)b.word(0x34,1);
             b.word(8,8u+(compare(m.q(b.quad(0x50)),m.n(0.))>=0?2u:0u)+(compare(m.q(b.quad(0x58)),m.n(0.))>=0?1u:0u));
         }
         real(1)=m.store(m.add(m.q(real(1)),m.c(0x6d2f40)));
-    }else if(integer(2)==160){auto value=random.real_number(constant(0x6d1888),precision);put(0xa8,m.add(value,m.c(0x6d2c80)));value=random.real_number(constant(0x6d1a78),precision);put(0xb0,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1b38)));}
+    }else if(integer(2)==160){auto value=random.real_number(constant(0x6d1888),precision);put(enemy().parameters.values[0],m.add(value,m.c(0x6d2c80)));value=random.real_number(constant(0x6d1a78),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1b38)));}
 }
 }}

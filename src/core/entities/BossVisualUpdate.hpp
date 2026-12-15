@@ -10,8 +10,8 @@ inline void update_boss_visuals(const EnemyPool& enemies,BossPhaseContext& phase
     auto& ring=presentation.spell_ring_reals;auto& entry=presentation.entry_reals;
     const auto add_to=[&](std::uint64_t& field,std::uint64_t value){field=to_binary64(add(binary64(field),binary64(value),precision));};
     if(phase.spell_overlay==2||phase.spell_overlay==1){
-        ring[0]=ease_option_value(ring[0],enemies.enemies.at(phase.boss_index).quad(0x38),0x4034000000000000ull,precision);
-        ring[1]=ease_option_value(ring[1],enemies.enemies.at(phase.boss_index).quad(0x40),0x4034000000000000ull,precision);
+        ring[0]=ease_option_value(ring[0],enemies.enemies.at(phase.boss_index).position.x,0x4034000000000000ull,precision);
+        ring[1]=ease_option_value(ring[1],enemies.enemies.at(phase.boss_index).position.y,0x4034000000000000ull,precision);
         if(phase.spell_overlay==2){auto speed=binary64(ring[3]);speed.negative=!speed.negative;ring[2]=to_binary64(add(binary64(ring[2]),speed,precision));}
         else{
             ring[2]=ease_option_value(ring[2],0x3ff028f5c28f5c29ull,0x4038000000000000ull,precision);

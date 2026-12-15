@@ -11,16 +11,16 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
     const auto signed_word = [](std::uint32_t value) {
         return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
     };
-    const auto age = signed_word(enemy.word(0xc));
+    const auto age = signed_word(enemy.age);
     if (age <= 80) {
-        enemy.quad(0x38, to_binary64(add(binary64(enemy.quad(0x38)), binary64(crt_sse2::bits(-2.)), working)));
+        enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(-2.)), working));
     } else if (age <= 110) {
-        enemy.quad(0x40, to_binary64(add(binary64(enemy.quad(0x40)), binary64(crt_sse2::bits(2.)), working)));
+        enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(crt_sse2::bits(2.)), working));
     } else {
-        enemy.quad(0x38, to_binary64(add(binary64(enemy.quad(0x38)), binary64(crt_sse2::bits(3.)), working)));
-        if (crt_sse2::real(enemy.quad(0x38)) > 414.) enemy.word(0, 0);
+        enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(3.)), working));
+        if (crt_sse2::real(enemy.position.x) > 414.) enemy.active = 0;
     }
-    if (!((enemy.word(0xc) == 30 && signed_word(parameters.difficulty) >= 2) || enemy.word(0xc) == 110)) return;
+    if (!((enemy.age == 30 && signed_word(parameters.difficulty) >= 2) || enemy.age == 110)) return;
     const auto emit = [&](std::uint32_t configuration, std::uint32_t timer) {
         if (configuration == 2) { parameters.integers[0] = 0; parameters.integers[1] = timer; }
         const auto difficulty = parameters.difficulty < 6 ? parameters.difficulty : 3;
@@ -32,7 +32,7 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.spacing = crt_sse2::bits(spacings[difficulty]); emission.count = counts[difficulty];
-        emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40);
+        emission.x = enemy.position.x; emission.y = enemy.position.y;
         emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
     };

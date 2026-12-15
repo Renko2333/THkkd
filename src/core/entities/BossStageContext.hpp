@@ -2,13 +2,13 @@
 #pragma once
 #include <array>
 #include <cstdint>
-#include "core/shared/ObjectRecord.hpp"
+#include "core/entities/EnemyPool.hpp"
 
 namespace kaikeidou {
 struct BossStageContext {
     std::array<std::uint64_t, 2> extra_reals{}; // A87DD0、A87DD8。
     std::array<std::uint8_t, 64> spell_name{}; // A7EAB8..A7EAF8。
-    ObjectRecord<248> enemy_prefix; // A87EF0..A87FE8，保留Boss分配失败后对-1槽的原写入。
+    Enemy enemy_prefix; // A87EF0..A87FE8，保留Boss分配失败后对-1槽的原写入。
 };
 struct BossStageServices {
     virtual ~BossStageServices() = default;

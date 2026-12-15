@@ -50,13 +50,13 @@ inline std::int32_t allocate_common(const PlayerShotPools& pool) { return first_
 // 0x643be0 只检查坐标；state==1 由调用方检查。
 inline std::uint32_t target_inside(const EnemyPool& enemies, std::uint32_t index) {
     const auto& enemy = enemies.enemies[index];
-    const auto x = real(enemy.quad(0x38)), y = real(enemy.quad(0x40));
+    const auto x = real(enemy.position.x), y = real(enemy.position.y);
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
 inline std::uint32_t count_targets(const EnemyPool& enemies) {
     std::uint32_t count = 0;
     for (std::uint32_t index = 0; index < 80; ++index)
-        if (enemies.enemies[index].word(0) == 1 && target_inside(enemies, index)) ++count;
+        if (enemies.enemies[index].active == 1 && target_inside(enemies, index)) ++count;
     return count;
 }
 inline void common_shots(PlayerShotPools& pool, PlayerState& player, const PlayerShotFireContext& context,
@@ -128,17 +128,17 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
             const auto middle = group >= 2 ? count_targets(enemies) / 2u : 0u;
             std::uint32_t found = 0;
             for (; target >= 0 && target < 80; target += direction) {
-                if (enemies.enemies[static_cast<std::size_t>(target)].word(0) != 1 || !target_inside(enemies, target)) continue;
+                if (enemies.enemies[static_cast<std::size_t>(target)].active != 1 || !target_inside(enemies, target)) continue;
                 if (group < 2 || ++found >= middle) break;
             }
             shot.position.x = option.position.x; shot.position.y = option.position.y;
             if (target < 0 || target >= 80) { shot.angle = 0xbff921fb54442d28ull; option.targetId = 0xffffffffu; }
             else {
                 const auto& enemy = enemies.enemies[static_cast<std::size_t>(target)];
-                const auto y = subtract(enemy.quad(0x40), shot.position.y, precision);
-                const auto x = subtract(enemy.quad(0x38), shot.position.x, precision);
+                const auto y = subtract(enemy.position.y, shot.position.y, precision);
+                const auto x = subtract(enemy.position.x, shot.position.x, precision);
                 shot.angle = binary_float::to_binary64(math.atan2(y, x));
-                option.targetId = enemy.word(0x24);
+                option.targetId = enemy.id;
             }
             option.target = static_cast<std::uint32_t>(target);
             option.trail.x[0] = shot.position.x; option.trail.y[0] = shot.position.y; option.trail.angle[0] = shot.angle;

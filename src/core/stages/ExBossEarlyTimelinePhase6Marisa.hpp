@@ -7,7 +7,7 @@ inline void Engine::phase6_marisa(){
     if(t.frame==210){effect(12,{{0,0,255}});integer(1)=random.integer_bits(1,precision,true)*2u-1u;real(2)=constant(0x6d2f60);costume(3);return;}
     if(frame()<250)return;
     integer(0)=static_cast<std::uint32_t>(remainder(t.frame,250));real(0)=constant(0x6d1f60);real(1)=constant(0x6d1fe8);real(2)=m.store(m.sub(m.q(real(2)),m.c(0x6d2f58)));
-    auto value=math.cosine(real(2));real(3)=m.store(m.add(m.mul(value,m.c(0x6d1858)),q(0x38)));value=math.sine(real(2));real(4)=m.store(m.add(m.mul(value,m.c(0x6d1858)),q(0x40)));
+    auto value=math.cosine(real(2));real(3)=m.store(m.add(m.mul(value,m.c(0x6d1858)),q(enemy().position.x)));value=math.sine(real(2));real(4)=m.store(m.add(m.mul(value,m.c(0x6d1858)),q(enemy().position.y)));
     for(std::uint64_t theta=0;compare(m.c(0x6d2208),m.q(theta))>0;theta=m.store(m.add(m.q(theta),m.c(0x6d2358)))){
         const auto color=services.color(255,255,255);
         const auto y=ex_boss_early_timeline_convert(m.add(ellipse(true,[&](){return theta;},[&](){return real(2);},[&](){return m.q(real(0));},[&](){return m.q(real(1));},[&](){return m.q(real(4));}),m.c(0x6d1e20)));

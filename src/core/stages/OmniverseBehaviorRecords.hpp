@@ -7,8 +7,8 @@ struct Record {
  EnemyPool& enemies;ProjectilePools& pool;OmniverseBehaviorContext& context;std::uint32_t address;std::uint32_t index_hint=0;
  std::uint8_t& byte(std::uint32_t offset)const{
   const auto a=address+offset;
-  if(a>=0xa87ef0u&&a<0xa87fe8u)return context.boss.enemy_prefix.data[a-0xa87ef0u];
-  if(a>=0xa87fe8u&&a<0xa8cd68u){const auto n=a-0xa87fe8u;return enemies.enemies[n/248].data[n%248];}
+  if(a>=0xa87ef0u&&a<0xa87fe8u)return reinterpret_cast<std::uint8_t*>(&context.boss.enemy_prefix)[a-0xa87ef0u];
+  if(a>=0xa87fe8u&&a<0xa8cd68u){const auto n=a-0xa87fe8u;return reinterpret_cast<std::uint8_t*>(enemies.enemies.data())[n];}
   if(a>=0xa8cd68u&&a<0xa8ce58u)return context.player.bytes()[a-0xa8cd68u];
   if(a>=0xa8ce60u&&a<0xa8e660u){const auto n=a-0xa8ce60u;return pool.secondary[n/192].data[n%192];}
   if(a>=0xa8e660u&&a<0xb3e2e0u){const auto n=a-0xa8e660u;return pool.bullets[n/240].data[n%240];}

@@ -10,15 +10,15 @@ inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
     const auto signed_word = [](std::uint32_t value) {
         return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : static_cast<std::int64_t>(value);
     };
-    const auto add_to = [&](unsigned destination, std::uint64_t operand) {
-        enemy.quad(destination, binary_float::to_binary64(binary_float::add(
-            binary_float::binary64(enemy.quad(destination)), binary_float::binary64(operand), static_cast<unsigned>(precision))));
+    const auto add_to = [&](std::uint64_t& destination, std::uint64_t operand) {
+        destination = binary_float::to_binary64(binary_float::add(
+            binary_float::binary64(destination), binary_float::binary64(operand), static_cast<unsigned>(precision)));
     };
-    const auto age = signed_word(enemy.word(0xc));
-    const auto entry_end = signed_word(enemy.word(0x80) << 1);
+    const auto age = signed_word(enemy.age);
+    const auto entry_end = signed_word(enemy.parameters.counters[0] << 1);
     if (age <= entry_end) {
-        add_to(0x38, enemy.quad(0x48));
-        add_to(0x40, enemy.quad(0x50));
+        add_to(enemy.position.x, enemy.velocity.x);
+        add_to(enemy.position.y, enemy.velocity.y);
     } else if (age == 50) {
         parameters.reals[0] = crt_sse2::bits(2.);
         parameters.reals[1] = crt_sse2::bits(.95);
@@ -31,16 +31,16 @@ inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.allocation.color = {{221, 34, 0}};
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
-        emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40);
+        emission.x = enemy.position.x; emission.y = enemy.position.y;
         emission.count = counts[difficulty]; emission.spacing = crt_sse2::bits(spacings[difficulty]);
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 1;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
     } else if (age >= 160) {
-        add_to(0x38, enemy.quad(0xa8));
-        add_to(0x40, crt_sse2::bits(1.));
-        const auto x = crt_sse2::real(enemy.quad(0x38));
-        if (x <= -20. || x >= 404.) enemy.word(0, 0);
+        add_to(enemy.position.x, enemy.parameters.values[0]);
+        add_to(enemy.position.y, crt_sse2::bits(1.));
+        const auto x = crt_sse2::real(enemy.position.x);
+        if (x <= -20. || x >= 404.) enemy.active = 0;
     }
     random.integer_bits(1, precision, true);
 }

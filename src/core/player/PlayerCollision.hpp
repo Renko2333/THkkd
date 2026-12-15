@@ -84,9 +84,9 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
     }
     if (player.state != 0 || player.invincibility != 0) return;
     for (const auto& enemy : enemies.enemies) {
-        if (enemy.word(0) != 1 || enemy.word(0x28) != 0) continue;
-        const auto radius = binary_float::to_binary64(binary_float::integer(enemy_contact_radius(enemy.word(4)) - 8u));
-        if (overlap(enemy.quad(0x38), enemy.quad(0x40), radius)) { hit(); return; }
+        if (enemy.active != 1 || enemy.contactDisabled != 0) continue;
+        const auto radius = binary_float::to_binary64(binary_float::integer(enemy_contact_radius(enemy.kind) - 8u));
+        if (overlap(enemy.position.x, enemy.position.y, radius)) { hit(); return; }
     }
     const auto stage = context.stage_b3e2ec, part = context.part_a77390, phase = context.phase_a733c0;
     const bool special = (stage == 4 && part == 3) || (stage == 5 && part == 1 && phase == 5) ||

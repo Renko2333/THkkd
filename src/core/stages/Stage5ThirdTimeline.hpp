@@ -18,7 +18,7 @@ inline void stage5_third_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
     sine=math.sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.q(bg[4])),m.c(0x6d1af0)));
     const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
     const auto header=[&](Enemy& e,std::uint32_t kind,std::uint32_t hp_base,std::uint32_t items,std::uint32_t behavior){
-        e.word(4,kind);e.word(0x18,p.difficulty*20u+hp_base);e.word(0x14,e.word(0x18));e.word(0x1c,items);e.word(8,behavior);
+        e.kind = kind;e.maxHp = p.difficulty*20u+hp_base;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;
     };
     if(timeline.frame==1){
         p.reals[0]=constant(0x6d1de0);
@@ -31,20 +31,20 @@ inline void stage5_third_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
             for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
                 header(*e,first?1u:2u,100,1,first?87u:88u);
                 const auto angle=m.store(m.add(m.mul(m.i(i),m.c(0x6d2138)),m.q(p.reals[0])));
-                cosine=math.cosine(angle);e->quad(0x38,m.store(m.add(m.mul(cosine,m.c(0x6d1e48)),m.q(bg[5]))));
-                sine=math.sine(angle);e->quad(0x40,m.store(m.add(m.mul(sine,m.c(0x6d1e48)),m.q(bg[6]))));
-                cosine=math.cosine(angle);e->quad(0xa8,m.store(m.mul(cosine,m.c(0x6d2180))));
-                sine=math.sine(angle);e->quad(0xb0,m.store(m.mul(sine,m.c(0x6d2180))));
+                cosine=math.cosine(angle);e->position.x = m.store(m.add(m.mul(cosine,m.c(0x6d1e48)),m.q(bg[5])));
+                sine=math.sine(angle);e->position.y = m.store(m.add(m.mul(sine,m.c(0x6d1e48)),m.q(bg[6])));
+                cosine=math.cosine(angle);e->parameters.values[0] = m.store(m.mul(cosine,m.c(0x6d2180)));
+                sine=math.sine(angle);e->parameters.values[1] = m.store(m.mul(sine,m.c(0x6d2180)));
             }
             p.reals[0]=m.store(m.add(m.q(p.reals[0]),m.c(0x6d19c0)));
         }
     }else if(frame()>=2300&&frame()<=3200){
         if(remainder(timeline.frame,20)==0){
             if(auto* e=spawn()){
-                header(*e,0,80,2,89);e->quad(0xa8,context.extra_reals[0]);e->quad(0xb0,constant(0x6d19d0));
-                cosine=math.cosine(e->quad(0xa8));e->quad(0x38,m.store(m.add(m.mul(cosine,m.q(e->quad(0xb0))),m.q(bg[5]))));
-                sine=math.sine(e->quad(0xa8));e->quad(0x40,m.store(m.add(m.mul(sine,m.q(e->quad(0xb0))),m.q(bg[6]))));
-                e->word(12,timeline.frame);
+                header(*e,0,80,2,89);e->parameters.values[0] = context.extra_reals[0];e->parameters.values[1] = constant(0x6d19d0);
+                cosine=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.q(e->parameters.values[1])),m.q(bg[5])));
+                sine=math.sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(sine,m.q(e->parameters.values[1])),m.q(bg[6])));
+                e->age = timeline.frame;
             }
             context.extra_reals[0]=m.store(m.sub(m.q(context.extra_reals[0]),m.c(0x6d19c0)));
         }

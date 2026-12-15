@@ -11,14 +11,14 @@ inline void Engine::phase11_marisa(){
             const auto shade=side?0u:254u;ex_boss_middle_timeline_color(pool,slot,shade,shade,shade);b.word(0x9c,0);b.word(0x78,x);b.word(0x7c,y);
             b.quad(0x40,m.store(m.i(b.word(0x78)*48u-2976u)));b.quad(0x48,m.store(m.add(m.add(m.q(bullet(1000).quad(0xe8)),m.c(0x6d1828)),m.i(b.word(0x7c)*48u))));b.word(8,side?154u:155u);
         }
-    }else if(t.frame==240){ex_boss_middle_timeline_name(context.spell_name,0x6c5dcc);services.configure_phase(1,90,extra.boss_hp_multiplier*24000u,138);enemy().quad(0xa8,constant(0x6d28a0));enemy().quad(0xb0,0);enemy().quad(0xb8,constant(0x6d1aa8));enemy().quad(0xc0,constant(0x6b25f8));}
+    }else if(t.frame==240){ex_boss_middle_timeline_name(context.spell_name,0x6c5dcc);services.configure_phase(1,90,extra.boss_hp_multiplier*24000u,138);enemy().parameters.values[0] = constant(0x6d28a0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = constant(0x6d1aa8);enemy().parameters.values[3] = constant(0x6b25f8);}
     if(frame()<140)return;
     if(frame()>=320){
-        if(t.frame==700){enemy().quad(0xa8,constant(0x6d1df0));enemy().quad(0xb0,constant(0x6d2468));enemy().quad(0xb8,constant(0x6b25b8));enemy().quad(0xc0,constant(0x6b25f8));}
-        else if(t.frame==960){effect(12,{{0,0,255}});enemy().quad(0xa8,constant(0x6d1a60));costume(3);}
+        if(t.frame==700){enemy().parameters.values[0] = constant(0x6d1df0);enemy().parameters.values[1] = constant(0x6d2468);enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25f8);}
+        else if(t.frame==960){effect(12,{{0,0,255}});enemy().parameters.values[0] = constant(0x6d1a60);costume(3);}
         else if(frame()>=1000&&remainder(t.frame,60)==0)for(unsigned i=0;i<2;++i){
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().quad(0x38),m.store(m.add(q(0x40),m.c(0x6d1a40))),9,constant(0x6d2290),m.store(m.add(m.mul(m.i(i),m.c(0x6d18e0)),m.c(0x6d1a00))),constant(0x6d1860),0,0},player,p,random,precision,math);
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().quad(0x38),m.store(m.add(q(0x40),m.c(0x6d1a40))),9,constant(0x6d2290),m.store(m.add(m.mul(m.i(i),m.c(0x6d18e0)),m.c(0x6d2548))),0,0,0},player,p,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.c(0x6d1a40))),9,constant(0x6d2290),m.store(m.add(m.mul(m.i(i),m.c(0x6d18e0)),m.c(0x6d1a00))),constant(0x6d1860),0,0},player,p,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.c(0x6d1a40))),9,constant(0x6d2290),m.store(m.add(m.mul(m.i(i),m.c(0x6d18e0)),m.c(0x6d2548))),0,0,0},player,p,random,precision,math);
         }
         bullet(1000).quad(0xe8,m.store(m.add(m.q(bullet(1000).quad(0xe8)),m.c(0x6d1880))));
         if(compare(m.i(0),m.q(bullet(1000).quad(0xe8)))<=0){

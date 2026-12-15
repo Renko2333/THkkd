@@ -1,9 +1,28 @@
 // 从 0x00643ad0 恢复普通敌人分配，复用槽位时保留未被原函数写入的字段。
 #pragma once
-#include "core/shared/ObjectRecord.hpp"
+#include "simulation/Position.hpp"
+#include <array>
 
 namespace kaikeidou {
-using Enemy = ObjectRecord<0xf8>;
+struct EnemyParameters {
+    std::array<std::uint32_t, 10> counters{};
+    std::array<std::uint64_t, 10> values{};
+};
+
+struct Enemy {
+    std::uint32_t active = 0, kind = 0, behavior = 0, age = 0;
+    std::uint32_t facing = 0, hp = 0, maxHp = 0, drops = 0;
+    std::uint32_t sprite = 0, id = 0, contactDisabled = 0;
+    std::uint32_t animation = 0, animationTicks = 0, animationFrame = 0;
+    Position position, velocity;
+    struct {
+        std::uint32_t phase = 0, timer = 0, selection = 0;
+        std::array<std::uint32_t, 3> reserved{};
+    } transition;
+    std::uint64_t bossPreviousX = 0, previousX = 0;
+    EnemyParameters parameters;
+};
+static_assert(sizeof(Enemy) == 248);
 struct EnemyPool {
     std::array<Enemy, 80> enemies{};
     std::uint32_t next_id = 0;
@@ -11,10 +30,10 @@ struct EnemyPool {
 inline std::int32_t allocate_enemy(EnemyPool& pool) {
     for (std::size_t i = 0; i < pool.enemies.size(); ++i) {
         auto& enemy = pool.enemies[i];
-        if (enemy.word(0)) continue;
-        enemy.word(0, 1); enemy.word(0xc, 0); enemy.word(4, 0);
-        enemy.word(0x18, 60); enemy.word(0x14, 60); enemy.word(0x1c, 1);
-        enemy.word(0x24, pool.next_id); enemy.word(0x28, 0);
+        if (enemy.active) continue;
+        enemy.active = 1; enemy.age = 0; enemy.kind = 0;
+        enemy.maxHp = 60; enemy.hp = 60; enemy.drops = 1;
+        enemy.id = pool.next_id; enemy.contactDisabled = 0;
         ++pool.next_id;
         if (pool.next_id == 1000) pool.next_id = 0;
         return static_cast<std::int32_t>(i);

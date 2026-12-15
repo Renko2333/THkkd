@@ -23,14 +23,14 @@ inline void stage3_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[p.difficulty<6?p.difficulty:3];};
     const auto integer=[](std::uint32_t value){return binary_float::to_binary64(binary_float::integer(value));};
     const auto effect=[&](std::uint32_t r,std::uint32_t g,std::uint32_t b){
-        const auto y=enemy().quad(0x40),x=enemy().quad(0x38);const auto color=services.color(r,g,b);
+        const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(r,g,b);
         allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
     };
     switch(timeline.subphase){
     case 0:
-        if(timeline.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(2));enemy().word(8,14);
-            enemy().quad(0x38,constant(0x6d1bb8));enemy().quad(0x40,constant(0x6d2678));
-            enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(0x6d1f08));}
+        if(timeline.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(2));enemy().behavior = 14;
+            enemy().position.x = constant(0x6d1bb8);enemy().position.y = constant(0x6d2678);
+            enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1f08);}
         else if(timeline.frame==60)services.dialog(4);
         break;
     case 1:
@@ -39,16 +39,16 @@ inline void stage3_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
         break;
     case 2:
         if(timeline.frame==1){services.configure_phase(0,30,extra.boss_hp_multiplier*13000u,0xfffffff6u);
-            enemy().word(8,51);enemy().word(0x80,0);p.integers[0]=pick({{3,4,5,6,0,0}});
+            enemy().behavior = 51;enemy().parameters.counters[0] = 0;p.integers[0]=pick({{3,4,5,6,0,0}});
             p.integers[1]=pick({{3,3,4,5,0,0}});p.integers[2]=pick({{160,140,120,120,0,0}});}
         break;
     case 3:
-        if(timeline.frame==1){enemy().word(8,14);enemy().word(0x80,1);
-            enemy().quad(0xa8,integer(enemy().word(0x80)*120u+192u));enemy().quad(0xb0,constant(0x6d1d00));}
+        if(timeline.frame==1){enemy().behavior = 14;enemy().parameters.counters[0] = 1;
+            enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = constant(0x6d1d00);}
         else if(timeline.frame==140){effect(0,255,255);
             switch(p.difficulty){case 0:copy_name(context.spell_name,name_6c6930);break;case 1:copy_name(context.spell_name,name_6c6948);break;case 2:copy_name(context.spell_name,name_6c6960);break;case 3:copy_name(context.spell_name,name_6c6978);break;default:break;}
-            services.configure_phase(1,40,11000,27);enemy().quad(0x38,integer(enemy().word(0x80)*120u+192u));
-            enemy().quad(0x40,constant(0x6d1d00));enemy().word(8,52);enemy().word(0x84,pick({{230,220,210,210,0,0}}));}
+            services.configure_phase(1,40,11000,27);enemy().position.x = integer(enemy().parameters.counters[0]*120u+192u);
+            enemy().position.y = constant(0x6d1d00);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
         break;
     case 4:
         if(timeline.frame==32)services.retire_boss(1);

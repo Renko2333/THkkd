@@ -10,13 +10,13 @@ inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto n = [](std::uint64_t bits) { return binary64(bits); };
-    enemy.quad(0x38, to_binary64(add(n(enemy.quad(0x38)), n(crt_sse2::bits(.9)), working)));
-    enemy.quad(0x40, to_binary64(add(n(enemy.quad(0x40)), n(enemy.quad(0x50)), working)));
-    enemy.quad(0x50, to_binary64(add(n(enemy.quad(0x50)), n(crt_sse2::bits(.015)), working)));
-    if (crt_sse2::real(enemy.quad(0x40)) >= 468.) enemy.word(0, 0);
+    enemy.position.x = to_binary64(add(n(enemy.position.x), n(crt_sse2::bits(.9)), working));
+    enemy.position.y = to_binary64(add(n(enemy.position.y), n(enemy.velocity.y), working));
+    enemy.velocity.y = to_binary64(add(n(enemy.velocity.y), n(crt_sse2::bits(.015)), working));
+    if (crt_sse2::real(enemy.position.y) >= 468.) enemy.active = 0;
     const auto difficulty = parameters.difficulty;
     const bool high = difficulty < 0x80000000u && difficulty >= 2;
-    if ((high && enemy.word(0xc) == 60) || enemy.word(0xc) == 170) {
+    if ((high && enemy.age == 60) || enemy.age == 170) {
         parameters.integers[0] = 0; parameters.integers[1] = 120;
         const auto index = difficulty < 6 ? difficulty : 3;
         const std::array<std::uint32_t, 6> counts{{9, 13, 31, 39, 0, 0}};
@@ -26,7 +26,7 @@ inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.allocation.color = {{255, 17, 119}};
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
-        emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40); emission.count = counts[index];
+        emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[index];
         // 原除法的零计数得到 +inf；原发射器仍瞄准，随后执行空分配循环。
         emission.spacing = emission.count ? to_binary64(divide(n(0x401921fb54442d28ull), integer(emission.count), working)) : 0x7ff0000000000000ull;
         emission.speed = crt_sse2::bits(speeds[index]); emission.angle = 0; emission.absolute = 0; emission.configuration = 2;

@@ -18,7 +18,7 @@ inline void Engine::phase14_reimu(){
     else if(t.frame==540){effect(12,{{200,0,240}});costume(3);}
     if(frame()>=580&&remainder(t.frame,20)==0){
         for(unsigned i=0;i<12;++i){const auto slot=allocate_projectile(pool,{0,0,{{200,0,240}},0,255,1,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0xa0,m.store(m.add(m.mul(m.i(i),m.c(0x6d2140)),m.q(real(0)))));b.quad(0xa8,constant(0x6d1ae8));
-            auto value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(0x38))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(0x40))));b.word(8,159);
+            auto value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(enemy().position.x))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(enemy().position.y))));b.word(8,159);
         }
         const auto value=random.real_number(constant(0x6d1858),precision);real(0)=m.store(m.sub(m.q(real(0)),m.add(m.mul(value,m.c(0x6d1950)),m.c(0x6d24f8))));
     }
@@ -30,12 +30,12 @@ inline void Engine::phase14_marisa(){
     if(frame()>=160&&remainder(t.frame,20)==0){for(unsigned i=0;i<16;++i)if(static_cast<std::int64_t>(i)==remainder(integer(0),16)){auto& s=pool.secondary[i];s.word(0x4c,100);s.quad(0x30,0x3ff0000000000000ull);s.quad(0x38,0x3ff0000000000000ull);s.quad(0x40,0x3ff0000000000000ull);pool.sound_triggers[18]=1;}++integer(0);}
     if(frame()<540||remainder(t.frame,10)!=0)return;
     if(integer(3))--integer(3);++integer(2);
-    if(remainder(integer(2),8)<=5&&integer(3)==0){const auto slot=allocate_projectile(pool,{2,1,{{0,0,255}},2,255,1,41});if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));auto value=math.cosine(real(0));b.quad(0x50,m.store(m.mul(value,m.c(0x6d2150))));value=math.sine(real(0));b.quad(0x58,m.store(m.mul(value,m.c(0x6d2150))));b.quad(0x40,enemy().quad(0x38));b.quad(0x48,enemy().quad(0x40));b.word(8,164);}}
+    if(remainder(integer(2),8)<=5&&integer(3)==0){const auto slot=allocate_projectile(pool,{2,1,{{0,0,255}},2,255,1,41});if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));auto value=math.cosine(real(0));b.quad(0x50,m.store(m.mul(value,m.c(0x6d2150))));value=math.sine(real(0));b.quad(0x58,m.store(m.mul(value,m.c(0x6d2150))));b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,164);}}
     if(integer(1)==0){real(0)=m.store(m.sub(m.q(real(0)),m.c(0x6d2638)));if(compare(m.c(0x6d1b60),m.q(real(0)))>0){integer(1)=1;integer(3)=6;}}
     else{real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d2638)));if(compare(m.c(0x6d2eb0),m.q(real(0)))<0){integer(1)=0;integer(3)=6;}}
     if(remainder(t.frame,20)==0)for(unsigned i=0;i<3;++i){const auto slot=allocate_projectile(pool,{3,2,{{255,127,255}},0,255,1,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));
-        const auto dx=m.store(m.sub(m.q(player.position.x),q(0x38))),dy=m.store(m.sub(m.q(player.position.y),q(0x40)));auto value=math.atan2(dy,dx);b.quad(0xa0,m.store(m.add(m.add(value,m.c(0x6d2210)),m.mul(m.i(i),m.c(0x6d2008)))));b.quad(0xa8,constant(0x6d1ae8));
-        value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(0x38))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(0x40))));b.word(8,165);
+        const auto dx=m.store(m.sub(m.q(player.position.x),q(enemy().position.x))),dy=m.store(m.sub(m.q(player.position.y),q(enemy().position.y)));auto value=math.atan2(dy,dx);b.quad(0xa0,m.store(m.add(m.add(value,m.c(0x6d2210)),m.mul(m.i(i),m.c(0x6d2008)))));b.quad(0xa8,constant(0x6d1ae8));
+        value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(enemy().position.x))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(enemy().position.y))));b.word(8,165);
     }
 }
 inline void Engine::phase14_sanae(){
@@ -44,7 +44,7 @@ inline void Engine::phase14_sanae(){
     const auto radial=[&](unsigned first,unsigned last,std::uint32_t radius){pool.sound_triggers[18]=1;for(unsigned i=0;i<6;++i){for(unsigned j=first;j<=last;++j)pool.secondary[i*4u+j].quad(0x88,constant(radius));for(unsigned j=first;j<=last;++j)pool.secondary[i*4u+j].quad(0x98,constant(0x6b25b8));}};
     const auto turn_one=[&](unsigned j,bool subtract,std::uint32_t angle,std::uint32_t rate){pool.sound_triggers[18]=1;for(unsigned i=0;i<6;++i){auto& s=pool.secondary[i*4u+j];s.quad(0x80,m.store(subtract?m.sub(m.q(s.quad(0x80)),m.c(angle)):m.add(m.q(s.quad(0x80)),m.c(angle))));s.quad(0x90,constant(rate));}};
     const auto turn_pair=[&](unsigned j,bool subtract,std::uint32_t angle){pool.sound_triggers[18]=1;for(unsigned i=0;i<6;++i){for(unsigned k=0;k<2;++k){auto& s=pool.secondary[i*4u+j+k*2u];s.quad(0x80,m.store(subtract?m.sub(m.q(s.quad(0x80)),m.c(angle)):m.add(m.q(s.quad(0x80)),m.c(angle))));}pool.secondary[i*4u+j].quad(0x90,constant(0x6d2e98));pool.secondary[i*4u+j+2u].quad(0x90,constant(0x6d2e98));}};
-    const auto emit=[&](unsigned i,std::uint32_t speed){auto& s=pool.secondary[i];const auto angle=s.quad(0x70),y=enemy().quad(0x40),x=enemy().quad(0x38);
+    const auto emit=[&](unsigned i,std::uint32_t speed){auto& s=pool.secondary[i];const auto angle=s.quad(0x70),y=enemy().position.y,x=enemy().position.x;
         const auto blue=ex_boss_middle_timeline_convert(m.mul(m.q(s.quad(0x40)),m.c(0x6d2fa0)));const auto green=ex_boss_middle_timeline_convert(m.mul(m.q(s.quad(0x38)),m.c(0x6d2fa0)));const auto red=ex_boss_middle_timeline_convert(m.mul(m.q(s.quad(0x30)),m.c(0x6d2fa0)));
         ex_boss_middle_timeline_emit(pool,{{10,0,{{red,green,blue}},0,255,1,41},x,y,1,0,constant(speed),angle,1,0},player,p,random,precision,math);
     };

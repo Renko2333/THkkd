@@ -21,7 +21,7 @@ inline std::uint64_t projectile_position(const ProjectilePools& pool,std::uint32
     return pool.bullets.at(slot).quad(offset);
 }
 inline void initialize_boss_pose(Enemy& enemy,std::uint64_t x,std::uint64_t y,std::uint64_t target_x,std::uint64_t target_y){
-    enemy.word(8,14);enemy.quad(0x38,x);enemy.quad(0x40,y);enemy.quad(0xa8,target_x);enemy.quad(0xb0,target_y);
+    enemy.behavior = 14;enemy.position.x = x;enemy.position.y = y;enemy.parameters.values[0] = target_x;enemy.parameters.values[1] = target_y;
 }
 inline void item_at_projectile(ItemPool& items,ProjectilePools& projectiles,PatternParameters& parameters,std::int32_t slot,
     unsigned source,std::uint32_t kind,std::uint64_t angle,std::uint64_t speed,GameMath& math,unsigned precision){
@@ -70,13 +70,13 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
         initialize_boss_pose(enemy_at(enemies,prefix,slot),constant(0x6d1a60),constant(0x6d1b58),constant(0x6d1a60),constant(0x6d1a90));
     }else if(row->action==2){
         const auto left=static_cast<std::uint32_t>(services.allocate_boss(7));
-        auto& a=enemy_at(enemies,prefix,left);initialize_boss_pose(a,constant(0x6d23c8),constant(0x6d1b58),constant(0x6d23c0),constant(0x6d1a88));a.word(0x80,(character+1)%3);parameters.integers[3]=left;
+        auto& a=enemy_at(enemies,prefix,left);initialize_boss_pose(a,constant(0x6d23c8),constant(0x6d1b58),constant(0x6d23c0),constant(0x6d1a88));a.parameters.counters[0] = (character+1)%3;parameters.integers[3]=left;
         const auto right=static_cast<std::uint32_t>(services.allocate_boss(7));
-        auto& b=enemy_at(enemies,prefix,right);initialize_boss_pose(b,constant(0x6d23b8),constant(0x6d1b58),constant(0x6d1de8),constant(0x6d1a88));b.word(0x80,(character+2)%3);parameters.integers[4]=right;
+        auto& b=enemy_at(enemies,prefix,right);initialize_boss_pose(b,constant(0x6d23b8),constant(0x6d1b58),constant(0x6d1de8),constant(0x6d1a88));b.parameters.counters[0] = (character+2)%3;parameters.integers[4]=right;
         const auto center=static_cast<std::uint32_t>(services.allocate_boss(7));
-        auto& c=enemy_at(enemies,prefix,center);initialize_boss_pose(c,constant(0x6d1a60),constant(0x6d1b58),constant(0x6d1a60),constant(0x6b25f8));c.word(0x80,character);parameters.integers[2]=center;
-        c.word(0x18,9999999);enemy_at(enemies,prefix,parameters.integers[2]).word(0x14,9999999);
-        for(unsigned index=3;index<=4;++index){enemy_at(enemies,prefix,parameters.integers[index]).word(0x18,9999999);enemy_at(enemies,prefix,parameters.integers[index]).word(0x14,9999999);}
+        auto& c=enemy_at(enemies,prefix,center);initialize_boss_pose(c,constant(0x6d1a60),constant(0x6d1b58),constant(0x6d1a60),constant(0x6b25f8));c.parameters.counters[0] = character;parameters.integers[2]=center;
+        c.maxHp = 9999999;enemy_at(enemies,prefix,parameters.integers[2]).hp = 9999999;
+        for(unsigned index=3;index<=4;++index){enemy_at(enemies,prefix,parameters.integers[index]).maxHp = 9999999;enemy_at(enemies,prefix,parameters.integers[index]).hp = 9999999;}
     }else if(row->action==3){
         for(unsigned side=0;side<2;++side){
             const auto slot=allocate_projectile(projectiles,{32,1,{{0,0,0}},0,255,0,41});if(slot==-1)continue;

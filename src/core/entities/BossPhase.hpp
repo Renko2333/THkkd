@@ -12,9 +12,9 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     Random& random, GameMath& math, RandomPrecision precision, BossPhaseServices& services) {
     if (death.boss_state == 2) services.restore_stage_music(0);
     ++death.subphase; parameters.game_frame = 0;
-    enemies.enemies[context.boss_index].word(8, 0);
-    enemies.enemies[context.boss_index].word(0x28, 1);
-    enemies.enemies[context.boss_index].word(0x2c, 0);
+    enemies.enemies[context.boss_index].behavior = 0;
+    enemies.enemies[context.boss_index].contactDisabled = 1;
+    enemies.enemies[context.boss_index].animation = 0;
     if (death.boss_state == 2) --context.spell_remaining;
     const auto increment_record = [&](std::uint32_t pair) {
         const bool fifth = parameters.difficulty == 5;
@@ -40,15 +40,15 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
             services.persist_spell_records(savedata);
         }
         if (!context.hit_flag) drop();
-        const auto y = enemies.enemies[context.boss_index].quad(0x40);
-        const auto x = enemies.enemies[context.boss_index].quad(0x38);
+        const auto y = enemies.enemies[context.boss_index].position.y;
+        const auto x = enemies.enemies[context.boss_index].position.x;
         const auto color = services.color(255, 255, 255);
         allocate_effect(effects, projectiles.sound_triggers, {2, color, x, y});
         clear();
     } else if (mode == 1) {
         if (death.boss_state == 2) {
             increment_record(0);
-            if (!enemies.enemies[context.boss_index].word(0x18)) {
+            if (!enemies.enemies[context.boss_index].maxHp) {
                 context.result_timer = 160;
                 if (!context.hit_flag && !context.bomb_flag) {
                     context.result = 1; player.score = player.score + context.bonus; increment_record(1);
@@ -62,10 +62,10 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     death.boss_state = 0; context.spell_overlay = 0;
     for (std::uint32_t index = 0; index < 80; ++index) {
         auto& enemy = enemies.enemies[index];
-        if (enemy.word(0) != 1) continue;
-        const auto kind = enemy_death_detail::signed_word(enemy.word(4));
+        if (enemy.active != 1) continue;
+        const auto kind = enemy_death_detail::signed_word(enemy.kind);
         if (kind >= 10 && kind < 100) continue;
-        enemy.word(0x14, 0); enemy.word(0x1c, 0);
+        enemy.hp = 0; enemy.drops = 0;
         resolve_enemy_death(enemies, index, items, effects, shake, projectiles, player, parameters, death, random, math, precision, services);
     }
 }

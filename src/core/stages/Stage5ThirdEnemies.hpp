@@ -9,19 +9,19 @@ namespace kaikeidou {
 inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
     PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
     using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};
-    const auto q=[&](std::size_t at){return m.q(e.quad(at));};const auto put=[&](std::size_t at,binary_float::Number value){e.quad(at,m.store(value));};
-    const auto age=[&](){return signed_word(e.word(12));};
+    const auto q=[&](std::uint64_t at){return m.q(at);};const auto put=[&](std::uint64_t& at,binary_float::Number value){at = m.store(value);};
+    const auto age=[&](){return signed_word(e.age);};
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t count,
         std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute){
-        const auto y=e.quad(0x40),x=e.quad(0x38);
+        const auto y=e.position.y,x=e.position.x;
         stage5_third_emit(pool,{{kind,group,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,2},player,p,random,precision,math);
     };
     if(behavior==87||behavior==88){
-        put(0x38,m.add(q(0x38),q(0xa8)));put(0x40,m.add(q(0x40),q(0xb0)));
-        const auto x=crt_sse2::real(e.quad(0x38)),y=crt_sse2::real(e.quad(0x40));
-        if(x< -30.||x>414.||y< -30.||y>478.){e.word(0,0);return;}
+        put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));
+        const auto x=crt_sse2::real(e.position.x),y=crt_sse2::real(e.position.y);
+        if(x< -30.||x>414.||y< -30.||y>478.){e.active = 0;return;}
         const auto divisor=behavior==87?p.integers[2]:p.integers[2]<<1;
-        if(remainder(e.word(12),divisor)!=0||age()>signed_word(p.integers[3]))return;
+        if(remainder(e.age,divisor)!=0||age()>signed_word(p.integers[3]))return;
         if(behavior==87)emit(10,0,{{0,0,255}},4,constant(0x6d1b60),p.reals[1],constant(0x6d22d8),0);
         else{
             const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
@@ -34,12 +34,12 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         return;
     }
     if(behavior==89){
-        const auto cosine=math.cosine(e.quad(0xa8));put(0x38,m.add(m.mul(cosine,q(0xb0)),m.q(background.reals[5])));
-        const auto sine=math.sine(e.quad(0xa8));put(0x40,m.add(m.mul(sine,q(0xb0)),m.q(background.reals[6])));
-        put(0xb0,m.sub(q(0xb0),m.c(0x6d2180)));
-        if(crt_sse2::real(e.quad(0xb0))<=0.){e.word(0,0);return;}
-        if(remainder(e.word(12),p.integers[2]+20u)!=0)return;
-        const auto x=crt_sse2::real(e.quad(0x38)),y=crt_sse2::real(e.quad(0x40));
+        const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,q(e.parameters.values[1])),m.q(background.reals[5])));
+        const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,q(e.parameters.values[1])),m.q(background.reals[6])));
+        put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(0x6d2180)));
+        if(crt_sse2::real(e.parameters.values[1])<=0.){e.active = 0;return;}
+        if(remainder(e.age,p.integers[2]+20u)!=0)return;
+        const auto x=crt_sse2::real(e.position.x),y=crt_sse2::real(e.position.y);
         if(x<0.||x>384.||y<0.||y>448.)return;
         if(p.difficulty==0){
             emit(4,1,{{255,255,0}},1,0,constant(0x6d1920),constant(0x6d1860),0);

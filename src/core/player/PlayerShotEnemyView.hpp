@@ -1,26 +1,27 @@
-// 原追踪目标地址按32位回绕；-1落在敌池前置槽，80落在玩家结构。
 #pragma once
 #include "simulation/player/PlayerState.hpp"
-#include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
-#include <stdexcept>
+#include <cstring>
+
 namespace kaikeidou {
 struct PlayerShotEnemyView {
-    const EnemyPool& enemies;
-    std::uint32_t address;
-    const Enemy* prefix;
-    const PlayerState* player;
-    PlayerShotEnemyView(const EnemyPool& pool,std::uint32_t index,
-        const Enemy* before=nullptr,const PlayerState* after=nullptr)
-        :enemies(pool),address(0xa87fe8u+index*248u),prefix(before),player(after){}
-    const std::uint8_t& byte(std::size_t offset) const {
-        const auto at=address+static_cast<std::uint32_t>(offset);
-        if(at>=0xa87ef0u&&at<0xa87fe8u&&prefix)return prefix->data[at-0xa87ef0u];
-        if(at>=0xa87fe8u&&at<0xa8cd68u){const auto i=at-0xa87fe8u;return enemies.enemies[i/248].data[i%248];}
-        if(at>=0xa8cd68u&&at<0xa8ce58u&&player)return player->bytes()[at-0xa8cd68u];
-        THKKD_THROW((std::out_of_range("Player shot target outside supplied original memory regions")));
+    std::uint32_t active = 0, kind = 0, id = 0;
+    Position position;
+
+    PlayerShotEnemyView(const EnemyPool& pool, std::uint32_t index, const Enemy* prefix, const PlayerState* player) {
+        if (index == pool.enemies.size()) {
+            active = player->state;
+            kind = player->stateTicks;
+            id = player->continues;
+            position.x = player->bombCaption.y;
+            std::memcpy(&position.y, player->bombName.data(), sizeof(position.y));
+        } else {
+            const auto& enemy = index == 0xffffffffu ? *prefix : pool.enemies[index];
+            active = enemy.active;
+            kind = enemy.kind;
+            id = enemy.id;
+            position = enemy.position;
+        }
     }
-    std::uint32_t word(std::size_t offset) const {std::uint32_t value=0;for(unsigned i=0;i<4;++i)value|=std::uint32_t(byte(offset+i))<<(8*i);return value;}
-    std::uint64_t quad(std::size_t offset) const {std::uint64_t value=0;for(unsigned i=0;i<8;++i)value|=std::uint64_t(byte(offset+i))<<(8*i);return value;}
 };
 }

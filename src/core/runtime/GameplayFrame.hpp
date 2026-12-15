@@ -339,8 +339,8 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
                 state->options,state->shots,state->items,parameters,state->boss.phase,state->boss.allocation,
                 state->boss.protection,state->boss.stage,state->action.stage,state->boss.presentation,lifecycle,state->stage6,state->shake};
             kaikeidou::update_omniverse_timeline(omni_state,random,precision,math,omni_services,fire_input,state->bindings,firing);
-            lifecycle.scene_phase=state->boss.stage.enemy_prefix.word(0x58);
-            lifecycle.scene_selection=state->boss.stage.enemy_prefix.word(0x60);
+            lifecycle.scene_phase=state->boss.stage.enemy_prefix.transition.phase;
+            lifecycle.scene_selection=state->boss.stage.enemy_prefix.transition.selection;
         }
         else if (lifecycle.stage!=0) THKKD_THROW((std::runtime_error("Stage timeline remains to be recovered")));
         else if (timeline.part==0) kaikeidou::stage1_first_segment(timeline, state->enemies, services, static_cast<unsigned>(precision));
@@ -355,136 +355,136 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         lifecycle.part=timeline.part; lifecycle.subphase=timeline.subphase;
         death_services.synchronize();enemy_services.synchronize(lifecycle,timeline);
         firing.fire_lock=state->fire_lock;
-        for (auto& enemy : state->enemies.enemies) if (enemy.word(0) == 1) {
-            if (enemy.word(8) == 0) {}
-            else if (enemy.word(8) == 1)
+        for (auto& enemy : state->enemies.enemies) if (enemy.active == 1) {
+            if (enemy.behavior == 0) {}
+            else if (enemy.behavior == 1)
                 kaikeidou::update_opening_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 2)
+            else if (enemy.behavior == 2)
                 kaikeidou::update_second_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 3)
+            else if (enemy.behavior == 3)
                 kaikeidou::update_third_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 4)
+            else if (enemy.behavior == 4)
                 kaikeidou::update_fourth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 5)
+            else if (enemy.behavior == 5)
                 kaikeidou::update_fifth_enemy(enemy, static_cast<unsigned>(precision), math);
-            else if (enemy.word(8) == 6)
+            else if (enemy.behavior == 6)
                 kaikeidou::update_sixth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 7)
+            else if (enemy.behavior == 7)
                 kaikeidou::update_seventh_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 8)
+            else if (enemy.behavior == 8)
                 kaikeidou::update_eighth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 9)
+            else if (enemy.behavior == 9)
                 kaikeidou::update_ninth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 10)
+            else if (enemy.behavior == 10)
                 kaikeidou::update_tenth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 11)
+            else if (enemy.behavior == 11)
                 kaikeidou::update_eleventh_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 12)
+            else if (enemy.behavior == 12)
                 kaikeidou::update_twelfth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if (enemy.word(8) == 13)
+            else if (enemy.behavior == 13)
                 kaikeidou::update_thirteenth_enemy(enemy, state->projectiles, player.position.x, player.position.y, parameters, random, precision, math);
-            else if(boss_world && enemy.word(8)<=17) kaikeidou::update_boss_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(boss_world && enemy.behavior<=17) kaikeidou::update_boss_enemy(enemy.behavior,enemy,state->projectiles,
                 player.position.x,player.position.y,parameters,state->boss.stage,random,precision,math);
-            else if(action_world && enemy.word(8)<=21) kaikeidou::update_later_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(action_world && enemy.behavior<=21) kaikeidou::update_later_enemy(enemy.behavior,enemy,state->projectiles,
                 player.position.x,player.position.y,parameters,random,precision,math);
-            else if(dialogue_world && enemy.word(8)==22)kaikeidou::update_twenty_second_enemy(enemy,precision);
-            else if(dialogue_world && enemy.word(8)==23)kaikeidou::update_twenty_third_enemy(enemy,state->projectiles,state->effects,
+            else if(dialogue_world && enemy.behavior==22)kaikeidou::update_twenty_second_enemy(enemy,precision);
+            else if(dialogue_world && enemy.behavior==23)kaikeidou::update_twenty_third_enemy(enemy,state->projectiles,state->effects,
                 player.position.x,player.position.y,parameters,random,precision,math,death_services);
-            else if(resource_world && enemy.word(8)>=24 && enemy.word(8)<=28)
-                kaikeidou::update_stage2_first_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(resource_world && enemy.behavior>=24 && enemy.behavior<=28)
+                kaikeidou::update_stage2_first_enemy(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)==29)
+            else if(resource_world && enemy.behavior==29)
                 kaikeidou::update_stage2_midboss_enemy(enemy,state->projectiles,player.position.x,player.position.y,
                     parameters,state->boss.stage,random,precision,math);
-            else if(resource_world && enemy.word(8)>=30 && enemy.word(8)<=35)
-                kaikeidou::update_stage2_third_enemy(enemy.word(8),enemy,state->projectiles,player.position.x,player.position.y,
+            else if(resource_world && enemy.behavior>=30 && enemy.behavior<=35)
+                kaikeidou::update_stage2_third_enemy(enemy.behavior,enemy,state->projectiles,player.position.x,player.position.y,
                     parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)>=36 && enemy.word(8)<=42) {
+            else if(resource_world && enemy.behavior>=36 && enemy.behavior<=42) {
                 const auto index=static_cast<std::size_t>(&enemy-state->enemies.enemies.data());
-                auto* next_record=index+1==state->enemies.enemies.size()?player.bytes():state->enemies.enemies[index+1].data.data();
-                kaikeidou::update_stage2_boss_enemy(enemy.word(8),enemy,state->projectiles,state->effects,
+                const auto next_record = Stage2BossTarget::after(static_cast<std::uint32_t>(index), state->enemies, player);
+                kaikeidou::update_stage2_boss_enemy(enemy.behavior,enemy,state->projectiles,state->effects,
                     player.position.x,player.position.y,parameters,state->boss.stage,state->action.stage,
                     random,precision,math,death_services,next_record);
             }
-            else if(resource_world && enemy.word(8)>=43 && enemy.word(8)<=46)
-                kaikeidou::update_stage3_first_enemy_early(enemy.word(8),enemy,state->projectiles,
+            else if(resource_world && enemy.behavior>=43 && enemy.behavior<=46)
+                kaikeidou::update_stage3_first_enemy_early(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)>=47 && enemy.word(8)<=50)
-                kaikeidou::update_stage3_first_enemy_late(enemy.word(8),enemy,state->projectiles,
+            else if(resource_world && enemy.behavior>=47 && enemy.behavior<=50)
+                kaikeidou::update_stage3_first_enemy_late(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)>=51 && enemy.word(8)<=52)
-                kaikeidou::update_stage3_midboss_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(resource_world && enemy.behavior>=51 && enemy.behavior<=52)
+                kaikeidou::update_stage3_midboss_enemy(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)>=53 && enemy.word(8)<=54)
-                kaikeidou::update_stage3_third_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(resource_world && enemy.behavior>=53 && enemy.behavior<=54)
+                kaikeidou::update_stage3_third_enemy(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)>=55 && enemy.word(8)<=58)
-                kaikeidou::update_stage3_boss_enemy_early(enemy.word(8),enemy,state->projectiles,
+            else if(resource_world && enemy.behavior>=55 && enemy.behavior<=58)
+                kaikeidou::update_stage3_boss_enemy_early(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(resource_world && enemy.word(8)==59)
+            else if(resource_world && enemy.behavior==59)
                 kaikeidou::update_stage3_boss_enemy_final(enemy,state->projectiles,state->effects,
                     player.position.x,player.position.y,parameters,state->action.stage,state->extended_patterns,
                     random,precision,math,death_services);
-            else if(full_six_world && enemy.word(8)>=60 && enemy.word(8)<=67)
-                kaikeidou::update_stage4_first_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(full_six_world && enemy.behavior>=60 && enemy.behavior<=67)
+                kaikeidou::update_stage4_first_enemy(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,state->boss.stage,random,precision,math);
-            else if(full_six_world && enemy.word(8)==68)
+            else if(full_six_world && enemy.behavior==68)
                 kaikeidou::update_stage4_midboss_enemy(enemy,state->projectiles,player.position.x,player.position.y,
                     parameters,state->action.stage,state->stage4_patterns,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=69 && enemy.word(8)<=72)
-                kaikeidou::update_stage4_third_enemy(enemy.word(8),enemy,state->projectiles,
+            else if(full_six_world && enemy.behavior>=69 && enemy.behavior<=72)
+                kaikeidou::update_stage4_third_enemy(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=73 && enemy.word(8)<=76)
-                kaikeidou::update_stage4_boss_enemy_early(enemy.word(8),enemy,state->projectiles,
+            else if(full_six_world && enemy.behavior>=73 && enemy.behavior<=76)
+                kaikeidou::update_stage4_boss_enemy_early(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,state->boss.stage,state->action.stage,
                     state->stage4_patterns,state->boss.death.pattern_integer_5,state->boss.allocation,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=77 && enemy.word(8)<=78)
-                kaikeidou::update_stage4_boss_enemy_final(enemy.word(8),enemy,state->projectiles,
+            else if(full_six_world && enemy.behavior>=77 && enemy.behavior<=78)
+                kaikeidou::update_stage4_boss_enemy_final(enemy.behavior,enemy,state->projectiles,
                     player.position.x,player.position.y,parameters,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=79 && enemy.word(8)<=84)
-                kaikeidou::update_stage5_first_enemy(enemy.word(8),enemy,state->projectiles,player,
+            else if(full_six_world && enemy.behavior>=79 && enemy.behavior<=84)
+                kaikeidou::update_stage5_first_enemy(enemy.behavior,enemy,state->projectiles,player,
                     parameters,state->background.context,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=85 && enemy.word(8)<=86)
-                kaikeidou::update_stage5_midboss_enemy(enemy.word(8),enemy,state->projectiles,state->effects,player,
+            else if(full_six_world && enemy.behavior>=85 && enemy.behavior<=86)
+                kaikeidou::update_stage5_midboss_enemy(enemy.behavior,enemy,state->projectiles,state->effects,player,
                     parameters,state->background.context,random,precision,math,death_services);
-            else if(full_six_world && enemy.word(8)>=87 && enemy.word(8)<=89)
-                kaikeidou::update_stage5_third_enemy(enemy.word(8),enemy,state->projectiles,player,
+            else if(full_six_world && enemy.behavior>=87 && enemy.behavior<=89)
+                kaikeidou::update_stage5_third_enemy(enemy.behavior,enemy,state->projectiles,player,
                     parameters,state->background.context,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=90 && enemy.word(8)<=93)
-                kaikeidou::update_stage5_boss_early_enemy(enemy.word(8),enemy,state->projectiles,player,
+            else if(full_six_world && enemy.behavior>=90 && enemy.behavior<=93)
+                kaikeidou::update_stage5_boss_early_enemy(enemy.behavior,enemy,state->projectiles,player,
                     parameters,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=94 && enemy.word(8)<=98)
-                kaikeidou::update_stage5_boss_final_enemy(enemy.word(8),enemy,state->projectiles,player,
+            else if(full_six_world && enemy.behavior>=94 && enemy.behavior<=98)
+                kaikeidou::update_stage5_boss_final_enemy(enemy.behavior,enemy,state->projectiles,player,
                     parameters,state->boss.stage,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=99 && enemy.word(8)<=103)
-                kaikeidou::update_stage6_first_enemy(enemy.word(8),enemy,state->projectiles,player,
+            else if(full_six_world && enemy.behavior>=99 && enemy.behavior<=103)
+                kaikeidou::update_stage6_first_enemy(enemy.behavior,enemy,state->projectiles,player,
                     parameters,state->boss.stage,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=106 && enemy.word(8)<=108)
-                kaikeidou::update_stage6_midboss_enemy(enemy.word(8),enemy,state->projectiles,player,parameters,
+            else if(full_six_world && enemy.behavior>=106 && enemy.behavior<=108)
+                kaikeidou::update_stage6_midboss_enemy(enemy.behavior,enemy,state->projectiles,player,parameters,
                     state->boss.stage,state->boss.allocation,state->boss.protection,state->bindings[6],
                     midboss_input,random,precision,math);
-            else if(full_six_world && enemy.word(8)>=109 && enemy.word(8)<=113)
-                kaikeidou::update_stage6_boss_early_enemy(enemy.word(8),enemy,state->projectiles,state->effects,player,
+            else if(full_six_world && enemy.behavior>=109 && enemy.behavior<=113)
+                kaikeidou::update_stage6_boss_early_enemy(enemy.behavior,enemy,state->projectiles,state->effects,player,
                     parameters,random,precision,math,death_services);
-            else if(full_six_world && (enemy.word(8)==114||enemy.word(8)==116||enemy.word(8)==117||enemy.word(8)==138))
-                kaikeidou::update_stage6_boss_final_enemy(enemy.word(8),enemy,
+            else if(full_six_world && (enemy.behavior==114||enemy.behavior==116||enemy.behavior==117||enemy.behavior==138))
+                kaikeidou::update_stage6_boss_final_enemy(enemy.behavior,enemy,
                     static_cast<std::uint32_t>(&enemy-state->enemies.enemies.data()),state->projectiles,player,
                     parameters,random,precision,math,enemy_services);
-            else if(full_six_world && enemy.word(8)>=118 && enemy.word(8)<=124)
-                kaikeidou::update_ex_first_enemy(enemy.word(8),enemy,
+            else if(full_six_world && enemy.behavior>=118 && enemy.behavior<=124)
+                kaikeidou::update_ex_first_enemy(enemy.behavior,enemy,
                     static_cast<std::uint32_t>(&enemy-state->enemies.enemies.data()),state->projectiles,player,
                     parameters,random,precision,math,services);
-            else if(full_six_world && enemy.word(8)>=125 && enemy.word(8)<=135)
-                kaikeidou::update_ex_third_enemy(enemy.word(8),enemy,state->projectiles,state->effects,player,
+            else if(full_six_world && enemy.behavior>=125 && enemy.behavior<=135)
+                kaikeidou::update_ex_third_enemy(enemy.behavior,enemy,state->projectiles,state->effects,player,
                     parameters,state->boss.stage,random,precision,math,death_services);
-            else if(full_six_world && (enemy.word(8)==136||enemy.word(8)==137))
-                kaikeidou::update_ex_boss_enemy(enemy.word(8),static_cast<std::uint32_t>(&enemy-state->enemies.enemies.data()),
+            else if(full_six_world && (enemy.behavior==136||enemy.behavior==137))
+                kaikeidou::update_ex_boss_enemy(enemy.behavior,static_cast<std::uint32_t>(&enemy-state->enemies.enemies.data()),
                     state->enemies,state->projectiles,player,parameters,state->boss.stage,state->boss.protection,
                     random,precision,math,services);
-            else if(omniverse_world && enemy.word(8)>=139 && enemy.word(8)<=150)
+            else if(omniverse_world && enemy.behavior>=139 && enemy.behavior<=150)
                 kaikeidou::update_omniverse_enemy(state->enemies,static_cast<std::uint32_t>(&enemy-state->enemies.enemies.data()),
-                    enemy.word(8),state->projectiles,omni_context,random,precision,math,omni_services);
-            else THKKD_THROW((std::runtime_error("Enemy behavior " + std::to_string(enemy.word(8)) + " remains to be recovered")));
+                    enemy.behavior,state->projectiles,omni_context,random,precision,math,omni_services);
+            else THKKD_THROW((std::runtime_error("Enemy behavior " + std::to_string(enemy.behavior) + " remains to be recovered")));
             kaikeidou::update_enemy_animation(enemy, precision);
         }
         kaikeidou::update_projectiles(state->projectiles, [&](std::uint32_t behavior, std::uint32_t index) {

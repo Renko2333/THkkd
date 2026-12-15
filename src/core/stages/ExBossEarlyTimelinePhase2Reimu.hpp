@@ -2,7 +2,7 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_reimu(){
-    if(t.frame==1){enemy().word(8,17);enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(0x6d1b38));enemy().quad(0xb8,constant(0x6b25f8));enemy().quad(0xc0,constant(0x6b25f8));}
+    if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1b38);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);}
     else if(t.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5c54);services.configure_phase(1,57,extra.boss_hp_multiplier*20000u,125);integer(1)=3;}
     if(frame()<250)return;
     integer(0)=static_cast<std::uint32_t>(remainder(t.frame,420));
@@ -13,8 +13,8 @@ inline void Engine::phase2_reimu(){
         else{integer(1)=0;integer(2)=0;integer(3)=0;integer(4)=255;}
         effect(12,{{integer(2),integer(3),integer(4)}});
         real(0)=m.store(m.add(m.mul(random.real_number(constant(0x6d1f20),precision),m.c(0x6d1950)),m.c(0x6d2f98)));real(1)=real(0);
-        const auto cosine=math.cosine(real(0));put(0xa8,m.add(m.mul(cosine,m.c(0x6d1cc0)),m.c(0x6d1a60)));
-        const auto sine=math.sine(real(0));put(0xb0,m.add(m.mul(sine,m.c(0x6d1cc0)),m.c(0x6d1af0)));costume(3);
+        const auto cosine=math.cosine(real(0));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.c(0x6d1cc0)),m.c(0x6d1a60)));
+        const auto sine=math.sine(real(0));put(enemy().parameters.values[1],m.add(m.mul(sine,m.c(0x6d1cc0)),m.c(0x6d1af0)));costume(3);
     }else if(signed_word(integer(0))>=290||signed_word(integer(0))<=50){
         for(unsigned i=0;i<2;++i){
             std::uint64_t x=0,y=0;
@@ -32,7 +32,7 @@ inline void Engine::phase2_reimu(){
         if(integer(0)==20)effect(12,{{255u-integer(2),255u-integer(3),255u-integer(4)}});
     }else if(integer(0)==60){
         const auto slot=allocate_projectile(pool,{18,0,{{255u-integer(2),255u-integer(3),255u-integer(4)}},2,255,0,41});if(slot==-1)return;
-        auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,enemy().quad(0x38));b.quad(0x48,enemy().quad(0x40));b.word(8,129);b.word(0x34,1);
+        auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,129);b.word(0x34,1);
     }
 }
 }}

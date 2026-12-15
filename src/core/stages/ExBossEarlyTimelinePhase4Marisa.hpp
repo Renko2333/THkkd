@@ -17,6 +17,6 @@ inline void Engine::phase4_marisa(){
         }
         real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d1c10)));
     }
-    if(remainder(t.frame,200)==80){auto value=random.real_number(constant(0x6d1f60),precision);put(0xa8,m.add(value,m.c(0x6d25b0)));value=random.real_number(constant(0x6d1af8),precision);put(0xb0,m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1a90)));}
+    if(remainder(t.frame,200)==80){auto value=random.real_number(constant(0x6d1f60),precision);put(enemy().parameters.values[0],m.add(value,m.c(0x6d25b0)));value=random.real_number(constant(0x6d1af8),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1a90)));}
 }
 }}

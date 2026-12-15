@@ -176,10 +176,10 @@ struct EnemyMotionBridge {
         auto* self = static_cast<EnemyMotionBridge*>(user);
         if (idx >= 80u) { self->q->clear_motion(); return; }
         const auto& e = self->world->enemies.enemies[idx];
-        const double ex = MotionTracker::read_f64(e.data.data() + 0x38);
-        const double ey = MotionTracker::read_f64(e.data.data() + 0x40);
+        const double ex = crt_sse2::real(e.position.x);
+        const double ey = crt_sse2::real(e.position.y);
         const auto [dx, dy] = MotionTracker::step_coord(
-            self->motion->enemies[idx], ex, ey, e.word(0x24), e.word(4), self->continuous);
+            self->motion->enemies[idx], ex, ey, e.id, e.kind, self->continuous);
         self->q->set_motion(dx, dy);
     }
 };
@@ -212,7 +212,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
 
         // Mark inactive enemy prev slots cleanly.
         for (std::uint32_t i = 0; i < 80u; ++i) {
-            if (world.enemies.enemies[i].word(0) != 1u) motion.enemies[i].valid = 0;
+            if (world.enemies.enemies[i].active != 1u) motion.enemies[i].valid = 0;
         }
 
         if (tint != 255u) q.set_bright(254, 254, 254);

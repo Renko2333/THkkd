@@ -90,8 +90,8 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
         if(age()>=180){
             if(p.word(0xc)==180){
                 const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies[phase.boss_index];
-                const auto dx=to_binary64(behavior==161?sub(binary64(player.position.x),binary64(boss.quad(0x38))):sub(binary64(boss.quad(0x38)),binary64(player.position.x)));
-                const auto dy=to_binary64(behavior==161?sub(binary64(player.position.y),binary64(boss.quad(0x40))):sub(binary64(boss.quad(0x40)),binary64(player.position.y)));
+                const auto dx=to_binary64(behavior==161?sub(binary64(player.position.x),binary64(boss.position.x)):sub(binary64(boss.position.x),binary64(player.position.x)));
+                const auto dy=to_binary64(behavior==161?sub(binary64(player.position.y),binary64(boss.position.y)):sub(binary64(boss.position.y),binary64(player.position.y)));
                 p.quad(0x60,to_binary64(math.atan2(dy,dx)));auto cos=math.cosine(p.quad(0x60));p.quad(0x50,to_binary64(behavior==161?multiply(cos,n(0x6d1b18),bits):add(cos,cos,bits)));
                 auto sin=math.sine(p.quad(0x60));p.quad(0x58,to_binary64(behavior==161?multiply(sin,n(0x6d1b18),bits):add(sin,sin,bits)));p.word(4,11);p.quad(0xa8,0);
             }

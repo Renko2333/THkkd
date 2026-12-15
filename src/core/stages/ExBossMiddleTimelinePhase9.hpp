@@ -8,7 +8,7 @@ inline void Engine::phase9(){
 }
 inline void Engine::phase9_reimu(){
     auto& s=pool.secondary[0];
-    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d68);services.configure_phase(1,76,extra.boss_hp_multiplier*25000u,134);enemy().word(0x28,1);}
+    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d68);services.configure_phase(1,76,extra.boss_hp_multiplier*25000u,134);enemy().contactDisabled = 1;}
     else if(t.frame==60){effect(12,{{200,0,200}});costume(3);}
     else if(t.frame==100){
         s.quad(0x28,constant(0x6d1858));pool.sound_triggers[18]=1;
@@ -34,7 +34,7 @@ inline void Engine::phase9_reimu(){
             auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(i*12u)),m.q(real(5))),m.q(s.quad(0x10)))));
             b.quad(0x48,m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(i*12u+4u)),m.q(real(5))),m.q(s.quad(0x18)))));b.word(8,25);b.word(0x34,1);bullet(i).word(0x9c,static_cast<std::uint32_t>(slot));
         }
-    }else if(t.frame==260)enemy().quad(0xb0,constant(0x6d1a88));
+    }else if(t.frame==260)enemy().parameters.values[1] = constant(0x6d1a88);
     if(frame()<220)return;
     constexpr std::array<std::uint32_t,4> increments{{0x6d1cf8,0x6d19e0,0x6b2620,0x6d2f18}};
     for(unsigned i=0;i<4;++i)real(i)=m.store(m.add(m.q(real(i)),m.c(increments[i])));
@@ -49,7 +49,7 @@ inline void Engine::phase9_reimu(){
 }
 inline void Engine::phase9_marisa(){
     auto& s=pool.secondary[0];
-    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d80);services.configure_phase(1,76,extra.boss_hp_multiplier*19000u,135);enemy().word(0x28,1);}
+    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d80);services.configure_phase(1,76,extra.boss_hp_multiplier*19000u,135);enemy().contactDisabled = 1;}
     else if(t.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(t.frame==100){s.quad(0x28,constant(0x6d1d00));pool.sound_triggers[18]=1;}
     else if(t.frame==160){target(0x6d1af0,0x6d1a40);effect(12,{{255,0,0}});const auto a=random.real_number(constant(0x6d1c60),precision);real(0)=m.store(m.mul(a,m.c(0x6d1950)));real(1)=constant(0x6d1950);real(2)=constant(0x6d1ab0);real(3)=0;integer(10)=0xffffffffu;integer(11)=60;}
@@ -59,7 +59,7 @@ inline void Engine::phase9_marisa(){
             auto value=math.cosine(m.store(m.add(m.q(real(0)),m.q(b.quad(0xa0)))));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xb0))),m.q(s.quad(0x10)))));
             value=math.sine(m.store(m.add(m.q(real(0)),m.q(b.quad(0xa0)))));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xb0))),m.q(s.quad(0x18)))));b.word(8,148);b.word(0x34,1);b.word(0x78,0);b.word(0x7c,0);integer(i)=static_cast<std::uint32_t>(slot);
         }
-        const auto slot=allocate_projectile(pool,{18,1,{{255,240,0}},0,255,1,41});if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,constant(0x6d1a60));b.quad(0x48,constant(0x6d1af0));b.word(8,150);b.word(0x34,1);}enemy().quad(0xb0,constant(0x6d1aa8));
+        const auto slot=allocate_projectile(pool,{18,1,{{255,240,0}},0,255,1,41});if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,constant(0x6d1a60));b.quad(0x48,constant(0x6d1af0));b.word(8,150);b.word(0x34,1);}enemy().parameters.values[1] = constant(0x6d1aa8);
     }
     if(frame()>=211&&frame()<=270)real(1)=m.store(m.add(m.q(real(1)),m.c(0x6d2ef0)));
     if(frame()<211)return;
@@ -70,7 +70,7 @@ inline void Engine::phase9_marisa(){
 }
 inline void Engine::phase9_sanae(){
     auto& s=pool.secondary[0];
-    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d98);services.configure_phase(1,90,extra.boss_hp_multiplier*17000u,136);enemy().word(0x28,1);}
+    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d98);services.configure_phase(1,90,extra.boss_hp_multiplier*17000u,136);enemy().contactDisabled = 1;}
     else if(t.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(t.frame==100){s.quad(0x28,constant(0x6d18c0));pool.sound_triggers[18]=1;integer(2)=50;real(0)=constant(0x6d1b40);}
     if(frame()<150)return;
@@ -79,9 +79,9 @@ inline void Engine::phase9_sanae(){
         else if(integer(2)==0){
             const auto source=ex_boss_middle_timeline_colored_effect(effects,effect_prefix,pool.sound_triggers,14,5,99999999,136,s.quad(0x10),s.quad(0x18),services);
             const auto slot=allocate_enemy(enemies);if(slot!=-1){auto& b=enemies.enemies.at(static_cast<std::uint32_t>(slot));auto& a=source==-1?effect_prefix:effects.effects.at(static_cast<std::uint32_t>(source));
-                b.word(4,a.enemyKind);b.word(0x18,a.enemyHp);b.word(0x14,b.word(0x18));b.word(8,a.enemyBehavior);b.quad(0x38,a.position.x);b.quad(0x40,a.position.y);b.word(0x80,60);b.word(0x84,b.word(0x80));b.quad(0xa8,constant(0x6d2ee8));b.quad(0xb0,constant(0x6d27f8));
+                b.kind = a.enemyKind;b.maxHp = a.enemyHp;b.hp = b.maxHp;b.behavior = a.enemyBehavior;b.position.x = a.position.x;b.position.y = a.position.y;b.parameters.counters[0] = 60;b.parameters.counters[1] = b.parameters.counters[0];b.parameters.values[0] = constant(0x6d2ee8);b.parameters.values[1] = constant(0x6d27f8);
             }
-            enemy().quad(0xa8,constant(compare(m.c(0x6d1a60),m.q(s.quad(0x10)))>=0?0x6d23e0:0x6d1ae8));
+            enemy().parameters.values[0] = constant(compare(m.c(0x6d1a60),m.q(s.quad(0x10)))>=0?0x6d23e0:0x6d1ae8);
         }
     }else if(compare(m.c(0x6d1a40),m.q(s.quad(0x28)))<0)s.quad(0x28,m.store(m.sub(m.q(s.quad(0x28)),m.c(0x6d1968))));
 }

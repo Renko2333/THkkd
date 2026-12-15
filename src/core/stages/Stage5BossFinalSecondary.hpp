@@ -13,7 +13,7 @@ inline void update_stage5_boss_final_secondary(ProjectilePools& pool,std::uint32
  const auto q=[&](std::size_t off){return m.q(b.quad(off));};const auto put=[&](std::size_t off,binary_float::Number value){b.quad(off,m.store(value));};
  const auto approach=[&](std::size_t off,std::uint64_t target,std::uint32_t divisor){stage5_boss_final_ease(b,off,target,constant(divisor),m.precision);};
  const auto retire=[&](){approach(0x20,0,0x6d1a40);if(crt_sse2::real(b.quad(0x20))<=1.)b.word(0,0);};
- if(behavior==80||behavior==82){if(b.word(0x48)==0)approach(0x20,b.quad(0x28),0x6d1a40);else if(b.word(0x48)==1){if(behavior==82){b.quad(0x10,enemy_record(enemies,context,phase.boss_index).quad(0x38));put(0x18,m.add(m.q(enemy_record(enemies,context,phase.boss_index).quad(0x40)),m.c(0x6d1be0)));}}else if(b.word(0x48)==0xffffffffu)retire();return;}
+ if(behavior==80||behavior==82){if(b.word(0x48)==0)approach(0x20,b.quad(0x28),0x6d1a40);else if(b.word(0x48)==1){if(behavior==82){b.quad(0x10,enemy_record(enemies,context,phase.boss_index).position.x);put(0x18,m.add(m.q(enemy_record(enemies,context,phase.boss_index).position.y),m.c(0x6d1be0)));}}else if(b.word(0x48)==0xffffffffu)retire();return;}
  if(behavior==83){
   if(b.word(0x48)==0)approach(0x20,b.quad(0x28),0x6d1a40);
   else if(b.word(0x48)==1)approach(0x18,b.quad(0x70),0x6d1a90);
@@ -27,7 +27,7 @@ inline void update_stage5_boss_final_secondary(ProjectilePools& pool,std::uint32
   }}else if(b.word(0x48)==0xffffffffu)retire();return;
  }
  if(behavior==84){
-  if(b.word(0x48)==0){approach(0x20,b.quad(0x28),0x6d1a40);if(crt_sse2::real(b.quad(0x20))>47.){b.word(0x48,1);enemy_record(enemies,context,phase.boss_index).word(0x2c,3);enemy_record(enemies,context,phase.boss_index).word(0x30,0);enemy_record(enemies,context,phase.boss_index).word(0x34,0);}}
+  if(b.word(0x48)==0){approach(0x20,b.quad(0x28),0x6d1a40);if(crt_sse2::real(b.quad(0x20))>47.){b.word(0x48,1);enemy_record(enemies,context,phase.boss_index).animation = 3;enemy_record(enemies,context,phase.boss_index).animationTicks = 0;enemy_record(enemies,context,phase.boss_index).animationFrame = 0;}}
   else if(b.word(0x48)==1){put(0x20,m.mul(q(0x20),m.c(0x6d1970)));if(crt_sse2::real(b.quad(0x20))<=.8){auto speed=constant(0x6d18b0);for(unsigned i=0;i<3;++i){const auto y=b.quad(0x18),x=b.quad(0x10);stage5_boss_final_emit(pool,{{0,0,{{255,255,255}},0,255,0,41},x,y,21,constant(0x6d31b0),speed,0,0,0},player,p,random,precision,math);speed=m.store(m.add(m.q(speed),m.c(0x6d1fb8)));}b.word(0,0);}}
   else if(b.word(0x48)==0xffffffffu)retire();return;
  }

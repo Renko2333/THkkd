@@ -41,7 +41,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa87de8,r.extended_patterns.reals_5_to_9);
  memory.bind(0xa87e10,r.stage_patterns.reals_10_to_19);
  memory.bind(0xa87e60,r.extended_patterns.reals_20_to_29);
- memory.bind(0xa87ef0,r.boss_stage.enemy_prefix.data);
+ memory.bind(0xa87ef0,r.boss_stage.enemy_prefix);
  memory.bind(0xa73468,g.resource_reals_tail.data);
  memory.bind(0xa75840,g.resource_integers_tail.data);
  memory.bind(0xa87eb0,g.pattern_reals_tail.data);

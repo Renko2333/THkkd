@@ -8,10 +8,10 @@ inline void update_seventh_enemy(Enemy& enemy, ProjectilePools& projectiles, std
     PatternParameters& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    enemy.quad(0x38, to_binary64(add(binary64(enemy.quad(0x38)), binary64(enemy.quad(0x48)), working)));
-    enemy.quad(0x40, to_binary64(add(binary64(enemy.quad(0x40)), binary64(crt_sse2::bits(1.8)), working)));
-    if (crt_sse2::real(enemy.quad(0x40)) >= 468.) enemy.word(0, 0);
-    if (enemy.word(0xc) != 92) return;
+    enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(enemy.velocity.x), working));
+    enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(crt_sse2::bits(1.8)), working));
+    if (crt_sse2::real(enemy.position.y) >= 468.) enemy.active = 0;
+    if (enemy.age != 92) return;
     const std::array<double, 6> speeds{{1.7, 1.9, 1.9, 2.1, 0., 0.}};
     const std::array<double, 6> spacings{{.78, .52, .26, .17, 0., 0.}};
     const auto emit = [&](std::uint32_t configuration, const std::array<std::uint32_t, 6>& counts) {
@@ -22,7 +22,7 @@ inline void update_seventh_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.spacing = crt_sse2::bits(spacings[difficulty]);
-        emission.count = counts[difficulty]; emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40);
+        emission.count = counts[difficulty]; emission.x = enemy.position.x; emission.y = enemy.position.y;
         emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
     };

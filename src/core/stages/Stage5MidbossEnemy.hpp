@@ -11,24 +11,24 @@
 namespace kaikeidou {
 inline void update_stage5_midboss_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,
  PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
- using namespace stage5_midboss_dependencies_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::size_t o){return m.q(e.quad(o));};const auto put=[&](std::size_t o,binary_float::Number v){e.quad(o,m.store(v));};
- if(behavior==85){e.quad(0x38,background.reals[5]);e.quad(0x40,background.reals[6]);if(e.word(0x80)!=1)return;
-  if(!remainder(e.word(12),120))for(const auto& point:points){const auto index=allocate_projectile(pool,{1,1,point.color,0,255,1,41});if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.quad(0x40,e.quad(0x38));b.quad(0x48,e.quad(0x40));b.word(8,71);b.quad(0xa0,point.x);b.quad(0xa8,point.y);}}
+ using namespace stage5_midboss_dependencies_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::uint64_t o){return m.q(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
+ if(behavior==85){e.position.x = background.reals[5];e.position.y = background.reals[6];if(e.parameters.counters[0]!=1)return;
+  if(!remainder(e.age,120))for(const auto& point:points){const auto index=allocate_projectile(pool,{1,1,point.color,0,255,1,41});if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.quad(0x40,e.position.x);b.quad(0x48,e.position.y);b.word(8,71);b.quad(0xa0,point.x);b.quad(0xa8,point.y);}}
   if(signed_word(p.difficulty)>=1){
-   if(!remainder(e.word(12),e.word(0x84)))emit_projectiles(pool,{{0,2,{{0,0,0}},0,255,1,41},e.quad(0x38),e.quad(0x40),5,constant(0x6d2618),constant(0x6d1a00),e.quad(0xa8),1,0},player.position.x,player.position.y,p,random,precision,math);
-   if(!remainder(e.word(12),e.word(0x88)))emit_projectiles(pool,{{0,2,{{200,200,200}},0,255,1,41},e.quad(0x38),e.quad(0x40),5,constant(0x6d2618),constant(0x6d1e40),e.quad(0xb0),1,0},player.position.x,player.position.y,p,random,precision,math);
+   if(!remainder(e.age,e.parameters.counters[1]))emit_projectiles(pool,{{0,2,{{0,0,0}},0,255,1,41},e.position.x,e.position.y,5,constant(0x6d2618),constant(0x6d1a00),e.parameters.values[0],1,0},player.position.x,player.position.y,p,random,precision,math);
+   if(!remainder(e.age,e.parameters.counters[2]))emit_projectiles(pool,{{0,2,{{200,200,200}},0,255,1,41},e.position.x,e.position.y,5,constant(0x6d2618),constant(0x6d1e40),e.parameters.values[1],1,0},player.position.x,player.position.y,p,random,precision,math);
   }
-  put(0xa8,m.sub(q(0xa8),m.c(0x6d1b48)));put(0xb0,m.add(q(0xb0),m.c(0x6d2878)));return;
+  put(e.parameters.values[0],m.sub(q(e.parameters.values[0]),m.c(0x6d1b48)));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.c(0x6d2878)));return;
  }
  if(behavior!=86)THKKD_THROW((std::out_of_range("Stage5 midboss enemy outside85..86")));
- e.quad(0x38,stage5_midboss_dependencies_approach(e.quad(0x38),e.quad(0xa8),constant(0x6d1a40),m.precision));e.quad(0x40,stage5_midboss_dependencies_approach(e.quad(0x40),e.quad(0xb0),constant(0x6d1a40),m.precision));
- if(e.word(12)==40){const auto y=player.position.y,x=player.position.x;const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{13,color,x,y});e.word(0x2c,3);e.word(0x30,0);e.word(0x34,0);return;}
- if(e.word(12)==80){const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
+ e.position.x = stage5_midboss_dependencies_approach(e.position.x,e.parameters.values[0],constant(0x6d1a40),m.precision);e.position.y = stage5_midboss_dependencies_approach(e.position.y,e.parameters.values[1],constant(0x6d1a40),m.precision);
+ if(e.age==40){const auto y=player.position.y,x=player.position.x;const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{13,color,x,y});e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;return;}
+ if(e.age==80){const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
   for(std::uint32_t i=0;i<=8;++i){std::array<std::uint32_t,3> color{};color[i%3]=255;const auto direction=m.store(m.add(m.mul(m.i(i),m.c(0x6d2290)),m.q(angle)));const auto index=allocate_projectile(pool,{2,1,color,2,255,1,41});if(index<0)continue;auto& b=pool.bullets[static_cast<std::size_t>(index)];
-   b.quad(0xa0,player.position.x);b.quad(0xa8,player.position.y);b.quad(0xb0,direction);b.quad(0xb8,constant(0x6d1af0));b.quad(0xc0,e.quad(0xb8));b.quad(0xc8,direction);b.word(0x78,i*100);b.word(0x7c,color[0]);b.word(0x80,color[1]);b.word(0x84,color[2]);
+   b.quad(0xa0,player.position.x);b.quad(0xa8,player.position.y);b.quad(0xb0,direction);b.quad(0xb8,constant(0x6d1af0));b.quad(0xc0,e.parameters.values[2]);b.quad(0xc8,direction);b.word(0x78,i*100);b.word(0x7c,color[0]);b.word(0x80,color[1]);b.word(0x84,color[2]);
    const auto cosine=math.cosine(b.quad(0xb0));b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(b.quad(0xb8))),m.q(b.quad(0xa0)))));const auto sine=math.sine(b.quad(0xb0));b.quad(0x48,m.store(m.add(m.mul(sine,m.q(b.quad(0xb8))),m.q(b.quad(0xa8)))));b.word(8,72);b.word(0x34,1);
   }return;
  }
- if(e.word(12)==e.word(0x80)){e.word(12,0);e.quad(0xa8,player.position.x);const auto height=random.real_number(constant(0x6d1a78),precision);put(0xb0,m.add(m.mul(height,m.c(0x6d1960)),m.c(0x6d1a90)));put(0xb8,m.mul(q(0xb8),m.c(0x6aca58)));}
+ if(e.age==e.parameters.counters[0]){e.age = 0;e.parameters.values[0] = player.position.x;const auto height=random.real_number(constant(0x6d1a78),precision);put(e.parameters.values[1],m.add(m.mul(height,m.c(0x6d1960)),m.c(0x6d1a90)));put(e.parameters.values[2],m.mul(q(e.parameters.values[2]),m.c(0x6aca58)));}
 }
 }

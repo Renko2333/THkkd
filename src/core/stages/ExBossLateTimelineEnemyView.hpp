@@ -10,8 +10,8 @@ struct ExBossLateTimelineEnemyView{
     ExBossLateTimelineEnemyView(EnemyPool& p,Enemy& before,PlayerState& after,std::uint32_t index):pool(p),prefix(before),player(after),address(0xa87fe8u+index*248u){}
     std::uint8_t& byte(std::size_t offset)const{
         const auto a=address+static_cast<std::uint32_t>(offset);
-        if(a>=0xa87ef0u&&a<0xa87fe8u)return prefix.data[a-0xa87ef0u];
-        if(a>=0xa87fe8u&&a<0xa8cd68u){const auto i=a-0xa87fe8u;return pool.enemies[i/248u].data[i%248u];}
+        if(a>=0xa87ef0u&&a<0xa87fe8u)return reinterpret_cast<std::uint8_t*>(&prefix)[a-0xa87ef0u];
+        if(a>=0xa87fe8u&&a<0xa8cd68u){const auto i=a-0xa87fe8u;return reinterpret_cast<std::uint8_t*>(pool.enemies.data())[i];}
         if(a>=0xa8cd68u&&a<0xa8ce58u)return player.bytes()[a-0xa8cd68u];
         THKKD_THROW((std::out_of_range("EX late enemy address outside supplied regions")));
     }

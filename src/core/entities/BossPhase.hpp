@@ -1,8 +1,6 @@
-// 完整恢复 0x644040..0x6446b6 阶段推进，保留难度5统计原地址和 Replay 六处写入钩子。
 #pragma once
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/BossPhaseContext.hpp"
-#include "core/shared/SpellRecordsView.hpp"
 #include "core/entities/EnemyDeath.hpp"
 
 namespace kaikeidou {
@@ -18,9 +16,8 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     if (death.boss_state == 2) --context.spell_remaining;
     const auto increment_record = [&](std::uint32_t pair) {
         const bool fifth = parameters.difficulty == 5;
-        const auto address = fifth ? 0xa81f84u + death.character * 0x3c0u + context.weapon * 0x140u + context.spell_index * 8u + pair * 4u :
-            0xa7f74cu + death.character * 0xf00u + context.weapon * 0x500u + context.spell_index * 8u + pair * 4u;
-        auto& record = spell_record_word(savedata, address);
+        auto& history=spellRecord(savedata,death.character*3u+context.weapon,context.spell_index,fifth);
+        auto& record=pair ? history.captures : history.attempts;
         const auto value = record + 1u;
         if (!(context.replay_variant && context.replay_mode == 1 && (mode == 0 || fifth))) record = value;
     };

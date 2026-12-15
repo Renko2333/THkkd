@@ -87,10 +87,7 @@ void GameSession::count_attempt() {
     const auto& run = tape_.run;
     const unsigned pilot = run.character * 3 + run.weapon;
     const auto spell = world_.boss_phase.spell_index;
-    if (run.mode == GameMode::Omniverse)
-        ++world_.savedata.extra_spells[(pilot * 40 + spell - 153) * 2];
-    else
-        ++world_.savedata.spells[(pilot * 160 + spell) * 2];
+    ++spellRecord(world_.savedata, pilot, spell, run.mode == GameMode::Omniverse).attempts;
 }
 
 bool GameSession::retry() {

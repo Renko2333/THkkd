@@ -125,9 +125,9 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     if (tint != 255u) q.set_bright(254, 254, 254);
     const auto& line = world.dialogue.fields.line ? drawDialogue(world,q,ctx.precision) : dialogue::empty;
     drawMusicBanner(ctx,world,q,line);
-    native_display_613560(ctx);
-    drawBombName(world, q);
     const BattleHud hud(world, *ctx.host_platform, q);
+    hud.boss();
+    drawBombName(world, q);
     hud.stage();
     hud.board(dialogue::entrance(line.event).x);
 

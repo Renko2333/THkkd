@@ -306,25 +306,4 @@ export class TextRenderer {
     emitPass(false);
     return count - currentCount;
   }
-
-  // Fallback compatibility for any caller/test calling textRenderer.raster(...) directly.
-  raster(text, style, size, color, edgeColor, vertical = false) {
-    const layout = this.layout(text, style, size, vertical), padding = (style?.edge || 0) + 4;
-    const canvas = document.createElement('canvas');
-    canvas.width = layout.width + padding * 2;
-    canvas.height = layout.height + padding * 2 + layout.descent;
-    const ctx = canvas.getContext('2d');
-    const s = style || defaultFont();
-    ctx.font = `${s.italic ? 'italic ' : ''}${s.weight} ${size}px ${family}`;
-    ctx.textBaseline = 'alphabetic';
-    const hex = value => '#' + (value & 0xffffff).toString(16).padStart(6, '0');
-    ctx.fillStyle = s.antialias ? hex(color) : '#fff';
-    ctx.strokeStyle = hex(edgeColor);
-    ctx.lineWidth = (s.edge || 0) * 2;
-    ctx.lineJoin = 'round';
-    const draw = (c, x, y) => { if (s.antialias && s.edge) ctx.strokeText(c, x, y); ctx.fillText(c, x, y); };
-    if (vertical) Array.from(text).forEach((c, i) => draw(c, padding + (s.edge || 0), padding + size - 2 + i * size));
-    else layout.lines.forEach((line, i) => line.glyphs.forEach(({ c, x }) => draw(c, padding + (s.edge || 0) + x, padding + size - 2 + i * size)));
-    return { canvas, padding };
-  }
 }

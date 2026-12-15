@@ -1,5 +1,5 @@
 #pragma once
-#include <cstdint>
+#include "resources/archive/ArchiveFile.hpp"
 #include <memory>
 
 namespace thkkd {
@@ -7,7 +7,7 @@ class WmvDecoder {
 public:
     WmvDecoder();
     ~WmvDecoder();
-    bool open(const char* path);
+    bool open(const ArchiveSlice& source);
     bool seek(std::uint32_t ms);
     double next();
     void render(std::uint8_t* rgba);

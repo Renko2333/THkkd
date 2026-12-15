@@ -4,13 +4,13 @@ const ready = createVideo();
 const movies = new Map();
 
 class Movie {
-  constructor(api, id, blob) {
+  constructor(api, id, { archive, offset, size }) {
     this.id = id;
     this.api = api;
     this.dir = '/movie-' + id;
     api.FS.mkdir(this.dir);
-    api.FS.mount(api.WORKERFS, { blobs: [{ name: 'input.wmv', data: blob }] }, this.dir);
-    this.handle = api.ccall('video_open', 'number', ['string'], [this.dir + '/input.wmv']);
+    api.FS.mount(api.WORKERFS, { blobs: [{ name: 'input.dxa', data: archive }] }, this.dir);
+    this.handle = api.ccall('video_open', 'number', ['string', 'number', 'number'], [this.dir + '/input.dxa', offset, size]);
     if (!this.handle) {
       this.close();
       throw Error('无法打开背景视频');
@@ -96,7 +96,7 @@ self.onmessage = async ({ data }) => {
   try {
     const api = await ready;
     if (type === 'open') {
-      movies.set(id, new Movie(api, id, data.blob));
+      movies.set(id, new Movie(api, id, data));
       return;
     }
     const movie = movies.get(id);

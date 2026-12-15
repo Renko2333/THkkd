@@ -9,6 +9,9 @@ extern "C" {
 
 namespace thkkd {
 struct WmvDecoder::State {
+    ArchiveFile archive;
+    std::uint32_t offset = 0, size = 0, cursor = 0;
+    AVIOContext* io = nullptr;
     AVFormatContext* file = nullptr;
     AVCodecContext* codec = nullptr;
     SwsContext* scale = nullptr;
@@ -21,22 +24,65 @@ struct WmvDecoder::State {
     std::uint32_t duration = 0, target = 0;
     double decode();
 
+    static int read(void* opaque, std::uint8_t* data, int length) {
+        auto& s = *static_cast<State*>(opaque);
+        if (s.cursor == s.size) return AVERROR_EOF;
+        auto bytes = std::min(s.size - s.cursor, static_cast<std::uint32_t>(length));
+        if (!s.archive.decode_at(s.offset + s.cursor, bytes, data)) return AVERROR(EIO);
+        s.cursor += bytes;
+        return static_cast<int>(bytes);
+    }
+
+    static std::int64_t position(void* opaque, std::int64_t amount, int whence) {
+        auto& s = *static_cast<State*>(opaque);
+        std::int64_t base;
+        switch (whence & ~AVSEEK_FORCE) {
+        case AVSEEK_SIZE: return s.size;
+        case SEEK_SET: base = 0; break;
+        case SEEK_CUR: base = s.cursor; break;
+        case SEEK_END: base = s.size; break;
+        default: return AVERROR(EINVAL);
+        }
+        if (amount < -base || amount > s.size - base) return AVERROR(EINVAL);
+        s.cursor = static_cast<std::uint32_t>(base + amount);
+        return s.cursor;
+    }
+
     ~State() {
         sws_freeContext(scale);
         av_frame_free(&frame);
         av_packet_free(&packet);
         avcodec_free_context(&codec);
         avformat_close_input(&file);
+        if (io) {
+            av_freep(&io->buffer);
+            avio_context_free(&io);
+        }
     }
 };
 
 WmvDecoder::WmvDecoder() = default;
 WmvDecoder::~WmvDecoder() = default;
 
-bool WmvDecoder::open(const char* path) {
+bool WmvDecoder::open(const ArchiveSlice& source) {
     av_log_set_level(AV_LOG_ERROR);
     auto s = std::make_unique<State>();
-    if (avformat_open_input(&s->file, path, nullptr, nullptr) < 0 ||
+    if (!s->archive.open(source.path) || std::uint64_t(source.offset) + source.size > s->archive.size()) return false;
+    s->offset = source.offset;
+    s->size = source.size;
+    s->file = avformat_alloc_context();
+    if (!s->file) return false;
+    constexpr int block = 64 * 1024;
+    auto* buffer = static_cast<std::uint8_t*>(av_malloc(block));
+    if (!buffer) return false;
+    s->io = avio_alloc_context(buffer, block, 0, s.get(), State::read, nullptr, State::position);
+    if (!s->io) {
+        av_free(buffer);
+        return false;
+    }
+    s->file->pb = s->io;
+    s->file->flags |= AVFMT_FLAG_CUSTOM_IO;
+    if (avformat_open_input(&s->file, nullptr, nullptr, nullptr) < 0 ||
         avformat_find_stream_info(s->file, nullptr) < 0) return false;
 
     const AVCodec* decoder = nullptr;

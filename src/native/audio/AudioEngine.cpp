@@ -35,6 +35,7 @@ struct AudioEngine::SoundEntry {
     std::size_t sfx_cursor = 0;
 
     // Streaming BGM decoder (48kHz stereo float)
+    std::vector<std::uint8_t> encoded;
     ma_decoder decoder{};
     bool decoder_init = false;
     std::vector<float> decode_tmp;
@@ -98,20 +99,21 @@ void AudioEngine::set_music_enabled(bool enabled) {
     music_enabled_ = enabled;
 }
 
-std::uint32_t AudioEngine::load_sound(const std::string& disk_path, bool is_bgm) {
+std::uint32_t AudioEngine::load_sound(std::vector<std::uint8_t> data, bool is_bgm) {
     ma_decoder_config cfg = ma_decoder_config_init(ma_format_f32, kChannels, kSampleRate);
     auto entry = std::make_shared<SoundEntry>();
     entry->is_bgm = is_bgm;
 
     if (is_bgm) {
-        if (ma_decoder_init_file(disk_path.c_str(), &cfg, &entry->decoder) != MA_SUCCESS) {
+        entry->encoded = std::move(data);
+        if (ma_decoder_init_memory(entry->encoded.data(), entry->encoded.size(), &cfg, &entry->decoder) != MA_SUCCESS) {
             return 0;
         }
         entry->decoder_init = true;
     } else {
         ma_uint64 frame_count = 0;
         void* pcm_ptr = nullptr;
-        if (ma_decode_file(disk_path.c_str(), &cfg, &frame_count, &pcm_ptr) != MA_SUCCESS || !pcm_ptr) {
+        if (ma_decode_memory(data.data(), data.size(), &cfg, &frame_count, &pcm_ptr) != MA_SUCCESS || !pcm_ptr) {
             if (pcm_ptr) ma_free(pcm_ptr, nullptr);
             return 0;
         }

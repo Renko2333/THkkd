@@ -1,8 +1,6 @@
 #include "native/NativeBackend.hpp"
 #include <algorithm>
 #include <cstring>
-#include <fstream>
-#include <filesystem>
 
 namespace thkkd {
 
@@ -44,20 +42,18 @@ void NativeBackend::clear_runtime_resources() {
 
 NativeBackend::Image NativeBackend::image(const AssetEntry& entry, std::uint32_t restore_id) {
     if (!restore_id) {
-        const auto it = images_.find(entry.rel_path);
+        const auto it = images_.find(entry.path);
         if (it != images_.end()) return it->second;
     }
-    std::ifstream in(std::filesystem::u8path(entry.disk_path), std::ios::binary);
-    std::uint8_t header[13];
-    if (!in.read(reinterpret_cast<char*>(header), sizeof(header)) || std::memcmp(header, "THIM", 4)) return {};
+    ImageData decoded;
+    if (!assets_.image(entry, decoded, error_)) return {};
     Image result;
-    std::memcpy(&result.width, header + 4, 4);
-    std::memcpy(&result.height, header + 8, 4);
-    if (result.width <= 0 || result.width > 8192 || result.height <= 0 || result.height > 8192) return {};
-    std::vector<std::uint8_t> pixels(std::size_t(result.width) * result.height * 4);
-    if (!in.read(reinterpret_cast<char*>(pixels.data()), std::streamsize(pixels.size()))) return {};
-    result.texture = renderer_.create_texture(result.width, result.height, pixels.data(), restore_id);
-    if (!restore_id) images_.emplace(entry.rel_path, result);
+    result.width = decoded.width;
+    result.height = decoded.height;
+    result.intrinsic_alpha = decoded.intrinsic_alpha;
+    result.texture = renderer_.create_texture(result.width, result.height, decoded.pixels.get(), restore_id);
+    if (!result.texture) return {};
+    if (!restore_id) images_.emplace(entry.path, result);
     return result;
 }
 
@@ -141,18 +137,18 @@ std::int32_t NativeBackend::platform_call(
             return -1;
         }
         const std::uint32_t handle = next_handle_++;
-        if (entry->is_image) {
+        if (entry->kind == AssetKind::Image) {
             const auto img = image(*entry);
             if (!img.texture) {
                 error_ = "Failed loading image: " + name;
                 return -1;
             }
-            core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, entry->intrinsic_alpha, false);
-        } else if (entry->is_video) {
+            core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, img.intrinsic_alpha, false);
+        } else if (entry->kind == AssetKind::Movie) {
             auto& movie = movies_.try_emplace(handle).first->second;
             auto& stream = movie.stream;
             if (suspended_ || seeking_) stream.suspend(true);
-            if (!stream.open(entry->disk_path)) {
+            if (!stream.open(assets_.movie(*entry))) {
                 movies_.erase(handle);
                 error_ = "Failed opening video: " + name;
                 return -1;
@@ -166,7 +162,7 @@ std::int32_t NativeBackend::platform_call(
     case 0x43c2c0: { // LoadDivGraph
         const std::string name = txt(0);
         const AssetEntry* entry = assets_.find(name);
-        if (!entry || !entry->is_image) return -1;
+        if (!entry || entry->kind != AssetKind::Image) return -1;
         const auto img = image(*entry);
         if (!img.texture) return -1;
         const std::uint32_t all_num = arg(0);
@@ -185,7 +181,7 @@ std::int32_t NativeBackend::platform_call(
             core_.set_graph_meta(h, img.texture, w, hpx,
                                  x / img.width, y / img.height,
                                  w / img.width, hpx / img.height,
-                                 entry->intrinsic_alpha, false);
+                                 img.intrinsic_alpha, false);
         }
         return 0;
     }
@@ -238,9 +234,10 @@ std::int32_t NativeBackend::platform_call(
     case 0x4434d0: { // LoadSoundMem
         const std::string name = txt(0);
         const AssetEntry* entry = assets_.find(name);
-        if (!entry || !entry->is_audio) return -1;
-        const bool is_bgm = (entry->rel_path.rfind("bgm/", 0) == 0);
-        const std::uint32_t au_h = audio_.load_sound(entry->disk_path, is_bgm);
+        if (!entry || (entry->kind != AssetKind::Effect && entry->kind != AssetKind::Music)) return -1;
+        std::vector<std::uint8_t> bytes;
+        if (!assets_.read(*entry, bytes, error_)) return -1;
+        const auto au_h = audio_.load_sound(std::move(bytes), entry->kind == AssetKind::Music);
         if (au_h == 0) return -1;
         const std::uint32_t dx_h = next_handle_++;
         sound_map_[dx_h] = au_h;

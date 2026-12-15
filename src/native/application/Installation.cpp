@@ -1,5 +1,6 @@
 #include "native/application/Installation.hpp"
-#include "resources/archive/DxaArchive.hpp"
+#include "resources/archive/Import.hpp"
+#include <fstream>
 
 namespace thkkd {
 namespace fs = std::filesystem;
@@ -25,10 +26,25 @@ std::string Installation::prepare(const std::vector<std::string>& paths, const s
     std::error_code ec;
     fs::remove_all(stage_, ec);
     if (ec) return "无法清理临时资源";
-    AssetStore store(stage_.u8string());
-    store.cancelled = cancelled;
-    std::string error;
-    if (!store.import_from_paths(paths, error, progress)) return error.empty() ? "资源导入失败" : error;
+    if (!fs::create_directories(stage_, ec) || ec) return "无法创建资源目录";
+    std::array<std::ofstream, 2> files;
+    for (unsigned i = 0; i < files.size(); ++i) {
+        files[i].open(stage_ / archive_names[i], std::ios::binary);
+        if (!files[i]) return "无法创建资源文件";
+    }
+    auto write = [&](unsigned i, const std::uint8_t* data, std::size_t size) {
+        return files[i].write(reinterpret_cast<const char*>(data), static_cast<std::streamsize>(size)).good();
+    };
+    auto error = import_archives(paths, write, [&](int done, int total) { progress(done * 80 / total, 100); }, cancelled);
+    if (!error.empty()) return error;
+    for (auto& file : files) {
+        file.close();
+        if (!file) return "无法保存原包，请检查剩余空间";
+    }
+    AssetStore store;
+    if (!store.mount(stage_.u8string(), error)) return error;
+    error = validate_archives(store, [&](int done, int total) { progress(80 + done * 20 / total, 100); }, cancelled);
+    if (!error.empty()) return error;
     return cancelled() ? "已取消" : "";
 }
 

@@ -33,7 +33,10 @@ target_compile_options(thkkd_core PRIVATE
 set_source_files_properties(src/presentation/render/NativeRenderDialogue.cpp PROPERTIES COMPILE_OPTIONS -O1)
 
 add_library(thkkd_resources STATIC
+    src/resources/archive/ArchiveFile.cpp
     src/resources/archive/DxaArchive.cpp
+    src/resources/archive/Import.cpp
+    src/resources/image/Image.cpp
     third_party/single_headers/miniz.c
 )
 target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single_headers)
@@ -54,6 +57,7 @@ else()
 endif()
 
 add_library(thkkd_video STATIC src/resources/video/WmvDecoder.cpp)
+target_link_libraries(thkkd_video PRIVATE thkkd_resources)
 target_include_directories(thkkd_video PUBLIC src PRIVATE "${THIRD_PARTY}/ffmpeg/include")
 foreach(lib avformat avcodec swscale avutil)
     target_link_libraries(thkkd_video PRIVATE "${FFMPEG_ROOT}/lib/lib${lib}.a")

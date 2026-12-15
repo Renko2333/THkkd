@@ -23,7 +23,7 @@ public:
     void set_music_enabled(bool enabled);
     bool music_enabled() const noexcept { return music_enabled_; }
 
-    std::uint32_t load_sound(const std::string& disk_path, bool is_bgm);
+    std::uint32_t load_sound(std::vector<std::uint8_t> data, bool is_bgm);
     void delete_sound(std::uint32_t handle);
     void set_volume(std::uint32_t handle, std::uint32_t vol_0_255);
     void play_sound(std::uint32_t handle, std::uint32_t mode, std::uint32_t top_pos);

@@ -5,9 +5,9 @@
 
 namespace thkkd {
 NativeSession::NativeSession(SDL_Window* window, std::string assets, std::string saves)
-    : window_(window), saves_(std::move(saves)), assets_(assets),
+    : window_(window), saves_(std::move(saves)), assets_dir_(std::move(assets)),
       backend_(core_, assets_, renderer_, text_, audio_) {
-    Installation::recover(std::filesystem::u8path(assets));
+    Installation::recover(std::filesystem::u8path(assets_dir_));
 }
 
 NativeSession::~NativeSession() {
@@ -73,10 +73,19 @@ void NativeSession::unload() {
     running_ = false;
     backend_.clear_runtime_resources();
     core_.stop();
+    assets_.close();
 }
 
 bool NativeSession::start() {
-    if (!assets_.load_index()) {
+    std::string error;
+    bool mounted = assets_.mount(assets_dir_, error);
+#ifdef _WIN32
+    if (!mounted) {
+        const char* base = SDL_GetBasePath();
+        if (base) mounted = assets_.mount(base, error);
+    }
+#endif
+    if (!mounted) {
         kaikeidou::RuntimeSettings saved;
         saved.load(saves_);
         input_.configure(saved);

@@ -14,7 +14,7 @@
 
 部署到静态服务器时，将压缩包内 `web/` 的内容复制到站点目录。开发时也可以直接将 `build/runtime/` 作为站点目录。服务器应将 `.mjs` 作为 `text/javascript`、`.wasm` 作为 `application/wasm` 返回。
 
-已有 DATA 的私有部署可以用 `?data=` 指定资源地址。未指定地址时优先使用导入缓存，其次读取同目录的 `thkkd.data`。构建会重建输出目录，请另外保存资源文件。
+Web 版使用 IndexedDB 存放两个原始 DXA。启动时由 Worker 读取目录、解码图片和音效，视频由独立 Worker 直接在原包内读取和定位。
 
 运行 `node platforms/web/build.mjs --verify` 会在 `build/verification/` 生成带只读状态采样接口的独立构建。常规构建不提供该接口，打包脚本只接受常规构建。
 
@@ -64,11 +64,11 @@ python3 package.py windows
 
 ### 数据目录
 
-Windows 默认使用 `THkkd.exe` 旁的 `data/`，请将程序解压到可写目录。首次启动时，如果 `data/` 不存在或为空，游戏会自动复制旧版 `%APPDATA%\THkkd` 中的 `assets/` 和 `saves/`，保留原件。已有便携数据时不会合并或覆盖。更新版本时请保留整个 `data/` 文件夹。
+Windows 默认使用 `THkkd.exe` 旁的 `data/`，请将程序解压到可写目录。找不到完整资源包时，游戏也会尝试只读挂载 EXE 同目录的两个 DXA。
 
-Linux 默认使用 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时使用 `~/.local/share/THkkd/`。两种桌面端都可以显式设置环境变量 `THKKD_DATA_HOME` 指定独立目录，指定后跳过自动迁移。Android 使用应用私有目录，Web 使用当前站点的浏览器存储。
+Linux 默认使用 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时使用 `~/.local/share/THkkd/`。两种桌面端都可以显式设置环境变量 `THKKD_DATA_HOME` 指定独立目录。Android 使用应用私有目录，Web 使用当前站点的浏览器存储。
 
-桌面数据目录下的 `assets/` 包含解包后的 `dat/`、`bgm/` 和资源清单。`saves/` 存放进度、成绩及设置，其中 `controls.ini` 保存画面、触控与键位，`training.ini` 保存上次练习配置，`touch_layout.cfg` 保存触控布局。`saves/replay/` 存放本地录像，`saves/replay/import/` 存放导入的录像。仅在玩家选择备份转换后创建 `saves/replay-originals/`。
+数据目录下的 `assets/` 只存放 `dat.dxa` 和 `bgm.dxa`。`saves/` 存放进度、成绩及设置，其中 `controls.ini` 保存画面、触控与键位，`training.ini` 保存上次练习配置，`touch_layout.cfg` 保存触控布局。`saves/replay/` 存放本地录像，`saves/replay/import/` 存放导入的录像。仅在玩家选择备份转换后创建 `saves/replay-originals/`。
 
 ## 离线构建
 

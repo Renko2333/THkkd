@@ -7,7 +7,6 @@ import { userData } from './user-data.mjs';
 import { PresentationClock } from './presentation-clock.mjs';
 import { installDisplay } from './display.mjs';
 
-const query = new URLSearchParams(location.search);
 const canvas = document.querySelector('canvas');
 const loading = document.querySelector('#loading');
 const errorBox = document.querySelector('#error');
@@ -270,23 +269,14 @@ addEventListener('pagehide', event => {
   data = userData(core, saveRoot, sync);
 
   const progress = value => { loading.textContent = '正在准备资源 ' + Math.round(value * 100) + '%'; };
-  const dataUrl = query.get('data');
-  const cached = !dataUrl && await installed();
-  if (cached) {
-    loadedCache = true;
-    await platform.loadEntries(cached, progress);
-  } else {
-    const response = await fetch(dataUrl || './thkkd.data', { method: 'GET' });
-    if (response.ok && !response.headers.get('content-type')?.includes('text/html')) {
-      await platform.load(await response.arrayBuffer(), progress);
-    } else if (dataUrl) {
-      throw Error('无法读取资源包 HTTP ' + response.status);
-    } else {
-      loading.textContent = '';
-      panel.importOnly();
-      return;
-    }
+  const archives = await installed();
+  if (!archives) {
+    loading.textContent = '';
+    panel.importOnly();
+    return;
   }
+  loadedCache = true;
+  await platform.loadArchives(archives, progress);
   await document.fonts.load('16px "Thkkd Unifont"');
   await document.fonts.ready;
   globalThis.__thkkdRuntime = { core, platform, input, data, status: () => ({ launched, first }) };

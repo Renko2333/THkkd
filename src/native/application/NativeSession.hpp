@@ -39,7 +39,7 @@ private:
 
     SDL_Window* window_;
     SDL_GLContext context_ = nullptr;
-    std::string saves_;
+    std::string saves_, assets_dir_;
     AssetStore assets_;
     kaikeidou::GameRunner core_;
     AudioEngine audio_;

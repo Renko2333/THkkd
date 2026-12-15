@@ -11,7 +11,7 @@ namespace thkkd {
 class VideoStream {
 public:
     ~VideoStream();
-    bool open(const std::string& path);
+    bool open(const ArchiveSlice& source);
     void play(bool loop);
     void pause();
     void suspend(bool suspended);

@@ -71,33 +71,6 @@ export class Platform {
     });
   }
 
-  async load(buffer, progress = () => {}) {
-    const bytes = new Uint8Array(buffer), view = new DataView(buffer);
-    if (new TextDecoder().decode(bytes.subarray(0, 6)) !== 'THKKD1') throw Error('海惠堂 DATA 格式无效');
-    const size = view.getUint32(8, true), header = JSON.parse(new TextDecoder().decode(bytes.subarray(12, 12 + size))), base = 12 + size;
-    if (header.schema !== 'thkkd/web-assets/1') throw Error('海惠堂资源版本无效');
-    const entries = header.files.map(row => {
-      if (row.offset < 0 || row.bytes <= 0 || base + row.offset + row.bytes > bytes.length) throw Error('海惠堂资源范围无效');
-      const ext = row.file.split('.').pop();
-      const type = { png: 'image/png', ogg: 'audio/ogg', mp3: 'audio/mpeg', wav: 'audio/wav', webm: 'video/webm' }[ext];
-      return { ...row, blob: new Blob([bytes.subarray(base + row.offset, base + row.offset + row.bytes)], { type }) };
-    });
-    return this.loadEntries(entries, progress);
-  }
-
-  async uploadImage(blob, ext, texId) {
-    let image;
-    if (ext === 'thimg') {
-      const bytes = await blob.arrayBuffer(), view = new DataView(bytes);
-      image = { width: view.getUint32(4, true), height: view.getUint32(8, true), data: new Uint8Array(bytes, 13) };
-    } else {
-      image = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
-    }
-    const graph = this.renderer.texture(image, texId);
-    image.close?.();
-    return graph;
-  }
-
   async restoreGraphics() {
     const { canvas, smoothing, onPresent } = this.renderer;
     this.renderer = new Renderer(canvas);
@@ -105,38 +78,50 @@ export class Platform {
     this.renderer.setSmoothing(smoothing);
     this.textRenderer = new TextRenderer();
     this.bindWasm(this.core);
-    for (const asset of this.assets.values()) {
-      if (!asset.graph) continue;
-      const graph = await this.uploadImage(asset.blob, asset.file.split('.').pop(), asset.graph.texId);
-      Object.assign(asset.graph, graph);
-    }
+    await this.loadArchives(this.archives, null, true);
     this.movies.restore();
   }
 
-  async loadEntries(entries, progress) {
-    let next = 0, done = 0;
-    const decode = async () => {
-      while (next < entries.length) {
-        const { blob, ...item } = entries[next++];
-        const ext = item.file.split('.').pop();
-        if (ext === 'thimg' || ext === 'png') {
-          item.blob = blob;
-          item.graph = await this.uploadImage(blob, ext);
-          item.graph.alpha = item.intrinsicAlpha;
-        } else if (ext === 'wmv') {
-          this.movies.prepare();
-          item.blob = blob;
-        } else if (ext === 'wav') {
-          item.buffer = await this.context.decodeAudioData(await blob.arrayBuffer());
-        } else {
-          item.url = URL.createObjectURL(blob);
-          this.urls.push(item.url);
-        }
-        this.assets.set(normalized(item.source), item);
-        progress(++done / entries.length);
-      }
-    };
-    await Promise.all([decode(), decode(), decode()]);
+  async loadArchives(archives, progress, imagesOnly = false) {
+    this.archives = archives;
+    const worker = new Worker('./import-worker.mjs', { type: 'module' });
+    const sounds = [];
+    try {
+      await new Promise((resolve, reject) => {
+        worker.onerror = e => reject(Error(e.message || '资源读取失败'));
+        worker.onmessage = ({ data }) => {
+          try {
+            if (data.error) reject(Error(data.error));
+            else if (data.complete) resolve();
+            else if (data.image) {
+              const old = this.assets.get(data.image)?.graph;
+              const graph = this.renderer.texture({ width: data.width, height: data.height, data: data.pixels }, old?.texId);
+              graph.alpha = data.alpha;
+              if (old) Object.assign(old, graph);
+              else this.assets.set(data.image, { graph });
+            } else if (data.sound) {
+              const sound = this.context.decodeAudioData(data.buffer)
+                .then(buffer => this.assets.set(data.sound, { buffer }));
+              sound.catch(reject);
+              sounds.push(sound);
+            } else if (data.music) {
+              const url = URL.createObjectURL(data.blob);
+              this.urls.push(url);
+              this.assets.set(data.music, { url });
+            } else if (data.movie) {
+              this.movies.prepare();
+              this.assets.set(data.movie, { archive: archives[data.index], offset: data.offset, size: data.size });
+            } else progress?.(data.value);
+          } catch (error) {
+            reject(error);
+          }
+        };
+        worker.postMessage({ archives, imagesOnly });
+      });
+      await Promise.all(sounds);
+    } finally {
+      worker.terminate();
+    }
   }
 
   asset(name) {
@@ -188,7 +173,7 @@ export class Platform {
 
   playMedia(media) {
     if (this.seeking || this.suspended || (media.bgm && !this.music)) return;
-    const serial = media.playSerial = (media.playSerial || 0) + 1, element = media.audio || media.video;
+    const serial = media.playSerial = (media.playSerial || 0) + 1, element = media.audio;
     element.play().then(() => {
       if (media.audio && media.playSerial === serial && media.failure) {
         delete media.failure;
@@ -218,7 +203,7 @@ export class Platform {
       if (asset.graph) {
         const graph = asset.graph;
         this.core._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
-      } else if (asset.file.endsWith('.wmv') || asset.file.endsWith('.webm')) {
+      } else if (asset.archive) {
         this.movies.open(handle, asset);
       } else {
         throw Error('图像格式无效：' + t[0]);

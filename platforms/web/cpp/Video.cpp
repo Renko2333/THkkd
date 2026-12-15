@@ -11,9 +11,9 @@ struct Movie {
 }
 
 extern "C" {
-EMSCRIPTEN_KEEPALIVE Movie* video_open(const char* path) {
+EMSCRIPTEN_KEEPALIVE Movie* video_open(const char* path, unsigned offset, unsigned size) {
     auto movie = std::make_unique<Movie>();
-    if (!movie->decoder.open(path)) return nullptr;
+    if (!movie->decoder.open({path, offset, size})) return nullptr;
     movie->rgba.resize(movie->decoder.frame_size());
     return movie.release();
 }

@@ -12,8 +12,8 @@ VideoStream::~VideoStream() {
     thread_.join();
 }
 
-bool VideoStream::open(const std::string& path) {
-    if (!decoder_.open(path.c_str())) return false;
+bool VideoStream::open(const ArchiveSlice& source) {
+    if (!decoder_.open(source)) return false;
     width_ = decoder_.width();
     height_ = decoder_.height();
     current_.resize(decoder_.frame_size());

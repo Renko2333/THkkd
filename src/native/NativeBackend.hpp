@@ -47,6 +47,7 @@ private:
     struct Image {
         std::uint32_t texture = 0;
         int width = 0, height = 0;
+        bool intrinsic_alpha = false;
     };
     struct Movie {
         VideoStream stream;

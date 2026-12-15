@@ -1,30 +1,55 @@
 import createImporter from './importer.mjs';
 import { installed } from './assets.mjs';
 
-self.onmessage = async ({ data: files }) => {
+const names = ['dat.dxa', 'bgm.dxa'];
+
+self.onmessage = async ({ data }) => {
   try {
-    const zip = files.length === 1 && /\.zip$/i.test(files[0].name);
-    const inputs = zip ? [{ name: 'game.zip', data: files[0] }] :
-      ['dat.dxa', 'bgm.dxa'].map(name => ({ name, data: files.find(f => f.name.toLowerCase() === name) }));
-    if (inputs.length !== files.length || inputs.some(i => !i.data)) throw Error('请同时选择 dat.dxa 和 bgm.dxa，或选择一个 ZIP 文件。');
-    if (inputs.some(({data}) => data.size > 1073741824)) throw Error('资源文件过大');
-    const entries = [];
+    const loading = !!data.archives;
+    const zip = !loading && data.length === 1 && /\.zip$/i.test(data[0].name);
+    const chunks = [[], []];
+    let extracting = zip, percent = -1;
     const importer = await createImporter({
-      progress: (done, total) => postMessage({ message: '正在读取资源', value: done / total * 0.98 }),
-      emitFile(source, data, header) {
-        const type = source.endsWith('.mp3') ? 'audio/mpeg' : source.endsWith('.wav') ? 'audio/wav' : 'application/octet-stream';
-        const file = header ? source + '.thimg' : source;
-        entries.push({ source, file, intrinsicAlpha: !!header?.[12], blob: new Blob(header ? [header, data] : [data], { type }) });
+      progress(done, total) {
+        const value = zip ? (Number(!extracting) + done / total) / 2 : done / total;
+        if (Math.floor(value * 100) === percent) return;
+        percent = Math.floor(value * 100);
+        postMessage({ message: extracting ? '正在提取原包' : '正在读取资源', value });
+      },
+      archive(index, bytes) {
+        chunks[index].push(bytes.slice());
       }
     });
     importer.FS.mkdir('/in');
-    importer.FS.mount(importer.WORKERFS, { blobs: inputs }, '/in');
-    const error = importer._import_assets(+zip);
-    if (error) throw Error(importer.UTF8ToString(error));
-    importer.FS.unmount('/in');
-    postMessage({ message: '正在保存资源', value: 1, committing: true });
-    await Promise.all(entries.map(({blob}) => blob.slice(0, 1).arrayBuffer()));
-    await installed(entries);
+    function read(blobs, action) {
+      importer.FS.mount(importer.WORKERFS, { blobs }, '/in');
+      try {
+        const error = action();
+        if (error) throw Error(importer.UTF8ToString(error));
+      } finally {
+        importer.FS.unmount('/in');
+      }
+    }
+    let archives;
+    if (loading) {
+      archives = data.archives;
+    } else if (zip) {
+      read([{ name: 'game.zip', data: data[0] }], importer._extract_packages);
+      archives = chunks.map(parts => {
+        const blob = new Blob(parts);
+        parts.length = 0;
+        return blob;
+      });
+      extracting = false;
+    } else {
+      archives = names.map(name => data.find(file => file.name.toLowerCase() === name));
+      if (data.length !== 2 || archives.some(file => !file)) throw Error('请选择 dat.dxa 和 bgm.dxa，或选择一个 ZIP 文件。');
+    }
+    read(names.map((name, i) => ({ name, data: archives[i] })), () => importer._read_packages(+!loading, +!!data.imagesOnly));
+    if (!loading) {
+      postMessage({ message: '正在保存资源', value: 1, committing: true });
+      await installed(archives);
+    }
     postMessage({ complete: true });
   } catch (error) {
     postMessage({ error: error?.name === 'QuotaExceededError' ? '浏览器存储空间不足' : error.message || String(error) });

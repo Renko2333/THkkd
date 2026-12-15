@@ -13,7 +13,8 @@ export async function installed(files) {
     return await new Promise((resolve, reject) => {
       const tx = db.transaction('resources', files ? 'readwrite' : 'readonly');
       const store = tx.objectStore('resources');
-      const op = files ? store.put(files, 'current') : store.get('current');
+      if (files) store.clear();
+      const op = files ? store.put(files, 'archives') : store.get('archives');
       tx.oncomplete = () => resolve(op.result);
       tx.onabort = () => reject(tx.error);
     });

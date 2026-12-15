@@ -1,6 +1,6 @@
 #include "Files.hpp"
 #include "Display.hpp"
-#include "native/application/GameSession.hpp"
+#include "native/application/NativeSession.hpp"
 #include <utility>
 
 namespace desktop {
@@ -26,7 +26,7 @@ private:
     bool paused() const { return !focused_ || busy_ || picking_ || !game_.running() || game_.editing(); }
 
     SDL_Window* window_;
-    thkkd::GameSession game_;
+    thkkd::NativeSession game_;
     Files files_;
     bool quit_ = false, focused_ = true, dirty_ = true, picking_ = false;
     bool busy_ = false, cancellable_ = false;

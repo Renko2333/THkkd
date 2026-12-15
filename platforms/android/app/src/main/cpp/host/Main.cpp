@@ -1,5 +1,5 @@
 #include "Bridge.hpp"
-#include "native/application/GameSession.hpp"
+#include "native/application/NativeSession.hpp"
 #include <SDL3/SDL_main.h>
 #include <android/asset_manager.h>
 
@@ -36,7 +36,7 @@ int run(SDL_Window* window) {
     }
     std::vector<std::uint8_t> fallback;
     read_asset_bytes(manager, "fonts/unifont.otf", fallback);
-    thkkd::GameSession game(window, assets, saves);
+    thkkd::NativeSession game(window, assets, saves);
     if (!game.initialize({
         "/system/fonts/NotoSansCJK-Regular.ttc", "/system/fonts/NotoSansSC-Regular.otf",
         "/system/fonts/DroidSansFallback.ttf", "/system/fonts/Roboto-Regular.ttf"

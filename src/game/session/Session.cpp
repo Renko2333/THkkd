@@ -1,6 +1,6 @@
-#include "runtime/host/GameHost.hpp"
+#include "game/session/GameHost.hpp"
 #include "game/session/Session.hpp"
-#include "runtime/replay/Checkpoint.hpp"
+#include "game/replay/Checkpoint.hpp"
 #include "core/stages/StageTitlePresentation.hpp"
 
 namespace kaikeidou {

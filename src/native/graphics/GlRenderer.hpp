@@ -1,7 +1,7 @@
 #pragma once
 #include "native/text/TextAtlas.hpp"
-#include "runtime/render/RenderQueue.hpp"
-#include "runtime/input/TouchLayout.hpp"
+#include "presentation/render/RenderQueue.hpp"
+#include "game/input/TouchLayout.hpp"
 #include "native/graphics/GlApi.hpp"
 #include <cstdint>
 #include <functional>

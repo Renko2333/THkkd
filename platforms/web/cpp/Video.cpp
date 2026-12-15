@@ -1,4 +1,4 @@
-#include "runtime/media/WmvDecoder.hpp"
+#include "resources/video/WmvDecoder.hpp"
 #include <emscripten.h>
 #include <memory>
 #include <vector>

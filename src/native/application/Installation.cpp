@@ -1,5 +1,5 @@
 #include "native/application/Installation.hpp"
-#include "runtime/resources/DxaArchive.hpp"
+#include "resources/archive/DxaArchive.hpp"
 
 namespace thkkd {
 namespace fs = std::filesystem;

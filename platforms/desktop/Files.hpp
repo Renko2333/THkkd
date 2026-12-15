@@ -1,8 +1,8 @@
 #pragma once
-#include "runtime/menu/Settings.hpp"
+#include "game/menu/Settings.hpp"
 #include <SDL3/SDL.h>
 #include "native/application/Installation.hpp"
-#include "runtime/storage/UserData.hpp"
+#include "storage/UserData.hpp"
 #include <atomic>
 #include <future>
 

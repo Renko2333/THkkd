@@ -1,12 +1,12 @@
-#include "runtime/host/GameRunner.hpp"
-#include "runtime/storage/UserData.hpp"
+#include "game/session/GameRunner.hpp"
+#include "storage/UserData.hpp"
 #include <emscripten.h>
 #include <cstdlib>
 #ifdef THKKD_VERIFY
-#include "runtime/memory/RuntimeMemory.hpp"
+#include "core/memory/RuntimeMemory.hpp"
 #include "Snapshot.hpp"
 #endif
-#include "runtime/input/TouchControls.hpp"
+#include "game/input/TouchControls.hpp"
 
 EM_JS(int, thkkd_platform, (unsigned api, const unsigned* args, unsigned count, const char* const* texts, const unsigned* lengths, unsigned text_count, const unsigned char* bytes, unsigned byte_count), {
     const a = Array.from(HEAPU32.subarray(args >>> 2, (args >>> 2) + count));

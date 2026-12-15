@@ -1,5 +1,5 @@
 #pragma once
-#include "runtime/replay/Replay.hpp"
+#include "game/replay/Replay.hpp"
 #include "core/frontend/SaveData.hpp"
 #include "core/player/OptionsPool.hpp"
 

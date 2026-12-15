@@ -1,5 +1,5 @@
 #pragma once
-#include "runtime/menu/Settings.hpp"
+#include "game/menu/Settings.hpp"
 #include <android/asset_manager.h>
 #include <jni.h>
 #include <atomic>

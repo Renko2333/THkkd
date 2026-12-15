@@ -19,7 +19,7 @@ else()
 endif()
 
 add_library(thkkd_native STATIC
-    application/GameSession.cpp
+    application/NativeSession.cpp
     application/Installation.cpp
     application/ImportScreen.cpp
     NativeBackend.cpp

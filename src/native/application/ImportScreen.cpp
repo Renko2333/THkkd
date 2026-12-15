@@ -1,4 +1,4 @@
-#include "native/application/GameSession.hpp"
+#include "native/application/NativeSession.hpp"
 #include <cmath>
 
 namespace thkkd {
@@ -43,7 +43,7 @@ struct Canvas {
 };
 }
 
-void GameSession::present_import(const std::string& message, int progress, bool cancellable) {
+void NativeSession::present_import(const std::string& message, int progress, bool cancellable) {
     constexpr Color paper = 0xfff2f4f2, ink = 0xff241608, sea = 0xffe0dbab;
     constexpr Color rim = 0xff483829, panel = 0xff211509;
     const float scale = std::min(width_ / 800.f, height_ / 500.f);
@@ -71,7 +71,7 @@ void GameSession::present_import(const std::string& message, int progress, bool 
     present_still(&overlay);
 }
 
-MenuPress GameSession::import_press(const SDL_Event& event, bool cancel) const {
+MenuPress NativeSession::import_press(const SDL_Event& event, bool cancel) const {
     const auto press = input_.menu_press(event);
     if (press != MenuPress::None) return press;
     const float scale = std::min(width_ / 800.f, height_ / 500.f);

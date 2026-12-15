@@ -14,7 +14,7 @@
 
 ## 媒体依赖
 
-背景视频使用 [FFmpeg 5.1.4](https://ffmpeg.org/releases/ffmpeg-5.1.4.tar.xz) 解封装、解码和转换像素格式。四个平台共用[视频解码器](src/runtime/media/WmvDecoder.cpp)。仓库保留所需的公共头文件，以及 Web 和 Android 的 `avformat`、`avcodec`、`swscale` 和 `avutil` 静态库。许可全文见 [LGPL 2.1](third_party/FFmpeg-LGPL-2.1.txt)。
+背景视频使用 [FFmpeg 5.1.4](https://ffmpeg.org/releases/ffmpeg-5.1.4.tar.xz) 解封装、解码和转换像素格式。四个平台共用[视频解码器](src/resources/video/WmvDecoder.cpp)。仓库保留所需的公共头文件，以及 Web 和 Android 的 `avformat`、`avcodec`、`swscale` 和 `avutil` 静态库。许可全文见 [LGPL 2.1](third_party/FFmpeg-LGPL-2.1.txt)。
 
 [依赖清单](third_party/versions.properties) 固定 SDL3 与 FFmpeg 的版本及源码归档校验值。[Android 工程](platforms/android/app/build.gradle) 和[桌面工程](platforms/desktop/Dependencies.cmake) 使用同一份 [SDL 官方源码 ZIP](https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22)。桌面构建从源码编译视频库。使用本地归档时参见[离线构建](docs/build.md#离线构建)。
 

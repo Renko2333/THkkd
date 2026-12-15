@@ -10,34 +10,34 @@ if(ANDROID)
 endif()
 
 add_library(thkkd_core STATIC
-    src/runtime/host/GameHost.cpp
-    src/runtime/host/GameRunner.cpp
-    src/runtime/input/TouchControls.cpp
-    src/runtime/input/DirectMovement.cpp
+    src/game/session/GameHost.cpp
+    src/game/session/GameRunner.cpp
+    src/game/input/TouchControls.cpp
+    src/game/input/DirectMovement.cpp
     src/game/session/Session.cpp
-    src/runtime/menu/Menu.cpp
-    src/runtime/menu/MenuRenderer.cpp
-    src/runtime/menu/Library.cpp
-    src/runtime/menu/Settings.cpp
-    src/runtime/training/Training.cpp
-    src/runtime/render/NativeDisplayData.cpp
-    src/runtime/render/NativeRenderLowered.cpp
-    src/runtime/render/NativeRenderDialogue.cpp
+    src/game/menu/Menu.cpp
+    src/game/menu/MenuRenderer.cpp
+    src/game/menu/Library.cpp
+    src/game/menu/Settings.cpp
+    src/game/training/Training.cpp
+    src/presentation/render/NativeDisplayData.cpp
+    src/presentation/render/NativeRenderLowered.cpp
+    src/presentation/render/NativeRenderDialogue.cpp
 )
 target_include_directories(thkkd_core PUBLIC src)
 target_compile_options(thkkd_core PRIVATE
     -O3 -fno-exceptions -fno-rtti -fno-fast-math -ffp-contract=off -fsigned-char
     -Wno-narrowing -Wno-switch
-    -include "${CMAKE_CURRENT_SOURCE_DIR}/src/runtime/memory/RuntimeMemory.hpp"
+    -include "${CMAKE_CURRENT_SOURCE_DIR}/src/core/memory/RuntimeMemory.hpp"
 )
-set_source_files_properties(src/runtime/render/NativeRenderDialogue.cpp PROPERTIES COMPILE_OPTIONS -O1)
+set_source_files_properties(src/presentation/render/NativeRenderDialogue.cpp PROPERTIES COMPILE_OPTIONS -O1)
 
 add_library(thkkd_resources STATIC
-    src/runtime/resources/DxaArchive.cpp
+    src/resources/archive/DxaArchive.cpp
     third_party/single_headers/miniz.c
 )
 target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single_headers)
-add_library(thkkd_storage OBJECT src/runtime/storage/UserData.cpp src/runtime/replay/Replay.cpp)
+add_library(thkkd_storage OBJECT src/storage/UserData.cpp src/game/replay/Replay.cpp)
 target_include_directories(thkkd_storage PUBLIC src PRIVATE third_party/single_headers)
 target_link_libraries(thkkd_storage PUBLIC thkkd_resources)
 target_link_libraries(thkkd_core PUBLIC thkkd_storage)
@@ -53,7 +53,7 @@ else()
     message(FATAL_ERROR "Use Emscripten, Android NDK, Linux or MinGW-w64")
 endif()
 
-add_library(thkkd_video STATIC src/runtime/media/WmvDecoder.cpp)
+add_library(thkkd_video STATIC src/resources/video/WmvDecoder.cpp)
 target_include_directories(thkkd_video PUBLIC src PRIVATE "${THIRD_PARTY}/ffmpeg/include")
 foreach(lib avformat avcodec swscale avutil)
     target_link_libraries(thkkd_video PRIVATE "${FFMPEG_ROOT}/lib/lib${lib}.a")

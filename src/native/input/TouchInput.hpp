@@ -1,6 +1,6 @@
 #pragma once
 #include "native/graphics/GlRenderer.hpp"
-#include "runtime/input/TouchControls.hpp"
+#include "game/input/TouchControls.hpp"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
 #include <array>

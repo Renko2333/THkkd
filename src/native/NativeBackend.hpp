@@ -1,9 +1,9 @@
 #pragma once
 #include "native/audio/AudioEngine.hpp"
-#include "runtime/host/GameRunner.hpp"
-#include "runtime/resources/DxaArchive.hpp"
+#include "game/session/GameRunner.hpp"
+#include "resources/archive/DxaArchive.hpp"
 #include "native/graphics/GlRenderer.hpp"
-#include "runtime/host/PlatformBackend.hpp"
+#include "game/session/PlatformBackend.hpp"
 #include "native/text/TextAtlas.hpp"
 #include "native/video/VideoStream.hpp"
 #include <cstdint>

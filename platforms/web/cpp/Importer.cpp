@@ -1,4 +1,4 @@
-#include "runtime/resources/DxaArchive.hpp"
+#include "resources/archive/DxaArchive.hpp"
 #include <emscripten.h>
 
 EM_JS(void, progress, (int done, int total), {

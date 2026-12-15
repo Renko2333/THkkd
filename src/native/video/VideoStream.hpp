@@ -1,5 +1,5 @@
 #pragma once
-#include "runtime/media/WmvDecoder.hpp"
+#include "resources/video/WmvDecoder.hpp"
 #include <atomic>
 #include <condition_variable>
 #include <mutex>

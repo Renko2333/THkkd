@@ -10,6 +10,6 @@ inline std::int32_t stage6_boss_colored_effect(EffectPool& effects,Effect& prefi
  constexpr std::array<std::array<std::uint32_t,3>,6> colors{{{{255,0,0}},{{0,0,255}},{{0,255,0}},{{0,128,128}},{{128,128,0}},{{128,0,128}}}};
  if(color>=colors.size())THKKD_THROW((std::out_of_range("Stage6 colored effect outside original initialized-local domain")));
  const auto packed=services.color(colors[color][0],colors[color][1],colors[color][2]);const auto index=allocate_effect(effects,sounds,{kind,packed,x,y});
- auto& effect=index==-1?prefix:effects.effects.at(static_cast<std::uint32_t>(index));effect.word(0x10,color+100u);effect.word(0x14,hp);effect.word(0x18,enemy_behavior);return index;
+ auto& effect=index==-1?prefix:effects.effects.at(static_cast<std::uint32_t>(index));effect.enemyKind = color+100u;effect.enemyHp = hp;effect.enemyBehavior = enemy_behavior;return index;
 }
 }

@@ -61,17 +61,17 @@ struct MotionTracker {
 
 inline void native_draw_items(NativeDisplayCtx& ctx, GameState& world, RenderQueue& q,
                               MotionTracker& motion, bool continuous) {
-    const double shake_x = MotionTracker::read_f64(world.shake.data.data() + 0x18);
-    const double shake_y = MotionTracker::read_f64(world.shake.data.data() + 0x10);
+    const double shake_x = crt_sse2::real(world.shake.x);
+    const double shake_y = crt_sse2::real(world.shake.y);
     for (std::uint32_t i = 0; i < 100u; ++i) {
         const auto& item = world.items.items[i];
-        if (item.word(0) != 1u) {
+        if (item.active != 1u) {
             motion.items[i].valid = 0;
             continue;
         }
-        const std::uint32_t type = item.word(8);
-        const double ix = MotionTracker::read_f64(item.data.data() + 0x18);
-        const double iy = MotionTracker::read_f64(item.data.data() + 0x20);
+        const std::uint32_t type = item.kind;
+        const double ix = crt_sse2::real(item.position.x);
+        const double iy = crt_sse2::real(item.position.y);
         const auto [dx, dy] = MotionTracker::step_coord(motion.items[i], ix, iy, i, type, continuous);
         q.set_motion(dx, dy);
         const std::uint32_t gr = static_cast<std::uint32_t>(ctx.load<4>(0xa77394u + type * 4u));
@@ -234,8 +234,8 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
         if (ctx.host_platform) {
             const auto slow = ctx.host_platform->invoke({static_cast<MenuSceneApi>(0x656c70), {world.gameplay.slow_binding}, {}, {}}).eax;
             if (static_cast<std::int32_t>(slow) > 0) {
-                const double sx = MotionTracker::read_f64(world.shake.data.data() + 0x18);
-                const double sy = MotionTracker::read_f64(world.shake.data.data() + 0x10);
+                const double sx = crt_sse2::real(world.shake.x);
+                const double sy = crt_sse2::real(world.shake.y);
                 q.set_motion(pdx, pdy);
                 q.draw_rota_graph_f(static_cast<float>(px + 32.0 + sx),
                                     static_cast<float>(py + 16.0 + sy),

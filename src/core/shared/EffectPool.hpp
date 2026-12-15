@@ -1,9 +1,16 @@
 // 恢复 0x0065ca60..0x0065cb41 的 50 槽效果分配，复用时保留其余旧字节。
 #pragma once
-#include "core/shared/ObjectRecord.hpp"
+#include "simulation/Position.hpp"
+#include <array>
 
 namespace kaikeidou {
-using Effect = ObjectRecord<112>;
+struct Effect {
+    std::uint32_t active = 0, age = 0, color = 0, kind = 0;
+    std::uint32_t enemyKind = 0, enemyHp = 0, enemyBehavior = 0;
+    std::array<std::uint32_t, 17> parameters{};
+    Position position;
+};
+static_assert(sizeof(Effect) == 112);
 struct EffectPool { std::array<Effect, 50> effects{}; };
 struct EffectAllocation {
     std::uint32_t kind = 0, color = 0;
@@ -12,10 +19,10 @@ struct EffectAllocation {
 inline std::int32_t allocate_effect(EffectPool& pool, std::array<std::uint32_t, 100>& sounds, const EffectAllocation& input) {
     for (std::size_t index = 0; index < pool.effects.size(); ++index) {
         auto& effect = pool.effects[index];
-        if (effect.word(0) != 0) continue;
-        effect.word(0, 1); effect.word(4, 0);
-        effect.quad(0x60, input.x); effect.quad(0x68, input.y);
-        effect.word(0xc, input.kind); effect.word(8, input.color);
+        if (effect.active != 0) continue;
+        effect.active = 1; effect.age = 0;
+        effect.position.x = input.x; effect.position.y = input.y;
+        effect.kind = input.kind; effect.color = input.color;
         if (input.kind == 0) sounds[21] = 1;
         else if (input.kind == 1) sounds[30] = 1;
         else if (input.kind == 10 || input.kind == 12 || input.kind == 13 || input.kind == 15) sounds[23] = 1;

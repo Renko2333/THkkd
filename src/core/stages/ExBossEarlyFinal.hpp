@@ -64,7 +64,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
   put(64,m.add(q(64),q(192)));put(72,m.add(q(72),q(200)));if(value(64)<c(0x6d1ff0)||value(72)<c(0x6d1ff0)||value(64)>c(0x6d2000)||value(72)>c(0x6d3198))b.word(0,0);return;
  }
  if(behavior==143||behavior==145){
-  if(signed_word(b.word(12))>=signed_word(b.word(124))){put(64,m.add(q(64),q(80)));put(72,m.add(q(72),q(88)));if(behavior==143){if(value(72)>=c(0x6d1f98)){b.word(8,144);if(!shake.word(0))set_effect_screen_shake(shake,4,8);}}else if(value(72)<c(0x6d1b58))b.word(0,0);}
+  if(signed_word(b.word(12))>=signed_word(b.word(124))){put(64,m.add(q(64),q(80)));put(72,m.add(q(72),q(88)));if(behavior==143){if(value(72)>=c(0x6d1f98)){b.word(8,144);if(!shake.active)set_effect_screen_shake(shake,4,8);}}else if(value(72)<c(0x6d1b58))b.word(0,0);}
   else if(signed_word(b.word(12))>=signed_word(b.word(120))){const auto scale=m.store(m.div(m.i(b.word(12)-b.word(120)),m.i(b.word(124)-b.word(120))));put(64,m.add(m.mul(q(80),m.q(scale)),q(64)));put(72,m.add(m.mul(q(88),m.q(scale)),q(72)));}return;
  }
  if(behavior==144){

@@ -1,12 +1,8 @@
 #pragma once
 #include <array>
-#include <cstdint>
+#include "simulation/Position.hpp"
 
 namespace kaikeidou {
-struct Position {
-    std::uint64_t x = 0, y = 0;
-};
-
 struct PlayerState {
     std::uint32_t state = 0, stateTicks = 0;
     std::uint32_t power = 0, reserved = 0, score = 0;

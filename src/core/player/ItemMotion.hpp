@@ -30,29 +30,29 @@ inline std::uint64_t difference(std::uint64_t left, std::uint64_t right, unsigne
 }
 inline void homing(Item& item, const PlayerState& player, std::uint64_t speed, GameMath& functions, unsigned precision) {
     using namespace binary_float;
-    const auto dx = difference(player.position.x, item.quad(0x18), precision);
-    const auto dy = difference(player.position.y, item.quad(0x20), precision);
+    const auto dx = difference(player.position.x, item.position.x, precision);
+    const auto dy = difference(player.position.y, item.position.y, precision);
     const auto angle = to_binary64(functions.atan2(dy, dx));
     const auto horizontal = multiply(functions.cosine(angle), binary64(speed), precision);
-    item.quad(0x18, to_binary64(add(horizontal, binary64(item.quad(0x18)), precision)));
+    item.position.x = to_binary64(add(horizontal, binary64(item.position.x), precision));
     const auto vertical = multiply(functions.sine(angle), binary64(speed), precision);
-    item.quad(0x20, to_binary64(add(vertical, binary64(item.quad(0x20)), precision)));
+    item.position.y = to_binary64(add(vertical, binary64(item.position.y), precision));
 }
 inline void free_motion(Item& item, unsigned precision) {
     using namespace binary_float;
-    item.quad(0x18, to_binary64(add(binary64(item.quad(0x18)), binary64(item.quad(0x28)), precision)));
-    const auto vertical = add(binary64(item.quad(0x30)), binary64(item.quad(0x38)), precision);
-    item.quad(0x20, to_binary64(add(vertical, binary64(item.quad(0x20)), precision)));
-    item.word(4, item.word(4) + 1u);
-    if (signed_word(item.word(4)) < 40) {
-        for (const auto offset : {0x28u, 0x30u}) item.quad(offset,
-            to_binary64(multiply(binary64(item.quad(offset)), binary64(0x3fee666666666666ull), precision)));
-    } else if (item.word(4) == 40) {
-        item.quad(0x28, 0); item.quad(0x30, 0);
+    item.position.x = to_binary64(add(binary64(item.position.x), binary64(item.drift.x), precision));
+    const auto vertical = add(binary64(item.drift.y), binary64(item.fallSpeed), precision);
+    item.position.y = to_binary64(add(vertical, binary64(item.position.y), precision));
+    item.age = item.age + 1u;
+    if (signed_word(item.age) < 40) {
+        const auto drag = binary64(0x3fee666666666666ull);
+        item.drift.x = to_binary64(multiply(binary64(item.drift.x), drag, precision));
+        item.drift.y = to_binary64(multiply(binary64(item.drift.y), drag, precision));
+    } else if (item.age == 40) {
+        item.drift.x = 0; item.drift.y = 0;
     }
-    if (crt_sse2::real(item.quad(0x38)) <= 1.4) item.quad(0x38,
-        to_binary64(add(binary64(item.quad(0x38)), binary64(0x3fb999999999999aull), precision)));
-    if (crt_sse2::real(item.quad(0x20)) > 480.) item.word(0, 0);
+    if (crt_sse2::real(item.fallSpeed) <= 1.4) item.fallSpeed = to_binary64(add(binary64(item.fallSpeed), binary64(0x3fb999999999999aull), precision));
+    if (crt_sse2::real(item.position.y) > 480.) item.active = 0;
 }
 }
 inline void update_item_motion(ItemPool& pool, const PlayerState& player, const ItemMotionContext& context,
@@ -61,24 +61,24 @@ inline void update_item_motion(ItemPool& pool, const PlayerState& player, const 
     const auto working = static_cast<unsigned>(precision);
     const bool respawn = player.state == 2 && item_motion_detail::signed_word(player.stateTicks) < 40;
     for (auto& item : pool.items) {
-        if (item.word(0) == 0) continue;
-        if (!respawn && item.word(0xc) == 0) {
+        if (item.active == 0) continue;
+        if (!respawn && item.homing == 0) {
             const auto threshold = item_motion_detail::signed_word(player.oxygen + player.hydrogen);
             if (static_cast<double>(threshold) < crt_sse2::real(player.position.y)) {
-                const auto dx = binary64(item_motion_detail::difference(player.position.x, item.quad(0x18), working));
-                const auto dy = binary64(item_motion_detail::difference(player.position.y, item.quad(0x20), working));
-                const auto kind = item.word(8);
+                const auto dx = binary64(item_motion_detail::difference(player.position.x, item.position.x, working));
+                const auto dy = binary64(item_motion_detail::difference(player.position.y, item.position.y, working));
+                const auto kind = item.kind;
                 if (kind >= item_absorption_radius_bits.size()) THKKD_THROW((std::out_of_range("Item absorption kind outside recovered radius table")));
                 const auto radius = binary64(to_binary64(add(binary64(player.attractionRadius), binary64(item_absorption_radius_bits[kind]), working)));
                 const auto slow = input.read_counter(context.slow_binding);
                 const auto distance_squared = add(multiply(dx, dx, working), multiply(dy, dy, working), working);
                 auto radius_squared = multiply(radius, radius, working);
                 if (item_motion_detail::signed_word(slow) < 1) radius_squared = multiply(radius_squared, binary64(0x3fd3333333333333ull), working);
-                if (item_motion_detail::nonnegative_at_least(radius_squared, distance_squared)) item.word(0xc, 2);
-            } else if (crt_sse2::real(item.quad(0x20)) > 0.) item.word(0xc, 1);
+                if (item_motion_detail::nonnegative_at_least(radius_squared, distance_squared)) item.homing = 2;
+            } else if (crt_sse2::real(item.position.y) > 0.) item.homing = 1;
         }
-        if (item.word(0xc) == 2) item_motion_detail::homing(item, player, 0x4014666666666666ull, functions, working);
-        else if (item.word(0xc) == 1) item_motion_detail::homing(item, player, 0x4020000000000000ull, functions, working);
+        if (item.homing == 2) item_motion_detail::homing(item, player, 0x4014666666666666ull, functions, working);
+        else if (item.homing == 1) item_motion_detail::homing(item, player, 0x4020000000000000ull, functions, working);
         else item_motion_detail::free_motion(item, working);
     }
 }

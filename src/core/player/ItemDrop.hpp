@@ -35,14 +35,14 @@ inline void drop_death_items(ItemPool& pool, const PlayerState& player, std::uin
         const auto index = find_free_item(pool);
         if (index == -1) continue;
         auto& item = pool.items[static_cast<std::size_t>(index)];
-        item.word(0, 1); item.word(0x10, 0); item.word(8, kind); item.word(4, 0); item.word(0xc, 0);
-        item.quad(0x18, player.position.x); item.quad(0x20, player.position.y);
+        item.active = 1; item.reward = 0; item.kind = kind; item.age = 0; item.homing = 0;
+        item.position.x = player.position.x; item.position.y = player.position.y;
         const auto degree_offset = integer((element - 3u) * 12u);
         const auto degrees = to_binary64(add(degree_offset, binary64(base_degrees), working));
         const auto angle = to_binary64(divide(multiply(binary64(degrees), pi, working), degrees_180, working));
-        item.quad(0x28, to_binary64(multiply(functions.cosine(angle), binary64(0x4020000000000000ull), working)));
-        item.quad(0x30, to_binary64(multiply(functions.sine(angle), binary64(0x4020000000000000ull), working)));
-        item.quad(0x38, 0xc008000000000000ull);
+        item.drift.x = to_binary64(multiply(functions.cosine(angle), binary64(0x4020000000000000ull), working));
+        item.drift.y = to_binary64(multiply(functions.sine(angle), binary64(0x4020000000000000ull), working));
+        item.fallSpeed = 0xc008000000000000ull;
     }
 }
 }

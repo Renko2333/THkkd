@@ -108,8 +108,8 @@ inline void present_menu_sprite_double(std::uint64_t x,std::uint64_t y,std::uint
  const auto fy=menu_presentation_detail::float_bits(y);const auto fx=menu_presentation_detail::float_bits(x);api.draw_rotated_sprite(fx,fy,scale,angle,graph,transparent,turn);
 }
 inline void present_menu_sprite_game(std::uint64_t x,std::uint64_t y,std::uint64_t scale,std::uint64_t angle,std::uint32_t graph,std::uint32_t transparent,std::uint32_t turn,const EffectShake& shake,unsigned precision,MenuPresentationServices& api){
- using namespace menu_presentation_detail;const auto yy=game_coordinate(y,constant(0x6d1e20),shake.quad(24),precision);
- const auto xx=game_coordinate(x,constant(0x6d1e48),shake.quad(16),precision);present_menu_sprite_double(xx,yy,scale,angle,graph,transparent,turn,api);
+ using namespace menu_presentation_detail;const auto yy=game_coordinate(y,constant(0x6d1e20),shake.x,precision);
+ const auto xx=game_coordinate(x,constant(0x6d1e48),shake.y,precision);present_menu_sprite_double(xx,yy,scale,angle,graph,transparent,turn,api);
 }
 inline void present_menu_wrapper(std::uint32_t entry,MenuStartContext& menu,MenuTitleReturnContext& title,const StageResourceContext& resources,const MenuPresentationAssets& assets,MenuPresentationTiming& timing,unsigned precision,MenuPresentationServices& api,bool replay_variant=false,std::array<std::uint32_t,256>* keyboard_counts=nullptr){
  using namespace menu_presentation_detail;if(entry!=0x5e9fa0&&entry!=0x5ea470&&entry!=0x5ea8a0)THKKD_THROW((std::out_of_range("menu presentation wrapper entry")));

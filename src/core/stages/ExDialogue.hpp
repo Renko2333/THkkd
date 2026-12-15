@@ -26,14 +26,14 @@ inline void initialize_boss_pose(Enemy& enemy,std::uint64_t x,std::uint64_t y,st
 inline void item_at_projectile(ItemPool& items,ProjectilePools& projectiles,PatternParameters& parameters,std::int32_t slot,
     unsigned source,std::uint32_t kind,std::uint64_t angle,std::uint64_t speed,GameMath& math,unsigned precision){
     auto& item=items.items[static_cast<std::size_t>(slot)];
-    item.word(0,1);item.word(0x10,0);item.word(8,kind);item.word(4,0);item.word(0xc,0);
-    item.quad(0x18,quiet(projectile_position(projectiles,parameters.integers[source],0x40)));
-    const auto x=dialogue_detail::real(item.quad(0x18));
-    if(x<0)item.quad(0x18,0);else if(x>dialogue_detail::real(constant(0x6d1cb0)))item.quad(0x18,constant(0x6d1cb0));
-    item.quad(0x20,quiet(projectile_position(projectiles,parameters.integers[source],0x48)));
-    item.quad(0x28,binary_float::to_binary64(binary_float::multiply(math.cosine(angle),binary_float::binary64(speed),precision)));
-    item.quad(0x30,binary_float::to_binary64(binary_float::multiply(math.sine(angle),binary_float::binary64(speed),precision)));
-    item.quad(0x38,constant(0x6d23b0));
+    item.active = 1;item.reward = 0;item.kind = kind;item.age = 0;item.homing = 0;
+    item.position.x = quiet(projectile_position(projectiles,parameters.integers[source],0x40));
+    const auto x=dialogue_detail::real(item.position.x);
+    if(x<0)item.position.x = 0;else if(x>dialogue_detail::real(constant(0x6d1cb0)))item.position.x = constant(0x6d1cb0);
+    item.position.y = quiet(projectile_position(projectiles,parameters.integers[source],0x48));
+    item.drift.x = binary_float::to_binary64(binary_float::multiply(math.cosine(angle),binary_float::binary64(speed),precision));
+    item.drift.y = binary_float::to_binary64(binary_float::multiply(math.sine(angle),binary_float::binary64(speed),precision));
+    item.fallSpeed = constant(0x6d23b0);
 }
 inline void drop_items(ItemPool& items,ProjectilePools& projectiles,PatternParameters& parameters,Random& random,GameMath& math,unsigned precision){
     using namespace binary_float;

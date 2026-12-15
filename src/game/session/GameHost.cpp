@@ -211,8 +211,8 @@ void GameHost::finish_frame() {
         if (slow_val <= 0) {
             const double px = crt_sse2::real(world_.player.position.x);
             const double py = crt_sse2::real(world_.player.position.y);
-            const double sx = MotionTracker::read_f64(world_.shake.data.data() + 0x18);
-            const double sy = MotionTracker::read_f64(world_.shake.data.data() + 0x10);
+            const double sx = crt_sse2::real(world_.shake.x);
+            const double sy = crt_sse2::real(world_.shake.y);
             const int om = render_queue.mode, oa = render_queue.alpha;
             const auto br = render_queue.bright_r, bg = render_queue.bright_g, bb = render_queue.bright_b;
             const int x1 = render_queue.area_x1, y1 = render_queue.area_y1, x2 = render_queue.area_x2, y2 = render_queue.area_y2;

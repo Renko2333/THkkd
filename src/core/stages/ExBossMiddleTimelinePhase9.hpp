@@ -79,7 +79,7 @@ inline void Engine::phase9_sanae(){
         else if(integer(2)==0){
             const auto source=ex_boss_middle_timeline_colored_effect(effects,effect_prefix,pool.sound_triggers,14,5,99999999,136,s.quad(0x10),s.quad(0x18),services);
             const auto slot=allocate_enemy(enemies);if(slot!=-1){auto& b=enemies.enemies.at(static_cast<std::uint32_t>(slot));auto& a=source==-1?effect_prefix:effects.effects.at(static_cast<std::uint32_t>(source));
-                b.word(4,a.word(0x10));b.word(0x18,a.word(0x14));b.word(0x14,b.word(0x18));b.word(8,a.word(0x18));b.quad(0x38,a.quad(0x60));b.quad(0x40,a.quad(0x68));b.word(0x80,60);b.word(0x84,b.word(0x80));b.quad(0xa8,constant(0x6d2ee8));b.quad(0xb0,constant(0x6d27f8));
+                b.word(4,a.enemyKind);b.word(0x18,a.enemyHp);b.word(0x14,b.word(0x18));b.word(8,a.enemyBehavior);b.quad(0x38,a.position.x);b.quad(0x40,a.position.y);b.word(0x80,60);b.word(0x84,b.word(0x80));b.quad(0xa8,constant(0x6d2ee8));b.quad(0xb0,constant(0x6d27f8));
             }
             enemy().quad(0xa8,constant(compare(m.c(0x6d1a60),m.q(s.quad(0x10)))>=0?0x6d23e0:0x6d1ae8));
         }

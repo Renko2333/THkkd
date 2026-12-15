@@ -10,7 +10,7 @@ struct View{
   if(a>=0xa8cd68u&&a<0xa8ce58u)return s.player.bytes()+a-0xa8cd68u;
   if(a>=0xa8ce60u&&a<0xa8e660u)return reinterpret_cast<const std::uint8_t*>(s.projectiles.secondary.data())+a-0xa8ce60u;
   if(a>=0xa8e660u&&a<0xb3e2e0u)return reinterpret_cast<const std::uint8_t*>(s.projectiles.bullets.data())+a-0xa8e660u;
-  if(a>=0xa73550u&&a<0xa735c0u)return s.runtime.effect_prefix.data.data()+a-0xa73550u;
+  if(a>=0xa73550u&&a<0xa735c0u)return reinterpret_cast<const std::uint8_t*>(&s.runtime.effect_prefix)+a-0xa73550u;
   if(a>=0xa735c0u&&a<0xa74ba0u)return reinterpret_cast<const std::uint8_t*>(s.effects.effects.data())+a-0xa735c0u;
   if(a>=0xa758b0u&&a<0xa771b0u)return reinterpret_cast<const std::uint8_t*>(s.items.items.data())+a-0xa758b0u;
   if(a>=0xa74f70u&&a<0xa75830u)return reinterpret_cast<const std::uint8_t*>(s.options.options.data())+a-0xa74f70u;

@@ -55,7 +55,7 @@ inline void retire_boss(std::uint32_t mode,EnemyPool& enemies,ItemPool& items,Ef
     std::array<std::uint32_t,100>& sounds,BossAllocationContext& allocation,const BossPhaseContext& phase,
     BossPresentationContext& presentation,BossPresentationServices& services){
     const auto index=phase.boss_index;
-    if(mode==0){for(auto& item:items.items)if(item.word(0)!=0&&item.word(0xc)==0)item.word(0xc,1);}
+    if(mode==0){for(auto& item:items.items)if(item.active!=0&&item.homing==0)item.homing = 1;}
     else if(mode!=1&&mode!=2)return;
     allocation.field_a7ea48=0;enemies.enemies.at(index).word(0,0);presentation.entry_state=0;
     if(mode==2)return;

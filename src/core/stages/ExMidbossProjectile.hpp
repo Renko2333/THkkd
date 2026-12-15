@@ -50,7 +50,7 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
             spawned.quad(0xb8,constant(0x6d1940));
             spawned.quad(0xc0,m.store(m.add(m.mul(random.real_number(constant(0x6b25b8),precision),m.c(0x6d1950)),m.c(0x6d1a20))));
         }
-        if(shake.word(0)==0)set_effect_screen_shake(shake,6,12);
+        if(shake.active==0)set_effect_screen_shake(shake,6,12);
         return;
     }
     if(behavior==110){

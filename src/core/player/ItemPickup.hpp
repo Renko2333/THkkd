@@ -58,15 +58,15 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
         context.pattern_integer_3 += 3u;
     };
     for (auto& item : pool.items) {
-        if (signed_value(item.word(0)) < 1) continue;
+        if (signed_value(item.active) < 1) continue;
         auto opposite_x = binary64(player.position.x); opposite_x.negative = !opposite_x.negative;
-        const auto dx = binary64(to_binary64(add(binary64(item.quad(0x18)), opposite_x, working)));
+        const auto dx = binary64(to_binary64(add(binary64(item.position.x), opposite_x, working)));
         auto opposite_y = binary64(player.position.y); opposite_y.negative = !opposite_y.negative;
-        const auto dy = binary64(to_binary64(add(binary64(item.quad(0x20)), opposite_y, working)));
+        const auto dy = binary64(to_binary64(add(binary64(item.position.y), opposite_y, working)));
         const auto distance_squared = add(multiply(dx, dx, working), multiply(dy, dy, working), working);
         if (distance_squared.mantissa && distance_squared.exponent >= 8) continue;
-        const auto reward = item.word(0x10);
-        switch (item.word(8)) {
+        const auto reward = item.reward;
+        switch (item.kind) {
         case 0:
             if (reward == 0) power(5);
             else if (reward == 3) { score(10); small_secondary(); }
@@ -119,7 +119,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
             break;
         default: break;
         }
-        item.word(0, 0);
+        item.active = 0;
     }
     if (signed_value(player.power) > 400) player.power = 400;
     const auto after = item_pickup_detail::power_level(player.power, working);

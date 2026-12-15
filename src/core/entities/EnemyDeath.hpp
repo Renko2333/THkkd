@@ -28,7 +28,7 @@ inline std::uint64_t degrees(binary_float::Number value, unsigned precision) {
     return to_binary64(divide(multiply(binary64(to_binary64(value)), binary64(0x400921fb54442d28ull), precision), integer(180), precision));
 }
 inline void set_item_base(Item& item, std::uint32_t reward, std::uint32_t kind) {
-    item.word(0, 1); item.word(0x10, reward); item.word(8, kind); item.word(4, 0); item.word(0xc, 0);
+    item.active = 1; item.reward = reward; item.kind = kind; item.age = 0; item.homing = 0;
 }
 inline void fixed_three(ItemPool& items, std::uint64_t x, std::uint64_t y, std::uint32_t reward, unsigned precision) {
     using namespace binary_float;
@@ -36,18 +36,18 @@ inline void fixed_three(ItemPool& items, std::uint64_t x, std::uint64_t y, std::
     for (std::uint32_t index = 0; index < 3; ++index) {
         const auto slot = find_free_item(items); if (slot == -1) continue;
         auto& item = items.items[static_cast<std::size_t>(slot)];
-        item.word(0, 1); item.word(0x10, reward); item.word(4, 0); item.word(0xc, 0);
-        if (!index) { item.word(8, 7); item.quad(0x18, x); item.quad(0x20, coordinate_offset(y, 0xc010000000000000ull, precision)); }
+        item.active = 1; item.reward = reward; item.age = 0; item.homing = 0;
+        if (!index) { item.kind = 7; item.position.x = x; item.position.y = coordinate_offset(y, 0xc010000000000000ull, precision); }
         else {
-            item.word(8, 5);
-            if ((x & 0x7fffffffffffffffull) >= 0x7ff0000000000000ull) item.quad(0x18, x);
+            item.kind = 5;
+            if ((x & 0x7fffffffffffffffull) >= 0x7ff0000000000000ull) item.position.x = x;
             else {
                 const auto shifted = add(integer(index * 48u), binary64(x), precision);
-                item.quad(0x18, to_binary64(add(shifted, integer(0xffffffb8u), precision)));
+                item.position.x = to_binary64(add(shifted, integer(0xffffffb8u), precision));
             }
-            item.quad(0x20, coordinate_offset(y, 0x4034000000000000ull, precision));
+            item.position.y = coordinate_offset(y, 0x4034000000000000ull, precision);
         }
-        item.quad(0x28, 0); item.quad(0x30, 0); item.quad(0x38, 0xc008000000000000ull);
+        item.drift.x = 0; item.drift.y = 0; item.fallSpeed = 0xc008000000000000ull;
     }
 }
 inline std::uint64_t clamped_x(std::uint64_t x) {
@@ -60,10 +60,10 @@ inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, st
     for (std::uint32_t element = 0; signed_word(element) < signed_word(count); ++element) {
         const auto slot = find_free_item(items); if (slot == -1) continue;
         auto& item = items.items[static_cast<std::size_t>(slot)];
-        set_item_base(item, reward, kind); item.quad(0x18, loaded_coordinate(x));
-        if (real(item.quad(0x18)) < 0.) item.quad(0x18, 0);
-        else if (real(item.quad(0x18)) > 384.) item.quad(0x18, 0x4078000000000000ull);
-        item.quad(0x20, loaded_coordinate(y));
+        set_item_base(item, reward, kind); item.position.x = loaded_coordinate(x);
+        if (real(item.position.x) < 0.) item.position.x = 0;
+        else if (real(item.position.x) > 384.) item.position.x = 0x4078000000000000ull;
+        item.position.y = loaded_coordinate(y);
         std::uint64_t angle = 0, speed = 0;
         if (boss || count != 1) {
             angle = degrees(random.real_number(0x4076700000000000ull, precision), working);
@@ -71,9 +71,9 @@ inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, st
             if (boss) velocity = add(velocity, integer(48), working);
             speed = to_binary64(divide(velocity, integer(20), working));
         }
-        item.quad(0x28, to_binary64(multiply(math.cosine(angle), binary64(speed), working)));
-        item.quad(0x30, to_binary64(multiply(math.sine(angle), binary64(speed), working)));
-        item.quad(0x38, 0xc008000000000000ull);
+        item.drift.x = to_binary64(multiply(math.cosine(angle), binary64(speed), working));
+        item.drift.y = to_binary64(multiply(math.sine(angle), binary64(speed), working));
+        item.fallSpeed = 0xc008000000000000ull;
     }
 }
 }

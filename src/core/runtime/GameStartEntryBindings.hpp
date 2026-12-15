@@ -12,7 +12,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa73230,r.projectiles.sound_triggers);
  memory.bind(0xa758b0,r.items.items);
  memory.bind(0xa735c0,r.effects.effects);
- memory.bind(0xa7e5f0,r.shake.data);
+ memory.bind(0xa7e5f0,r.shake);
  memory.bind(0xa74f70,r.options.options);
  memory.bind(0xa87be0,r.shots.common);
  memory.bind(0xa79090,r.shots.weapon);
@@ -165,7 +165,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa87f60,r.menu.music_x_bits);
  memory.bind(0xa773b4,r.menu.key_pending);
  memory.bind(0xa7a238,r.menu.option_pending);
- memory.bind(0xa73550,r.runtime.effect_prefix.data);
+ memory.bind(0xa73550,r.runtime.effect_prefix);
  memory.bind(0xb3e350,r.runtime.vectors.data);
  if(replay_variant){
   memory.bind(0xb4310c,replay.mode);

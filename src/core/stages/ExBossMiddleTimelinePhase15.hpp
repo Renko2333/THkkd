@@ -21,7 +21,7 @@ inline void Engine::phase15(){
             const auto ybase=m.store(m.sub(m.q(bullet(integer(0)).quad(0x48)),m.c(0x6d18e8)));value=random.real_number(constant(0x6d18c0),precision);const auto y=m.store(m.add(m.mul(value,m.c(0x6d1960)),m.q(ybase)));
             const auto x=m.store(m.div(m.add(m.q(bullet(integer(0)).quad(0x40)),m.q(bullet(integer(1)).quad(0x40))),m.c(0x6d1948)));
             const auto blue=random.integer_bits(255,precision,true),green=random.integer_bits(255,precision,true),red=random.integer_bits(255,precision,true);
-            ex_boss_middle_timeline_emit(pool,{{k==2?4u:0u,k==2?3u:2u,{{red,green,blue}},0,255,0,41},x,y,2,constant(0x6d1860),speed,angle,1,1},player,p,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{k==2?4u:0u,k==2?3:2,{{red,green,blue}},0,255,0,41},x,y,2,constant(0x6d1860),speed,angle,1,1},player,p,random,precision,math);
         }
     }
     if(remainder(t.frame,300)==79)move_target(0x6d1858);

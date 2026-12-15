@@ -6,14 +6,15 @@ import { fileURLToPath } from 'node:url';
 const platformDir = dirname(fileURLToPath(import.meta.url));
 const root = resolve(platformDir, '../..');
 const build = resolve(root, 'build/web/platforms/web');
+const verify = process.argv.includes('--verify');
 if (!process.env.EMSDK) throw Error('Set EMSDK to the Emscripten SDK root');
-for (const args of [['--preset', 'web'], ['--build', '--preset', 'web', '--parallel', process.env.TH_BUILD_JOBS || '4']]) {
+for (const args of [['--preset', 'web', '-DTHKKD_VERIFY=' + (verify ? 'ON' : 'OFF')], ['--build', '--preset', 'web', '--parallel', process.env.TH_BUILD_JOBS || '4']]) {
   const result = spawnSync('cmake', args, { cwd: root, env: { BINARYEN_CORES: '6', ...process.env }, stdio: 'inherit', windowsHide: true });
   if (result.error) throw result.error;
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 const thirdParty = resolve(root, 'third_party');
-const output = resolve(root, 'build/runtime');
+const output = resolve(root, verify ? 'build/verification' : 'build/runtime');
 rmSync(output, { recursive: true, force: true });
 cpSync(resolve(platformDir, 'web'), output, { recursive: true });
 const version = readFileSync(resolve(root, 'version.properties'), 'utf8').match(/^version=(.+)$/m)[1];

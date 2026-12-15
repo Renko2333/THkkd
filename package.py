@@ -41,6 +41,8 @@ def web():
                  "X87-LICENSE.txt", "miniz-LICENSE.txt", "LICENSE.txt"]:
         if not (folder / name).is_file():
             raise FileNotFoundError(name)
+    if b"thkkd_word" in (folder / "thkkd.mjs").read_bytes():
+        raise ValueError("Unexpected verification interface in release build")
     archive = OUT / (PREFIX + "-Web.zip")
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         z.write(ROOT / "platforms/web/launch.cmd", "启动游戏.cmd")

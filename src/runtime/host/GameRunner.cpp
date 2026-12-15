@@ -268,13 +268,7 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
 
 bool GameRunner::is_running() const noexcept { return impl_->game != nullptr; }
 
-std::uint32_t GameRunner::read_word(std::uint32_t address) const {
-    if (!impl_->game) return 0u;
-    std::uint8_t b[4]{};
-    if (!impl_->game->memory().read_into(address, b, 4)) return 0u;
-    return std::uint32_t(b[0]) | (std::uint32_t(b[1]) << 8) |
-           (std::uint32_t(b[2]) << 16) | (std::uint32_t(b[3]) << 24);
-}
+const GameState& GameRunner::world() const noexcept { return *impl_->world; }
 
 void GameRunner::set_high_refresh(bool enabled) {
     high_refresh_ = enabled;

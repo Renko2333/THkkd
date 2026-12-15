@@ -16,6 +16,8 @@
 
 已有 DATA 的私有部署可以用 `?data=` 指定资源地址。未指定地址时优先使用导入缓存，其次读取同目录的 `thkkd.data`。构建会重建输出目录，请另外保存资源文件。
 
+运行 `node platforms/web/build.mjs --verify` 会在 `build/verification/` 生成带只读状态采样接口的独立构建。常规构建不提供该接口，打包脚本只接受常规构建。
+
 ## Android
 
 使用 JDK 17。在 Android Studio 的 SDK Manager 中安装 Android SDK Platform 34、Build Tools 34.0.0、NDK 28.2.13676358 和 CMake 3.31.6。将 `ANDROID_HOME` 指向 Android SDK 根目录，或在 `platforms/android/local.properties` 中设置 `sdk.dir`。

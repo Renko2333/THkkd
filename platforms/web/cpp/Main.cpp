@@ -2,6 +2,10 @@
 #include "runtime/storage/UserData.hpp"
 #include <emscripten.h>
 #include <cstdlib>
+#ifdef THKKD_VERIFY
+#include "runtime/memory/RuntimeMemory.hpp"
+#include "Snapshot.hpp"
+#endif
 #include "runtime/input/TouchControls.hpp"
 
 EM_JS(int, thkkd_platform, (unsigned api, const unsigned* args, unsigned count, const char* const* texts, const unsigned* lengths, unsigned text_count, const unsigned char* bytes, unsigned byte_count), {
@@ -147,7 +151,9 @@ EMSCRIPTEN_KEEPALIVE int thkkd_busy() { return runner.advancing(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_can_import() { return runner.can_import(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_fast() { return runner.fast_forward(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_play_stage(unsigned index) { return runner.open_replay(replay_path, index); }
-EMSCRIPTEN_KEEPALIVE unsigned thkkd_word(unsigned address) { return runner.read_word(address); }
+#ifdef THKKD_VERIFY
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_word(unsigned address) { return verification::word(runner.world(),address); }
+#endif
 EMSCRIPTEN_KEEPALIVE char* thkkd_replay_path() { return replay_path; }
 EMSCRIPTEN_KEEPALIVE int thkkd_replay_open() { return runner.open_replay(replay_path); }
 EMSCRIPTEN_KEEPALIVE const char* thkkd_import_replay(const char* source) {

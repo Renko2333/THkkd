@@ -1,5 +1,10 @@
 add_executable(thkkd cpp/Main.cpp)
 target_link_libraries(thkkd PRIVATE thkkd_core)
+option(THKKD_VERIFY "Build the replay comparison interface" OFF)
+if(THKKD_VERIFY)
+    target_compile_definitions(thkkd PRIVATE THKKD_VERIFY)
+    target_include_directories(thkkd PRIVATE "${PROJECT_SOURCE_DIR}/tools/verification")
+endif()
 target_link_options(thkkd PRIVATE
     -lidbfs.js
     -sEXPORTED_RUNTIME_METHODS=FS,IDBFS,ccall,HEAPU8,HEAP32,HEAPU32,HEAPF32,HEAPF64,UTF8ToString

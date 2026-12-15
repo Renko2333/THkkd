@@ -9,6 +9,8 @@
 
 namespace kaikeidou {
 
+struct GameState;
+
 class GameRunner {
 public:
     GameRunner();
@@ -36,7 +38,7 @@ public:
     int open_replay(const std::string& rel_replay_path, unsigned stageIndex = 0);
 
     bool is_running() const noexcept;
-    std::uint32_t read_word(std::uint32_t address) const;
+    const GameState& world() const noexcept;
     void set_high_refresh(bool enabled);
     void set_always_hitbox(bool enabled);
     bool always_hitbox() const noexcept;

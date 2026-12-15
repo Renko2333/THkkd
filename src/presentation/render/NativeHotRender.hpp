@@ -3,6 +3,8 @@
 #include "game/session/GameHost.hpp"
 #include "presentation/render/StageSprites.hpp"
 #include "presentation/render/Projectiles.hpp"
+#include "presentation/render/StageEffects.hpp"
+#include "presentation/render/Player.hpp"
 #include "core/shared/MusicPresentation.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
@@ -99,7 +101,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
 
     if (!(world.lifecycle.scene == 1u && world.lifecycle.practice == 0u)) {
         if (tint != 255u) q.set_bright(tint, tint, tint);
-        native_display_6128f0(ctx);
+        drawRearEffects(world, q);
         native_display_618c30(ctx);
         native_draw_items(world, q, motion, continuous);
 
@@ -112,12 +114,12 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
         const auto [pdx, pdy] = MotionTracker::step_coord(
             motion.player, px, py, world.lifecycle.character, world.options_context.weapon, continuous);
         q.set_motion(pdx, pdy);
-        native_display_619a80(ctx);
+        drawPlayer(world, q);
         q.clear_motion();
 
         if (tint != 255u) q.set_bright(tint, tint, tint);
         drawProjectiles(world,q,motion,continuous);
-        native_display_612480(ctx);
+        drawFrontEffects(world, q);
         if (tint != 255u) q.set_bright(254, 254, 254);
 
         if (ctx.host_platform) {
@@ -138,7 +140,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     const auto& line = world.dialogue.fields.line ? drawDialogue(world,q,ctx.precision) : dialogue::empty;
     drawMusicBanner(ctx,world,q,line);
     native_display_613560(ctx);
-    native_display_65cc50(ctx);
+    drawBombName(world, q);
     native_display_613250(ctx);
     drawBoard(ctx,world,q,line.event);
     native_display_611ff0(ctx);

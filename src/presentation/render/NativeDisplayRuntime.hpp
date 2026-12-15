@@ -390,13 +390,9 @@ void native_display_612270(NativeDisplayCtx&);
 void native_display_6122c0(NativeDisplayCtx&);
 void native_display_612310(NativeDisplayCtx&);
 void native_display_612410(NativeDisplayCtx&);
-void native_display_612480(NativeDisplayCtx&);
-void native_display_6128f0(NativeDisplayCtx&);
 void native_display_612b80(NativeDisplayCtx&);
 void native_display_613250(NativeDisplayCtx&);
 void native_display_613560(NativeDisplayCtx&);
 void native_display_618c30(NativeDisplayCtx&);
-void native_display_619a80(NativeDisplayCtx&);
-void native_display_65cc50(NativeDisplayCtx&);
 void native_display_65cd00(NativeDisplayCtx&);
 } // namespace kaikeidou

@@ -6,15 +6,14 @@ namespace kaikeidou {
 struct GameState : MenuSceneWorld {
     CollisionContext collision;
     EndingCreditsAssets ending;
-    MenuBootstrapContext bootstrap;
-    MenuBootstrapGaps bootstrap_gaps;
+    GameAssets assets;
     PauseGameoverContext pause_context;
     GameplayHudTailContext hud;
     ObjectRecord<1200> ex_vectors;
 
     CombinedGameHostRefs combined_refs() {
         return {references(), gaps, replay, frame, scene, collision, ending,
-                bootstrap, bootstrap_gaps, pause_context, hud, ex_vectors};
+                assets, pause_context, hud, ex_vectors};
     }
     void initialize(CombinedGameHost& host, bool replay_variant) {
         auto& memory = host.memory();

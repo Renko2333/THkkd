@@ -11,6 +11,7 @@ endif()
 
 add_library(thkkd_core STATIC
     src/game/session/GameHost.cpp
+    src/resources/GameAssets.cpp
     src/game/session/GameRunner.cpp
     src/game/input/TouchControls.cpp
     src/game/input/DirectMovement.cpp

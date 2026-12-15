@@ -56,7 +56,7 @@ public:
     using GamePlatformServices::invoke;
     MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
     CombinedGameHostPlatform combined_platform() {
-        return {*this, *this, pause_platform(), *this, *this};
+        return {*this, pause_platform(), *this, *this};
     }
 
     bool open(std::string_view name, bool writing) override;
@@ -64,6 +64,7 @@ public:
     void write(const std::uint8_t* src, std::size_t size) override;
     void close() override;
 
+    void load_assets();
     void begin_gameplay() override;
     void present_gameplay() override;
     void finish_gameplay() override { suppress_drawing_ = false; }

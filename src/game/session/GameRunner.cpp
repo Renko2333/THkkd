@@ -79,6 +79,16 @@ int GameRunner::step() {
     auto& w = *impl_->world;
     auto& run = *impl_->session;
     auto scene = w.menu.outer_scene;
+    if (!scene) {
+        impl_->platform->load_assets();
+        std::copy(std::begin(logical), std::end(logical), w.savedata.bindings.begin());
+        impl_->game->memory().reconcile();
+        return_and_initialize_menu_title(w.menu, w.scene.title, w.resources, w.music, w.lifecycle.scene,
+                                         w.savedata, 24, impl_->game->gameplay_context().title_return, false);
+        impl_->game->memory().reconcile();
+        impl_->menu->reset_input();
+        return impl_->menu->frame();
+    }
     if (scene == 10 || scene == 16 || impl_->menu->busy()) return impl_->menu->frame();
     if (scene == 99) {
         RunSpec spec;
@@ -110,10 +120,6 @@ int GameRunner::step() {
     if (result.kind != OuterSceneOutcomeKind::completed) {
         error_ = "Unsupported game boundary at " + std::to_string(result.source);
         return -1;
-    }
-    if (!scene) {
-        for (unsigned i = 0; i < std::size(logical); ++i) impl_->game->memory().word(0xa733dc + 4 * i, logical[i]);
-        impl_->menu->reset_input();
     }
     if (scene == 100 && !run.after_frame(paused)) { error_ = run.error(); return -1; }
     if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16) {

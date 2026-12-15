@@ -12,7 +12,7 @@ enum class MenuSceneApi:std::uint32_t {
  clear_draw_screen=0x41b8e0,draw_graph=0x41bb70,rotated_sprite=0x41c910,rectangle=0x421760,
  prepare_default_font=0x432c20,set_font_size=0x4331b0,text_width_default=0x437bd0,text_width_font=0x437c20,
  draw_font_text=0x437c90,draw_formatted=0x437f00,now_count=0x437fd0,input_error_log=0x438f70,
- load_graph=0x43c090,keyboard_state=0x43d9f0,pad_state=0x43da40,set_sound_type=0x43e0d0,
+ create_font=0x432800,load_sheet=0x43c2c0,load_graph=0x43c090,keyboard_state=0x43d9f0,pad_state=0x43da40,set_sound_type=0x43e0d0,
  delete_sound=0x43e010,set_volume=0x43fd40,stop_sound=0x440240,check_sound=0x441b20,play_sound=0x4425f0,
  load_sound=0x4434d0,shutdown=0x443db0,process_message=0x443e20,format_x86=0x455740,platform_random=0x466760,
  movie_seek=0x406770,movie_play=0x406690,

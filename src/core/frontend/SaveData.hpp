@@ -30,12 +30,6 @@ struct SaveIO {
     virtual void write(const std::uint8_t* source, std::size_t count) = 0;
     virtual void close() = 0;
 };
-struct SaveVolumes {
-    virtual ~SaveVolumes() = default;
-    virtual void bgm(std::uint32_t value) = 0;
-    virtual void sound(std::uint32_t value) = 0;
-};
-
 namespace savedata_detail {
 template<std::size_t N> void read_words(SaveIO& io, std::array<std::uint32_t, N>& words) {
     for (auto& word : words) {
@@ -71,7 +65,7 @@ template<std::size_t N> void store_array(SaveIO& io, std::string_view name,
 }
 }
 
-inline void load_savedata(SaveData& state, SaveIO& io, SaveVolumes& volumes) {
+inline void load_savedata(SaveData& state, SaveIO& io) {
     using namespace savedata_detail;
     if (io.open(save_names[0], false)) {
         read_words(io, state.bindings);
@@ -87,8 +81,6 @@ inline void load_savedata(SaveData& state, SaveIO& io, SaveVolumes& volumes) {
     load_array(io, save_names[2], state.extra_scores, 10000);
     load_array(io, save_names[3], state.spells, 0);
     load_array(io, save_names[4], state.extra_spells, 0);
-    volumes.bgm(state.options[1]);
-    volumes.sound(state.options[2]);
 }
 
 inline void store_spell_records(const SaveData& state, SaveIO& io) {

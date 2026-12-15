@@ -3,20 +3,20 @@
 #include "core/runtime/OuterSceneFrame.hpp"
 #include "core/runtime/OuterSceneBindings.hpp"
 #include "core/frontend/MenuSceneRuntime.hpp"
-#include "core/frontend/MenuBootstrapRuntime.hpp"
+#include "core/frontend/MenuTitleReturn.hpp"
 #include "core/frontend/ReplayFailureContinuation.hpp"
 namespace kaikeidou {
 struct OuterSceneHost {
- MenuScenePlatform& menu;MenuBootstrapPlatform& bootstrap;PauseGameoverHost pause;
+ MenuScenePlatform& menu;PauseGameoverHost pause;
  EndingCreditsPlatform& ending;BossPhaseServices& failure;OuterSceneGameplayServices& gameplay;
 };
 class OuterSceneRuntime:private OuterSceneFrameServices {
  using U=std::uint32_t;using Q=std::uint64_t;
  GameStartEntryRefs game_;GameStartEntryGaps& gaps_;GameStartEntryReplayContext& replay_;GameStartEntryMachineFrame& frame_;
- MenuSceneRuntimeContext& context_;CollisionContext& collision_;EndingCreditsAssets& ending_;MenuBootstrapContext& bootstrap_;MenuBootstrapGaps& bootstrap_gaps_;PauseGameoverContext& pause_;
+ MenuSceneRuntimeContext& context_;CollisionContext& collision_;EndingCreditsAssets& ending_;PauseGameoverContext& pause_;
  bool variant_,sealed_=false;unsigned precision_;GameMath& math_;OuterSceneHost host_;MenuSceneRuntime menu_;GameStartEntryMemoryExtensions extensions_;ReplayFailureContinuationPolicy policy_;
  std::unique_ptr<PauseGameoverRuntime> pause_runtime_;std::size_t pause_allocations_count_=0;std::uint32_t pause_buffer_address_=0;
- MenuSceneOutcome menu_outcome_;PauseGameoverOutcome pause_outcome_;MenuBootstrapOutcome bootstrap_outcome_;ReplayFailureContinuationOutcome failure_outcome_;
+ MenuSceneOutcome menu_outcome_;PauseGameoverOutcome pause_outcome_;ReplayFailureContinuationOutcome failure_outcome_;
  GameStartEntryMemory& view(){return menu_.memory();}
  MenuScenePlatformResult invoke(const MenuSceneRequest& request){auto out=host_.menu.invoke(request);for(const auto& write:out.writes)view().write(write.address,write.bytes);frame_.registers.eax=out.eax;frame_.registers.ecx=out.ecx;frame_.registers.edx=out.edx;return out;}
  struct Front:MenuPresentationServices {
@@ -92,10 +92,6 @@ class OuterSceneRuntime:private OuterSceneFrameServices {
    return out;
   }
   view().reconcile();
-  if(scene==0){
-   MenuBootstrapRuntime bootstrap(game_,gaps_,replay_,context_,collision_,ending_,bootstrap_,bootstrap_gaps_,variant_,precision_,host_.bootstrap,extensions_);bootstrap.seal();bootstrap_outcome_=bootstrap.run_scene_zero();bootstrap.memory().reconcile();view().reconcile();f.registers.eax=bootstrap_outcome_.registers.eax;f.registers.ecx=bootstrap_outcome_.registers.ecx;f.registers.edx=bootstrap_outcome_.registers.edx;
-   if(bootstrap_outcome_.kind!=MenuBootstrapOutcomeKind::completed){out.kind=bootstrap_outcome_.kind==MenuBootstrapOutcomeKind::memory_fault?OuterSceneOutcomeKind::memory_fault:OuterSceneOutcomeKind::platform_output_fault;out.source=bootstrap_outcome_.fault_pc;out.fault_address=bootstrap_outcome_.fault_address;out.fault_bytes=bootstrap_outcome_.fault_bytes;out.writing=bootstrap_outcome_.write_fault;}return out;
-  }
   if((scene>=10&&scene<=17)||scene==99){
    menu_outcome_=menu_.dispatch_menu_scene();view().reconcile();out=menu_result();
    if(menu_outcome_.kind==MenuSceneOutcomeKind::startup_transfer&&menu_outcome_.target==0x64423d){
@@ -130,18 +126,17 @@ class OuterSceneRuntime:private OuterSceneFrameServices {
  }
 public:
  OuterSceneRuntime(GameStartEntryRefs game,GameStartEntryGaps& gaps,GameStartEntryReplayContext& replay,GameStartEntryMachineFrame& frame,MenuSceneRuntimeContext& menu,
-  CollisionContext& collision,EndingCreditsAssets& ending,MenuBootstrapContext& bootstrap,MenuBootstrapGaps& bootstrap_gaps,PauseGameoverContext& pause,
+  CollisionContext& collision,EndingCreditsAssets& ending,GameAssets& assets,PauseGameoverContext& pause,
   bool replay_variant,unsigned precision,GameMath& math,OuterSceneHost host,const GameStartEntryMemoryExtensions& extra={},ReplayFailureContinuationPolicy policy={}):
-  game_(game),gaps_(gaps),replay_(replay),frame_(frame),context_(menu),collision_(collision),ending_(ending),bootstrap_(bootstrap),bootstrap_gaps_(bootstrap_gaps),pause_(pause),variant_(replay_variant),precision_(precision),math_(math),host_(host),menu_(game,gaps,replay,frame,menu,replay_variant,precision,math,host.menu),policy_(std::move(policy)),front_(*this),ending_api_(*this){
+  game_(game),gaps_(gaps),replay_(replay),frame_(frame),context_(menu),collision_(collision),ending_(ending),pause_(pause),variant_(replay_variant),precision_(precision),math_(math),host_(host),menu_(game,gaps,replay,frame,menu,replay_variant,precision,math,host.menu),policy_(std::move(policy)),front_(*this),ending_api_(*this){
    OuterSceneBindingCollector existing;bind_menu_scene_state(existing,game_,context_,variant_);existing.bind_bytes(frame_.stack_address,frame_.stack.data(),frame_.stack.size());
-   auto first=outer_scene_extensions(game_,context_,collision_,ending_,bootstrap_,bootstrap_gaps_,pause_,frame_,variant_,extra);for(const auto& x:first){const auto duplicate=std::find_if(existing.entries.begin(),existing.entries.end(),[&](const auto& y){return x.address==y.address&&x.data==y.data&&x.size==y.size;});if(duplicate==existing.entries.end())view().bind_bytes(x.address,x.data,x.size);}bind_menu_bootstrap_gaps(view(),bootstrap_gaps_);extensions_=outer_scene_extensions(game_,context_,collision_,ending_,bootstrap_,bootstrap_gaps_,pause_,frame_,variant_,extra);
+   auto first=outer_scene_extensions(game_,context_,collision_,ending_,assets,pause_,frame_,variant_,extra);for(const auto& x:first){const auto duplicate=std::find_if(existing.entries.begin(),existing.entries.end(),[&](const auto& y){return x.address==y.address&&x.data==y.data&&x.size==y.size;});if(duplicate==existing.entries.end())view().bind_bytes(x.address,x.data,x.size);}extensions_=std::move(first);
   }
  GameStartEntryMemory& memory(){return view();}
  void seal(){menu_.seal();sealed_=true;}
  OuterSceneOutcome step(){if(!sealed_)THKKD_THROW(std::logic_error("Seal outer scene initial state before stepping"));return step_outer_scene_frame(view(),frame_,*this,variant_);}
  const MenuSceneOutcome& menu_outcome()const{return menu_outcome_;}
  const PauseGameoverOutcome& pause_outcome()const{return pause_outcome_;}
- const MenuBootstrapOutcome& bootstrap_outcome()const{return bootstrap_outcome_;}
  const ReplayFailureContinuationOutcome& continuation_outcome()const{return failure_outcome_;}
 };
 }

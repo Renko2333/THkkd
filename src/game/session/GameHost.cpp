@@ -333,17 +333,6 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     case 0x69722c: break;
     case 0x443d40: out.eax = 1; break;
     case 0x4049a0: out.eax = (arg(0) << 16) | (arg(1) << 8) | arg(2); break;
-    case 0x43c2c0: {
-        out.eax = U(call_backend(r));
-        std::vector<U> handles(arg(0));
-        if (backend_ && !handles.empty()) {
-            backend_->read_div_handles(handles.data(), U(handles.size()));
-        }
-        Bytes bytes(handles.size() * 4);
-        std::memcpy(bytes.data(), handles.data(), bytes.size());
-        out.writes.push_back({arg(5), std::move(bytes)});
-        break;
-    }
     case 0x432c20:
         out.eax = U(call_backend(r));
         out.writes.push_back({0x8b63f4, word(out.eax)});

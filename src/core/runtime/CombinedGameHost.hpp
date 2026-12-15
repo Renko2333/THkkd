@@ -6,11 +6,11 @@
 namespace kaikeidou {
 struct CombinedGameHostRefs {
  GameStartEntryRefs game;GameStartEntryGaps& gaps;GameStartEntryReplayContext& replay;GameStartEntryMachineFrame& frame;
- MenuSceneRuntimeContext& menu;CollisionContext& collision;EndingCreditsAssets& ending;MenuBootstrapContext& bootstrap;
- MenuBootstrapGaps& bootstrap_gaps;PauseGameoverContext& pause;GameplayHudTailContext& hud;ObjectRecord<1200>& ex_vectors;
+ MenuSceneRuntimeContext& menu;CollisionContext& collision;EndingCreditsAssets& ending;GameAssets& assets;
+ PauseGameoverContext& pause;GameplayHudTailContext& hud;ObjectRecord<1200>& ex_vectors;
 };
 struct CombinedGameHostPlatform {
- MenuScenePlatform& menu;MenuBootstrapPlatform& bootstrap;PauseGameoverHost pause;EndingCreditsPlatform& ending;
+ MenuScenePlatform& menu;PauseGameoverHost pause;EndingCreditsPlatform& ending;
  BossPhaseServices& failure;
 };
 class CombinedGameHost {
@@ -25,7 +25,7 @@ class CombinedGameHost {
 public:
  CombinedGameHost(CombinedGameHostRefs refs,CombinedGameHostPlatform host,bool replay_variant,unsigned precision,GameMath& math,const GameStartEntryMemoryExtensions& extra={},ReplayFailureContinuationPolicy policy={}):
   refs_(refs),host_(host),variant_(replay_variant),world_(refs.game,refs.ex_vectors,refs.game.fire.fire_lock,refs.game.fire.replay_buttons,playback_,refs.game.savedata.bindings,refs.menu.logical_input),
-  outer_(refs.game,refs.gaps,refs.replay,refs.frame,refs.menu,refs.collision,refs.ending,refs.bootstrap,refs.bootstrap_gaps,refs.pause,replay_variant,precision,math,{host.menu,host.bootstrap,host.pause,host.ending,host.failure,forward_},extra,std::move(policy)),
+  outer_(refs.game,refs.gaps,refs.replay,refs.frame,refs.menu,refs.collision,refs.ending,refs.assets,refs.pause,replay_variant,precision,math,{host.menu,host.pause,host.ending,host.failure,forward_},extra,std::move(policy)),
   context_(refs.game,world_,outer_.memory(),refs.frame,refs.menu,refs.collision,host.menu,math,precision,presentation_),gameplay_(refs.game,context_,presentation_){
   bind_gameplay_hud_tail(outer_.memory(),refs.hud);outer_.memory().bind(0xb3e3e0,refs.ex_vectors.data);forward_.target=&gameplay_;forward_.hud_outcome=&context_.hud_outcome;
   refs.game.fire.replay_variant=replay_variant;refs.game.boss_phase.replay_variant=replay_variant;refs.game.dialogue_context.replay_variant=replay_variant;

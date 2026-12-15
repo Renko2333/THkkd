@@ -3,7 +3,7 @@
 #include "GameState.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
-class GamePlatformServices:public MenuScenePlatform,public SaveIO,public MenuBootstrapPlatform,public EndingCreditsPlatform,
+class GamePlatformServices:public MenuScenePlatform,public SaveIO,public EndingCreditsPlatform,
  public StageBackgroundServices,public GameStartEntryServices,public MusicPresentationServices,
  public GameplayPresentationDispatchServices,public PauseGameoverOverlayServices,public BossPhaseServices,public MenuPresentationServices {
 protected:
@@ -16,7 +16,6 @@ public:
  GamePlatformServices(GameState& w,unsigned bits,bool variant):world_(w),precision_(bits),variant_(variant){}
  virtual MenuScenePlatformResult invoke(const MenuSceneRequest&,MenuReplayFormatMemory* =nullptr)override=0;
  SaveIO& savedata_io()override{return *this;}
- MenuBootstrapPlatformResult invoke(const MenuBootstrapRequest& r)override{return invoke(MenuSceneRequest{static_cast<MenuSceneApi>(r.api),r.words,r.texts,{}});}
  EndingCreditsPlatformResult invoke(const EndingCreditsPlatformRequest&r)override{auto a=api(r.api,r.words,r.texts);EndingCreditsPlatformResult out{a.eax,a.ecx,a.edx,{}};for(auto&w:a.writes)out.writes.push_back({w.address,w.bytes});return out;}
  GameStartEntryMachineFrame& replay_input_frame(U,U)override{return world_.frame;}
  std::int32_t delete_graph(U h,U f)override{return signed32(api(0x403e20,{h,f}).eax);}U load_graph(std::string_view p,U f)override{return api(0x43c090,{f},{p}).eax;}U platform_random(U n)override{return api(0x466760,{n}).eax;}

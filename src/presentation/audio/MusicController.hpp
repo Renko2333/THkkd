@@ -17,7 +17,7 @@ public:
         if (training_) {
             if (track == 17) return;
             if (track == state_.current_track) {
-                announce_music(state_, track);
+                announce_music(state_.banner, track);
                 return;
             }
         }

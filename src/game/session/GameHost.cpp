@@ -116,7 +116,7 @@ void GameHost::ensure_ctx_bound() {
     }
 }
 
-void GameHost::draw_scene(U entry) {
+void GameHost::draw_scene() {
     if (skip_pixels) return;
     ensure_ctx_bound();
     if (memory) memory->reconcile();
@@ -124,31 +124,7 @@ void GameHost::draw_scene(U entry) {
     rendering_snapshot_ = true;
     suppress_drawing_ = false;
 
-    if (entry == 0x61d690u) {
-        native_present_gameplay(native_ctx_, world_, render_queue, motion_, high_refresh);
-    } else {
-        native_ctx_.begin_frame();
-        native_ctx_.push(0);
-        switch (entry) {
-        case 0x611db0u: native_display_611db0(native_ctx_); break;
-        case 0x6128f0u: native_display_6128f0(native_ctx_); break;
-        case 0x618c30u: native_display_618c30(native_ctx_); break;
-        case 0x61d0f0u: native_draw_items(native_ctx_, world_, render_queue, motion_, false); break;
-        case 0x619b80u: native_display_619b80(native_ctx_); break;
-        case 0x65cd00u: native_display_65cd00(native_ctx_); break;
-        case 0x619a80u: native_display_619a80(native_ctx_); break;
-        case 0x61d450u: native_draw_bullets_smooth(native_ctx_, world_, render_queue, motion_, false); break;
-        case 0x612480u: native_display_612480(native_ctx_); break;
-        case 0x644bb0u: if (world_.fire.fire_lock != 0u) native_display_644bb0(native_ctx_); break;
-        case 0x613560u: native_display_613560(native_ctx_); break;
-        case 0x65cc50u: native_display_65cc50(native_ctx_); break;
-        case 0x613250u: native_display_613250(native_ctx_); break;
-        case 0x61d180u: native_display_61d180(native_ctx_); break;
-        case 0x611ff0u: native_display_611ff0(native_ctx_); break;
-        case 0x65c6d0u: native_display_65c6d0(native_ctx_); break;
-        default: break;
-        }
-    }
+    native_present_gameplay(native_ctx_, world_, render_queue, motion_, high_refresh);
     rendering_snapshot_ = false;
     suppress_drawing_ = old_suppress;
 }
@@ -240,12 +216,12 @@ void GameHost::finish_frame() {
 }
 
 void GameHost::begin_gameplay() {
-    draw_scene(0x61d690u);
+    draw_scene();
     suppress_drawing_ = true;
 }
 
 void GameHost::present_gameplay() {
-    draw_scene(0x61d690u);
+    draw_scene();
 }
 
 MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFormatMemory* local) {
@@ -388,8 +364,7 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     case 0x656c70: out.eax = U(input_count(arg(0))); break;
     case 0x438f70: break;
     default:
-        if (api >= 0x600000 && api < 0x690000) draw_scene(api);
-        else out.eax = U(call_backend(r));
+        out.eax = U(call_backend(r));
         break;
     }
     return out;

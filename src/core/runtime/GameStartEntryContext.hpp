@@ -6,7 +6,7 @@
 #include "core/player/PlayerBomb.hpp"
 #include "core/player/PlayerShotPools.hpp"
 #include "core/player/PlayerLifecycle.hpp"
-#include "core/shared/DialogueState.hpp"
+#include "simulation/dialogue/State.hpp"
 #include "core/shared/DialogueContext.hpp"
 #include "core/stages/StageResources.hpp"
 #include "core/stages/Stage3BossTimelineContext.hpp"

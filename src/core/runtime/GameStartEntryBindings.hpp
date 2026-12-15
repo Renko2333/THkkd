@@ -17,11 +17,11 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa87be0,r.shots.common);
  memory.bind(0xa79090,r.shots.weapon);
  memory.bind(0xa72248,r.bombs.bombs);
- memory.bind(0xa73058,r.dialogue.fields.data);
- memory.bind(0xa7e7fc,r.dialogue.word_a7e7fc);
- memory.bind(0xa78e30,r.dialogue.word_a78e30);
+ memory.bind(0xa73058,r.dialogue.fields);
+ memory.bind(0xa7e7fc,r.dialogue.titleTicks);
+ memory.bind(0xa78e30,r.dialogue.titleOpacity);
  memory.bind(0xa7e658,r.runtime.ending.data);
- memory.bind(0xa79000,r.music.banner.data);
+ memory.bind(0xa79000,r.music.banner);
  memory.bind(0xa78e28,r.music.current_track);
  memory.bind(0xa8ce5c,r.music.audio_handle);
  memory.bind(0xa78fd8,r.title);

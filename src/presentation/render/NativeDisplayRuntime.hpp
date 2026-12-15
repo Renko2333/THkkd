@@ -354,12 +354,6 @@ struct NativeDisplayCtx {
 
 void native_display_5e3400(NativeDisplayCtx&);
 void native_display_5e4bb0(NativeDisplayCtx&);
-void native_display_5e4f70(NativeDisplayCtx&);
-void native_display_5e50b0(NativeDisplayCtx&);
-void native_display_5e62e0(NativeDisplayCtx&);
-void native_display_60dd10(NativeDisplayCtx&);
-void native_display_60dd50(NativeDisplayCtx&);
-void native_display_60df80(NativeDisplayCtx&);
 void native_display_60e900(NativeDisplayCtx&);
 void native_display_60ea60(NativeDisplayCtx&);
 void native_display_610880(NativeDisplayCtx&);
@@ -407,15 +401,6 @@ void native_display_6168a0(NativeDisplayCtx&);
 void native_display_618c30(NativeDisplayCtx&);
 void native_display_619a80(NativeDisplayCtx&);
 void native_display_619b80(NativeDisplayCtx&);
-void native_display_61d0f0(NativeDisplayCtx&);
-void native_display_61d180(NativeDisplayCtx&);
-void native_display_61d450(NativeDisplayCtx&);
-void native_display_61d690(NativeDisplayCtx&);
-void native_display_643840(NativeDisplayCtx&);
-void native_display_644bb0(NativeDisplayCtx&);
-void native_display_652d80(NativeDisplayCtx&);
-void native_display_657e00(NativeDisplayCtx&);
-void native_display_65c6d0(NativeDisplayCtx&);
 void native_display_65cc50(NativeDisplayCtx&);
 void native_display_65cd00(NativeDisplayCtx&);
 void native_display_65f5f0(NativeDisplayCtx&);

@@ -49,7 +49,6 @@
 #include "core/player/PlayerBombHitServices.hpp"
 #include "core/player/PlayerBombHit.hpp"
 #include "core/stages/Stage1BossTimeline.hpp"
-#include "core/stages/Stage1Dialogue.hpp"
 #include "core/entities/EnemyBossNextBehavior.hpp"
 #include "core/entities/FinalBossProjectileBehavior.hpp"
 #include "core/stages/StageClear.hpp"
@@ -64,7 +63,6 @@
 #include "core/stages/Stage2ThirdTimeline.hpp"
 #include "core/stages/Stage2ThirdEnemyBehavior.hpp"
 #include "core/stages/Stage2ThirdProjectileBehavior.hpp"
-#include "core/stages/Stage2Dialogue.hpp"
 #include "core/stages/Stage2BossTimeline.hpp"
 #include "core/stages/Stage2BossEnemyBehavior.hpp"
 #include "core/stages/Stage2BossProjectileBehavior.hpp"
@@ -72,7 +70,6 @@
 #include "core/stages/Stage3FirstEnemyEarly.hpp"
 #include "core/stages/Stage3FirstEnemyLate.hpp"
 #include "core/stages/Stage3SecondTimeline.hpp"
-#include "core/stages/Stage3Dialogue.hpp"
 #include "core/stages/Stage3MidbossEnemyBehavior.hpp"
 #include "core/stages/Stage3MidbossProjectileBehavior.hpp"
 #include "core/stages/Stage3ThirdTimeline.hpp"
@@ -92,7 +89,6 @@
 #include "core/stages/Stage4MidbossProjectile.hpp"
 #include "core/stages/Stage4ThirdTimeline.hpp"
 #include "core/stages/Stage4ThirdEnemyBehavior.hpp"
-#include "core/stages/Stage4Dialogue.hpp"
 #include "core/stages/Stage4BossTimeline.hpp"
 #include "core/stages/Stage4BossEnemyEarly.hpp"
 #include "core/stages/Stage4BossProjectileEarly.hpp"
@@ -117,8 +113,6 @@
 #include "core/stages/Stage6FirstTimeline.hpp"
 #include "core/stages/Stage6FirstEnemies.hpp"
 #include "core/stages/Stage6FirstProjectiles.hpp"
-#include "core/stages/Stage5Dialogue.hpp"
-#include "core/stages/Stage6Dialogue.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
 #include "core/frontend/EndingFadePresentation.hpp"
 #include "core/stages/Stage6MidbossTimeline.hpp"
@@ -154,7 +148,7 @@
 #include "core/stages/OmniverseTimeline.hpp"
 #include "core/stages/OmniverseEnemies.hpp"
 #include "core/stages/OmniverseProjectiles.hpp"
-#include "core/stages/ExDialogue.hpp"
+#include "simulation/dialogue/Dialogue.hpp"
 #include "core/shared/BackgroundMoviePause.hpp"
 #include "core/shared/MusicPresentation.hpp"
 #include "core/stages/StageTitlePresentation.hpp"
@@ -638,10 +632,10 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             context.confirm_binding=state->bindings[4];context.skip_binding=state->bindings[8];
             context.replay_variant=state->boss.phase.replay_variant;context.replay_mode=state->boss.phase.replay_mode;
             context.replay_buttons=state->replay_buttons;
-            kaikeidou::update_ex_dialogue(state->dialogue,context,state->enemies,state->boss.stage.enemy_prefix,
+            kaikeidou::dialogue::update(state->dialogue,context,state->enemies,state->boss.stage.enemy_prefix,
                 state->boss.allocation,state->projectiles,player,death_services,static_cast<unsigned>(precision),parameters,state->items,random,math);
             lifecycle.subphase=timeline.subphase=context.subphase;timeline.frame=context.game_frame;
-            state->fire_lock=state->dialogue.fields.word(8);state->replay_buttons=context.replay_buttons;
+            state->fire_lock=state->dialogue.fields.line;state->replay_buttons=context.replay_buttons;
         }
         if(presentation_world)kaikeidou::present_stage_title(state->title,title_graphics,static_cast<unsigned>(precision));
         if(dialogue_world)kaikeidou::update_stage_clear_presentation(player);

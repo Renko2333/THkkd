@@ -28,7 +28,7 @@ public:
  void pause_background()override{sync_background();pause_stage_background(game.resources,*this);}
  void prepare_spell_music()override{pause_background();}
  void persist_spell_records(const SaveData& data)override{store_spell_records(data,*this);}
- void dialog(U mode)override{initialize_dialogue(game.dialogue,mode);state.fire_lock=game.dialogue.fields.word(8);}
+ void dialog(U mode)override{initialize_dialogue(game.dialogue,mode);state.fire_lock=game.dialogue.fields.line;}
  void award_stage_clear()override{kaikeidou::award_stage_clear(game.player,game.savedata,{game.lifecycle.stage,game.lifecycle.difficulty,game.lifecycle.character,game.options_context.weapon,game.lifecycle.practice},*this);}
  void change_stage_resources(U stage)override{game.lifecycle.stage=game.death.stage;sync_background();kaikeidou::change_stage_resources(stage,game.resources,game.meshes,game.player,game.random,precision,math,*this);}
  std::int32_t delete_graph(U graph,U flag)override{return static_cast<std::int32_t>(platform.call(0x403e20,{graph,flag}).eax);}
@@ -42,9 +42,6 @@ public:
  std::size_t read(std::uint8_t* data,std::size_t size)override{platform.memory.reconcile();auto result=platform.platform.savedata_io().read(data,size);platform.memory.reconcile();return result;}
  void write(const std::uint8_t* data,std::size_t size)override{platform.memory.reconcile();platform.platform.savedata_io().write(data,size);platform.memory.reconcile();}
  void close()override{platform.memory.reconcile();platform.platform.savedata_io().close();platform.memory.reconcile();}
- void brightness(U r,U g,U b)override{drawing.brightness(r,g,b);}void blend(U m,U a)override{drawing.blend(m,a);}
- void sprite(Q x,Q y,Q s,Q a,U g,U t,U f)override{drawing.sprite(x,y,s,a,g,t,f);}
- void text(U x,U y,std::string_view value,U ink,U font,U edge,U vertical)override{drawing.draw_font_text(static_cast<std::int32_t>(x),static_cast<std::int32_t>(y),value,ink,font,edge,vertical);}
  std::int32_t set_create_sound_data_type(U type)override{return static_cast<std::int32_t>(platform.call(0x43e0d0,{type}).eax);}
  std::int32_t stop_sound(U handle)override{return static_cast<std::int32_t>(platform.call(0x440240,{handle}).eax);}
  std::int32_t delete_sound(U handle,U flag)override{return static_cast<std::int32_t>(platform.call(0x43e010,{handle,flag}).eax);}

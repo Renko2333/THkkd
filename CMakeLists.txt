@@ -25,7 +25,7 @@ add_library(thkkd_core STATIC
     src/game/training/Training.cpp
     src/presentation/render/NativeDisplayData.cpp
     src/presentation/render/NativeRenderLowered.cpp
-    src/presentation/render/NativeRenderDialogue.cpp
+    src/presentation/dialogue/Dialogue.cpp
 )
 target_include_directories(thkkd_core PUBLIC src)
 target_compile_options(thkkd_core PRIVATE
@@ -33,7 +33,6 @@ target_compile_options(thkkd_core PRIVATE
     -Wno-narrowing -Wno-switch
     -include "${CMAKE_CURRENT_SOURCE_DIR}/src/core/memory/RuntimeMemory.hpp"
 )
-set_source_files_properties(src/presentation/render/NativeRenderDialogue.cpp PROPERTIES COMPILE_OPTIONS -O1)
 
 add_library(thkkd_resources STATIC
     src/resources/archive/ArchiveFile.cpp

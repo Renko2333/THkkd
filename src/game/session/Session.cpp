@@ -92,7 +92,7 @@ bool GameSession::init(unsigned stage) {
             previous_seed_ = host_.platform_seed;
             host_.platform_seed = GameHost::initial_seed;
         }
-        world_.dialogue.word_a78e30 = 0;
+        world_.dialogue.titleOpacity = 0;
         world_.meshes = {};
         world_.runtime.vectors = {};
         world_.runtime.effect_prefix = {};

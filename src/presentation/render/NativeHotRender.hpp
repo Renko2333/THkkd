@@ -1,6 +1,8 @@
 #pragma once
 #include "presentation/render/NativeDisplayRuntime.hpp"
 #include "GameState.hpp"
+#include "core/shared/MusicPresentation.hpp"
+#include "presentation/dialogue/Dialogue.hpp"
 #include <array>
 #include <cmath>
 #include <cstring>
@@ -179,6 +181,39 @@ struct EnemyMotionBridge {
     }
 };
 
+inline void drawMusicBanner(NativeDisplayCtx& ctx,const GameState& world,RenderQueue& q,const dialogue::Line& line) {
+    const auto draw=[&](const MusicBanner& banner){
+        const auto font = world.assets.fonts[11];
+        const std::string_view label(banner.text.data());
+        const auto width = ctx.host_platform->invoke({MenuSceneApi::text_width_font,{font},{label},{}}).eax;
+        const auto x = static_cast<int>(crt_sse2::real(banner.x))+32-static_cast<int>(width);
+        q.draw_string(x+1,447,label.data(),label.size(),0,font,0,0);
+        q.draw_string(x,446,label.data(),label.size(),0xf0f0f0,font,0,0);
+    };
+    if(line.music&&!world.dialogue.fields.elapsed&&!world.lifecycle.scene&&line.music!=world.music.current_track){
+        MusicBanner banner;
+        announce_music(banner,line.music);
+        draw(banner);
+    }else if(world.music.banner.ticks) draw(world.music.banner);
+}
+
+inline void drawBoard(NativeDisplayCtx& ctx,const GameState& world,RenderQueue& q,dialogue::Event event) {
+    const auto& frame=world.assets.boardFrame;
+    q.draw_graph(0,0,frame[0],0);
+    q.draw_graph(32,0,frame[1],0);
+    q.draw_graph(32,464,frame[2],0);
+    q.draw_graph(416,0,frame[3],0);
+    native_display_612b80(ctx);
+    auto x=dialogue::entrance(event).x;
+    if(!x){
+        if(!world.boss_allocation.field_a7ea48||!world.boss_allocation.field_a7ea58)return;
+        const auto slot=world.boss_phase.boss_index;
+        const auto& enemy=slot==0xffffffffu?world.boss_stage.enemy_prefix:world.enemies.enemies[slot];
+        x=crt_sse2::real(enemy.position.x);
+    }
+    if(x>0.0&&x<384.0)q.draw_rota_graph(static_cast<int>(x)+32,472,1.0,0.0,world.assets.enemyMarker,1,0);
+}
+
 inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, RenderQueue& q,
                                     MotionTracker& motion, bool high_refresh) {
     ctx.begin_frame();
@@ -241,11 +276,12 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     }
 
     if (tint != 255u) q.set_bright(254, 254, 254);
-    if (world.fire.fire_lock != 0u) native_display_644bb0(ctx);
+    const auto& line = world.dialogue.fields.line ? drawDialogue(world,q,ctx.precision) : dialogue::empty;
+    drawMusicBanner(ctx,world,q,line);
     native_display_613560(ctx);
     native_display_65cc50(ctx);
     native_display_613250(ctx);
-    native_display_61d180(ctx);
+    drawBoard(ctx,world,q,line.event);
     native_display_611ff0(ctx);
 
     const std::uint64_t avg = world.scene.timing.data.quad(8);

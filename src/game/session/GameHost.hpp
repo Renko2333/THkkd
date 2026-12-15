@@ -29,7 +29,7 @@ class GameHost final : public GamePlatformServices {
     bool try_data_path(std::string_view name, std::string& out_path) const;
     bool try_memory_string(U address, std::string& text) const;
     void ensure_ctx_bound();
-    void draw_scene(U entry);
+    void draw_scene();
     std::int32_t call_backend(const MenuSceneRequest& r) const;
 
 public:

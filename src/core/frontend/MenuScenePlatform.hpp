@@ -33,6 +33,7 @@ struct MenuScenePlatformResult {
 };
 struct MenuScenePlatform {
  virtual ~MenuScenePlatform()=default;
+ virtual void play_track(std::uint32_t track, std::uint32_t mode)=0;
  virtual void begin_gameplay(){present_gameplay();}
  virtual void present_gameplay(){}
  virtual void finish_gameplay(){}

@@ -5,7 +5,6 @@
 #include "core/player/PlayerCollision.hpp"
 #include "core/frontend/EndingCreditsAssets.hpp"
 #include "core/frontend/EndingCreditsRuntime.hpp"
-#include "core/frontend/PauseGameoverRuntime.hpp"
 namespace kaikeidou {
 template<class Memory>void bind_collision(Memory& m,CollisionContext& c){
  m.bind(0xa7ebf8,c.option_a7ebf8);m.bind(0xa7e618,c.mode_a7e618);m.bind(0xb3e2ec,c.stage_b3e2ec);
@@ -24,7 +23,7 @@ inline GameStartEntryMemoryExtensions unique_outer_scene_extensions(const GameSt
 }
 inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs& game,MenuSceneRuntimeContext& menu,
  CollisionContext& collision,EndingCreditsAssets& ending,GameAssets& assets,
- PauseGameoverContext& pause,GameStartEntryMachineFrame& frame,bool replay_variant,GameStartEntryMemoryExtensions extra={}){
+ GameStartEntryMachineFrame& frame,bool replay_variant,GameStartEntryMemoryExtensions extra={}){
  OuterSceneBindingCollector c;bind_menu_scene_state(c,game,menu,replay_variant);bind_collision(c,collision);bind_ending_credits_assets(c,ending);bind_ending_credits_title(c,menu.title);
  c.bind(0xa87f00,assets.boardFrame);
  c.bind(0xa74f48,assets.focusRing);
@@ -56,7 +55,7 @@ inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs&
  c.bind(0xa74ba0,assets.fonts);
  c.bind(0xa72ff8,game.dialogue_context.player_portraits);c.bind(0xa74ea8,game.dialogue_context.boss_portraits);c.bind(0xa79050,game.dialogue_context.titles);
  c.bind(0xa7586c,game.dialogue_context.panel);c.bind(0xa74bd4,game.dialogue_context.font);c.bind(0xa74f48,game.gameplay.slow_graph);
- c.bind(0xa74bdc,pause.font);c.bind(0xb43c00,game.pause.eof_flags);c.bind_bytes(frame.stack_address,frame.stack.data(),frame.stack.size());
+ c.bind(0xb43c00,game.pause.eof_flags);c.bind_bytes(frame.stack_address,frame.stack.data(),frame.stack.size());
  c.entries.insert(c.entries.end(),extra.begin(),extra.end());return unique_outer_scene_extensions(c.entries);
 }
 }

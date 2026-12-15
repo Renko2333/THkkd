@@ -218,7 +218,7 @@ void GameSession::apply_resources() {
     world_.shots = {};
     world_.options = initial_options_;
     reset_player_options(world_.options,player,world_.options_context,0,item_pickup_detail::power_level(s.power,24));
-    game_.memory().reconcile();
+    synchronize();
 }
 
 bool GameSession::start_section() {
@@ -226,7 +226,8 @@ bool GameSession::start_section() {
     initial_options_ = world_.options;
     if (tape_.run.section != 0 && tape_.run.stage != 7) {
         preparing_ = true;
-        game_.memory().word(0xa7ebf8,1);
+        world_.savedata.options[0] = 1;
+        synchronize();
         speed(true);
         return true;
     }
@@ -245,10 +246,11 @@ bool GameSession::prepare_section() {
         world_.enemies.next_id != 0 : (l.part == spec.section && l.subphase == spec.attack);
     if (start) {
         preparing_ = false;
-        const auto media = host_.position();
+        auto media = host_.position();
+        media.music = 0;
         reset_progress();
         host_.position(media);
-        game_.memory().word(0xa7ebf8,0);
+        world_.savedata.options[0] = 0;
         apply_resources();
         speed(false);
         return snapshot();
@@ -267,7 +269,6 @@ bool GameSession::prepare_section() {
         input.keys[44] = 1;
         input.keys[29] = world_.fire.fire_lock && !(world_.replay.cursor & 1);
     }
-    auto outcome = game_.step();
-    return outcome.kind == OuterSceneOutcomeKind::completed || fail("练习准备中断");
+    return step() || fail("练习准备中断");
 }
 }

@@ -6,6 +6,15 @@
 #include "core/shared/MusicPresentationArithmetic.hpp"
 #include <string>
 namespace kaikeidou {
+inline void announce_music(MusicPresentationContext& context, std::uint32_t track) {
+    context.banner.word(8,420);
+    context.banner.quad(0,0x4089000000000000ull);
+    const auto title=music_presentation_detail::title(track);
+    constexpr char prefix[]="BGM ";
+    for(unsigned i=0;i<4;++i)context.banner.data[12+i]=static_cast<std::uint8_t>(prefix[i]);
+    for(std::size_t i=0;i<title.size();++i)context.banner.data[16+i]=static_cast<std::uint8_t>(title[i]);
+    context.banner.data[16+title.size()]=0;
+}
 inline void switch_music(std::uint32_t track,std::uint32_t mode,MusicPresentationContext& context,
  const std::uint32_t& outer_scene,const std::uint32_t& scene,const std::uint32_t& volume,
  unsigned precision,MusicPresentationServices& services){
@@ -14,15 +23,7 @@ inline void switch_music(std::uint32_t track,std::uint32_t mode,MusicPresentatio
  if(track!=context.current_track){
   if(mode!=0){
    services.delete_sound(context.audio_handle,0);
-   if(outer_scene==100&&scene==0){
-    context.banner.word(8,420);
-    context.banner.quad(0,0x4089000000000000ull);
-    const auto title=music_presentation_detail::title(track);
-    constexpr char prefix[]="BGM ";
-    for(unsigned i=0;i<4;++i)context.banner.data[12+i]=static_cast<std::uint8_t>(prefix[i]);
-    for(std::size_t i=0;i<title.size();++i)context.banner.data[16+i]=static_cast<std::uint8_t>(title[i]);
-    context.banner.data[16+title.size()]=0;
-   }
+   if (outer_scene == 100 && scene == 0) announce_music(context, track);
   }
   std::string path="bgm/bgm00.mp3";
   if(track!=0){

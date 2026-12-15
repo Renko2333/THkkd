@@ -51,7 +51,7 @@ public:
  std::int32_t load_sound(std::string_view path,U buffers,U union_handle)override{return static_cast<std::int32_t>(platform.call(0x4434d0,{buffers,union_handle},{path}).eax);}
  std::int32_t set_volume(U volume,U handle)override{return static_cast<std::int32_t>(platform.call(0x43fd40,{volume,handle}).eax);}
  std::int32_t play_sound(U handle,U type,U top)override{return static_cast<std::int32_t>(platform.call(0x4425f0,{handle,type,top}).eax);}
- void music(U track,U mode)override{switch_music(track,mode,game.music,game.runtime.outer_scene,game.lifecycle.scene,game.savedata.options[1],static_cast<unsigned>(precision),*this);}
+ void music(U track,U mode)override{platform.platform.play_track(track,mode);}
  U read_counter(U binding)override{return platform.physical(binding);}
  void drop_items()override{drop_death_items(game.items,game.player,game.lifecycle.character,math,precision);}
  void effect(U kind,U ink,Q x,Q y)override{allocate_effect(game.effects,game.projectiles.sound_triggers,{kind,ink,x,y});}

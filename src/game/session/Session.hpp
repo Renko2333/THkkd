@@ -2,19 +2,28 @@
 #include "game/replay/Replay.hpp"
 #include "core/frontend/SaveData.hpp"
 #include "core/player/OptionsPool.hpp"
+#include <memory>
 
 namespace kaikeidou {
 struct GameState;
 class GameHost;
-class CombinedGameHost;
+class IPlatformBackend;
+class RenderQueue;
 
 class GameSession {
 public:
-    GameSession(GameState&, GameHost&, CombinedGameHost&);
+    GameSession(const std::string& root, IPlatformBackend*, RenderQueue&, DirectMotionState&);
+    ~GameSession();
+    GameState& world() { return world_; }
+    GameHost& host() { return host_; }
+    void open_title(bool offer_save);
+    void synchronize();
+    bool step();
+    void request_retry();
+    bool can_retry() const;
     bool record(const RunSpec&);
     bool play(const std::string& path, unsigned index);
     void leave();
-    bool after_frame(bool was_paused);
     void speed(bool enabled);
     bool prepare_section();
     std::string write(const std::string& path, const std::array<char,8>& name);
@@ -41,9 +50,22 @@ private:
     bool init(unsigned stage);
     bool snapshot();
     bool fail(const char*);
+    bool after_frame();
+    bool simulate();
+    void sample_input();
+    void play_effects();
+    void run_ending();
+    bool update_pause();
+    void draw_pause();
+    void enter_pause(bool finished);
+    void count_attempt();
+    bool retry();
+    bool continue_game();
+    bool restart_requested_ = false;
+    struct Runtime;
+    std::unique_ptr<Runtime> runtime_;
     GameState& world_;
     GameHost& host_;
-    CombinedGameHost& game_;
     ReplayData tape_;
     ReplayData indexed_;
     SaveData previous_{};

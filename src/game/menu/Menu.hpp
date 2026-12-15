@@ -8,7 +8,7 @@
 namespace kaikeidou {
 class MenuController {
 public:
-    MenuController(GameState&, GameHost&, CombinedGameHost&, GameSession&, std::string);
+    MenuController(GameSession&, std::string);
     RuntimeSettings options;
     DisplayOptions display;
     unsigned revision = 1;
@@ -54,7 +54,6 @@ private:
     struct Film { std::string path; ReplayInfo info; };
     GameState& w;
     GameHost& host;
-    CombinedGameHost& game;
     GameSession& session;
     std::string root;
     std::vector<Location> trail;

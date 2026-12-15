@@ -14,9 +14,6 @@ constexpr unsigned logical[]{1,2,3,0,5,4,11,13,6};
 struct GameRunner::Impl {
     RenderQueue queue;
     DirectMotionState input;
-    std::unique_ptr<GameState> world;
-    std::unique_ptr<GameHost> platform;
-    std::unique_ptr<CombinedGameHost> game;
     std::unique_ptr<GameSession> session;
     std::unique_ptr<MenuController> menu;
 };
@@ -33,27 +30,8 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
     std::error_code ec;
     std::filesystem::create_directories(std::filesystem::u8path(save_root) / "replay", ec);
 
-    impl_->world = std::make_unique<GameState>();
-    impl_->world->prepare_frame(true);
-    impl_->world->replay.allocations.push_back({0x2000000u, std::vector<std::uint8_t>(maxReplaySteps)});
-    impl_->platform = std::make_unique<GameHost>(*impl_->world, save_root_, backend, impl_->queue, impl_->input);
-    impl_->platform->high_refresh = high_refresh_;
-    impl_->platform->always_hitbox = always_hitbox_;
-    impl_->queue.header.high_refresh = high_refresh_ ? 1u : 0u;
-
-    impl_->game = std::make_unique<CombinedGameHost>(
-        impl_->world->combined_refs(),
-        impl_->platform->combined_platform(),
-        true, 24, impl_->platform->math);
-    auto& gameplay = impl_->game->gameplay_context();
-    gameplay.move_player = [this, &gameplay] {
-        move_player(impl_->input, gameplay.gameplay_memory, gameplay.physical, true, 24);
-    };
-    impl_->platform->memory = &impl_->game->memory();
-    impl_->world->initialize(*impl_->game, true);
-
-    impl_->session = std::make_unique<GameSession>(*impl_->world, *impl_->platform, *impl_->game);
-    impl_->menu = std::make_unique<MenuController>(*impl_->world, *impl_->platform, *impl_->game, *impl_->session, save_root_);
+    impl_->session = std::make_unique<GameSession>(save_root_, backend, impl_->queue, impl_->input);
+    impl_->menu = std::make_unique<MenuController>(*impl_->session, save_root_);
     set_high_refresh(settings()[Setting::Smooth] != 0);
     set_always_hitbox(settings()[Setting::Hitbox] != 0);
     return 0;
@@ -62,9 +40,6 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
 void GameRunner::stop() {
     impl_->menu.reset();
     impl_->session.reset();
-    impl_->game.reset();
-    impl_->platform.reset();
-    impl_->world.reset();
     impl_->queue.clear_graphs();
     impl_->queue.begin_frame();
     impl_->queue.end_frame();
@@ -72,32 +47,24 @@ void GameRunner::stop() {
 }
 
 int GameRunner::step() {
-    if (!impl_->game) {
+    if (!impl_->session) {
         error_ = "Game is not running";
         return -1;
     }
-    auto& w = *impl_->world;
     auto& run = *impl_->session;
-    auto scene = w.menu.outer_scene;
-    if (!scene) {
-        impl_->platform->load_assets();
+    auto& w = run.world();
+    if (!w.menu.outer_scene) {
+        run.host().load_assets();
         std::copy(std::begin(logical), std::end(logical), w.savedata.bindings.begin());
-        impl_->game->memory().reconcile();
-        return_and_initialize_menu_title(w.menu, w.scene.title, w.resources, w.music, w.lifecycle.scene,
-                                         w.savedata, 24, impl_->game->gameplay_context().title_return, false);
-        impl_->game->memory().reconcile();
+        run.open_title(false);
         impl_->menu->reset_input();
-        return impl_->menu->frame();
     }
-    if (scene == 10 || scene == 16 || impl_->menu->busy()) return impl_->menu->frame();
-    const bool paused = scene == 100 && w.lifecycle.scene != 0;
-    auto result = impl_->game->step();
-    if (result.kind == OuterSceneOutcomeKind::exit_requested) return 1;
-    if (result.kind != OuterSceneOutcomeKind::completed) {
-        error_ = "Unsupported game boundary at " + std::to_string(result.source);
+    if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16 || impl_->menu->busy())
+        return impl_->menu->frame();
+    if (!run.step()) {
+        error_ = run.error();
         return -1;
     }
-    if (scene == 100 && !run.after_frame(paused)) { error_ = run.error(); return -1; }
     if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16) {
         interrupt_transport();
         impl_->menu->returned(w.menu.outer_scene == 16);
@@ -109,7 +76,7 @@ int GameRunner::step() {
 int GameRunner::advance(unsigned micros) {
     if (impl_->menu->busy()) return impl_->menu->advance(micros);
     if (!fast_ || !impl_->session->playing()) return 0;
-    auto& host = *impl_->platform;
+    auto& host = impl_->session->host();
     auto& run = *impl_->session;
     using Clock = std::chrono::steady_clock;
     const auto end = Clock::now() + std::chrono::microseconds(micros);
@@ -118,8 +85,8 @@ int GameRunner::advance(unsigned micros) {
     int result = 0;
     do {
         result = step();
-        if (result || impl_->world->lifecycle.scene || run.complete() ||
-            impl_->world->menu.outer_scene != 100) {
+        if (result || impl_->session->world().lifecycle.scene || run.complete() ||
+            impl_->session->world().menu.outer_scene != 100) {
             interrupt_transport();
             break;
         }
@@ -130,7 +97,7 @@ int GameRunner::advance(unsigned micros) {
 
 bool GameRunner::can_import() const {
     return impl_->menu && !advancing() && !impl_->session->active() &&
-        (impl_->world->menu.outer_scene == 10 || !impl_->world->menu.outer_scene);
+        (impl_->session->world().menu.outer_scene == 10 || !impl_->session->world().menu.outer_scene);
 }
 
 bool GameRunner::advancing() const { return impl_->menu && impl_->menu->busy(); }
@@ -153,27 +120,20 @@ HostAction GameRunner::take_action(std::string& path) {
 
 void GameRunner::complete_action(std::string message, std::string replay) {
     if (!impl_->menu) return;
-    if (!impl_->world->menu.outer_scene && step() != 0) return;
+    if (!impl_->session->world().menu.outer_scene && step() != 0) return;
     impl_->menu->completed(std::move(message), std::move(replay));
 }
 
 void GameRunner::restart_stage() {
-    if (!impl_->game) return;
-    auto& memory = impl_->game->memory();
-    if (memory.word(0xa8ce58) != 100 || memory.word(0xa78e2c) != 1) return;
-    impl_->input.reset_recording();
-    memory.word(0xa87f50, 2);
-    memory.word(0xa87f48, 2);
-    memory.word(0xa87f4c, 0);
-    memory.reconcile();
+    if (impl_->session) impl_->session->request_retry();
 }
 
 unsigned GameRunner::input_scene() const noexcept {
-    if (!impl_->world || advancing()) return 0;
-    const auto& w = *impl_->world;
+    if (!impl_->session || advancing()) return 0;
+    const auto& w = impl_->session->world();
     if (w.menu.outer_scene != 100) return 0;
     const unsigned live = w.lifecycle.scene == 0 ? (w.fire.fire_lock ? Dialogue : Gameplay) :
-                          w.lifecycle.scene == 1 ? Paused : 0u;
+                          impl_->session->can_retry() ? Paused : 0u;
     return live | (w.replay.mode ? Replay : 0u);
 }
 
@@ -227,11 +187,11 @@ void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned sc
 }
 
 int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
-    if (!impl_->game || !thkkd::UserData::is_replay(path)) {
+    if (!impl_->session || !thkkd::UserData::is_replay(path)) {
         error_ = "录像路径无效";
         return -1;
     }
-    if (!impl_->world->menu.outer_scene && step() != 0) return -1;
+    if (!impl_->session->world().menu.outer_scene && step() != 0) return -1;
     reset_input();
     if (!impl_->session->play((std::filesystem::u8path(save_root_) / std::filesystem::u8path(path)).u8string(),
                              stageIndex)) {
@@ -243,19 +203,19 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
 }
 
 
-bool GameRunner::is_running() const noexcept { return impl_->game != nullptr; }
+bool GameRunner::is_running() const noexcept { return impl_->session != nullptr; }
 
-const GameState& GameRunner::world() const noexcept { return *impl_->world; }
+const GameState& GameRunner::world() const noexcept { return impl_->session->world(); }
 
 void GameRunner::set_high_refresh(bool enabled) {
     high_refresh_ = enabled;
     impl_->queue.header.high_refresh = enabled ? 1u : 0u;
-    if (impl_->platform) impl_->platform->high_refresh = enabled;
+    if (impl_->session) impl_->session->host().high_refresh = enabled;
 }
 
 void GameRunner::set_always_hitbox(bool enabled) {
     always_hitbox_ = enabled;
-    if (impl_->platform) impl_->platform->always_hitbox = enabled;
+    if (impl_->session) impl_->session->host().always_hitbox = enabled;
 }
 
 bool GameRunner::always_hitbox() const noexcept { return always_hitbox_; }

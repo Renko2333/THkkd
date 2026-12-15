@@ -6,7 +6,6 @@
 #include "core/runtime/GameStartEntryMemory.hpp"
 #include "core/frontend/MenuPresentation.hpp"
 #include "core/frontend/MenuTitleReturn.hpp"
-#include "core/frontend/MenuSceneReplayInputLeaf.hpp"
 #include <type_traits>
 namespace kaikeidou {
 struct EndingCreditsPlatformRequest {std::uint32_t api;std::vector<std::uint32_t> words;std::vector<std::string_view> texts;};
@@ -15,9 +14,6 @@ struct EndingCreditsPlatformResult {std::uint32_t eax=0,ecx=0,edx=0;std::vector<
 struct EndingCreditsPlatform {
  virtual ~EndingCreditsPlatform()=default;
  virtual EndingCreditsPlatformResult invoke(const EndingCreditsPlatformRequest& request)=0;
- // 返回原CALL已经压入返回地址和参数后的真实边界帧；其栈须预先绑定到memory。
- virtual GameStartEntryMachineFrame& replay_input_frame(std::uint32_t caller,std::uint32_t binding)=0;
- virtual void observe_input_leaf(std::uint32_t,const GameStartEntryMachineFrame&,const MenuSceneInputLeafOutcome&){}
  virtual void observe_text_copy(std::uint32_t,std::uint32_t){}
 };
 template<class Memory>void bind_ending_credits_title(Memory& memory,MenuTitleReturnContext& title){
@@ -28,7 +24,7 @@ template<class Memory>void bind_ending_credits_title(Memory& memory,MenuTitleRet
 // 常规GameStartEntry绑定、EndingAssets、title、输入位图/物理计数和叶栈由宿主共同seal。
 class EndingCreditsRuntime:private EndingCreditsServices {
  using U=std::uint32_t;using Q=std::uint64_t;
- GameStartEntryMemory& memory_;GameStartEntryRefs game_;MenuTitleReturnContext& title_;EndingCreditsPlatform& host_;unsigned precision_;bool replay_;U input_caller_=0;
+ GameStartEntryMemory& memory_;GameStartEntryRefs game_;MenuTitleReturnContext& title_;EndingCreditsPlatform& host_;unsigned precision_;bool replay_;
  template<class F>auto synchronized(F&& f){memory_.reconcile();
 #ifdef __EXCEPTIONS
   try{if constexpr(std::is_void_v<decltype(f())>){f();memory_.reconcile();}else{auto out=f();memory_.reconcile();return out;}}catch(...){memory_.reconcile();throw;}
@@ -73,13 +69,7 @@ class EndingCreditsRuntime:private EndingCreditsServices {
   U now_count(U n)override{return r.api(0x437fd0,{n}).eax;}void sleep_ms(U n)override{r.api(0x69722c,{n});}
   void menu_body(U)override{THKKD_THROW((std::logic_error("Ending unexpected menu body")));}void replay_ui_route()override{THKKD_THROW((std::logic_error("Ending unexpected Replay UI")));}
  }front_;
- U input_counter(U binding,bool replay)override{
-  if(!replay)return api(0x656c70,{binding}).eax;
-  memory_.reconcile();auto& frame=host_.replay_input_frame(input_caller_,binding);memory_.reconcile();
-  if(memory_.word(frame.registers.esp)!=input_caller_+5u||memory_.word(frame.registers.esp+4u)!=binding)THKKD_THROW((std::logic_error("Ending input caller frame mismatch")));
-  const auto out=execute_menu_scene_replay_input_leaf(memory_,frame);synchronized([&]{host_.observe_input_leaf(input_caller_,frame,out);});
-  if(out.kind!=MenuSceneInputLeafKind::returned)THKKD_THROW((out));if(out.target!=input_caller_+5u)THKKD_THROW((std::logic_error("Ending input return address changed")));return out.value;
- }
+ U input_counter(U binding,bool)override{return api(0x656c70,{binding}).eax;}
  U color(U r,U g,U b)override{return api(0x4049a0,{r,g,b}).eax;}
  void blend(U m,U a)override{api(0x404830,{m,a});}
  void rectangle(U l,U t,U r,U b,U c,U f)override{api(0x421760,{l,t,r,b,c,f});}
@@ -93,7 +83,7 @@ class EndingCreditsRuntime:private EndingCreditsServices {
  void observe_text_copy(U d,U s)override{synchronized([&]{host_.observe_text_copy(d,s);});}
 public:
  EndingCreditsRuntime(GameStartEntryMemory& memory,GameStartEntryRefs game,MenuTitleReturnContext& title,EndingCreditsPlatform& host,bool replay,unsigned precision):memory_(memory),game_(game),title_(title),host_(host),precision_(precision),replay_(replay),stage_(*this),front_(*this){if(precision!=24&&precision!=53&&precision!=64)THKKD_THROW((std::invalid_argument("Ending precision")));}
- void ending(){input_caller_=0x669ddc;synchronized([&]{update_ending(memory_,*this,replay_);});}
- void credits(){input_caller_=0x66ccd1;synchronized([&]{update_credits(memory_,*this,precision_,replay_);});}
+ void ending(){synchronized([&]{update_ending(memory_,*this,replay_);});}
+ void credits(){synchronized([&]{update_credits(memory_,*this,precision_,replay_);});}
 };
 }

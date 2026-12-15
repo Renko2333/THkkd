@@ -1,12 +1,54 @@
-#include "game/session/GameHost.hpp"
-#include "game/session/Session.hpp"
+#include "game/session/Runtime.hpp"
+#include "core/runtime/OuterSceneBindings.hpp"
 #include "game/replay/Checkpoint.hpp"
 #include "core/stages/StageTitlePresentation.hpp"
 
 namespace kaikeidou {
 
-GameSession::GameSession(GameState& w, GameHost& h, CombinedGameHost& g)
-    : world_(w), host_(h), game_(g) {}
+GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend, RenderQueue& queue,
+                              DirectMotionState& input)
+    : host(world, root, backend, queue, input), memory(world.random),
+      view(world.references(), world.ex_vectors, world.fire.fire_lock, world.fire.replay_buttons,
+           playback, world.savedata.bindings, world.scene.logical_input),
+      gameplay(world.references(), view, memory, world.frame, world.scene, world.collision,
+               host, host.math, 24, presentation) {
+    world.prepare_frame(true);
+    world.replay.allocations.push_back({0x2000000u, std::vector<std::uint8_t>(maxReplaySteps)});
+    auto refs = world.references();
+    bind_game_start_entry(memory, refs, world.gaps, world.replay, true);
+    auto extra = outer_scene_extensions(refs, world.scene, world.collision, world.ending, world.assets,
+                                        world.frame, true);
+    for (auto& binding : extra) memory.bind_bytes(binding.address, binding.data, binding.size);
+    bind_gameplay_hud_tail(memory, world.hud);
+    memory.bind(0xb3e3e0, world.ex_vectors.data);
+    host.memory = &memory;
+    gameplay.move_player = [this] {
+        move_player(host.direct_motion, memory, gameplay.physical, true, 24);
+    };
+    for (auto region : memory.regions()) memory.clear(region[0], region[1]);
+    initialize_menu_replay_shared_cold(memory);
+    world.music.current_track = ~0u;
+    memory.reconcile();
+    memory.seal();
+}
+
+GameSession::GameSession(const std::string& root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input)
+    : runtime_(std::make_unique<Runtime>(root, backend, queue, input)),
+      world_(runtime_->world), host_(runtime_->host) {}
+
+GameSession::~GameSession() = default;
+
+void GameSession::synchronize() {
+    runtime_->memory.reconcile();
+}
+
+void GameSession::open_title(bool offer_save) {
+    synchronize();
+    return_and_initialize_menu_title(world_.menu, world_.scene.title, world_.resources, world_.music,
+                                     world_.lifecycle.scene, world_.savedata, 24,
+                                     runtime_->gameplay.title_return, offer_save);
+    synchronize();
+}
 
 SessionState GameSession::state() const noexcept {
     if (!active_) return SessionState::Finished;
@@ -24,7 +66,7 @@ bool GameSession::fail(const char* error) {
 }
 
 void GameSession::reset_progress() {
-    auto& m = game_.memory();
+    auto& m = runtime_->memory;
     m.word(0xb43110, 0);
     m.word(0xb43108, 0);
     m.word(0xb43c00, 0);
@@ -35,17 +77,20 @@ void GameSession::reset_progress() {
     m.word(0xa78e2c, 0);
     m.clear(0xa71e08, 256 * 4);
     m.clear(0xa72208, 16 * 4);
+    restart_requested_ = false;
     host_.direct_motion.reset_recording();
     host_.direct_motion.seek_motion(0);
     host_.reset_motion();
 }
 
 bool GameSession::init(unsigned stage) {
-    auto& m = game_.memory();
+    auto& m = runtime_->memory;
     const auto& s = tape_.run;
     if (!active_) {
         active_ = true;
         host_.isolated = playing() || s.mode == GameMode::Training;
+        runtime_->playback = playing();
+        host_.music.start_session(training());
         if (host_.isolated) {
             previous_ = world_.savedata;
             previous_seed_ = host_.platform_seed;
@@ -95,7 +140,7 @@ void GameSession::allocate_checkpoints() {
 bool GameSession::snapshot() {
     if (captured_ == tape_.checkpoints.size()) return fail("录像关卡数量无效");
     auto& p = tape_.checkpoints[captured_];
-    if (!checkpoint::capture(game_.memory(), p)) return fail("无法记录关卡起点");
+    if (!checkpoint::capture(runtime_->memory, p)) return fail("无法记录关卡起点");
     ++captured_;
     p.platformSeed = host_.platform_seed;
     p.position = host_.position();
@@ -151,9 +196,8 @@ bool GameSession::play(const std::string& path, unsigned index) {
 
 bool GameSession::seek_frame() {
     const auto cursor = world_.replay.cursor;
-    if (complete() || game_.step().kind != OuterSceneOutcomeKind::completed ||
+    if (complete() || !step() ||
         world_.replay.cursor != cursor + 1) return fail("录像未到达所选关卡");
-    if (!after_frame(false)) return false;
     if (captured_ > selected_) {
         seeking_ = false;
         speed(false);
@@ -167,11 +211,8 @@ bool GameSession::restore_start(bool restart) {
         reset_progress();
         last_stage_ = p.stage;
     } else if (!init(p.stage)) return false;
-    auto& m = game_.memory();
-    if (p.music != world_.music.current_track || p.position.music) {
-        switch_music(p.music, 1, world_.music, world_.menu.outer_scene, world_.lifecycle.scene,
-                     world_.savedata.options[1], 24, host_);
-    }
+    auto& m = runtime_->memory;
+    host_.music.restore(p.music, p.position.music != 0);
     checkpoint::restore(m, p);
     if (p.stage == 1 && world_.resources.integers[0] >= 2) host_.delete_graph(world_.resources.handles[2],0);
     if (world_.title.active && p.stage < stage_title_paths.size()) {
@@ -182,7 +223,8 @@ bool GameSession::restore_start(bool restart) {
     host_.direct_motion.seek_motion(p.cursor);
     host_.platform_seed = p.platformSeed;
     host_.position(p.position);
-    host_.sync_media();
+    if (training()) host_.sync_video();
+    else host_.sync_media();
     m.reconcile();
     return true;
 }
@@ -190,7 +232,7 @@ bool GameSession::restore_start(bool restart) {
 void GameSession::leave() {
     speed(false);
     if (active_) {
-        auto& m = game_.memory();
+        auto& m = runtime_->memory;
         if (host_.isolated) {
             world_.savedata = previous_;
             host_.platform_seed = previous_seed_;
@@ -210,6 +252,8 @@ void GameSession::leave() {
         host_.direct_motion.reset_recording();
         host_.direct_motion.seek_motion(0);
     }
+    runtime_->playback = false;
+    host_.music.start_session(false);
     input_ = InputSource::Live;
     active_ = seeking_ = preparing_ = false;
     if (tape_.format == ReplayFormat::EightWay && captured_) {
@@ -230,16 +274,7 @@ void GameSession::speed(bool enabled) {
     host_.sync_media(!seeking_ && !preparing_);
 }
 
-bool GameSession::after_frame(bool was_paused) {
-    if (was_paused && !world_.lifecycle.scene && world_.menu.outer_scene == 100 && !world_.replay.cursor) {
-        if (playing() || tape_.run.mode == GameMode::Training) return restore_start(true);
-        host_.direct_motion.reset_recording();
-        host_.reset_motion();
-        host_.reset_music_clock();
-        captured_ = 0;
-        if (!world_.scene.title.save_disabled) return snapshot();
-        last_stage_ = world_.lifecycle.stage;
-    }
+bool GameSession::after_frame() {
     if (world_.lifecycle.stage != last_stage_) {
         last_stage_ = world_.lifecycle.stage;
         if (!world_.scene.title.save_disabled && last_stage_ < 6 &&

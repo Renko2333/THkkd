@@ -3,6 +3,7 @@
 #include "game/replay/Replay.hpp"
 #include "game/input/DirectMovement.hpp"
 #include "GamePlatformServices.hpp"
+#include "presentation/audio/MusicController.hpp"
 #include "game/input/DirectInput.hpp"
 #include "presentation/render/NativeDisplayRuntime.hpp"
 #include "presentation/render/NativeHotRender.hpp"
@@ -38,6 +39,8 @@ public:
     bool always_hitbox = false;
     RenderQueue& render_queue;
     DirectMotionState& direct_motion;
+    MusicController music;
+    void play_track(U track, U mode) override { music.request(track, mode); }
     bool isolated = false;
     bool skip_pixels = false;
     bool silent = false;
@@ -49,16 +52,14 @@ public:
     U platform_seed = initial_seed;
     void reset_motion() { motion_ = {}; }
     void sync_media(bool restore = true);
+    void sync_video();
+    void finish_frame();
     void saved(const std::string& path) { if (backend_) backend_->on_file_saved(path.c_str()); }
 
     GameHost(GameState& state, std::string save_root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input);
 
     using GamePlatformServices::invoke;
     MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
-    CombinedGameHostPlatform combined_platform() {
-        return {*this, pause_platform(), *this};
-    }
-
     bool open(std::string_view name, bool writing) override;
     std::size_t read(std::uint8_t* dst, std::size_t size) override;
     void write(const std::uint8_t* src, std::size_t size) override;

@@ -448,6 +448,6 @@ void MenuController::draw() {
     q.header.fps_shown = 1;
     q.end_frame();
     ++host.frames;
-    game.memory().reconcile();
+    session.synchronize();
 }
 }

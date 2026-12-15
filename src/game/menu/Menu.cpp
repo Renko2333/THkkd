@@ -9,8 +9,8 @@ using S = Setting;
 int cycle(int v, int limit, int delta) { return (v + limit + delta) % limit; }
 }
 
-MenuController::MenuController(GameState& state, GameHost& h, CombinedGameHost& g, GameSession& r, std::string rootPath)
-    : w(state), host(h), game(g), session(r), root(std::move(rootPath)) {
+MenuController::MenuController(GameSession& run, std::string rootPath)
+    : w(run.world()), host(run.host()), session(run), root(std::move(rootPath)) {
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     display.desktop = true;
 #endif
@@ -55,7 +55,7 @@ void MenuController::home(int item) {
     w.menu.phase = w.menu.timer = w.menu.game_mode = 0;
     w.menu.outer_scene = 10;
     w.menu.replay_submode = 0;
-    game.memory().reconcile();
+    session.synchronize();
 }
 
 void MenuController::returned(bool save) {
@@ -184,7 +184,7 @@ void MenuController::change_settings(bool commit) {
     } else {
         options = original;
         w.savedata.options = oldGameSettings;
-        game.memory().reconcile();
+        session.synchronize();
         volumes();
     }
     if (restoreDisplay) action = HostAction::ApplyDisplay;
@@ -268,7 +268,7 @@ void MenuController::adjust(int delta) {
     case A::Gain: options[S::Gain] = std::clamp(options[S::Gain] + delta * 5, 100, 300); break;
     default: return;
     }
-    game.memory().reconcile();
+    session.synchronize();
     ++revision;
 }
 

@@ -84,9 +84,7 @@ void MenuController::wait_for_stage() {
 
 void MenuController::finish_job(std::string message) {
     session.leave();
-    return_and_initialize_menu_title(w.menu,w.scene.title,w.resources,w.music,w.lifecycle.scene,
-                                     w.savedata,24,game.gameplay_context().title_return,false);
-    game.memory().reconcile();
+    session.open_title(false);
     if (!trail.empty()) {
         const auto dest=trail.back();trail.pop_back();
         set_page(dest.page,dest.cursor);

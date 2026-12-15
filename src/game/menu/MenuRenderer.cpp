@@ -245,10 +245,16 @@ void MenuController::render_title() {
     auto& q = host.render_queue;
     present_menu_objects(w.scene.title,w.scene.assets,24,host.math,host);
     q.set_blend(2,255);
-    q.draw_rota_graph_f(160,320,1,0,w.menu.title_graph,1,0);
+    q.draw_rota_graph_f(160,320,1,0,w.assets.playerPortraits[0][0],1,0);
     q.set_blend(0,255);
-    for (int i=0;i<int(rows.size());++i)
-        label(q,465-i*26,200+i*30,rows[i].key,i == cursor ? 0xffcf00 : 0x808080,28,true,w.menu.font);
+    const bool closing = transition == Transition::Confirm;
+    for (int i = 0; i < int(rows.size()); ++i) {
+        if (closing) q.set_blend(i == cursor ? 0 : 1, i == cursor ? 255 : std::max(0, (10-elapsed)*255/20));
+        const auto& name = rows[i].key;
+        q.draw_string(465 - i * 26, 200 + i * 30, name.data(), name.size(),
+                      i == cursor ? 0xffcf00 : 0x808080, w.assets.fonts[0], closing ? 0xcfcfcf : 0, 0);
+    }
+    q.set_blend(0, 255);
 }
 
 void MenuController::render_name() {
@@ -268,13 +274,20 @@ void MenuController::render_selection() {
     auto& q = host.render_queue;
     const auto& art = w.assets;
     const auto& run = selection();
-    const auto ease = [](double& value, double target, double rate = .1) {
-        value += (target - value) * rate;
-        if (std::abs(target - value) < .001) value = target;
+    const auto ease = [](double& value, double target, double divisor = 10) {
+        const auto bits = [](double number) {
+            std::uint64_t out;
+            std::memcpy(&out, &number, sizeof(out));
+            return out;
+        };
+        const auto next = ease_option_value(bits(value), bits(target), bits(divisor), 24);
+        std::memcpy(&value, &next, sizeof(value));
     };
     const auto blend = [&](int mode, double opacity) {
         q.set_blend(mode, std::clamp(int(opacity * 255 + .5), 0, 255));
     };
+    const bool accepting = transition == Transition::Confirm;
+    const bool leaving = transition == Transition::Back;
     const auto& fonts = art.fonts;
     const auto text = [&](int x, int y, std::string_view t, unsigned color, int font) {
         label(q, x, y, t, color, 16, false, fonts[font]);
@@ -288,12 +301,14 @@ void MenuController::render_selection() {
     default: subtitle = "对手是谁？"; break;
     }
     if (page == Page::Difficulty) {
-        ease(rank_position, cursor);
+        const auto exit_y = rows.size() == 1 ? -160. : -170.;
+        ease(rank_position, accepting && elapsed >= 20 ? cursor + (260 - exit_y) / 128 : double(cursor));
         for (int i = 0; i < int(rows.size()); ++i) {
             ease(card_scales[i], i == cursor ? 1. : .4);
+            ease(card_alpha[i], leaving || (accepting && i != cursor) ? 0. : 1.);
             const float y = float(260 + (i - rank_position) * 128);
             if (y < -115 || y > 595) continue;
-            q.set_blend(2, 255);
+            blend(2, card_alpha[i]);
             q.draw_rota_graph_f(320, y, card_scales[i], 0, art.difficulties[rows[i].index], 0, 0);
         }
     } else {
@@ -303,16 +318,17 @@ void MenuController::render_selection() {
         const auto& pilot = pilots[character];
         const bool locked = mode == GameMode::Extra && !extra_unlocked(w.savedata, character, -1);
         q.set_blend(2, 255);
-        q.draw_rota_graph_f(512, 34, .2, 0, art.difficulties[run.difficulty], 0, 0);
+        ease(rank_badge_y, leaving ? -34 : 34);
+        q.draw_rota_graph_f(512, float(rank_badge_y), .2, 0, art.difficulties[run.difficulty], 0, 0);
         q.set_blend(0, 255);
         text(238, 50, pilot.name, locked ? 0x7f6700 : 0xffcf00, 3);
         text(192, 98, pilot.ability, locked ? 0x7f7f6f : 0xffffdf, 4);
         text(192, 118, pilot.bonus, locked ? 0x7f7f6f : 0xffffdf, 4);
-        ease(weapon_opacity, weapons ? 1. : 0., .2);
+        ease(weapon_opacity, selecting ? 0. : 1., 4);
         for (int i = 0; i < 3; ++i) {
-            const bool active = weapons && cursor == i;
-            ease(weapon_x[i], active ? 250. : 320., .2);
-            ease(weapon_alpha[i], active ? 1. : 0., .2);
+            const bool active = weapons ? cursor == i : !selecting && int(run.weapon) == i;
+            ease(weapon_x[i], active ? 250. : (accepting || (!selecting && !weapons)) ? 640. : 320., 4);
+            ease(weapon_alpha[i], active ? 1. : 0., 4);
             if (!weapons && !weapon_opacity) continue;
             const auto& weapon = pilot.weapons[i];
             const auto x = int(weapon_x[i]), y = 170 + i * 100;
@@ -332,20 +348,25 @@ void MenuController::render_selection() {
             ease(pose.x, slot == 0 ? (selecting ? 320 : 116) : slot == 1 ? 480 : 160);
             ease(pose.y, slot ? 375 : 320);
             ease(pose.scale, (slot ? .6 : 1.) * (which == 2 ? 1.15 : 1.));
-            ease(pose.alpha, selecting || slot == 0 ? 1. : 0.);
+            ease(pose.alpha, !leaving && (selecting || slot == 0) ? 1. : 0.);
             if (pose.alpha <= 0) continue;
             blend(1, pose.alpha);
             q.draw_rota_graph_f(float(pose.x), float(pose.y), pose.scale, 0, art.playerPortraits[which][0], 1, 0);
         }
         if (!selecting && !weapons) {
             const bool omni = page == Page::Opponent;
-            q.set_blend(1, 165);
-            q.draw_box(241, 144, 590, 454, 0x04051a);
+            q.set_blend(4, 255);
+            const int shift = omni ? 80 : 0;
+            for (int i = 0; i < 5; ++i) {
+                const auto shade = 200u - 30u * i;
+                q.draw_box(shift + 60 * i, 144, shift + 640 - 60 * i, 456, shade * 0x010101u);
+            }
             q.set_blend(0, 255);
             for (int i = 0; i < int(rows.size()); ++i) {
                 const auto& row = rows[i];
-                const auto color = !row.enabled ? 0x706b80 : cursor == i ? 0xffcf00 : 0xb9b5cf;
-                label(q, omni ? 285 : 350, 172+i*(omni ? 32 : 44), row.key, color, 22);
+                const auto color = cursor == i ? 0xffff00 : 0xa0a0a0;
+                const auto width = host.text_width(fonts[5], row.key);
+                text(320 + shift - int(width)/2, 176 + i * (omni ? 32 : 44), row.key, color, 5);
             }
         }
     }
@@ -362,13 +383,15 @@ void MenuController::render_music() {
     q.set_blend(0, 255);
     for (int i = scroll; i < scroll+10; ++i) {
         const auto& row = rows[i];
-        const auto ink = cursor == i ? 0xffff80 : i == int(w.music.current_track) ? 0x80ffff : 0xa9a4be;
-        label(q, cursor == i ? 60 : 64, 90+(i-scroll)*22, row.key, ink, 16, row.gbk);
+        const auto ink = cursor == i ? 0xffff80 : 0x808080;
+        int& x = track_offset[i];
+        x = std::clamp(x + (cursor == i ? -1 : 1), 60, 64);
+        label(q, x, 98 + (i-scroll)*20, row.key, ink, 16, row.gbk);
     }
     const auto track = w.music.current_track;
     if (track < music_notes.size()) {
-        label(q, 68, 336, music_presentation_detail::title(track), 0xffffff, 18, true);
-        label(q, 68, 370, music_notes[track], 0xffffff, 16);
+        label(q, 68, 324, music_presentation_detail::title(track), 0xffffff, 16, true);
+        label(q, 68, 357, music_notes[track], 0xffffff, 16);
     }
 }
 

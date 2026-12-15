@@ -78,7 +78,14 @@ private:
     std::array<Portrait, 3> portraits{};
     std::array<double, 3> weapon_x{}, weapon_alpha{};
     double rank_position = 0, weapon_opacity = 0;
-    std::array<double, 6> card_scales{};
+    std::array<double, 6> card_scales{}, card_alpha{};
+    std::array<int, 17> track_offset{};
+    double rank_badge_y = -34;
+    enum class Transition { None, Confirm, Back };
+    Transition transition = Transition::None;
+    int elapsed = 0;
+    int transition_duration() const;
+    bool close_page(Transition reason);
     int scroll = 0, last_move = 1;
     static constexpr int replay_index = 5;
     void open_start(GameMode);

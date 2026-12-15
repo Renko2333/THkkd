@@ -24,10 +24,13 @@ MenuController::MenuController(GameSession& run, std::string rootPath)
 void MenuController::set_page(Page next, int selection) {
     dirty = true;
     page = next;
+    transition = Transition::None;
     cursor = selection;
     if (page == Page::Difficulty) {
         rank_position = cursor;
         card_scales.fill(.8);
+        card_alpha.fill(0);
+        rank_badge_y = -34;
     }
     if (page == Page::Player && portraits[0].scale == 0) {
         for (int i = 0; i < 3; ++i) {
@@ -36,7 +39,10 @@ void MenuController::set_page(Page next, int selection) {
         }
         weapon_x.fill(320.);
     }
-    if (page == Page::Music) scroll = 0;
+    if (page == Page::Music) {
+        scroll = 0;
+        track_offset.fill(64);
+    }
     status.clear();
     waiting = false;
     held = true;
@@ -430,6 +436,35 @@ int MenuController::activate() {
     return 0;
 }
 
+int MenuController::transition_duration() const {
+    return page == Page::Difficulty && transition == Transition::Confirm ? 40 : 20;
+}
+
+bool MenuController::close_page(Transition reason) {
+    const bool confirming = reason == Transition::Confirm;
+    switch (page) {
+    case Page::Title:
+        if (!confirming || rows[cursor].action == Action::Quit) return false;
+        break;
+    case Page::Difficulty: break;
+    case Page::Music:
+    case Page::Player:
+        if (confirming) return false;
+        break;
+    case Page::Weapon:
+        if (!confirming || (mode != GameMode::Story && mode != GameMode::Extra)) return false;
+        break;
+    case Page::Stage:
+    case Page::Opponent:
+        if (!confirming) return false;
+        break;
+    default: return false;
+    }
+    transition = reason;
+    elapsed = 0;
+    return true;
+}
+
 int MenuController::frame() {
     const auto& keys = host.direct_motion.buf.keys;
     const auto buttons = host.direct_motion.buf.pad_state;
@@ -443,6 +478,19 @@ int MenuController::frame() {
     int sound = -1;
     int result = 0;
     if (dirty) build();
+    if (transition != Transition::None) {
+        if (++elapsed < transition_duration() && !down) {
+            draw();
+            return 0;
+        }
+        const auto ending = transition;
+        transition = Transition::None;
+        if (ending == Transition::Confirm) result = activate();
+        else back();
+        if (result || w.menu.outer_scene != 10) return result;
+        if (dirty) build();
+        held = !release && !(down & 48);
+    }
     if (waiting) {
         if (input & 32) {
             waiting=false;held=true;status.clear();dirty=true;
@@ -459,13 +507,14 @@ int MenuController::frame() {
             if (rows[cursor].action == Action::Quit) return 1;
             const auto quit = std::find_if(rows.begin(), rows.end(), [](const Row& r) { return r.action == Action::Quit; });
             w.menu.main_selected = cursor = int(quit - rows.begin());
-        } else back();
+        } else if (!close_page(Transition::Back)) back();
         sound=1;
     } else if (down & 16) {
         status.clear();
         dirty = true;
         if (page==Page::Name || (cursor<int(rows.size()) && rows[cursor].enabled)) {
-            result=activate();sound=0;
+            if (!close_page(Transition::Confirm)) result = activate();
+            sound=0;
         } else sound=1;
     } else {
         const int dir=input&15;

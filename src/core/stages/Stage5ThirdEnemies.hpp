@@ -1,11 +1,12 @@
 // 原敌87..89；保留重复难度分支、两次独立选择器及每个服务后的坐标重读。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5ThirdArithmetic.hpp"
 #include "core/stages/Stage5ThirdEmitter.hpp"
 #include "core/stages/StageResourceContext.hpp"
 namespace kaikeidou {
-inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const ObjectRecord<240>& player,
+inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
     PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
     using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};
     const auto q=[&](std::size_t at){return m.q(e.quad(at));};const auto put=[&](std::size_t at,binary_float::Number value){e.quad(at,m.store(value));};

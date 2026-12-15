@@ -7,7 +7,7 @@ struct View{
  const std::uint8_t* byte(std::uint32_t a)const{
   if(a>=0xa87ef0u&&a<0xa87fe8u)return s.boss.enemy_prefix.data.data()+a-0xa87ef0u;
   if(a>=0xa87fe8u&&a<0xa8cd68u)return reinterpret_cast<const std::uint8_t*>(s.enemies.enemies.data())+a-0xa87fe8u;
-  if(a>=0xa8cd68u&&a<0xa8ce58u)return s.player.data.data()+a-0xa8cd68u;
+  if(a>=0xa8cd68u&&a<0xa8ce58u)return s.player.bytes()+a-0xa8cd68u;
   if(a>=0xa8ce60u&&a<0xa8e660u)return reinterpret_cast<const std::uint8_t*>(s.projectiles.secondary.data())+a-0xa8ce60u;
   if(a>=0xa8e660u&&a<0xb3e2e0u)return reinterpret_cast<const std::uint8_t*>(s.projectiles.bullets.data())+a-0xa8e660u;
   if(a>=0xa73550u&&a<0xa735c0u)return s.runtime.effect_prefix.data.data()+a-0xa73550u;

@@ -9,8 +9,8 @@ inline void Engine::projectile213(){
 }
 inline void Engine::projectile225(){
  auto b=object();auto value=sine(b.quad(208));const auto radius=m.store(m.add(m.mul(value,m.c(0x6b25f8)),q(192)));
- value=sine(b.quad(184));const auto dx=m.store(m.sub(m.add(m.mul(value,m.q(radius)),m.q(s.player.quad(144))),q(64)));
- value=cosine(b.quad(184));const auto dy=m.store(m.sub(m.add(m.mul(value,m.q(radius)),m.q(s.player.quad(152))),q(72)));
+ value=sine(b.quad(184));const auto dx=m.store(m.sub(m.add(m.mul(value,m.q(radius)),m.q(s.player.position.x)),q(64)));
+ value=cosine(b.quad(184));const auto dy=m.store(m.sub(m.add(m.mul(value,m.q(radius)),m.q(s.player.position.y)),q(72)));
  const auto angle=m.store(atan2(dy,dx));value=sine(b.quad(160));const auto first=m.store(m.add(m.mul(value,m.c(0x6d19c8)),m.c(0x6d19c0)));
  value=sine(b.quad(168));const auto speed=m.store(m.add(m.add(m.mul(value,m.c(0x6d19b8)),m.q(first)),q(224)));
  value=cosine(angle);put(64,m.add(m.mul(value,m.q(speed)),q(64)));value=sine(angle);put(72,m.add(m.mul(value,m.q(speed)),q(72)));

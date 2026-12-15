@@ -1,5 +1,6 @@
 // 完整610020背景更新、65F590视口偏移与42F870矩阵构造。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/BackgroundViewport.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/math/Random.hpp"
@@ -9,7 +10,7 @@
 #include "core/player/PlayerOptions.hpp"
 namespace kaikeidou {
 inline void update_stage_background(StageResourceContext& c,const EnemyDeathContext& life,
-    const std::uint32_t& frame,const ObjectRecord<240>& player,Random& random,RandomPrecision precision,
+    const std::uint32_t& frame,const PlayerState& player,Random& random,RandomPrecision precision,
     GameMath& math,StageBackgroundServices& services){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const options_motion_detail::Arithmetic m{bits};
     const auto signed_word=[](std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:std::int64_t(v);};
@@ -47,10 +48,10 @@ inline void update_stage_background(StageResourceContext& c,const EnemyDeathCont
     case 5:
         if(life.boss_state==2){if(life.subphase==1)sine(5,6);}
         else{
-            const auto tx=m.store(m.sub(m.n(192.),m.mul(m.sub(m.q(player.quad(0x90)),m.n(192.)),m.n(1.2))));
+            const auto tx=m.store(m.sub(m.n(192.),m.mul(m.sub(m.q(player.position.x),m.n(192.)),m.n(1.2))));
             c.reals[0]=ease_option_value(c.reals[0],tx,crt_sse2::bits(40.),bits);
             c.reals[1]=ease_option_value(c.reals[1],options_detail::stored_bits(c.reals[0]),crt_sse2::bits(40.),bits);
-            const auto ty=m.store(m.sub(q(4),m.mul(m.sub(m.q(player.quad(0x98)),m.n(224.)),m.n(.02))));
+            const auto ty=m.store(m.sub(q(4),m.mul(m.sub(m.q(player.position.y),m.n(224.)),m.n(.02))));
             c.reals[2]=ease_option_value(c.reals[2],ty,crt_sse2::bits(40.),bits);
             c.reals[3]=ease_option_value(c.reals[3],options_detail::stored_bits(c.reals[2]),crt_sse2::bits(40.),bits);
             viewport(1,3);
@@ -67,10 +68,10 @@ inline void update_stage_background(StageResourceContext& c,const EnemyDeathCont
         }else{
             sum(5,.0039);sum(6,.0055);
             const auto wave=math.sine(options_detail::stored_bits(c.reals[5]));const auto amplitude=m.store(m.add(m.mul(wave,m.n(40.)),m.n(50.)));
-            const auto dx=m.sub(m.q(player.quad(0x90)),m.n(192.)),dy=m.sub(m.q(player.quad(0x98)),m.n(224.));
+            const auto dx=m.sub(m.q(player.position.x),m.n(192.)),dy=m.sub(m.q(player.position.y),m.n(224.));
             const auto squared=m.store(m.add(m.mul(dx,dx),m.mul(dy,dy)));
             const auto radius=m.store(m.mul(finite_square_root(squared,bits),m.n(.2)));
-            const auto ax=m.store(m.sub(m.n(192.),m.q(player.quad(0x90)))),ay=m.store(m.sub(m.n(224.),m.q(player.quad(0x98))));
+            const auto ax=m.store(m.sub(m.n(192.),m.q(player.position.x))),ay=m.store(m.sub(m.n(224.),m.q(player.position.y)));
             const auto angle=m.store(math.atan2(ay,ax));
             const auto sa=math.sine(angle);const auto base_y=m.store(m.add(m.mul(sa,m.q(radius)),m.n(224.)));
             const auto sy=math.sine(options_detail::stored_bits(c.reals[6]));const auto y=m.store(m.add(m.mul(sy,m.q(amplitude)),m.q(base_y)));

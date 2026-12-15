@@ -12,7 +12,7 @@ inline void Engine::closing(){
  }
  if(t().subphase!=3)return;
  if(frame()==32){enemy().word(8,17);
-  if(lt(m.c(0x6d2c60),q(64))&&gt(m.c(0x6d2c10),q(64))&&lt(m.c(0x6d2c58),q(56))&&gt(m.c(0x6d2c08),q(56))){enemy().quad(168,m.store(m.i(lt(m.q(s.player.quad(144)),q(56))?544u:0u-160u)));const auto base=m.store(m.sub(q(64),m.c(0x6d1aa8)));const auto value=rnd(0x6d1f20);put(176,m.add(m.mul(value,m.c(0x6d1960)),m.q(base)));}
+  if(lt(m.c(0x6d2c60),q(64))&&gt(m.c(0x6d2c10),q(64))&&lt(m.c(0x6d2c58),q(56))&&gt(m.c(0x6d2c08),q(56))){enemy().quad(168,m.store(m.i(lt(m.q(s.player.position.x),q(56))?544u:0u-160u)));const auto base=m.store(m.sub(q(64),m.c(0x6d1aa8)));const auto value=rnd(0x6d1f20);put(176,m.add(m.mul(value,m.c(0x6d1960)),m.q(base)));}
   else if(ge(m.c(0x6d1c58),q(56))){enemy().quad(168,constant(0x6d1dd0));const bool subtract=ge(m.c(0x6d2398),q(64));const auto value=rnd(0x6d2028);put(176,subtract?m.sub(q(64),m.mul(value,m.c(0x6d1960))):m.add(m.mul(value,m.c(0x6d1960)),q(64)));}
   else if(lt(m.c(0x6d1dc8),q(56))){enemy().quad(168,constant(0x6d1dc0));const bool subtract=ge(m.c(0x6d2398),q(64));const auto value=rnd(0x6d2028);put(176,subtract?m.sub(q(64),m.mul(value,m.c(0x6d1960))):m.add(m.mul(value,m.c(0x6d1960)),q(64)));}
   else{const auto base=m.store(m.sub(q(56),m.c(0x6d1aa8)));const auto value=rnd(0x6d1f20);put(168,m.add(m.mul(value,m.c(0x6d1960)),m.q(base)));enemy().quad(176,gt(m.c(0x6d2398),q(64))?constant(0x6d1dd0):constant(0x6d2c00));}

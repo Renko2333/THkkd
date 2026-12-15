@@ -1,5 +1,6 @@
 // 原66F640..674F14十四阶段；保留入口Boss槽、区域接触与原副弹落点。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -16,7 +17,7 @@
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 namespace kaikeidou {
 inline void stage5_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
- const ObjectRecord<240>& player,PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,
+ const PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,
  BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,StagePatternContext& extra,
  Stage3BossTimelineContext& extended,EnemyDeathContext& death,StageResourceContext& background,Random& random,
  RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
@@ -30,7 +31,7 @@ inline void stage5_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
  const auto mark=[&](){enemy().word(0x2c,3);enemy().word(0x30,0);enemy().word(0x34,0);};
  const auto copy_background=[&](){bg[5]=enemy().quad(0x38);bg[6]=enemy().quad(0x40);};
  const auto move=[&](std::uint32_t x,std::uint32_t y,std::uint32_t divisor){enemy().word(8,90);enemy().quad(0xa8,c(x));enemy().quad(0xb0,c(y));enemy().quad(0xb8,c(divisor));};
- const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x38))),dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x40)));return math.atan2(dy,dx);};
+ const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.position.x),q(0x38))),dy=m.store(m.sub(m.q(player.position.y),q(0x40)));return math.atan2(dy,dx);};
  const auto bullet=[&](std::uint32_t index){return BulletView{projectiles,index*240u};};
  const auto spawn=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t delayed){return allocate_projectile(projectiles,{kind,group,color,0,255,delayed,41});};
  const auto pattern73=[&](std::array<std::uint32_t,3> color){
@@ -107,7 +108,7 @@ inline void stage5_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
   const auto lt=[&](Number a,Number b){return gt(b,a);};
   auto& central=projectiles.secondary[10];
   const auto central_init=[&](bool reversed_flags){central.word(0,1);central.quad(0x10,enemy().quad(0x38));central.quad(0x18,enemy().quad(0x40));central.quad(0x20,0);central.quad(0x28,c(0x6d1878));central.word(4,80);if(reversed_flags){central.word(0x48,0);central.word(12,0);}else{central.word(12,0);central.word(0x48,0);}central.quad(0x30,0x3ff0000000000000ull);central.quad(0x38,0x3ff0000000000000ull);central.quad(0x40,0x3ff0000000000000ull);};
-  const auto center_radius=[&](){const auto dx=m.store(m.sub(m.c(0x6d1a60),m.q(player.quad(0x90)))),dy=m.store(m.sub(m.c(0x6d1af0),m.q(player.quad(0x98))));const auto sum=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));const auto root=finite_square_root(sum,bits);central.quad(0x28,m.store(m.mul(m.div(root,m.c(0x6d1cc0)),m.c(0x6d1878))));};
+  const auto center_radius=[&](){const auto dx=m.store(m.sub(m.c(0x6d1a60),m.q(player.position.x))),dy=m.store(m.sub(m.c(0x6d1af0),m.q(player.position.y)));const auto sum=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));const auto root=finite_square_root(sum,bits);central.quad(0x28,m.store(m.mul(m.div(root,m.c(0x6d1cc0)),m.c(0x6d1878))));};
   const auto rain=[&](){if(frame()>=181&&remainder(timeline.frame,12)==0){const auto index=allocate_projectile(projectiles,{21,0,{{255,255,255}},1,128,0,40});if(index!=-1){auto b=bullet(static_cast<std::uint32_t>(index));const auto x=rnd(0x6d2498);b.quad(0x40,m.store(m.add(m.div(x,m.c(0x6d1898)),m.c(0x6d1b58))));b.quad(0x48,c(0x6d1a48));const auto angle=m.store(m.mul(rnd(0x6d1c60),m.c(0x6d1950)));const auto cosine=math.cosine(angle);b.quad(0x50,m.store(m.add(cosine,cosine)));const auto speed=rnd(0x6d1af8);b.quad(0x58,m.store(m.sub(m.c(0x6d22e0),m.div(speed,m.c(0x6d1ab0)))));b.word(8,86);b.word(0x3c,1);}}};
   const auto limit_angle=[&](bool next){const auto value=real(next?std::array<std::uint64_t,6>{{c(0x6d1948),c(0x6d1c18),c(0x6d18e8),c(0x6d18e8),0,0}}:std::array<std::uint64_t,6>{{0x3ff0000000000000ull,c(0x6d1948),c(0x6d1c18),c(0x6d1c18),0,0}});real_slot(2)=m.store(m.mul(m.q(value),m.c(0x6d1860)));};
   const auto slow=[&](){real_slot(1)=m.store(m.mul(m.q(real_slot(1)),m.q(real_slot(10))));real_slot(10)=m.store(m.sub(m.q(real_slot(10)),m.c(0x6d22b8)));};

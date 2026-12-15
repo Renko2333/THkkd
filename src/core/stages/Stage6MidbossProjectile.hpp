@@ -1,12 +1,13 @@
 // 原普通弹90..92、副弹87/88，保留副弹阶段写入和发弹前颜色转换顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6MidbossArithmetic.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 #include "core/stages/Stage6MidbossEmission.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
-inline void update_stage6_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const ObjectRecord<240>& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_stage6_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_midboss_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto real=[](std::uint64_t v){return crt_sse2::real(v);};
  if(behavior==87||behavior==88){auto& s=pool.secondary.at(index);const auto q=[&](std::size_t o){return m.q(s.quad(o));};
   if(s.word(0x48)==0){stage6_midboss_approach_record(s,0x20,s.quad(0x28),constant(0x6d1a40),m.precision);if(behavior==88&&stage5_boss_final_detail::compare(m.sub(q(0x28),m.c(0x6d1960)),q(0x20))<=0)s.word(0x48,1);}

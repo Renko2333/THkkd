@@ -1,15 +1,16 @@
 // 原六面关底前组敌109..113；保留效果颜色返回值与服务后字段重读。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossEarlyArithmetic.hpp"
 #include "core/stages/Stage6BossEarlyEmitter.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 namespace kaikeidou {
-inline void update_stage6_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const ObjectRecord<240>& player,
+inline void update_stage6_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,
  PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services){
  using namespace stage6_boss_early_detail;const Arithmetic m{static_cast<unsigned>(precision)};const auto q=[&](std::size_t off){return m.q(e.quad(off));};const auto put=[&](std::size_t off,binary_float::Number value){e.quad(off,m.store(value));};const auto value=[&](std::size_t off){return crt_sse2::real(e.quad(off));};
- const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x38)));const auto dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x40)));return math.atan2(dy,dx);};
+ const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.position.x),q(0x38)));const auto dy=m.store(m.sub(m.q(player.position.y),q(0x40)));return math.atan2(dy,dx);};
  if(behavior==109||behavior==110){
   stage6_boss_early_ease(e,0x38,e.quad(0xa8),constant(0x6d1a40),m.precision);stage6_boss_early_ease(e,0x40,e.quad(0xb0),constant(0x6d1a40),m.precision);
   const auto effect=[&](bool blue){const auto y=e.quad(0x40),x=e.quad(0x38);const auto color=services.color(blue?0u:255u,0,blue?255u:0u);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});};

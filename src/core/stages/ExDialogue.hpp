@@ -1,5 +1,6 @@
 // EX模式13..15；公共演出和输入复用Stage6Dialogue，尾声实体和掉落保留原顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6Dialogue.hpp"
 #include "core/stages/ExDialogueConstants.hpp"
@@ -52,7 +53,7 @@ inline void drop_items(ItemPool& items,ProjectilePools& projectiles,PatternParam
     }
 }
 inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& context,EnemyPool& enemies,Enemy& prefix,
-    BossAllocationContext& allocation,ProjectilePools& projectiles,const ObjectRecord<240>& player,DialogueServices& services,unsigned precision,
+    BossAllocationContext& allocation,ProjectilePools& projectiles,const PlayerState& player,DialogueServices& services,unsigned precision,
     PatternParameters& parameters,ItemPool& items,Random& random,GameMath& math){
     const auto mode=state.fields.word(0),phase=state.fields.word(8);
     if(mode<13||mode>15)return stage6_dialogue_detail::script(state,context,enemies,prefix,allocation,projectiles,player,services,precision);
@@ -92,7 +93,7 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
 }
 namespace kaikeidou {
 inline void update_ex_dialogue(DialogueState& state,DialogueContext& context,EnemyPool& enemies,Enemy& prefix,
-    BossAllocationContext& allocation,ProjectilePools& projectiles,const ObjectRecord<240>& player,DialogueServices& services,unsigned precision,
+    BossAllocationContext& allocation,ProjectilePools& projectiles,const PlayerState& player,DialogueServices& services,unsigned precision,
     PatternParameters& parameters,ItemPool& items,Random& random,GameMath& math){
     const auto script=[&](DialogueState& s,DialogueContext& c,EnemyPool& e,Enemy& p,DialogueServices& v){return ex_dialogue_detail::script(s,c,e,p,allocation,projectiles,player,v,precision,parameters,items,random,math);};
     update_stage1_dialogue(state,context,enemies,prefix,services,precision,script);

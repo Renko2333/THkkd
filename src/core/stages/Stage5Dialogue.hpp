@@ -1,11 +1,12 @@
 // 原649E38..64B880的五面脚本；20..23在接触判定后保留原第三行的phase覆盖写。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage4Dialogue.hpp"
 #include "core/stages/Stage5DialogueConstants.hpp"
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 namespace kaikeidou { namespace stage5_dialogue_detail {
 inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& context,EnemyPool& enemies,Enemy& prefix,
- BossAllocationContext& allocation,ProjectilePools& projectiles,const ObjectRecord<240>& player,
+ BossAllocationContext& allocation,ProjectilePools& projectiles,const PlayerState& player,
  DialogueServices& services,unsigned precision){
     auto& fields=state.fields;const auto mode=fields.word(0),phase=fields.word(8);
     if(!(mode>=9&&mode<=11)&&!(mode>=20&&mode<=23))
@@ -34,7 +35,7 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
 }
 }
 inline void update_stage5_dialogue(DialogueState& state,DialogueContext& context,EnemyPool& enemies,Enemy& prefix,
- BossAllocationContext& allocation,ProjectilePools& projectiles,const ObjectRecord<240>& player,DialogueServices& services,unsigned precision){
+ BossAllocationContext& allocation,ProjectilePools& projectiles,const PlayerState& player,DialogueServices& services,unsigned precision){
     const auto script=[&](DialogueState& s,DialogueContext& c,EnemyPool& e,Enemy& p,DialogueServices& v){
         return stage5_dialogue_detail::script(s,c,e,p,allocation,projectiles,player,v,precision);
     };

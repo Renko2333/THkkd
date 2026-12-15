@@ -1,11 +1,12 @@
 // 完整恢复 0x644040..0x6446b6 阶段推进，保留难度5统计原地址和 Replay 六处写入钩子。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/SpellRecordsView.hpp"
 #include "core/entities/EnemyDeath.hpp"
 
 namespace kaikeidou {
-inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, ObjectRecord<240>& player,
+inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerState& player,
     ItemPool& items, EffectPool& effects, EffectShake& shake, ProjectilePools& projectiles, SaveData& savedata,
     PatternParameters& parameters, EnemyDeathContext& death, BossPhaseContext& context,
     Random& random, GameMath& math, RandomPrecision precision, BossPhaseServices& services) {
@@ -34,7 +35,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, ObjectRec
         if (death.boss_state == 2) {
             increment_record(0); context.result_timer = 160;
             if (!context.hit_flag && !context.bomb_flag) {
-                context.result = 1; increment_record(1); player.word(0x10, player.word(0x10) + context.bonus);
+                context.result = 1; increment_record(1); player.score = player.score + context.bonus;
             } else context.result = 0;
             services.persist_spell_records(savedata);
         }
@@ -50,7 +51,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, ObjectRec
             if (!enemies.enemies[context.boss_index].word(0x18)) {
                 context.result_timer = 160;
                 if (!context.hit_flag && !context.bomb_flag) {
-                    context.result = 1; player.word(0x10, player.word(0x10) + context.bonus); increment_record(1);
+                    context.result = 1; player.score = player.score + context.bonus; increment_record(1);
                 } else context.result = 0;
                 if (!context.hit_flag) drop();
             } else { context.result_timer = 160; context.result = 0; }

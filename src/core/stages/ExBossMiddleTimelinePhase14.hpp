@@ -2,7 +2,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase14(){
-    if(player.word(0x2c)){protection.boss_state_a7ea60=1;allocation.field_a7ea58=0;}else{protection.boss_state_a7ea60=0;allocation.field_a7ea58=1;}
+    if(player.bombTicks){protection.boss_state_a7ea60=1;allocation.field_a7ea58=0;}else{protection.boss_state_a7ea60=0;allocation.field_a7ea58=1;}
     if(character==0)phase14_reimu();else if(character==1)phase14_marisa();else phase14_sanae();
 }
 inline void Engine::phase14_reimu(){
@@ -34,7 +34,7 @@ inline void Engine::phase14_marisa(){
     if(integer(1)==0){real(0)=m.store(m.sub(m.q(real(0)),m.c(0x6d2638)));if(compare(m.c(0x6d1b60),m.q(real(0)))>0){integer(1)=1;integer(3)=6;}}
     else{real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d2638)));if(compare(m.c(0x6d2eb0),m.q(real(0)))<0){integer(1)=0;integer(3)=6;}}
     if(remainder(t.frame,20)==0)for(unsigned i=0;i<3;++i){const auto slot=allocate_projectile(pool,{3,2,{{255,127,255}},0,255,1,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));
-        const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x38))),dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x40)));auto value=math.atan2(dy,dx);b.quad(0xa0,m.store(m.add(m.add(value,m.c(0x6d2210)),m.mul(m.i(i),m.c(0x6d2008)))));b.quad(0xa8,constant(0x6d1ae8));
+        const auto dx=m.store(m.sub(m.q(player.position.x),q(0x38))),dy=m.store(m.sub(m.q(player.position.y),q(0x40)));auto value=math.atan2(dy,dx);b.quad(0xa0,m.store(m.add(m.add(value,m.c(0x6d2210)),m.mul(m.i(i),m.c(0x6d2008)))));b.quad(0xa8,constant(0x6d1ae8));
         value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(0x38))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),q(0x40))));b.word(8,165);
     }
 }

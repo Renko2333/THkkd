@@ -1,10 +1,11 @@
 // 六面关底普通弹93..99；每个原浮点存回与服务后读取分别保留。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossEarlyArithmetic.hpp"
 #include "core/stages/Stage6BossEarlyEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const ObjectRecord<240>& player,
+inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,
  PatternParameters& p,const std::uint32_t& integer5,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_boss_early_detail;const Arithmetic m{static_cast<unsigned>(precision)};PoolRecord b{pool,0xa8e660u+index*240u};
  const auto q=[&](std::size_t off){return m.q(b.quad(off));};const auto put=[&](std::size_t off,binary_float::Number value){b.quad(off,m.store(value));};const auto value=[&](std::size_t off){return crt_sse2::real(b.quad(off));};
@@ -59,7 +60,7 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   if(remainder(b.word(12),p.integers[2])==0)random_shot(false);if(remainder(b.word(12),p.integers[3])==0)random_shot(false);return;
  }
  if(behavior==98){
-  const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x40))),dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x48)));const auto angle=m.store(math.atan2(dy,dx));
+  const auto dx=m.store(m.sub(m.q(player.position.x),q(0x40))),dy=m.store(m.sub(m.q(player.position.y),q(0x48)));const auto angle=m.store(math.atan2(dy,dx));
   const auto distance2=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));const auto root=stage6_boss_early_sqrt(distance2,m.precision);const auto speed=m.store(m.mul(root,m.c(0x6d21e0)));
   const auto cosine=math.cosine(angle);put(0x40,m.add(m.mul(cosine,m.q(speed)),q(0x40)));const auto sine=math.sine(angle);put(0x48,m.add(m.mul(sine,m.q(speed)),q(0x48)));
   if(p.difficulty==0)return;if(remainder(b.word(12),p.integers[2])==0)random_shot(true);if(remainder(b.word(12),p.integers[3])==0)random_shot(true);return;

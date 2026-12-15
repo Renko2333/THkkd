@@ -5,7 +5,7 @@ inline void Engine::phase20_sanae(){
     if(t.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f54);services.configure_phase(1,90,extra.boss_hp_multiplier*35000u,151);enemy().word(8,0);integer(0)=0;integer(1)=90000;}if(frame()<300)return;
     const auto tier=signed_word(enemy().word(0x14))>21000?0u:signed_word(enemy().word(0x14))>14000?1u:2u;
     if(tier==1&&signed_word(integer(1))>21000){integer(0)=0;clear_projectiles(pool,100);}else if(tier==2&&signed_word(integer(1))>14000){integer(0)=0;clear_projectiles(pool,100);}
-    const auto flash=[&](bool burst){effect(burst?14u:12u,{{0,255,0}});effect_at(burst?14u:13u,{{0,255,0}},player.quad(0x90),player.quad(0x98));};
+    const auto flash=[&](bool burst){effect(burst?14u:12u,{{0,255,0}});effect_at(burst?14u:13u,{{0,255,0}},player.position.x,player.position.y);};
     const auto emit=[&](unsigned count,std::uint32_t spacing,std::uint64_t speed,std::uint64_t angle,bool absolute=false){ex_boss_late_timeline_emit(pool,{{16,0,{{0,255,0}},0,255,1,41},enemy().quad(0x38),enemy().quad(0x40),count,constant(spacing),speed,angle,absolute?1u:0u,0},player,p,random,precision,math);};
     const auto pair=[&](std::uint64_t speed0,std::uint64_t speed1){emit(16,0x6d27f8,speed0,0);emit(16,0x6d27f8,speed1,constant(0x6d1ba0));};
     const auto lattice=[&](unsigned variant){const auto selected=random.integer_bits(variant==4?2u:5u,precision,true);

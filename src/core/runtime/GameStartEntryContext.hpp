@@ -1,5 +1,6 @@
 // scene99仅持既有生产上下文引用；原清零范围的未命名尾段独立保存。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/player/PlayerBomb.hpp"
@@ -46,7 +47,7 @@ struct GameStartEntryReplayContext {
  std::vector<Allocation> allocations;
 };
 struct GameStartEntryRefs {
- ObjectRecord<240>& player;EnemyPool& enemies;ProjectilePools& projectiles;ItemPool& items;
+ PlayerState& player;EnemyPool& enemies;ProjectilePools& projectiles;ItemPool& items;
  EffectPool& effects;EffectShake& shake;OptionsPool& options;OptionsContext& options_context;
  PlayerShotPools& shots;PlayerBombPool& bombs;PlayerShotFireContext& fire;
  DialogueState& dialogue;DialogueContext& dialogue_context;LifecycleContext& lifecycle;

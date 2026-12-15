@@ -1,5 +1,6 @@
 // 原5C50E0入口、阶段9..15及5E2635尾声；其余阶段由主侧组合。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossMiddleTimelinePhase9.hpp"
 #include "core/stages/ExBossMiddleTimelinePhase10.hpp"
@@ -11,7 +12,7 @@
 #include "core/stages/ExBossMiddleTimelinePhase14.hpp"
 #include "core/stages/ExBossMiddleTimelinePhase15.hpp"
 namespace kaikeidou {
-inline void ex_boss_middle_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const ObjectRecord<240>& player,
+inline void ex_boss_middle_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
     PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
     StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossMiddleTimelineServices& services,ObjectRecord<1200>& ex_vectors,Effect& effect_prefix){

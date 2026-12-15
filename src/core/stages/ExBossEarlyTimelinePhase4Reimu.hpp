@@ -21,7 +21,7 @@ inline void Engine::phase4_reimu(){
     }else if(period==50){effect(12,{{255,0,255}});costume(3);}
     else if(period==90){
         // 原横向差也减Boss纵坐标，保留这个坐标混用。
-        const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x40)));const auto dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x40)));
+        const auto dx=m.store(m.sub(m.q(player.position.x),q(0x40)));const auto dy=m.store(m.sub(m.q(player.position.y),q(0x40)));
         const auto start=m.store(m.sub(math.atan2(dy,dx),m.c(0x6d1860)));
         for(unsigned i=0;i<48;++i){
             const auto slot=allocate_projectile(pool,{2,1,{{255,0,255}},2,255,0,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));

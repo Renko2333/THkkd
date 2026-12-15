@@ -3,10 +3,10 @@
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase20_reimu(){
     if(t.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f2c);services.configure_phase(1,90,extra.boss_hp_multiplier*27000u,149);}
-    else if(t.frame==300){effect(12,{{255,0,0}});effect_at(13,{{255,0,0}},player.quad(0x90),player.quad(0x98));}
+    else if(t.frame==300){effect(12,{{255,0,0}});effect_at(13,{{255,0,0}},player.position.x,player.position.y);}
     if(frame()<340)return;
     if(t.frame==340){
-        real(0)=enemy().quad(0x38);real(1)=enemy().quad(0x40);real(2)=player.quad(0x90);real(3)=player.quad(0x98);integer(0)=100;integer(1)=90000;integer(2)=0;effect_at(14,{{255,0,0}},real(0),real(1));effect_at(14,{{255,0,0}},real(2),real(3));
+        real(0)=enemy().quad(0x38);real(1)=enemy().quad(0x40);real(2)=player.position.x;real(3)=player.position.y;integer(0)=100;integer(1)=90000;integer(2)=0;effect_at(14,{{255,0,0}},real(0),real(1));effect_at(14,{{255,0,0}},real(2),real(3));
         auto value=random.real_number(constant(0x6d1c60),precision);const auto angle0=m.store(m.mul(value,m.c(0x6d1950)));value=random.real_number(constant(0x6d1c60),precision);const auto angle1=m.store(m.mul(value,m.c(0x6d1950)));
         for(unsigned i=0;i<16;++i){const auto parent=static_cast<std::uint32_t>(allocate_projectile(pool,{1,0,{{255,0,0}},2,255,1,41}));if(parent!=0xffffffffu){auto b=bullet(parent);b.quad(0xa0,m.store(m.add(m.mul(m.i(i),m.c(0x6d27f8)),m.q(angle0))));b.quad(0xa8,constant(0x6d2710));
                 value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),m.q(real(2)))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xa8))),m.q(real(3)))));b.word(8,183);b.word(0x34,1);

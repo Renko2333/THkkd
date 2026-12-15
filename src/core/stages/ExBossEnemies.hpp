@@ -1,5 +1,6 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossEnemiesArithmetic.hpp"
 #include "core/stages/ExBossEnemiesEmitter.hpp"
@@ -9,7 +10,7 @@
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
-    ProjectilePools& pool,ObjectRecord<240>& player,PatternParameters& p,BossStageContext& context,
+    ProjectilePools& pool,PlayerState& player,PatternParameters& p,BossStageContext& context,
     const EnemyDamageContext& protection,Random& random,RandomPrecision precision,GameMath& math,ExBossEnemyServices& services){
     using namespace ex_boss_enemies_detail;
     const Arithmetic m{static_cast<unsigned>(precision)};
@@ -25,7 +26,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         auto value=math.cosine(angle);e.quad(0x38,m.store(m.add(m.mul(value,m.q(speed)),m.q(e.quad(0x38)))));
         value=math.sine(angle);e.quad(0x40,m.store(m.add(m.mul(value,m.q(speed)),m.q(e.quad(0x40)))));
         if(compare(m.add(m.q(center.quad(0x20)),m.c(0x6d1c18)),m.q(distance))<0){
-            e.word(0x14,0);player.word(0x10,player.word(0x10)+10u);services.kill_enemy(index);
+            e.word(0x14,0);player.score = player.score+10u;services.kill_enemy(index);
             p.integers[2]=140;p.reals[0]=constant(0x6b2620);p.reals[1]=0;
             center.quad(0x28,constant(0x6d18c0));pool.sound_triggers[18]=1;return;
         }

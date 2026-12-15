@@ -218,8 +218,8 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
         if (tint != 255u) q.set_bright(254, 254, 254);
         native_display_65cd00(ctx);
 
-        const double px = MotionTracker::read_f64(world.player.data.data() + 0x90);
-        const double py = MotionTracker::read_f64(world.player.data.data() + 0x98);
+        const double px = crt_sse2::real(world.player.position.x);
+        const double py = crt_sse2::real(world.player.position.y);
         const auto [pdx, pdy] = MotionTracker::step_coord(
             motion.player, px, py, world.lifecycle.character, world.options_context.weapon, continuous);
         q.set_motion(pdx, pdy);

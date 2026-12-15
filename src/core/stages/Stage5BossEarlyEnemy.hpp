@@ -1,11 +1,12 @@
 // 原敌90..93；93的状态表保留四次趋近、切换字段及成功分配后随机的原顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5BossEarlyArithmetic.hpp"
 #include "core/stages/Stage5BossEarlyEnemyPhases.hpp"
 #include "core/entities/EnemyPool.hpp"
 namespace kaikeidou {
-inline void update_stage5_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const ObjectRecord<240>&,
+inline void update_stage5_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState&,
  PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage5_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::size_t o){return m.q(e.quad(o));};const auto put=[&](std::size_t o,binary_float::Number v){e.quad(o,m.store(v));};
  const auto approach=[&](std::size_t o,std::uint64_t target,std::uint64_t divisor){e.quad(o,stage5_boss_early_approach(e.quad(o),target,divisor,m.precision));};

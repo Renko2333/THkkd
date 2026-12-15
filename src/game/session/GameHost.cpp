@@ -204,13 +204,13 @@ void GameHost::sync_video() {
 void GameHost::finish_frame() {
     if (skip_pixels) { ++frames; return; }
     if (always_hitbox && world_.menu.outer_scene == 100u && world_.lifecycle.scene == 0u &&
-        world_.player.word(0) != 1u && !(world_.lifecycle.scene == 1u && world_.lifecycle.practice == 0u)) {
+        world_.player.state != 1u && !(world_.lifecycle.scene == 1u && world_.lifecycle.practice == 0u)) {
         const U slow_bind = world_.gameplay.slow_binding;
         const std::int32_t slow_val = slow_bind < world_.scene.logical_input.size()
             ? static_cast<std::int32_t>(world_.scene.logical_input[slow_bind]) : 0;
         if (slow_val <= 0) {
-            const double px = MotionTracker::read_f64(world_.player.data.data() + 0x90);
-            const double py = MotionTracker::read_f64(world_.player.data.data() + 0x98);
+            const double px = crt_sse2::real(world_.player.position.x);
+            const double py = crt_sse2::real(world_.player.position.y);
             const double sx = MotionTracker::read_f64(world_.shake.data.data() + 0x18);
             const double sy = MotionTracker::read_f64(world_.shake.data.data() + 0x10);
             const int om = render_queue.mode, oa = render_queue.alpha;

@@ -210,11 +210,11 @@ void GameSession::apply_resources() {
     auto& s = tape_.run;
     auto& player = world_.player;
     player = initial_player_;
-    player.word(0x14,s.lives);
-    player.word(0x18,s.bombs);
-    player.word(8,s.power);
-    player.word(0x1c,s.oxygen);
-    player.word(0x20,s.hydrogen);
+    player.lives = s.lives;
+    player.bombs = s.bombs;
+    player.power = s.power;
+    player.oxygen = s.oxygen;
+    player.hydrogen = s.hydrogen;
     world_.shots = {};
     world_.options = initial_options_;
     reset_player_options(world_.options,player,world_.options_context,0,item_pickup_detail::power_level(s.power,24));
@@ -260,8 +260,8 @@ bool GameSession::prepare_section() {
     if (bubble(l.stage,l.part,l.subphase)) {
         for (auto& circle : world_.projectiles.secondary) {
             if (circle.word(0) == 1 && !circle.word(0x48) && circle.quad(0x28)) {
-                world_.player.quad(0x90,circle.quad(0x10));
-                world_.player.quad(0x98,circle.quad(0x18));
+                world_.player.position.x = circle.quad(0x10);
+                world_.player.position.y = circle.quad(0x18);
                 break;
             }
         }

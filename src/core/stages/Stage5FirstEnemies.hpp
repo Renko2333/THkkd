@@ -1,11 +1,12 @@
 // 原敌79..84；背景、玩家与参数按服务返回后的原顺序重读。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5FirstArithmetic.hpp"
 #include "core/stages/Stage5FirstEmitter.hpp"
 #include "core/stages/StageResourceContext.hpp"
 namespace kaikeidou {
-inline void update_stage5_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const ObjectRecord<240>& player,
+inline void update_stage5_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
  PatternParameters& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage5_first_detail;const Arithmetic m{static_cast<unsigned>(precision)};const auto c=[](std::uint32_t a){return constant(a);};const auto q=[&](std::size_t o){return m.q(e.quad(o));};const auto put=[&](std::size_t o,binary_float::Number n){e.quad(o,m.store(n));};
  const auto age=[&](){return signed_word(e.word(12));};const auto pick=[&](std::array<std::uint32_t,6> v){return stage5_first_pick_integer(p.difficulty,v);};const auto real=[&](std::array<std::uint64_t,6> v){return stage5_first_pick_real(p.difficulty,v);};
@@ -13,7 +14,7 @@ inline void update_stage5_first_enemy(std::uint32_t behavior,Enemy& e,Projectile
  const auto spawn69=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t last){auto index=allocate_projectile(pool,{kind,1,color,0,255,1,41});if(index!=-1){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.quad(0x40,e.quad(0x38));b.quad(0x48,e.quad(0x40));b.word(8,69);b.word(0x7c,e.word(12)+last);b.word(0x34,1);}};
  if(behavior==79){
   if(age()>=1900){stage5_first_ease(e,0x38,background.reals[5],c(0x6b25f8),m.precision);stage5_first_ease(e,0x40,background.reals[6],c(0x6b25f8),m.precision);if(e.word(12)==1990)e.word(0,0);}
-  else if(age()>=50){if(remainder(e.word(12),p.integers[3])==0){auto index=allocate_projectile(pool,{2,1,{{e.word(0x80),e.word(0x84),e.word(0x88)}},2,255,1,41});if(index!=-1){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.quad(0x40,e.quad(0x38));b.quad(0x48,e.quad(0x40));b.word(8,68);b.word(0x78,180);b.word(0x7c,2360);b.quad(0xa0,m.store(m.div(m.sub(m.q(player.quad(0x90)),q(0x38)),m.i(b.word(0x78)))));b.quad(0xa8,m.store(m.div(m.sub(m.q(player.quad(0x98)),q(0x40)),m.i(b.word(0x78)))));b.word(0x34,1);}}
+  else if(age()>=50){if(remainder(e.word(12),p.integers[3])==0){auto index=allocate_projectile(pool,{2,1,{{e.word(0x80),e.word(0x84),e.word(0x88)}},2,255,1,41});if(index!=-1){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.quad(0x40,e.quad(0x38));b.quad(0x48,e.quad(0x40));b.word(8,68);b.word(0x78,180);b.word(0x7c,2360);b.quad(0xa0,m.store(m.div(m.sub(m.q(player.position.x),q(0x38)),m.i(b.word(0x78)))));b.quad(0xa8,m.store(m.div(m.sub(m.q(player.position.y),q(0x40)),m.i(b.word(0x78)))));b.word(0x34,1);}}
    if(remainder(e.word(12),p.integers[4])==0&&signed_word(p.difficulty)>=1){const auto spacing=real({{c(0x6d19c0),c(0x6d19c0),c(0x6d18e0),c(0x6d1cf0),0,0}});const auto count=pick({{4,4,5,7,0,0}});emit(10,{{e.word(0x80),e.word(0x84),e.word(0x88)}},0,count,spacing,c(0x6d1b28),0,0,1,1);}
   }else{stage5_first_ease(e,0x38,e.quad(0xa8),c(0x6d1a40),m.precision);stage5_first_ease(e,0x40,e.quad(0xb0),c(0x6d1a40),m.precision);}return;
  }

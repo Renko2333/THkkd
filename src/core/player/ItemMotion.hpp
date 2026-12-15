@@ -1,5 +1,6 @@
 // 恢复 0x005e2c70..0x005e3368 的完整道具移动，保留吸附触发、逐槽输入读取与 double 写回顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/math/GameMath.hpp"
@@ -27,10 +28,10 @@ inline std::uint64_t difference(std::uint64_t left, std::uint64_t right, unsigne
     auto second = binary_float::binary64(right); second.negative = !second.negative;
     return binary_float::to_binary64(binary_float::add(binary_float::binary64(left), second, precision));
 }
-inline void homing(Item& item, const ObjectRecord<240>& player, std::uint64_t speed, GameMath& functions, unsigned precision) {
+inline void homing(Item& item, const PlayerState& player, std::uint64_t speed, GameMath& functions, unsigned precision) {
     using namespace binary_float;
-    const auto dx = difference(player.quad(0x90), item.quad(0x18), precision);
-    const auto dy = difference(player.quad(0x98), item.quad(0x20), precision);
+    const auto dx = difference(player.position.x, item.quad(0x18), precision);
+    const auto dy = difference(player.position.y, item.quad(0x20), precision);
     const auto angle = to_binary64(functions.atan2(dy, dx));
     const auto horizontal = multiply(functions.cosine(angle), binary64(speed), precision);
     item.quad(0x18, to_binary64(add(horizontal, binary64(item.quad(0x18)), precision)));
@@ -54,21 +55,21 @@ inline void free_motion(Item& item, unsigned precision) {
     if (crt_sse2::real(item.quad(0x20)) > 480.) item.word(0, 0);
 }
 }
-inline void update_item_motion(ItemPool& pool, const ObjectRecord<240>& player, const ItemMotionContext& context,
+inline void update_item_motion(ItemPool& pool, const PlayerState& player, const ItemMotionContext& context,
     ItemMotionInput& input, GameMath& functions, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const bool respawn = player.word(0) == 2 && item_motion_detail::signed_word(player.word(4)) < 40;
+    const bool respawn = player.state == 2 && item_motion_detail::signed_word(player.stateTicks) < 40;
     for (auto& item : pool.items) {
         if (item.word(0) == 0) continue;
         if (!respawn && item.word(0xc) == 0) {
-            const auto threshold = item_motion_detail::signed_word(player.word(0x1c) + player.word(0x20));
-            if (static_cast<double>(threshold) < crt_sse2::real(player.quad(0x98))) {
-                const auto dx = binary64(item_motion_detail::difference(player.quad(0x90), item.quad(0x18), working));
-                const auto dy = binary64(item_motion_detail::difference(player.quad(0x98), item.quad(0x20), working));
+            const auto threshold = item_motion_detail::signed_word(player.oxygen + player.hydrogen);
+            if (static_cast<double>(threshold) < crt_sse2::real(player.position.y)) {
+                const auto dx = binary64(item_motion_detail::difference(player.position.x, item.quad(0x18), working));
+                const auto dy = binary64(item_motion_detail::difference(player.position.y, item.quad(0x20), working));
                 const auto kind = item.word(8);
                 if (kind >= item_absorption_radius_bits.size()) THKKD_THROW((std::out_of_range("Item absorption kind outside recovered radius table")));
-                const auto radius = binary64(to_binary64(add(binary64(player.quad(0xd0)), binary64(item_absorption_radius_bits[kind]), working)));
+                const auto radius = binary64(to_binary64(add(binary64(player.attractionRadius), binary64(item_absorption_radius_bits[kind]), working)));
                 const auto slow = input.read_counter(context.slow_binding);
                 const auto distance_squared = add(multiply(dx, dx, working), multiply(dy, dy, working), working);
                 auto radius_squared = multiply(radius, radius, working);

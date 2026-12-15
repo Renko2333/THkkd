@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExBossMiddleTimelineServices.hpp"
 #include "core/stages/ExBossMiddleTimelineArithmetic.hpp"
 #include "core/stages/ExBossMiddleTimelineEmission.hpp"
@@ -16,7 +17,7 @@
 #include "core/stages/ExBossMiddleTimelineColoredEffect.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 struct Engine{
-    StageTimeline& t;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const ObjectRecord<240>& player;
+    StageTimeline& t;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const PlayerState& player;
     PatternParameters& p;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
     StagePatternContext& extra;Stage3BossTimelineContext& extended;EnemyDeathContext& death;const std::uint32_t& character;
     Random& random;RandomPrecision precision;GameMath& math;ExBossMiddleTimelineServices& services;
@@ -34,7 +35,7 @@ struct Engine{
     void target(std::uint32_t y=0x6d1a90,std::uint32_t rate=0x6d1ae8){enemy().word(8,17);enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(y));enemy().quad(0xb8,constant(rate));enemy().quad(0xc0,constant(rate));}
     void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().quad(0x40),x=enemy().quad(0x38);const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}
     void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}
-    void move_target(std::uint32_t y_base=0x6d1d50,std::uint32_t y_random=0x6d2028){enemy().quad(0xa8,player.quad(0x90));const auto y=random.real_number(constant(y_random),precision);put(0xb0,m.add(m.mul(y,m.c(0x6d1960)),m.c(y_base)));if(compare(m.c(0x6d21f0),q(0xa8))>0)enemy().quad(0xa8,constant(0x6d21f0));else if(compare(m.c(0x6d2fa0),q(0xa8))<0)enemy().quad(0xa8,constant(0x6d2fa0));const auto x=random.real_number(constant(0x6d1aa8),precision);put(0xa8,m.add(m.add(x,m.c(0x6d1b58)),q(0xa8)));}
+    void move_target(std::uint32_t y_base=0x6d1d50,std::uint32_t y_random=0x6d2028){enemy().quad(0xa8,player.position.x);const auto y=random.real_number(constant(y_random),precision);put(0xb0,m.add(m.mul(y,m.c(0x6d1960)),m.c(y_base)));if(compare(m.c(0x6d21f0),q(0xa8))>0)enemy().quad(0xa8,constant(0x6d21f0));else if(compare(m.c(0x6d2fa0),q(0xa8))<0)enemy().quad(0xa8,constant(0x6d2fa0));const auto x=random.real_number(constant(0x6d1aa8),precision);put(0xa8,m.add(m.add(x,m.c(0x6d1b58)),q(0xa8)));}
     std::uint32_t orbit_child(std::uint32_t parent,unsigned i,std::array<std::uint32_t,3> color,unsigned variant,bool second,unsigned delayed=1,unsigned kind=1,std::uint32_t radius_address=0){
         const auto slot=static_cast<std::uint32_t>(allocate_projectile(pool,{kind,2,color,0,255,delayed,41}));if(slot==0xffffffffu)return slot;
         auto b=bullet(slot);b.word(0x78,parent);b.word(0x7c,i);b.quad(0xa0,m.store(m.mul(m.i(b.word(0x7c)),m.c(variant==10?0x6d27f8:0x6d22d8))));

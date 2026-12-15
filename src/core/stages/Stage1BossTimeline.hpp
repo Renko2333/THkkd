@@ -1,5 +1,6 @@
 // 一面关底完整6941C0..6967D1；场景服务保留原调用边界，弹池失败写入映射副弹池末尾。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -23,7 +24,7 @@ struct BulletView {
 };
 }
 inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,const ObjectRecord<240>& player,PatternParameters& parameters,BossPhaseContext& phase,
+    EffectPool& effects,const PlayerState& player,PatternParameters& parameters,BossPhaseContext& phase,
     BossStageContext& context,StagePatternContext& extra,EnemyDeathContext& death,
     Random& random,GameMath& math,RandomPrecision precision,StageBossServices& services){
     using namespace binary_float;using namespace stage1_boss_detail;
@@ -41,15 +42,15 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
     const auto set_frame=[&](std::uint32_t value){timeline.frame=value;parameters.game_frame=value;};
     const auto effect=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,bool red=false){const auto color=services.color(red?255u:0u,red?0u:255u,0);allocate_effect(effects,projectiles.sound_triggers,{kind,color,x,y});};
     const auto transition=[&](std::uint64_t x,std::uint64_t y){effect(12,x,y);enemy.word(0x2c,3);enemy.word(0x30,0);enemy.word(0x34,0);};
-    const auto emit=[&](const ProjectileEmission& input){emit_projectiles(projectiles,input,player.quad(0x90),player.quad(0x98),parameters,random,precision,math);};
+    const auto emit=[&](const ProjectileEmission& input){emit_projectiles(projectiles,input,player.position.x,player.position.y,parameters,random,precision,math);};
     const auto wave=[&](std::int64_t remainder,bool second){
         constexpr std::array<std::uint32_t,8> widths{{0,1,2,3,3,2,1,0}};
         if(remainder>=0&&remainder<8)ints[2]=widths[static_cast<std::size_t>(remainder)];
         else if(remainder>=14&&remainder<22)ints[2]=widths[static_cast<std::size_t>(remainder-14)];
         if(!second){if(remainder==0||remainder==14)ints[1]=random.integer_bits(40,precision,true)+250;}
         else if(remainder==0){
-            const auto dx=to_binary64(sub(binary64(player.quad(0x90)),binary64(enemy.quad(0x38))));
-            const auto dy=to_binary64(sub(binary64(player.quad(0x98)),binary64(enemy.quad(0x40))));
+            const auto dx=to_binary64(sub(binary64(player.position.x),binary64(enemy.quad(0x38))));
+            const auto dy=to_binary64(sub(binary64(player.position.y),binary64(enemy.quad(0x40))));
             const auto aim=to_binary64(add(rad(to_binary64(math.atan2(dy,dx))),n(0x6d1858),bits));
             const auto factor=real_pick({{c(0x6d1868),c(0x6d19d8),c(0x6d1f50),c(0x6d1868),0,0}});
             parameters.reals[0]=to_binary64(add(multiply(binary64(factor),integer(ints[3]),bits),binary64(aim),bits));
@@ -82,7 +83,7 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
         }else{
             if(remainder<8||(remainder>13&&remainder<22))wave(remainder,false);
             if(remainder==signed_word(pick({{148,112,26,8,0,0}}))&&++ints[0]==2){
-                ints[0]=0;enemy.word(0xc,0);auto target=player.quad(0x90);
+                ints[0]=0;enemy.word(0xc,0);auto target=player.position.x;
                 if(host(target)<host(c(0x6d1d00)))target=c(0x6d1d00);else if(host(target)>host(c(0x6d23a0)))target=c(0x6d23a0);
                 if(host(enemy.quad(0x38))<=host(target))enemy.quad(0xa8,to_binary64(sub(add(random.real_number(c(0x6d1a90),precision),binary64(enemy.quad(0x38)),bits),n(0x6d1a40))));
                 else enemy.quad(0xa8,to_binary64(add(sub(binary64(enemy.quad(0x38)),random.real_number(c(0x6d1a90),precision)),n(0x6d1a40),bits)));
@@ -109,7 +110,7 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
             if(timeline.frame==138){enemy.word(0xc,0);enemy.quad(0xa8,c(0x6d1828));enemy.quad(0xb0,c(0x6d1aa8));}
             else if(cycle==6&&signed_word(parameters.difficulty)>=2){
                 const bool right=host(enemy.quad(0x38))>=192.;const auto x=c(right?0x6d3190:0x6d1e20),angle=right?c(0x6d1860):0;
-                const auto offset=integer((4-parameters.difficulty)<<6);const auto base=to_binary64(host(player.quad(0x98))>=host(c(0x6d1af0))?sub(binary64(player.quad(0x98)),offset):add(offset,binary64(player.quad(0x98)),bits));
+                const auto offset=integer((4-parameters.difficulty)<<6);const auto base=to_binary64(host(player.position.y)>=host(c(0x6d1af0))?sub(binary64(player.position.y),offset):add(offset,binary64(player.position.y),bits));
                 const auto y=to_binary64(sub(add(random.real_number(c(0x6d1ae8),precision),binary64(base),bits),n(0x6d1a40)));
                 for(unsigned i=0;i<=12;++i){ints[0]=i*6;ints[1]=i*6+1;emit({{11,1,{{0,255,0}},2,255,0,41},x,y,1,0,c(0x6d3188),angle,1,2});}
             }else if(cycle==16){
@@ -157,8 +158,8 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
             const auto orbit=[&](bool second){
                 const auto slot=allocate_projectile(projectiles,{10,2,second?std::array<std::uint32_t,3>{{200,0,0}}:std::array<std::uint32_t,3>{{0,200,0}},0,255,1,41});BulletView b{projectiles,slot};
                 b.quad(0xa0,to_binary64(multiply(random.real_number(c(0x6d1c60),precision),n(0x6d1950),bits)));b.quad(0xa8,c(0x6d1868));
-                b.quad(0x40,to_binary64(add(multiply(math.cosine(b.quad(0xa0)),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.quad(0x90):enemy.quad(0x38)),bits)));
-                b.quad(0x48,to_binary64(add(multiply(math.sine(b.quad(0xa0)),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.quad(0x98):enemy.quad(0x40)),bits)));
+                b.quad(0x40,to_binary64(add(multiply(math.cosine(b.quad(0xa0)),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.position.x:enemy.quad(0x38)),bits)));
+                b.quad(0x48,to_binary64(add(multiply(math.sine(b.quad(0xa0)),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.position.y:enemy.quad(0x40)),bits)));
                 b.quad(0x50,to_binary64(multiply(math.cosine(b.quad(0xa0)),n(0x6d1868),bits)));
                 const auto sine=to_binary64(multiply(math.sine(b.quad(0xa0)),n(0x6d1868),bits));const auto scale=add(random.real_number(c(0x6d1aa8),precision),n(0x6d1960),bits);
                 b.quad(0x58,to_binary64(multiply(multiply(scale,binary64(sine),bits),n(0x6a7708),bits)));b.quad(0x60,to_binary64(math.atan2(b.quad(0x58),b.quad(0x50))));b.word(8,second?162u:161u);

@@ -1,5 +1,6 @@
 // 二面关底67AA90..67B737，保留入口Boss槽缓存、阶段写入及资源调用顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -18,14 +19,23 @@ template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& targe
 }
 }
 inline void stage2_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,ObjectRecord<240>& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
+    EffectPool& effects,PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
     StagePatternContext& extra,EnemyDeathContext& death,StageResourceContext& resources,
     RandomPrecision precision,StageBossServices& services,StageResourceServices& platform){
     using namespace stage2_boss_detail;const auto bits=static_cast<unsigned>(precision);
     const auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
-    const auto next_quad=[&](std::size_t offset,std::uint64_t value){
-        if(boss==79)player.quad(offset,value);else enemies.enemies.at(boss==0xffffffffu?0:boss+1).quad(offset,value);
+    const auto set_next_pair = [&](std::uint64_t x, std::uint64_t y) {
+        if (boss == enemies.enemies.size() - 1) {
+            player.state = std::uint32_t(x);
+            player.stateTicks = std::uint32_t(x >> 32);
+            player.power = std::uint32_t(y);
+            player.reserved = std::uint32_t(y >> 32);
+            return;
+        }
+        auto& next = enemies.enemies.at(boss + 1);
+        next.quad(0, x);
+        next.quad(8, y);
     };
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[p.difficulty<6?p.difficulty:3];};
     const auto real=[&](std::array<std::uint64_t,6> values){return values[p.difficulty<6?p.difficulty:3];};
@@ -84,7 +94,7 @@ inline void stage2_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
             switch(p.difficulty){case 0:copy_name(context.spell_name,name_6c69f4);break;case 1:copy_name(context.spell_name,name_6c6a14);break;case 2:copy_name(context.spell_name,name_6c6a34);break;case 3:copy_name(context.spell_name,name_6c6a50);break;}
             const auto hp=pick({{10000,10000,8500,9000,0,0}})*extra.boss_hp_multiplier;
             const auto seconds=pick({{40,40,48,48,0,0}});services.configure_phase(1,seconds,hp,19);
-            if(signed_word(p.difficulty)<=1){enemy().word(8,39);enemy().word(0x80,0);enemy().word(0x84,pick({{40,90,20,20,0,0}}));enemy().quad(0xa8,c(0x6d1de0));next_quad(0,c(0x6d2100));next_quad(8,c(0x6d1f08));}
+            if(signed_word(p.difficulty)<=1){enemy().word(8,39);enemy().word(0x80,0);enemy().word(0x84,pick({{40,90,20,20,0,0}}));enemy().quad(0xa8,c(0x6d1de0));set_next_pair(c(0x6d2100), c(0x6d1f08));}
             else if(p.difficulty==2){enemy().word(8,40);enemy().word(0x80,0);enemy().quad(0xa8,0);enemy().quad(0xb0,0);}
             else{enemy().word(8,41);enemy().word(0x80,0);enemy().quad(0xa8,0);}
         }

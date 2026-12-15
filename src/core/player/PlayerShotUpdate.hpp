@@ -1,5 +1,6 @@
 // 恢复 0x005c4580、通用及七个武器更新函数和 0x00643be0 目标检查。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerShotPools.hpp"
 #include "core/player/OptionsPool.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -78,7 +79,7 @@ inline void update_5c25e0(PlayerShotPools& pools, RandomPrecision precision) {
     }
 }
 inline void update_5c2c50(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
-    RandomPrecision precision, GameMath& functions, const Enemy* enemy_prefix = nullptr, const ObjectRecord<240>* enemy_suffix = nullptr) {
+    RandomPrecision precision, GameMath& functions, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
     const Arithmetic m{static_cast<unsigned>(precision)};
     for (std::size_t group = 0; group < 4; ++group) {
         auto& option = options.options[group];
@@ -117,7 +118,7 @@ inline void update_5c2c50(PlayerShotPools& pools, OptionsPool& options, const En
 }
 }
 inline void update_player_shots(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
-    const OptionsContext& context, RandomPrecision precision, GameMath& functions, const Enemy* enemy_prefix = nullptr, const ObjectRecord<240>* enemy_suffix = nullptr) {
+    const OptionsContext& context, RandomPrecision precision, GameMath& functions, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
     using namespace player_shot_detail;
     update_common(pools, precision);
     switch (context.character * 10u + context.weapon) {

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "game/replay/Replay.hpp"
 #include "core/frontend/SaveData.hpp"
 #include "core/player/OptionsPool.hpp"
@@ -70,7 +71,7 @@ private:
     ReplayData indexed_;
     SaveData previous_{};
     std::uint32_t previous_seed_ = 0;
-    ObjectRecord<240> initial_player_{};
+    PlayerState initial_player_{};
     OptionsPool initial_options_{};
     unsigned captured_ = 0;
     unsigned selected_ = 0, last_stage_ = 0;

@@ -1,5 +1,6 @@
 // 原5C50E0入口及阶段0..8；完整26阶段分派由主侧组合。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossEarlyTimelineNormals.hpp"
 #include "core/stages/ExBossEarlyTimelinePhase2.hpp"
@@ -8,7 +9,7 @@
 #include "core/stages/ExBossEarlyTimelinePhase7.hpp"
 #include "core/stages/ExBossEarlyTimelinePhase8.hpp"
 namespace kaikeidou {
-inline void ex_boss_early_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const ObjectRecord<240>& player,
+inline void ex_boss_early_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
     PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
     StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossEarlyTimelineServices& services,PlayerShotFireInput& input,

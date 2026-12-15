@@ -1,5 +1,6 @@
 // EX关底阶段0..8余下普通弹140..145与副弹146/149/151。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossEarlyFinalArithmetic.hpp"
 #include "core/stages/ExBossEarlyFinalRecords.hpp"
@@ -8,7 +9,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,ObjectRecord<240>& player,PatternParameters& p,const BossPhaseContext& phase,BossStageContext& boss,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,PatternParameters& p,const BossPhaseContext& phase,BossStageContext& boss,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace ex_boss_early_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==146||behavior==149||behavior==151;
  PoolRecord b{pool,(secondary?0xa8ce60u:0xa8e660u)+index*(secondary?192u:240u),&player};
@@ -20,7 +21,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
   if(b.word(72)==1){
    ex_boss_early_final_ease(b,32,b.quad(40),constant(behavior==146?0x6d1898:0x6d1a40),m.precision);
    if(behavior==146)return;
-   const auto dx=m.store(m.sub(m.q(player.quad(144)),q(16))),dy=m.store(m.sub(m.q(player.quad(152)),q(24)));
+   const auto dx=m.store(m.sub(m.q(player.position.x),q(16))),dy=m.store(m.sub(m.q(player.position.y),q(24)));
    const auto angle=m.store(math.atan2(dy,dx));
    const auto squared=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));
    auto distance=ex_boss_early_final_sqrt(squared,m.precision);const auto speed=m.store(m.mul(distance,behavior==149?m.c(0x6d1aa0):m.q(p.reals[1])));
@@ -46,7 +47,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
    trig=math.sine(target.quad(168));target.quad(72,m.store(m.add(m.mul(trig,m.q(target.quad(160))),m.c(0x6d1af0))));target.quad(96,m.store(m.add(m.q(target.quad(168)),m.c(0x6d1b60))));
   }};
   if(!remainder(b.word(12),6)){const auto radius=m.store(m.add(random.real_number(constant(0x6d2858),precision),m.c(0x6d1a90)));ring(radius,false);}
-  if(!remainder(b.word(12),36)){const auto dx=m.sub(m.q(player.quad(144)),m.c(0x6d19f0)),dy=m.sub(m.q(player.quad(152)),m.c(0x6d1af0));auto radius=m.store(ex_boss_early_final_sqrt(m.store(m.add(m.mul(dx,dx),m.mul(dy,dy))),m.precision));if(crt_sse2::real(radius)<c(0x6d1a90))radius=m.store(m.add(random.real_number(constant(0x6d2858),precision),m.c(0x6d1a90)));ring(radius,true);}return;
+  if(!remainder(b.word(12),36)){const auto dx=m.sub(m.q(player.position.x),m.c(0x6d19f0)),dy=m.sub(m.q(player.position.y),m.c(0x6d1af0));auto radius=m.store(ex_boss_early_final_sqrt(m.store(m.add(m.mul(dx,dx),m.mul(dy,dy))),m.precision));if(crt_sse2::real(radius)<c(0x6d1a90))radius=m.store(m.add(random.real_number(constant(0x6d2858),precision),m.c(0x6d1a90)));ring(radius,true);}return;
  }
  if(behavior==141){auto trig=math.cosine(b.quad(168));put(64,m.add(m.mul(trig,q(160)),m.c(0x6d19f0)));trig=math.sine(b.quad(168));put(72,m.add(m.mul(trig,q(160)),m.c(0x6d1af0)));put(96,m.add(q(168),m.c(0x6d1b60)));put(168,m.add(q(168),m.q(p.reals[0])));if(value(168)>c(0x6d1b60))b.word(0,0);return;}
  if(behavior==142){

@@ -1,9 +1,10 @@
 // 游戏帧只持启动/菜单已拥有对象的引用；保持既有时间轴和服务的分组接口。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/runtime/GameStartEntryContext.hpp"
 namespace kaikeidou {
 struct GameplayFrameWorldView {
- ObjectRecord<240>& player;EnemyPool& enemies;ProjectilePools& projectiles;ItemPool& items;EffectPool& effects;EffectShake& shake;
+ PlayerState& player;EnemyPool& enemies;ProjectilePools& projectiles;ItemPool& items;EffectPool& effects;EffectShake& shake;
  OptionsPool& options;OptionsContext& options_context;PlayerShotPools& shots;
  struct Boss {BossAllocationContext& allocation;BossPhaseContext& phase;BossPresentationContext& presentation;BossStageContext& stage;EnemyDeathContext& death;EnemyDamageContext& protection;SaveData& savedata;} boss;
  struct Action {PlayerBombPool& bombs;StagePatternContext& stage;} action;

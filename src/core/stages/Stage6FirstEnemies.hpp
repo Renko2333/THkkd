@@ -1,11 +1,12 @@
 // 原六面首段敌99..103；两路发射保留独立随机、参数与玩家坐标重读。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6FirstArithmetic.hpp"
 #include "core/stages/Stage6FirstEmitter.hpp"
 #include "core/entities/BossStageContext.hpp"
 namespace kaikeidou {
-inline void update_stage6_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const ObjectRecord<240>& player,
+inline void update_stage6_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
  PatternParameters& p,const BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_first_detail;const Arithmetic m{static_cast<unsigned>(precision)};const auto q=[&](std::size_t off){return m.q(e.quad(off));};const auto put=[&](std::size_t off,binary_float::Number v){e.quad(off,m.store(v));};const auto value=[&](std::size_t off){return crt_sse2::real(e.quad(off));};
  const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){const auto y=e.quad(0x40),x=e.quad(0x38);stage6_first_emit(pool,{{kind,0,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,configuration},player,p,random,precision,math);};

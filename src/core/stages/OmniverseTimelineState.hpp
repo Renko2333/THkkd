@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StageBossServices.hpp"
@@ -16,7 +17,7 @@
 #include "core/shared/EffectUpdate.hpp"
 namespace kaikeidou {
 struct OmniverseTimelineState{
- StageTimeline& timeline;EnemyPool& enemies;ProjectilePools& projectiles;EffectPool& effects;ObjectRecord<240>& player;
+ StageTimeline& timeline;EnemyPool& enemies;ProjectilePools& projectiles;EffectPool& effects;PlayerState& player;
  const OptionsPool& options;const PlayerShotPools& player_shots;ItemPool& items;PatternParameters& parameters;
  BossPhaseContext& phase;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& boss;
  StagePatternContext& extra;BossPresentationContext& presentation;LifecycleContext& lifecycle;Stage6RuntimeContext& runtime;EffectShake& shake;

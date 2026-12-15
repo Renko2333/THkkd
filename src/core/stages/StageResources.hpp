@@ -1,5 +1,6 @@
 // 完整60ECB0背景切换与60E900视频控制；资源返回句柄及回调后的状态重读保持原序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/BackgroundMesh.hpp"
 #include "core/math/Random.hpp"
 #include "core/player/OptionsMotion.hpp"
@@ -20,7 +21,7 @@ inline void control_stage_movies(std::uint32_t mode,StageResourceContext& c,Stag
     default:break;
     }
 }
-inline void change_stage_resources(std::uint32_t stage,StageResourceContext& c,BackgroundMeshPool& pool,const ObjectRecord<240>& player,
+inline void change_stage_resources(std::uint32_t stage,StageResourceContext& c,BackgroundMeshPool& pool,const PlayerState& player,
     Random& random,RandomPrecision precision,GameMath& math,StageResourceServices& services){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const options_motion_detail::Arithmetic m{bits};
     const auto set=[&](unsigned i,double value){c.reals[i]=crt_sse2::bits(value);};
@@ -57,8 +58,8 @@ inline void change_stage_resources(std::uint32_t stage,StageResourceContext& c,B
         set(10,1.);set(11,1.);set(12,1.);load(0,"dat/img/back/back510.jpg");load(1,"dat/img/back/back002.png");load(2,"dat/img/back/back520.bmp");break;}
     case 5:{pool.count=0;auto handle=services.load_graph("dat/img/back/back600.png",0);mesh(handle,2,800.,500.,-500.,-700.,324.,-40.,3);
         handle=services.load_graph("dat/img/back/back601.png",0);for(double x:{-476.,-276.,-76.,124.,524.,724.,924.,1124.})mesh(handle,2,800.,500.,-500.,-700.,x,-40.,3);
-        c.reals[0]=m.store(m.sub(m.n(192.),m.mul(m.sub(m.q(player.quad(0x90)),m.n(192.)),m.n(1.2))));c.reals[1]=options_detail::stored_bits(c.reals[0]);set(4,-150.);
-        c.reals[2]=m.store(m.sub(m.q(c.reals[4]),m.mul(m.sub(m.q(player.quad(0x98)),m.n(224.)),m.n(.02))));c.reals[3]=options_detail::stored_bits(c.reals[2]);
+        c.reals[0]=m.store(m.sub(m.n(192.),m.mul(m.sub(m.q(player.position.x),m.n(192.)),m.n(1.2))));c.reals[1]=options_detail::stored_bits(c.reals[0]);set(4,-150.);
+        c.reals[2]=m.store(m.sub(m.q(c.reals[4]),m.mul(m.sub(m.q(player.position.y),m.n(224.)),m.n(.02))));c.reals[3]=options_detail::stored_bits(c.reals[2]);
         load(1,"dat/img/back/back002.png");load(2,"dat/img/back/back520.bmp");load(3,"dat/img/back/back610.jpg");load(4,"dat/img/back/back510.jpg");load(5,"dat/img/back/back410.jpg");load(6,"dat/img/back/back411.jpg");set(1,0.);sine_scaled(2,1,192.);break;}
     case 6:{load(0,"dat/img/back/back700.png");load(5,"dat/img/back/back700.png");set(0,0.);set(1,-768.);
         c.integers[0]=0u-random.integer_bits(300,precision,true);c.integers[1]=0u-random.integer_bits(300,precision,true);c.integers[2]=60;c.integers[3]=random.integer_bits(5,precision,true);

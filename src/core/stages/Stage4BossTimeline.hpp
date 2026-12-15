@@ -1,5 +1,6 @@
 // 原68D980..692121完整十一阶段，保留Boss入口槽缓存及角色选择。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -15,7 +16,7 @@
 #include "core/stages/Stage4BossTimelineArithmetic.hpp"
 namespace kaikeidou {
 inline void stage4_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
- EffectPool& effects,ObjectRecord<240>& player,PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,BossStageContext& context,
+ EffectPool& effects,PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,BossStageContext& context,
  StagePatternContext& extra,Stage3BossTimelineContext& extended,Stage4PatternContext& stage4,EnemyDeathContext& death,StageResourceContext& resources,
  const std::uint32_t& character,Random& random,RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
  (void)resources;(void)platform;using namespace stage4_boss_timeline_detail;using Number=binary_float::Number;
@@ -35,7 +36,7 @@ inline void stage4_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
  const auto spawn=[&](unsigned rgb,std::uint32_t kind=22,std::uint32_t sound=41,std::uint32_t delayed=1,std::int32_t group=1,std::uint32_t blend=0){return allocate_projectile(projectiles,{kind,group,colors(rgb),blend,255,delayed,sound});};
  const auto bullet=[&](std::uint32_t slot){return BulletView{projectiles,slot*240u};};
  const auto r=[&](std::size_t offset){return m.q(enemy().quad(offset));};const auto w=[&](std::size_t offset,Number v){enemy().quad(offset,m.store(v));};
- const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player.quad(0x90),player.quad(0x98),p,random,precision,math);};
+ const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player.position.x,player.position.y,p,random,precision,math);};
  switch(timeline.subphase){
  case 0:
   if(timeline.frame==1){integer(0)=who({{255,64,64}});integer(1)=who({{64,64,255}});integer(2)=who({{64,255,64}});
@@ -101,13 +102,13 @@ inline void stage4_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
    else if(timeline.frame==121){integer(3)=60;integer(4)=120;integer(5)=pick({{1,2,2,7,0,0}});integer(8)=pick({{1,1,2,7,0,0}});integer(6)=pick({{16,12,12,33,0,0}});integer(7)=pick({{17,17,21,41,0,0}});
     for(unsigned ring=0;ring<2;++ring){if(ring&&signed_word(p.difficulty)<2)break;const auto count_slot=ring?8u:5u;
      for(std::uint32_t i=0;signed_word(i)<=signed_word(integer(count_slot));++i){auto slot=spawn(0);if(slot!=-1){integer((ring?30u:20u)+i)=static_cast<std::uint32_t>(slot);auto b=bullet(static_cast<std::uint32_t>(slot));b.word(0x78,0);b.word(0x7c,0);b.quad(0xa0,m.store(m.add(m.mul(m.div(m.c(0x6d2208),m.i(integer(count_slot)+1u)),m.i(i)),m.c(0x6d1de0))));b.quad(0xa8,c(ring?0x6d1a60:0x6d1d78));b.quad(0xb0,c(ring?0x6d1b60:0x6d1de0));
-      auto cosine=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(b.quad(0xa8))),m.q(player.quad(0x90)))));auto sine=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(sine,m.q(b.quad(0xa8))),m.q(player.quad(0x98)))));b.word(8,25);b.word(0x34,1);b.word(0xc,quotient(integer(ring?7:6),integer(count_slot)+1u)*i);b.word(0x98,0);b.word(0x9c,0);
+      auto cosine=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(b.quad(0xa8))),m.q(player.position.x))));auto sine=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(sine,m.q(b.quad(0xa8))),m.q(player.position.y))));b.word(8,25);b.word(0x34,1);b.word(0xc,quotient(integer(ring?7:6),integer(count_slot)+1u)*i);b.word(0x98,0);b.word(0x9c,0);
      }}
     }
    }
    if(signed_word(timeline.frame)>=121){for(unsigned ring=0;ring<2;++ring){if(ring&&signed_word(p.difficulty)<2)break;
     // 原外环更新也读取integer5，保留创建时使用integer8的差异。
-    for(std::uint32_t i=0;signed_word(i)<=signed_word(integer(5));++i){auto b=bullet(integer((ring?30u:20u)+i));auto cosine=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(b.quad(0xa8))),m.q(player.quad(0x90)))));auto sine=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(sine,m.q(b.quad(0xa8))),m.q(player.quad(0x98)))));sine=math.sine(b.quad(0xb0));auto turn=m.add(m.mul(sine,m.c(0x6d1fa0)),m.c(0x6d1810));b.quad(0xa0,m.store(ring?m.sub(m.q(b.quad(0xa0)),turn):m.add(turn,m.q(b.quad(0xa0)))));b.quad(0xb0,m.store(m.add(m.q(b.quad(0xb0)),m.c(ring?0x6d30c0:0x6d1ab8))));
+    for(std::uint32_t i=0;signed_word(i)<=signed_word(integer(5));++i){auto b=bullet(integer((ring?30u:20u)+i));auto cosine=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(b.quad(0xa8))),m.q(player.position.x))));auto sine=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(sine,m.q(b.quad(0xa8))),m.q(player.position.y))));sine=math.sine(b.quad(0xb0));auto turn=m.add(m.mul(sine,m.c(0x6d1fa0)),m.c(0x6d1810));b.quad(0xa0,m.store(ring?m.sub(m.q(b.quad(0xa0)),turn):m.add(turn,m.q(b.quad(0xa0)))));b.quad(0xb0,m.store(m.add(m.q(b.quad(0xb0)),m.c(ring?0x6d30c0:0x6d1ab8))));
      if(signed_word(timeline.frame)>=300&&remainder(b.word(0xc),integer(ring?7:6))==0){const bool alternate=b.word(0x7c)!=0;const auto rgb=ring?(alternate?std::array<std::uint32_t,3>{{0,128,255}}:std::array<std::uint32_t,3>{{255,128,0}}):(alternate?std::array<std::uint32_t,3>{{220,0,220}}:std::array<std::uint32_t,3>{{255,0,0}});const auto y=b.quad(0x48),x=b.quad(0x40);emit({16,2,rgb,0,255,1,41},x,y,1,0,c(alternate?0x6d2130:0x6d1b28),alternate?c(ring?0x6d1de0:0x6d1b60):0,0,53);b.word(0x7c,1u-b.word(0x7c));}
     }
    }}
@@ -126,7 +127,7 @@ inline void stage4_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
     auto sine=math.sine(center.quad(0xc0));auto turn=m.add(m.mul(sine,m.c(0x6d2370)),m.c(0x6d1b70));center.quad(0xb0,m.store(m.sub(m.q(center.quad(0xb0)),turn)));center.quad(0xc0,m.store(m.add(m.q(center.quad(0xc0)),m.c(0x6d2878))));center.quad(0xb8,m.store(m.add(m.q(center.quad(0xb8)),m.c(0x6d30b8))));stage4_boss_timeline_ease(center,0x40,center.quad(0xa0),c(0x6d1aa8),bits);stage4_boss_timeline_ease(center,0x48,center.quad(0xa8),c(easy?0x6d1ae8:0x6d1aa8),bits);
     sine=math.sine(center.quad(0xb8));const auto radius=m.store(m.mul(sine,m.c(0x6d1d78)));
     for(unsigned i=0;i<6;++i){auto b=bullet(integer(5+i));const auto angle=m.store(m.add(m.mul(m.i(i),m.c(0x6d2750)),m.q(center.quad(0xb0))));auto cosine=math.cosine(angle);b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(radius)),m.q(center.quad(0x40)))));sine=math.sine(angle);b.quad(0x48,m.store(m.add(m.mul(sine,m.q(radius)),m.q(center.quad(0x48)))));}
-    if(signed_word(timeline.frame)>=(easy?180:260)&&remainder(timeline.frame,integer(4))==0){const auto dx=m.store(m.sub(m.q(player.quad(0x90)),m.q(center.quad(0x40)))),dy=m.store(m.sub(m.q(player.quad(0x98)),m.q(center.quad(0x48))));const auto angle=m.store(math.atan2(dy,dx));const std::array<std::array<std::uint32_t,3>,6> palette{{{{255,0,255}},{{255,0,0}},{{255,255,0}},{{0,255,0}},{{0,255,255}},{{0,0,255}}}};
+    if(signed_word(timeline.frame)>=(easy?180:260)&&remainder(timeline.frame,integer(4))==0){const auto dx=m.store(m.sub(m.q(player.position.x),m.q(center.quad(0x40)))),dy=m.store(m.sub(m.q(player.position.y),m.q(center.quad(0x48))));const auto angle=m.store(math.atan2(dy,dx));const std::array<std::array<std::uint32_t,3>,6> palette{{{{255,0,255}},{{255,0,0}},{{255,255,0}},{{0,255,0}},{{0,255,255}},{{0,0,255}}}};
      for(unsigned i=0;i<6;++i){auto slot=allocate_projectile(projectiles,{25,2,palette[i],1,128,1,41});if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,bullet(integer(5+i)).quad(0x40));b.quad(0x48,bullet(integer(5+i)).quad(0x48));auto cosine=math.cosine(angle);b.quad(0x50,m.store(m.mul(cosine,m.c(0x6d1b28))));sine=math.sine(angle);b.quad(0x58,m.store(m.mul(sine,m.c(0x6d1b28))));b.word(8,63);}}
     }
     if(remainder(timeline.frame,200)==0){center.word(0x7c,center.word(0x7c)+1u);if(center.word(0x7c)==4)center.word(0x7c,0);}

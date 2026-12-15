@@ -1,5 +1,6 @@
 // 原692200..69414A完整十阶段，保留入口Boss槽缓存及时间轴直接发弹。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/StagePatternContext.hpp"
@@ -13,7 +14,7 @@
 #include "core/stages/Stage3BossTimelineArithmetic.hpp"
 namespace kaikeidou {
 inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,ObjectRecord<240>& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
+    EffectPool& effects,PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,
     StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,StageResourceContext& resources,
     Random& random,RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
     (void)player;(void)resources;(void)platform;
@@ -30,7 +31,7 @@ inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
     };
     const auto effect=[&](std::uint32_t red,std::uint32_t green,std::uint32_t blue){const auto y=enemy().quad(0x40),x=enemy().quad(0x38);effect_at(12,x,y,red,green,blue);};
     const auto emit=[&](ProjectileAllocation allocation,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){
-        emit_projectiles(projectiles,{allocation,x,y,count,spacing,speed,angle,absolute,configuration},player.quad(0x90),player.quad(0x98),p,random,precision,math);
+        emit_projectiles(projectiles,{allocation,x,y,count,spacing,speed,angle,absolute,configuration},player.position.x,player.position.y,p,random,precision,math);
     };
     const auto move=[&](std::uint32_t target_y,std::uint32_t divisor){enemy().word(8,55);w(0xa8,m.div(m.sub(m.c(0x6d1a60),r(0x38)),m.c(divisor)));w(0xb0,m.div(m.sub(m.c(target_y),r(0x40)),m.c(divisor)));};
     const auto rgb=[&](){return std::array<std::uint32_t,3>{{extra.integers_6_to_19[4],extra.integers_6_to_19[5],extra.integers_6_to_19[6]}};};

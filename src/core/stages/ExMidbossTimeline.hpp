@@ -1,5 +1,6 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExMidbossArithmetic.hpp"
 #include "core/stages/ExMidbossEmission.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -7,7 +8,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const ObjectRecord<240>& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,PatternParameters& p,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
     using namespace ex_midboss_detail;
     const Arithmetic m{{static_cast<unsigned>(precision)}};
     auto boss=phase.boss_index;
@@ -16,7 +17,7 @@ inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePoo
     const auto costume=[&](std::uint32_t value){enemy().word(0x2c,value);enemy().word(0x30,0);enemy().word(0x34,0);};
     const auto target=[&](std::uint32_t y){enemy().word(8,17);enemy().quad(0xa8,constant(0x6d1a60));enemy().quad(0xb0,constant(y));enemy().quad(0xb8,constant(0x6d1ae8));enemy().quad(0xc0,constant(0x6d1ae8));};
     const auto move_target=[&](){
-        enemy().quad(0xa8,player.quad(0x90));
+        enemy().quad(0xa8,player.position.x);
         const auto ry=random.real_number(constant(0x6d2028),precision);
         enemy().quad(0xb0,m.store(m.add(m.mul(ry,m.c(0x6d1960)),m.c(0x6d1d50))));
         if(compare(m.c(0x6d21f0),m.q(enemy().quad(0xa8)))>0)enemy().quad(0xa8,constant(0x6d21f0));

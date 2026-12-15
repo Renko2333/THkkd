@@ -1,5 +1,6 @@
 // 恢复 0x00658f10 的擦弹与受击，以及 0x00657e90 的敌人接触半径选择。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/shared/CircleCollision.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -16,7 +17,7 @@ struct CollisionContext {
 };
 struct CollisionServices {
     virtual ~CollisionServices() = default;
-    virtual std::uint32_t special_collision(ObjectRecord<240>& player, ProjectilePools& projectiles, CollisionContext& context) = 0;
+    virtual std::uint32_t special_collision(PlayerState& player, ProjectilePools& projectiles, CollisionContext& context) = 0;
 };
 namespace collision_detail {
 inline std::int64_t signed_word(std::uint32_t value) {
@@ -30,15 +31,15 @@ inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
     if (kind <= 19) return 32;
     return 16;
 }
-inline void update_player_collision(ObjectRecord<240>& player, EnemyPool& enemies, ProjectilePools& projectiles,
+inline void update_player_collision(PlayerState& player, EnemyPool& enemies, ProjectilePools& projectiles,
     CollisionContext& context, CollisionServices& services, unsigned precision) {
     using collision_detail::signed_word;
     if (context.option_a7ebf8 != 0 && context.mode_a7e618 != 0) return;
     const auto hit = [&]() {
-        player.word(0, 1); player.word(4, 0); projectiles.sound_triggers[11] = 1;
+        player.state = 1; player.stateTicks = 0; projectiles.sound_triggers[11] = 1;
     };
     const auto overlap = [&](std::uint64_t x, std::uint64_t y, std::uint64_t radius) {
-        return circles_overlap(x, y, player.quad(0x90), player.quad(0x98), radius, player.quad(0xd8), precision);
+        return circles_overlap(x, y, player.position.x, player.position.y, radius, player.hitRadius, precision);
     };
     for (std::size_t index = 0; index < projectiles.bullets.size(); ++index) {
         auto& bullet = projectiles.bullets[index];
@@ -49,17 +50,17 @@ inline void update_player_collision(ObjectRecord<240>& player, EnemyPool& enemie
         if (kind == 34) {
             if (bullet.word(0x9c) == 0) {
                 bullet.word(0x9c, 1);
-                player.word(0xa8, player.word(0xa8) + 1u);
-                player.word(0x10, player.word(0x10) + 10u);
+                player.graze = player.graze + 1u;
+                player.score = player.score + 10u;
                 projectiles.sound_triggers[14] = 1;
-                const auto resource = player.word(0x1c);
-                player.word(0x1c, resource - 1u);
+                const auto resource = player.oxygen;
+                player.oxygen = resource - 1u;
                 if (signed_word(resource) <= 0) {
-                    const auto lives = player.word(0x14);
-                    player.word(0x14, lives - 1u);
+                    const auto lives = player.lives;
+                    player.lives = lives - 1u;
                     if (signed_word(lives) <= 0) {
                         context.scene_a78e2c = 5; context.scene_step_a87f48 = 0; context.scene_choice_a87f50 = 0;
-                    } else player.word(0x1c, player.word(0x1c) + 64u);
+                    } else player.oxygen = player.oxygen + 64u;
                 }
             }
         } else {
@@ -67,21 +68,21 @@ inline void update_player_collision(ObjectRecord<240>& player, EnemyPool& enemie
             bullet.word(0x14, timer - 1u);
             if (timer == 0) {
                 bullet.word(0x14, 60);
-                player.word(0xa8, player.word(0xa8) + 1u);
-                player.word(0x10, player.word(0x10) + 10u);
+                player.graze = player.graze + 1u;
+                player.score = player.score + 10u;
                 projectiles.sound_triggers[14] = 1;
-                const auto numerator = signed_word(player.word(0xa8)), denominator = signed_word(player.word(0xe0));
+                const auto numerator = signed_word(player.graze), denominator = signed_word(player.grazePerOxygen);
                 if (denominator == 0 || (numerator == -0x80000000ll && denominator == -1))
                     THKKD_THROW((std::domain_error("Collision graze division raises original x86 divide exception")));
-                if (numerator % denominator == 0) player.word(0x1c, player.word(0x1c) + 1u);
+                if (numerator % denominator == 0) player.oxygen = player.oxygen + 1u;
             }
         }
         if (overlap(bullet.quad(0x40), bullet.quad(0x48), radii[1])) {
             remove_projectile(projectiles, index, 0);
-            if (player.word(0) == 0 && player.word(0x28) == 0) { hit(); return; }
+            if (player.state == 0 && player.invincibility == 0) { hit(); return; }
         }
     }
-    if (player.word(0) != 0 || player.word(0x28) != 0) return;
+    if (player.state != 0 || player.invincibility != 0) return;
     for (const auto& enemy : enemies.enemies) {
         if (enemy.word(0) != 1 || enemy.word(0x28) != 0) continue;
         const auto radius = binary_float::to_binary64(binary_float::integer(enemy_contact_radius(enemy.word(4)) - 8u));

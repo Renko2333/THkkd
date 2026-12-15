@@ -2,7 +2,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase11_sanae(){
-    const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x38))),dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x40)));real(0)=m.store(math.atan2(dy,dx));};
+    const auto aim=[&](){const auto dx=m.store(m.sub(m.q(player.position.x),q(0x38))),dy=m.store(m.sub(m.q(player.position.y),q(0x40)));real(0)=m.store(math.atan2(dy,dx));};
     const auto shape=[&](unsigned layer){
         const std::array<std::uint32_t,3> color=layer==0?std::array<std::uint32_t,3>{{0,0,255}}:layer==1?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}};
         constexpr std::array<std::uint32_t,6> radii{{0x6d2d08,0x6d2d08,0x6d2cf0,0x6d2cf0,0x6d2cd8,0x6d2cd8}},angles{{0x6d2d00,0x6d2cf8,0x6d2ce8,0x6d2ce0,0x6d1990,0x6d2cd0}};

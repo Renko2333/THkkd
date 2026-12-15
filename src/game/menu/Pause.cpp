@@ -108,10 +108,10 @@ bool GameSession::continue_game() {
     game_start_entry_detail::initialize(refs, runtime_->memory, 1, true, 24, host_.math, host_);
     world_.scene.title.save_disabled = 1;
     auto& player = world_.player;
-    player.word(0x24, player.word(0x24) + 1);
-    player.word(8, stage ? 400 : 200);
-    player.word(0x14, stage == 6 ? 2 : 4);
-    player.word(0x18, stage == 6 ? 2 : 4);
+    player.continues = player.continues + 1;
+    player.power = stage ? 400 : 200;
+    player.lives = stage == 6 ? 2 : 4;
+    player.bombs = stage == 6 ? 2 : 4;
     captured_ = 0;
     host_.direct_motion.reset_recording();
     host_.reset_motion();
@@ -137,7 +137,7 @@ bool GameSession::update_pause() {
             timer = 0;
             if (life.scene == 2 && !host_.isolated) {
                 const auto& s = tape_.run;
-                w.savedata.scores[(s.difficulty * 3 + s.character) * 3 + s.weapon] = w.player.word(0x10);
+                w.savedata.scores[(s.difficulty * 3 + s.character) * 3 + s.weapon] = w.player.score;
                 store_scores_and_settings(w.savedata, host_);
             }
         }

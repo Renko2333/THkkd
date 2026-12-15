@@ -1,5 +1,6 @@
 // 完整恢复关底弹17/18/19/20/21/25/160/161/162，保留帧阈值、关联槽别名和原数值落点。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -10,7 +11,7 @@
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
-    const ObjectRecord<240>& player,const EnemyPool& enemies,const BossPhaseContext& phase,const Enemy& enemy_prefix,
+    const PlayerState& player,const EnemyPool& enemies,const BossPhaseContext& phase,const Enemy& enemy_prefix,
     const PatternParameters& parameters,Random& random,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using namespace final_projectile_detail;
     Record p{pools,index};const auto bits=static_cast<unsigned>(precision);
@@ -38,7 +39,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
                 p.quad(0x50,to_binary64(multiply(math.cosine(angle),binary64(speed),bits)));p.quad(0x58,to_binary64(multiply(math.sine(angle),binary64(speed),bits)));p.quad(0x60,angle);
             }else{
                 final_projectile_recolor(pools,index,221,204,0);
-                const auto dx=to_binary64(sub(binary64(player.quad(0x90)),binary64(p.quad(0x40))));const auto dy=to_binary64(sub(binary64(player.quad(0x98)),binary64(p.quad(0x48))));
+                const auto dx=to_binary64(sub(binary64(player.position.x),binary64(p.quad(0x40))));const auto dy=to_binary64(sub(binary64(player.position.y),binary64(p.quad(0x48))));
                 const auto angle=to_binary64(math.atan2(dy,dx));const auto speed=to_binary64(multiply(binary64(pick({{c(0x6d18f0),c(0x6d1f50),c(0x6d1ff8),c(0x6d1ff8),0,0}})),n(0x6d1e40),bits));
                 p.quad(0x50,to_binary64(multiply(math.cosine(angle),binary64(speed),bits)));p.quad(0x58,to_binary64(multiply(math.sine(angle),binary64(speed),bits)));p.quad(0x60,angle);
             }
@@ -89,8 +90,8 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
         if(age()>=180){
             if(p.word(0xc)==180){
                 const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies[phase.boss_index];
-                const auto dx=to_binary64(behavior==161?sub(binary64(player.quad(0x90)),binary64(boss.quad(0x38))):sub(binary64(boss.quad(0x38)),binary64(player.quad(0x90))));
-                const auto dy=to_binary64(behavior==161?sub(binary64(player.quad(0x98)),binary64(boss.quad(0x40))):sub(binary64(boss.quad(0x40)),binary64(player.quad(0x98))));
+                const auto dx=to_binary64(behavior==161?sub(binary64(player.position.x),binary64(boss.quad(0x38))):sub(binary64(boss.quad(0x38)),binary64(player.position.x)));
+                const auto dy=to_binary64(behavior==161?sub(binary64(player.position.y),binary64(boss.quad(0x40))):sub(binary64(boss.quad(0x40)),binary64(player.position.y)));
                 p.quad(0x60,to_binary64(math.atan2(dy,dx)));auto cos=math.cosine(p.quad(0x60));p.quad(0x50,to_binary64(behavior==161?multiply(cos,n(0x6d1b18),bits):add(cos,cos,bits)));
                 auto sin=math.sine(p.quad(0x60));p.quad(0x58,to_binary64(behavior==161?multiply(sin,n(0x6d1b18),bits):add(sin,sin,bits)));p.word(4,11);p.quad(0xa8,0);
             }

@@ -1,5 +1,6 @@
 // 旧连续探针局部Context的生产引用组装，关卡函数只由GameplayFrame执行。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/runtime/GameplayFrameRuntime.hpp"
 #include "core/runtime/GameplayHostServices.hpp"
 #include "core/stages/ExBossEarlyTimelineRuntimeServices.hpp"
@@ -22,7 +23,7 @@ public:GameplayHostLogicalInput(GameplayFrameWorldView&w,GameplayHostPlatform&p)
 class GameplayHostCollision final:public CollisionServices {
  unsigned precision_;
 public:explicit GameplayHostCollision(unsigned bits):precision_(bits){}
- std::uint32_t special_collision(ObjectRecord<240>& player,ProjectilePools& pools,CollisionContext&)override{return stage5_boss_secondary_contact(pools,player,precision_);}
+ std::uint32_t special_collision(PlayerState& player,ProjectilePools& pools,CollisionContext&)override{return stage5_boss_secondary_contact(pools,player,precision_);}
 };
 struct GameplayHostContext {
  void render_gameplay(){platform.platform.begin_gameplay();}

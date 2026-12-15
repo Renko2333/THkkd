@@ -1,11 +1,12 @@
 // 五面关底敌94..98；字段与随机服务顺序按原指令保留。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5BossFinalArithmetic.hpp"
 #include "core/stages/Stage5BossFinalEmitter.hpp"
 #include "core/stages/Stage5BossFinalRecords.hpp"
 namespace kaikeidou {
-inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const ObjectRecord<240>& player,
+inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
  PatternParameters& p,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage5_boss_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const auto q=[&](std::size_t off){return m.q(e.quad(off));};const auto put=[&](std::size_t off,binary_float::Number v){e.quad(off,m.store(v));};const auto value=[&](std::size_t off){return crt_sse2::real(e.quad(off));};

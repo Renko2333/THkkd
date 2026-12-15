@@ -1,5 +1,6 @@
 // 恢复完整65e340炸弹碰撞；逐Bomb槽先扫敌人再扫普通弹，保留闲置Bomb槽仍清弹的原行为。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerBomb.hpp"
 #include "core/player/PlayerBombHitServices.hpp"
 #include "core/shared/PolygonCircleCollision.hpp"
@@ -7,9 +8,9 @@ namespace kaikeidou {
 inline bool player_bomb_projectile_visible(const Projectile& projectile){
     const auto x=crt_sse2::real(projectile.quad(0x40)),y=crt_sse2::real(projectile.quad(0x48));return x>0.&&x<384.&&y>0.&&y<448.;
 }
-inline void hit_player_bombs(const PlayerBombPool& pool,const ObjectRecord<240>& player,const PlayerShotFireContext& fire,
+inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& player,const PlayerShotFireContext& fire,
     EnemyPool& enemies,ProjectilePools& projectiles,PlayerBombHitServices& services,GameMath& math,unsigned precision){
-    if(player.word(0x2c)==0)return;
+    if(player.bombTicks==0)return;
     using player_shot_hit_detail::distance;const player_shot_hit_detail::Arithmetic m{precision};
     const auto selector=fire.options.character*10u+fire.options.weapon;
     if(selector==0){

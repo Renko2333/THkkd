@@ -3,7 +3,7 @@
 #include "core/runtime/GameStartEntryMemory.hpp"
 namespace kaikeidou {
 inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRefs& r,GameStartEntryGaps& g,GameStartEntryReplayContext& replay,bool replay_variant){
- memory.bind(0xa8cd68,r.player.data);
+ memory.bind(0xa8cd68,r.player);
  memory.bind(0xa87fe8,r.enemies.enemies);
  memory.bind(0xa7a234,r.enemies.next_id);
  memory.bind(0xa8e660,r.projectiles.bullets);

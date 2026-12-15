@@ -1,5 +1,6 @@
 // 原189及191，圆形绘图、邻弹变种和延迟发射分别保留原先后次序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossControlProjectilesArithmetic.hpp"
 #include "core/stages/ExBossControlProjectilesRecords.hpp"
@@ -9,7 +10,7 @@
 #include "core/math/Random.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    const ObjectRecord<240>& player,Random& random,RandomPrecision precision,GameMath& math,ExBossControlServices& services){
+    const PlayerState& player,Random& random,RandomPrecision precision,GameMath& math,ExBossControlServices& services){
     using namespace ex_boss_control_projectiles_detail;
     const Arithmetic m{static_cast<unsigned>(precision)};PoolRecord b{pool,0xa8e660u+index*240u};
     if(behavior==189){
@@ -18,7 +19,7 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
             ex_boss_control_projectiles_ease(b,0x48,b.quad(0xa8),constant(0x6d1a40),m.precision);return;
         }
         if(static_cast<std::uint32_t>(remainder(b.word(12),300))==b.word(0x78)*100u+90u){
-            b.quad(0xa0,player.quad(0x90));b.quad(0xa8,player.quad(0x98));
+            b.quad(0xa0,player.position.x);b.quad(0xa8,player.position.y);
         }
         ex_boss_control_projectiles_ease(b,0x40,b.quad(0xa0),constant(0x6d1a90),m.precision);
         ex_boss_control_projectiles_ease(b,0x48,b.quad(0xa8),constant(0x6d1a90),m.precision);
@@ -42,8 +43,8 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
             b.quad(0xc0,constant(0x6b25b8));
             const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
             const auto radius=m.store(m.mul(random.real_number(constant(0x6d2028),precision),m.c(0x6d1960)));
-            auto value=math.cosine(angle);b.quad(0xc8,m.store(m.add(m.mul(value,m.q(radius)),m.q(player.quad(0x90)))));
-            value=math.sine(angle);b.quad(0xd0,m.store(m.add(m.mul(value,m.q(radius)),m.q(player.quad(0x98)))));
+            auto value=math.cosine(angle);b.quad(0xc8,m.store(m.add(m.mul(value,m.q(radius)),m.q(player.position.x))));
+            value=math.sine(angle);b.quad(0xd0,m.store(m.add(m.mul(value,m.q(radius)),m.q(player.position.y))));
         }
         ex_boss_control_projectiles_ease(b,0x40,b.quad(0xc8),b.quad(0xc0),m.precision);
         ex_boss_control_projectiles_ease(b,0x48,b.quad(0xd0),b.quad(0xc0),m.precision);

@@ -7,7 +7,7 @@ inline void Engine::phase2_sanae(){
     else if(t.frame==250){const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{10,color,constant(0x6d1a60),constant(0x6d1af0)});integer(0)=60;real(2)=constant(0x6d1a60);real(3)=constant(0x6d1af0);real(0)=real(2);real(1)=real(3);costume(3);}
     if(frame()<290)return;
     if(t.frame==290)effect(14,{{255,255,255}});
-    ex_boss_early_timeline_ease(real(2),player.quad(0x90),constant(0x6d1a40),m.precision);ex_boss_early_timeline_ease(real(3),player.quad(0x98),constant(0x6d1a40),m.precision);
+    ex_boss_early_timeline_ease(real(2),player.position.x,constant(0x6d1a40),m.precision);ex_boss_early_timeline_ease(real(3),player.position.y,constant(0x6d1a40),m.precision);
     ex_boss_early_timeline_ease(real(0),real(2),constant(0x6d1ae8),m.precision);ex_boss_early_timeline_ease(real(1),real(3),constant(0x6d1ae8),m.precision);
     const auto emit=[&](bool reflected){
         const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));

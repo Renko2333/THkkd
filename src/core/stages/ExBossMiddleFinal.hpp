@@ -1,12 +1,13 @@
 // EX关底9..15的17个普通/次弹行为；保留固定槽读取及缓存敌索引。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossMiddleFinalArithmetic.hpp"
 #include "core/stages/ExBossMiddleFinalRecords.hpp"
 #include "core/stages/ExBossMiddleFinalEmitter.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 namespace kaikeidou {
-inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,ObjectRecord<240>& player,const PatternParameters& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const PatternParameters& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,GameMath& math){
  using namespace ex_boss_middle_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==147||behavior==158||behavior==163||behavior==166;
  PoolRecord b{pool,(secondary?0xa8ce60u:0xa8e660u)+index*(secondary?192u:240u),&player,&enemies,&boss};
@@ -18,7 +19,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
   if(b.word(72)==0xffffffffu){ex_boss_middle_final_ease(b,32,0,constant(0x6d1a40),m.precision);if(value(32)<=1.)b.word(0,0);return;}
   if(b.word(72)!=1)return;
   if(behavior==147){
-   const auto dx=m.store(m.sub(m.q(player.quad(144)),q(16))),dy=m.store(m.sub(m.q(player.quad(152)),q(24)));const auto angle=m.store(math.atan2(dy,dx));
+   const auto dx=m.store(m.sub(m.q(player.position.x),q(16))),dy=m.store(m.sub(m.q(player.position.y),q(24)));const auto angle=m.store(math.atan2(dy,dx));
    if(value(112)<c(0x6a7708))put(112,m.add(q(112),m.c(0x6d1b50)));
    auto distance=ex_boss_middle_final_sqrt(m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy)))),m.precision);const auto speed=m.store(m.mul(distance,q(112)));
    auto trig=math.cosine(angle);put(16,m.add(m.mul(trig,m.q(speed)),q(16)));trig=math.sine(angle);put(24,m.add(m.mul(trig,m.q(speed)),q(24)));return;
@@ -38,7 +39,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
   }return;
  }
  if(behavior==121){put(96,m.add(m.mul(m.i(b.word(120)),m.q(p.reals[0])),m.c(0x6d1ba0)));put(72,m.add(q(72),q(88)));if(value(72)>value(232))b.word(0,0);return;}
- if(behavior==122){put(96,m.add(m.mul(q(160),q(176)),q(96)));if(value(176)<1.)put(176,m.add(q(176),m.c(0x6a7708)));const auto target=m.store(m.add(m.q(player.quad(144)),q(168)));ex_boss_middle_final_ease(b,64,target,constant(0x6b25f8),m.precision);return;}
+ if(behavior==122){put(96,m.add(m.mul(q(160),q(176)),q(96)));if(value(176)<1.)put(176,m.add(q(176),m.c(0x6a7708)));const auto target=m.store(m.add(m.q(player.position.x),q(168)));ex_boss_middle_final_ease(b,64,target,constant(0x6b25f8),m.precision);return;}
  if(behavior==148){
   const auto position=[&](){auto angle=m.store(m.add(m.q(p.reals[0]),q(160)));auto trig=math.cosine(angle);put(64,m.add(m.mul(trig,q(176)),m.q(zero.quad(16))));angle=m.store(m.add(m.q(p.reals[0]),q(160)));trig=math.sine(angle);put(72,m.add(m.mul(trig,q(176)),m.q(zero.quad(24))));};
   if(b.word(120)==0){ex_boss_middle_final_ease(b,176,boss.extra_reals[0],constant(0x6d1ba8),m.precision);position();return;}

@@ -1,10 +1,11 @@
 // 原64B880..64CB60六面战前对话；第三行分配Boss并按原顺序写敌14。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage5Dialogue.hpp"
 #include "core/stages/Stage6DialogueConstants.hpp"
 namespace kaikeidou { namespace stage6_dialogue_detail {
 inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& context,EnemyPool& enemies,Enemy& prefix,
- BossAllocationContext& allocation,ProjectilePools& projectiles,const ObjectRecord<240>& player,DialogueServices& services,unsigned precision){
+ BossAllocationContext& allocation,ProjectilePools& projectiles,const PlayerState& player,DialogueServices& services,unsigned precision){
     auto& fields=state.fields;
     if(fields.word(0)!=12)return stage5_dialogue_detail::script(state,context,enemies,prefix,allocation,projectiles,player,services,precision);
     dialogue_detail::Lines text;dialogue_detail::ScriptStep row;bool selected=false;const auto phase=fields.word(8);
@@ -30,7 +31,7 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
 }
 }
 inline void update_stage6_dialogue(DialogueState& state,DialogueContext& context,EnemyPool& enemies,Enemy& prefix,
- BossAllocationContext& allocation,ProjectilePools& projectiles,const ObjectRecord<240>& player,DialogueServices& services,unsigned precision){
+ BossAllocationContext& allocation,ProjectilePools& projectiles,const PlayerState& player,DialogueServices& services,unsigned precision){
     const auto script=[&](DialogueState& s,DialogueContext& c,EnemyPool& e,Enemy& p,DialogueServices& v){return stage6_dialogue_detail::script(s,c,e,p,allocation,projectiles,player,v,precision);};
     update_stage1_dialogue(state,context,enemies,prefix,services,precision,script);
 }

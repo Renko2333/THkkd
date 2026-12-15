@@ -20,7 +20,7 @@ inline void Engine::part3(){
  if(signed_frame()<500)return;
  if(remainder(frame(),200)==100){effect(12,{{255,255,0}});return;}
  if(remainder(frame(),200)<140||remainder(frame(),200)>169)return;
- if(remainder(frame(),200)==140){const auto value=random_integer(1);real(0)=value?0:constant(0x6d1860);const auto dx=m.store(m.sub(m.q(s.player.quad(144)),q(56)));const auto dy=m.store(m.sub(m.q(s.player.quad(152)),q(64)));real(1)=m.store(math.atan2(dy,dx));}
+ if(remainder(frame(),200)==140){const auto value=random_integer(1);real(0)=value?0:constant(0x6d1860);const auto dx=m.store(m.sub(m.q(s.player.position.x),q(56)));const auto dy=m.store(m.sub(m.q(s.player.position.y),q(64)));real(1)=m.store(math.atan2(dy,dx));}
  real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d1960)));const auto slot=allocate(15,3,{{64,64,0}},2,0);if(slot==-1)return;auto b=bullet(static_cast<std::uint32_t>(slot));
  b.quad(160,real(0));b.quad(168,real(1));b.quad(176,constant(0x6d1920));b.quad(184,constant(0x6d1948));b.quad(64,enemy().quad(56));b.quad(72,enemy().quad(64));b.quad(104,constant(0x6d1908));b.quad(96,real(1));b.word(8,212);
 }

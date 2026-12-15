@@ -27,10 +27,10 @@ inline void Engine::phase11_marisa(){
             const auto place=[&](std::uint32_t value){for(unsigned i=0;i<3;++i){std::uint32_t x;do{x=random.integer_bits(7,precision,true);}while(bullet(x).word(0x9c)!=0);bullet(x).word(0x9c,value);}};
             const auto residue=remainder(integer(2),6);if(residue<=2){if(residue<=1)place(1);place(0xffffffffu);}else if(residue==4){for(unsigned x=0;x<8;++x)bullet(x).word(0x9c,0xffffffffu);}else if(residue==5){place(1);place(0xffffffffu);}
         }
-        if(remainder(t.frame,180)==0)effect_at(13,{{255,255,255}},player.quad(0x90),player.quad(0x98));
+        if(remainder(t.frame,180)==0)effect_at(13,{{255,255,255}},player.position.x,player.position.y);
         if(remainder(t.frame,180)==40){
-            auto x=ex_boss_middle_timeline_convert(m.div(m.q(player.quad(0x90)),m.c(0x6d1d18)));if(signed_word(x)<0)x=0;if(signed_word(x)>7)x=7;
-            auto y=ex_boss_middle_timeline_convert(m.div(m.sub(m.q(player.quad(0x98)),m.q(bullet(1000).quad(0xe8))),m.c(0x6d1d18)));if(signed_word(y)<0)y=0;if(signed_word(y)>11)y=11;
+            auto x=ex_boss_middle_timeline_convert(m.div(m.q(player.position.x),m.c(0x6d1d18)));if(signed_word(x)<0)x=0;if(signed_word(x)>7)x=7;
+            auto y=ex_boss_middle_timeline_convert(m.div(m.sub(m.q(player.position.y),m.q(bullet(1000).quad(0xe8))),m.c(0x6d1d18)));if(signed_word(y)<0)y=0;if(signed_word(y)>11)y=11;
             ex_boss_middle_timeline_grid(pool,x,y);pool.sound_triggers[44]=1;
         }
     }

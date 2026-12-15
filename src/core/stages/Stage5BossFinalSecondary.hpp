@@ -1,5 +1,6 @@
 // 原副弹80/82/83/84；word4为行为、word8由外部调度递增。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5BossFinalArithmetic.hpp"
 #include "core/stages/Stage5BossFinalRecords.hpp"
@@ -7,7 +8,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_final_secondary(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,
- const BossPhaseContext& phase,BossStageContext& context,const ObjectRecord<240>& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math,bool sse_conversion=true){
+ const BossPhaseContext& phase,BossStageContext& context,const PlayerState& player,PatternParameters& p,Random& random,RandomPrecision precision,GameMath& math,bool sse_conversion=true){
  using namespace stage5_boss_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};PoolRecord b{pool,0xa8ce60u+index*192u};
  const auto q=[&](std::size_t off){return m.q(b.quad(off));};const auto put=[&](std::size_t off,binary_float::Number value){b.quad(off,m.store(value));};
  const auto approach=[&](std::size_t off,std::uint64_t target,std::uint32_t divisor){stage5_boss_final_ease(b,off,target,constant(divisor),m.precision);};

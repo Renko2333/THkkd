@@ -1,12 +1,13 @@
 // 原敌125..135，保留原对象写入、四边瞄准缓存和生成顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExThirdArithmetic.hpp"
 #include "core/stages/ExThirdEmitter.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/BossStageContext.hpp"
 namespace kaikeidou {
-inline void update_ex_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const ObjectRecord<240>& player,PatternParameters& p,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void update_ex_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,PatternParameters& p,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace ex_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};const auto q=[&](unsigned o){return m.q(e.quad(o));};const auto put=[&](unsigned o,binary_float::Number n){e.quad(o,m.store(n));};const auto v=[&](unsigned o){return crt_sse2::real(e.quad(o));};const auto c=[](std::uint32_t a){return crt_sse2::real(constant(a));};const auto age=[&](){return signed_word(e.word(12));};
  const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t cfg){const auto y=e.quad(64),x=e.quad(56);ex_third_emit(pool,{{kind,group,color,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,cfg},player,p,random,precision,math);};
  if(behavior==125){if(!e.word(128)){put(56,m.add(q(56),m.c(0x6d1c18)));if(v(56)>=c(0x6d2160))e.word(128,1);}else{put(56,m.sub(q(56),m.c(0x6d1c18)));if(v(56)<=c(0x6d1a40))e.word(128,0);}if(age()>=550){put(64,m.sub(q(64),m.c(0x6d1ad8)));if(v(64)<c(0x6d1b58)){e.word(0,0);return;}}
@@ -16,7 +17,7 @@ inline void update_ex_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePool
  if(behavior==127){if(age()>=120&&age()<500){if(remainder(p.game_frame,70)==40||remainder(p.game_frame,70)==60)emit(2,1,{{0,64,255}},2,1,0,constant(0x6d2488),0,0,0);}else{put(56,m.add(q(56),m.c(0x6d1948)));put(64,m.add(q(64),m.c(0x6d19c0)));}if(v(56)>c(0x6d1bb8))e.word(0,0);return;}
  if(behavior==128){const auto branch=e.word(140);if(branch<4){const bool horizontal=branch%2==0;ex_third_ease(e,horizontal?56u:64u,constant(branch==0||branch==3?0x6d1898:branch==1?0x6d20e0:0x6d20e8),constant(horizontal?0x6d1ae8:0x6d1e78),m.precision);
    const auto angle_slot=[&]()->std::uint64_t&{return branch<2?p.reals[branch]:context.extra_reals[branch-2];};
-   if(remainder(p.game_frame,4)==0){if(remainder(e.word(12),120)==0){const auto dx=m.store(m.sub(m.q(player.quad(144)),horizontal?q(56):branch==1?m.c(0x6a6100):m.c(0x6d1cb0)));const auto dy=m.store(m.sub(m.q(player.quad(152)),horizontal?(branch==0?m.c(0x6a6100):m.c(0x6d19a0)):q(64)));angle_slot()=m.store(math.atan2(dy,dx));}
+   if(remainder(p.game_frame,4)==0){if(remainder(e.word(12),120)==0){const auto dx=m.store(m.sub(m.q(player.position.x),horizontal?q(56):branch==1?m.c(0x6a6100):m.c(0x6d1cb0)));const auto dy=m.store(m.sub(m.q(player.position.y),horizontal?(branch==0?m.c(0x6a6100):m.c(0x6d19a0)):q(64)));angle_slot()=m.store(math.atan2(dy,dx));}
     const auto blue=e.word(136),green=e.word(132),red=e.word(128);const auto slot=allocate_projectile(pool,{11,0,{{red,green,blue}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[slot];b.quad(64,horizontal?e.quad(56):branch==1?0:constant(0x6d1cb0));b.quad(72,horizontal?(branch==0?0:constant(0x6d19a0)):e.quad(64));b.word(8,114);b.quad(96,angle_slot());auto value=math.cosine(angle_slot());b.quad(160,m.store(m.mul(value,m.c(0x6d1b18))));value=math.sine(angle_slot());b.quad(168,m.store(m.mul(value,m.c(0x6d1b18))));b.word(12,static_cast<std::uint32_t>(remainder(e.word(12),120)));}}
   }else if(branch>=10&&branch<=13){ex_third_ease(e,branch%2?56u:64u,constant(branch<12?0x6d1848:branch==12?0x6d1c00:0x6d1c08),constant(0x6d1ae8),m.precision);}
   if(remainder(e.word(12),120)==119){if(signed_word(p.game_frame)<=3400){const auto old=e.word(140);e.word(140,e.word(140)+1);if(old==3)e.word(140,0);}else if(signed_word(e.word(140))<=3)e.word(140,e.word(140)+10);else e.word(0,0);}return;

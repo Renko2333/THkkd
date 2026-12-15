@@ -1,5 +1,6 @@
 // 恢复完整 0x6596c0 掉落和 0x65a950 死亡；阶段推进与像素颜色由调用方服务提供。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/player/ItemPool.hpp"
@@ -77,7 +78,7 @@ inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, st
 }
 }
 inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uint32_t index,
-    const ObjectRecord<240>& player, const PatternParameters& parameters, const EnemyDeathContext& context,
+    const PlayerState& player, const PatternParameters& parameters, const EnemyDeathContext& context,
     Random& random, GameMath& math, RandomPrecision precision) {
     using namespace enemy_death_detail;
     const auto& enemy = enemies.enemies[index]; const auto kind = enemy.word(4);
@@ -100,14 +101,14 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
     }
     std::uint32_t item_kind;
     switch (kind) {
-    case 0: item_kind = special_five(context) || signed_word(player.word(8)) < 400 ? 0u : 4u; break;
+    case 0: item_kind = special_five(context) || signed_word(player.power) < 400 ? 0u : 4u; break;
     case 1: item_kind = 3; break; case 2: item_kind = 4; break; case 3: item_kind = 5; break; case 4: item_kind = 7; break;
     default: return;
     }
     scatter(items, enemy.word(0x1c), item_kind, special_five(context) ? 1 : 0, enemy.quad(0x38), enemy.quad(0x40), false, random, math, precision);
 }
 inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPool& items, EffectPool& effects,
-    EffectShake& shake, ProjectilePools& projectiles, const ObjectRecord<240>& player, PatternParameters& parameters,
+    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, PatternParameters& parameters,
     EnemyDeathContext& context, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
@@ -134,9 +135,9 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                 emission.x = enemy.quad(0x38); emission.y = enemy.quad(0x40);
                 emission.count = kind < 3 ? parameters.integers[2] : (kind == 3 ? parameters.integers[3] : (kind == 4 ? parameters.integers[4] : context.pattern_integer_5));
                 emission.spacing = spacing[kind]; emission.speed = parameters.reals[0];
-                emit_projectiles(projectiles, emission, player.quad(0x90), player.quad(0x98), parameters, random, precision, math);
+                emit_projectiles(projectiles, emission, player.position.x, player.position.y, parameters, random, precision, math);
             }
-            if (!player.word(0x2c)) drop_enemy_items(items, enemies, index, player, parameters, context, random, math, precision);
+            if (!player.bombTicks) drop_enemy_items(items, enemies, index, player, parameters, context, random, math, precision);
         } else drop_enemy_items(items, enemies, index, player, parameters, context, random, math, precision);
         return;
     }
@@ -153,7 +154,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                 auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                 bullet.quad(0x40, enemy.quad(0x38)); bullet.quad(0x48, enemy.quad(0x40)); bullet.word(8, 191);
                 for (unsigned field = 0; field < 4; ++field) bullet.quad(0xa0 + field * 8, enemy.quad(0xa8 + field * 8));
-                bullet.quad(0xc0, 0x4059000000000000ull); bullet.quad(0xc8, player.quad(0x90)); bullet.quad(0xd0, player.quad(0x98));
+                bullet.quad(0xc0, 0x4059000000000000ull); bullet.quad(0xc8, player.position.x); bullet.quad(0xd0, player.position.y);
                 bullet.word(0x78, 0); bullet.word(0x7c, 180);
                 bullet.word(0x80, random.integer_bits(1, precision, true) * 2u - 1u); bullet.word(0x34, 1);
             }

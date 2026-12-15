@@ -4,7 +4,7 @@ namespace kaikeidou::omniverse_behavior_detail {
 inline void Engine::projectile194(){
  auto b=object();if(signed_age()<=49){ease(64,b.quad(160),constant(0x6d1ba8));ease(72,b.quad(168),constant(0x6d1ba8));}
  else{
-  if(age()==50){omniverse_behavior_recolor(b,255,0,0);const auto dx=m.store(m.sub(m.q(s.player.quad(144)),q(64))),dy=m.store(m.sub(m.q(s.player.quad(152)),q(72)));put(184,atan2(dy,dx));auto value=cosine(b.quad(184));put(192,value);value=sine(b.quad(184));put(200,value);}
+  if(age()==50){omniverse_behavior_recolor(b,255,0,0);const auto dx=m.store(m.sub(m.q(s.player.position.x),q(64))),dy=m.store(m.sub(m.q(s.player.position.y),q(72)));put(184,atan2(dy,dx));auto value=cosine(b.quad(184));put(192,value);value=sine(b.quad(184));put(200,value);}
   put(64,m.add(m.mul(q(192),q(176)),q(64)));put(72,m.add(m.mul(q(200),q(176)),q(72)));ease(176,constant(0x6d1908),constant(0x6d1a40));
   if(static_cast<std::uint32_t>(remainder(age(),4))==b.word(120)){const auto slot=allocate(9,0,{{0,0,255}},2,1);if(slot!=-1){auto child=bullet(static_cast<std::uint32_t>(slot));child.quad(64,b.quad(64));child.quad(72,b.quad(72));child.word(8,195);child.quad(160,b.quad(192));child.quad(168,b.quad(200));child.word(12,age());}}
  }clip(0x6d1840,0x6d1a38,0x6d1840,0x6d18c8);

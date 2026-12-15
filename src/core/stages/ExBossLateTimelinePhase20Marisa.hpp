@@ -4,9 +4,9 @@ namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase20_marisa(){
     if(t.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f40);services.configure_phase(1,90,extra.boss_hp_multiplier*33000u,150);enemy().word(8,0);integer(1)=90000;}
     if(frame()<300)return;
-    if(remainder(t.frame,300)==0){effect(12,{{0,0,255}});effect_at(13,{{0,0,255}},player.quad(0x90),player.quad(0x98));}
+    if(remainder(t.frame,300)==0){effect(12,{{0,0,255}});effect_at(13,{{0,0,255}},player.position.x,player.position.y);}
     else if(remainder(t.frame,300)==40){
-        effect(14,{{0,0,255}});effect_at(14,{{0,0,255}},player.quad(0x90),player.quad(0x98));const auto left=compare(m.c(0x6d1a60),q(0x38))>=0;
+        effect(14,{{0,0,255}});effect_at(14,{{0,0,255}},player.position.x,player.position.y);const auto left=compare(m.c(0x6d1a60),q(0x38))>=0;
         auto value=random.real_number(constant(0x6d1ab0),precision);const auto target_x=m.store(left?m.sub(m.c(0x6d2160),m.mul(value,m.c(0x6d1960))):m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1a40)));
         real(0)=m.store(m.div(m.sub(m.q(target_x),q(0x38)),m.c(0x6d2a48)));value=random.real_number(constant(0x6d2710),precision);real(1)=m.store(m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1b38)));
     }else if(remainder(t.frame,300)>=80&&remainder(t.frame,300)<=299){

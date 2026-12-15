@@ -1,5 +1,6 @@
 // 恢复 0x00657ed0 及 0x00657dd0，只写原函数指定字段。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/player/OptionsPool.hpp"
 #include <cstring>
 
@@ -22,7 +23,7 @@ inline void initialize_player_option(PlayerOption& option, std::uint64_t field_2
     option.quad(0x18, options_detail::stored_bits(field_18));
     option.quad(0x20, options_detail::stored_bits(field_20));
 }
-inline void reset_player_options(OptionsPool& pool, const ObjectRecord<240>& player, const OptionsContext& context,
+inline void reset_player_options(OptionsPool& pool, const PlayerState& player, const OptionsContext& context,
     std::uint32_t first, std::uint32_t last) {
     const auto selector = context.character * 10u + context.weapon;
     const auto end = options_detail::signed_word(last);
@@ -36,8 +37,8 @@ inline void reset_player_options(OptionsPool& pool, const ObjectRecord<240>& pla
             if (clear_both || clear_38_and_positions) option.quad(0x38, 0);
             if (clear_both || clear_40_only) option.quad(0x40, 0);
             if (clear_both || positions_only || clear_38_and_positions) {
-                option.quad(8, options_detail::stored_bits(player.quad(0x90)));
-                option.quad(0x10, options_detail::stored_bits(player.quad(0x98)));
+                option.quad(8, options_detail::stored_bits(player.position.x));
+                option.quad(0x10, options_detail::stored_bits(player.position.y));
             }
         }
     }

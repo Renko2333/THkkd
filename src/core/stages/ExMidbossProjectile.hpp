@@ -1,12 +1,13 @@
 // 原109/111撞边生成110，112追踪玩家并清除附近零号外观普通弹。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExMidbossArithmetic.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectUpdate.hpp"
 namespace kaikeidou {
-inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const ObjectRecord<240>& player,PatternParameters& p,EffectShake& shake,Random& random,RandomPrecision precision,GameMath& math){
+inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,PatternParameters& p,EffectShake& shake,Random& random,RandomPrecision precision,GameMath& math){
     using namespace ex_midboss_detail;
     const Arithmetic m{{static_cast<unsigned>(precision)}};
     final_projectile_detail::Record b{pool,index};
@@ -60,8 +61,8 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
         return;
     }
     if(behavior==112){
-        const auto dx=m.store(m.sub(m.q(player.quad(0x90)),q(0x40)));
-        const auto dy=m.store(m.sub(m.q(player.quad(0x98)),q(0x48)));
+        const auto dx=m.store(m.sub(m.q(player.position.x),q(0x40)));
+        const auto dy=m.store(m.sub(m.q(player.position.y),q(0x48)));
         const auto angle=m.store(math.atan2(dy,dx));
         const auto square=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));
         const auto distance=ex_midboss_sqrt(square,m.precision);

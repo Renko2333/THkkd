@@ -1,5 +1,6 @@
 // 原5C50E0入口、阶段16..25及5E2635尾声；行为更新和菜单实现由外层组合。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossLateTimelinePhase16.hpp"
 #include "core/stages/ExBossLateTimelinePhase16Marisa.hpp"
@@ -17,7 +18,7 @@
 #include "core/stages/ExBossLateTimelinePhase20Sanae.hpp"
 #include "core/stages/ExBossLateTimelineClosing.hpp"
 namespace kaikeidou {
-inline void ex_boss_late_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,ObjectRecord<240>& player,
+inline void ex_boss_late_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,PlayerState& player,
     PatternParameters& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
     StagePatternContext& extra,Stage3BossTimelineContext& extended,EnemyDeathContext& death,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossLateTimelineServices& services,ItemPool& items,BossPresentationContext& presentation,

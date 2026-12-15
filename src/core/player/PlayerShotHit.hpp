@@ -1,5 +1,6 @@
 // 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/player/PlayerShotFireContext.hpp"
 #include "core/player/PlayerShotPools.hpp"
@@ -73,7 +74,7 @@ inline std::uint32_t input(PlayerShotHitContext& context,PlayerShotFireInput& so
     return source.read_counter(binding);
 }
 }
-inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,EnemyPool& enemies,const ObjectRecord<240>& player,
+inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,EnemyPool& enemies,const PlayerState& player,
     PlayerShotHitContext& context,PlayerShotFireInput& source,PlayerShotHitServices& services,RandomPrecision precision,const Enemy* enemy_prefix=nullptr) {
     using namespace player_shot_hit_detail;
     const auto working=static_cast<unsigned>(precision);const Arithmetic m{working};
@@ -102,7 +103,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
     };
     const auto firing=[&](){return input(context,source,context.fire.fire_binding)!=0;};
-    const auto option_count=[&](){return signed_word(m.rounded_integer(m.mul(m.i(player.word(8)),m.n(.01)),false));};
+    const auto option_count=[&](){return signed_word(m.rounded_integer(m.mul(m.i(player.power),m.n(.01)),false));};
     switch(selector) {
     case 0: entity_shots(40,{{4,4,32,32}});break;
     case 1:
@@ -133,10 +134,10 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
         break;
     case 20:
-        if(firing()&&input(context,source,context.fire.slow_binding)==0&&signed_word(player.word(8))>=100&&context.fire.fire_lock==0) {
+        if(firing()&&input(context,source,context.fire.slow_binding)==0&&signed_word(player.power)>=100&&context.fire.fire_lock==0) {
             const auto divisor=m.add(m.mul(m.i(count_visible(enemies)),m.n(.2)),m.n(1.));
             auto amount=m.rounded_integer(m.div(m.q(options.options[0].quad(0x50)),divisor),true);
-            if(player.word(0x2c)!=0)amount=m.rounded_integer(m.mul(m.i(amount),m.n(.5)),true);
+            if(player.bombTicks!=0)amount=m.rounded_integer(m.mul(m.i(amount),m.n(.5)),true);
             for(std::size_t index=0;index<3;++index)for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
                 const auto& option=options.options[index];
@@ -152,7 +153,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             const auto amount=m.rounded_integer(m.add(m.div(m.q(option.quad(alternate?0x58:0x50)),divisor),m.n(alternate?.1:1.)),true);
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                const auto range=m.q(distance(m,player.quad(0x90),player.quad(0x98),enemy.quad(0x38),enemy.quad(0x40)));
+                const auto range=m.q(distance(m,player.position.x,player.position.y,enemy.quad(0x38),enemy.quad(0x40)));
                 if(!m.le(m.sub(m.q(option.quad(0x40)),radius(enemy)),range))continue;
                 if(m.le(range,m.add(radius(enemy),m.q(option.quad(0x40)))))services.damage(slot,amount);
             }

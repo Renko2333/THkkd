@@ -8,7 +8,7 @@ inline void Engine::enemy143(){
  emit({{10,3,{{0,0,0}},0,255,1,41},b.quad(56),b.quad(64),5,constant(0x6d2618),constant(0x6d1a98),angle,1,0});
 }
 inline void Engine::enemy144(){
- auto b=object();ease(56,s.player.quad(144),constant(0x6d1a90));ease(64,constant(0x6d1d50),constant(0x6d1a90));const auto previous=b.word(132),limit=b.word(128);b.word(132,b.word(132)+1u);if(previous!=limit)return;
+ auto b=object();ease(56,s.player.position.x,constant(0x6d1a90));ease(64,constant(0x6d1d50),constant(0x6d1a90));const auto previous=b.word(132),limit=b.word(128);b.word(132,b.word(132)+1u);if(previous!=limit)return;
  emit({{2,2,{{0,0,0}},0,255,1,41},b.quad(56),b.quad(64),7,constant(0x6d2970),constant(0x6d1ad8),0,0,0});b.word(132,0);if(signed_word(b.word(128))>2)b.word(128,b.word(128)-1u);
 }
 inline void Engine::enemy146_150(){

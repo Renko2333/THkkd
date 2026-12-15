@@ -3,8 +3,6 @@
 #include "core/frontend/MenuSceneBindings.hpp"
 #include "resources/GameAssets.hpp"
 #include "core/player/PlayerCollision.hpp"
-#include "core/frontend/EndingCreditsAssets.hpp"
-#include "core/frontend/EndingCreditsRuntime.hpp"
 namespace kaikeidou {
 template<class Memory>void bind_collision(Memory& m,CollisionContext& c){
  m.bind(0xa7ebf8,c.option_a7ebf8);m.bind(0xa7e618,c.mode_a7e618);m.bind(0xb3e2ec,c.stage_b3e2ec);
@@ -22,9 +20,9 @@ inline GameStartEntryMemoryExtensions unique_outer_scene_extensions(const GameSt
  GameStartEntryMemoryExtensions out;for(auto x:entries){const auto found=std::find_if(out.begin(),out.end(),[&](const auto& y){return x.address==y.address&&x.data==y.data&&x.size==y.size;});if(found==out.end())out.push_back(x);}return out;
 }
 inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs& game,MenuSceneRuntimeContext& menu,
- CollisionContext& collision,EndingCreditsAssets& ending,GameAssets& assets,
+ CollisionContext& collision,GameAssets& assets,
  GameStartEntryMachineFrame& frame,bool replay_variant,GameStartEntryMemoryExtensions extra={}){
- OuterSceneBindingCollector c;bind_menu_scene_state(c,game,menu,replay_variant);bind_collision(c,collision);bind_ending_credits_assets(c,ending);bind_ending_credits_title(c,menu.title);
+ OuterSceneBindingCollector c;bind_menu_scene_state(c,game,menu,replay_variant);bind_collision(c,collision);
  c.bind(0xa87f00,assets.boardFrame);
  c.bind(0xa74f48,assets.focusRing);
  c.bind(0xa75858,assets.spellResult);

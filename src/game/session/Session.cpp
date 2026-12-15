@@ -15,7 +15,7 @@ GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend
     world.prepare_frame(true);
     auto refs = world.references();
     bind_game_start_entry(memory, refs, world.gaps, world.replay, true);
-    auto extra = outer_scene_extensions(refs, world.scene, world.collision, world.ending, world.assets,
+    auto extra = outer_scene_extensions(refs, world.scene, world.collision, world.assets,
                                         world.frame, true);
     for (auto& binding : extra) memory.bind_bytes(binding.address, binding.data, binding.size);
     bind_gameplay_hud_tail(memory, world.hud);

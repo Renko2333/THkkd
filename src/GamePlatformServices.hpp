@@ -3,14 +3,13 @@
 #include "GameState.hpp"
 #include "core/math/GameMath.hpp"
 #include "core/runtime/GameplayHostContext.hpp"
-#include "core/frontend/EndingCreditsRuntime.hpp"
-#include "core/runtime/GameplayPresentationDispatch.hpp"
+#include "core/frontend/MenuPresentation.hpp"
 #include "core/runtime/GameStartEntryInitialization.hpp"
 #include "core/frontend/MenuScenePeripheral.hpp"
 namespace kaikeidou {
-class GamePlatformServices:public MenuScenePlatform,public SaveIO,public EndingCreditsPlatform,
+class GamePlatformServices:public MenuScenePlatform,public SaveIO,
  public StageBackgroundServices,public GameStartEntryServices,public MusicPresentationServices,
- public GameplayPresentationDispatchServices,public MenuPresentationServices {
+ public MenuPresentationServices {
 protected:
  using U=std::uint32_t;using Q=std::uint64_t;
  GameState& world_;unsigned precision_;bool variant_;
@@ -21,7 +20,6 @@ public:
  GamePlatformServices(GameState& w,unsigned bits,bool variant):world_(w),precision_(bits),variant_(variant){}
  virtual MenuScenePlatformResult invoke(const MenuSceneRequest&,MenuReplayFormatMemory* =nullptr)override=0;
  SaveIO& savedata_io()override{return *this;}
- EndingCreditsPlatformResult invoke(const EndingCreditsPlatformRequest&r)override{auto a=api(r.api,r.words,r.texts);EndingCreditsPlatformResult out{a.eax,a.ecx,a.edx,{}};for(auto&w:a.writes)out.writes.push_back({w.address,w.bytes});return out;}
  std::int32_t delete_graph(U h,U f)override{return signed32(api(0x403e20,{h,f}).eax);}U load_graph(std::string_view p,U f)override{return api(0x43c090,{f},{p}).eax;}U platform_random(U n)override{return api(0x466760,{n}).eax;}
  std::int32_t movie_seek(U h,U p)override{return signed32(api(0x406770,{h,p}).eax);}std::int32_t movie_play(U h,U m,U f)override{return signed32(api(0x406690,{h,m,f}).eax);}std::int32_t movie_pause(U h,U f)override{return signed32(api(0x406700,{h,f}).eax);}
  std::int32_t set_viewport_matrix(const std::array<U,16>& m)override{return signed32(api(0x40a9a0,std::vector<U>(m.begin(),m.end())).eax);}
@@ -31,13 +29,10 @@ public:
  std::int32_t physical_input_count(U binding){return signed32(read_menu_scene_input(*memory,binding,false,[&](const MenuSceneRequest& r){return invoke(r);}));}
  std::int32_t input_count(U binding)override{return signed32(read_menu_scene_input(*memory,binding,variant_,[&](const MenuSceneRequest& r){return invoke(r);}));}
  U color(U r,U g,U b)override{return api(0x4049a0,{r,g,b}).eax;}void blend(U m,U a)override{api(0x404830,{m,a});}
- void rectangle(U l,U t,U r,U b,U c,U f)override{api(0x421760,{l,t,r,b,c,f});}
  void draw_font_text(std::int32_t x,std::int32_t y,std::string_view t,U c,U font,U edge,U vertical)override{api(0x437c90,{U(x),U(y),c,font,edge,vertical},{t});}
- void tint_color(U r,U g,U b)override{brightness(r,g,b);}void brightness(U r,U g,U b)override{api(0x4048a0,{r,g,b});}
- void present_component(GameplayPresentationComponent component)override{api(static_cast<U>(component));}
- void draw_slow_marker(Q x,Q y,Q scale,Q angle,U graph,U transparent,U turn)override{present_menu_sprite_game(x,y,scale,angle,graph,transparent,turn,world_.shake,precision_,*this);}
+ void brightness(U r,U g,U b)override{api(0x4048a0,{r,g,b});}
  void draw_rotated_sprite(U x,U y,Q scale,Q angle,U graph,U transparent,U turn)override{api(0x41c910,{x,y,U(scale),U(scale>>32),U(angle),U(angle>>32),graph,transparent,turn});}
- void draw_fps(U x,U y)override{world_.frame.registers.ecx=present_menu_fps(world_.scene.timing,world_.scene.title,x,y,world_.frame.registers.ecx,precision_,*this,variant_);}
+ void draw_fps(U x,U y){world_.frame.registers.ecx=present_menu_fps(world_.scene.timing,world_.scene.title,x,y,world_.frame.registers.ecx,precision_,*this,variant_);}
  void draw_graph(U x,U y,U g,U t)override{api(0x41bb70,{x,y,g,t});}U text_width(U font,std::string_view t)override{return api(0x437c20,{font},{t}).eax;}
  MenuPresentationRegisters draw_formatted(U x,U y,U c,std::string_view t,bool number,Q value)override{std::vector<U> args{x,y,c};if(number){args.push_back(U(value));args.push_back(U(value>>32));}auto out=api(0x437f00,std::move(args),{t});return {out.eax,out.ecx};}
  U now_count(U n)override{return api(0x437fd0,{n}).eax;}void sleep_ms(U n)override{api(0x69722c,{n});}

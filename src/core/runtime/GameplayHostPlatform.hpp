@@ -6,7 +6,6 @@
 #include "core/frontend/MenuPresentation.hpp"
 #include "core/stages/StageTitlePresentationServices.hpp"
 #include "core/entities/BossSpriteServices.hpp"
-#include "core/frontend/EndingFadePresentation.hpp"
 namespace kaikeidou {
 class GameplayHostPlatform {
 public:
@@ -21,7 +20,7 @@ public:
  void pixel_drawing(U x,U y,U ink){call_drawing(0x41e7b0,{x,y,ink});}
  U physical(U binding){return read_menu_scene_input(memory,binding,false,[&](const MenuSceneRequest& q){return call(static_cast<U>(q.api),q.words,q.texts,q.bytes);});}
 };
-class GameplayHostPresentation:public MenuPresentationServices,public StageTitlePresentationServices,public EndingFadePresentationServices {
+class GameplayHostPresentation:public MenuPresentationServices,public StageTitlePresentationServices {
  GameplayHostPlatform& p_;const EffectShake& shake_;unsigned precision_;
 public:
  using U=std::uint32_t;using Q=std::uint64_t;
@@ -34,8 +33,7 @@ public:
  void draw_rotated_sprite(U x,U y,Q scale,Q angle,U graph,U transparent,U turn)override{p_.call(0x41c910,{x,y,U(scale),U(scale>>32),U(angle),U(angle>>32),graph,transparent,turn});}
  void sprite(Q x,Q y,Q scale,Q angle,U graph,U transparent,U turn)override{present_menu_sprite_game(x,y,scale,angle,graph,transparent,turn,shake_,precision_,*this);}
  void draw_graph(U x,U y,U graph,U transparent)override{p_.call(0x41bb70,{x,y,graph,transparent});}
- void box(U l,U t,U r,U b,U ink,U fill)override{rectangle(l,t,r,b,ink,fill);}
- void rectangle(U l,U t,U r,U b,U ink,U fill)override{p_.call(0x421760,{l,t,r,b,ink,fill});}
+ void box(U l,U t,U r,U b,U ink,U fill)override{p_.call(0x421760,{l,t,r,b,ink,fill});}
  U platform_random(U maximum)override{return p_.call(0x466760,{maximum}).eax;}
  U text_width(U font,std::string_view text)override{return p_.call(0x437c20,{font},{text}).eax;}
  MenuPresentationRegisters draw_formatted(U x,U y,U ink,std::string_view text,bool number,Q value)override{std::vector<U> words{x,y,ink};if(number){words.push_back(U(value));words.push_back(U(value>>32));}auto out=p_.call(0x437f00,std::move(words),{text});return {out.eax,out.ecx};}

@@ -114,7 +114,6 @@
 #include "core/stages/Stage6FirstEnemies.hpp"
 #include "core/stages/Stage6FirstProjectiles.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
-#include "core/frontend/EndingFadePresentation.hpp"
 #include "core/stages/Stage6MidbossTimeline.hpp"
 #include "core/stages/Stage6MidbossEnemy.hpp"
 #include "core/stages/Stage6MidbossProjectile.hpp"
@@ -132,7 +131,6 @@
 #include "core/stages/ExThirdEnemies.hpp"
 #include "core/stages/ExThirdProjectiles.hpp"
 #include "core/frontend/ReplayPauseEntry.hpp"
-#include "core/runtime/GameplayPresentationDispatch.hpp"
 #include "core/stages/ExBossEarlyTimeline.hpp"
 #include "core/stages/ExBossOpeningProjectile.hpp"
 #include "core/stages/ExBossMiddleProjectile.hpp"
@@ -201,7 +199,6 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
     auto& title_resources=frame_context.title_resources;
     auto& sprite_services=frame_context.sprite_services;
     auto& title_graphics=frame_context.title_graphics;
-    auto& ending_fade_services=frame_context.ending_fade_services;
         firing.fire_lock=state->fire_lock;
         auto& player = state->player;
         lifecycle.part = timeline.part; lifecycle.subphase = timeline.subphase;
@@ -640,8 +637,8 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         if(dialogue_world)kaikeidou::update_stage_clear_presentation(player);
         if(presentation_world)kaikeidou::update_music_presentation(state->music,static_cast<unsigned>(precision));
         frame_context.present_fps();
-        const auto fade_before_presentation=state->stage6.ending.word(0x20);
-        if(full_six_world)kaikeidou::present_ending_fade(state->stage6.ending,ending_fade_services);
+        const auto fade_before_presentation=state->stage6.ending.fade;
+        if(full_six_world&&static_cast<std::int32_t>(fade_before_presentation)>0)++state->stage6.ending.fade;
     end_pixel_frame(frame_context,0);
     return fade_before_presentation;
 }

@@ -287,7 +287,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     const std::uint64_t avg = world.scene.timing.data.quad(8);
     if ((avg & 0x7fffffffffffffffull) != 0ull) q.header.fps_shown = 1;
 
-    const std::int32_t flash = static_cast<std::int32_t>(ctx.load<4>(0xa7e678u));
+    const std::int32_t flash = static_cast<std::int32_t>(world.runtime.ending.fade);
     if (flash >= 1) {
         q.set_blend(3, flash);
         q.draw_box(0, 0, 640, 480, 0xffffffu, 1);

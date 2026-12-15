@@ -55,14 +55,6 @@ bool GameSession::simulate() {
     return after_frame();
 }
 
-void GameSession::run_ending() {
-    auto refs = world_.references();
-    EndingCreditsRuntime sequence(runtime_->memory, refs, world_.scene.title, host_, true, 24);
-    if (world_.menu.outer_scene == 101) sequence.ending();
-    else sequence.credits();
-    synchronize();
-}
-
 bool GameSession::step() {
     if (!host_.skip_pixels) host_.render_queue.begin_frame();
     sample_input();

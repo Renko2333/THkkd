@@ -15,7 +15,7 @@ inline constexpr Field fields[] = {
     {0xa7e658,420}, {0xa79000,80}, {0xa78fd8,4}, {0xa78fe0,8},
     {0xa73400,160}, {0xa75830,40}, {0xa82f8c,4}, {0xa78558,160},
     {0xa87dc0,320}, {0xa7e5ec,1}, {0xa7ea40,440},
-    {0xa73550,112}, {0xb3e350,144}, {0xb3e3e0,1200}, {0xa77540,24},
+    {0xa73550,112}, {0xb3e350,144}, {0xb3e3e0,1200},
     {0xb43108,4}, {0xa87f48,4}, {0xa87f50,4}, {0xa87f4c,4}
 };
 inline constexpr std::size_t fieldBytes = [] {

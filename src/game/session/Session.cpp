@@ -17,7 +17,6 @@ GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend
     bind_game_start_entry(memory, refs, world.gaps, world.replay, true);
     auto extra = outer_scene_extensions(refs, world.scene, world.collision, world.assets);
     for (auto& binding : extra) memory.bind_bytes(binding.address, binding.data, binding.size);
-    bind_gameplay_hud_tail(memory, world.hud);
     memory.bind(0xb3e3e0, world.ex_vectors);
     host.memory = &memory;
     for (auto region : memory.regions()) memory.clear(region[0], region[1]);
@@ -94,7 +93,6 @@ bool GameSession::init(unsigned stage) {
         world_.runtime.vectors = {};
         world_.runtime.effect_prefix = {};
         world_.ex_vectors = {};
-        world_.hud.flash = {};
         m.reconcile();
     }
     reset_progress();

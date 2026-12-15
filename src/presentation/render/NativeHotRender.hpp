@@ -7,6 +7,7 @@
 #include "presentation/render/Player.hpp"
 #include "presentation/render/PlayerShots.hpp"
 #include "presentation/render/Bombs.hpp"
+#include "presentation/hud/BattleHud.hpp"
 #include "core/shared/MusicPresentation.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
@@ -71,23 +72,6 @@ inline void drawMusicBanner(NativeDisplayCtx& ctx,const GameState& world,RenderQ
     }else if(world.music.banner.ticks) draw(world.music.banner);
 }
 
-inline void drawBoard(NativeDisplayCtx& ctx,const GameState& world,RenderQueue& q,dialogue::Event event) {
-    const auto& frame=world.assets.boardFrame;
-    q.draw_graph(0,0,frame[0],0);
-    q.draw_graph(32,0,frame[1],0);
-    q.draw_graph(32,464,frame[2],0);
-    q.draw_graph(416,0,frame[3],0);
-    native_display_612b80(ctx);
-    auto x=dialogue::entrance(event).x;
-    if(!x){
-        if(!world.boss_allocation.field_a7ea48||!world.boss_allocation.field_a7ea58)return;
-        const auto slot=world.boss_phase.boss_index;
-        const auto& enemy=slot==0xffffffffu?world.boss_stage.enemy_prefix:world.enemies.enemies[slot];
-        x=crt_sse2::real(enemy.position.x);
-    }
-    if(x>0.0&&x<384.0)q.draw_rota_graph(static_cast<int>(x)+32,472,1.0,0.0,world.assets.enemyMarker,1,0);
-}
-
 inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, RenderQueue& q,
                                     MotionTracker& motion, bool high_refresh) {
     ctx.begin_frame();
@@ -143,9 +127,9 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     drawMusicBanner(ctx,world,q,line);
     native_display_613560(ctx);
     drawBombName(world, q);
-    native_display_613250(ctx);
-    drawBoard(ctx,world,q,line.event);
-    native_display_611ff0(ctx);
+    const BattleHud hud(world, *ctx.host_platform, q);
+    hud.stage();
+    hud.board(dialogue::entrance(line.event).x);
 
     q.header.fps_shown = 1;
 

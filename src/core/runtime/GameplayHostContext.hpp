@@ -10,7 +10,6 @@
 #include "core/stages/ExBossControlRuntimeServices.hpp"
 #include "core/stages/ExBossHeavyRuntimeServices.hpp"
 #include "core/stages/OmniverseWorldRuntimeServices.hpp"
-#include "core/runtime/GameplayHudTailContext.hpp"
 #include <functional>
 namespace kaikeidou {
 class GameplayHostPhysicalInput final:public PlayerShotFireInput {

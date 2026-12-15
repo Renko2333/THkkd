@@ -1,10 +1,11 @@
 // 五面关底敌94..98；字段与随机服务顺序按原指令保留。
 #pragma once
+#include "core/entities/BossStageContext.hpp"
+#include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5BossFinalArithmetic.hpp"
 #include "core/stages/Stage5BossFinalEmitter.hpp"
-#include "core/stages/Stage5BossFinalRecords.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
  PatternParameters& p,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math){
@@ -44,7 +45,7 @@ inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,Proje
  if(behavior==98){
   const auto phase=e.parameters.counters[0];
   const auto approach=[&](std::uint64_t target,std::uint32_t divisor){e.position.x = ease_option_value(e.position.x, target, constant(divisor), m.precision);};
-  const auto signal=[&](std::uint32_t column){PoolRecord target{pool,0xa8ce60u+(e.parameters.counters[1]*4u+column)*192u};target.word(0x48,2);};
+  const auto signal=[&](std::uint32_t column){auto& target=pool.secondary[e.parameters.counters[1]*4u+column];target.phase = 2;};
   const auto create_secondaries=[&](bool reverse){
    for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column){auto& b=pool.secondary[column+row*4];b.values[0] = m.store(m.sub(m.q(b.values[0]),m.c(0x6d1db0)));}
    if(signed_word(p.difficulty)<1)return;

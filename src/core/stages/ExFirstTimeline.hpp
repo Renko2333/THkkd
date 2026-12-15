@@ -1,8 +1,9 @@
 // 原68B8C0..68D972；EX首道中的生成、三敌联动及输入随机消耗。
 #pragma once
+#include "core/entities/BossStageContext.hpp"
+#include "core/entities/ProjectilePool.hpp"
 #include "core/stages/ExFirstServices.hpp"
 #include "core/stages/ExFirstArithmetic.hpp"
-#include "core/stages/ExFirstRecords.hpp"
 #include "core/stages/StagePatternContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
@@ -17,7 +18,7 @@ inline void ex_first_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools
  const auto orbit=[&](bool second,unsigned group){if(auto* e=spawn()){header(*e,second?2u:0u,extra.boss_hp_multiplier*150u,2,122);e->parameters.values[0] = group==0?constant(0x6d1860):group==1?constant(0x6d1ea8):group==2?0:constant(0x6d1b60);e->parameters.values[1] = constant(0x6d2fd0);e->parameters.values[2] = constant(group%2==0?(second?0x6d1ec8:0x6d2fc8):(second?0x6d2a48:0x6d1888));e->parameters.values[3] = constant(group==1?0x6d1bb8:group==3?0x6d1b58:0x6d1a60);e->parameters.values[4] = constant(group==0?0x6d1b58:group==2?0x6d1d68:0x6d1af0);e->parameters.counters[0] = ex_first_absolute_integer(m.store(m.div(m.c(0x6d1860),m.q(e->parameters.values[1]))));auto v=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(v,m.q(e->parameters.values[2])),m.q(e->parameters.values[3])));v=math.sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(v,m.q(e->parameters.values[2])),m.q(e->parameters.values[4])));}};
  if(t.frame==1)services.music(13,1);
  else if(t.frame==30){for(unsigned j=0;j<3;++j)if(auto* e=spawn()){header(*e,j?3u:4u,8500,1,118);e->position.x = constant(j==0?0x6d1a60:j==1?0x6d19e8:0x6d19f0);e->position.y = constant(j?0x6d1aa8:0x6d19f0);e->velocity.x = constant(j==0?0x6d1a60:j==1?0x6d29a8:0x6d22b0);e->velocity.y = constant(j?0x6d1f08:0x6b25b8);p.integers[2+j]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
- else if(frame()>=31&&frame()<=1999){if(!enemy_record(enemies,context,p.integers[2]).active||!enemy_record(enemies,context,p.integers[3]).active||!enemy_record(enemies,context,p.integers[4]).active){set_frame(2000);for(unsigned j=2;j<5;++j)enemy_record(enemies,context,p.integers[j]).hp = 0;services.kill_enemy(p.integers[2]);services.kill_enemy(p.integers[3]);services.kill_enemy(p.integers[4]);}random.real_number(0x3ff0000000000000ull,precision);consume({{1,2,3,4,5}});}
+ else if(frame()>=31&&frame()<=1999){if(!stageEnemy(enemies,context,p.integers[2]).active||!stageEnemy(enemies,context,p.integers[3]).active||!stageEnemy(enemies,context,p.integers[4]).active){set_frame(2000);for(unsigned j=2;j<5;++j)stageEnemy(enemies,context,p.integers[j]).hp = 0;services.kill_enemy(p.integers[2]);services.kill_enemy(p.integers[3]);services.kill_enemy(p.integers[4]);}random.real_number(0x3ff0000000000000ull,precision);consume({{1,2,3,4,5}});}
  else if(t.frame==2070){services.title();p.reals[0]=constant(0x6d1b60);}
  else if(frame()>=2300&&frame()<=2700){if(remainder(t.frame,40)==0){for(unsigned j=0;j<2;++j)if(auto* e=spawn()){header(*e,j?4u:3u,extra.boss_hp_multiplier*300u,2,119);const auto c=math.cosine(p.reals[0]);e->position.x = m.store(m.add(m.mul(c,m.c(0x6d1a90)),m.c(j?0x6d1de8:0x6d23c0)));e->position.y = constant(0x6d19f0);e->parameters.values[0] = constant(0x6d1ae8);e->parameters.values[1] = m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));e->parameters.values[2] = constant(0x6d18e0);if(random.integer_bits(1,precision,true))e->parameters.values[2] = m.store(m.mul(m.q(e->parameters.values[2]),m.c(0x6aca58)));}p.reals[0]=m.store(m.add(m.q(p.reals[0]),m.c(0x6d1940)));}consume({{2,5,4,3,1}});if(t.frame==2700)set_frame(3000);}
  else if(t.frame==3300||t.frame==3660){const bool right=t.frame==3660;p.reals[0]=constant(0x6d1ad8);p.reals[1]=constant(0x6d18f8);if(auto* e=spawn())curve(*e,right,8,extra.boss_hp_multiplier*2400u,right?4u:24u);}

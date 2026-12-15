@@ -13,7 +13,7 @@ inline void Engine::phase18(){
             value=math.cosine(angle);b.velocity.x = m.store(m.mul(value,m.q(speed)));value=math.sine(angle);b.velocity.y = m.store(m.mul(value,m.q(speed)));b.position.x = m.store(m.add(m.mul(m.q(b.velocity.x),m.c(0x6d1c18)),m.c(0x6d1a60)));b.position.y = m.store(m.add(m.mul(m.q(b.velocity.y),m.c(0x6d1c18)),m.c(0x6d1af0)));
             value=random.real_number(constant(0x6d1c60),precision);b.angle = m.store(m.mul(value,m.c(0x6d1950)));b.contactDisabled = 1;b.clearProtected = 1;
         }
-    }else if(t.frame==80){enemy().quad(0x38,constant(0x6d1a60));enemy().quad(0x40,constant(0x6d1af0));presentation.entry_state=2;}
+    }else if(t.frame==80){enemy().position.x = constant(0x6d1a60);enemy().position.y = constant(0x6d1af0);presentation.entry_state=2;}
     else if(t.frame==180){++t.subphase;reset();}
 }
 }}

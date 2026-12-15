@@ -1,9 +1,10 @@
 // 原66CD30..66DA90；EX后道中、两次追踪敌退场等待与转入关底。
 #pragma once
+#include "core/entities/BossStageContext.hpp"
+#include "core/entities/ProjectilePool.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StagePatternContext.hpp"
 #include "core/stages/ExThirdArithmetic.hpp"
-#include "core/stages/ExThirdRecords.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
@@ -19,8 +20,8 @@ inline void ex_third_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePools
  else if(f()>=2900&&f()<=3300){if(remainder(t.frame,8)==0)if(auto* e=spawn()){header(*e,remainder(t.frame,16)!=0?1u:0u,extra.boss_hp_multiplier*100u,1,131);auto v=m.mul(random.real_number(constant(0x6d2028),precision),m.c(0x6d1960));e->position.x = m.store(m.sub(m.add(v,m.c(0x6d1a60)),m.c(0x6d1b90)));e->position.y = constant(0x6d19f0);v=m.mul(random.real_number(constant(0x6b25f8),precision),m.c(0x6a7708));e->parameters.values[0] = m.store(m.add(v,m.c(0x6d1920)));if(random.integer_bits(1,precision,true))e->parameters.values[0] = m.store(m.mul(m.q(e->parameters.values[0]),m.c(0x6aca58)));}}
  else if(f()>=3500&&f()<=3900){const auto rem=remainder(t.frame,36);if(rem==0||rem==18)if(auto* e=spawn()){header(*e,1,extra.boss_hp_multiplier*100u,2,132);e->position.x = constant(0x6d1a60);e->position.y = constant(0x6d19f0);e->parameters.values[0] = constant(rem==0?0x6d2480:0x6d2478);e->parameters.values[1] = constant(rem==0?0x6d2178:0x6d1968);}}
  else if(t.frame==4000||t.frame==5000){const bool final=t.frame==5000;if(auto* e=spawn()){header(*e,5,extra.boss_hp_multiplier*(final?10000u:5000u),1,final?134u:133u);e->position.x = constant(0x6d1a60);e->position.y = constant(0x6d1b58);e->parameters.values[0] = constant(0x6d1910);p.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
- else if(f()>=4001&&f()<=4998){if(!enemy_record(enemies,context,p.integers[0]).active)frame(4999);}
- else if(f()>=5001&&f()<=6999){if(!enemy_record(enemies,context,p.integers[0]).active)frame(7000);}
+ else if(f()>=4001&&f()<=4998){if(!stageEnemy(enemies,context,p.integers[0]).active)frame(4999);}
+ else if(f()>=5001&&f()<=6999){if(!stageEnemy(enemies,context,p.integers[0]).active)frame(7000);}
  else if(t.frame==7050)clear_projectiles(pool,100);
  else if(t.frame==7300){++t.part;t.subphase=0;frame(0);}
 }

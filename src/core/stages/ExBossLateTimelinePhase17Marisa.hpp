@@ -2,7 +2,7 @@
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase17_marisa(){
-    if(t.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f04);services.configure_phase(1,62,0,147);enemy().word(8,0);}
+    if(t.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f04);services.configure_phase(1,62,0,147);enemy().behavior = 0;}
     else if(t.frame==300){effect_at(13,{{0,0,0}},player.position.x,player.position.y);integer(0)=1;real(4)=constant(0x6d1af8);}
     if(frame()<340)return;
     if(remainder(t.frame,340)<=27){

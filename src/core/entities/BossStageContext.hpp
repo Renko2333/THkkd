@@ -10,6 +10,10 @@ struct BossStageContext {
     std::array<std::uint8_t, 64> spell_name{}; // A7EAB8..A7EAF8。
     Enemy enemy_prefix; // A87EF0..A87FE8，保留Boss分配失败后对-1槽的原写入。
 };
+inline Enemy& stageEnemy(EnemyPool& enemies, BossStageContext& stage, std::uint32_t index) {
+    return index == 0xffffffffu ? stage.enemy_prefix : enemies.enemies[index];
+}
+
 struct BossStageServices {
     virtual ~BossStageServices() = default;
     virtual std::int32_t allocate_boss(std::uint32_t kind) = 0;

@@ -22,7 +22,7 @@ inline void Engine::phase16_marisa(){
     if(t.frame==110){ex_boss_late_timeline_name(context.spell_name,0x6c5e94);services.configure_phase(1,80,0,144);return;}
     if(t.frame==200){effect_at(10,{{0,255,255}},constant(0x6d1a60),constant(0x6d1cc0));costume(3);return;}
     if(t.frame==240){constexpr std::array<std::uint32_t,6> speeds{{0x6d1f68,0x6d26f0,0x6d2958,0x6d2e40,0x6d2480,0x6d1ce0}};for(unsigned kind:{2u,1u})for(auto speed:speeds)ex_boss_late_timeline_emit(pool,{{kind,0,{{0,255,255}},2,255,1,41},constant(0x6d1a60),constant(0x6d1cc0),11,constant(0x6d27b0),constant(speed),constant(0x6d1de0),1,0},player,p,random,precision,math);return;}
-    if(t.frame==245){enemy().word(8,0);enemy().quad(0x38,constant(0x6d2540));enemy().quad(0x40,constant(0x6d2540));return;}
+    if(t.frame==245){enemy().behavior = 0;enemy().position.x = constant(0x6d2540);enemy().position.y = constant(0x6d2540);return;}
     if(frame()>=280&&frame()<=349){ex_boss_late_timeline_ease(real(1),constant(0x6d1af0),constant(0x6d1a40),m.precision);return;}if(frame()<350)return;
     if(t.frame==350){real(0)=constant(0x6d1a60);real(1)=constant(0x6d1af0);effect_at(10,{{0,255,255}},real(0),real(1));costume(3);return;}
     if(t.frame==390){initialize(0,2,30,2,{{0,127,127}});for(unsigned i=0;i<6;++i){bullet(0).counters[i] = 0;bullet(1).counters[i] = 0;}bullet(0).position.x = real(0);bullet(0).position.y = real(1);bullet(0).behavior = 170;integer(0)=0;return;}

@@ -9,7 +9,6 @@
 namespace kaikeidou {
 inline std::uint32_t stage5_boss_final_pick_integer(const std::uint32_t& d,const std::array<std::uint32_t,6>& v){return v[d<6?d:3];}
 inline std::uint64_t stage5_boss_final_pick_real(const std::uint32_t& d,const std::array<std::uint64_t,6>& v){return v[d<6?d:3];}
-template<class Record> inline void stage5_boss_final_ease(Record& e,std::size_t offset,std::uint64_t target,std::uint64_t divisor,unsigned bits){e.quad(offset,ease_option_value(e.quad(offset),target,divisor,bits));}
 inline std::uint32_t stage5_boss_final_color_integer(binary_float::Number value,bool sse){
  if(sse)value=binary_float::rounded(value,0,53);
  if(!value.mantissa||value.exponent<0)return 0;

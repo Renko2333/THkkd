@@ -14,7 +14,7 @@ inline void Engine::phase16_reimu(){
     };
     if(t.frame==1){target(0x6d1cc0,0x6d1a40);return;}
     if(t.frame==150){pulse(0,0x6d1a90,true);costume(3);return;}
-    if(t.frame==210){presentation.entry_state=4;real(0)=enemy().quad(0x38);real(1)=enemy().quad(0x40);real(2)=constant(0x6d1ab0);enemy().word(8,0);enemy().quad(0x38,constant(0x6d2540));enemy().quad(0x40,constant(0x6d2540));return;}
+    if(t.frame==210){presentation.entry_state=4;real(0)=enemy().position.x;real(1)=enemy().position.y;real(2)=constant(0x6d1ab0);enemy().behavior = 0;enemy().position.x = constant(0x6d2540);enemy().position.y = constant(0x6d2540);return;}
     if(t.frame==300){ex_boss_late_timeline_name(context.spell_name,0x6c5e6c);services.configure_phase(1,100,0,143);return;}
     if(t.frame==380){for(auto x:{0x6d1aa8u,0x6d2398u,0x6d1a60u})effect_at(10,{{255,127,0}},constant(x),0);return;}
     if(frame()>=420&&frame()<=1999){

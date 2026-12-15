@@ -1,9 +1,10 @@
 // 原66EC10..66F635；六面首段出敌、参数推进和转段。
 #pragma once
+#include "core/entities/BossStageContext.hpp"
+#include "core/entities/ProjectilePool.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StagePatternContext.hpp"
 #include "core/stages/Stage6FirstArithmetic.hpp"
-#include "core/stages/Stage6FirstRecords.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
 inline void stage6_first_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& pool,PatternParameters& p,
@@ -13,7 +14,7 @@ inline void stage6_first_segment(StageTimeline& timeline,EnemyPool& enemies,Proj
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;};
  if(timeline.frame==1)services.music(11,1);
  else if(timeline.frame==30){if(auto* e=spawn()){header(*e,1,extra.boss_hp_multiplier*9000u,16,99);e->position.x = constant(0x6d1de8);e->position.y = constant(0x6d19f0);e->parameters.values[1] = constant(0x6d1a08);e->parameters.counters[0] = stage6_first_pick_integer(p.difficulty,{{10,12,14,16,0,0}});p.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
- else if(frame()>=31&&frame()<=1999){if(enemy_record(enemies,context,p.integers[0]).active==0){timeline.frame=2000;p.game_frame=2000;}}
+ else if(frame()>=31&&frame()<=1999){if(stageEnemy(enemies,context,p.integers[0]).active==0){timeline.frame=2000;p.game_frame=2000;}}
  else if(timeline.frame==2100){services.title();p.reals[0]=constant(0x6d1a40);p.reals[1]=stage6_first_pick_real(p.difficulty,{{constant(0x6d1a00),constant(0x6d2488),constant(0x6d24e8),constant(0x6d1e40),0,0}});context.extra_reals[0]=stage6_first_pick_real(p.difficulty,{{constant(0x6d1f78),constant(0x6d24e0),constant(0x6d1cf0),constant(0x6d1fb8),0,0}});p.integers[0]=0;p.integers[1]=50;p.integers[2]=stage6_first_pick_integer(p.difficulty,{{2,3,6,8,0,0}});p.integers[3]=stage6_first_pick_integer(p.difficulty,{{3,4,5,7,0,0}});p.integers[4]=1;}
  else if(frame()>=2300&&frame()<=3500){if(remainder(timeline.frame,30)==0){if(auto* e=spawn()){header(*e,1,70,1,100);e->position.x = m.store(m.i(p.integers[4]*215u+192u));e->position.y = p.reals[0];e->parameters.values[0] = m.store(m.mul(m.i(p.integers[4]),m.c(0x6d24d8)));}p.reals[0]=m.store(m.add(m.q(p.reals[0]),m.c(0x6d1a40)));if(crt_sse2::real(p.reals[0])>428.){p.reals[0]=m.store(m.sub(m.q(p.reals[0]),m.c(0x6d1a50)));p.reals[1]=m.store(m.add(m.q(p.reals[1]),m.c(0x6d1868)));}p.integers[4]=0u-p.integers[4];}}
  else if((frame()>=3700&&frame()<=4000)||(frame()>=4300&&frame()<=4600)){const bool second=frame()>=4300;if(remainder(timeline.frame,4)==0)if(auto* e=spawn()){header(*e,1,1,2,101);e->position.x = m.store(m.div(random.real_number(constant(0x6d24d0),precision),m.c(0x6b25b8)));e->position.y = constant(0x6d19f0);e->parameters.counters[0] = 0;e->parameters.counters[1] = second?1u:0u;e->parameters.values[0] = constant(0x6d1ad8);e->parameters.values[1] = m.store(m.sub(m.c(0x6d1960),m.mul(m.i(timeline.frame-(second?4300u:3700u)),m.c(0x6d24c8))));}}

@@ -107,30 +107,58 @@ bool GameSession::record(const RunSpec& run) {
     leave();
     error_.clear();
     tape_.run = run;
-    tape_.format = ReplayFormat::Current;
+    tape_.format = ReplayFormat::Structured;
     allocate_checkpoints();
     if (!init(run.stage)) return false;
     if (run.mode == GameMode::Training) return start_section();
     return snapshot();
 }
 
-bool GameSession::play(const std::string& path, unsigned index, bool converting) {
+bool GameSession::play(const std::string& path, unsigned index) {
     leave();
     error_.clear();
     if (!load_replay(path, tape_, int(index))) return fail("录像格式或校验无效");
-    if (tape_.format != (converting ? ReplayFormat::Legacy : ReplayFormat::Current))
-        return fail(converting ? "请选择原版八向录像" : "请先转换旧版录像");
-    converting_ = converting;
     input_ = InputSource::Replay;
     selected_ = index;
     auto& storage = world_.replay.allocations.front().bytes;
     std::copy(tape_.inputs.begin(), tape_.inputs.end(), storage.begin());
     host_.direct_motion.replay_entries = std::move(tape_.motion);
-    if (!converting_) return restore_start(false);
-    allocate_checkpoints();
+    if (tape_.format == ReplayFormat::Structured) return restore_start(false);
+
+    const auto& start = tape_.run;
+    const auto& prior = indexed_.run;
+    if (start.mode == prior.mode && start.stage == prior.stage && start.challenge == prior.challenge &&
+        start.difficulty == prior.difficulty && start.character == prior.character && start.weapon == prior.weapon &&
+        tape_.lastStage == indexed_.lastStage && tape_.inputs == indexed_.inputs) {
+        tape_.checkpoints = std::move(indexed_.checkpoints);
+        captured_ = unsigned(tape_.checkpoints.size());
+        tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);
+    } else {
+        tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);
+        if (!init(start.stage) || !snapshot()) return false;
+        if (!index) return true;
+    }
+    if (index < captured_) return restore_start(false);
+    seeking_ = true;
     speed(true);
-    host_.conversion_audio(true);
-    return init(tape_.run.stage) && snapshot();
+    if (captured_ > 1 || !active_) {
+        selected_ = captured_ - 1;
+        if (!restore_start(false)) return false;
+        selected_ = index;
+    }
+    return true;
+}
+
+bool GameSession::seek_frame() {
+    const auto cursor = world_.replay.cursor;
+    if (complete() || game_.step().kind != OuterSceneOutcomeKind::completed ||
+        world_.replay.cursor != cursor + 1) return fail("录像未到达所选关卡");
+    if (!after_frame(false)) return false;
+    if (captured_ > selected_) {
+        seeking_ = false;
+        speed(false);
+    }
+    return true;
 }
 
 bool GameSession::restore_start(bool restart) {
@@ -160,7 +188,6 @@ bool GameSession::restore_start(bool restart) {
 }
 
 void GameSession::leave() {
-    if (converting_) host_.conversion_audio(false);
     speed(false);
     if (active_) {
         auto& m = game_.memory();
@@ -184,7 +211,11 @@ void GameSession::leave() {
         host_.direct_motion.seek_motion(0);
     }
     input_ = InputSource::Live;
-    active_ = converting_ = preparing_ = false;
+    active_ = seeking_ = preparing_ = false;
+    if (tape_.format == ReplayFormat::EightWay && captured_) {
+        tape_.checkpoints.resize(captured_);
+        indexed_ = std::move(tape_);
+    }
     selected_ = captured_ = 0;
     tape_ = {};
 }
@@ -196,7 +227,7 @@ void GameSession::speed(bool enabled) {
         host_.skip_pixels = false;
         host_.reset_motion();
     }
-    host_.sync_media(!converting_ && !preparing_);
+    host_.sync_media(!seeking_ && !preparing_);
 }
 
 bool GameSession::after_frame(bool was_paused) {
@@ -209,10 +240,11 @@ bool GameSession::after_frame(bool was_paused) {
         if (!world_.scene.title.save_disabled) return snapshot();
         last_stage_ = world_.lifecycle.stage;
     }
-    if (playing() && !converting_) return true;
     if (world_.lifecycle.stage != last_stage_) {
         last_stage_ = world_.lifecycle.stage;
-        if (!world_.scene.title.save_disabled && last_stage_ < 6 && !snapshot()) return false;
+        if (!world_.scene.title.save_disabled && last_stage_ < 6 &&
+            (!playing() || (tape_.format == ReplayFormat::EightWay && last_stage_ == captured_ &&
+                            captured_ < tape_.checkpoints.size())) && !snapshot()) return false;
     }
     if (!playing() && world_.replay.cursor >= maxReplaySteps - 1)
         return fail("已达到单次录像的输入上限");
@@ -236,17 +268,15 @@ unsigned GameSession::progress() const {
 }
 
 std::string GameSession::write(const std::string& path, const std::array<char,8>& name) {
-    if (!playing()) {
-        auto& input = world_.replay.allocations.front().bytes;
-        tape_.inputs.assign(input.begin(), input.begin() + world_.replay.cursor);
-        tape_.inputs.push_back(0);
-        tape_.motion = std::move(host_.direct_motion.recorded_entries);
-        tape_.count = unsigned(tape_.inputs.size());
-    }
+    auto& input = world_.replay.allocations.front().bytes;
+    tape_.inputs.assign(input.begin(), input.begin() + world_.replay.cursor);
+    tape_.inputs.push_back(0);
+    tape_.motion = std::move(host_.direct_motion.recorded_entries);
+    tape_.count = unsigned(tape_.inputs.size());
     tape_.checkpoints.resize(captured_);
     tape_.name = name;
     auto result = save_replay(path, tape_);
-    if (!result.empty() && !playing()) host_.direct_motion.recorded_entries = std::move(tape_.motion);
+    if (!result.empty()) host_.direct_motion.recorded_entries = std::move(tape_.motion);
     if (result.empty()) host_.saved(path);
     return result;
 }

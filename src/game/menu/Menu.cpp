@@ -83,7 +83,6 @@ void MenuController::open_title(int index) {
     case 5:
         scan();
         push(Page::Replay);
-        if (!pending.empty()) push(Page::Migrate,1);
         break;
     case 6: menu_start_detail::initialize_music(m); break;
     case 7: push(Page::Options); break;
@@ -303,12 +302,8 @@ int MenuController::activate() {
     case Page::Local: case Page::Imported: open_film(cursor);break;
     case Page::Details:
         if (last) {file=selected.path;action=HostAction::ExportReplay;}
-        else if (selected.info.format == ReplayFormat::Legacy) convert({selected.path},true);
-        else if (!session.play(from_root(selected.path),cursor,false)) status=session.error();
-        break;
-    case Page::Migrate:
-        if (cursor) back();
-        else { back(); convert(std::move(pending),true); }
+        else if (!session.play(from_root(selected.path),cursor)) status=session.error();
+        else if (session.seeking()) wait_for_stage();
         break;
     case Page::Busy: back(); break;
     case Page::SavePrompt:
@@ -422,7 +417,7 @@ int MenuController::frame() {
             status.clear();dirty=true;
             const int sign=(dir&5)?-1:1;
             if (page==Page::Name) move_name(sign,dir&12);
-            else if ((dir & 12) || page==Page::Player || page==Page::Weapon || page==Page::Migrate ||
+            else if ((dir & 12) || page==Page::Player || page==Page::Weapon ||
                      page==Page::Confirm || page==Page::Overwrite || page==Page::SavePrompt) navigate(sign);
             else if (page==Page::Imported || (!rows.empty() && rows[cursor].enabled && cursor!=int(rows.size())-1)) adjust(sign);
             sound=2;

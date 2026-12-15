@@ -12,7 +12,6 @@ namespace {
 namespace fs = std::filesystem;
 using kaikeidou::SaveData;
 using kaikeidou::save_names;
-using kaikeidou::ReplayFormat;
 constexpr unsigned max_entries = 4096;
 constexpr std::uint64_t max_archive = 512u << 20;
 constexpr std::array<std::size_t, 5> lengths{
@@ -33,17 +32,13 @@ bool safe_name(std::string_view name) {
     return std::none_of(name.begin(), name.end(), [](unsigned char c) { return c < 32; });
 }
 
-bool valid_data(std::string_view name, const fs::path& path, std::vector<std::string>* legacy = nullptr) {
+bool valid_data(std::string_view name, const fs::path& path) {
     std::error_code ec;
     const auto size = fs::file_size(path, ec);
     if (ec) return false;
     if (UserData::is_replay(name)) {
-        const auto file = path.u8string();
-        const auto format = kaikeidou::describe_replay(file).format;
-        if (format == ReplayFormat::Legacy && legacy) legacy->emplace_back(name);
-        if (format == ReplayFormat::Legacy || format == ReplayFormat::OldTouch) return true;
         kaikeidou::ReplayData data;
-        return format == ReplayFormat::Current && kaikeidou::load_replay(file,data);
+        return kaikeidou::load_replay(path.u8string(), data);
     }
     if (name == "config.txt") {
         if (!size || size > 64) return false;
@@ -123,10 +118,10 @@ public:
                fs::copy_file(path, out, fs::copy_options::overwrite_existing, ec);
     }
 
-    std::string commit(std::vector<std::string>& legacy) {
+    std::string commit() {
         if (names_.empty()) return "未找到存档或录像";
         for (const auto& name : names_) {
-            if (!valid_data(name, stage_ / fs::u8path(name), &legacy)) return "文件格式或校验无效：" + name;
+            if (!valid_data(name, stage_ / fs::u8path(name))) return "文件格式或校验无效：" + name;
         }
         std::error_code ec;
         std::vector<fs::path> applied;
@@ -218,15 +213,14 @@ std::string UserData::export_zip(const std::string& output, unsigned& skipped) c
     return "无法写入存档包";
 }
 
-std::string UserData::import_saves(const std::vector<std::string>& files, std::vector<std::string>& legacy) const {
-    legacy.clear();
+std::string UserData::import_saves(const std::vector<std::string>& files) const {
     Import transaction(root_);
     for (const auto& source : files) {
         if (files.size() == 1 && lower(fs::u8path(source).extension().u8string()) == ".zip") {
             if (!transaction.extract(source)) return "请选择由本游戏导出的存档 ZIP，或选择原版存档文件";
         } else if (!transaction.stage(source)) return "请选择原版存档文件";
     }
-    return transaction.commit(legacy);
+    return transaction.commit();
 }
 
 std::string UserData::import_replay(const std::string& source, std::string& relative) const {
@@ -235,7 +229,6 @@ std::string UserData::import_replay(const std::string& source, std::string& rela
     kaikeidou::ReplayData incoming;
     if (!is_replay("replay/import/" + filename)) return "录像文件名无效";
     if (!kaikeidou::load_replay(source,incoming)) {
-        if (kaikeidou::describe_replay(source).format == ReplayFormat::OldTouch) return "不支持旧版扩展触控录像";
         return "录像格式或校验无效";
     }
     const auto dir = root_ / "replay" / "import";
@@ -243,20 +236,15 @@ std::string UserData::import_replay(const std::string& source, std::string& rela
     fs::create_directories(dir, ec);
     if (ec) return "无法创建录像目录";
     std::set<std::string> used;
-    bool existingLegacy = false;
     for (const auto& name : replays()) {
         const auto entry = (root_ / fs::u8path(name)).u8string();
         const auto info = kaikeidou::describe_replay(entry);
         if (kaikeidou::same_recording(entry, info, incoming)) {
-            if (info.format == ReplayFormat::Current) {
-                relative = name;
-                return {};
-            }
-            existingLegacy = true;
+            relative = name;
+            return {};
         }
         used.insert(lower(name));
     }
-    if (existingLegacy) return "该旧版录像已存在，请在 Replay 中选择备份并转换";
     relative = "replay/import/" + filename;
     for (int i=1; used.count(lower(relative)); ++i) {
         relative = "replay/import/" + path.stem().u8string() + " (" + std::to_string(i) + ").rpy";

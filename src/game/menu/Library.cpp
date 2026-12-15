@@ -20,10 +20,8 @@ std::string MenuController::from_root(const std::string& path) const {
 void MenuController::scan() {
     local.assign(13,{});
     imported.clear();
-    pending.clear();
     for (const auto& path : thkkd::UserData(root).replays()) {
         auto info = describe_replay(from_root(path));
-        if (info.format == ReplayFormat::Legacy) pending.push_back(path);
         if (path.size()==18 && path.find("replay/thkkd")==0 && path[12]>='0' && path[12]<='1' &&
             path[13]>='0' && path[13]<='9') {
             const int id=(path[12]-'0')*10+path[13]-'0';
@@ -36,7 +34,6 @@ void MenuController::scan() {
 void MenuController::open_film(int item) {
     selected = (page==Page::Imported?imported:local).at(item);
     push(Page::Details);
-    if (selected.info.format == ReplayFormat::OldTouch) status="旧版触控录像仅支持导出";
     if (selected.info.format == ReplayFormat::Invalid) status="无法识别录像格式";
 }
 
@@ -79,33 +76,10 @@ void MenuController::completed(std::string message, std::string replay) {
     if (it==imported.end()) {status="找不到导入的录像";return;}
     push(Page::Imported,int(it-imported.begin()));
     open_film(cursor);
-    if (selected.info.format==ReplayFormat::Legacy) convert({replay},false);
 }
 
-void MenuController::restored(std::vector<std::string> paths) {
-    home(5);
-    push(Page::Replay);
-    scan();
-    if (paths.empty()) status = "导入完成";
-    else convert(std::move(paths),false);
-}
-
-void MenuController::convert(std::vector<std::string> paths, bool preserve) {
-    if (preserve) {
-        for (const auto& path : paths) {
-            status = preserve_original(from_root(path));
-            if (!status.empty()) return;
-        }
-        host.saved(root + "/replay-originals");
-    }
-    pending=std::move(paths);
-    converting=0;
+void MenuController::wait_for_stage() {
     push(Page::Busy);
-    if (!next_conversion()) finish_job(session.error());
-}
-
-bool MenuController::next_conversion() {
-    return session.play(from_root(pending[converting]),0,true);
 }
 
 void MenuController::finish_job(std::string message) {
@@ -126,41 +100,25 @@ void MenuController::finish_job(std::string message) {
 int MenuController::advance(unsigned micros) {
     using Clock=std::chrono::steady_clock;
     const auto end=Clock::now()+std::chrono::microseconds(micros);
-    if (session.preparing()) {
-        host.skip_pixels=true;
-        do {
-            if (!session.prepare_section()) {finish_job(session.error());return 0;}
-            if (!session.preparing()) {
-                const auto dest=trail.back();
-                trail.pop_back();
-                set_page(dest.page,dest.cursor);
-                return 0;
-            }
-        } while (Clock::now()<end);
-        host.skip_pixels=false;
-        return 0;
-    }
-    if (!session.converting()) return 0;
-    auto& input=host.direct_motion.buf;
+    auto& input = host.direct_motion.buf;
     input.keys.fill(0);
-    input.pad_state=0;
-    host.skip_pixels=true;
-    while (!session.complete() && Clock::now()<end) {
-        const auto cursorBefore=w.replay.cursor;
-        auto result=game.step();
-        if (result.kind!=OuterSceneOutcomeKind::completed || w.replay.cursor!=cursorBefore+1 ||
-            !session.after_frame(false)) {
-            finish_job("录像未能完整推进，原文件已保留");
+    input.pad_state = 0;
+    host.skip_pixels = true;
+    do {
+        const auto ok = session.preparing() ? session.prepare_section() : session.seek_frame();
+        if (!ok) {
+            finish_job(session.error());
             return 0;
         }
-    }
-    host.skip_pixels=false;
-    if (session.complete()) {
-        auto error=session.write(from_root(pending[converting]),session.data().name);
-        if (!error.empty()) finish_job(error);
-        else if (++converting==pending.size()) finish_job("转换完成");
-        else if (!next_conversion()) finish_job(session.error());
-    }
+        if (!session.preparing() && !session.seeking()) {
+            const auto dest = trail.back();
+            trail.pop_back();
+            set_page(dest.page, dest.cursor);
+            reset_input();
+            return 0;
+        }
+    } while (Clock::now() < end);
+    host.skip_pixels = false;
     return 0;
 }
 }

@@ -18,7 +18,6 @@ public:
     kaikeidou::RuntimeSettings& settings() { return core_.settings(); }
     kaikeidou::DisplayOptions& display() { return core_.display(); }
     kaikeidou::HostAction take_action(std::string& path);
-    void restored(std::vector<std::string> legacy) { core_.restored(std::move(legacy)); }
     void complete(std::string message = {}, std::string replay = {});
     bool suspend(bool suspended);
     int frame();

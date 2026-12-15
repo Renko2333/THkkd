@@ -68,22 +68,16 @@ int run(SDL_Window* window) {
             case SDL_EVENT_USER: {
                 bool reload;
                 std::string replay;
-                std::vector<std::string> legacy;
                 {
                     std::lock_guard lock(g_bridge.mu);
                     reload = g_bridge.reload;
                     replay.swap(g_bridge.replay);
-                    legacy.swap(g_bridge.legacy);
                     message = std::move(g_bridge.message);
                 }
                 if (message == "已取消") message.clear();
                 if (reload) {
                     if (!game.start()) message = "无法载入游戏资源";
-                    else if (pending == Action::ImportSaves) {
-                        pending = Action::None;
-                        game.restored(std::move(legacy));
-                        continue;
-                    }
+                    else if (pending == Action::ImportSaves) message = "导入完成";
                 }
                 pending = Action::None;
                 if (game.running()) game.complete(std::move(message),std::move(replay));

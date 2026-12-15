@@ -19,7 +19,7 @@ struct GameCheckpoint {
     std::vector<std::uint8_t> state;
 };
 
-enum class ReplayFormat { Invalid, Legacy, Current, OldTouch };
+enum class ReplayFormat { Invalid, EightWay, Structured };
 
 struct ReplayInfo {
     RunSpec run;
@@ -40,5 +40,4 @@ ReplayInfo describe_replay(const std::string& path);
 bool load_replay(const std::string& path, ReplayData& data, int requested = -1);
 std::string save_replay(const std::string& path, const ReplayData& data);
 bool same_recording(const std::string& path, const ReplayInfo& info, const ReplayData& incoming);
-std::string preserve_original(const std::string& path);
 }

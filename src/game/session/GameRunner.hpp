@@ -29,7 +29,6 @@ public:
     DisplayOptions& display();
     unsigned settings_revision() const;
     HostAction take_action(std::string& path);
-    void restored(std::vector<std::string> legacy);
     void complete_action(std::string message, std::string replay = {});
     enum Scene : unsigned { Gameplay = 1, Dialogue = 2, Replay = 4, Paused = 8 };
     unsigned input_scene() const noexcept;

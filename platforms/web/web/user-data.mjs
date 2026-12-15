@@ -50,7 +50,6 @@ export function userData(core, saveRoot, sync) {
       await stage(files, async () => {
         call('import_saves');
         await sync();
-        sessionStorage.setItem('thkkd-restore',core.UTF8ToString(core._thkkd_restore_list()));
         location.reload();
       });
     },

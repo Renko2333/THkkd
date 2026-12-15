@@ -24,12 +24,12 @@ public:
     }
     bool busy() const;
     int advance(unsigned micros);
-    void restored(std::vector<std::string> paths);
+    void wait_for_stage();
 private:
     enum class Page {
         Title, Difficulty, Player, Weapon, Training, Replay, Local, Imported, Details,
         SavePrompt, Slots, Name, Overwrite, Options, Picture, Audio, Controls, Bindings,
-        Touch, Practice, Storage, Confirm, Migrate, Busy
+        Touch, Practice, Storage, Confirm, Busy
     };
     static constexpr std::string_view letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!\"#$_&'()*+,-./0123456789:;<=>?@";
     static_assert(letters.size() == 84);
@@ -45,8 +45,6 @@ private:
     std::vector<Location> trail;
     std::vector<Row> rows;
     std::vector<Film> local, imported;
-    std::vector<std::string> pending;
-    std::size_t converting = 0;
     bool gamepad = false, waiting = false, held = true;
     bool dirty = true;
     InputMap mapping;
@@ -77,8 +75,6 @@ private:
     void volumes();
     void scan();
     void open_film(int item);
-    void convert(std::vector<std::string> paths, bool preserve);
-    bool next_conversion();
     void finish_job(std::string message);
     void enter_bind(int code);
     void save_slot();

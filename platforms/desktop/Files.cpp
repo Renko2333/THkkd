@@ -60,7 +60,7 @@ Result Files::execute(const Request& request) {
         result.error = data_.import_replay(files.front(), result.replay);
         break;
     case Action::ImportSaves:
-        result.error = data_.import_saves(files,result.legacy);
+        result.error = data_.import_saves(files);
         break;
     case Action::ExportSaves:
     case Action::ExportReplay: {

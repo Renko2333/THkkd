@@ -67,11 +67,11 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
         headerSize + info.count + motions * 12 + stages * recordSize + 4 > len) return info;
     info.lastStage = s.stage + stages - 1;
     std::memcpy(info.name.data(), src + 80, 8);
-    info.format = ReplayFormat::Current;
+    info.format = ReplayFormat::Structured;
     return info;
 }
 
-ReplayInfo legacy(const std::uint8_t* tail, Word len) {
+ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
     ReplayInfo info;
     auto& s = info.run;
     s.difficulty = read_u32(tail);
@@ -80,7 +80,7 @@ ReplayInfo legacy(const std::uint8_t* tail, Word len) {
     info.lastStage = read_u32(tail + 12);
     info.count = read_u32(tail + 20);
     s.character = read_u32(tail + 24);
-    if (!info.count || info.count > maxReplaySteps || info.count + 62 > len || s.difficulty > 5 ||
+    if (!info.count || info.count > maxReplaySteps || info.count + 62 != len || s.difficulty > 5 ||
         mode > 2 || s.weapon > 2 || info.lastStage > 7 || s.character > 2 ||
         replay_checksum(read_u32(tail + 54), read_u32(tail + 28), read_u32(tail + 32)) != read_u32(tail + 58)) return info;
     s.mode = info.lastStage == 7 ? GameMode::Omniverse : info.lastStage == 6 ? GameMode::Extra :
@@ -92,7 +92,7 @@ ReplayInfo legacy(const std::uint8_t* tail, Word len) {
         if (s.challenge >= 8) return {};
     }
     std::memcpy(info.name.data(), tail + 28, 8);
-    info.format = len == info.count + 62 ? ReplayFormat::Legacy : ReplayFormat::OldTouch;
+    info.format = ReplayFormat::EightWay;
     return info;
 }
 
@@ -115,14 +115,15 @@ bool valid_point(const GameCheckpoint& p, const RunSpec& spec) {
 bool decode(const Bytes& bytes, ReplayData& data, int requested) {
     const auto* p = bytes.data();
     if (!current(p)) {
-        static_cast<ReplayInfo&>(data) = legacy(p + bytes.size() - 62, Word(bytes.size()));
-        if (data.format != ReplayFormat::Legacy) return false;
+        static_cast<ReplayInfo&>(data) = eight_way(p + bytes.size() - 62, Word(bytes.size()));
+        if (data.format != ReplayFormat::EightWay ||
+            (requested >= 0 && unsigned(requested) > data.lastStage - data.run.stage)) return false;
         data.inputs.assign(p, p + data.count);
         return true;
     }
     static_cast<ReplayInfo&>(data) = header(p, Word(bytes.size()));
     const auto* end = p + bytes.size() - 4;
-    if (data.format != ReplayFormat::Current || mz_crc32(0, p, bytes.size() - 4) != read_u32(end)) return false;
+    if (data.format != ReplayFormat::Structured || mz_crc32(0, p, bytes.size() - 4) != read_u32(end)) return false;
     const Word motions = read_u32(p + 72), stages = read_u32(p + 76);
     if (requested >= int(stages)) return false;
     p += headerSize;
@@ -210,15 +211,7 @@ ReplayInfo describe_replay(const std::string& path) {
         return header(buf, Word(len));
     file.seekg(-62, std::ios::end);
     if (!file.read(reinterpret_cast<char*>(buf), 62)) return {};
-    auto meta = legacy(buf, Word(len));
-    if (meta.format == ReplayFormat::OldTouch) {
-        if (len < meta.count + 82) return {};
-        file.seekg(meta.count);
-        if (!file.read(reinterpret_cast<char*>(buf), 20) || std::memcmp(buf, "THKKDM1", 8) ||
-            read_u32(buf + 8) != 1 || read_u32(buf + 16) > meta.count ||
-            len != std::streamoff(meta.count + 82 + 20 * read_u32(buf + 16))) return {};
-    }
-    return meta;
+    return eight_way(buf, Word(len));
 }
 
 bool load_replay(const std::string& path, ReplayData& data, int requested) {
@@ -232,8 +225,7 @@ bool load_replay(const std::string& path, ReplayData& data, int requested) {
 }
 
 bool same_recording(const std::string& path, const ReplayInfo& info, const ReplayData& incoming) {
-    if (info.format != ReplayFormat::Current && info.format != ReplayFormat::Legacy) return false;
-    if (info.format == ReplayFormat::Legacy && incoming.format == ReplayFormat::Current) return false;
+    if (info.format != incoming.format) return false;
     const auto& a = info.run;
     const auto& b = incoming.run;
     if (info.count != incoming.count || info.name != incoming.name || a.mode != b.mode ||
@@ -243,8 +235,7 @@ bool same_recording(const std::string& path, const ReplayInfo& info, const Repla
     ReplayData existing;
     if (!load_replay(path,existing) || existing.inputs != incoming.inputs ||
         existing.motion.size() != incoming.motion.size()) return false;
-    if (existing.format == ReplayFormat::Legacy || incoming.format == ReplayFormat::Legacy)
-        return existing.motion.empty();
+    if (existing.format == ReplayFormat::EightWay) return true;
     if (existing.checkpoints.size() != incoming.checkpoints.size()) return false;
     for (std::size_t i=0; i<existing.checkpoints.size(); ++i) {
         const auto& left = existing.checkpoints[i];
@@ -253,32 +244,6 @@ bool same_recording(const std::string& path, const ReplayInfo& info, const Repla
     }
     return std::equal(existing.motion.begin(),existing.motion.end(),incoming.motion.begin(),
         [](const auto& l, const auto& r){return l.cursor==r.cursor && l.x==r.x && l.y==r.y;});
-}
-
-std::string preserve_original(const std::string& path) {
-    const auto source = fs::u8path(path);
-    const auto parent = source.parent_path();
-    const bool imported = parent.filename() == "import";
-    const auto root = imported ? parent.parent_path().parent_path() : parent.parent_path();
-    auto dir = root / "replay-originals";
-    if (imported) dir /= "import";
-    std::error_code ec;
-    fs::create_directories(dir,ec);
-    auto dest = dir / source.filename();
-    for (unsigned i=1; !ec && fs::exists(dest,ec); ++i) {
-        std::ifstream a(source,std::ios::binary), b(dest,std::ios::binary);
-        if (a && b && std::equal(std::istreambuf_iterator<char>(a),{},std::istreambuf_iterator<char>(b),{})) return {};
-        dest = dir / fs::u8path(source.stem().u8string() + " (" + std::to_string(i) + ").rpy");
-    }
-    if (ec) return "无法访问旧录像备份目录";
-    auto temp = dest;
-    temp += ".writing";
-    fs::copy_file(source,temp,fs::copy_options::overwrite_existing,ec);
-    if (!ec) fs::rename(temp,dest,ec);
-    if (!ec) return {};
-    const bool full = ec == std::errc::no_space_on_device;
-    if (fs::is_regular_file(temp,ec)) fs::remove(temp,ec);
-    return full ? "存储空间不足，无法备份旧录像" : "旧录像备份失败，已保留原文件";
 }
 
 std::string save_replay(const std::string& path, const ReplayData& data) {

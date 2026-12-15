@@ -82,7 +82,7 @@ void Application::finish(Result result) {
             if (!start() && result.error.empty()) result.error = "无法载入游戏资源";
         } else if (result.action == Action::ImportSaves) {
             if (!start()) result.error = "无法载入游戏资源";
-            else { game_.restored(std::move(result.legacy)); return; }
+            else message_ = "导入完成";
         } else if (result.action == Action::ExportReplay || result.action == Action::ExportSaves) {
             message_ = result.skipped ? "已导出，跳过 " + std::to_string(result.skipped) + " 份无效录像" : "导出完成";
         }

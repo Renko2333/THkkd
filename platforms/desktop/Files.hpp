@@ -20,7 +20,6 @@ void choose_files(SDL_Window* window, Request request);
 struct Result {
     Action action;
     std::string error, replay;
-    std::vector<std::string> legacy;
     std::unique_ptr<thkkd::Installation> install;
     unsigned skipped = 0;
 };

@@ -103,12 +103,7 @@ JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportRepla
 }
 
 JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportSaves(JNIEnv* env, jclass, jobjectArray files) {
-    std::vector<std::string> legacy;
-    const auto error = user_data().import_saves(strings(env, files),legacy);
-    if (error.empty()) {
-        std::lock_guard lock(g_bridge.mu);
-        g_bridge.legacy = std::move(legacy);
-    }
+    const auto error = user_data().import_saves(strings(env, files));
     return env->NewStringUTF(error.c_str());
 }
 

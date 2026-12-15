@@ -15,7 +15,6 @@ struct SharedBridge {
     std::atomic<bool> env_ready{false}, cancel_import{false};
     std::atomic<int> progress{0};
     std::string replay, message;
-    std::vector<std::string> legacy;
     bool reload = false;
 };
 

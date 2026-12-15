@@ -12,7 +12,7 @@ class GameSession {
 public:
     GameSession(GameState&, GameHost&, CombinedGameHost&);
     bool record(const RunSpec&);
-    bool play(const std::string& path, unsigned index, bool converting);
+    bool play(const std::string& path, unsigned index);
     void leave();
     bool after_frame(bool was_paused);
     void speed(bool enabled);
@@ -23,7 +23,8 @@ public:
     SessionState state() const noexcept;
     bool can_save() const { return active_ && !playing() && captured_; }
     bool playing() const { return input_ == InputSource::Replay; }
-    bool converting() const { return converting_; }
+    bool seeking() const { return seeking_; }
+    bool seek_frame();
     bool preparing() const { return preparing_; }
     bool speeding() const { return speeding_; }
     bool complete() const;
@@ -44,6 +45,7 @@ private:
     GameHost& host_;
     CombinedGameHost& game_;
     ReplayData tape_;
+    ReplayData indexed_;
     SaveData previous_{};
     std::uint32_t previous_seed_ = 0;
     ObjectRecord<240> initial_player_{};
@@ -51,7 +53,7 @@ private:
     unsigned captured_ = 0;
     unsigned selected_ = 0, last_stage_ = 0;
     InputSource input_ = InputSource::Live;
-    bool active_ = false, converting_ = false, preparing_ = false, speeding_ = false;
+    bool active_ = false, seeking_ = false, preparing_ = false, speeding_ = false;
     std::string error_;
 };
 }

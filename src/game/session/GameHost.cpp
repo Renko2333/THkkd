@@ -170,16 +170,6 @@ void GameHost::position(const MediaPosition& value) {
     }
 }
 
-void GameHost::conversion_audio(bool enabled) {
-    converting_ = enabled;
-    if (enabled) {
-        menu_music_ = world_.music;
-        world_.music = {};
-    } else {
-        world_.music = menu_music_;
-    }
-}
-
 void GameHost::sync_media(bool restore) {
     if (!backend_) return;
     if (silent || !restore) {
@@ -232,7 +222,7 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     case 0x43fd40:
     case 0x440240:
     case 0x4434d0:
-        if (!converting_) out.eax = U(call_backend(r));
+        out.eax = U(call_backend(r));
         break;
     case 0x441b20:
         if (!silent) out.eax = U(call_backend(r));

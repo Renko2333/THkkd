@@ -289,9 +289,4 @@ addEventListener('pagehide', event => {
   accumulator = 1000 / 60;
   raf = requestAnimationFrame(frame);
   panel.ready();
-  const restored = sessionStorage.getItem('thkkd-restore');
-  if (restored !== null) {
-    sessionStorage.removeItem('thkkd-restore');
-    for (const file of restored.split('\n')) core.ccall('thkkd_restore_entry', null, ['string'], [file]);
-  }
 })().catch(fatal);

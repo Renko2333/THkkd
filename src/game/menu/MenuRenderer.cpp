@@ -91,35 +91,32 @@ void MenuController::build() {
             std::string desc = "--------";
             bool gbk = false;
             if (!f.path.empty()) {
-                if (format == ReplayFormat::Invalid) desc = "文件损坏";
-                else if (format == ReplayFormat::OldTouch) desc = "旧版触控录像";
+                if (format == ReplayFormat::Invalid) desc = "无法读取";
                 else {
                     const auto& run = info.run;
                     desc = pilot(run) + "   " + ranks[run.difficulty];
-                    if (format == ReplayFormat::Legacy) desc += "   旧版";
-                    else {
-                        if (run.mode == GameMode::Training) desc += "   Training";
-                        if (run.mode == GameMode::Practice) desc += "   Practice";
-                        if (info.lastStage < 6) desc += "   " + stage_name(info.lastStage);
-                        if (info.lastStage == 7) {
-                            desc += "   ";
-                            desc += menu_character_practice_detail::boss_text(run.challenge);
-                            gbk = true;
-                        }
+                    if (run.mode == GameMode::Training) desc += "   Training";
+                    if (run.mode == GameMode::Practice) desc += "   Practice";
+                    if (info.lastStage < 6) desc += "   " + stage_name(info.lastStage);
+                    if (info.lastStage == 7) {
+                        desc += "   ";
+                        desc += menu_character_practice_detail::boss_text(run.challenge);
+                        gbk = true;
                     }
                 }
             }
             add("No." + padded(i) + "  " + (f.path.empty() ? "--------" : player_name(info)),desc,
-                page == Page::Slots || !f.path.empty(),gbk);
+                page == Page::Slots ? f.path.empty() || format == ReplayFormat::Structured :
+                    format != ReplayFormat::Invalid,gbk);
         }
         if (list.empty()) add("暂无录像",{},false);
-        if (page == Page::Local && !rows[cursor].enabled) navigate(1);
+        if (!rows[cursor].enabled) navigate(1);
         break;
     }
     case Page::Details: {
         title = "Replay";
         const auto& f = selected.info;
-        if (f.format == ReplayFormat::Current) {
+        if (f.format != ReplayFormat::Invalid) {
             const auto& run = f.run;
             if (run.stage == 7) {
                 add(run.mode == GameMode::Training ? "Training" : "Omniverse",
@@ -131,15 +128,10 @@ void MenuController::build() {
                 for (auto n=run.stage;n<=f.lastStage;++n)
                     add(run.mode == GameMode::Practice ? "Practice  " + stage_name(n) : stage_name(n));
             }
-        } else if (f.format == ReplayFormat::Legacy) add("备份并转换");
+        }
         add("导出录像");
         break;
     }
-    case Page::Migrate:
-        title = "Replay";
-        add("备份并转换");
-        add("暂不转换");
-        break;
     case Page::Busy:
         title = session.preparing() ? "Training" : "Replay";
         add("取消"); break;
@@ -256,14 +248,13 @@ void MenuController::draw() {
                     label(q,262,73,pilot(info.run)+"    "+ranks[info.run.difficulty],0x80ffff,22);
             }
             if (train) label(q,356,30,pilot(practice)+"    "+ranks[practice.difficulty],0x80ffff,19);
-            if (page == Page::Migrate || page == Page::Confirm || page == Page::SavePrompt || page == Page::Overwrite) {
-                auto prompt = page == Page::Migrate ? "备份并转换 " + std::to_string(pending.size()) + " 份旧版录像？" :
-                    page == Page::SavePrompt ? "是否保存录像？" : page == Page::Overwrite ? "覆盖当前槽位？" : confirm_text;
+            if (page == Page::Confirm || page == Page::SavePrompt || page == Page::Overwrite) {
+                auto prompt = page == Page::SavePrompt ? "是否保存录像？" : page == Page::Overwrite ? "覆盖当前槽位？" : confirm_text;
                 label(q,114,138,prompt,0x80ffff,23);
             }
             if (busy()) {
                 auto n = session.progress();
-                auto desc = session.preparing() ? "正在准备练习" : "正在转换录像  "+std::to_string(converting+1)+" / "+std::to_string(pending.size());
+                auto desc = session.preparing() ? "正在准备练习" : "正在定位关卡";
                 label(q,120,125,desc,0xffffca,22);
                 q.draw_box(120,180,520,185,0x303450);
                 q.draw_box(120,180,120+int(n)*4,185,0x69ebff);

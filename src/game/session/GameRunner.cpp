@@ -122,7 +122,7 @@ int GameRunner::step() {
         for (unsigned i = 0; i < std::size(logical); ++i) impl_->game->memory().word(0xa733dc + 4 * i, logical[i]);
         impl_->menu->reset_input();
     }
-    if (scene == 100 && (paused || !run.playing()) && !run.after_frame(paused)) { error_ = run.error(); return -1; }
+    if (scene == 100 && !run.after_frame(paused)) { error_ = run.error(); return -1; }
     if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16) {
         interrupt_transport();
         impl_->menu->returned(w.menu.outer_scene == 16);
@@ -180,11 +180,6 @@ void GameRunner::complete_action(std::string message, std::string replay) {
     if (!impl_->menu) return;
     if (!impl_->world->menu.outer_scene && step() != 0) return;
     impl_->menu->completed(std::move(message), std::move(replay));
-}
-
-void GameRunner::restored(std::vector<std::string> legacy) {
-    if (!impl_->menu || (!impl_->world->menu.outer_scene && step() != 0)) return;
-    impl_->menu->restored(std::move(legacy));
 }
 
 void GameRunner::restart_stage() {
@@ -264,10 +259,11 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
     if (!impl_->world->menu.outer_scene && step() != 0) return -1;
     reset_input();
     if (!impl_->session->play((std::filesystem::u8path(save_root_) / std::filesystem::u8path(path)).u8string(),
-                             stageIndex, false)) {
+                             stageIndex)) {
         error_ = impl_->session->error();
         return -1;
     }
+    if (impl_->session->seeking()) impl_->menu->wait_for_stage();
     return 0;
 }
 

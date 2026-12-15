@@ -28,8 +28,6 @@ class GameHost final : public GamePlatformServices, public ApplicationStartupSer
     struct VideoClock { U origin = 0; bool playing = false; };
     std::array<VideoClock, MediaPosition::slots.size()> movies_{};
     U music_start_ = 0;
-    MusicPresentationContext menu_music_{};
-    bool converting_ = false;
     NativeDisplayCtx native_ctx_{};
     MotionTracker motion_{};
     bool ctx_bound_ = false;
@@ -59,7 +57,6 @@ public:
     U platform_seed = initial_seed;
     void reset_motion() { motion_ = {}; }
     void sync_media(bool restore = true);
-    void conversion_audio(bool enabled);
     void saved(const std::string& path) { if (backend_) backend_->on_file_saved(path.c_str()); }
 
     GameHost(GameState& state, std::string save_root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input);

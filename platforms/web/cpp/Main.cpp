@@ -59,7 +59,6 @@ constexpr const char* save_root = "/savesthkkd";
 char replay_path[512]{};
 std::string transfer_result;
 std::string action_path;
-std::vector<std::string> restored_paths;
 unsigned skipped_replays;
 }
 
@@ -166,18 +165,8 @@ EMSCRIPTEN_KEEPALIVE const char* thkkd_import_saves() {
     std::vector<std::string> files;
     std::error_code ec;
     for (const auto& entry : std::filesystem::directory_iterator("/transfer", ec)) files.push_back(entry.path().string());
-    transfer_result = thkkd::UserData(save_root).import_saves(files,restored_paths);
+    transfer_result = thkkd::UserData(save_root).import_saves(files);
     return transfer_result.c_str();
-}
-EMSCRIPTEN_KEEPALIVE const char* thkkd_restore_list() {
-    transfer_result.clear();
-    for (const auto& name : restored_paths) transfer_result += name + '\n';
-    restored_paths.clear();
-    return transfer_result.c_str();
-}
-EMSCRIPTEN_KEEPALIVE void thkkd_restore_entry(const char* path) {
-    if (!*path) runner.restored(std::move(restored_paths));
-    else if (thkkd::UserData::is_replay(path)) restored_paths.emplace_back(path);
 }
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_skipped_replays() { return skipped_replays; }
 EMSCRIPTEN_KEEPALIVE const char* thkkd_export_saves() {

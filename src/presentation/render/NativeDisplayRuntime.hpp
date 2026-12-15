@@ -393,6 +393,4 @@ void native_display_612410(NativeDisplayCtx&);
 void native_display_612b80(NativeDisplayCtx&);
 void native_display_613250(NativeDisplayCtx&);
 void native_display_613560(NativeDisplayCtx&);
-void native_display_618c30(NativeDisplayCtx&);
-void native_display_65cd00(NativeDisplayCtx&);
 } // namespace kaikeidou

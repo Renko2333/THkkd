@@ -5,6 +5,8 @@
 #include "presentation/render/Projectiles.hpp"
 #include "presentation/render/StageEffects.hpp"
 #include "presentation/render/Player.hpp"
+#include "presentation/render/PlayerShots.hpp"
+#include "presentation/render/Bombs.hpp"
 #include "core/shared/MusicPresentation.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
@@ -102,12 +104,12 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     if (!(world.lifecycle.scene == 1u && world.lifecycle.practice == 0u)) {
         if (tint != 255u) q.set_bright(tint, tint, tint);
         drawRearEffects(world, q);
-        native_display_618c30(ctx);
+        ShotPainter(world, q).paint(*ctx.host_platform);
         native_draw_items(world, q, motion, continuous);
 
         drawEnemies(world,q,motion,continuous);
         if (tint != 255u) q.set_bright(254, 254, 254);
-        native_display_65cd00(ctx);
+        drawBombs(world, q);
 
         const double px = crt_sse2::real(world.player.position.x);
         const double py = crt_sse2::real(world.player.position.y);

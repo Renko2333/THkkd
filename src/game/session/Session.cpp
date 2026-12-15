@@ -111,14 +111,14 @@ bool GameSession::init(unsigned stage) {
 void GameSession::allocate_checkpoints() {
     auto& points = tape_.checkpoints;
     points.resize(tape_.run.mode == GameMode::Story ? 6 : 1);
-    for (auto& point : points) point.state.resize(checkpoint::stateBytes);
+    for (auto& point : points) point.state.resize(checkpoint::size());
     captured_ = 0;
 }
 
 bool GameSession::snapshot() {
     if (captured_ == tape_.checkpoints.size()) return fail("录像关卡数量无效");
     auto& p = tape_.checkpoints[captured_];
-    if (!checkpoint::capture(runtime_->memory, p)) return fail("无法记录关卡起点");
+    checkpoint::capture(world_, p);
     ++captured_;
     p.platformSeed = host_.platform_seed;
     p.position = host_.position();
@@ -191,7 +191,8 @@ bool GameSession::restore_start(bool restart) {
     } else if (!init(p.stage)) return false;
     auto& m = runtime_->memory;
     host_.music.restore(p.music, p.position.music != 0);
-    checkpoint::restore(m, p);
+    checkpoint::restore(world_, p);
+    synchronize();
     if (p.stage == 1 && world_.resources.integers[0] >= 2) host_.delete_graph(world_.resources.handles[2],0);
     if (world_.title.active && p.stage < stage_title_paths.size()) {
         auto path = stage_title_paths[p.stage];

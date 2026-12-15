@@ -11,8 +11,8 @@ namespace {
 namespace fs = std::filesystem;
 using Bytes = std::vector<std::uint8_t>;
 using Word = std::uint32_t;
-constexpr char signature[] = "THKKDRP2";
-constexpr Word version = 2;
+constexpr char signature[] = "THKKDREP";
+constexpr Word version = 1;
 constexpr Word headerSize = 8 + 18 * 4 + 8;
 constexpr Word recordSize = (6 + MediaPosition::slots.size()) * 4;
 
@@ -96,22 +96,6 @@ ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
     return info;
 }
 
-bool valid_point(const GameCheckpoint& p, const RunSpec& spec) {
-    const auto u = [&](Word a) { return checkpoint::value(p.state, a); };
-    if (p.state.size() != checkpoint::stateBytes || u(0xa74c08) >= 1024 ||
-        u(0xa77390) > 7 || u(0xa733c0) > 25 || u(0xa8cd70) > 400 ||
-        u(0xa78fe8)>3000 || u(0xa78fec)>1000 ||
-        u(0xa78ff0)<1000 || u(0xa78ff0)>2000 || u(0xa78ff4)<2000 || u(0xa78ff4)>3000 ||
-        u(0xa8ce48) == 0 || u(0xa7a234) >= 1000 || u(0xa7ea40) >= 80 ||
-        u(0xa7eba4) > 166 || u(0xa7ea98) > 2 || p.music > 16) return false;
-    if (spec.mode != GameMode::Training && p.stage < 7 && (u(0xa77390) || u(0xa733c0))) return false;
-    if (p.stage == 7 && u(0xa77390) != spec.challenge) return false;
-    const auto* bullet = p.state.data() + checkpoint::offset(0xa8e660);
-    for (unsigned i = 0; i < 3000; ++i, bullet += 240)
-        if (read_u32(bullet) && read_u32(bullet + 4) >= 40) return false;
-    return true;
-}
-
 bool decode(const Bytes& bytes, ReplayData& data, int requested) {
     const auto* p = bytes.data();
     if (!current(p)) {
@@ -158,10 +142,10 @@ bool decode(const Bytes& bytes, ReplayData& data, int requested) {
             (i ? data.checkpoints[i-1].cursor >= point.cursor : point.cursor != 0) ||
             !size || end - p < size) return false;
         if (requested < 0 || int(i) == requested) {
-            point.state.resize(checkpoint::stateBytes);
+            point.state.resize(checkpoint::size());
             mz_ulong out = point.state.size();
             if (mz_uncompress(point.state.data(), &out, p, size) != MZ_OK ||
-                out != point.state.size() || !valid_point(point, data.run)) return false;
+                out != point.state.size() || !checkpoint::valid(point, data.run)) return false;
         }
         p += size;
     }
@@ -186,7 +170,7 @@ bool encode(const ReplayData& data, Bytes& out) {
         put(out, bits(float(e.y)));
     }
     for (const auto& point : data.checkpoints) {
-        if (point.state.size() != checkpoint::stateBytes) return false;
+        if (point.state.size() != checkpoint::size()) return false;
         for (Word v : {point.stage,point.cursor,point.music,point.position.music,point.platformSeed}) put(out,v);
         for (auto ticks : point.position.movies) put(out,ticks);
         const auto start = out.size();

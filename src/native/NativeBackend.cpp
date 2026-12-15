@@ -27,6 +27,7 @@ NativeBackend::~NativeBackend() {
 void NativeBackend::clear_runtime_resources() {
     for (auto& [id, movie] : movies_) renderer_.delete_texture(movie.texture);
     movies_.clear();
+    if (seeking_) { seeking_ = false; update_media(); }
     for (const auto& [path, image] : images_) renderer_.delete_texture(image.texture);
     images_.clear();
     for (auto& [dx_h, au_h] : sound_map_) {
@@ -80,13 +81,29 @@ void NativeBackend::sync_videos() {
 }
 
 void NativeBackend::suspend_media() {
-    audio_.suspend();
-    for (auto& [id, movie] : movies_) movie.stream.suspend(true);
+    suspended_ = true;
+    update_media();
 }
 
 void NativeBackend::resume_media() {
-    for (auto& [id, movie] : movies_) movie.stream.suspend(false);
-    audio_.resume();
+    suspended_ = false;
+    update_media();
+}
+
+void NativeBackend::update_media() {
+    const bool pause = suspended_ || seeking_;
+    for (auto& [id, movie] : movies_) movie.stream.suspend(pause);
+    if (pause) audio_.suspend();
+    else audio_.resume();
+}
+
+void NativeBackend::transport(bool seeking, std::uint32_t handle, std::uint32_t music) {
+    seeking_ = seeking;
+    if (!seeking) {
+        const auto it = sound_map_.find(handle);
+        audio_.seek_music(it == sound_map_.end() ? 0 : it->second, music);
+    }
+    update_media();
 }
 
 FontStyle NativeBackend::resolve_font(std::uint32_t handle, int default_size) const {
@@ -134,6 +151,7 @@ std::int32_t NativeBackend::platform_call(
         } else if (entry->is_video) {
             auto& movie = movies_.try_emplace(handle).first->second;
             auto& stream = movie.stream;
+            if (suspended_ || seeking_) stream.suspend(true);
             if (!stream.open(entry->disk_path)) {
                 movies_.erase(handle);
                 error_ = "Failed opening video: " + name;
@@ -277,14 +295,6 @@ std::int32_t NativeBackend::platform_call(
     case 0x4067e0: { // GetMovieStateToGraph
         auto it = movies_.find(arg(0));
         return (it != movies_.end() && it->second.stream.is_playing()) ? 1 : 0;
-    }
-
-    case 0x466760: { // GetRand
-        rng_seed_ ^= (rng_seed_ << 13);
-        rng_seed_ ^= (rng_seed_ >> 17);
-        rng_seed_ ^= (rng_seed_ << 5);
-        const std::uint32_t mod = arg(0) + 1u;
-        return mod ? static_cast<std::int32_t>(rng_seed_ % mod) : 0;
     }
 
     case 0x443d80:

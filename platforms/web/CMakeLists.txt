@@ -1,5 +1,5 @@
 add_executable(thkkd cpp/Main.cpp)
-target_link_libraries(thkkd PRIVATE thkkd_storage)
+target_link_libraries(thkkd PRIVATE thkkd_core)
 target_link_options(thkkd PRIVATE
     -lidbfs.js
     -sEXPORTED_RUNTIME_METHODS=FS,IDBFS,ccall,HEAPU8,HEAP32,HEAPU32,HEAPF32,HEAPF64,UTF8ToString

@@ -60,7 +60,7 @@ python3 package.py windows
 
 首次运行时可选择或拖入原版资源，也可将两个 DXA 路径或一个 ZIP 路径作为命令行参数。已安装资源后可以直接传入一个 `.rpy` 文件。
 
-桌面版将资源、存档和应用设置分别放在用户数据目录的 `assets/`、`saves/` 和 `settings.ini` 中。默认路径由 SDL 确定，Windows 为 `%APPDATA%\THkkd`，Linux 为 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时为 `~/.local/share/THkkd/`。可用环境变量 `THKKD_DATA_HOME` 指定独立目录。
+桌面版在用户数据目录的 `assets/` 保存资源，在 `saves/` 保存进度、录像和设置。`controls.ini` 存放画面、触控与键位设置，`training.ini` 存放上次练习配置，`touch_layout.cfg` 存放触控布局。`saves/replay-originals/` 仅在玩家确认备份旧录像后创建。默认路径由 SDL 确定，Windows 为 `%APPDATA%\THkkd`，Linux 为 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时为 `~/.local/share/THkkd/`。可用环境变量 `THKKD_DATA_HOME` 指定独立目录。
 
 ## 离线构建
 

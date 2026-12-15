@@ -1,4 +1,3 @@
-#include "runtime/replay/Replay.hpp"
 #include "runtime/host/GameHost.hpp"
 #include "core/frontend/MenuReplayFormat.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -15,51 +14,36 @@ RenderQueue& shared_render_queue() {
     return q;
 }
 
-DirectMotionState& shared_direct_motion() {
-    static DirectMotionState m;
-    return m;
-}
-
-DirectMotionState* g_active_direct_motion = &shared_direct_motion();
-
 GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend* backend)
     : GamePlatformServices(state, 24, true),
       save_root_(std::move(save_root)),
       backend_(backend),
       render_queue(shared_render_queue()),
-      direct_motion(shared_direct_motion()) {
+      direct_motion(direct_motion_state) {
     native_ctx_.queue = &render_queue;
     native_ctx_.host_platform = this;
     native_ctx_.precision = 24;
-    g_active_direct_motion = &direct_motion;
 }
 
 void sync_direct_speeds(std::uint64_t fast_bits, std::uint64_t slow_bits) {
-    if (!g_active_direct_motion) return;
     double fast = 0.0, slow = 0.0;
     std::memcpy(&fast, &fast_bits, 8);
     std::memcpy(&slow, &slow_bits, 8);
-    if (std::isfinite(fast) && fast > 0.0) g_active_direct_motion->buf.fast_speed = fast;
-    if (std::isfinite(slow) && slow > 0.0) g_active_direct_motion->buf.slow_speed = slow;
+    if (std::isfinite(fast) && fast > 0.0) direct_motion_state.buf.fast_speed = fast;
+    if (std::isfinite(slow) && slow > 0.0) direct_motion_state.buf.slow_speed = slow;
 }
 
 bool apply_direct_movement(std::uint64_t& x, std::uint64_t& y, std::uint64_t old_x, std::uint64_t old_y,
-                        std::uint64_t speed, std::uint32_t state, std::uint32_t frame,
-                        std::uint32_t cursor, bool replay) {
-    (void)frame;
-    if (!g_active_direct_motion) return false;
+                        std::uint64_t speed, std::uint32_t state, std::uint32_t cursor, bool replay) {
     auto real = [](std::uint64_t bits) {
         double value;
         std::memcpy(&value, &bits, 8);
         return value;
     };
     double rx = 0.0, ry = 0.0;
-    if (!g_active_direct_motion->compute_motion(
+    if (!direct_motion_state.compute_motion(
             real(x), real(y), real(old_x), real(old_y), real(speed),
             state, cursor, replay, rx, ry)) {
-        return false;
-    }
-    if (!std::isfinite(rx) || !std::isfinite(ry)) {
         return false;
     }
     for (unsigned i = 0; i < 2; ++i) {
@@ -72,7 +56,7 @@ bool apply_direct_movement(std::uint64_t& x, std::uint64_t& y, std::uint64_t old
         if (i == 0) x = rounded;
         else y = rounded;
     }
-    g_active_direct_motion->record_motion(real(x), real(y), cursor, replay);
+    direct_motion_state.record_motion(real(x), real(y), cursor, replay);
     return true;
 }
 
@@ -172,6 +156,7 @@ void GameHost::ensure_ctx_bound() {
 }
 
 void GameHost::draw_scene(U entry) {
+    if (skip_pixels) return;
     ensure_ctx_bound();
     if (memory) memory->reconcile();
     const bool old_suppress = suppress_drawing_;
@@ -207,6 +192,58 @@ void GameHost::draw_scene(U entry) {
     suppress_drawing_ = old_suppress;
 }
 
+MediaPosition GameHost::position() const {
+    MediaPosition result;
+    const U step = world_.replay.cursor;
+    result.music = step - music_start_;
+    for (unsigned i=0; i<movies_.size(); ++i)
+        result.movies[i] = movies_[i].playing ? step - movies_[i].origin : MediaPosition::inactive;
+    return result;
+}
+
+void GameHost::position(const MediaPosition& value) {
+    const U step = world_.replay.cursor;
+    music_start_ = step - value.music;
+    for (unsigned i=0; i<movies_.size(); ++i) {
+        const U ticks = value.movies[i];
+        movies_[i] = ticks == MediaPosition::inactive ? VideoClock{} : VideoClock{step - ticks,true};
+    }
+}
+
+void GameHost::conversion_audio(bool enabled) {
+    converting_ = enabled;
+    if (enabled) {
+        menu_music_ = world_.music;
+        world_.music = {};
+    } else {
+        world_.music = menu_music_;
+    }
+}
+
+void GameHost::sync_media(bool restore) {
+    if (!backend_) return;
+    if (silent || !restore) {
+        backend_->transport(silent,0,0);
+        return;
+    }
+    auto ms = [](U ticks) { return U(std::uint64_t(ticks) * 1000 / 60); };
+    if (world_.resources.stage <= 2) {
+        const auto position = this->position();
+        for (unsigned i=0; i<movies_.size(); ++i) {
+            if ((world_.resources.stage == 1) != (i != 0)) continue;
+            const auto handle = world_.resources.handles[MediaPosition::slots[i]];
+            const auto ticks = position.movies[i];
+            if (ticks == MediaPosition::inactive) {
+                call_backend({MenuSceneApi(0x406700),{handle,0},{},{}});
+            } else {
+                call_backend({MenuSceneApi::movie_seek,{handle,ms(ticks)},{},{}});
+                call_backend({MenuSceneApi::movie_play,{handle,1,0},{},{}});
+            }
+        }
+    }
+    backend_->transport(false,world_.music.audio_handle,ms(world_.replay.cursor - music_start_));
+}
+
 void GameHost::begin_gameplay() {
     draw_scene(0x61d690u);
     suppress_drawing_ = true;
@@ -221,18 +258,58 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     const auto& a = r.words;
     auto arg = [&](unsigned i) { return i < a.size() ? a[i] : 0u; };
     MenuScenePlatformResult out{0, world_.frame.registers.ecx, world_.frame.registers.edx, {}, {}};
-    if (suppress_drawing_ && drawing(api)) return out;
+    if ((suppress_drawing_ || skip_pixels) && drawing(api)) return out;
     if (rendering_snapshot_ && (api == 0x43e010 || api == 0x43e0d0 || api == 0x43fd40 ||
                                 api == 0x440240 || api == 0x4425f0 || api == 0x4434d0)) return out;
     switch (api) {
+    case 0x4425f0:
+        if (arg(1) & 2u) {
+            if (arg(2)) music_start_ = world_.replay.cursor;
+        } else if (silent) break;
+        [[fallthrough]];
+    case 0x43e010:
+    case 0x43e0d0:
+    case 0x43fd40:
+    case 0x440240:
+    case 0x4434d0:
+        if (!converting_) out.eax = U(call_backend(r));
+        break;
+    case 0x441b20:
+        if (!silent) out.eax = U(call_backend(r));
+        break;
+    case 0x403e20:
+        for (unsigned i=0; i<movies_.size(); ++i)
+            if (world_.resources.handles[MediaPosition::slots[i]] == arg(0)) movies_[i] = {};
+        out.eax = U(call_backend(r));
+        break;
+    case 0x406770:
+    case 0x406690:
+    case 0x406700:
+        for (unsigned i=0; i<movies_.size(); ++i) {
+            if (world_.resources.handles[MediaPosition::slots[i]] != arg(0)) continue;
+            if (api == 0x406770) movies_[i].origin = world_.replay.cursor - U(std::uint64_t(arg(1))*60/1000);
+            else movies_[i].playing = api == 0x406690;
+            break;
+        }
+        if (!silent) out.eax = U(call_backend(r));
+        break;
+    case 0x466760: {
+        platform_seed ^= platform_seed << 13;
+        platform_seed ^= platform_seed >> 17;
+        platform_seed ^= platform_seed << 5;
+        const auto limit = arg(0) + 1u;
+        out.eax = limit ? platform_seed % limit : 0;
+        break;
+    }
     case 0x443e20: out.eax = exiting ? U(-1) : 0; break;
     case 0x443db0: break;
     case 0x41b8e0:
         suppress_drawing_ = false;
-        render_queue.begin_frame();
+        if (!skip_pixels) render_queue.begin_frame();
         out.eax = 0;
         break;
     case 0x40e6b0:
+        if (skip_pixels) { ++frames; return out; }
         if (always_hitbox && world_.menu.outer_scene == 100u && world_.lifecycle.scene == 0u &&
             world_.player.word(0) != 1u && !(world_.lifecycle.scene == 1u && world_.lifecycle.practice == 0u)) {
             const U slow_bind = world_.gameplay.slow_binding;
@@ -369,85 +446,6 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
         out.eax = format_menu_replay_integer(*local, {arg(0), arg(1), arg(2), arg(3)});
         break;
     }
-    case 0x697128: out.eax = next_allocation_; next_allocation_ += 0x110000; break;
-    case 0x69712c: out.eax = 0; break;
-    case 0x697044: {
-        if (arg(0) == 0) { out.eax = U(-1); break; }
-        std::string name;
-        if (!try_memory_string(arg(0), name)) { out.eax = U(-1); break; }
-        if (!replay_override.empty() && memory && memory->word(0xb4310c) != 0 && arg(4) == 3) {
-            name = replay_override;
-        }
-        std::string path;
-        if (!try_data_path(name, path)) { out.eax = U(-1); break; }
-        std::error_code ec;
-        std::filesystem::create_directories(std::filesystem::u8path(path).parent_path(), ec);
-        auto mode = std::ios::binary | std::ios::in;
-        if (arg(1) & 0x40000000u) mode |= std::ios::out;
-        if (arg(4) == 2) mode |= std::ios::trunc;
-        std::fstream file(std::filesystem::u8path(path), mode);
-        if (!file.is_open() && arg(4) == 2) {
-            file.open(std::filesystem::u8path(path), std::ios::out | std::ios::binary | std::ios::trunc);
-        }
-        if (!file.is_open()) { out.eax = U(-1); break; }
-        if (memory && memory->word(0xb4310c) != 0 && arg(4) == 3) {
-            load_replay_extension(file, direct_motion);
-        }
-        out.eax = ++next_handle_;
-        files_.emplace(out.eax, std::move(file));
-        if (arg(4) == 2) recording_paths_.emplace(out.eax, path);
-        break;
-    }
-    case 0x697048: {
-        auto it = files_.find(arg(0));
-        if (it == files_.end()) { out.eax = U(-1); break; }
-        auto& f = it->second;
-        f.clear();
-        auto mode = arg(3) == 2 ? std::ios::end : arg(3) == 1 ? std::ios::cur : std::ios::beg;
-        f.seekg(static_cast<std::streamoff>(static_cast<std::int32_t>(arg(1))), mode);
-        f.seekp(static_cast<std::streamoff>(static_cast<std::int32_t>(arg(1))), mode);
-        const auto pos = f.tellg();
-        out.eax = pos < 0 ? U(-1) : U(pos);
-        break;
-    }
-    case 0x6970e0: {
-        auto it = files_.find(arg(0));
-        U count = 0;
-        if (it != files_.end()) {
-            Bytes bytes(arg(2));
-            it->second.read(reinterpret_cast<char*>(bytes.data()), std::streamsize(bytes.size()));
-            count = U(it->second.gcount());
-            bytes.resize(count);
-            out.writes.push_back({arg(1), std::move(bytes)});
-            out.eax = 1;
-        }
-        out.writes.push_back({arg(3), word(count)});
-        break;
-    }
-    case 0x697040: {
-        auto it = files_.find(arg(0));
-        U count = 0;
-        if (it != files_.end() && memory) {
-            auto bytes = memory->read(arg(1), arg(2));
-            it->second.write(reinterpret_cast<const char*>(bytes.data()), std::streamsize(bytes.size()));
-            if (it->second.good()) {
-                count = arg(2);
-                out.eax = 1;
-            }
-        }
-        out.writes.push_back({arg(3), word(count)});
-        break;
-    }
-    case 0x6971fc: {
-        out.eax = files_.erase(arg(0)) ? 1 : 0;
-        auto found = recording_paths_.find(arg(0));
-        if (found != recording_paths_.end()) {
-            append_replay_extension(found->second, direct_motion);
-            if (backend_) backend_->on_file_saved(found->second.c_str());
-            recording_paths_.erase(found);
-        }
-        break;
-    }
     case 0x656c70: out.eax = U(input_count(arg(0))); break;
     case 0x438f70: break;
     case 0x4f4572: {
@@ -462,8 +460,7 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
         std::fstream file(std::filesystem::u8path(path), mode);
         if (!file.is_open()) { out.eax = 0; break; }
         out.eax = ++next_handle_;
-        config_files_.emplace(out.eax, std::move(file));
-        if (writing) config_write_paths_.emplace(out.eax, path);
+        config_files_.emplace(out.eax, ConfigFile{std::move(file), writing ? std::move(path) : std::string{}});
         break;
     }
     case 0x4f4366: {
@@ -471,7 +468,7 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
         if (it == config_files_.end()) break;
         Bytes bytes;
         char c;
-        while (bytes.size() + 1 < a[1] && it->second.get(c)) {
+        while (bytes.size() + 1 < a[1] && it->second.stream.get(c)) {
             bytes.push_back(std::uint8_t(c));
             if (c == '\n') break;
         }
@@ -483,17 +480,11 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     }
     case 0x4f4257: {
         auto it = config_files_.find(a[1]);
-        if (it != config_files_.end() && !r.texts.empty()) it->second << r.texts[0];
+        if (it != config_files_.end() && !r.texts.empty()) it->second.stream << r.texts[0];
         break;
     }
     case 0x4f4600: {
-        const auto handle = a[0];
-        config_files_.erase(handle);
-        const auto found = config_write_paths_.find(handle);
-        if (found != config_write_paths_.end()) {
-            if (backend_) backend_->on_file_saved(found->second.c_str());
-            config_write_paths_.erase(found);
-        }
+        close_config(a[0]);
         out.eax = 0;
         break;
     }
@@ -505,6 +496,14 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     return out;
 }
 
+void GameHost::close_config(U handle) {
+    auto it = config_files_.find(handle);
+    if (it == config_files_.end()) return;
+    auto path = std::move(it->second.write_path);
+    config_files_.erase(it);
+    if (!path.empty()) saved(path);
+}
+
 ApplicationStartupPlatformResult GameHost::invoke(const ApplicationStartupRequest& r) {
     std::vector<std::string_view> views(r.texts.begin(), r.texts.end());
     MenuScenePlatformResult m = invoke(MenuSceneRequest{static_cast<MenuSceneApi>(r.api), r.words, std::move(views), {}}, nullptr);
@@ -514,6 +513,7 @@ ApplicationStartupPlatformResult GameHost::invoke(const ApplicationStartupReques
 }
 
 bool GameHost::open(std::string_view name, bool writing) {
+    if (writing && isolated) return false;
     close();
     std::string path;
     if (!try_data_path(name, path)) return false;

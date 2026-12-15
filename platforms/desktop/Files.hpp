@@ -1,11 +1,13 @@
 #pragma once
-#include "Menu.hpp"
+#include "runtime/menu/Settings.hpp"
+#include <SDL3/SDL.h>
 #include "native/application/Installation.hpp"
 #include "runtime/storage/UserData.hpp"
 #include <atomic>
 #include <future>
 
 namespace desktop {
+using Action = kaikeidou::HostAction;
 struct Request {
     Action action = Action::None;
     std::string replay;
@@ -18,6 +20,7 @@ void choose_files(SDL_Window* window, Request request);
 struct Result {
     Action action;
     std::string error, replay;
+    std::vector<std::string> legacy;
     std::unique_ptr<thkkd::Installation> install;
     unsigned skipped = 0;
 };
@@ -26,7 +29,6 @@ class Files {
 public:
     explicit Files(std::filesystem::path root);
     ~Files();
-    std::vector<std::string> replays() const { return data_.replays(); }
     void start(Request request);
     void cancel() { cancelled_ = true; }
     bool ready() const;

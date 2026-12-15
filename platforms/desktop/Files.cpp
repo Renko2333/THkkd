@@ -21,13 +21,13 @@ void choose_files(SDL_Window* window, Request request) {
     static constexpr SDL_DialogFileFilter backup[] = {{"存档", "zip"}};
     const auto action = request.action;
     auto* result = new Request(std::move(request));
-    if (action == Action::Download || action == Action::Export) {
-        const bool replay = action == Action::Download;
+    if (action == Action::ExportReplay || action == Action::ExportSaves) {
+        const bool replay = action == Action::ExportReplay;
         const auto name = replay ? fs::u8path(result->replay).filename().u8string() : "THkkd-saves.zip";
         SDL_ShowSaveFileDialog(chosen, result, window, replay ? recording : backup, 1, name.c_str());
     } else {
-        const auto* filter = action == Action::Assets ? resources : action == Action::Restore ? archives : recording;
-        SDL_ShowOpenFileDialog(chosen, result, window, filter, 1, nullptr, action != Action::Replay);
+        const auto* filter = action == Action::Assets ? resources : action == Action::ImportSaves ? archives : recording;
+        SDL_ShowOpenFileDialog(chosen, result, window, filter, 1, nullptr, action != Action::ImportReplay);
     }
 }
 
@@ -56,32 +56,26 @@ Result Files::execute(const Request& request) {
         result.error = result.install->prepare(files, [this] { return cancelled_.load(); },
             [this](int done, int total) { progress_ = done * 100 / total; });
         break;
-    case Action::Replay:
+    case Action::ImportReplay:
         result.error = data_.import_replay(files.front(), result.replay);
         break;
-    case Action::Restore:
-        result.error = data_.import_saves(files);
+    case Action::ImportSaves:
+        result.error = data_.import_saves(files,result.legacy);
         break;
-    case Action::Export:
-    case Action::Download: {
+    case Action::ExportSaves:
+    case Action::ExportReplay: {
         auto dest = fs::u8path(files.front());
-        if (!dest.has_extension()) dest += request.action == Action::Download ? ".rpy" : ".zip";
+        if (!dest.has_extension()) dest += request.action == Action::ExportReplay ? ".rpy" : ".zip";
         auto temp = dest;
         temp += "." + std::to_string(SDL_GetTicksNS()) + ".tmp";
         std::error_code ec;
-        if (request.action == Action::Export) result.error = data_.export_zip(temp.u8string(), result.skipped);
+        if (request.action == Action::ExportSaves) result.error = data_.export_zip(temp.u8string(), result.skipped);
         else fs::copy_file(root_ / "saves" / fs::u8path(request.replay), temp, ec);
         if (result.error.empty() && !ec) fs::rename(temp, dest, ec);
         if (ec) {
             fs::remove(temp, ec);
             result.error = "无法导出，请检查目标位置和可用空间";
         }
-        break;
-    }
-    case Action::Erase: {
-        std::error_code ec;
-        fs::remove(root_ / "saves" / fs::u8path(request.replay), ec);
-        if (ec) result.error = "无法删除录像";
         break;
     }
     default: break;

@@ -21,12 +21,6 @@ bool read_asset_bytes(AAssetManager* mgr, const char* asset_path, std::vector<st
     return rd == sz;
 }
 
-thkkd::GameOptions current_options() {
-    std::lock_guard lock(g_bridge.mu);
-    g_bridge.settings_dirty.store(false, std::memory_order_relaxed);
-    return g_bridge.options;
-}
-
 int run(SDL_Window* window) {
     while (!g_bridge.env_ready.load(std::memory_order_acquire)) {
         SDL_Event event;
@@ -43,7 +37,7 @@ int run(SDL_Window* window) {
     std::vector<std::uint8_t> fallback;
     read_asset_bytes(manager, "fonts/unifont.otf", fallback);
     thkkd::GameSession game(window, assets, saves);
-    if (!game.initialize(current_options(), {
+    if (!game.initialize({
         "/system/fonts/NotoSansCJK-Regular.ttc", "/system/fonts/NotoSansSC-Regular.otf",
         "/system/fonts/DroidSansFallback.ttf", "/system/fonts/Roboto-Regular.ttf"
     }, std::move(fallback))) {
@@ -51,65 +45,84 @@ int run(SDL_Window* window) {
         return 1;
     }
 
+    using Action = kaikeidou::HostAction;
+    Action pending = Action::None;
+    std::string message, path;
+    auto select = [&](Action action) {
+        if (choose_document(action, path)) pending = action;
+        else message = "无法打开文件选择器";
+    };
     bool background = false;
-    if (!game.start()) call_java_activity_void("promptImportFromNative");
+    game.start();
     for (;;) {
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
             case SDL_EVENT_QUIT:
-            case SDL_EVENT_TERMINATING: return 0;
+            case SDL_EVENT_TERMINATING:
+                g_bridge.cancel_import = true;
+                return 0;
             case SDL_EVENT_WILL_ENTER_BACKGROUND: background = true; break;
             case SDL_EVENT_DID_ENTER_FOREGROUND:
             case SDL_EVENT_WINDOW_RESTORED: background = false; break;
+            case SDL_EVENT_USER: {
+                bool reload;
+                std::string replay;
+                std::vector<std::string> legacy;
+                {
+                    std::lock_guard lock(g_bridge.mu);
+                    reload = g_bridge.reload;
+                    replay.swap(g_bridge.replay);
+                    legacy.swap(g_bridge.legacy);
+                    message = std::move(g_bridge.message);
+                }
+                if (message == "已取消") message.clear();
+                if (reload) {
+                    if (!game.start()) message = "无法载入游戏资源";
+                    else if (pending == Action::ImportSaves) {
+                        pending = Action::None;
+                        game.restored(std::move(legacy));
+                        continue;
+                    }
+                }
+                pending = Action::None;
+                if (game.running()) game.complete(std::move(message),std::move(replay));
+                continue;
             }
-            if (!game.event(event)) {
-                g_bridge.modal = true;
-                call_java_activity_void("gameFailed");
             }
+            if (pending != Action::None) {
+                if (pending == Action::Assets && game.import_pressed(event,true)) g_bridge.cancel_import = true;
+            } else if (!game.running() && game.import_pressed(event)) select(Action::Assets);
+            else if (!game.running() && event.type == SDL_EVENT_KEY_DOWN &&
+                     (event.key.scancode == SDL_SCANCODE_AC_BACK || event.key.scancode == SDL_SCANCODE_ESCAPE ||
+                      event.key.scancode == SDL_SCANCODE_X)) return 0;
+            else if (!game.event(event)) return 1;
         }
-        if (g_bridge.settings_dirty.load(std::memory_order_acquire)) game.configure(current_options());
-        if (g_bridge.edit_layout_req.load() && g_bridge.edit_layout_req.exchange(false)) game.edit_layout();
-        const bool editing = game.editing() && !background;
-        const bool paused = background || g_bridge.modal.load() || editing;
-        if (!game.suspend(paused)) {
-            g_bridge.modal = true;
-            call_java_activity_void("gameFailed");
-            continue;
-        }
-        if (paused) {
-            if (editing && game.running()) game.present_still();
-            else SDL_Delay(12);
-            continue;
-        }
-        if (g_bridge.reload_game.load() && g_bridge.reload_game.exchange(false) && !game.start()) {
-            call_java_activity_void("promptImportFromNative");
-        }
-        if (game.wants_settings()) {
-            g_bridge.modal = true;
-            call_java_activity_void("showNativeMenuFromNative");
+        const bool paused = background || pending != Action::None || game.editing() || !game.running();
+        if (!game.suspend(paused)) return 1;
+        if (background) { SDL_Delay(20); continue; }
+        if (pending != Action::None) {
+            const bool assets = pending == Action::Assets;
+            const char* title = assets ? "正在导入资源" : pending == Action::ExportSaves ||
+                pending == Action::ExportReplay ? "正在导出" : "正在读取文件";
+            game.present_import(title,g_bridge.progress,assets);
+            SDL_Delay(16);
             continue;
         }
         if (!game.running()) {
-            game.present_still();
-            SDL_Delay(32);
+            game.present_import(message);
+            SDL_Delay(24);
             continue;
         }
-        if (g_bridge.replay_pending.load()) {
-            std::string path;
-            {
-                std::lock_guard lock(g_bridge.mu);
-                g_bridge.replay_pending = false;
-                path.swap(g_bridge.pending_replay_path);
-            }
-            if (!game.open_replay(path)) call_java_activity_void("replayFailed");
+        if (game.editing()) {
+            game.present_still();
+            continue;
         }
         const int result = game.frame();
         if (result > 0) return 0;
-        if (result < 0) {
-            g_bridge.modal = true;
-            call_java_activity_void("gameFailed");
-        }
+        if (result < 0) message = "运行中断，请重新选择资源";
+        const auto action = game.take_action(path);
+        if (action != Action::None) select(action);
     }
 }
 }

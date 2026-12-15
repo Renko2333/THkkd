@@ -19,6 +19,7 @@ public:
 
     void suspend();
     void resume();
+    void seek_music(std::uint32_t handle, std::uint32_t ms);
     void set_music_enabled(bool enabled);
     bool music_enabled() const noexcept { return music_enabled_; }
 

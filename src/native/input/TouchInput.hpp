@@ -1,6 +1,6 @@
 #pragma once
 #include "native/graphics/GlRenderer.hpp"
-#include "native/application/Options.hpp"
+#include "runtime/input/TouchControls.hpp"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gamepad.h>
 #include <array>
@@ -24,17 +24,15 @@ public:
     void clear_transient() noexcept;
     void handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer& input);
     void sync_to_core(kaikeidou::GameRunner& core);
-    void configure(const GameOptions& options) noexcept;
+    void configure(const kaikeidou::RuntimeSettings& options) noexcept;
 
-    void set_edit_mode(bool on) noexcept;
+    void set_edit_mode(bool on, bool save = true) noexcept;
     bool edit_mode() const noexcept { return edit_mode_; }
     void reset_layout();
-    void set_scene(unsigned scene) noexcept { controls_.set_scene(scene); }
-
-    bool consume_menu_sheet_request() noexcept {
-        bool v = menu_sheet_requested_;
-        menu_sheet_requested_ = false;
-        return v;
+    void set_scene(unsigned scene) noexcept {
+        controls_.set_scene(scene);
+        menu_ = !(scene & (kaikeidou::GameRunner::Gameplay | kaikeidou::GameRunner::Dialogue));
+        replay_ = !menu_ && (scene & kaikeidou::GameRunner::Replay);
     }
 
     Rect viewport() const noexcept;
@@ -59,13 +57,16 @@ private:
     std::unordered_map<SDL_JoystickID, SDL_Gamepad*> gamepads_;
     std::string config_path_;
     TouchLayout layout_;
+    TouchLayout::Positions before_edit_{};
     TouchControls controls_;
     std::unordered_map<std::int64_t, Drag> drags_;
     std::array<std::uint8_t, 256> hw_keys_{};
-    bool touch_enabled_ = false, show_buttons_ = false;
+    bool touch_enabled_ = false, replay_ = false, menu_ = true;
+    unsigned slow_key_ = 42;
     bool edit_mode_ = false;
     int screen_w_ = 1280;
     int screen_h_ = 720;
-    bool menu_sheet_requested_ = false;
+    bool visible(BtnId id) const { return edit_mode_ || !replay_ || id == BtnId::Pause || id == BtnId::Fast; }
+    int button_count() const { return edit_mode_ ? 7 : replay_ ? 5 : 4; }
 };
 }

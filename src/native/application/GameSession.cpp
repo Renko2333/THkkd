@@ -18,7 +18,7 @@ GameSession::~GameSession() {
     if (context_) SDL_GL_DestroyContext(context_);
 }
 
-bool GameSession::initialize(const GameOptions& options, const std::vector<const char*>& fonts,
+bool GameSession::initialize(const std::vector<const char*>& fonts,
                              std::vector<std::uint8_t> fallback) {
     context_ = SDL_GL_CreateContext(window_);
     if (!context_ || !SDL_GL_MakeCurrent(window_, context_)) return false;
@@ -28,14 +28,16 @@ bool GameSession::initialize(const GameOptions& options, const std::vector<const
     input_.set_config_path(saves_ + "/touch_layout.cfg");
     input_.load_config();
     resize();
-    configure(options);
     return true;
 }
 
-void GameSession::configure(const GameOptions& options) {
-    core_.set_high_refresh(options.high_refresh);
-    core_.set_always_hitbox(options.hitbox);
-    if (audio_.music_enabled() != options.music) audio_.set_music_enabled(options.music);
+void GameSession::configure() {
+    using S = kaikeidou::Setting;
+    const auto& options = settings();
+    revision_ = core_.settings_revision();
+    core_.set_high_refresh(options[S::Smooth] != 0);
+    core_.set_always_hitbox(options[S::Hitbox] != 0);
+    audio_.set_music_enabled(options[S::Music] != 0);
     input_.configure(options);
     renderer_.set_screen_size(width_, height_, input_.viewport());
 }
@@ -47,10 +49,11 @@ void GameSession::resize() {
 }
 
 void GameSession::set_refresh() {
-    const bool synced = SDL_GL_SetSwapInterval(1);
+    const bool synced = SDL_GL_SetSwapInterval(accelerating_ ? 0 : 1);
     const auto* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window_));
     const double hz = mode ? mode->refresh_rate : 0;
-    frame_period_ = synced && hz > 0 ? 0 : Uint64(SDL_NS_PER_SECOND / std::max(60., hz));
+    refresh_period_ = Uint64(SDL_NS_PER_SECOND / std::max(60., hz));
+    frame_period_ = synced && hz > 0 ? 0 : refresh_period_;
     next_frame_ = 0;
 }
 
@@ -77,6 +80,7 @@ bool GameSession::start() {
         SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s", core_.last_error().c_str());
         return false;
     }
+    configure();
     input_.set_scene(core_.input_scene());
     reset_clock();
     return true;
@@ -90,6 +94,8 @@ bool GameSession::restore() {
 
 bool GameSession::event(const SDL_Event& event) {
     switch (event.type) {
+    case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+    case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
     case SDL_EVENT_WINDOW_DISPLAY_CHANGED:
         set_refresh();
         break;
@@ -100,7 +106,12 @@ bool GameSession::event(const SDL_Event& event) {
         if (auto current = SDL_GL_GetCurrentContext()) context_ = current;
         return restore();
     default:
+        const bool editing = input_.edit_mode();
         input_.handle_event(event, core_.direct_input());
+        if (editing && !input_.edit_mode()) {
+            resize();
+            complete();
+        }
     }
     return true;
 }
@@ -127,13 +138,22 @@ bool GameSession::suspend(bool suspended) {
     return true;
 }
 
-bool GameSession::open_replay(const std::string& path) {
-    if (core_.open_replay(path) != 0) return false;
+kaikeidou::HostAction GameSession::take_action(std::string& path) {
+    auto action = core_.take_action(path);
+    if (action == kaikeidou::HostAction::EditLayout) {
+        input_.set_edit_mode(true);
+        resize();
+        return kaikeidou::HostAction::None;
+    }
+    return action;
+}
+
+void GameSession::complete(std::string message, std::string replay) {
     input_.clear_transient();
+    core_.complete_action(std::move(message), std::move(replay));
     input_.set_scene(core_.input_scene());
     renderer_.invalidate_serial();
     reset_clock();
-    return true;
 }
 
 void GameSession::draw(float extra) {
@@ -153,44 +173,76 @@ void GameSession::present_still(const Overlay* overlay) {
     SDL_GL_SwapWindow(window_);
 }
 
+int GameSession::update() {
+    const int result = core_.step();
+    if (result) {
+        running_ = false;
+        if (result < 0) {
+            SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s", core_.last_error().c_str());
+            suspend(true);
+        }
+        return result;
+    }
+    const auto scene = core_.input_scene();
+    input_.set_scene(scene);
+    if (!scene && revision_ != core_.settings_revision()) configure();
+    return 0;
+}
+
 int GameSession::frame() {
     constexpr Uint64 unit = SDL_NS_PER_SECOND;
     const Uint64 now = SDL_GetTicksNS();
-    accumulator_ = std::min<Uint64>(accumulator_ + (now - previous_) * 60, 4 * unit);
-    previous_ = now;
     const bool high = core_.high_refresh();
-    if (high && frame_period_) {
-        if (now < next_frame_) {
-            SDL_DelayNS(next_frame_ - now);
+    if (accelerating_) {
+        input_.sync_to_core(core_);
+        if (core_.advancing() || core_.fast_forward()) {
+            if (now < next_frame_) {
+                const auto budget = std::min<Uint64>(4000, (next_frame_ - now) / 1000);
+                const auto result = core_.advance(unsigned(budget));
+                input_.set_scene(core_.input_scene());
+                return result;
+            }
+            next_frame_ = now + (high ? refresh_period_ : unit / 60);
+        } else {
+            accelerating_ = false;
+            set_refresh();
+            reset_clock();
+        }
+        if (int result = update()) return result;
+    } else {
+        accumulator_ = std::min<Uint64>(accumulator_ + (now - previous_) * 60, 4 * unit);
+        previous_ = now;
+        if (high && frame_period_) {
+            if (now < next_frame_) {
+                SDL_DelayNS(next_frame_ - now);
+                return 0;
+            }
+            if (now - next_frame_ > frame_period_) next_frame_ = now;
+            next_frame_ += frame_period_;
+        }
+        if (!high && accumulator_ < unit) {
+            SDL_DelayNS((unit - accumulator_) / 60);
             return 0;
         }
-        if (now - next_frame_ > frame_period_) next_frame_ = now;
-        next_frame_ += frame_period_;
-    }
-    if (!high && accumulator_ < unit) {
-        SDL_DelayNS((unit - accumulator_) / 60);
-        return 0;
-    }
-    while (accumulator_ >= unit) {
-        accumulator_ -= unit;
-        input_.sync_to_core(core_);
-        const int result = core_.step();
-        if (result) {
-            running_ = false;
-            if (result < 0) {
-                SDL_LogError(SDL_LOG_CATEGORY_APPLICATION, "%s", core_.last_error().c_str());
-                suspend(true);
+        while (accumulator_ >= unit) {
+            accumulator_ -= unit;
+            input_.sync_to_core(core_);
+            if (int result = update()) return result;
+            if (core_.advancing() || core_.fast_forward()) {
+                accelerating_ = true;
+                set_refresh();
+                accumulator_ = 0;
+                next_frame_ = now + (high ? refresh_period_ : unit / 60);
+                break;
             }
-            return result;
         }
-        input_.set_scene(core_.input_scene());
     }
     backend_.sync_videos();
     draw(high ? static_cast<float>(double(accumulator_) / unit) : 0.f);
     SDL_GL_SwapWindow(window_);
     if (core_.render_header().fps_shown) {
         ++frames_;
-        if (now - fps_time_ >= unit / 4) {
+        if (now >= fps_time_ + unit / 4) {
             std::snprintf(fps_, sizeof(fps_), "%.1fFPS", double(frames_) * unit / (now - fps_time_));
             fps_time_ = now;
             frames_ = 0;

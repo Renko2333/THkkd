@@ -17,6 +17,12 @@ EM_JS(void, thkkd_div_handles, (unsigned* output, unsigned count), {
 EM_JS(void, thkkd_file_saved, (const char* path), {
     Module.thkkdPlatform.onFileSaved?.(UTF8ToString(path));
 });
+EM_JS(void, thkkd_transport, (int fast, unsigned handle, unsigned music), {
+    Module.thkkdPlatform.transport?.(fast, handle, music);
+});
+EM_JS(int, touch_device, (), {
+    return globalThis.matchMedia?.('(any-pointer: coarse)').matches ? 1 : 0;
+});
 
 namespace {
 using namespace kaikeidou;
@@ -36,6 +42,9 @@ public:
     }
     void read_div_handles(unsigned* out, unsigned n) override { thkkd_div_handles(out, n); }
     void on_file_saved(const char* path) override { thkkd_file_saved(path); }
+    void transport(bool fast, unsigned handle, unsigned music) override {
+        thkkd_transport(fast,handle,music);
+    }
 };
 
 thkkd::TouchLayout layout;
@@ -45,6 +54,8 @@ GameRunner runner;
 constexpr const char* save_root = "/savesthkkd";
 char replay_path[512]{};
 std::string transfer_result;
+std::string action_path;
+std::vector<std::string> restored_paths;
 unsigned skipped_replays;
 }
 
@@ -100,19 +111,29 @@ EMSCRIPTEN_KEEPALIVE unsigned thkkd_sample_input(unsigned pad, double ms) {
 }
 EMSCRIPTEN_KEEPALIVE void thkkd_set_high_refresh(int enabled) { runner.set_high_refresh(enabled); }
 EMSCRIPTEN_KEEPALIVE void thkkd_stop() { runner.stop(); }
-EMSCRIPTEN_KEEPALIVE int thkkd_start() { return runner.start(save_root, &backend); }
+EMSCRIPTEN_KEEPALIVE int thkkd_start() {
+    const int result = runner.start(save_root, &backend);
+    if (!result && !std::filesystem::exists("/savesthkkd/controls.ini"))
+        runner.settings()[Setting::Touch] = touch_device();
+    return result;
+}
+EMSCRIPTEN_KEEPALIVE const int* thkkd_settings() { return runner.settings().values.data(); }
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_slow_key() { return runner.settings().keyboard[6]; }
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_revision() { return runner.settings_revision(); }
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_action() { return unsigned(runner.take_action(action_path)); }
+EMSCRIPTEN_KEEPALIVE const char* thkkd_action_path() { return action_path.c_str(); }
+EMSCRIPTEN_KEEPALIVE void thkkd_complete(const char* message, const char* replay) {
+    runner.complete_action(message, replay);
+}
 EMSCRIPTEN_KEEPALIVE int thkkd_step() { return runner.step(); }
+EMSCRIPTEN_KEEPALIVE int thkkd_advance(unsigned micros) { return runner.advance(micros); }
+EMSCRIPTEN_KEEPALIVE int thkkd_busy() { return runner.advancing(); }
+EMSCRIPTEN_KEEPALIVE int thkkd_can_import() { return runner.can_import(); }
+EMSCRIPTEN_KEEPALIVE int thkkd_fast() { return runner.fast_forward(); }
+EMSCRIPTEN_KEEPALIVE int thkkd_play_stage(unsigned index) { return runner.open_replay(replay_path, index); }
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_word(unsigned address) { return runner.read_word(address); }
 EMSCRIPTEN_KEEPALIVE char* thkkd_replay_path() { return replay_path; }
 EMSCRIPTEN_KEEPALIVE int thkkd_replay_open() { return runner.open_replay(replay_path); }
-EMSCRIPTEN_KEEPALIVE const char* thkkd_list_replays() {
-    transfer_result.clear();
-    for (const auto& name : thkkd::UserData(save_root).replays()) {
-        transfer_result += name;
-        transfer_result += '\n';
-    }
-    return transfer_result.c_str();
-}
 EMSCRIPTEN_KEEPALIVE const char* thkkd_import_replay(const char* source) {
     std::string name;
     transfer_result = thkkd::UserData(save_root).import_replay(source, name);
@@ -123,8 +144,18 @@ EMSCRIPTEN_KEEPALIVE const char* thkkd_import_saves() {
     std::vector<std::string> files;
     std::error_code ec;
     for (const auto& entry : std::filesystem::directory_iterator("/transfer", ec)) files.push_back(entry.path().string());
-    transfer_result = thkkd::UserData(save_root).import_saves(files);
+    transfer_result = thkkd::UserData(save_root).import_saves(files,restored_paths);
     return transfer_result.c_str();
+}
+EMSCRIPTEN_KEEPALIVE const char* thkkd_restore_list() {
+    transfer_result.clear();
+    for (const auto& name : restored_paths) transfer_result += name + '\n';
+    restored_paths.clear();
+    return transfer_result.c_str();
+}
+EMSCRIPTEN_KEEPALIVE void thkkd_restore_entry(const char* path) {
+    if (!*path) runner.restored(std::move(restored_paths));
+    else if (thkkd::UserData::is_replay(path)) restored_paths.emplace_back(path);
 }
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_skipped_replays() { return skipped_replays; }
 EMSCRIPTEN_KEEPALIVE const char* thkkd_export_saves() {

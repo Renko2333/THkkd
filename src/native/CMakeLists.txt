@@ -21,6 +21,7 @@ endif()
 add_library(thkkd_native STATIC
     application/GameSession.cpp
     application/Installation.cpp
+    application/ImportScreen.cpp
     NativeBackend.cpp
     audio/AudioEngine.cpp
     video/VideoStream.cpp
@@ -30,7 +31,7 @@ add_library(thkkd_native STATIC
 )
 target_include_directories(thkkd_native PRIVATE "${THIRD_PARTY}/single_headers")
 target_compile_options(thkkd_native PRIVATE -O2 -Wno-deprecated-declarations)
-target_link_libraries(thkkd_native PUBLIC thkkd_storage thkkd_video SDL3::SDL3)
+target_link_libraries(thkkd_native PUBLIC thkkd_core thkkd_video SDL3::SDL3)
 if(ANDROID)
     target_link_libraries(thkkd_native PUBLIC GLESv3 EGL m z)
 else()

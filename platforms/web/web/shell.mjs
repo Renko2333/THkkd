@@ -15,7 +15,9 @@ const saveRoot = '/savesthkkd';
 
 let core, platform, launched = false, stopping = false, first = false, options = {};
 let raf = 0, lastTime = null, accumulator = 0;
-let data, loadedCache = false;
+let data, loadedCache = false, revision = 0;
+let scheduled = false, lost = false;
+const advanceChannel = new MessageChannel();
 let savedQueue = Promise.resolve();
 
 const display = installDisplay(canvas, () => platform?.fitFPS());
@@ -79,16 +81,45 @@ async function stop(status = 'success') {
   stopping = false;
 }
 
-function loadReplay(name) {
-  if (name) {
-    const bytes = new TextEncoder().encode(name + '\0');
-    if (bytes.length > 512) throw Error('录像文件名过长');
-    core.HEAPU8.set(bytes, core._thkkd_replay_path());
+function schedule() {
+  if (!scheduled && (!input.scene ? core._thkkd_busy() : input.replaying && core._thkkd_fast())) {
+    scheduled = true;
+    advanceChannel.port2.postMessage(0);
   }
-  if (core._thkkd_replay_open() < 0) throw Error(nativeError());
-  input.clear();
-  input.updateScene();
-  platform.renderer.clear();
+}
+advanceChannel.port1.onmessage = () => {
+  scheduled = false;
+  if (!launched || stopping || lost || document.hidden || panel.open) return;
+  try {
+    if (core._thkkd_fast()) input.syncToWasm();
+    const result = core._thkkd_advance(4000);
+    if (result < 0) throw Error(nativeError());
+    if (result === 1) return void stop();
+    input.updateScene();
+    panel.scene();
+    if (!core._thkkd_busy() && !core._thkkd_fast()) {
+      accumulator = 0;
+      lastTime = performance.now();
+      presentationClock.reset();
+    } else schedule();
+  } catch (error) { fatal(error); }
+};
+
+function updatePanel() {
+  const current = core._thkkd_revision();
+  if (current !== revision) {
+    revision = current;
+    const p = core._thkkd_settings() >>> 2;
+    const a = core.HEAP32;
+    applyOptions({
+      limitPresentationTo60: !a[p], alwaysHitbox: !!a[p+1], musicEnabled: !!a[p+2],
+      touchEnabled: !!a[p+3], mode: a[p+4], holdFire: !!a[p+5], slowToggle: !!a[p+6],
+      doubleTapBombEnabled: !!a[p+7], touchSensitivity: a[p+8]
+    });
+    panel.configure(options.touchEnabled);
+  }
+  const action = core._thkkd_action();
+  if (action) panel.command(action, core.UTF8ToString(core._thkkd_action_path()));
 }
 
 function frame(time) {
@@ -116,11 +147,15 @@ function frame(time) {
       }
       accumulator = Math.max(0, accumulator - 1000 / 60);
       input.updateScene();
+      panel.scene();
+      if (!input.scene) updatePanel();
+      if (panel.open) break;
     }
+    if (ticks) schedule();
 
     if (presentationClock.due(time, options.limitPresentationTo60, ticks > 0)) {
       platform.movies.upload();
-      platform.renderer.present(options.limitPresentationTo60 ? 0 : accumulator / (1000 / 60));
+      platform.renderer.present(options.limitPresentationTo60 || (input.replaying && core._thkkd_fast()) ? 0 : accumulator / (1000 / 60));
       if (!first && platform.presented) {
         first = true;
         loading.textContent = '';
@@ -136,7 +171,11 @@ function frame(time) {
 function applyOptions(settings) {
   options = settings;
   input.configure(options);
-  platform.music = options.musicEnabled;
+  if (platform.music !== options.musicEnabled) {
+    platform.music = options.musicEnabled;
+    platform.bgmGain.gain.value = platform.music ? 1 : 0;
+    if (platform.music) void platform.resume();
+  }
   platform.renderer.setSmoothing(!options.limitPresentationTo60);
   core._thkkd_set_high_refresh(+!options.limitPresentationTo60);
   core._thkkd_set_always_hitbox(+!!options.alwaysHitbox);
@@ -159,15 +198,19 @@ const clear = () => {
 
 const panel = controls(input, display, {
   async pause() { clear(); await platform?.suspend(); },
-  async resume(settings) {
-    applyOptions(settings);
+  complete(message, path) {
+    if (!launched) return;
+    core.ccall('thkkd_complete', null, ['string','string'], [message,path]);
     clear();
-    await platform.resume();
+    input.updateScene();
+    if (!document.hidden) void platform.resume();
   },
   get data() { return data; },
+  canImport: () => launched && !!core._thkkd_can_import(),
   sync
 });
 canvas.addEventListener('webglcontextlost', event => {
+  lost = true;
   event.preventDefault();
   clear();
   cancelAnimationFrame(raf);
@@ -178,6 +221,7 @@ canvas.addEventListener('webglcontextrestored', async () => {
   try {
     if (!launched) return location.reload();
     await platform.restoreGraphics();
+    lost = false;
     if (!panel.open && !document.hidden) void platform.resume();
     clear();
     loading.textContent = '';
@@ -222,7 +266,7 @@ addEventListener('pagehide', event => {
   core.FS.mount(core.IDBFS, {}, saveRoot);
   await sync(true);
   core.FS.mkdirTree(saveRoot + '/replay');
-  data = userData(core, saveRoot, sync, loadReplay);
+  data = userData(core, saveRoot, sync);
 
   const progress = value => { loading.textContent = '正在准备资源 ' + Math.round(value * 100) + '%'; };
   const dataUrl = query.get('data');
@@ -245,13 +289,18 @@ addEventListener('pagehide', event => {
   await document.fonts.load('16px "Thkkd Unifont"');
   await document.fonts.ready;
   globalThis.__thkkdRuntime = { core, platform, input, data, status: () => ({ launched, first }) };
-  applyOptions(panel.options);
   input.clear();
   if (core._thkkd_start() < 0) throw Error(nativeError());
+  updatePanel();
   if (!document.hidden) void platform.resume();
   input.updateScene();
   launched = true;
   accumulator = 1000 / 60;
   raf = requestAnimationFrame(frame);
   panel.ready();
+  const restored = sessionStorage.getItem('thkkd-restore');
+  if (restored !== null) {
+    sessionStorage.removeItem('thkkd-restore');
+    for (const file of restored.split('\n')) core.ccall('thkkd_restore_entry', null, ['string'], [file]);
+  }
 })().catch(fatal);

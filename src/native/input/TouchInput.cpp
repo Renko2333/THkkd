@@ -125,23 +125,29 @@ bool TouchInput::save_config() const {
     return !ec;
 }
 
-void TouchInput::configure(const GameOptions& options) noexcept {
-    touch_enabled_ = options.touch.enabled;
-    show_buttons_ = touch_enabled_ || options.always_show_settings;
-    controls_.configure(options.touch);
+void TouchInput::configure(const kaikeidou::RuntimeSettings& options) noexcept {
+    using S = kaikeidou::Setting;
+    touch_enabled_ = options[S::Touch] != 0;
+    slow_key_ = options.keyboard[6];
+    controls_.configure({touch_enabled_, options[S::Mode], options[S::Hold] != 0,
+        options[S::Toggle] != 0, options[S::DoubleTap] != 0, options[S::Gain]});
 }
 
 Rect TouchInput::viewport() const noexcept {
-    if (touch_enabled_) return layout_.game;
+    if (touch_enabled_ || edit_mode_) return layout_.game;
     const int unit = std::min(screen_w_ / 4, screen_h_ / 3);
     return {std::floor((screen_w_ - 4 * unit) / 2.f), std::floor((screen_h_ - 3 * unit) / 2.f),
             unit * 4.f, unit * 3.f};
 }
 
-void TouchInput::set_edit_mode(bool on) noexcept {
+void TouchInput::set_edit_mode(bool on, bool save) noexcept {
     edit_mode_ = on;
     clear_transient();
-    if (!on) save_config();
+    if (on) before_edit_ = layout_.positions;
+    else if (!save || !save_config()) {
+        layout_.positions = before_edit_;
+        layout_.resize(screen_w_, screen_h_);
+    }
 }
 
 void TouchInput::reset_layout() {
@@ -151,10 +157,10 @@ void TouchInput::reset_layout() {
 }
 
 bool TouchInput::hit_button(float nx, float ny, BtnId& id, Rect* out_btn) const {
-    const int count = edit_mode_ ? 7 : 5;
+    const int count = button_count();
     for (int i = 0; i < count; ++i) {
         const auto& rect = layout_.keys[i];
-        if (rect.contains(nx * screen_w_, ny * screen_h_)) {
+        if (visible(BtnId(i)) && rect.contains(nx * screen_w_, ny * screen_h_)) {
             id = static_cast<BtnId>(i);
             if (out_btn) *out_btn = rect;
             return true;
@@ -196,13 +202,17 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
     if (ev.type == SDL_EVENT_KEY_DOWN || ev.type == SDL_EVENT_KEY_UP) {
         const bool down = (ev.type == SDL_EVENT_KEY_DOWN);
         const int scan = sdl_scancode_to_dxlib(ev.key.scancode);
+        if (edit_mode_ && down && (scan == kScanEsc || scan == kScanX || scan == kScanZ)) {
+            set_edit_mode(false, scan == kScanZ);
+            return;
+        }
         if (scan == kScanShift) hw_keys_[scan] = (ev.key.mod & SDL_KMOD_SHIFT) != 0;
         else if (scan == kScanCtrl) hw_keys_[scan] = (ev.key.mod & SDL_KMOD_CTRL) != 0;
         else if (scan >= 0) hw_keys_[scan] = down;
         return;
     }
 
-    if (!show_buttons_) return;
+    if (!touch_enabled_ && !edit_mode_ && !menu_) return;
     if (ev.type != SDL_EVENT_FINGER_DOWN &&
         ev.type != SDL_EVENT_FINGER_MOTION &&
         ev.type != SDL_EVENT_FINGER_UP &&
@@ -231,16 +241,14 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
         } else drags_.erase(fid);
         return;
     }
-    if (ev.type == SDL_EVENT_FINGER_DOWN && hit_button(ev.tfinger.x, ev.tfinger.y, button)) {
-        if (button == BtnId::Settings) menu_sheet_requested_ = true;
-        else if (touch_enabled_) controls_.press(fid, button);
+    if (touch_enabled_ && ev.type == SDL_EVENT_FINGER_DOWN && hit_button(ev.tfinger.x, ev.tfinger.y, button)) {
+        controls_.press(fid, button);
         return;
     }
-    if (!touch_enabled_) return;
-    const double scale = 480.0 / layout_.game.h;
+    const double scale = 480.0 / viewport().h;
     const auto now = SDL_GetTicks();
     if (ev.type == SDL_EVENT_FINGER_DOWN) controls_.down(fid, x * scale, y * scale, now, input);
-    else if (ev.type == SDL_EVENT_FINGER_MOTION) controls_.move(fid, x * scale, y * scale, now, input, hw_keys_[kScanShift]);
+    else if (ev.type == SDL_EVENT_FINGER_MOTION) controls_.move(fid, x * scale, y * scale, now, input, hw_keys_[slow_key_]);
     else controls_.release(fid, x * scale, y * scale, now, ev.type == SDL_EVENT_FINGER_CANCELED);
 }
 
@@ -260,6 +268,12 @@ void TouchInput::sync_to_core(kaikeidou::GameRunner& core) {
         if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_DPAD_LEFT) || lx < -0.35f) pad |= (1u << 6);
         if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || lx > 0.35f) pad |= (1u << 7);
         if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) pad |= (1u << 8);
+        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_NORTH)) pad |= (1u << 9);
+        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_WEST)) pad |= (1u << 10);
+        if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16383) pad |= (1u << 11);
+        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_BACK)) pad |= (1u << 12);
+        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_LEFT_STICK)) pad |= (1u << 13);
+        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_RIGHT_STICK)) pad |= (1u << 14);
     }
     controls_.sample(core, pad, SDL_GetTicks());
 }
@@ -267,11 +281,12 @@ void TouchInput::sync_to_core(kaikeidou::GameRunner& core) {
 const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals() {
     auto& out = visuals_;
     out.clear();
-    if (!show_buttons_) return out;
+    if (!touch_enabled_ && !edit_mode_) return out;
     const auto active = controls_.active_buttons();
-    for (int i = touch_enabled_ ? 0 : int(BtnId::Settings); i < (edit_mode_ ? 7 : 5); ++i) {
+    for (int i = 0; i < button_count(); ++i) {
         const Rect& b = layout_.keys[i];
         const auto id = static_cast<BtnId>(i);
+        if (!visible(id)) continue;
         VirtualButtonVisual v;
         v.x = b.x / screen_w_; v.y = b.y / screen_h_;
         v.w = b.w / screen_w_; v.h = b.h / screen_h_;
@@ -291,8 +306,8 @@ const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals() {
             v.label = "低速";
             v.key = "Shift";
             break;
-        case BtnId::Settings:
-            v.label = "设置";
+        case BtnId::Fast:
+            v.label = "快进";
             break;
         case BtnId::EditDone:
             v.label = "完成";

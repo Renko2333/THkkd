@@ -32,9 +32,15 @@ export class Movies {
   }
 
   open(id, asset) {
-    const movie = { id, graph: this.host.renderer.texture(black), seekId: 0, playing: false, loop: false };
+    const movie = { id, asset, seekId: 0, playing: false, loop: false };
     this.active.set(id, movie);
     this.host.core._thkkd_set_graph_meta(id, 0, 0, 0, 0, 0, 1, 1, 0, 1);
+    if (!this.host.seeking) this.load(movie);
+  }
+
+  load(movie) {
+    const { id, asset } = movie;
+    movie.graph = this.host.renderer.texture(black);
     if (asset.file.endsWith('.wmv')) {
       this.worker.postMessage({ type: 'open', id, blob: asset.blob });
     } else {
@@ -63,6 +69,7 @@ export class Movies {
   seek(id, ms) {
     const movie = this.active.get(id);
     if (!movie) return;
+    if (!movie.graph) this.load(movie);
     if (movie.video) movie.video.currentTime = ms / 1000;
     else {
       this.worker.postMessage({ type: 'seek', id, ms, seekId: ++movie.seekId });
@@ -75,7 +82,11 @@ export class Movies {
   }
 
   update(movie) {
-    const play = movie.playing && !this.host.suspended;
+    const play = movie.playing && !this.host.suspended && !this.host.seeking;
+    if (!movie.graph) {
+      if (!play) return;
+      this.load(movie);
+    }
     if (movie.video) {
       movie.video.loop = movie.loop;
       if (play) this.host.playMedia(movie);
@@ -127,6 +138,7 @@ export class Movies {
 
   restore() {
     for (const movie of this.active.values()) {
+      if (!movie.graph) continue;
       movie.graph = this.host.renderer.texture(black, movie.graph.texId);
       if (movie.video) this.dirty.add(movie);
       else if (!movie.frame) this.worker.postMessage({ type: 'refresh', id: movie.id });
@@ -139,6 +151,7 @@ export class Movies {
     if (!movie) return;
     this.dirty.delete(movie);
     this.active.delete(id);
+    if (!movie.graph) return;
     const video = movie.video;
     if (video) {
       movie.playing = false;

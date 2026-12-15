@@ -5,11 +5,20 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(ANDROID)
+    add_compile_options("$<$<CONFIG:Debug>:-fmacro-prefix-map=${PROJECT_SOURCE_DIR}/=>")
+endif()
+
 add_library(thkkd_core STATIC
     src/runtime/host/GameHost.cpp
     src/runtime/host/GameRunner.cpp
     src/runtime/input/TouchControls.cpp
-    src/runtime/replay/Replay.cpp
+    src/runtime/replay/Session.cpp
+    src/runtime/menu/Menu.cpp
+    src/runtime/menu/MenuRenderer.cpp
+    src/runtime/menu/Library.cpp
+    src/runtime/menu/Settings.cpp
+    src/runtime/training/Training.cpp
     src/runtime/render/NativeDisplayData.cpp
     src/runtime/render/NativeRenderLowered.cpp
     src/runtime/render/NativeRenderDialogue.cpp
@@ -27,9 +36,10 @@ add_library(thkkd_resources STATIC
     third_party/single_headers/miniz.c
 )
 target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single_headers)
-add_library(thkkd_storage STATIC src/runtime/storage/UserData.cpp)
+add_library(thkkd_storage OBJECT src/runtime/storage/UserData.cpp src/runtime/replay/Replay.cpp)
 target_include_directories(thkkd_storage PUBLIC src PRIVATE third_party/single_headers)
-target_link_libraries(thkkd_storage PUBLIC thkkd_core thkkd_resources)
+target_link_libraries(thkkd_storage PUBLIC thkkd_resources)
+target_link_libraries(thkkd_core PUBLIC thkkd_storage)
 
 set(THIRD_PARTY "${PROJECT_SOURCE_DIR}/third_party")
 if(EMSCRIPTEN)

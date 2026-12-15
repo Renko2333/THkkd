@@ -3,6 +3,7 @@
 #include "runtime/resources/DxaArchive.hpp"
 #include "runtime/storage/UserData.hpp"
 #include <SDL3/SDL_system.h>
+#include <SDL3/SDL_events.h>
 #include <android/asset_manager_jni.h>
 
 namespace bridge {
@@ -18,19 +19,21 @@ std::string jstring_to_utf8(JNIEnv* env, jstring js) {
     return out;
 }
 
-void call_java_activity_void(const char* method_name) {
-    JNIEnv* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
-    jobject activity = static_cast<jobject>(SDL_GetAndroidActivity());
-    if (!env || !activity) return;
-    jclass cls = env->GetObjectClass(activity);
-    if (cls) {
-        jmethodID mid = env->GetMethodID(cls, method_name, "()V");
-        if (mid) env->CallVoidMethod(activity, mid);
-        env->DeleteLocalRef(cls);
-    }
+bool choose_document(kaikeidou::HostAction action, const std::string& path) {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if (!env || !activity) return false;
+    g_bridge.cancel_import = false;
+    g_bridge.progress = 0;
+    auto cls = env->GetObjectClass(activity);
+    auto method = env->GetMethodID(cls, "chooseDocument", "(ILjava/lang/String;)V");
+    auto name = env->NewStringUTF(path.c_str());
+    if (method) env->CallVoidMethod(activity,method,jint(action),name);
+    env->DeleteLocalRef(name);
+    env->DeleteLocalRef(cls);
     env->DeleteLocalRef(activity);
+    return method != nullptr;
 }
-
 
 static std::vector<std::string> strings(JNIEnv* env, jobjectArray filePaths) {
     std::vector<std::string> paths;
@@ -47,12 +50,6 @@ static std::vector<std::string> strings(JNIEnv* env, jobjectArray filePaths) {
 static thkkd::UserData user_data() {
     std::lock_guard lock(g_bridge.mu);
     return thkkd::UserData(g_bridge.saves_dir);
-}
-
-static void queue_replay(std::string name) {
-    std::lock_guard lock(g_bridge.mu);
-    g_bridge.pending_replay_path = std::move(name);
-    g_bridge.replay_pending.store(true);
 }
 
 extern "C" {
@@ -73,85 +70,51 @@ JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeInitEnv(
     g_bridge.env_ready.store(true, std::memory_order_release);
 }
 
-JNIEXPORT jboolean JNICALL Java_com_thkkd_android_ThkkdActivity_nativeHasAssets(
-    JNIEnv* env, jclass /*cls*/, jstring assetsDir) {
-    const std::string dir = jstring_to_utf8(env, assetsDir);
-    thkkd::AssetStore store(dir);
-    return store.load_index() ? JNI_TRUE : JNI_FALSE;
-}
-
 JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportFiles(
-    JNIEnv* env, jclass /*cls*/, jobjectArray filePaths, jstring assetsDir, jobject callback) {
-    const std::string dir = jstring_to_utf8(env, assetsDir);
-    const auto paths = strings(env, filePaths);
-    jclass cb_cls = callback ? env->GetObjectClass(callback) : nullptr;
-    jmethodID on_progress = cb_cls ? env->GetMethodID(cb_cls, "onProgress", "(II)V") : nullptr;
-
-    thkkd::Installation install(std::filesystem::u8path(dir));
-    std::string err = install.prepare(paths, [] { return g_bridge.cancel_import.load(); }, [&](int done, int total) {
-        if (on_progress) env->CallVoidMethod(callback, on_progress, done, total);
-    });
-    if (cb_cls) env->DeleteLocalRef(cb_cls);
-
+    JNIEnv* env, jclass, jobjectArray filePaths, jstring assetsDir) {
+    thkkd::Installation install(std::filesystem::u8path(jstring_to_utf8(env, assetsDir)));
+    auto err = install.prepare(strings(env, filePaths), [] { return g_bridge.cancel_import.load(); },
+        [](int done, int total) { g_bridge.progress = done * 100 / total; });
     if (err.empty()) err = install.activate();
     return env->NewStringUTF(err.c_str());
 }
 
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetOptions(
-    JNIEnv*, jclass, jboolean high_refresh, jboolean hitbox, jboolean music, jboolean touch,
-    jint mode, jboolean hold_fire, jboolean slow_toggle, jboolean double_tap_bomb, jint sensitivity) {
-    std::lock_guard<std::mutex> lock(g_bridge.mu);
-    g_bridge.options = {high_refresh != 0, hitbox != 0, music != 0, {touch != 0, mode,
-                        hold_fire != 0, slow_toggle != 0, double_tap_bomb != 0, sensitivity}, true};
-    g_bridge.settings_dirty.store(true, std::memory_order_release);
+JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeFinishTransfer(
+    JNIEnv* env, jclass, jstring message, jboolean reload) {
+    std::lock_guard lock(g_bridge.mu);
+    g_bridge.reload = reload;
+    g_bridge.message = jstring_to_utf8(env,message);
+    SDL_Event event{};
+    event.type = SDL_EVENT_USER;
+    SDL_PushEvent(&event);
 }
 
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeReload(JNIEnv*, jclass) {
-    g_bridge.reload_game = true;
-}
-
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeEditLayout(JNIEnv*, jclass) {
-    g_bridge.edit_layout_req = true;
-}
-
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeSetModal(JNIEnv*, jclass, jboolean modal) {
-    g_bridge.modal = modal;
-}
-
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeCancelImport(JNIEnv*, jclass, jboolean cancel) {
-    g_bridge.cancel_import = cancel;
-}
-
-JNIEXPORT void JNICALL Java_com_thkkd_android_ThkkdActivity_nativeOpenReplay(
-    JNIEnv* env, jclass /*cls*/, jstring relPath) {
-    queue_replay(jstring_to_utf8(env, relPath));
-}
-
-JNIEXPORT jobjectArray JNICALL Java_com_thkkd_android_ThkkdActivity_nativeListReplays(JNIEnv* env, jclass) {
-    const auto files = user_data().replays();
-    auto result = env->NewObjectArray(files.size(), env->FindClass("java/lang/String"), nullptr);
-    for (std::size_t i = 0; i < files.size(); ++i) {
-        auto name = env->NewStringUTF(files[i].c_str());
-        env->SetObjectArrayElement(result, i, name);
-        env->DeleteLocalRef(name);
-    }
-    return result;
+JNIEXPORT jboolean JNICALL Java_com_thkkd_android_ThkkdActivity_nativeCancelled(JNIEnv*, jclass) {
+    return g_bridge.cancel_import ? JNI_TRUE : JNI_FALSE;
 }
 
 JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportReplay(JNIEnv* env, jclass, jstring path) {
     std::string relative;
     const auto error = user_data().import_replay(jstring_to_utf8(env, path), relative);
-    if (error.empty()) queue_replay(std::move(relative));
+    if (error.empty()) {
+        std::lock_guard lock(g_bridge.mu);
+        g_bridge.replay = std::move(relative);
+    }
     return env->NewStringUTF(error.c_str());
 }
 
 JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeImportSaves(JNIEnv* env, jclass, jobjectArray files) {
-    const auto error = user_data().import_saves(strings(env, files));
+    std::vector<std::string> legacy;
+    const auto error = user_data().import_saves(strings(env, files),legacy);
+    if (error.empty()) {
+        std::lock_guard lock(g_bridge.mu);
+        g_bridge.legacy = std::move(legacy);
+    }
     return env->NewStringUTF(error.c_str());
 }
 
 JNIEXPORT jstring JNICALL Java_com_thkkd_android_ThkkdActivity_nativeExportSaves(JNIEnv* env, jclass, jstring output, jintArray result) {
-    unsigned skipped;
+    unsigned skipped = 0;
     const auto error = user_data().export_zip(jstring_to_utf8(env, output), skipped);
     const auto count = static_cast<jint>(skipped);
     env->SetIntArrayRegion(result, 0, 1, &count);

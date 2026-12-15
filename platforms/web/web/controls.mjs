@@ -1,206 +1,59 @@
-import settings from './settings.mjs';
-
 const $ = id => document.getElementById(id);
-const modes = ['touch', 'touch-unlimited', 'joystick-free'];
-
-function buildMenu() {
-  for (const group of settings) {
-    const section = document.createElement('div');
-    section.className = 'group';
-    const heading = document.createElement('h2');
-    heading.textContent = group.title;
-    section.append(heading);
-    let parent = section;
-    for (const item of group.items) {
-      if (!('default' in item)) {
-        const button = document.createElement('button');
-        button.id = item.id;
-        button.textContent = item.label;
-        parent.append(button);
-        continue;
-      }
-      const label = document.createElement('label');
-      const control = document.createElement(item.choices ? 'select' : 'input');
-      control.id = item.id;
-      label.append(item.label, control);
-      if (item.choices) {
-        item.choices.forEach((name, i) => control.add(new Option(name, modes[i])));
-        control.selectedIndex = item.default;
-      } else if (item.id === 'gain') {
-        Object.assign(control, { type: 'range', min: item.min, max: item.max, value: item.default });
-        label.append(document.createElement('output'));
-      } else {
-        control.type = 'checkbox';
-        control.setAttribute('role', 'switch');
-        control.checked = item.default;
-      }
-      parent.append(label);
-      if (item.id === 'touch') {
-        parent = document.createElement('div');
-        parent.id = 'movement';
-        section.append(parent);
-      }
-    }
-    $('settings').append(section);
-  }
-}
 
 export function controls(input, display, actions) {
-  buildMenu();
-  const dialog = document.querySelector('dialog');
-  const status = dialog.querySelector('[role=status]');
-  const bar = dialog.querySelector('progress');
-  const key = 'thkkd-controls';
-  const saved = JSON.parse(localStorage.getItem(key) || '{}');
-  const fields = {
-    hitbox: 'alwaysHitbox', music: 'musicEnabled', touch: 'touchEnabled', holdFire: 'holdFire',
-    slowToggle: 'slowToggle', doubleTapBomb: 'doubleTapBombEnabled'
+  const pad = $('pad'), canvas = document.querySelector('canvas');
+  const install = $('install'), status = install.querySelector('[role=status]');
+  const bar = install.querySelector('progress');
+  const dragging = new Map();
+  let ready = false, editing = false, transferring = false, worker;
+  let enabled = false, replay = false;
+  const refresh = () => {
+    pad.hidden = !ready || !install.hidden || !(editing || enabled);
+    $('fast').hidden = !editing && !replay;
+    $('fire').hidden = $('bomb').hidden = $('focus').hidden = !editing && replay;
+    $('done').hidden = $('reset').hidden = !editing;
+    pad.classList.toggle('editing', editing);
+    display.enable(enabled || editing);
   };
-  $('touch').checked &&= matchMedia('(any-pointer: coarse)').matches;
-  for (const [id, name] of Object.entries(fields)) $(id).checked = saved[name] ?? $(id).checked;
-  if (saved.limitPresentationTo60 !== undefined) $('smooth').checked = !saved.limitPresentationTo60;
-  if (modes.includes(saved.touchMovementMode)) $('mode').value = saved.touchMovementMode;
-  if (saved.touchSensitivity !== undefined) $('gain').value = saved.touchSensitivity;
-  function readOptions() {
-    const values = { touchSensitivity: +$('gain').value, touchMovementMode: $('mode').value,
-      limitPresentationTo60: !$('smooth').checked };
-    for (const [id, name] of Object.entries(fields)) values[name] = $(id).checked;
-    return values;
-  }
-  let options = readOptions();
-  let ready = false, worker, editing = false, transferring = false;
-  const pad = $('pad');
   input.onButtonsChanged = (fire, slow) => {
     $('fire').classList.toggle('engaged', fire);
     $('focus').classList.toggle('engaged', slow);
   };
-  const dragging = new Map();
-  const refresh = () => {
-    pad.hidden = !ready;
-    $('movement').hidden = !$('touch').checked;
-    dialog.querySelector('output').value = $('gain').value + '%';
-  };
-  dialog.oninput = refresh;
-  function show() {
-    $('settings').hidden = $('close').hidden = !ready;
-    dialog.classList.toggle('in-game', ready);
-    $('heading').textContent = ready ? '游戏设置' : '東方海恵堂';
-    $('choose').hidden = ready;
-    status.textContent = '';
-    refresh();
-    if (ready) actions.pause();
-    dialog.showModal();
-  }
-  function close(edit = false) {
-    if (worker || transferring || !ready) return;
-    if (!$('library').hidden) library(false);
-    options = readOptions();
-    localStorage.setItem(key, JSON.stringify(options));
-    dialog.close();
-    editing = edit;
-    pad.classList.toggle('editing', editing);
-    $('reset').hidden = $('done').hidden = !editing;
-    display.enable(options.touchEnabled);
-    if (!editing) actions.resume(options);
-    refresh();
-  }
-  $('close').onclick = () => $('library').hidden ? close() : library(false);
-  $('edit').onclick = () => close(true);
-  $('done').onclick = () => {
-    dragging.clear();
-    display.save();
-    close();
-  };
-  $('reset').onclick = () => display.reset();
-  dialog.oncancel = event => { event.preventDefault(); $('close').click(); };
-  $('menu').onclick = () => { if (!editing) show(); };
-  $('reimport').onclick = $('choose').onclick = () => $('archives').click();
-  $('play').onclick = () => $('replay').click();
-  async function transfer(task, resume = false) {
-    if (transferring) return;
-    status.textContent = '';
-    transferring = dialog.inert = true;
-    try {
-      await task();
-    } catch (error) {
-      status.textContent = error.message;
-      return;
-    } finally {
-      transferring = dialog.inert = false;
-    }
-    if (resume) close();
-  }
-  function library(open) {
-    $('settings').hidden = open;
-    $('library').hidden = !open;
-    $('close').textContent = open ? '返回设置' : '返回游戏';
-    $('close').setAttribute('aria-label', $('close').textContent);
-    $('heading').textContent = open ? '存档与录像' : '游戏设置';
-    status.textContent = '';
-    dialog.scrollTop = 0;
-    if (!open) return;
-    const list = $('recordings');
-    list.replaceChildren();
-    for (const path of actions.data.list()) {
-      const row = document.createElement('div');
-      const name = document.createElement('span');
-      name.textContent = path.split('/').pop();
-      row.append(name);
-      const action = (text, fn) => {
-        const button = document.createElement('button');
-        button.textContent = text;
-        button.onclick = fn;
-        row.append(button);
-      };
-      action('播放', () => transfer(() => actions.data.play(path), true));
-      action('导出', () => transfer(() => actions.data.exportReplay(path)));
-      action('删除', () => {
-        if (confirm('删除录像「' + name.textContent + '」？')) {
-          transfer(async () => { await actions.data.remove(path); library(true); });
-        }
-      });
-      list.append(row);
-    }
-    if (!list.childElementCount) list.textContent = '暂无录像';
-  }
-  $('data').onclick = () => library(true);
-  $('export').onclick = () => transfer(() => {
-    const skipped = actions.data.export();
-    if (skipped) status.textContent = '已导出，跳过 ' + skipped + ' 份无效录像。';
-  });
-  $('restore').onclick = () => $('saves').click();
-  $('saves').onchange = event => {
-    const files = [...event.target.files];
-    event.target.value = '';
-    if (files.length && confirm('导入将覆盖同名存档和录像，并重新启动游戏。继续吗？')) {
-      transfer(() => actions.data.restore(files));
-    }
-  };
-  $('replay').onchange = event => {
-    const file = event.target.files[0];
-    event.target.value = '';
-    if (file) transfer(() => actions.data.replay(file), true);
-  };
-  function finish(message) {
+  function finish(message = '', path = '') {
+    for (const id of ['replay', 'archives', 'saves']) $(id).value = '';
     worker?.terminate();
     worker = null;
-    $('choose').hidden = ready;
-    dialog.classList.remove('busy');
-    $('settings').hidden = $('close').hidden = !ready;
-    $('cancel').hidden = bar.hidden = true;
-    status.textContent = message;
+    transferring = false;
+    bar.hidden = $('cancel').hidden = true;
+    if (ready) {
+      install.hidden = true;
+      actions.complete(message, path);
+    } else {
+      status.textContent = message;
+      $('choose').hidden = false;
+    }
+    refresh();
   }
-  $('cancel').onclick = () => finish('');
-  $('archives').onchange = event => {
-    const files = [...event.target.files];
-    event.target.value = '';
-    if (!files.length) return;
-    dialog.classList.add('busy');
-    worker = new Worker('./import-worker.mjs', { type: 'module' });
-    $('settings').hidden = $('close').hidden = $('choose').hidden = true;
+  function pick(id) {
+    const field = $(id);
+    if (ready) actions.pause();
+    transferring = true;
+    field.value = '';
+    field.click();
+  }
+  $('choose').onclick = () => pick('archives');
+  $('cancel').onclick = () => finish();
+  for (const id of ['replay', 'archives', 'saves']) $(id).oncancel = () => finish();
+  function importAssets(files) {
+    if (!files.length) return finish();
+    transferring = true;
+    install.hidden = false;
+    $('choose').hidden = true;
     $('cancel').hidden = bar.hidden = false;
     bar.value = 0;
     status.textContent = '正在读取资源';
+    refresh();
+    worker = new Worker('./import-worker.mjs', { type: 'module' });
     worker.onerror = e => finish(e.message || '无法启动资源导入');
     worker.onmessage = async ({ data }) => {
       if (data.error) return finish(data.error);
@@ -213,11 +66,61 @@ export function controls(input, display, actions) {
       bar.value = data.value;
       status.textContent = data.message + '  ·  ' + Math.round(data.value * 100) + '%';
     };
-    worker.postMessage(files);
+    worker.postMessage([...files]);
+  }
+  $('archives').onchange = e => importAssets(e.target.files);
+  async function importReplay(file) {
+    if (!file) return finish();
+    try { finish('', await actions.data.replay(file)); }
+    catch (error) { finish(error.message); }
+  }
+  $('replay').onchange = e => importReplay(e.target.files[0]);
+  addEventListener('dragover', event => {
+    if (event.dataTransfer.types.includes('Files')) event.preventDefault();
+  });
+  addEventListener('drop', event => {
+    event.preventDefault();
+    const files = event.dataTransfer.files;
+    if (transferring || editing || !files.length) return;
+    if (!ready && !install.hidden && $('again').hidden) {
+      importAssets(files);
+    } else if (files.length === 1 && actions.canImport() && /\.rpy$/i.test(files[0].name)) {
+      transferring = true;
+      actions.pause();
+      void importReplay(files[0]);
+    }
+  });
+  $('saves').onchange = async e => {
+    const files = [...e.target.files];
+    if (!files.length) return finish();
+    try { await actions.data.restore(files); }
+    catch (error) { finish(error.message); }
   };
-  const canvas = document.querySelector('canvas');
+  function endEdit(save) {
+    if (!editing) return;
+    if (save) display.save();
+    else display.undo();
+    dragging.clear();
+    editing = false;
+    finish();
+  }
+  $('done').onclick = () => endEdit(true);
+  $('reset').onclick = () => display.reset();
+  addEventListener('keydown', e => {
+    if (e.repeat) return;
+    if (editing && ['KeyX','Escape','KeyZ'].includes(e.code)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      endEdit(e.code === 'KeyZ');
+    } else if (!install.hidden && (e.code === 'KeyZ' || e.code === 'Enter') && !transferring) {
+      e.preventDefault();
+      if (!$('again').hidden) location.reload();
+      else pick('archives');
+    }
+  }, { capture: true });
   function pointer(e, type) {
-    if (!options.touchEnabled || !ready || dialog.open || editing) return;
+    if (!ready || !install.hidden || editing || transferring || (!enabled && input.scene)) return;
+    if (type === 'down' && e.button !== 0) return;
     if (type === 'down') canvas.setPointerCapture(e.pointerId);
     else if (!canvas.hasPointerCapture(e.pointerId)) return;
     const { left, top, width, height } = canvas.getBoundingClientRect();
@@ -227,15 +130,13 @@ export function controls(input, display, actions) {
   canvas.onlostpointercapture = event => input.cancelPointer(event.pointerId);
   [...pad.children].slice(0, 5).forEach((button, i) => {
     button.onpointerdown = e => {
-      if (!ready || dialog.open || e.button !== 0) return;
+      if (!ready || transferring || e.button !== 0) return;
       button.setPointerCapture(e.pointerId);
       button.classList.add('active');
       if (editing) {
         const rect = button.getBoundingClientRect();
-        dragging.set(e.pointerId, { dx: rect.left + rect.width / 2 - e.clientX, dy: rect.top + rect.height / 2 - e.clientY });
-      } else if (i < 4) {
-        input.press(e.pointerId, i);
-      }
+        dragging.set(e.pointerId, { dx: rect.left + rect.width/2 - e.clientX, dy: rect.top + rect.height/2 - e.clientY });
+      } else input.press(e.pointerId, i);
     };
     button.onpointermove = e => {
       const drag = dragging.get(e.pointerId);
@@ -244,7 +145,7 @@ export function controls(input, display, actions) {
     button.onlostpointercapture = e => {
       dragging.delete(e.pointerId);
       button.classList.remove('active');
-      if (i < 4) input.cancelPointer(e.pointerId);
+      input.cancelPointer(e.pointerId);
     };
     button.oncontextmenu = event => event.preventDefault();
   });
@@ -255,21 +156,42 @@ export function controls(input, display, actions) {
   return {
     exited() {
       ready = false;
-      dialog.classList.remove('in-game');
+      install.hidden = false;
       pad.hidden = true;
-      $('install').hidden = true;
+      $('choose').hidden = true;
+      install.querySelector('p').hidden = true;
       $('again').hidden = false;
       $('again').onclick = () => location.reload();
-      $('heading').textContent = '東方海恵堂';
-      $('close').hidden = $('settings').hidden = true;
-      dialog.showModal();
     },
-    get options() { return options; }, get open() { return dialog.open || editing; },
+    get open() { return transferring || editing || !install.hidden; },
     importOnly(message = '') {
       ready = false;
-      show();
+      install.hidden = false;
       status.textContent = message;
     },
-    ready() { ready = true; display.enable(options.touchEnabled); refresh(); }
+    configure(touch) { enabled = touch; refresh(); },
+    scene() {
+      const fast = input.replaying && !!(input.scene & 3);
+      if (replay !== fast) { replay = fast; refresh(); }
+    },
+    ready() { ready = true; refresh(); },
+    command(id, path) {
+      if (id === 1) pick('archives');
+      if (id === 2) pick('replay');
+      if (id === 3) pick('saves');
+      if (id === 4 || id === 5) {
+        try {
+          if (id === 5) actions.data.exportReplay(path);
+          const skipped = id === 4 ? actions.data.export() : 0;
+          finish(skipped ? '已跳过 ' + skipped + ' 份无效录像' : '导出完成');
+        } catch (error) { finish(error.message); }
+      }
+      if (id === 6) {
+        actions.pause();
+        editing = true;
+        display.beginEdit();
+        refresh();
+      }
+    }
   };
 }

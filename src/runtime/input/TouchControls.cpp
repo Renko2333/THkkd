@@ -169,9 +169,11 @@ unsigned TouchControls::active_buttons() const noexcept {
 }
 
 unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time now) {
+    game.map_input(pad);
     auto& input = game.direct_input();
     auto& keys = input.keys;
     pad_ = pad;
+    if ((scene_ & kaikeidou::GameRunner::Replay) && (held_ & bit(Button::Fast))) keys[29] = 1;
     if (!gameplay() && keys[28]) keys[fire] = 1;
     const bool enabled = options_.enabled && !(scene_ & kaikeidou::GameRunner::Replay);
     input.touch_enabled = enabled;

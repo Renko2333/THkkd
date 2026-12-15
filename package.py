@@ -34,7 +34,8 @@ def web():
     for p in files:
         if p.suffix not in allowed:
             raise ValueError(f"Unexpected Web asset {p.name}")
-    for name in ["index.html", "settings.mjs", "shell.mjs", "user-data.mjs", "thkkd.mjs", "thkkd.wasm",
+    for name in ["index.html", "controls.mjs", "input.mjs", "game.css", "display.mjs", "shell.mjs",
+                 "user-data.mjs", "thkkd.mjs", "thkkd.wasm",
                  "importer.mjs", "importer.wasm", "import-worker.mjs", "movies.mjs", "video.mjs", "video.wasm", "video-worker.mjs",
                  "fonts/unifont.woff2", "OFL-Unifont.txt", "GARbro-LICENSE.txt", "FFmpeg-LGPL-2.1.txt",
                  "X87-LICENSE.txt", "miniz-LICENSE.txt", "LICENSE.txt"]:
@@ -60,7 +61,7 @@ def android(unsigned):
             "assets/FFmpeg-LGPL-2.1.txt", "assets/SDL3-LICENSE.txt",
             "assets/OFL-Unifont.txt", "assets/GARbro-LICENSE.txt",
             "assets/x87/X87-LICENSE.txt", "assets/single_headers/LICENSE", "assets/LICENSE",
-            "assets/fonts/unifont.otf", "assets/settings.json"
+            "assets/fonts/unifont.otf"
         }
         missing = required.difference(z.namelist())
         if missing:
@@ -70,7 +71,9 @@ def android(unsigned):
 
 
 def desktop(windows):
-    preset = "windows" if windows and sys.platform != "win32" else "desktop"
+    preset = "windows" if windows else "desktop"
+    if windows and sys.platform == "win32" and not (ROOT / "build/windows/bin/THkkd.exe").is_file():
+        preset = "desktop"
     folder = ROOT / "build" / preset / "bin"
     executable = "THkkd.exe" if windows else "THkkd"
     content = {

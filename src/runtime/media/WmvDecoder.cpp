@@ -1,4 +1,6 @@
 #include "runtime/media/WmvDecoder.hpp"
+#include <algorithm>
+#include <utility>
 extern "C" {
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -16,6 +18,8 @@ struct WmvDecoder::State {
     AVRational time_base{};
     double frame_ms = 1000.0 / 30;
     double next_ms = 0;
+    std::uint32_t duration = 0, target = 0;
+    double decode();
 
     ~State() {
         sws_freeContext(scale);
@@ -40,6 +44,7 @@ bool WmvDecoder::open(const char* path) {
     if (s->stream < 0) return false;
     AVStream* stream = s->file->streams[s->stream];
     s->time_base = stream->time_base;
+    if (stream->duration > 0) s->duration = av_rescale_q(stream->duration,s->time_base,AVRational{1,1000});
     const auto rate = av_guess_frame_rate(s->file, stream, nullptr);
     if (rate.num > 0 && rate.den > 0) s->frame_ms = 1000.0 * rate.den / rate.num;
     s->codec = avcodec_alloc_context3(decoder);
@@ -62,15 +67,16 @@ std::size_t WmvDecoder::frame_size() const noexcept { return std::size_t(width()
 
 bool WmvDecoder::seek(std::uint32_t ms) {
     auto& s = *state_;
-    const auto timestamp = av_rescale_q(ms, AVRational{1, 1000}, s.time_base);
+    const auto target = s.duration ? std::min(ms,s.duration-1) : ms;
+    const auto timestamp = av_rescale_q(target, AVRational{1, 1000}, s.time_base);
     if (av_seek_frame(s.file, s.stream, timestamp, AVSEEK_FLAG_BACKWARD) < 0) return false;
     avcodec_flush_buffers(s.codec);
-    s.next_ms = ms;
+    s.next_ms = s.target = target;
     return true;
 }
 
-double WmvDecoder::next() {
-    auto& s = *state_;
+double WmvDecoder::State::decode() {
+    auto& s = *this;
     for (;;) {
         const int result = avcodec_receive_frame(s.codec, s.frame);
         if (result == 0) {
@@ -87,6 +93,28 @@ double WmvDecoder::next() {
             av_packet_unref(s.packet);
         }
     }
+}
+
+double WmvDecoder::next() {
+    auto& s = *state_;
+    if (!s.target) return s.decode();
+    const auto target = std::exchange(s.target,0);
+    AVFrame* previous = av_frame_alloc();
+    if (!previous) return -1;
+    double last = -1;
+    for (;;) {
+        const auto pts = s.decode();
+        if (pts < 0) {
+            if (last >= 0) av_frame_move_ref(s.frame,previous);
+            break;
+        }
+        last = pts;
+        if (pts >= target) break;
+        av_frame_unref(previous);
+        av_frame_move_ref(previous,s.frame);
+    }
+    av_frame_free(&previous);
+    return last;
 }
 
 void WmvDecoder::render(std::uint8_t* rgba) {

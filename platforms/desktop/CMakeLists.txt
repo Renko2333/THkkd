@@ -1,20 +1,19 @@
 find_package(Python3 3.9 REQUIRED COMPONENTS Interpreter)
 set(version_file "${PROJECT_SOURCE_DIR}/version.properties")
-set(controls "${PROJECT_SOURCE_DIR}/src/runtime/settings.json")
 set(icon "${PROJECT_SOURCE_DIR}/platforms/icon.png")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${version_file}")
 file(STRINGS "${version_file}" version REGEX "^version=")
 string(REPLACE "version=" "" version "${version}")
 string(REPLACE "." "," numbers "${version}")
 add_custom_command(
-    OUTPUT Options.inc icon.ico
-    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/resources.py" "${controls}" "${icon}"
-    DEPENDS resources.py "${controls}" "${icon}"
+    OUTPUT icon.ico
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/resources.py" "${icon}"
+    DEPENDS resources.py "${icon}"
     VERBATIM
 )
-add_executable(THkkd WIN32 Main.cpp Application.cpp Menu.cpp Settings.cpp Files.cpp Options.inc)
+add_executable(THkkd WIN32 Main.cpp Application.cpp Display.cpp Files.cpp icon.ico)
 target_compile_definitions(THkkd PRIVATE THKKD_VERSION="${version}")
-target_include_directories(THkkd PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_include_directories(THkkd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(THkkd PRIVATE thkkd_native)
 if(MINGW)
     configure_file(Windows.rc.in Windows.rc @ONLY)

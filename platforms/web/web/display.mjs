@@ -3,7 +3,7 @@ export function installDisplay(canvas, onFit) {
   const pad = document.querySelector('#pad');
   const buttons = [...pad.children];
   const store = 'thkkd-touch-layout';
-  let core, touch = false, scale = 1, bounds;
+  let core, touch = false, scale = 1, bounds, initial;
 
   function position(element, x, y, w, h) {
     element.style.left = x / scale + 'px';
@@ -27,7 +27,6 @@ export function installDisplay(canvas, onFit) {
     } else {
       const unit = Math.floor(Math.min(w / 4, h / 3));
       position(canvas, Math.round((w - unit * 4) / 2), Math.round((h - unit * 3) / 2), unit * 4, unit * 3);
-      document.querySelector('#menu').removeAttribute('style');
     }
     onFit();
   }
@@ -56,6 +55,8 @@ export function installDisplay(canvas, onFit) {
       core._thkkd_layout_move(i, (cx - bounds.left) * scale, (cy - bounds.top) * scale);
       fit();
     },
+    beginEdit() { initial = positions().slice(); },
+    undo() { positions().set(initial); fit(); },
     reset() { core._thkkd_layout_reset(); fit(); },
     save() { localStorage.setItem(store, JSON.stringify(Array.from(positions()))); },
     dispose() { observer.disconnect(); }

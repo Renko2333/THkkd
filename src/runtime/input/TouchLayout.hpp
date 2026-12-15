@@ -17,7 +17,7 @@ struct Anchor {
 
 class TouchLayout {
 public:
-    enum class Button { Fire, Bomb, Pause, Slow, Settings, EditDone, EditReset };
+    enum class Button { Fire, Bomb, Pause, Slow, Fast, EditDone, EditReset };
     using Positions = std::array<Anchor, 5>;
     static constexpr Positions defaults{{
         {.45f, .51f}, {.45f, .14f}, {.38f, .08f}, {.45f, .88f}, {.62f, .08f}
@@ -42,34 +42,34 @@ public:
             const float bottom = game.y + game.h + pad;
             battle_ = {pad, bottom, w * .68f, h - pad - bottom};
             escape_ = {pad, pad, w * .25f, top - 2 * pad};
-            settings_ = {w - pad - escape_.w, pad, escape_.w, escape_.h};
+            fast_ = {w - pad - escape_.w, pad, escape_.w, escape_.h};
         } else {
             const float scale = std::floor(std::min((w - 2 * (size + 2 * pad)) / 4, h / 3));
             game = {std::floor((w - scale * 4) / 2), std::floor((h - scale * 3) / 2), scale * 4, scale * 3};
             const float rail = std::max(size, std::min(game.x - 2 * pad, unit * .37f));
             escape_ = {pad, pad, rail, h * .23f};
-            settings_ = {w - pad - rail, pad, rail, escape_.h};
+            fast_ = {w - pad - rail, pad, rail, escape_.h};
             const float start = escape_.y + escape_.h + gap;
             battle_ = {pad, start, rail, h - pad - start};
         }
         setCorner(Button::Pause, escape_, utility);
-        setCorner(Button::Settings, settings_, utility);
+        setCorner(Button::Fast, fast_, utility);
         auto& done = keys[int(Button::EditDone)];
-        done = {settings_.x + (settings_.w - utility) / 2, h - pad - utility, utility, utility};
+        done = {fast_.x + (fast_.w - utility) / 2, h - pad - utility, utility, utility};
         keys[int(Button::EditReset)] = {done.x, done.y - utility - gap, utility, utility};
         placeBattle(size, gap);
     }
 
     void move(int i, float cx, float cy) {
         const auto id = static_cast<Button>(i);
-        const auto& area = id == Button::Pause ? escape_ : id == Button::Settings ? settings_ : battle_;
+        const auto& area = id == Button::Pause ? escape_ : id == Button::Fast ? fast_ : battle_;
         const float x = fraction(cx - area.x - keys[i].w * .5f, area.w - keys[i].w);
         const float y = fraction(cy - area.y - keys[i].h * .5f, area.h - keys[i].h);
-        positions[i] = horizontal_ && id != Button::Pause && id != Button::Settings ? Anchor{y, x} : Anchor{x, y};
+        positions[i] = horizontal_ && id != Button::Pause && id != Button::Fast ? Anchor{y, x} : Anchor{x, y};
     }
 
 private:
-    Rect battle_{}, escape_{}, settings_{};
+    Rect battle_{}, escape_{}, fast_{};
     bool horizontal_ = false;
 
     void setCorner(Button id, Rect area, float size) {

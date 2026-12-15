@@ -79,6 +79,20 @@ void AudioEngine::resume() {
     if (stream_) SDL_ResumeAudioStreamDevice(stream_);
 }
 
+void AudioEngine::seek_music(std::uint32_t handle, std::uint32_t ms) {
+    if (stream_) SDL_ClearAudioStream(stream_);
+    std::lock_guard lock(mu_);
+    for (auto& [id, sound] : sounds_) {
+        if (!sound->is_bgm) sound->playing = false;
+        else if (id == handle && sound->decoder_init) {
+            ma_uint64 length = 0;
+            ma_decoder_get_length_in_pcm_frames(&sound->decoder, &length);
+            const ma_uint64 frame = ma_uint64(ms) * kSampleRate / 1000;
+            ma_decoder_seek_to_pcm_frame(&sound->decoder, length ? frame % length : frame);
+        }
+    }
+}
+
 void AudioEngine::set_music_enabled(bool enabled) {
     std::lock_guard<std::mutex> lk(mu_);
     music_enabled_ = enabled;

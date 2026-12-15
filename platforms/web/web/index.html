@@ -16,7 +16,7 @@
     <button id="bomb">符卡<small>X</small></button>
     <button id="pause">ESC</button>
     <button id="focus">低速<small>Shift</small></button>
-    <button id="menu" aria-label="游戏设置">设置</button>
+    <button id="fast" hidden>快进<small>Ctrl</small></button>
     <button id="done" hidden>完成</button>
     <button id="reset" hidden>重置</button>
   </nav>
@@ -24,30 +24,18 @@
 <span id="fps" hidden></span>
 <div id="loading">正在准备東方海恵堂…</div>
 <div id="error" role="alert"></div>
-<dialog aria-labelledby="heading">
-  <header><h1 id="heading" tabindex="-1" autofocus>東方海恵堂</h1><button hidden id="close" aria-label="返回游戏">返回游戏</button></header>
-  <section id="settings" hidden></section>
-  <section id="library" hidden>
-    <div class="transfer">
-      <button id="restore">导入存档</button>
-      <button id="export">导出存档</button>
-      <input type="file" accept=".zip,.dat,.txt" multiple hidden id="saves">
-    </div>
-    <p>存档 ZIP 包含游戏进度、成绩和录像。也可导入原版存档文件。</p>
-    <h2>录像</h2>
-    <div id="recordings"></div>
-  </section>
-  <button hidden id="again">重新启动</button>
-  <section id="install">
-    <p>选择原版 <b>dat.dxa</b> 和 <b>bgm.dxa</b><br>或包含两者的 ZIP 文件</p>
-    <button id="choose">导入游戏资源</button>
-    <input type="file" accept=".zip,.dxa" multiple hidden id="archives">
-    <input type="file" accept=".rpy" hidden id="replay">
-    <progress hidden max="1"></progress>
-    <div role="status"></div>
-    <button id="cancel" hidden>取消导入</button>
-  </section>
-</dialog>
+<section id="install" hidden>
+  <h1>東方海恵堂</h1>
+  <p>选择原版 <b>dat.dxa</b> 和 <b>bgm.dxa</b><br>或包含两者的 ZIP 文件</p>
+  <button id="choose">导入游戏资源</button>
+  <progress hidden max="1"></progress>
+  <div role="status"></div>
+  <button id="cancel" hidden>取消导入</button>
+  <button id="again" hidden>重新启动</button>
+</section>
+<input type="file" accept=".zip,.dxa" multiple hidden id="archives">
+<input type="file" accept=".rpy" hidden id="replay">
+<input type="file" accept=".zip,.dat,.txt" multiple hidden id="saves">
 <script type="module" src="./shell.mjs"></script>
 </body>
 </html>

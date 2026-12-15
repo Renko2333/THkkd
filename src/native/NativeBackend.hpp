@@ -32,6 +32,7 @@ public:
     void read_div_handles(std::uint32_t* out, std::uint32_t count) override;
     void on_file_saved(const char* path) override;
 
+    void transport(bool seeking, std::uint32_t handle, std::uint32_t music) override;
     void sync_videos();
     bool restore_textures();
     void clear_runtime_resources();
@@ -65,8 +66,9 @@ private:
     std::unordered_map<std::uint32_t, std::uint32_t> sound_map_; // dx_handle -> audio_engine handle
 
     std::uint32_t next_handle_ = 1;
+    bool seeking_ = false, suspended_ = false;
+    void update_media();
     int default_font_size_ = 16;
-    std::uint32_t rng_seed_ = 0x6d2b79f5u;
     std::string error_;
 
     Image image(const AssetEntry& entry, std::uint32_t restore_id = 0);

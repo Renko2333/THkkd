@@ -1,5 +1,6 @@
 #pragma once
 #include "runtime/host/PlatformBackend.hpp"
+#include "runtime/replay/Replay.hpp"
 #include "runtime/input/DirectMovement.hpp"
 #define update_replay_gameplay_movement direct_update_replay_gameplay_movement
 #include "GamePlatformServices.hpp"
@@ -19,11 +20,18 @@ class GameHost final : public GamePlatformServices, public ApplicationStartupSer
     std::string save_root_;
     IPlatformBackend* backend_ = nullptr;
     std::fstream save_file_;
-    std::map<U, std::fstream> files_, config_files_;
-    std::map<U, std::string> recording_paths_;
-    std::map<U, std::string> config_write_paths_;
+    struct ConfigFile {
+        std::fstream stream;
+        std::string write_path;
+    };
+    std::map<U, ConfigFile> config_files_;
     std::string save_write_path_;
-    U next_handle_ = 0x70000000u, next_allocation_ = 0x2000000u;
+    U next_handle_ = 0x70000000u;
+    struct VideoClock { U origin = 0; bool playing = false; };
+    std::array<VideoClock, MediaPosition::slots.size()> movies_{};
+    U music_start_ = 0;
+    MusicPresentationContext menu_music_{};
+    bool converting_ = false;
     NativeDisplayCtx native_ctx_{};
     MotionTracker motion_{};
     bool ctx_bound_ = false;
@@ -42,13 +50,25 @@ public:
     bool always_hitbox = false;
     RenderQueue& render_queue;
     DirectMotionState& direct_motion;
-    std::string replay_override;
+    bool isolated = false;
+    bool skip_pixels = false;
+    bool silent = false;
+    MediaPosition position() const;
+    void position(const MediaPosition&);
+    void reset_media() { movies_ = {}; music_start_ = 0; }
+    static constexpr U initial_seed = 0x6d2b79f5u;
+    U platform_seed = initial_seed;
+    void reset_motion() { motion_ = {}; }
+    void sync_media(bool restore = true);
+    void conversion_audio(bool enabled);
+    void saved(const std::string& path) { if (backend_) backend_->on_file_saved(path.c_str()); }
 
     GameHost(GameState& state, std::string save_root, IPlatformBackend* backend);
 
     using GamePlatformServices::invoke;
     MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
     ApplicationStartupPlatformResult invoke(const ApplicationStartupRequest&) override;
+    void close_config(U handle);
     CombinedGameHostPlatform combined_platform() {
         return {*this, *this, pause_platform(), *this, *this, *this};
     }
@@ -63,8 +83,6 @@ public:
     void finish_gameplay() override { suppress_drawing_ = false; }
 };
 
-extern DirectMotionState* g_active_direct_motion;
 RenderQueue& shared_render_queue();
-DirectMotionState& shared_direct_motion();
 
 } // namespace kaikeidou

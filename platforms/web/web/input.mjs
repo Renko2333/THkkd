@@ -35,6 +35,12 @@ function gamepads() {
     if (buttons[14]?.pressed || axes[0] < -.35) bits |= 64;
     if (buttons[15]?.pressed || axes[0] > .35) bits |= 128;
     if (buttons[5]?.pressed) bits |= 256;
+    if (buttons[3]?.pressed) bits |= 512;
+    if (buttons[2]?.pressed) bits |= 1024;
+    if (buttons[7]?.value > .5) bits |= 2048;
+    if (buttons[8]?.pressed) bits |= 4096;
+    if (buttons[10]?.pressed) bits |= 8192;
+    if (buttons[11]?.pressed) bits |= 16384;
   }
   return bits;
 }
@@ -76,8 +82,8 @@ export class Input {
 
   configure(options) {
     this.options = options;
-    const mode = options.touchMovementMode === 'touch-unlimited' ? 1 : options.touchMovementMode === 'joystick-free' ? 2 : 0;
-    this.core._thkkd_configure_touch(options.touchEnabled, mode, options.holdFire, options.slowToggle,
+    this.slowKey = this.core._thkkd_slow_key();
+    this.core._thkkd_configure_touch(options.touchEnabled, options.mode, options.holdFire, options.slowToggle,
       options.doubleTapBombEnabled, options.touchSensitivity);
   }
 
@@ -87,7 +93,7 @@ export class Input {
   touch(type, id, x, y) {
     const now = performance.now();
     if (type === 'down') this.core._thkkd_touch_down(id, x, y, now);
-    else if (type === 'move') this.core._thkkd_touch_move(id, x, y, now, this.keys[42]);
+    else if (type === 'move') this.core._thkkd_touch_move(id, x, y, now, this.keys[this.slowKey]);
     else this.core._thkkd_touch_release(id, x, y, now, 0);
   }
 

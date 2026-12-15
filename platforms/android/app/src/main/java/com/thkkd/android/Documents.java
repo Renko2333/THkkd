@@ -1,18 +1,13 @@
 package com.thkkd.android;
 
-import android.app.AlertDialog;
 import android.content.ClipData;
-import android.content.ContentResolver;
-import android.content.ContentValues;
 import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.DocumentsContract;
-import android.provider.MediaStore;
 import android.provider.OpenableColumns;
-import android.widget.Toast;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -22,6 +17,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.BooleanSupplier;
@@ -30,11 +26,13 @@ final class Documents {
     static final int ASSETS = 1001, REPLAY = 1002, SAVES = 1003, EXPORT = 1004;
     static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private final ThkkdActivity owner;
-    private final File saves;
+    private final File saves, assets, cache;
     private final File staging;
     private String selected;
 
-    Documents(ThkkdActivity owner, File saves) {
+    Documents(ThkkdActivity owner, File assets, File saves, File cache) {
+        this.assets = assets;
+        this.cache = cache;
         this.owner = owner;
         this.saves = saves;
         staging = new File(owner.getCacheDir(), "transfers");
@@ -55,10 +53,6 @@ final class Documents {
 
     void export(String path) {
         selected = path;
-        if (Build.VERSION.SDK_INT >= 29) {
-            process(EXPORT, java.util.Collections.emptyList());
-            return;
-        }
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
         intent.addCategory(Intent.CATEGORY_OPENABLE);
         intent.setType(path == null ? "application/zip" : "application/octet-stream");
@@ -66,15 +60,30 @@ final class Documents {
         owner.startActivityForResult(intent, EXPORT);
     }
 
-    void remove(String name, Runnable refresh) {
-        new AlertDialog.Builder(owner).setMessage("删除录像「" + new File(name).getName() + "」？")
-            .setNegativeButton("取消", null).setPositiveButton("删除", (d, w) -> {
-                if (new File(saves, name).delete()) refresh.run();
-                else Toast.makeText(owner, "无法删除录像", Toast.LENGTH_SHORT).show();
-            }).show();
+    private void install(List<Uri> files) throws IOException {
+        File dat = new File(cache, "dat.dxa"), bgm = new File(cache, "bgm.dxa"), zip = new File(cache, "input.zip");
+        if (files.isEmpty() || files.size() > 2) throw new IOException("请选择两个 DXA 文件或单个 ZIP");
+        boolean packed = false;
+        for (Uri uri : files) {
+            String file = name(uri).toLowerCase(Locale.ROOT);
+            if (file.endsWith(".zip") && files.size() == 1) packed = true;
+            else if (!file.equals("dat.dxa") && !file.equals("bgm.dxa")) throw new IOException("请选择原版 DXA 或 ZIP 文件");
+            copy(uri, packed ? zip : file.equals("dat.dxa") ? dat : bgm, 1024 * 1024 * 1024, ThkkdActivity::nativeCancelled);
+        }
+        if (!packed && !(dat.isFile() && bgm.isFile()))
+            throw new IOException(dat.isFile() ? "请继续选择 bgm.dxa" : "请继续选择 dat.dxa");
+        try {
+            String[] paths = packed ? new String[]{zip.getPath()} : new String[]{dat.getPath(), bgm.getPath()};
+            String error = ThkkdActivity.nativeImportFiles(paths, assets.getPath());
+            if (error != null && !error.isEmpty()) throw new IOException(error);
+        } finally {
+            dat.delete();
+            bgm.delete();
+            zip.delete();
+        }
     }
 
-    String name(Uri uri) throws IOException {
+    private String name(Uri uri) throws IOException {
         try (Cursor c = owner.getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && !c.isNull(0)) {
                 String value = c.getString(0);
@@ -95,7 +104,7 @@ final class Documents {
         }
     }
 
-    void copy(Uri uri, File dst, int limit, BooleanSupplier cancelled) throws IOException {
+    private void copy(Uri uri, File dst, int limit, BooleanSupplier cancelled) throws IOException {
         File temp = new File(dst.getParentFile(), ".upload");
         try {
             try (InputStream in = owner.getContentResolver().openInputStream(uri);
@@ -114,13 +123,8 @@ final class Documents {
         if (clip != null) {
             for (int i = 0; i < clip.getItemCount(); ++i) files.add(clip.getItemAt(i).getUri());
         } else if (data.getData() != null) files.add(data.getData());
-        if (files.isEmpty()) return;
-        if (request == ASSETS) owner.importer.start(files);
-        else if (request == SAVES) {
-            new AlertDialog.Builder(owner).setMessage("导入将覆盖同名存档和录像，并重新启动游戏。继续吗？")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("导入", (d, w) -> process(request, files)).show();
-        } else process(request, files);
+        if (files.isEmpty()) ThkkdActivity.nativeFinishTransfer("", false);
+        else process(request, files);
     }
 
     private void write(Uri uri, String replay, int[] skipped) throws IOException {
@@ -130,30 +134,9 @@ final class Documents {
                 String error = ThkkdActivity.nativeExportSaves(source.getPath(), skipped);
                 if (!error.isEmpty()) throw new IOException(error);
             }
-            ContentResolver resolver = owner.getContentResolver();
-            boolean pending = uri == null;
-            ContentValues values = new ContentValues();
-            if (pending) {
-                values.put(MediaStore.MediaColumns.DISPLAY_NAME, source.getName());
-                values.put(MediaStore.MediaColumns.MIME_TYPE, replay == null ? "application/zip" : "application/octet-stream");
-                values.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/THkkd");
-                values.put(MediaStore.MediaColumns.IS_PENDING, 1);
-                uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) throw new IOException("无法创建导出文件");
-            }
-            try {
-                try (InputStream in = new FileInputStream(source);
-                     OutputStream out = resolver.openOutputStream(uri, "w")) {
-                    transfer(in, out, Integer.MAX_VALUE, owner::isDestroyed);
-                }
-                if (pending) {
-                    values.clear();
-                    values.put(MediaStore.MediaColumns.IS_PENDING, 0);
-                    if (resolver.update(uri, values, null, null) != 1) throw new IOException("无法保存文件");
-                    pending = false;
-                }
-            } finally {
-                if (pending) resolver.delete(uri, null, null);
+            try (InputStream in = new FileInputStream(source);
+                 OutputStream out = owner.getContentResolver().openOutputStream(uri, "wt")) {
+                transfer(in, out, Integer.MAX_VALUE, owner::isDestroyed);
             }
         } finally {
             if (replay == null) source.delete();
@@ -184,36 +167,26 @@ final class Documents {
     private void process(int kind, List<Uri> files) {
         String replay = selected;
         selected = null;
-        AlertDialog pending = new AlertDialog.Builder(owner)
-            .setMessage(kind == EXPORT ? "正在导出" : "正在读取文件").setCancelable(false).show();
         IO.execute(() -> {
-            String failure = null;
-            int[] skipped = {0};
+            String message = "";
+            boolean reload = false;
             try {
                 if (!staging.isDirectory() && !staging.mkdirs()) throw new IOException("无法创建临时目录");
-                if (kind == EXPORT) write(files.isEmpty() ? null : files.get(0), replay, skipped);
-                else read(kind, files);
-            } catch (SecurityException e) {
-                failure = "无法访问所选文件，请从本机存储进入对应目录后重试。";
-            } catch (IOException e) {
-                failure = e.getMessage() == null ? "无法访问文件" : e.getMessage();
-            }
-            String message = failure;
-            owner.runOnUiThread(() -> {
-                if (owner.isFinishing() || owner.isDestroyed()) return;
-                pending.dismiss();
-                if (message != null) {
-                    new AlertDialog.Builder(owner).setTitle(kind == EXPORT ? "导出失败" : "导入失败")
-                        .setMessage(message).setPositiveButton("确定", null).show();
-                } else if (kind == EXPORT) {
-                    String result = files.isEmpty() ? "已保存到 Download/THkkd" : "导出完成";
-                    if (skipped[0] > 0) result += "，跳过 " + skipped[0] + " 份无效录像";
-                    Toast.makeText(owner, result, Toast.LENGTH_SHORT).show();
+                if (kind == EXPORT) {
+                    int[] skipped = {0};
+                    write(files.get(0), replay, skipped);
+                    message = skipped[0] == 0 ? "导出完成" : "已导出，跳过 " + skipped[0] + " 份无效录像";
                 } else {
-                    if (kind == SAVES) ThkkdActivity.nativeReload();
-                    owner.closeSettings();
+                    if (kind == ASSETS) install(files);
+                    else read(kind, files);
+                    reload = kind != REPLAY;
                 }
-            });
+            } catch (SecurityException e) {
+                message = "无法访问所选文件";
+            } catch (IOException e) {
+                message = e.getMessage() == null ? "无法访问文件" : e.getMessage();
+            }
+            if (!owner.isDestroyed()) ThkkdActivity.nativeFinishTransfer(message, reload);
         });
     }
 }

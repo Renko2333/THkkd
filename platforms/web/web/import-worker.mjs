@@ -23,6 +23,7 @@ self.onmessage = async ({ data: files }) => {
     if (error) throw Error(importer.UTF8ToString(error));
     importer.FS.unmount('/in');
     postMessage({ message: '正在保存资源', value: 1, committing: true });
+    await Promise.all(entries.map(({blob}) => blob.slice(0, 1).arrayBuffer()));
     await installed(entries);
     postMessage({ complete: true });
   } catch (error) {

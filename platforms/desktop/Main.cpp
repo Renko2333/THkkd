@@ -1,9 +1,9 @@
-#include "native/application/GameSession.hpp"
+#include "Display.hpp"
 #include <SDL3/SDL_main.h>
 #include <filesystem>
 
 namespace desktop {
-int run(SDL_Window* window, const std::filesystem::path& root, int argc, char* argv[]);
+int run(SDL_Window* window, const std::filesystem::path& root, kaikeidou::RuntimeSettings& config, int argc, char* argv[]);
 
 static std::filesystem::path user_root() {
     if (const char* dir = SDL_getenv("THKKD_DATA_HOME")) return std::filesystem::u8path(dir);
@@ -24,7 +24,6 @@ int main(int argc, char* argv[]) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, SDL_GetError(), nullptr);
         return 1;
     }
-    SDL_InitSubSystem(SDL_INIT_AUDIO);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
@@ -33,18 +32,30 @@ int main(int argc, char* argv[]) {
     std::error_code error;
     if (!root.empty()) std::filesystem::create_directories(root / "saves", error);
     int result = 1;
+    kaikeidou::RuntimeSettings config;
     if (root.empty() || error) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建游戏数据目录", nullptr);
-    } else if (auto* window = SDL_CreateWindow(title, 960, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE |
-                                                SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN)) {
+    } else if (!desktop::startup(config, (root / "saves").u8string())) {
+        result = 0;
+    } else {
+        SDL_InitSubSystem(SDL_INIT_AUDIO);
+        const auto size = config[kaikeidou::Setting::Resolution];
+        auto* window = SDL_CreateWindow(title, size >> 16, size & 65535, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE |
+                                                SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_HIDDEN);
+        if (!window) {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, SDL_GetError(), nullptr);
+            SDL_Quit();
+            return 1;
+        }
         SDL_SetWindowMinimumSize(window, 640, 480);
         if (auto* icon = SDL_LoadPNG((std::string(SDL_GetBasePath()) + "resources/icon.png").c_str())) {
             SDL_SetWindowIcon(window, icon);
             SDL_DestroySurface(icon);
         }
-        result = desktop::run(window, root, argc, argv);
+        result = desktop::run(window, root, config, argc, argv);
+        desktop::leave_fullscreen(window);
         SDL_DestroyWindow(window);
-    } else SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, SDL_GetError(), nullptr);
+    }
     SDL_Quit();
     return result;
 }

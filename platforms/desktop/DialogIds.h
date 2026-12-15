@@ -1,0 +1,6 @@
+#define ID_STARTUP 100
+#define ID_SIZE 101
+#define ID_WINDOW 110
+#define ID_BORDERLESS 111
+#define ID_EXCLUSIVE 112
+#define ID_ASK 120

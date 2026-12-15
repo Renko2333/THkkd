@@ -6,7 +6,7 @@ function download(name, bytes) {
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 
-export function userData(core, saveRoot, sync, play) {
+export function userData(core, saveRoot, sync) {
   const fs = core.FS;
   const work = '/transfer';
   fs.mkdirTree(work);
@@ -33,24 +33,16 @@ export function userData(core, saveRoot, sync, play) {
   }
 
   return {
-    list() {
-      return core.ccall('thkkd_list_replays', 'string', [], []).split('\n').filter(Boolean);
-    },
     async replay(file) {
       if (file.size < 63 || file.size > 24 * 1024 * 1024) throw Error('录像文件大小无效');
-      await stage([file], async ([path]) => {
+      return stage([file], async ([path]) => {
         call('import_replay', path);
         await sync();
-        play();
+        return core.UTF8ToString(core._thkkd_replay_path());
       });
     },
-    play,
     exportReplay(path) {
       download(path.split('/').pop(), fs.readFile(saveRoot + '/' + path));
-    },
-    async remove(path) {
-      fs.unlink(saveRoot + '/' + path);
-      await sync();
     },
     async restore(files) {
       if (files.reduce((n, f) => n + f.size, 0) > 512 * 1024 * 1024) throw Error('存档文件过大');
@@ -58,6 +50,7 @@ export function userData(core, saveRoot, sync, play) {
       await stage(files, async () => {
         call('import_saves');
         await sync();
+        sessionStorage.setItem('thkkd-restore',core.UTF8ToString(core._thkkd_restore_list()));
         location.reload();
       });
     },

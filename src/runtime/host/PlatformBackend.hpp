@@ -13,6 +13,7 @@ public:
         const std::string_view* texts, std::uint32_t text_count,
         const std::uint8_t* bytes, std::uint32_t byte_count) = 0;
     virtual void read_div_handles(std::uint32_t* out, std::uint32_t count) = 0;
+    virtual void transport(bool, std::uint32_t, std::uint32_t) = 0;
     virtual void on_file_saved(const char* path) = 0;
 };
 

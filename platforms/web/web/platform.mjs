@@ -59,7 +59,6 @@ export class Platform {
     this.sfxGain.connect(this.context.destination);
     this.urls = [];
     this.presented = 0;
-    this.seed = 0x6d2b79f5;
   }
 
   bindWasm(core) {
@@ -188,7 +187,7 @@ export class Platform {
   }
 
   playMedia(media) {
-    if (this.suspended || (media.bgm && !this.music)) return;
+    if (this.seeking || this.suspended || (media.bgm && !this.music)) return;
     const serial = media.playSerial = (media.playSerial || 0) + 1, element = media.audio || media.video;
     element.play().then(() => {
       if (media.audio && media.playSerial === serial && media.failure) {
@@ -308,10 +307,26 @@ export class Platform {
     case 0x406690: this.movies.setPlaying(a[0], true, !!(a[1] & 2)); return 0;
     case 0x406700: this.movies.setPlaying(a[0], false); return 0;
     case 0x4067e0: return +!!this.movies.active.get(a[0])?.playing;
-    case 0x466760: this.seed ^= this.seed << 13; this.seed ^= this.seed >>> 17; this.seed ^= this.seed << 5; return (this.seed >>> 0) % (a[0] + 1);
     case 0x443d80: case 0x40db50: case 0x41f450: case 0x42e940: case 0x4463a0: case 0x446510: case 0x4494c0: case 0x444500: case 0x444530: case 0x444540: return 0;
     default: throw Error('未实现的浏览器平台调用：0x' + api.toString(16));
     }
+  }
+
+  transport(seeking, handle, music) {
+    this.seeking = !!seeking;
+    if (seeking) {
+      this.sfxGain.gain.value = 0;
+      for (const sound of this.sounds.values()) if (sound.audio) sound.audio.pause();
+    } else {
+      const bgm = this.sounds.get(handle);
+      if (bgm?.audio && bgm.playing) {
+        const length = bgm.audio.duration;
+        bgm.audio.currentTime = length ? music / 1000 % length : music / 1000;
+        this.playMedia(bgm);
+      }
+      this.sfxGain.gain.value = 1;
+    }
+    this.movies.syncPlayback();
   }
 
   async suspend() {

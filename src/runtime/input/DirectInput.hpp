@@ -16,13 +16,10 @@ struct DirectInputBuffer {
     std::uint8_t pointer_active = 0;
     std::uint8_t reanchor_touch = 0;
     std::uint8_t motion_blocked = 0;
-    std::uint8_t unlimited_used = 0;
-    std::uint8_t extended_recorded = 0;
     std::uint8_t replay_has_motion = 0;
     double target_x = 0.0, target_y = 0.0;
     double joystick_x = 0.0, joystick_y = 0.0;
     double player_x = 0.0, player_y = 0.0;
-    std::uint32_t motion_cursor = 0;
     std::uint8_t prev_player_valid = 0;
     double prev_player_x = 0.0, prev_player_y = 0.0;
     double fast_speed = 0.0, slow_speed = 0.0;
@@ -34,30 +31,26 @@ static_assert(offsetof(DirectInputBuffer, fast_speed) == 344, "fast_speed offset
 
 struct ReplayMotionEntry {
     std::uint32_t cursor;
-    double x, y;
+    float x, y;
 };
 
 struct DirectMotionState {
     DirectInputBuffer buf{};
     std::vector<ReplayMotionEntry> replay_entries;
     std::vector<ReplayMotionEntry> recorded_entries;
+    std::size_t next_motion = 0;
 
-    void reset_recording() noexcept {
-        buf.motion_cursor = 0;
-        buf.reanchor_touch = 0;
-        buf.motion_blocked = 0;
-        buf.unlimited_used = 0;
-        buf.extended_recorded = 0;
-        buf.prev_player_valid = 0;
-        recorded_entries.clear();
+    void seek_motion(std::uint32_t cursor) {
+        next_motion = std::lower_bound(replay_entries.begin(), replay_entries.end(), cursor,
+            [](const ReplayMotionEntry& e, std::uint32_t tick) { return e.cursor < tick; }) - replay_entries.begin();
+        buf.replay_has_motion = !replay_entries.empty();
     }
 
-    void set_replay_motion(const std::uint32_t* cursors, const double* xs, const double* ys, std::uint32_t count) {
-        replay_entries.resize(count);
-        for (std::uint32_t i = 0; i < count; ++i) {
-            replay_entries[i] = {cursors[i], xs[i], ys[i]};
-        }
-        buf.replay_has_motion = count > 0 ? 1 : 0;
+    void reset_recording() noexcept {
+        buf.reanchor_touch = 0;
+        buf.motion_blocked = 0;
+        buf.prev_player_valid = 0;
+        recorded_entries.clear();
     }
 
     bool compute_motion(double x, double y, double old_x, double old_y, double speed,
@@ -73,20 +66,16 @@ struct DirectMotionState {
         buf.player_y = y;
 
         if (replay) {
-            if (!buf.replay_has_motion || replay_entries.empty()) return false;
-            auto it = std::lower_bound(replay_entries.begin(), replay_entries.end(), cursor,
-                [](const ReplayMotionEntry& e, std::uint32_t c) { return e.cursor < c; });
-            if (it != replay_entries.end() && it->cursor == cursor) {
-                out_x = it->x;
-                out_y = it->y;
+            if (!buf.replay_has_motion) return false;
+            while (next_motion < replay_entries.size() && replay_entries[next_motion].cursor < cursor) ++next_motion;
+            if (next_motion < replay_entries.size() && replay_entries[next_motion].cursor == cursor) {
+                const auto& entry = replay_entries[next_motion++];
+                out_x = entry.x;
+                out_y = entry.y;
                 return true;
             }
             return false;
         }
-        if (buf.motion_cursor != 0 && (cursor + 1u) < buf.motion_cursor) {
-            reset_recording();
-        }
-        buf.motion_cursor = cursor + 1u;
         if (!buf.touch_enabled) return false;
 
         if (state != 0) {
@@ -144,7 +133,6 @@ struct DirectMotionState {
         }
         const double rx = std::min(376.0, std::max(8.0, old_x + dx));
         const double ry = std::min(432.0, std::max(16.0, old_y + dy));
-        if (unlimited && (rx != old_x || ry != old_y)) buf.unlimited_used = 1;
         if (rx == x && ry == y) return false;
         out_x = rx;
         out_y = ry;
@@ -153,13 +141,13 @@ struct DirectMotionState {
 
     void record_motion(double x, double y, std::uint32_t cursor, bool replay) {
         if (replay) return;
-        buf.extended_recorded = 1;
         if (!recorded_entries.empty() && recorded_entries.back().cursor == cursor) {
-            recorded_entries.back() = {cursor, x, y};
+            recorded_entries.back() = {cursor, float(x), float(y)};
         } else {
-            recorded_entries.push_back({cursor, x, y});
+            recorded_entries.push_back({cursor, float(x), float(y)});
         }
     }
 };
 
+inline DirectMotionState direct_motion_state;
 } // namespace kaikeidou

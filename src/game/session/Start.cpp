@@ -87,7 +87,7 @@ void configurePlayer(GameState& world) {
         player.power = 200;
     } else if (life.difficulty == 5) {
         player.power = 400;
-        const auto challenge = world.scene.selection.practice_selected;
+        const auto challenge = life.part;
         world.boss_phase.spell_index = challenge <= 4 ? challenge + 153u : (challenge - 5u) * 3u + 158u + pilot;
     } else {
         player.lives = player.bombs = 2;
@@ -117,9 +117,8 @@ void configurePlayer(GameState& world) {
 void GameSession::start_stage() {
     auto& life = world_.lifecycle;
     life.scene = 0;
-    life.part = life.stage == 7 ? world_.scene.selection.practice_selected : 0;
+    life.part = life.stage == 7 ? tape_.run.challenge : 0;
     life.subphase = 0;
-    world_.replay.cursor = 0;
     resetObjects(world_);
     configurePlayer(world_);
     synchronize();

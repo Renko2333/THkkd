@@ -54,16 +54,15 @@ bool GameSession::fail(const char* error) {
 }
 
 void GameSession::reset_progress() {
-    auto& m = runtime_->memory;
-    m.word(0xb43110, 0);
-    m.word(0xb43108, 0);
+    world_.replay.cursor = 0;
     world_.replay.ended = false;
-    m.word(0xa87f50, 0);
-    m.word(0xa87f48, 0);
-    m.word(0xa87f4c, 0);
-    m.word(0xa78e2c, 0);
-    m.clear(0xa71e08, 256 * 4);
-    m.clear(0xa72208, 16 * 4);
+    world_.fire.replay_buttons = 0;
+    world_.lifecycle.scene = 0;
+    world_.lifecycle.scene_phase = 0;
+    world_.lifecycle.scene_selection = 0;
+    world_.menu.timer = 0;
+    world_.scene.keyboard_counts.fill(0);
+    world_.scene.logical_input.fill(0);
     restart_requested_ = false;
     host_.direct_motion.reset_recording();
     host_.direct_motion.seek_motion(0);
@@ -71,7 +70,6 @@ void GameSession::reset_progress() {
 }
 
 bool GameSession::init(unsigned stage) {
-    auto& m = runtime_->memory;
     const auto& s = tape_.run;
     if (!active_) {
         active_ = true;
@@ -87,25 +85,25 @@ bool GameSession::init(unsigned stage) {
         world_.runtime.vectors = {};
         world_.runtime.effect_prefix = {};
         world_.ex_vectors = {};
-        m.reconcile();
     }
     reset_progress();
     const bool practice = s.mode == GameMode::Practice || (s.mode == GameMode::Training && stage != 7);
-    if (host_.isolated) m.word(0xa7ebf8, s.matchless);
-    m.word(0xa7e610, s.difficulty);
-    m.word(0xa74c0c, s.character);
-    m.word(0xa7e614, s.weapon);
-    m.word(0xb3e2ec, stage);
-    m.word(0xa87f30, stage == 7 ? s.challenge : stage);
-    m.word(0xa7e618, practice);
-    m.word(0xb4310c, playing());
-    m.word(0xb43a08, playing() ? tape_.count : 0);
-    m.word(0xb43a00, 0);
-    m.word(0xa8ce58, 99);
+    if (host_.isolated) world_.savedata.options[0] = s.matchless;
+    auto& life = world_.lifecycle;
+    life.difficulty = s.difficulty;
+    life.character = s.character;
+    world_.options_context.weapon = s.weapon;
+    life.stage = stage;
+    life.practice = practice;
+    world_.replay.mode = playing();
+    world_.replay.count = playing() ? tape_.count : 0;
+    world_.scene.title.save_disabled = 0;
+    world_.menu.outer_scene = 99;
     host_.reset_media();
+    synchronize();
     start_stage();
-    m.word(0xa8ce58, 100);
-    m.reconcile();
+    world_.menu.outer_scene = 100;
+    synchronize();
     last_stage_ = stage;
     return true;
 }
@@ -188,6 +186,7 @@ bool GameSession::restore_start(bool restart) {
     const auto& p = tape_.checkpoints[selected_];
     if (restart && world_.lifecycle.stage == p.stage) {
         reset_progress();
+        synchronize();
         last_stage_ = p.stage;
     } else if (!init(p.stage)) return false;
     auto& m = runtime_->memory;
@@ -211,20 +210,16 @@ bool GameSession::restore_start(bool restart) {
 void GameSession::leave() {
     speed(false);
     if (active_) {
-        auto& m = runtime_->memory;
         if (host_.isolated) {
             world_.savedata = previous_;
             host_.platform_seed = previous_seed_;
-            m.reconcile();
         }
-        m.word(0xb4310c, 0);
-        m.word(0xb43a08, 0);
-        m.word(0xb43a00, 0);
+        world_.replay.mode = world_.replay.count = 0;
         world_.replay.ended = false;
-        m.word(0xa7e618, 0);
-        m.word(0xa78e2c, 0);
-        m.word(0xa87f48, 0);
-        m.word(0xa87f4c, 0);
+        world_.scene.title.save_disabled = 0;
+        world_.lifecycle.practice = world_.lifecycle.scene = world_.lifecycle.scene_phase = 0;
+        world_.menu.timer = 0;
+        synchronize();
         host_.isolated = false;
         host_.direct_motion.replay_entries.clear();
         host_.direct_motion.reset_recording();

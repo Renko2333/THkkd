@@ -59,7 +59,6 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameState& r){
  memory.bind(0xa74c0c,r.lifecycle.character);
  memory.bind(0xa74c0c,r.death.character);
  memory.bind(0xa74c0c,r.dialogue_context.character);
- memory.bind(0xa7e614,r.scene.selection.weapon);
  memory.bind(0xa7e614,r.options_context.weapon);
  memory.bind(0xa7e614,r.fire.options.weapon);
  memory.bind(0xa7e614,r.boss_phase.weapon);
@@ -118,7 +117,6 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameState& r){
  memory.bind(0xa7eb9c,r.boss_presentation.bonus_decrement);
  memory.bind(0xa7eba0,r.boss_phase.spell_remaining);
  memory.bind(0xa7eba4,r.boss_phase.spell_index);
- memory.bind(0xa87f30,r.scene.selection.practice_selected);
  memory.bind(0xa87f4c,r.menu.timer);
  memory.bind(0xa73060,r.fire.fire_lock);
  memory.bind(0xa8ce88,r.lifecycle.playerBubbleRadius);

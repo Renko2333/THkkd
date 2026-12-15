@@ -152,11 +152,11 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             const auto slot = allocate_projectile(projectiles, {18,1,{{0,0,0}},0,255,0,41});
             if (slot != -1) {
                 auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-                bullet.quad(0x40, enemy.position.x); bullet.quad(0x48, enemy.position.y); bullet.word(8, 191);
-                for (unsigned field = 0; field < 4; ++field) bullet.quad(0xa0 + field * 8, enemy.parameters.values[field]);
-                bullet.quad(0xc0, 0x4059000000000000ull); bullet.quad(0xc8, player.position.x); bullet.quad(0xd0, player.position.y);
-                bullet.word(0x78, 0); bullet.word(0x7c, 180);
-                bullet.word(0x80, random.integer_bits(1, precision, true) * 2u - 1u); bullet.word(0x34, 1);
+                bullet.position.x = enemy.position.x; bullet.position.y = enemy.position.y; bullet.behavior = 191;
+                for (unsigned field = 0; field < 4; ++field) bullet.values[field] = enemy.parameters.values[field];
+                bullet.values[4] = 0x4059000000000000ull; bullet.values[5] = player.position.x; bullet.values[6] = player.position.y;
+                bullet.counters[0] = 0; bullet.counters[1] = 180;
+                bullet.counters[2] = random.integer_bits(1, precision, true) * 2u - 1u; bullet.clearProtected = 1;
             }
             set_effect_screen_shake(shake, 10, 8); effect(1, 0, 0, 0); enemy.active = 0;
         }
@@ -170,21 +170,21 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             const auto slot = allocate_projectile(projectiles, {iteration < 5 ? 35u : 36u,3,{{255,255,255}},0,255,0,41});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-            bullet.quad(0x40, to_binary64(add(multiply(math.cosine(angle), distance, working), binary64(enemy.position.x), working)));
-            bullet.quad(0x48, to_binary64(add(multiply(math.sine(angle), distance, working), binary64(enemy.position.y), working)));
-            for (auto offset : {0xa0u,0xa8u}) bullet.quad(offset, to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working)));
-            bullet.quad(0xb0, to_binary64(add(multiply(random.real_number(0x4059000000000000ull, precision), binary64(0x3ee4f8b588e368f1ull), working), binary64(0x3f826e978d4fdf3bull), working)));
-            bullet.quad(0xb8, to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working)));
-            bullet.quad(0xc0, to_binary64(add(multiply(integer(parameters.integers[1]), integer(60), working), integer(30), working)));
+            bullet.position.x = to_binary64(add(multiply(math.cosine(angle), distance, working), binary64(enemy.position.x), working));
+            bullet.position.y = to_binary64(add(multiply(math.sine(angle), distance, working), binary64(enemy.position.y), working));
+            for (unsigned i = 0; i < 2; ++i) bullet.values[i] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
+            bullet.values[2] = to_binary64(add(multiply(random.real_number(0x4059000000000000ull, precision), binary64(0x3ee4f8b588e368f1ull), working), binary64(0x3f826e978d4fdf3bull), working));
+            bullet.values[3] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
+            bullet.values[4] = to_binary64(add(multiply(integer(parameters.integers[1]), integer(60), working), integer(30), working));
             Number turn;
             if (!random.integer_bits(1, precision, true)) {
                 auto amount = multiply(random.real_number(0x4069000000000000ull, precision), binary64(0x3f1a36e2eb1c432dull), working); amount.negative = !amount.negative;
                 turn = add(binary64(0xbf847ae147ae147bull), amount, working);
             } else turn = add(multiply(random.real_number(0x4069000000000000ull, precision), binary64(0x3f1a36e2eb1c432dull), working), binary64(0x3f847ae147ae147bull), working);
-            bullet.quad(0xc8, to_binary64(turn));
-            bullet.quad(0xd0, to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working)));
-            bullet.quad(0xd8, to_binary64(add(multiply(random.real_number(0x4072c00000000000ull, precision), binary64(0x3f1a36e2eb1c432dull), working), binary64(0x3f847ae147ae147bull), working)));
-            bullet.quad(0xe0, 0x4010000000000000ull); bullet.word(0x78, 0xffffffffu); bullet.word(8, 225); bullet.word(0x34, 1);
+            bullet.values[5] = to_binary64(turn);
+            bullet.values[6] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
+            bullet.values[7] = to_binary64(add(multiply(random.real_number(0x4072c00000000000ull, precision), binary64(0x3f1a36e2eb1c432dull), working), binary64(0x3f847ae147ae147bull), working));
+            bullet.values[8] = 0x4010000000000000ull; bullet.counters[0] = 0xffffffffu; bullet.behavior = 225; bullet.clearProtected = 1;
         }
         ++parameters.integers[1]; parameters.integers[2] = 90;
         set_effect_screen_shake(shake, 10, 8); effect(1, 0, 0, 0); enemy.active = 0;

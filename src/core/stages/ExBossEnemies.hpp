@@ -17,18 +17,18 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
     EnemyRecord e{enemies,context,player,0xa87fe8u+index*248u};
     if(behavior==136){
         auto& center=pool.secondary[0];
-        const auto dx=m.store(m.sub(m.q(center.quad(0x10)),m.q(e.quad(0x38))));
-        const auto dy=m.store(m.sub(m.q(center.quad(0x18)),m.q(e.quad(0x40))));
+        const auto dx=m.store(m.sub(m.q(center.position.x),m.q(e.quad(0x38))));
+        const auto dy=m.store(m.sub(m.q(center.position.y),m.q(e.quad(0x40))));
         const auto angle=m.store(math.atan2(dy,dx));
         const auto squared=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));
         const auto distance=m.store(ex_boss_enemies_sqrt(squared,m.precision));
         const auto speed=m.store(m.mul(m.q(distance),m.q(p.reals[0])));
         auto value=math.cosine(angle);e.quad(0x38,m.store(m.add(m.mul(value,m.q(speed)),m.q(e.quad(0x38)))));
         value=math.sine(angle);e.quad(0x40,m.store(m.add(m.mul(value,m.q(speed)),m.q(e.quad(0x40)))));
-        if(compare(m.add(m.q(center.quad(0x20)),m.c(0x6d1c18)),m.q(distance))<0){
+        if(compare(m.add(m.q(center.radius),m.c(0x6d1c18)),m.q(distance))<0){
             e.word(0x14,0);player.score = player.score+10u;services.kill_enemy(index);
             p.integers[2]=140;p.reals[0]=constant(0x6b2620);p.reals[1]=0;
-            center.quad(0x28,constant(0x6d18c0));pool.sound_triggers[18]=1;return;
+            center.targetRadius = constant(0x6d18c0);pool.sound_triggers[18]=1;return;
         }
         if(signed_word(e.word(12))<30)return;
         e.word(0x80,e.word(0x80)-1u);if(e.word(0x80))return;
@@ -50,9 +50,9 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
             const auto slot=allocate_projectile(pool,early?ProjectileAllocation{1,2,{{255,0,0}},2,255,0,41}:ProjectileAllocation{33,2,{{0,0,0}},0,255,0,41});
             if(slot!=-1){
                 auto& b=pool.bullets[static_cast<std::uint32_t>(slot)];
-                b.quad(0x40,e.quad(0x38));b.quad(0x48,e.quad(0x40));b.quad(0xa0,angle);
-                b.quad(0xa8,constant(early?0x6d2130:0x6d1c90));
-                b.quad(0xb0,m.store(m.mul(m.i(e.word(0x88)),m.c(0x6d2128))));b.word(8,190);
+                b.position.x = e.quad(0x38);b.position.y = e.quad(0x40);b.values[0] = angle;
+                b.values[1] = constant(early?0x6d2130:0x6d1c90);
+                b.values[2] = m.store(m.mul(m.i(e.word(0x88)),m.c(0x6d2128)));b.behavior = 190;
                 if(early&&e.word(0x80)==1)ex_boss_enemies_recolor(pool,static_cast<std::uint32_t>(slot),0,0,255);
                 else if(early&&e.word(0x80)==2)ex_boss_enemies_recolor(pool,static_cast<std::uint32_t>(slot),0,255,0);
             }

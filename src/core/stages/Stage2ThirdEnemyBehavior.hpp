@@ -65,14 +65,14 @@ inline void update_stage2_third_enemy(std::uint32_t behavior,Enemy& enemy,Projec
         const std::array<std::uint32_t,3> color=behavior==33?std::array<std::uint32_t,3>{{0,255,255}}:behavior==34?std::array<std::uint32_t,3>{{255,255,0}}:ring?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,0,0}};
         const auto slot=allocate_projectile(pool,{9,0,color,2,255,1,41});if(slot==-1)continue;auto& bullet=pool.bullets[slot];
         if(behavior==34){
-            bullet.quad(0x40,to_binary64(add(multiply(math.cosine(enemy.parameters.values[1]),c(0x6d1c58),bits),binary64(enemy.position.x),bits)));
-            const auto y=to_binary64(subtract(binary64(enemy.position.y),c(0x6d1c58),bits));bullet.quad(0x48,to_binary64(add(multiply(math.sine(enemy.parameters.values[1]),c(0x6d1c58),bits),binary64(y),bits)));
-        }else{bullet.quad(0x40,enemy.position.x);bullet.quad(0x48,enemy.position.y);}
-        bullet.word(0xc,0);bullet.word(8,behavior-7);
-        if(behavior==33){bullet.quad(0xa0,enemy.parameters.values[1]);bullet.quad(0xa8,enemy.parameters.values[2]);}
-        const auto direction=to_binary64(add(multiply(divide(c(0x6d2208),integer(n),bits),integer(i),bits),binary64(angle),bits));bullet.quad(behavior==33?0xb0:0xa0,direction);
-        if(behavior==33)bullet.quad(0xb8,enemy.parameters.values[3]);else bullet.quad(0xa8,enemy.parameters.values[behavior == 34 ? 2 : 1]);
-        if(behavior==35)bullet.quad(0xb0,ring?constant(0x6d1ab8):0);
+            bullet.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[1]),c(0x6d1c58),bits),binary64(enemy.position.x),bits));
+            const auto y=to_binary64(subtract(binary64(enemy.position.y),c(0x6d1c58),bits));bullet.position.y = to_binary64(add(multiply(math.sine(enemy.parameters.values[1]),c(0x6d1c58),bits),binary64(y),bits));
+        }else{bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;}
+        bullet.age = 0;bullet.behavior = behavior-7;
+        if(behavior==33){bullet.values[0] = enemy.parameters.values[1];bullet.values[1] = enemy.parameters.values[2];}
+        const auto direction=to_binary64(add(multiply(divide(c(0x6d2208),integer(n),bits),integer(i),bits),binary64(angle),bits));bullet.values[behavior == 33 ? 2 : 0] = direction;
+        if(behavior==33)bullet.values[3] = enemy.parameters.values[3];else bullet.values[1] = enemy.parameters.values[behavior == 34 ? 2 : 1];
+        if(behavior==35)bullet.values[2] = ring?constant(0x6d1ab8):0;
     }
     if(behavior==33)enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]),c(0x6d1b60),bits));
     else if(behavior==34)enemy.parameters.values[1] = to_binary64(subtract(binary64(enemy.parameters.values[1]),c(signed_word(parameters.difficulty)>=1?0x6d2388:0x6d2380),bits));

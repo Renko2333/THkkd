@@ -23,11 +23,6 @@ struct MotionTracker {
     std::array<EntityPrevCoord, 80> enemies{};
     std::array<EntityPrevCoord, 100> items{};
 
-    static double read_f64(const std::uint8_t* ptr) noexcept {
-        double v;
-        std::memcpy(&v, ptr, 8);
-        return v;
-    }
 
     static std::pair<float, float> step_coord(EntityPrevCoord& prev, double x, double y,
                                               std::uint32_t id, std::uint32_t kind,
@@ -106,19 +101,19 @@ inline void native_draw_bullets(NativeDisplayCtx& ctx, GameState& world, RenderQ
         q.set_blend(0, 255);
         for (std::uint32_t i = base; i < end; ++i) {
             const auto& b = world.projectiles.bullets[i];
-            const std::uint32_t state = b.word(0);
+            const std::uint32_t state = b.state;
             if (state == 0u || state > 3u) {
                 motion.bullets[i].valid = 0;
                 continue;
             }
-            const std::uint32_t kind = b.word(4);
-            const std::uint32_t id = b.word(0x38);
-            const double bx = MotionTracker::read_f64(b.data.data() + 0x40);
-            const double by = MotionTracker::read_f64(b.data.data() + 0x48);
+            const std::uint32_t kind = b.kind;
+            const std::uint32_t id = b.slot;
+            const double bx = crt_sse2::real(b.position.x);
+            const double by = crt_sse2::real(b.position.y);
             const auto [dx, dy] = MotionTracker::step_coord(motion.bullets[i], bx, by, id, (state << 16) | kind, continuous);
             if (state == 1u) {
-                const std::uint32_t blend = b.word(0x2c);
-                const std::uint32_t alpha = b.word(0x30);
+                const std::uint32_t blend = b.blend;
+                const std::uint32_t alpha = b.opacity;
                 if (blend == 0u) {
                     q.set_motion(dx, dy);
                     invoke_bullet_draw(ctx, &native_display_6168a0, i);
@@ -145,10 +140,10 @@ inline void native_draw_bullets(NativeDisplayCtx& ctx, GameState& world, RenderQ
             for (std::uint32_t k = 0; k < p3_count; ++k) {
                 const auto& slot = pass3[k];
                 const auto& b = world.projectiles.bullets[slot.index];
-                const std::uint32_t state = b.word(0);
+                const std::uint32_t state = b.state;
                 q.set_motion(slot.dx, slot.dy);
                 if (state == 1u) {
-                    q.set_blend(static_cast<int>(b.word(0x2c)), static_cast<int>(b.word(0x30)));
+                    q.set_blend(static_cast<int>(b.blend), static_cast<int>(b.opacity));
                     invoke_bullet_draw(ctx, &native_display_6168a0, slot.index);
                 } else if (state == 2u) {
                     invoke_bullet_draw(ctx, &native_display_6157a0, slot.index);

@@ -66,9 +66,9 @@ inline void stage2_second_segment(StageTimeline& timeline,EnemyPool& enemies,Pro
                     for(std::uint32_t i=0xffffffffu;signed_word(i)<=signed_word(p.integers[horizontal?3:2]);++i){
                         const auto slot=allocate_projectile(projectiles,{0,0,reverse?std::array<std::uint32_t,3>{{0,16,255}}:std::array<std::uint32_t,3>{{235,0,0}},0,255,1,41});
                         if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                        if(horizontal){bullet.quad(0x40,m.store(m.add(m.mul(m.i(i),q(context.extra_reals[1])),q(shift))));bullet.quad(0x48,0xc018000000000000ull);}
-                        else{bullet.quad(0x40,0xc018000000000000ull);bullet.quad(0x48,m.store(m.add(m.mul(m.i(i),q(p.reals[0])),q(shift))));}
-                        bullet.quad(0xa0,context.extra_reals[0]^(reverse?0x8000000000000000ull:0ull));bullet.word(8,horizontal?23u:22u);
+                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.i(i),q(context.extra_reals[1])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
+                        else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.i(i),q(p.reals[0])),q(shift)));}
+                        bullet.values[0] = context.extra_reals[0]^(reverse?0x8000000000000000ull:0ull);bullet.behavior = horizontal?23u:22u;
                     }
                 };
                 shoot(false,negative,offset);

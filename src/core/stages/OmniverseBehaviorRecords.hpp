@@ -10,8 +10,8 @@ struct Record {
   if(a>=0xa87ef0u&&a<0xa87fe8u)return reinterpret_cast<std::uint8_t*>(&context.boss.enemy_prefix)[a-0xa87ef0u];
   if(a>=0xa87fe8u&&a<0xa8cd68u){const auto n=a-0xa87fe8u;return reinterpret_cast<std::uint8_t*>(enemies.enemies.data())[n];}
   if(a>=0xa8cd68u&&a<0xa8ce58u)return context.player.bytes()[a-0xa8cd68u];
-  if(a>=0xa8ce60u&&a<0xa8e660u){const auto n=a-0xa8ce60u;return pool.secondary[n/192].data[n%192];}
-  if(a>=0xa8e660u&&a<0xb3e2e0u){const auto n=a-0xa8e660u;return pool.bullets[n/240].data[n%240];}
+  if(a>=0xa8ce60u&&a<0xa8e660u){const auto n=a-0xa8ce60u;return reinterpret_cast<std::uint8_t*>(&pool.secondary[n/192])[n%192];}
+  if(a>=0xa8e660u&&a<0xb3e2e0u){const auto n=a-0xa8e660u;return reinterpret_cast<std::uint8_t*>(&pool.bullets[n/240])[n%240];}
   if(a>=0xa73550u&&a<0xa735c0u)return reinterpret_cast<std::uint8_t*>(&context.effect_prefix)[a-0xa73550u];
   if(a>=0xa735c0u&&a<0xa74ba0u){const auto n=a-0xa735c0u;return reinterpret_cast<std::uint8_t*>(context.effects.effects.data())[n];}
   THKKD_THROW((std::out_of_range("Omniverse behavior address outside supplied pools")));

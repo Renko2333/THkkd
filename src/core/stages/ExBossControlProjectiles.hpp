@@ -27,12 +27,12 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
         const auto x=stage5_boss_final_color_integer(m.q(b.quad(0x40)),true)+32u;
         services.draw_circle(x,y,50,0xeeeeee,0);
         for(std::uint32_t i=0;i<3000;++i){
-            auto& other=pool.bullets[i];if(other.word(0)!=1||other.word(4)!=1)continue;
-            const auto dx=m.store(m.sub(m.q(other.quad(0x40)),m.q(b.quad(0x40))));
-            const auto dy=m.store(m.sub(m.q(other.quad(0x48)),m.q(b.quad(0x48))));
+            auto& other=pool.bullets[i];if(other.state!=1||other.kind!=1)continue;
+            const auto dx=m.store(m.sub(m.q(other.position.x),m.q(b.quad(0x40))));
+            const auto dy=m.store(m.sub(m.q(other.position.y),m.q(b.quad(0x48))));
             const auto square=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));
             const auto distance=ex_boss_control_projectiles_sqrt(square,m.precision);
-            if(compare(distance,m.c(0x6d1a88))<=0){other.word(4,4);other.word(0x2c,0);}
+            if(compare(distance,m.c(0x6d1a88))<=0){other.kind = 4;other.blend = 0;}
         }
         return;
     }
@@ -55,8 +55,8 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
             const auto slot=allocate_projectile(pool,{20,3,{{0,0,0}},0,255,0,41});
             if(slot!=-1){
                 auto& child=pool.bullets[static_cast<std::uint32_t>(slot)];
-                child.quad(0x40,b.quad(0x40));child.quad(0x48,b.quad(0x48));child.quad(0xa0,angle);
-                child.quad(0xa8,constant(0x6d2488));child.quad(0xb0,m.store(m.mul(m.i(b.word(0x80)),m.c(0x6d2128))));child.word(8,190);
+                child.position.x = b.quad(0x40);child.position.y = b.quad(0x48);child.values[0] = angle;
+                child.values[1] = constant(0x6d2488);child.values[2] = m.store(m.mul(m.i(b.word(0x80)),m.c(0x6d2128)));child.behavior = 190;
             }
             angle=m.store(m.add(m.q(angle),m.c(0x6d27f8)));b.word(0x80,0u-b.word(0x80));
         }

@@ -41,14 +41,14 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
             const auto radius=m.store(m.mul(random.real_number(constant(0x6d2188),precision),m.c(0x6a7708)));
             const auto direction2=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
             const auto speed=m.store(m.add(m.mul(random.real_number(constant(0x6d1cc0),precision),m.c(0x6a7708)),m.n(1.)));
-            const auto xcos=math.cosine(direction1);spawned.quad(0x40,m.store(m.add(m.mul(xcos,m.q(radius)),q(0x40))));
-            const auto ysin=math.sine(direction1);spawned.quad(0x48,m.store(m.add(m.mul(ysin,m.q(radius)),q(0x48))));
-            spawned.word(8,110);spawned.quad(0x68,0);
-            const auto vx=math.cosine(direction2);spawned.quad(0xa0,m.store(m.mul(vx,m.q(speed))));
-            const auto vy=math.sine(direction2);spawned.quad(0xa8,m.store(m.sub(m.mul(vy,m.q(speed)),m.c(0x6d2660))));
-            spawned.quad(0xb0,m.store(m.add(m.mul(random.real_number(constant(0x6b25b8),precision),m.c(0x6d1950)),m.c(0x6d1960))));
-            spawned.quad(0xb8,constant(0x6d1940));
-            spawned.quad(0xc0,m.store(m.add(m.mul(random.real_number(constant(0x6b25b8),precision),m.c(0x6d1950)),m.c(0x6d1a20))));
+            const auto xcos=math.cosine(direction1);spawned.position.x = m.store(m.add(m.mul(xcos,m.q(radius)),q(0x40)));
+            const auto ysin=math.sine(direction1);spawned.position.y = m.store(m.add(m.mul(ysin,m.q(radius)),q(0x48)));
+            spawned.behavior = 110;spawned.speed = 0;
+            const auto vx=math.cosine(direction2);spawned.values[0] = m.store(m.mul(vx,m.q(speed)));
+            const auto vy=math.sine(direction2);spawned.values[1] = m.store(m.sub(m.mul(vy,m.q(speed)),m.c(0x6d2660)));
+            spawned.values[2] = m.store(m.add(m.mul(random.real_number(constant(0x6b25b8),precision),m.c(0x6d1950)),m.c(0x6d1960)));
+            spawned.values[3] = constant(0x6d1940);
+            spawned.values[4] = m.store(m.add(m.mul(random.real_number(constant(0x6b25b8),precision),m.c(0x6d1950)),m.c(0x6d1a20)));
         }
         if(shake.active==0)set_effect_screen_shake(shake,6,12);
         return;
@@ -71,9 +71,9 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
         const auto sine=math.sine(angle);put(0x48,m.add(m.mul(sine,m.q(speed)),q(0x48)));
         if(compare(m.c(0x6d1fa0),q(0xa0))>0)put(0xa0,m.add(q(0xa0),m.c(0x6a7888)));
         for(std::size_t i=0;i<pool.bullets.size();++i){
-            const auto& other=pool.bullets[i];if(other.word(0)!=1||other.word(4)!=0)continue;
-            const auto x=m.store(m.sub(m.q(other.quad(0x40)),q(0x40)));
-            const auto y=m.store(m.sub(m.q(other.quad(0x48)),q(0x48)));
+            const auto& other=pool.bullets[i];if(other.state!=1||other.kind!=0)continue;
+            const auto x=m.store(m.sub(m.q(other.position.x),q(0x40)));
+            const auto y=m.store(m.sub(m.q(other.position.y),q(0x48)));
             const auto s=m.store(m.add(m.mul(m.q(x),m.q(x)),m.mul(m.q(y),m.q(y))));
             if(compare(ex_midboss_sqrt(s,m.precision),m.c(0x6d1c58))<=0)remove_projectile(pool,i,100);
         }

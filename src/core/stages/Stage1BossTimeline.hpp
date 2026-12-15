@@ -17,7 +17,7 @@ inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
 // -1槽从A8E570开始，覆盖secondary[30]末48字节和secondary[31]全部192字节。
 struct BulletView {
     ProjectilePools& pools;std::int32_t index;
-    std::uint8_t& byte(std::size_t offset){if(index!=-1)return pools.bullets[static_cast<std::size_t>(index)].data[offset];const auto at=5904+offset;return pools.secondary[at/192].data[at%192];}
+    std::uint8_t& byte(std::size_t offset){if(index!=-1)return reinterpret_cast<std::uint8_t*>(&pools.bullets[static_cast<std::size_t>(index)])[offset];const auto at=5904+offset;return reinterpret_cast<std::uint8_t*>(&pools.secondary[at/192])[at%192];}
     void word(std::size_t offset,std::uint32_t value){for(unsigned i=0;i<4;++i)byte(offset+i)=static_cast<std::uint8_t>(value>>(8*i));}
     void quad(std::size_t offset,std::uint64_t value){for(unsigned i=0;i<8;++i)byte(offset+i)=static_cast<std::uint8_t>(value>>(8*i));}
     std::uint64_t quad(std::size_t offset){std::uint64_t v=0;for(unsigned i=0;i<8;++i)v|=std::uint64_t(byte(offset+i))<<(8*i);return v;}
@@ -63,13 +63,13 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
             const auto slot=allocate_projectile(projectiles,{10,0,{{0,255,10}},0,255,1,41});if(slot==-1)continue;
             auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
             const auto offset=to_binary64(multiply(sub(multiply(integer(ints[2]),n(0x6d19c0),bits),integer(i)),n(0x6d1a88),bits));
-            bullet.quad(0x40,to_binary64(add(multiply(math.cosine(across),binary64(offset),bits),binary64(enemy.position.x),bits)));
-            bullet.quad(0x48,to_binary64(add(multiply(math.sine(across),binary64(offset),bits),binary64(enemy.position.y),bits)));
-            bullet.quad(0x60,deg(second?parameters.reals[0]:to_binary64(integer(ints[1]))));
-            bullet.quad(0x50,to_binary64(multiply(math.cosine(bullet.quad(0x60)),binary64(speed),bits)));
-            bullet.quad(0x58,to_binary64(multiply(math.sine(bullet.quad(0x60)),binary64(speed),bits)));
-            bullet.word(0x78,group);if(second&&group==2)bullet.quad(0xb0,parameters.reals[0]);
-            bullet.word(0xc,static_cast<std::uint32_t>(remainder>7?remainder-14:remainder));bullet.word(8,17);
+            bullet.position.x = to_binary64(add(multiply(math.cosine(across),binary64(offset),bits),binary64(enemy.position.x),bits));
+            bullet.position.y = to_binary64(add(multiply(math.sine(across),binary64(offset),bits),binary64(enemy.position.y),bits));
+            bullet.angle = deg(second?parameters.reals[0]:to_binary64(integer(ints[1])));
+            bullet.velocity.x = to_binary64(multiply(math.cosine(bullet.angle),binary64(speed),bits));
+            bullet.velocity.y = to_binary64(multiply(math.sine(bullet.angle),binary64(speed),bits));
+            bullet.counters[0] = group;if(second&&group==2)bullet.values[2] = parameters.reals[0];
+            bullet.age = static_cast<std::uint32_t>(remainder>7?remainder-14:remainder);bullet.behavior = 17;
         }
     };
     switch(timeline.subphase){
@@ -104,7 +104,7 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
             if(frame()%signed_word(extra.integers_6_to_19[0])==0){extra.integers_6_to_19[ints[4]-6]=death.pattern_integer_5;extra.reals_10_to_19[ints[4]-10]=to_binary64(multiply(random.real_number(c(0x6d22a8),precision),n(0x6d1960),bits));if(++ints[4]==20)ints[4]=10;}
             for(unsigned i=10;i<20;++i){auto& count=extra.integers_6_to_19[i-6];if(count&&signed_word(--count)%signed_word(extra.integers_6_to_19[1])==0){
                 const auto slot=allocate_projectile(projectiles,{9,0,{{0,128,255}},2,255,1,41});if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                bullet.quad(0x40,extra.reals_10_to_19[i-10]);bullet.quad(0x48,c(0x6d1c18));bullet.quad(0x58,extra.real_4);bullet.word(8,18);
+                bullet.position.x = extra.reals_10_to_19[i-10];bullet.position.y = c(0x6d1c18);bullet.velocity.y = extra.real_4;bullet.behavior = 18;
             }}
             const auto cycle=signed_word(timeline.frame-138)%signed_word(pick({{350,300,228,210,0,0}}));
             if(timeline.frame==138){enemy.age = 0;enemy.parameters.values[0] = c(0x6d1828);enemy.parameters.values[1] = c(0x6d1aa8);}

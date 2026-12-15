@@ -9,7 +9,7 @@ namespace kaikeidou {
 struct ItemPickupContext {
     std::uint32_t character = 0, weapon = 0;
     std::uint32_t pattern_integer_1 = 0, pattern_integer_3 = 0;
-    std::uint64_t secondary_first_field_28 = 0;
+    std::uint64_t playerBubbleRadius = 0;
 };
 struct ItemPickupServices {
     virtual ~ItemPickupServices() = default;
@@ -43,9 +43,9 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
     const auto signed_value = item_pickup_detail::signed_word;
     const auto before = item_pickup_detail::power_level(player.power, working);
     const auto add_secondary = [&](std::uint64_t increment, bool clamp) {
-        context.secondary_first_field_28 = to_binary64(add(binary64(context.secondary_first_field_28), binary64(increment), working));
-        if (clamp && item_pickup_detail::real(context.secondary_first_field_28) > 140.)
-            context.secondary_first_field_28 = 0x4061800000000000ull;
+        context.playerBubbleRadius = to_binary64(add(binary64(context.playerBubbleRadius), binary64(increment), working));
+        if (clamp && item_pickup_detail::real(context.playerBubbleRadius) > 140.)
+            context.playerBubbleRadius = 0x4061800000000000ull;
     };
     const auto score = [&](std::uint32_t increment) { player.score = player.score + increment; };
     const auto power = [&](std::uint32_t increment) { player.power = player.power + increment; };

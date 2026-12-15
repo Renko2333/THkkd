@@ -38,7 +38,7 @@ inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePoo
         else if(t.frame==200){
             enemy().position.y = constant(0x6d1b38);p.reals[0]=constant(0x6d2aa0);
             const auto slot=allocate_projectile(pool,{18,0,{{0,0,255}},2,255,1,41});
-            if(slot!=-1){auto& b=pool.bullets[slot];b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,109);b.word(0x34,1);b.quad(0x68,0);const auto side=random.integer_bits(1,precision,true);b.word(0x78,side);b.quad(0xa0,b.word(0x78)?constant(0x6d1860):0);b.quad(0xa8,constant(0x6d1960));}
+            if(slot!=-1){auto& b=pool.bullets[slot];b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 109;b.clearProtected = 1;b.speed = 0;const auto side=random.integer_bits(1,precision,true);b.counters[0] = side;b.values[0] = b.counters[0]?constant(0x6d1860):0;b.values[1] = constant(0x6d1960);}
             enemy().animation = 0;
         }
         if(signed_word(t.frame)>=200){p.reals[0]=m.store(m.sub(m.q(p.reals[0]),m.c(0x6d1e00)));if(remainder(t.frame,300)==199)move_target();}
@@ -47,10 +47,10 @@ inline void ex_midboss_segment(StageTimeline& t,EnemyPool& enemies,ProjectilePoo
         if(t.frame==200){target(0x6d2780);ex_midboss_name(context.spell_name,0x6c5f9c);services.configure_phase(1,60,8000,123);}
         else if(t.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
         else if(t.frame==300){
-            for(auto& b:pool.bullets)if(b.word(4)==18&&b.word(8)==25){b.word(8,111);b.quad(0xa8,constant(0x6d1960));break;}
+            for(auto& b:pool.bullets)if(b.kind==18&&b.behavior==25){b.behavior = 111;b.values[1] = constant(0x6d1960);break;}
             p.reals[0]=constant(0x6d1f08);
             const auto slot=allocate_projectile(pool,{18,0,{{255,0,0}},2,255,1,41});
-            if(slot!=-1){auto& b=pool.bullets[slot];b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,112);b.word(0x34,1);b.quad(0xa0,0);}
+            if(slot!=-1){auto& b=pool.bullets[slot];b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 112;b.clearProtected = 1;b.values[0] = 0;}
             enemy().animation = 0;
         }
         if(signed_word(t.frame)>=300&&remainder(t.frame,300)==299)move_target();

@@ -8,7 +8,7 @@ namespace final_projectile_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 struct Record {
     ProjectilePools& pools;std::uint32_t index;
-    std::uint8_t& byte(std::size_t offset){if(index!=0xffffffffu)return pools.bullets[index].data[offset];const auto at=5904+offset;return pools.secondary[at/192].data[at%192];}
+    std::uint8_t& byte(std::size_t offset){if(index!=0xffffffffu)return reinterpret_cast<std::uint8_t*>(&pools.bullets[index])[offset];const auto at=5904+offset;return reinterpret_cast<std::uint8_t*>(&pools.secondary[at/192])[at%192];}
     std::uint32_t word(std::size_t offset){std::uint32_t v=0;for(unsigned i=0;i<4;++i)v|=std::uint32_t(byte(offset+i))<<(8*i);return v;}
     void word(std::size_t offset,std::uint32_t v){for(unsigned i=0;i<4;++i)byte(offset+i)=static_cast<std::uint8_t>(v>>(8*i));}
     std::uint64_t quad(std::size_t offset){std::uint64_t v=0;for(unsigned i=0;i<8;++i)v|=std::uint64_t(byte(offset+i))<<(8*i);return v;}

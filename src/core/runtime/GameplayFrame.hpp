@@ -212,9 +212,9 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         firing.fire_lock=state->fire_lock;
         auto& player = state->player;
         lifecycle.part = timeline.part; lifecycle.subphase = timeline.subphase;
-        lifecycle.secondary_first_field_28 = state->projectiles.secondary[0].quad(0x28);
+        lifecycle.playerBubbleRadius = state->projectiles.secondary[0].targetRadius;
         kaikeidou::update_player_lifecycle(player, lifecycle, random, precision, player_services);
-        state->projectiles.secondary[0].quad(0x28, lifecycle.secondary_first_field_28);
+        state->projectiles.secondary[0].targetRadius = lifecycle.playerBubbleRadius;
         frame_context.move_player();
         kaikeidou::OptionsMotionInput options_input;
         options_input.bindings = {{state->bindings[0], state->bindings[1], state->bindings[3], state->bindings[6]}};
@@ -603,10 +603,10 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         kaikeidou::update_player_collision(player, state->enemies, state->projectiles, collision, collision_services, static_cast<unsigned>(precision));
         lifecycle.scene = collision.scene_a78e2c; lifecycle.scene_phase = collision.scene_step_a87f48; lifecycle.scene_selection = collision.scene_choice_a87f50;
         kaikeidou::ItemPickupContext pickup{lifecycle.character, state->options_context.weapon, parameters.integers[1], parameters.integers[3],
-            state->projectiles.secondary[0].quad(0x28)};
+            state->projectiles.secondary[0].targetRadius};
         kaikeidou::update_item_pickup(state->items, player, state->options, pickup, state->projectiles.sound_triggers, precision, pickup_services);
         parameters.integers[1] = pickup.pattern_integer_1; parameters.integers[3] = pickup.pattern_integer_3;
-        state->projectiles.secondary[0].quad(0x28, pickup.secondary_first_field_28);
+        state->projectiles.secondary[0].targetRadius = pickup.playerBubbleRadius;
         kaikeidou::update_effect_frame(state->effects, state->shake, random, precision);
         if(boss_world) {
             death_services.synchronize(); auto& b=state->boss;

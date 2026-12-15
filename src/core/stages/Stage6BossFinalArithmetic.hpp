@@ -15,9 +15,9 @@ struct Arithmetic:options_motion_detail::Arithmetic{binary_float::Number c(std::
 inline std::uint32_t canonical(std::uint32_t index){const auto low=index&0x0fffffffu;if(low<3000)return low;if(low==0x0fffffffu)return 0xffffffffu;THKKD_THROW((std::out_of_range("Stage6 final projectile effective address outside [-1,2999]")));}
 inline final_projectile_detail::Record record(ProjectilePools& pool,std::uint32_t index){return {pool,canonical(index)};}
 }
-template<class Record> inline void stage6_boss_final_approach(Record& record,std::size_t offset,std::uint64_t target,std::uint64_t divisor,unsigned precision){
- if(!(divisor&0x7fffffffffffffffull)){const options_motion_detail::Arithmetic m{precision};const auto delta=m.sub(m.q(target),m.q(record.quad(offset)));record.quad(offset,delta.mantissa?((std::uint64_t(delta.negative)^(divisor>>63))<<63)|0x7ff0000000000000ull:0xfff8000000000000ull);return;}
- record.quad(offset,ease_option_value(record.quad(offset),target,divisor,precision));
+inline std::uint64_t stage6_boss_final_approach(std::uint64_t value,std::uint64_t target,std::uint64_t divisor,unsigned precision){
+ if(!(divisor&0x7fffffffffffffffull)){const options_motion_detail::Arithmetic m{precision};const auto delta=m.sub(m.q(target),m.q(value));return delta.mantissa?((std::uint64_t(delta.negative)^(divisor>>63))<<63)|0x7ff0000000000000ull:0xfff8000000000000ull;}
+ return ease_option_value(value,target,divisor,precision);
 }
 inline void stage6_boss_final_remove(ProjectilePools& pool,std::uint32_t index,std::uint32_t mode){auto b=stage6_boss_final_detail::record(pool,index);if(stage6_boss_final_detail::signed_word(mode)>99||!b.word(0x34)){if(mode%100u==0&&(b.word(0)==1||b.word(0)==2)){b.word(0,3);b.word(0x10,0);b.word(8,0);if(!b.word(0x2c))b.word(0x2c,1);}}}
 inline void stage6_boss_final_recolor(ProjectilePools& pool,std::uint32_t index,std::uint32_t red,std::uint32_t green,std::uint32_t blue){auto b=stage6_boss_final_detail::record(pool,index);b.word(0x18,red);b.word(0x1c,green);b.word(0x20,blue);}

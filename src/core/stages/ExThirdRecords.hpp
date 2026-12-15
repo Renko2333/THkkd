@@ -7,7 +7,7 @@
 namespace kaikeidou::ex_third_detail {
 struct PoolRecord {
  ProjectilePools& pool;std::uint32_t address;
- std::uint8_t& byte(std::size_t offset){const auto at=address+static_cast<std::uint32_t>(offset);if(at>=0xa8ce60u&&at<0xa8e660u){const auto x=at-0xa8ce60u;return pool.secondary[x/192].data[x%192];}if(at>=0xa8e660u&&at<0xa8e660u+720000u){const auto x=at-0xa8e660u;return pool.bullets[x/240].data[x%240];}THKKD_THROW((std::out_of_range("EX third pool address outside recorded pools")));}
+ std::uint8_t& byte(std::size_t offset){const auto at=address+static_cast<std::uint32_t>(offset);if(at>=0xa8ce60u&&at<0xa8e660u){const auto x=at-0xa8ce60u;return reinterpret_cast<std::uint8_t*>(&pool.secondary[x/192])[x%192];}if(at>=0xa8e660u&&at<0xa8e660u+720000u){const auto x=at-0xa8e660u;return reinterpret_cast<std::uint8_t*>(&pool.bullets[x/240])[x%240];}THKKD_THROW((std::out_of_range("EX third pool address outside recorded pools")));}
  std::uint32_t word(std::size_t offset){std::uint32_t value=0;for(unsigned i=0;i<4;++i)value|=std::uint32_t(byte(offset+i))<<(8*i);return value;}
  void word(std::size_t offset,std::uint32_t value){for(unsigned i=0;i<4;++i)byte(offset+i)=static_cast<std::uint8_t>(value>>(8*i));}
  std::uint64_t quad(std::size_t offset){std::uint64_t value=0;for(unsigned i=0;i<8;++i)value|=std::uint64_t(byte(offset+i))<<(8*i);return value;}

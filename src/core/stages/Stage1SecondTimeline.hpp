@@ -81,23 +81,23 @@ inline void stage1_second_segment(StageTimeline& timeline, EnemyPool& enemies, P
                 if(remainder==86) {
                     const auto slot=allocate_projectile(projectiles,{2,2,{{255,0,0}},2,255,0,41});
                     if(slot!=-1) {
-                        auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.word(8,13);
-                        bullet.quad(0x40,enemy_at(boss).position.x);bullet.quad(0x48,enemy_at(boss).position.y);
+                        auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.behavior = 13;
+                        bullet.position.x = enemy_at(boss).position.x;bullet.position.y = enemy_at(boss).position.y;
                         auto angle=to_binary64(add(random.real_number(0x4056800000000000ull,precision),integer(0xffffffd3u),bits));
                         if(random.integer_bits(1,precision,true))angle=to_binary64(add(binary64(angle),integer(180),bits));
                         angle=degrees(angle);
-                        bullet.quad(0x50,to_binary64(multiply(math.cosine(angle),integer(15),bits)));
-                        bullet.quad(0x58,to_binary64(multiply(math.sine(angle),binary64(0x3fd0000000000000ull),bits)));
-                        bullet.word(0xc,86);bullet.word(0x34,1);
+                        bullet.velocity.x = to_binary64(multiply(math.cosine(angle),integer(15),bits));
+                        bullet.velocity.y = to_binary64(multiply(math.sine(angle),binary64(0x3fd0000000000000ull),bits));
+                        bullet.age = 86;bullet.clearProtected = 1;
                     }
                 } else {
                     const auto slot=allocate_projectile(projectiles,{1,1,{{0,0,255}},0,255,0,41});
                     if(slot!=-1) {
                         auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                        bullet.quad(0x40,enemy_at(boss).position.x);bullet.quad(0x48,enemy_at(boss).position.y);
+                        bullet.position.x = enemy_at(boss).position.x;bullet.position.y = enemy_at(boss).position.y;
                         const auto angle=degrees(to_binary64(random.real_number(0x4076700000000000ull,precision)));
-                        bullet.quad(0x50,to_binary64(multiply(math.cosine(angle),integer(30),bits)));bullet.quad(0x58,to_binary64(math.sine(angle)));
-                        bullet.word(0xc,static_cast<std::uint32_t>(remainder));bullet.word(8,14);
+                        bullet.velocity.x = to_binary64(multiply(math.cosine(angle),integer(30),bits));bullet.velocity.y = to_binary64(math.sine(angle));
+                        bullet.age = static_cast<std::uint32_t>(remainder);bullet.behavior = 14;
                     }
                 }
             }
@@ -106,14 +106,14 @@ inline void stage1_second_segment(StageTimeline& timeline, EnemyPool& enemies, P
                     const auto slot=allocate_projectile(projectiles,{0,3,{{255,0,255}},0,255,1,41});
                     if(slot==-1)continue;
                     auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                    bullet.quad(0x40,enemy_at(boss).position.x);bullet.quad(0x48,enemy_at(boss).position.y);bullet.quad(0x50,0);
-                    bullet.quad(0x58,to_binary64(add(multiply(integer(i),binary64(0x3fc1eb851eb851ecull),bits),integer(1),bits)));bullet.word(8,3);
+                    bullet.position.x = enemy_at(boss).position.x;bullet.position.y = enemy_at(boss).position.y;bullet.velocity.x = 0;
+                    bullet.velocity.y = to_binary64(add(multiply(integer(i),binary64(0x3fc1eb851eb851ecull),bits),integer(1),bits));bullet.behavior = 3;
                 }
             } else if(signed_word(timeline.frame)%17==0) {
                 const auto slot=allocate_projectile(projectiles,{0,3,{{255,0,255}},0,255,0,41});
                 if(slot!=-1) {
-                    auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.quad(0x40,0x4068000000000000ull);bullet.quad(0x48,0xc034000000000000ull);
-                    bullet.quad(0x50,0);bullet.quad(0x58,0x4000000000000000ull);bullet.word(8,3);
+                    auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.position.x = 0x4068000000000000ull;bullet.position.y = 0xc034000000000000ull;
+                    bullet.velocity.x = 0;bullet.velocity.y = 0x4000000000000000ull;bullet.behavior = 3;
                 }
             }
         }

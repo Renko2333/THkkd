@@ -259,9 +259,8 @@ bool GameSession::prepare_section() {
         return fail("该练习段落无法进入");
     if (bubble(l.stage,l.part,l.subphase)) {
         for (auto& circle : world_.projectiles.secondary) {
-            if (circle.word(0) == 1 && !circle.word(0x48) && circle.quad(0x28)) {
-                world_.player.position.x = circle.quad(0x10);
-                world_.player.position.y = circle.quad(0x18);
+            if (circle.active == 1 && !circle.phase && circle.targetRadius) {
+                world_.player.position = circle.position;
                 break;
             }
         }

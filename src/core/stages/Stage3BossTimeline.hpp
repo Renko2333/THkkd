@@ -105,11 +105,11 @@ inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
                     for(unsigned side=0;side<2;++side){
                         if(side)angle=m.store(m.add(m.q(angle),m.c(0x6d1860)));
                         const auto index=allocate_projectile(projectiles,{18,0,rgb(),2,255,1,41});if(index==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(index)];
-                        bullet.word(8,48);bullet.word(0x78,side?0xffffffffu:1u);bullet.quad(0xa0,angle);bullet.quad(0xa8,distance);
-                        auto origin=m.store(m.add(m.c(0x6d1a60),m.q(context.extra_reals[0])));v=math.cosine(p.reals[0]);auto partial=m.store(m.add(m.mul(m.mul(m.i(bullet.word(0x78)),m.q(p.reals[1])),v),m.q(origin)));
-                        auto argument=m.store(m.add(m.q(bullet.quad(0xa0)),m.q(extra.reals_10_to_19[0])));v=math.cosine(argument);bullet.quad(0x40,m.store(m.add(m.mul(m.add(m.q(bullet.quad(0xa8)),m.q(extra.reals_10_to_19[2])),v),m.q(partial))));
-                        origin=m.store(m.add(m.c(0x6d1af0),m.q(context.extra_reals[1])));v=math.sine(p.reals[0]);partial=m.store(m.add(m.mul(m.mul(m.i(bullet.word(0x78)),m.q(p.reals[1])),v),m.q(origin)));
-                        argument=m.store(m.add(m.q(bullet.quad(0xa0)),m.q(extra.reals_10_to_19[0])));v=math.sine(argument);bullet.quad(0x48,m.store(m.add(m.mul(m.add(m.q(bullet.quad(0xa8)),m.q(extra.reals_10_to_19[2])),v),m.q(partial))));bullet.word(0x34,1);
+                        bullet.behavior = 48;bullet.counters[0] = side?0xffffffffu:1u;bullet.values[0] = angle;bullet.values[1] = distance;
+                        auto origin=m.store(m.add(m.c(0x6d1a60),m.q(context.extra_reals[0])));v=math.cosine(p.reals[0]);auto partial=m.store(m.add(m.mul(m.mul(m.i(bullet.counters[0]),m.q(p.reals[1])),v),m.q(origin)));
+                        auto argument=m.store(m.add(m.q(bullet.values[0]),m.q(extra.reals_10_to_19[0])));v=math.cosine(argument);bullet.position.x = m.store(m.add(m.mul(m.add(m.q(bullet.values[1]),m.q(extra.reals_10_to_19[2])),v),m.q(partial)));
+                        origin=m.store(m.add(m.c(0x6d1af0),m.q(context.extra_reals[1])));v=math.sine(p.reals[0]);partial=m.store(m.add(m.mul(m.mul(m.i(bullet.counters[0]),m.q(p.reals[1])),v),m.q(origin)));
+                        argument=m.store(m.add(m.q(bullet.values[0]),m.q(extra.reals_10_to_19[0])));v=math.sine(argument);bullet.position.y = m.store(m.add(m.mul(m.add(m.q(bullet.values[1]),m.q(extra.reals_10_to_19[2])),v),m.q(partial)));bullet.clearProtected = 1;
                     }
                 }
             }
@@ -134,9 +134,9 @@ inline void stage3_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
                 p.reals[0]=c(0x6d3130);
                 for(unsigned side=0;side<2;++side){
                     const auto index=allocate_projectile(projectiles,{19,1,{{255,100,0}},2,255,0,41});if(index==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(index)];
-                    bullet.word(8,49);bullet.quad(0xa0,side?0:c(0x6d1de0));bullet.quad(0xa8,c(side?0x6d3128:0x6a7708));bullet.quad(0xb0,c(0x6d1de0));bullet.quad(0xb8,c(side?0x6d2578:0x6d2800));
-                    bullet.quad(0xc0,m.store(m.i(pick({{144,184,224,224,0,0}}))));bullet.quad(0xc8,m.store(m.i(pick({{80,90,100,100,0,0}}))));bullet.quad(0x40,m.store(side?m.add(m.c(0x6d1a60),m.q(p.reals[1])):m.sub(m.c(0x6d1a60),m.q(p.reals[1]))));
-                    auto value=math.sine(bullet.quad(0xa0));const auto partial=m.store(m.add(m.mul(value,m.q(bullet.quad(0xc8))),m.q(bullet.quad(0xc0))));value=math.sine(bullet.quad(0xb0));bullet.quad(0x48,m.store(m.add(m.add(m.mul(value,m.q(bullet.quad(0xc8))),m.q(partial)),m.q(p.reals[0]))));bullet.word(0x34,1);
+                    bullet.behavior = 49;bullet.values[0] = side?0:c(0x6d1de0);bullet.values[1] = c(side?0x6d3128:0x6a7708);bullet.values[2] = c(0x6d1de0);bullet.values[3] = c(side?0x6d2578:0x6d2800);
+                    bullet.values[4] = m.store(m.i(pick({{144,184,224,224,0,0}})));bullet.values[5] = m.store(m.i(pick({{80,90,100,100,0,0}})));bullet.position.x = m.store(side?m.add(m.c(0x6d1a60),m.q(p.reals[1])):m.sub(m.c(0x6d1a60),m.q(p.reals[1])));
+                    auto value=math.sine(bullet.values[0]);const auto partial=m.store(m.add(m.mul(value,m.q(bullet.values[5])),m.q(bullet.values[4])));value=math.sine(bullet.values[2]);bullet.position.y = m.store(m.add(m.add(m.mul(value,m.q(bullet.values[5])),m.q(partial)),m.q(p.reals[0])));bullet.clearProtected = 1;
                 }
             }
             p.reals[0]=m.store(m.mul(m.q(p.reals[0]),m.c(0x6d1c38)));

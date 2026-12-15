@@ -21,7 +21,7 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
   enemy.parameters.values[1] = to_binary64(divide(subtract(add(ry,c(0x6d1d50),bits),q(enemy.position.y),bits),c(0x6d1ae8),bits));
  };
  const auto spawn=[&](){return allocate_projectile(pools,{2,1,{{64,64,64}},2,255,1,41});};
- const auto velocity=[&](Projectile& b,std::uint64_t angle){b.quad(0x50,to_binary64(multiply(math.cosine(angle),c(0x6d1b18),bits)));b.quad(0x58,to_binary64(multiply(math.sine(angle),c(0x6d1b18),bits)));b.quad(0xa0,0);b.quad(0xa8,enemy.parameters.values[2]);b.quad(0xb0,angle);b.word(0x34,1);};
+ const auto velocity=[&](Projectile& b,std::uint64_t angle){b.velocity.x = to_binary64(multiply(math.cosine(angle),c(0x6d1b18),bits));b.velocity.y = to_binary64(multiply(math.sine(angle),c(0x6d1b18),bits));b.values[0] = 0;b.values[1] = enemy.parameters.values[2];b.values[2] = angle;b.clearProtected = 1;};
  if(behavior==55){move();return;}
  if(behavior<56||behavior>58)THKKD_THROW((std::out_of_range("Stage3 early boss enemy outside 55..58")));
  if(behavior==58&&enemy.age==10)pose();
@@ -30,15 +30,15 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
   if(enemy.age==26)pose();
   if(enemy.age==56){
    const auto dx=to_binary64(subtract(binary64(player_x),q(enemy.position.x),bits)),dy=to_binary64(subtract(binary64(player_y),q(enemy.position.y),bits));auto angle=to_binary64(math.atan2(dy,dx));
-   for(unsigned i=0;i<=3;++i){const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.word(8,42);b.quad(0x40,enemy.position.x);b.quad(0x48,enemy.position.y);velocity(b,angle);}angle=to_binary64(add(binary64(angle),c(0x6d1b60),bits));}
+   for(unsigned i=0;i<=3;++i){const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 42;b.position.x = enemy.position.x;b.position.y = enemy.position.y;velocity(b,angle);}angle=to_binary64(add(binary64(angle),c(0x6d1b60),bits));}
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
  if(behavior==57){
   const auto rem=remainder(parameters.game_frame,60);
   if(rem==0||rem==30){
-   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.word(8,43);
+   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 43;
     const auto angle=to_binary64(rem?subtract(c(0x6d18e0),multiply(random.real_number(constant(0x6d1e38),precision),c(0x6d1950),bits),bits):add(multiply(random.real_number(constant(0x6d1e38),precision),c(0x6d1950),bits),c(0x6d22d0),bits));
-    b.quad(0x40,constant(rem?0x6d1a80:0x6d1a78));b.quad(0x48,to_binary64(add(random.real_number(constant(0x6d1ae8),precision),c(0x6d21f0),bits)));velocity(b,angle);
+    b.position.x = constant(rem?0x6d1a80:0x6d1a78);b.position.y = to_binary64(add(random.real_number(constant(0x6d1ae8),precision),c(0x6d21f0),bits));velocity(b,angle);
    }
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
@@ -48,9 +48,9 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
   // 原零分母生成局部+inf；此时循环只执行一次，首个有限出生位置仍保留。
   const auto stride=count?to_binary64(divide(c(0x6d22c8),integer(count),bits)):0x7ff0000000000000ull;
   for(std::uint32_t i=0;i<=count;++i){
-   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.word(8,44);b.quad(0x40,position);b.quad(0x48,constant(0x6d22c0));b.quad(0x58,0);
-    const auto distance=final_projectile_absolute(to_binary64(subtract(q(enemy.position.x),binary64(b.quad(0x40)),bits)));
-    b.quad(0xa0,to_binary64(add(multiply(binary64(distance),c(0x6d22b8),bits),c(0x6d1e00),bits)));b.word(0x34,1);
+   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 44;b.position.x = position;b.position.y = constant(0x6d22c0);b.velocity.y = 0;
+    const auto distance=final_projectile_absolute(to_binary64(subtract(q(enemy.position.x),binary64(b.position.x),bits)));
+    b.values[0] = to_binary64(add(multiply(binary64(distance),c(0x6d22b8),bits),c(0x6d1e00),bits));b.clearProtected = 1;
    }
    position=count?to_binary64(add(binary64(position),binary64(stride),bits)):stride;
   }

@@ -16,9 +16,8 @@ inline void write(DialogueState& state,const Write& value){
     else if(value.address==0xa78e30)state.word_a78e30=static_cast<std::uint32_t>(value.value);
     else THKKD_THROW((std::out_of_range("EX dialogue write address")));
 }
-inline std::uint64_t projectile_position(const ProjectilePools& pool,std::uint32_t slot,unsigned offset){
-    if(slot==0xffffffffu)return pool.secondary.back().quad(offset-0x30u);
-    return pool.bullets.at(slot).quad(offset);
+inline const Position& projectile_position(const ProjectilePools& pool, std::uint32_t slot) {
+    return slot == 0xffffffffu ? pool.secondary.back().position : pool.bullets[slot].position;
 }
 inline void initialize_boss_pose(Enemy& enemy,std::uint64_t x,std::uint64_t y,std::uint64_t target_x,std::uint64_t target_y){
     enemy.behavior = 14;enemy.position.x = x;enemy.position.y = y;enemy.parameters.values[0] = target_x;enemy.parameters.values[1] = target_y;
@@ -27,10 +26,10 @@ inline void item_at_projectile(ItemPool& items,ProjectilePools& projectiles,Patt
     unsigned source,std::uint32_t kind,std::uint64_t angle,std::uint64_t speed,GameMath& math,unsigned precision){
     auto& item=items.items[static_cast<std::size_t>(slot)];
     item.active = 1;item.reward = 0;item.kind = kind;item.age = 0;item.homing = 0;
-    item.position.x = quiet(projectile_position(projectiles,parameters.integers[source],0x40));
+    item.position.x = quiet(projectile_position(projectiles,parameters.integers[source]).x);
     const auto x=dialogue_detail::real(item.position.x);
     if(x<0)item.position.x = 0;else if(x>dialogue_detail::real(constant(0x6d1cb0)))item.position.x = constant(0x6d1cb0);
-    item.position.y = quiet(projectile_position(projectiles,parameters.integers[source],0x48));
+    item.position.y = quiet(projectile_position(projectiles,parameters.integers[source]).y);
     item.drift.x = binary_float::to_binary64(binary_float::multiply(math.cosine(angle),binary_float::binary64(speed),precision));
     item.drift.y = binary_float::to_binary64(binary_float::multiply(math.sine(angle),binary_float::binary64(speed),precision));
     item.fallSpeed = constant(0x6d23b0);
@@ -80,10 +79,10 @@ inline dialogue_detail::Lines script(DialogueState& state,DialogueContext& conte
     }else if(row->action==3){
         for(unsigned side=0;side<2;++side){
             const auto slot=allocate_projectile(projectiles,{32,1,{{0,0,0}},0,255,0,41});if(slot==-1)continue;
-            auto& bullet=projectiles.bullets.at(static_cast<std::size_t>(slot));bullet.word(0x78,(character+side+1)%3);bullet.word(0x7c,0);
-            bullet.quad(0x40,constant(side?0x6d23b8:0x6d23c8));bullet.quad(0x48,constant(0x6d1d68));
-            bullet.quad(0xa0,constant(side?0x6d1de8:0x6d23c0));bullet.quad(0xa8,constant(0x6d1af0));
-            bullet.word(8,189);bullet.word(0x34,1);bullet.word(0x3c,1);parameters.integers[side]=static_cast<std::uint32_t>(slot);
+            auto& bullet=projectiles.bullets.at(static_cast<std::size_t>(slot));bullet.counters[0] = (character+side+1)%3;bullet.counters[1] = 0;
+            bullet.position.x = constant(side?0x6d23b8:0x6d23c8);bullet.position.y = constant(0x6d1d68);
+            bullet.values[0] = constant(side?0x6d1de8:0x6d23c0);bullet.values[1] = constant(0x6d1af0);
+            bullet.behavior = 189;bullet.clearProtected = 1;bullet.contactDisabled = 1;parameters.integers[side]=static_cast<std::uint32_t>(slot);
         }
     }else if(row->action==4)drop_items(items,projectiles,parameters,random,math,precision);
     text.first=line(row->text1);text.second=line(row->text2);

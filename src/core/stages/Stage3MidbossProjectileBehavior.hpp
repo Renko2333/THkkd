@@ -17,14 +17,14 @@ inline void update_stage3_midboss_projectile(ProjectilePools& pools,std::uint32_
   if(b.word(0xc)==80){
    for(std::uint32_t i=0;signed_word(i)<=signed_word(parameters.integers[behavior==37?0:1]);++i){
     const auto slot=allocate_projectile(pools,{behavior==37?1u:0u,0,b.word(0x78)?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,255,0}},0,255,0,41});
-    if(slot==-1)continue;auto& child=pools.bullets[slot];child.word(8,behavior==37?38u:39u);
+    if(slot==-1)continue;auto& child=pools.bullets[slot];child.behavior = behavior==37?38u:39u;
     std::uint64_t angle;
     if(behavior==37)angle=final_projectile_degrees(to_binary64(random.real_number(constant(0x6d1fc8),precision)),bits);
     else{const auto base=to_binary64(subtract(math.atan2(b.quad(0xa8),b.quad(0xa0)),c(0x6d18e0),bits));angle=to_binary64(add(multiply(random.real_number(constant(0x6d1a90),precision),c(0x6a7708),bits),binary64(base),bits));}
     const auto speed=to_binary64(multiply(random.real_number(constant(0x6d1ab0),precision),c(0x6a7708),bits));
-    child.quad(0xa0,to_binary64(multiply(math.cosine(angle),binary64(speed),bits)));
-    child.quad(0xa8,to_binary64(subtract(multiply(math.sine(angle),binary64(speed),bits),c(behavior==37?0x6d1868:0x6d1948),bits)));
-    if(behavior==38)child.quad(0xb0,constant(0x6d1e00));child.quad(0x40,b.quad(0x40));child.quad(0x48,b.quad(0x48));if(behavior==37)child.word(0x78,b.word(0x78));
+    child.values[0] = to_binary64(multiply(math.cosine(angle),binary64(speed),bits));
+    child.values[1] = to_binary64(subtract(multiply(math.sine(angle),binary64(speed),bits),c(behavior==37?0x6d1868:0x6d1948),bits));
+    if(behavior==38)child.values[2] = constant(0x6d1e00);child.position.x = b.quad(0x40);child.position.y = b.quad(0x48);if(behavior==37)child.counters[0] = b.word(0x78);
    }
    b.word(0,0);
   }

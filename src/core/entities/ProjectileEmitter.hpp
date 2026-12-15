@@ -31,13 +31,13 @@ inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& i
         const auto index = allocate_projectile(pools, input.allocation);
         if (index < 0) continue;
         auto& bullet = pools.bullets[static_cast<std::size_t>(index)];
-        bullet.quad(0x40, input.x); bullet.quad(0x48, input.y);
+        bullet.position.x = input.x; bullet.position.y = input.y;
         auto position = integer(static_cast<std::uint32_t>(element));
         if (even) position = subtract(position, encoded(crt_sse2::bits(.5)));
         const auto angle = to_binary64(add(multiply(position, encoded(input.spacing), working), encoded(base_angle), working));
-        bullet.quad(0x60, angle); bullet.quad(0x68, input.speed);
-        bullet.quad(0x50, to_binary64(multiply(math.cosine(angle), encoded(input.speed), working)));
-        bullet.quad(0x58, to_binary64(multiply(math.sine(angle), encoded(input.speed), working)));
+        bullet.angle = angle; bullet.speed = input.speed;
+        bullet.velocity.x = to_binary64(multiply(math.cosine(angle), encoded(input.speed), working));
+        bullet.velocity.y = to_binary64(multiply(math.sine(angle), encoded(input.speed), working));
         initialize_projectile_pattern(pools, static_cast<std::size_t>(index), input.configuration, parameters, random, precision);
     }
 }

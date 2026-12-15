@@ -130,7 +130,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa87f4c,r.menu.timer);
  memory.bind(0xb41215,r.menu.replay_submode);
  memory.bind(0xa73060,r.fire.fire_lock);
- memory.bind(0xa8ce88,r.lifecycle.secondary_first_field_28);
+ memory.bind(0xa8ce88,r.lifecycle.playerBubbleRadius);
  memory.bind(0xa733dc,r.savedata.bindings);
  memory.bind(0xa7ebf8,r.savedata.options);
  memory.bind(0xa7f260,r.savedata.progress);

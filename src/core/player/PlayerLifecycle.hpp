@@ -10,7 +10,7 @@ struct LifecycleContext {
     std::uint32_t stage = 0, part = 0, subphase = 0, boss_state = 0;
     std::uint32_t hit_flag = 0, scene = 0, scene_phase = 0, scene_selection = 0;
     std::uint8_t flash = 0;
-    std::uint64_t secondary_first_field_28 = 0;
+    std::uint64_t playerBubbleRadius = 0;
 };
 struct LifecycleServices {
     virtual ~LifecycleServices() = default;
@@ -59,7 +59,7 @@ inline void update_player_lifecycle(PlayerState& player, LifecycleContext& conte
                     player.position.x = 0x4068000000000000ull;
                     player.position.y = 0x407e000000000000ull;
                     if (context.stage == 5 && context.part == 3 && context.subphase == 11 && context.boss_state == 2)
-                        context.secondary_first_field_28 = 0x4049000000000000ull;
+                        context.playerBubbleRadius = 0x4049000000000000ull;
                 }
             }
         }

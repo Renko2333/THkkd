@@ -6,7 +6,7 @@
 #include "core/shared/PolygonCircleCollision.hpp"
 namespace kaikeidou {
 inline bool player_bomb_projectile_visible(const Projectile& projectile){
-    const auto x=crt_sse2::real(projectile.quad(0x40)),y=crt_sse2::real(projectile.quad(0x48));return x>0.&&x<384.&&y>0.&&y<448.;
+    const auto x=crt_sse2::real(projectile.position.x),y=crt_sse2::real(projectile.position.y);return x>0.&&x<384.&&y>0.&&y<448.;
 }
 inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& player,const PlayerShotFireContext& fire,
     EnemyPool& enemies,ProjectilePools& projectiles,PlayerBombHitServices& services,GameMath& math,unsigned precision){
@@ -27,8 +27,8 @@ inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& playe
             const auto radius=m.store(m.mul(m.i(enemy_contact_radius(e.kind)),m.n(.5)));
             if(polygon_circle_overlap(vertices,x,y,radius,precision,math))services.damage(i,24);
         }
-        for(std::size_t i=0;i<projectiles.bullets.size();++i){const auto& bullet=projectiles.bullets[i];if(bullet.word(0)!=1||!player_bomb_projectile_visible(bullet))continue;
-            if(polygon_circle_overlap(vertices,options_detail::stored_bits(bullet.quad(0x40)),options_detail::stored_bits(bullet.quad(0x48)),0,precision,math))remove_projectile(projectiles,i,0);
+        for(std::size_t i=0;i<projectiles.bullets.size();++i){const auto& bullet=projectiles.bullets[i];if(bullet.state!=1||!player_bomb_projectile_visible(bullet))continue;
+            if(polygon_circle_overlap(vertices,options_detail::stored_bits(bullet.position.x),options_detail::stored_bits(bullet.position.y),0,precision,math))remove_projectile(projectiles,i,0);
         }
         return;
     }
@@ -64,8 +64,8 @@ inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& playe
             if(enemy_radius){radius=m.q(m.store(radius));radius=m.add(m.mul(m.i(enemy_contact_radius(e.kind)),m.n(.5)),radius);}
             if(m.le(m.q(d),radius))services.damage(i,selector==22?b.strength:amount);
         }
-        for(std::size_t i=0;i<projectiles.bullets.size();++i){const auto& bullet=projectiles.bullets[i];if(bullet.word(0)!=1||!player_bomb_projectile_visible(bullet))continue;
-            const auto d=distance(m,b.position.x,b.position.y,bullet.quad(0x40),bullet.quad(0x48));
+        for(std::size_t i=0;i<projectiles.bullets.size();++i){const auto& bullet=projectiles.bullets[i];if(bullet.state!=1||!player_bomb_projectile_visible(bullet))continue;
+            const auto d=distance(m,b.position.x,b.position.y,bullet.position.x,bullet.position.y);
             const auto radius=selector==21?m.q(b.*radiusField):m.mul(m.q(b.*radiusField),m.n(factor));
             if(m.le(m.q(d),radius))remove_projectile(projectiles,i,0);
         }

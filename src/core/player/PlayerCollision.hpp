@@ -43,13 +43,13 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
     };
     for (std::size_t index = 0; index < projectiles.bullets.size(); ++index) {
         auto& bullet = projectiles.bullets[index];
-        if (bullet.word(0) != 1 || bullet.word(0x3c) != 0) continue;
-        const auto kind = bullet.word(4);
+        if (bullet.state != 1 || bullet.contactDisabled != 0) continue;
+        const auto kind = bullet.kind;
         const auto& radii = context.projectile_radii.at(kind);
-        if (!overlap(bullet.quad(0x40), bullet.quad(0x48), radii[0])) continue;
+        if (!overlap(bullet.position.x, bullet.position.y, radii[0])) continue;
         if (kind == 34) {
-            if (bullet.word(0x9c) == 0) {
-                bullet.word(0x9c, 1);
+            if (bullet.animationFrame == 0) {
+                bullet.animationFrame = 1;
                 player.graze = player.graze + 1u;
                 player.score = player.score + 10u;
                 projectiles.sound_triggers[14] = 1;
@@ -64,10 +64,10 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 }
             }
         } else {
-            const auto timer = bullet.word(0x14);
-            bullet.word(0x14, timer - 1u);
+            const auto timer = bullet.grazeCooldown;
+            bullet.grazeCooldown = timer - 1u;
             if (timer == 0) {
-                bullet.word(0x14, 60);
+                bullet.grazeCooldown = 60;
                 player.graze = player.graze + 1u;
                 player.score = player.score + 10u;
                 projectiles.sound_triggers[14] = 1;
@@ -77,7 +77,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 if (numerator % denominator == 0) player.oxygen = player.oxygen + 1u;
             }
         }
-        if (overlap(bullet.quad(0x40), bullet.quad(0x48), radii[1])) {
+        if (overlap(bullet.position.x, bullet.position.y, radii[1])) {
             remove_projectile(projectiles, index, 0);
             if (player.state == 0 && player.invincibility == 0) { hit(); return; }
         }

@@ -28,7 +28,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     const auto clear = [&]() {
         if (death.stage == 6 && death.part == 1 && death.subphase == 2) {
             clear_projectiles(projectiles, 0);
-            for (auto& bullet : projectiles.bullets) if (bullet.word(4) == 18) { bullet.word(8, 25); break; }
+            for (auto& bullet : projectiles.bullets) if (bullet.kind == 18) { bullet.behavior = 25; break; }
         } else { clear_projectiles(projectiles, 100); clear_projectiles(projectiles, 101); }
     };
     if (mode == 0) {

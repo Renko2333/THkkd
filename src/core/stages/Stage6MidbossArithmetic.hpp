@@ -10,7 +10,6 @@ inline std::uint64_t stage6_midboss_approach(std::uint64_t value,std::uint64_t t
  if(!(divisor&0x7fffffffffffffffull)){const options_motion_detail::Arithmetic m{precision};const auto n=m.sub(m.q(target),m.q(value));return n.mantissa?((std::uint64_t(n.negative)^(divisor>>63))<<63)|0x7ff0000000000000ull:0xfff8000000000000ull;}
  return ease_option_value(value,target,divisor,precision);
 }
-template<std::size_t N> inline void stage6_midboss_approach_record(ObjectRecord<N>& object,std::size_t offset,std::uint64_t target,std::uint64_t divisor,unsigned precision){object.quad(offset,stage6_midboss_approach(object.quad(offset),target,divisor,precision));}
 inline binary_float::Number stage6_midboss_sqrt(std::uint64_t square,unsigned precision){return finite_square_root(square,precision);}
 inline std::uint32_t stage6_midboss_convert(binary_float::Number v){return stage5_boss_final_color_integer(v,true);}
 inline std::uint64_t stage6_midboss_absolute(std::uint64_t v){return v&0x7fffffffffffffffull;}

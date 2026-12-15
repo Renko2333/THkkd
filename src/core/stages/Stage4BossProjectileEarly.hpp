@@ -23,7 +23,7 @@ inline void update_stage4_boss_projectile_early(ProjectilePools& pool,std::uint3
   }
   put(0xa0,m.add(q(0xa0),q(0xb8)));if(remainder(b.word(12),p.integers[3]))return;const bool easy=signed_word(p.difficulty)<=1;
   const auto child=allocate_projectile(pool,{21,2,color(p,extra,fourth,integer5,b.word(0x7c)),0,255,1,41});if(child<0)return;auto& c=pool.bullets[static_cast<std::size_t>(child)];
-  const auto cosine=math.cosine(b.quad(0xa0));c.quad(0x40,m.store(m.add(m.mul(cosine,q(0xa8)),easy?q(0x40):m.c(0x6d1a60))));const auto sine=math.sine(b.quad(0xa0));c.quad(0x48,m.store(m.add(m.mul(m.mul(sine,q(0xa8)),m.c(easy?0x6d1900:0x6d1920)),q(0x48))));c.word(8,56);c.word(0x3c,1);c.word(0x78,b.word(0x78));c.word(0x7c,b.word(0x7c));c.quad(0xa0,easy?b.quad(0x40):constant(0x6d1a60));c.quad(0xa8,b.quad(0x48));return;
+  const auto cosine=math.cosine(b.quad(0xa0));c.position.x = m.store(m.add(m.mul(cosine,q(0xa8)),easy?q(0x40):m.c(0x6d1a60)));const auto sine=math.sine(b.quad(0xa0));c.position.y = m.store(m.add(m.mul(m.mul(sine,q(0xa8)),m.c(easy?0x6d1900:0x6d1920)),q(0x48)));c.behavior = 56;c.contactDisabled = 1;c.counters[0] = b.word(0x78);c.counters[1] = b.word(0x7c);c.values[0] = easy?b.quad(0x40):constant(0x6d1a60);c.values[1] = b.quad(0x48);return;
  }
  if(behavior!=56)THKKD_THROW((std::out_of_range("Stage4 early projectile outside54..56")));const auto age=signed_word(b.word(12));if(age<=179)return;
  if(age<=239){if(b.word(12)==180){b.word(0x3c,0);std::uint64_t angle=0;bool angled=false;

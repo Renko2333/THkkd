@@ -51,16 +51,16 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
  if(!remainder(p.game_frame,e.parameters.counters[1])){
   for(unsigned side=0;side<2;++side){
    const auto height_bits=random.integer_bits(side?30u:60u,precision,true)+(side?15u:0u);const auto height=m.store(m.i(height_bits));const auto shade=250u-stage3_boss_final_convert(height)*4u;
-   const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.word(8,45);
-   const auto offset=m.store(m.sub(m.q(e.position.x),m.c(side?0x6d1ae8:0x6d1a90)));const auto x=random.real_number(constant(side?0x6d1a90:0x6d18c0),precision);b.quad(0x40,m.store(m.add(x,m.q(offset))));b.quad(0x48,height);
+   const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = 45;
+   const auto offset=m.store(m.sub(m.q(e.position.x),m.c(side?0x6d1ae8:0x6d1a90)));const auto x=random.real_number(constant(side?0x6d1a90:0x6d18c0),precision);b.position.x = m.store(m.add(x,m.q(offset)));b.position.y = height;
    const auto degrees=m.store(random.real_number(constant(0x6d1fc8),precision));const auto angle=stage3_boss_final_degrees(degrees,m.bits);
-   const auto cosine=math.cosine(angle);b.quad(0x50,m.store(m.mul(cosine,m.c(side?0x6d1920:0x6d19c0))));const auto sine=math.sine(angle);b.quad(0x58,m.store(m.mul(sine,m.c(side?0x6d1960:0x6d1990))));
+   const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.c(side?0x6d1920:0x6d19c0)));const auto sine=math.sine(angle);b.velocity.y = m.store(m.mul(sine,m.c(side?0x6d1960:0x6d1990)));
   }
  }
  p.reals[0]=m.store(m.add(m.q(p.reals[0]),m.c(0x6d2ac8)));if(signed_word(p.difficulty)<2)return;
  const auto trails=[&](std::uint32_t behavior,bool visible){
   const std::array<std::uint64_t,3> offsets{{0,constant(0x6d2ac0),constant(0x6d2ab8)}};
-  for(unsigned i=0;i<(visible?6u:3u);++i){const auto slot=allocate_projectile(pool,{visible?(i<3?2u:1u):0u,visible||i==0?1:0,{{255,255,200}},2,visible?255u:128u,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.word(8,behavior);b.quad(0xa0,offsets[i%3]);if(!visible)b.word(0x3c,1);}
+  for(unsigned i=0;i<(visible?6u:3u);++i){const auto slot=allocate_projectile(pool,{visible?(i<3?2u:1u):0u,visible||i==0?1:0,{{255,255,200}},2,visible?255u:128u,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = behavior;b.values[0] = offsets[i%3];if(!visible)b.contactDisabled = 1;}
  };
  if(age()>=180&&age()<=209&&age()%2==0)trails(46,false);
  else if(p.difficulty==3&&age()>=220&&age()<=249&&age()%2==0)trails(47,false);

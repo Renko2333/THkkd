@@ -46,19 +46,19 @@ inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_
         for(std::uint32_t i=0;signed_word(i)<=signed_word(parameters.integers[sixteenth?0:4]);++i){
             const auto slot=allocate_projectile(projectiles,{10,0,{{0,255,10}},0,255,1,41});
             if(slot==-1)continue;
-            auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.word(8,12);
-            bullet.quad(0x40,enemy.position.x);bullet.quad(0x48,enemy.position.y);
+            auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.behavior = 12;
+            bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;
             Number offset;
             if(sixteenth){const auto value=signed_word(i*360u)/signed_word(parameters.integers[0]+1u);offset=integer(static_cast<std::uint32_t>(value));}
             else offset=multiply(integer(i),binary64(context.extra_reals[0]),bits);
             const auto angle=to_radians(to_binary64(add(offset,binary64(degrees),bits)),bits);
-            bullet.quad(0x60,angle);
+            bullet.angle = angle;
             const auto cos=math.cosine(angle);
-            bullet.quad(0x50,to_binary64(sixteenth?multiply(cos,binary64(crt_sse2::bits(3.5)),bits):add(cos,cos,bits)));
+            bullet.velocity.x = to_binary64(sixteenth?multiply(cos,binary64(crt_sse2::bits(3.5)),bits):add(cos,cos,bits));
             const auto sin=math.sine(angle);
-            bullet.quad(0x58,to_binary64(sixteenth?multiply(sin,binary64(crt_sse2::bits(3.5)),bits):add(sin,sin,bits)));
-            bullet.quad(0xa0,vx);bullet.quad(0xa8,vy);bullet.quad(0xb0,aim);
-            bullet.quad(0xb8,sixteenth?(ring?0x3fef851eb851eb85ull:0x3fedc28f5c28f5c3ull):0x3fefae147ae147aeull);bullet.word(0xc,0);
+            bullet.velocity.y = to_binary64(sixteenth?multiply(sin,binary64(crt_sse2::bits(3.5)),bits):add(sin,sin,bits));
+            bullet.values[0] = vx;bullet.values[1] = vy;bullet.values[2] = aim;
+            bullet.values[3] = sixteenth?(ring?0x3fef851eb851eb85ull:0x3fedc28f5c28f5c3ull):0x3fefae147ae147aeull;bullet.age = 0;
         }
     }
 }

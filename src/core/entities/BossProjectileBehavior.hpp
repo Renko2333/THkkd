@@ -1,5 +1,6 @@
 // 恢复完整弹行为12..14，保留停顿帧、反弹顺序及共享方向对Boss槽的即时写入。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -13,7 +14,7 @@ inline void update_boss_projectile_motion(Projectile& projectile,std::uint32_t b
     using namespace binary_float;
     const auto add_to=[&](std::uint64_t& field,std::uint64_t value){field = to_binary64(add(binary64(field),binary64(value),precision));};
     const auto multiply_by=[&](std::uint64_t& field,std::uint64_t value){field = to_binary64(multiply(binary64(field),binary64(value),precision));};
-    const auto age=options_detail::signed_word(projectile.age);
+    const auto age=signedWord(projectile.age);
     if(behavior==12){
         if(age==80){
             projectile.color[0] = 255;projectile.color[1] = 170;projectile.color[2] = 0;

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/EnemyDeath.hpp"
@@ -60,7 +61,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     for (std::uint32_t index = 0; index < 80; ++index) {
         auto& enemy = enemies.enemies[index];
         if (enemy.active != 1) continue;
-        const auto kind = enemy_death_detail::signed_word(enemy.kind);
+        const auto kind = signedWord(enemy.kind);
         if (kind >= 10 && kind < 100) continue;
         enemy.hp = 0; enemy.drops = 0;
         resolve_enemy_death(enemies, index, items, effects, shake, projectiles, player, stage, random, math, precision, services);

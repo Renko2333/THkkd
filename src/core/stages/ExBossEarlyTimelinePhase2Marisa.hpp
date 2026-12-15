@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
@@ -34,21 +36,21 @@ inline void Engine::phase2_marisa(){
         effect(14,{{64,64,255}});
     }
     if(frame()<320)return;
-    ex_boss_early_timeline_ease(real(0),real(5),crt_sse2::bits(30.0),m.precision);ex_boss_early_timeline_ease(real(1),real(6),crt_sse2::bits(30.0),m.precision);
-    integer(6)=static_cast<std::uint32_t>(remainder(stage.frame,940));
-    if(signed_word(integer(6))>=320&&signed_word(integer(6))<=559){
-        if(remainder(integer(6),4)==0){
-            const auto vertex=static_cast<std::uint32_t>(signed_word(integer(6)-320u)/40);
+    easeInPlace(real(0),real(5),crt_sse2::bits(30.0),m.precision);easeInPlace(real(1),real(6),crt_sse2::bits(30.0),m.precision);
+    integer(6)=static_cast<std::uint32_t>(signedRemainder(stage.frame,940));
+    if(signedWord(integer(6))>=320&&signedWord(integer(6))<=559){
+        if(signedRemainder(integer(6),4)==0){
+            const auto vertex=static_cast<std::uint32_t>(signedWord(integer(6)-320u)/40);
             const auto slot=allocate_projectile(pool,{9,0,{{255,0,0}},2,255,0,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.position.x = bullet(integer(vertex)).position.x;b.position.y = bullet(integer(vertex)).position.y;
             auto value=math.cosine(m.store(m.add(m.mul(m.integer(vertex),m.constant(1.0471975511966)),m.load(real(2)))));b.values[0] = m.store(m.mul(value,m.constant(4.0)));
             value=math.sine(m.store(m.add(m.mul(m.integer(vertex),m.constant(1.0471975511966)),m.load(real(2)))));b.values[1] = m.store(m.mul(value,m.constant(4.0)));b.counters[0] = 9;b.behavior = 132;
         }
-    }else if((signed_word(integer(6))>=620&&signed_word(integer(6))<=860)||(signed_word(integer(6))>=861&&signed_word(integer(6))<=920)){
-        const bool speeding=signed_word(integer(6))<=860;
+    }else if((signedWord(integer(6))>=620&&signedWord(integer(6))<=860)||(signedWord(integer(6))>=861&&signedWord(integer(6))<=920)){
+        const bool speeding=signedWord(integer(6))<=860;
         if(speeding&&integer(6)==620)real(3)=0;
-        real(2)=m.store(m.add(m.load(real(2)),m.load(real(3))));ex_boss_early_timeline_ease(real(3),speeding?crt_sse2::bits(0.05):0,crt_sse2::bits(speeding?40.0:30.0),m.precision);
-        if(remainder(integer(6),40)<20&&remainder(integer(6),3)==0){
+        real(2)=m.store(m.add(m.load(real(2)),m.load(real(3))));easeInPlace(real(3),speeding?crt_sse2::bits(0.05):0,crt_sse2::bits(speeding?40.0:30.0),m.precision);
+        if(signedRemainder(integer(6),40)<20&&signedRemainder(integer(6),3)==0){
             const auto slot=allocate_projectile(pool,{9,1,{{200,0,250}},2,255,0,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.position.x = bullet(integer(0)).position.x;b.position.y = bullet(integer(0)).position.y;
             auto value=math.cosine(real(2));b.values[0] = m.store(m.add(value,value));value=math.sine(real(2));b.values[1] = m.store(m.add(value,value));b.counters[0] = 4;b.behavior = 132;

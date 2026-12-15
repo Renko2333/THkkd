@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
@@ -13,7 +14,7 @@ inline void Engine::phase17_sanae(){
         integer(2)=0;real(2)=crt_sse2::bits(positive(0)?-30.0:30.0);real(3)=m.store(m.integer(positive(0)?464u:0xffffffb0u));real(4)=crt_sse2::bits(140.0);integer(3)=2;integer(4)=integer(0);
     }
     if(frame()<340)return;
-    if(remainder(stage.frame,integer(3))==0){
+    if(signedRemainder(stage.frame,integer(3))==0){
         const auto color=colors.at(integer(0));const auto angle=crt_sse2::bits(positive(0)?1.4707963267949:1.6707963267949002);
         ex_boss_late_timeline_emit(pool,{{14,2,color,0,255,1,41},real(1),crt_sse2::bits(-8.0),1,0,crt_sse2::bits(1.9),angle,1,0},player,stage,random,precision,math);
         real(1)=m.store(m.add(m.load(real(1)),m.load(real(0))));
@@ -22,9 +23,9 @@ inline void Engine::phase17_sanae(){
         }else if(compare(m.sub(m.integer(0),m.load(real(4))),m.load(real(1)))>0){real(0)=m.store(m.mul(m.load(real(0)),m.constant(-1.0)));const auto value=random.real_number(crt_sse2::bits(249.0),precision);real(1)=m.store(m.sub(m.constant(-80.0),m.mul(value,m.constant(0.1))));advance_color(0);}
     }
     const auto background_color=[&](bool dim){advance_color(1);if(integer(1)<6)for(unsigned i=0;i<3;++i)background.reals[7u+i]=colors[integer(1)][i]?0x3ff0000000000000ull:0;if(dim)for(unsigned i=0;i<3;++i)background.reals[7u+i]=m.store(m.mul(m.load(background.reals[7u+i]),m.constant(0.3)));};
-    if(frame()>=2430){if(stage.frame==3100){integer(3)=1;real(4)=crt_sse2::bits(350.0);}if(remainder(stage.frame,100)==0)background_color(false);return;}
-    if(remainder(stage.frame,100)==0)background_color(true);
-    if(frame()<900||remainder(stage.frame,13)!=0)return;
+    if(frame()>=2430){if(stage.frame==3100){integer(3)=1;real(4)=crt_sse2::bits(350.0);}if(signedRemainder(stage.frame,100)==0)background_color(false);return;}
+    if(signedRemainder(stage.frame,100)==0)background_color(true);
+    if(frame()<900||signedRemainder(stage.frame,13)!=0)return;
     const auto color=colors.at(integer(4));
     for(unsigned i=0;i<3;++i){const auto slot=allocate_projectile(pool,{31,1,color,0,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.behavior = 181;b.values[0] = 0;
         const auto sign=random.integer_bits(1,precision,true)!=0;auto value=random.real_number(crt_sse2::bits(100.0),precision);value=m.add(m.mul(value,m.constant(0.0001)),m.constant(0.003));if(!sign)value.negative=!value.negative;b.values[1] = m.store(value);

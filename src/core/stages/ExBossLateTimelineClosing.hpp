@@ -1,11 +1,12 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase21(){
     if(stage.frame==32)services.retire_boss(0);else if(stage.frame==128)services.dialog(14);
-    for(unsigned key=0;key<5;++key)if(signed_word(ex_boss_late_timeline_input(bindings[key],fire,input))>0)for(unsigned n=0;n<=key;++n)random.real_number(0x3ff0000000000000ull,precision);
+    for(unsigned key=0;key<5;++key)if(signedWord(ex_boss_late_timeline_input(bindings[key],fire,input))>0)for(unsigned n=0;n<=key;++n)random.real_number(0x3ff0000000000000ull,precision);
 }
 inline void Engine::phase22(){
     if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}

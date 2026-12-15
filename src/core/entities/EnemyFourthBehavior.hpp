@@ -1,5 +1,6 @@
 // 恢复完整 0x00641b50..0x006420cb 一面敌人行为4；移除后仍继续发射判断和随机推进。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
@@ -8,9 +9,6 @@ inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
     StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const auto signed_word = [](std::uint32_t value) {
-        return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-    };
     const auto horizontal = multiply(functions.sine(enemy.parameters.values[1]), binary64(crt_sse2::bits(20.)), working);
     enemy.position.x = to_binary64(add(horizontal, binary64(enemy.parameters.values[0]), working));
     auto drift = multiply(binary64(enemy.parameters.values[2]), binary64(crt_sse2::bits(30.)), working);
@@ -20,7 +18,7 @@ inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
     enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]), binary64(enemy.parameters.values[2]), working));
     const auto x = crt_sse2::real(enemy.position.x);
     if (x < -50. || x > 434.) enemy.active = 0;
-    const bool low_difficulty = signed_word(parameters.difficulty) <= 1;
+    const bool low_difficulty = signedWord(parameters.difficulty) <= 1;
     const auto age = enemy.age;
     if ((low_difficulty && age == 120) || (!low_difficulty && (age == 14 || age == 80))) {
         parameters.reals[0] = crt_sse2::bits(2.); parameters.reals[1] = crt_sse2::bits(.95);

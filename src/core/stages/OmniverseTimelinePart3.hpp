@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/OmniverseTimelineEngine.hpp"
@@ -20,9 +21,9 @@ inline void Engine::part3(){
   }return;
  }
  if(signed_frame()<500)return;
- if(remainder(frame(),200)==100){effect(12,{{255,255,0}});return;}
- if(remainder(frame(),200)<140||remainder(frame(),200)>169)return;
- if(remainder(frame(),200)==140){const auto value=random_integer(1);real(0)=value?0:crt_sse2::bits(angle::pi);const auto dx=m.store(m.sub(m.load(s.player.position.x),m.load(enemy().position.x)));const auto dy=m.store(m.sub(m.load(s.player.position.y),m.load(enemy().position.y)));real(1)=m.store(math.atan2(dy,dx));}
+ if(signedRemainder(frame(),200)==100){effect(12,{{255,255,0}});return;}
+ if(signedRemainder(frame(),200)<140||signedRemainder(frame(),200)>169)return;
+ if(signedRemainder(frame(),200)==140){const auto value=random_integer(1);real(0)=value?0:crt_sse2::bits(angle::pi);const auto dx=m.store(m.sub(m.load(s.player.position.x),m.load(enemy().position.x)));const auto dy=m.store(m.sub(m.load(s.player.position.y),m.load(enemy().position.y)));real(1)=m.store(math.atan2(dy,dx));}
  real(0)=m.store(m.add(m.load(real(0)),m.constant(0.1)));const auto slot=allocate(15,3,{{64,64,0}},2,0);if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
  b.values[0] = real(0);b.values[1] = real(1);b.values[2] = crt_sse2::bits(0.3);b.values[3] = crt_sse2::bits(2.0);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.speed = crt_sse2::bits(6.0);b.angle = real(1);b.behavior = 212;
 }

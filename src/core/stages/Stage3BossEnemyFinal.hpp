@@ -1,16 +1,16 @@
 // 原637400..638E2A：终符敌59，保留共用计时器、20次轨迹随机与两组分配顺序。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
-#include "core/stages/Stage3BossFinalArithmetic.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,EffectPool& effects,
     std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
- using namespace stage3_boss_final_detail;const PreciseMath m{static_cast<unsigned>(precision)};
- const auto age=[&](){return signed_word(e.age);};
+ const PreciseMath m{static_cast<unsigned>(precision)};
+ const auto age=[&](){return signedWord(e.age);};
  const auto set_real=[&](unsigned i,std::uint64_t value){p.reals[i]=value;};
  const auto fire=[&](std::uint32_t count,double spacing,std::uint64_t angle){
   emit_projectiles(pool,{{12,0,{{0,0,180}},0,255,1,41},p.reals[1],crt_sse2::bits(448.0),count,crt_sse2::bits(spacing),crt_sse2::bits(1.2),angle,1,0},px,py,p,random,precision,math);
@@ -25,7 +25,7 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
  else if(e.age==130)fire(1,0.03,e.parameters.values[2]);
  else if(e.age==140){
   fire(4,0.04,e.parameters.values[2]);
-  if(signed_word(p.difficulty)>=2){
+  if(signedWord(p.difficulty)>=2){
    p.integers[0]=1;
    const std::array<double,4> subtracts{{20.0,40.0,60.0,80.0}},maxima{{40.0,80.0,120.0,160.0}};
    for(unsigned i=0;i<4;++i){const auto offset=m.store(m.sub(m.load(e.position.x),m.constant(subtracts[i])));const auto value=random.real_number(crt_sse2::bits(maxima[i]),precision);set_real(10+i,m.store(m.add(value,m.load(offset))));}
@@ -49,16 +49,16 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
   const auto target=left?m.sub(m.constant(312.0),value):m.add(value,m.constant(72.0));e.parameters.values[0] = m.store(m.div(m.sub(target,m.load(e.position.x)),m.constant(70.0)));
   const auto y=random.real_number(crt_sse2::bits(30.0),precision);e.parameters.values[1] = m.store(m.div(m.sub(m.add(y,m.constant(140.0)),m.load(e.position.y)),m.constant(70.0)));
  }
- if(!remainder(p.frame,e.parameters.counters[1])){
+ if(!signedRemainder(p.frame,e.parameters.counters[1])){
   for(unsigned side=0;side<2;++side){
-   const auto height_bits=random.integer_bits(side?30u:60u,precision,true)+(side?15u:0u);const auto height=m.store(m.integer(height_bits));const auto shade=250u-stage3_boss_final_convert(height)*4u;
+   const auto height_bits=random.integer_bits(side?30u:60u,precision,true)+(side?15u:0u);const auto height=m.store(m.integer(height_bits));const auto shade=250u-truncateBits(height)*4u;
    const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = 45;
    const auto offset=m.store(m.sub(m.load(e.position.x),m.constant(side?40.0:80.0)));const auto x=random.real_number(crt_sse2::bits(side?80.0:160.0),precision);b.position.x = m.store(m.add(x,m.load(offset)));b.position.y = height;
-   const auto degrees=m.store(random.real_number(crt_sse2::bits(359.0),precision));const auto angle=stage3_boss_final_degrees(degrees,m.precision);
+   const auto degrees=m.store(random.real_number(crt_sse2::bits(359.0),precision));const auto angle=radians(degrees,m.precision);
    const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.constant(side?0.3:0.5)));const auto sine=math.sine(angle);b.velocity.y = m.store(m.mul(sine,m.constant(side?0.1:0.14)));
   }
  }
- p.reals[0]=m.store(m.add(m.load(p.reals[0]),m.constant(0.051)));if(signed_word(p.difficulty)<2)return;
+ p.reals[0]=m.store(m.add(m.load(p.reals[0]),m.constant(0.051)));if(signedWord(p.difficulty)<2)return;
  const auto trails=[&](std::uint32_t behavior,bool visible){
   const std::array<std::uint64_t,3> offsets{{0,crt_sse2::bits(0.333),crt_sse2::bits(0.666)}};
   for(unsigned i=0;i<(visible?6u:3u);++i){const auto slot=allocate_projectile(pool,{visible?(i<3?2u:1u):0u,visible||i==0?1:0,{{255,255,200}},2,visible?255u:128u,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = behavior;b.values[0] = offsets[i%3];if(!visible)b.contactDisabled = 1;}

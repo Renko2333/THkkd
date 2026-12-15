@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/stages/Selection.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
@@ -13,7 +14,7 @@ inline void Engine::phase20(){
             }
         }
         const auto slot=find_free_item(items);if(slot!=-1){initialize(static_cast<std::uint32_t>(slot),1);auto& item=items.items[static_cast<std::uint32_t>(slot)];auto value=math.cosine(0);item.drift.x = m.store(m.mul(value,m.integer(0)));value=math.sine(0);item.drift.y = m.store(m.mul(value,m.integer(0)));item.fallSpeed = crt_sse2::bits(-3.0);}
-    }else if(stage.frame==130){enemy().behavior = 17;const auto side=random.integer_bits(1,precision,true)?20u:364u;const auto x=stage6_boss_timeline_pick_character(character,{{192,side,192}});enemy().parameters.values[0] = m.store(m.integer(x));const auto y=stage6_boss_timeline_pick_character(character,{{90,120,140}});enemy().parameters.values[1] = m.store(m.integer(y));enemy().parameters.values[2] = crt_sse2::bits(16.0);enemy().parameters.values[3] = crt_sse2::bits(16.0);}
+    }else if(stage.frame==130){enemy().behavior = 17;const auto side=random.integer_bits(1,precision,true)?20u:364u;const auto x=selectPilot<std::uint32_t>(character,{{192,side,192}});enemy().parameters.values[0] = m.store(m.integer(x));const auto y=selectPilot<std::uint32_t>(character,{{90,120,140}});enemy().parameters.values[1] = m.store(m.integer(y));enemy().parameters.values[2] = crt_sse2::bits(16.0);enemy().parameters.values[3] = crt_sse2::bits(16.0);}
     if(character==0)phase20_reimu();else if(character==1)phase20_marisa();else phase20_sanae();
 }
 }}

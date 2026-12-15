@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
@@ -6,7 +7,7 @@ inline void Engine::phase2_reimu(){
     if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);enemy().parameters.values[2] = crt_sse2::bits(30.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
     else if(stage.frame==150){services.beginAttack(57,stage.bossHpMultiplier*20000u,spells::SurpriseGarden);integer(1)=3;}
     if(frame()<250)return;
-    integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,420));
+    integer(0)=static_cast<std::uint32_t>(signedRemainder(stage.frame,420));
     if(integer(0)==250){
         if(integer(1)==0){integer(1)=1;integer(2)=255;integer(3)=0;integer(4)=0;}
         else if(integer(1)==1){integer(1)=2;integer(2)=255;integer(3)=255;integer(4)=0;}
@@ -16,7 +17,7 @@ inline void Engine::phase2_reimu(){
         real(0)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(1200.0),precision),m.constant(0.001)),m.constant(-2.1707963267949)));real(1)=real(0);
         const auto cosine=math.cosine(real(0));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.constant(150.0)),m.constant(192.0)));
         const auto sine=math.sine(real(0));put(enemy().parameters.values[1],m.add(m.mul(sine,m.constant(150.0)),m.constant(224.0)));costume(3);
-    }else if(signed_word(integer(0))>=290||signed_word(integer(0))<=50){
+    }else if(signedWord(integer(0))>=290||signedWord(integer(0))<=50){
         for(unsigned i=0;i<2;++i){
             std::uint64_t x=0,y=0;
             do{

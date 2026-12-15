@@ -1,5 +1,7 @@
 // 完整恢复关底弹17/18/19/20/21/25/160/161/162，保留帧阈值、关联槽别名和原数值落点。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -13,14 +15,13 @@ namespace kaikeidou {
 inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
     const PlayerState& player,const EnemyPool& enemies,const BossPhaseContext& phase,const Enemy& enemy_prefix,
     const StageState& parameters,Random& random,GameMath& math,RandomPrecision precision){
-    using namespace binary_float;using namespace final_projectile_detail;
-    auto& p=pools.bullets[index];const auto bits=static_cast<unsigned>(precision);
+    using namespace binary_float;auto& p=pools.bullets[index];const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
     const auto sub=[&](Number a,Number b){b.negative=!b.negative;return add(a,b,bits);};
     const auto move=[&](std::uint64_t& field,std::uint64_t by){field = to_binary64(add(binary64(field),binary64(by),bits));};
     const auto degrees=[&](std::uint64_t a){return final_projectile_degrees(a,bits);};
     const auto pick=[&](std::array<std::uint64_t,6> a){return final_projectile_pick(parameters.difficulty,a);};
-    const auto age=[&](){return signed_word(p.age);};
+    const auto age=[&](){return signedWord(p.age);};
     switch(behavior){
     case 17:
         if(p.age==40){
@@ -32,7 +33,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
                 auto sine=math.sine(angle);sine.negative=!sine.negative;p.velocity.y = to_binary64(multiply(sine,binary64(speed),bits));
             }else if(p.counters[0]==1){
                 final_projectile_recolor(pools,index,238,119,0);
-                const bool easier=signed_word(parameters.difficulty)<=1;
+                const bool easier=signedWord(parameters.difficulty)<=1;
                 const auto angle=degrees(to_binary64(add(random.real_number(c(easier?120.0:60.0),precision),n(easier?30.0:60.0),bits)));
                 const auto speed=pick({{c(1.2),c(1.4),c(1.8),c(1.8),0,0}});
                 p.velocity.x = to_binary64(multiply(math.cosine(angle),binary64(speed),bits));p.velocity.y = to_binary64(multiply(math.sine(angle),binary64(speed),bits));p.angle = angle;
@@ -47,9 +48,9 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
     case 18:case 20:
         if(behavior==20)move(p.position.x,p.velocity.x);move(p.position.y,p.velocity.y);if(crt_sse2::real(p.position.y)>=463.)p.state = 0;break;
     case 19:
-        if(age()>=signed_word(p.counters[1])){
+        if(age()>=signedWord(p.counters[1])){
             move(p.position.x,p.velocity.x);
-            if(age()%signed_word(parameters.integers[2])==signed_word(p.counters[3])){
+            if(age()%signedWord(parameters.integers[2])==signedWord(p.counters[3])){
                 const auto slot=allocate_projectile(pools,{0,2,{{128,32,0}},0,255,1,41});
                 if(slot!=-1){
                     auto& child=pools.bullets[slot];
@@ -63,7 +64,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
                     child.velocity.y = to_binary64(add(multiply(random.real_number(ymax,precision),n(0.01),bits),ybase,bits));child.behavior = 20;
                 }
             }
-        }else if(age()>=signed_word(p.counters[0])){
+        }else if(age()>=signedWord(p.counters[0])){
             const auto fraction=to_binary64(divide(integer(p.age-p.counters[0]),integer(p.counters[1]-p.counters[0]),bits));
             p.position.x = to_binary64(add(multiply(binary64(p.velocity.x),binary64(fraction),bits),binary64(p.position.x),bits));
         }
@@ -72,7 +73,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
         const auto linked=p.counters[0];ProjectileLinks links(pools);auto& other=links[linked];
         if(p.counters[1]==0){
             move(p.position.x,p.velocity.x);other.position.x = to_binary64(add(binary64(other.position.x),binary64(p.values[0]),bits));
-            const auto distance=final_projectile_absolute(to_binary64(sub(binary64(p.position.x),binary64(other.position.x))));
+            const auto distance=magnitudeBits(to_binary64(sub(binary64(p.position.x),binary64(other.position.x))));
             if(crt_sse2::real(distance)<=48.){p.counters[1] = 1;p.values[4] = p.position.x;p.values[5] = other.position.x;}
         }else{
             p.values[6] = degrees(p.values[1]);move(p.values[1],p.values[7]);

@@ -1,4 +1,6 @@
 #pragma once
+#include "core/shared/FloorToInt32.hpp"
+#include "simulation/math/Angles.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -13,24 +15,11 @@ struct PreciseMath {
     Number load(std::uint64_t value) const { return binary_float::binary64(value); }
     Number integer(std::uint32_t value) const { return binary_float::integer(value); }
     Number add(Number a, Number b) const { return binary_float::add(a, b, precision); }
-    Number sub(Number a, Number b) const {
-        b.negative = !b.negative;
-        return add(a, b);
-    }
+    Number sub(Number a, Number b) const { return binary_float::subtract(a, b, precision); }
     Number mul(Number a, Number b) const { return binary_float::multiply(a, b, precision); }
     Number div(Number a, Number b) const { return binary_float::divide(a, b, precision); }
     std::uint64_t store(Number value) const { return binary_float::to_binary64(value); }
-    bool lessEqual(Number a, Number b) const {
-        const bool negative_a = a.negative && a.mantissa, negative_b = b.negative && b.mantissa;
-        if (negative_a != negative_b) return negative_a;
-        const auto magnitude = [](Number x, Number y) {
-            if (!x.mantissa || !y.mantissa) return x.mantissa ? 1 : (y.mantissa ? -1 : 0);
-            if (x.exponent != y.exponent) return x.exponent < y.exponent ? -1 : 1;
-            return x.mantissa == y.mantissa ? 0 : (x.mantissa < y.mantissa ? -1 : 1);
-        };
-        const auto compared = magnitude(a, b);
-        return negative_a ? compared >= 0 : compared <= 0;
-    }
+    bool lessEqual(Number a, Number b) const { return binary_float::compare(a, b) <= 0; }
     std::uint32_t roundedInteger(Number value, bool upward) const {
         const auto stored = crt_sse2::real(store(value));
         const auto rounded = upward ? std::ceil(stored) : std::floor(stored);
@@ -50,5 +39,61 @@ inline std::uint64_t easeToward(std::uint64_t current, std::uint64_t target, std
                                 unsigned precision) {
     const PreciseMath m{precision};
     return m.store(m.add(m.div(m.sub(m.load(target), m.load(current)), m.load(divisor)), m.load(current)));
+}
+
+inline std::uint64_t magnitudeBits(std::uint64_t bits) {
+    return bits & 0x7fffffffffffffffull;
+}
+inline void easeInPlace(std::uint64_t& value, std::uint64_t target, std::uint64_t divisor, unsigned precision) {
+    value = easeToward(value, target, divisor, precision);
+}
+inline std::uint64_t easeAllowZero(std::uint64_t value, std::uint64_t target, std::uint64_t divisor,
+                                   unsigned precision) {
+    if (!(divisor & 0x7fffffffffffffffull)) {
+        const PreciseMath m{precision};
+        const auto delta = m.sub(m.load(target), m.load(value));
+        return delta.mantissa ? ((std::uint64_t(delta.negative) ^ (divisor >> 63)) << 63) | 0x7ff0000000000000ull
+                              : 0xfff8000000000000ull;
+    }
+    return easeToward(value, target, divisor, precision);
+}
+inline std::uint64_t radians(std::uint64_t value, unsigned precision) {
+    using namespace binary_float;
+    return to_binary64(divide(multiply(binary64(value), binary64(crt_sse2::bits(angle::pi)), precision),
+                              binary64(crt_sse2::bits(180.0)), precision));
+}
+inline std::uint32_t truncateAt53(binary_float::Number n) {
+    return binary_float::truncate(binary_float::rounded(n, 0, 53));
+}
+inline std::uint32_t colorInteger(binary_float::Number value, bool sse = true) {
+    if (sse) value = binary_float::rounded(value, 0, 53);
+    if (!value.mantissa || value.exponent < 0) return 0;
+    if (value.exponent >= 63) return sse ? 0x80000000u : 0u;
+    const auto magnitude = value.mantissa >> (63 - value.exponent);
+    if (sse && (magnitude > (value.negative ? 0x80000000ull : 0x7fffffffull))) return 0x80000000u;
+    const auto low = static_cast<std::uint32_t>(magnitude);
+    return value.negative ? 0u - low : low;
+}
+inline binary_float::Number radiansExtended(std::uint64_t value, unsigned bits) {
+    using namespace binary_float;
+    return divide(multiply(binary64(value), binary64(crt_sse2::bits(angle::pi)), bits),
+                  binary64(crt_sse2::bits(180.0)), bits);
+}
+inline binary_float::Number degreesExtended(std::uint64_t value, unsigned bits) {
+    using namespace binary_float;
+    return divide(multiply(binary64(value), integer(180), bits), binary64(crt_sse2::bits(angle::pi)), bits);
+}
+inline std::uint32_t truncateMagnitude(std::uint64_t x) {
+    return binary_float::truncate(binary_float::binary64(x & 0x7fffffffffffffffull));
+}
+inline std::uint32_t truncateBits(std::uint64_t value) {
+    return binary_float::truncate(binary_float::binary64(value));
+}
+inline std::uint32_t truncateTowardZero(std::uint64_t v) {
+    const auto magnitude = floor_to_int32(v & 0x7fffffffffffffffull);
+    return v >> 63 ? 0u - magnitude : magnitude;
+}
+inline std::uint64_t magnitudePreservingNaN(std::uint64_t value) {
+    return ((value >> 52) & 2047u) == 2047u && (value & 0xfffffffffffffull) ? value : value & 0x7fffffffffffffffull;
 }
 }

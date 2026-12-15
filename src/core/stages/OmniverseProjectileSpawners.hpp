@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/OmniverseBehaviorEngine.hpp"
@@ -13,7 +14,7 @@ inline void Engine::projectile216(){
  if(b.age==b.counters[0]){b.age = 0xffffffffu;b.counters[0] = b.counters[0]-1u;}
 }
 inline void Engine::projectile224(){
- if(signed_word(frame())<340||remainder(frame(),300)!=40)return;auto& b=pool.bullets[index];const auto color=random_integer(4);constexpr std::array<std::array<std::uint32_t,3>,5> colors{{{{255,0,0}},{{0,0,255}},{{0,255,0}},{{0,255,255}},{{255,127,0}}}};
+ if(signedWord(frame())<340||signedRemainder(frame(),300)!=40)return;auto& b=pool.bullets[index];const auto color=random_integer(4);constexpr std::array<std::array<std::uint32_t,3>,5> colors{{{{255,0,0}},{{0,0,255}},{{0,255,0}},{{0,255,255}},{{255,127,0}}}};
  if(color>=colors.size())THKKD_THROW((std::out_of_range("Omniverse random color outside original initialized domain")));
  const auto effect_index=stage6_boss_colored_effect(s.effects,s.effect_prefix,pool.sound_triggers,14,color,100,145,crt_sse2::bits(192.0),crt_sse2::bits(140.0),services);auto& source=effect(static_cast<std::uint32_t>(effect_index));auto value=rnd(6283.0);auto angle=m.store(m.mul(value,m.constant(0.001)));
  for(unsigned i=0;i<130;++i){

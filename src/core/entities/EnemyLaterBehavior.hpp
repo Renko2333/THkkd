@@ -1,5 +1,6 @@
 // 完整恢复 63fe10/63fbd0/63f9a0/63f7b0 的敌人18..21，保留触发、共享参数和出界判断顺序。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -15,9 +16,8 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
     Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const auto signed_word = [](std::uint32_t v) { return v >> 31 ? std::int64_t(v) - 0x100000000ll : v; };
     const auto subtract = [&](Number a, Number b) { b.negative = !b.negative; return add(a, b, working); };
-    const auto age = signed_word(enemy.age);
+    const auto age = signedWord(enemy.age);
     const auto difficulty = parameters.difficulty < 6 ? parameters.difficulty : 3;
     const auto emit = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t opacity,
         std::uint32_t count, double spacing, double speed, std::uint64_t angle, std::uint32_t absolute,
@@ -36,7 +36,7 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
             enemy.position.y = easeToward(enemy.position.y, crt_sse2::bits(age <= 30 ? 120. : -40.), crt_sse2::bits(20.), working);
             if (age >= 900 && crt_sse2::real(enemy.position.y) < -30.) enemy.active = 0;
         } else {
-            const auto period = signed_word(parameters.integers[0]);
+            const auto period = signedWord(parameters.integers[0]);
             if (!period) THKKD_THROW((EnemyLaterDivisionByZero()));
             if (age % period == 0) {
                 constexpr std::array<std::uint32_t, 6> counts{{5, 7, 15, 19, 0, 0}};
@@ -70,7 +70,7 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
             parameters.integers[0] = 0u - i;
             emit(10, {{255, 0, 0}}, opacity(i), counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, 15, 0);
         }
-    } else if (behavior == 20 && age == 30 && ((parameters.difficulty <= 2 && signed_word(enemy.kind) <= std::int64_t(parameters.difficulty) + 1) || parameters.difficulty == 3)) {
+    } else if (behavior == 20 && age == 30 && ((parameters.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(parameters.difficulty) + 1) || parameters.difficulty == 3)) {
         constexpr std::array<double, 6> speed{{1.5, 1.9, 3., 3.8, 0., 0.}};
         constexpr std::array<std::uint32_t, 6> counts{{4, 8, 18, 28, 0, 0}};
         parameters.reals[0] = random.integer_bits(1, precision, true) == 0 ? 0x400921fb54442d28ull : 0;

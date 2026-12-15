@@ -1,23 +1,13 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/math/BinaryFloat32.hpp"
 #include "core/math/FiniteDivide.hpp"
 namespace kaikeidou {
 namespace background_mesh_presentation_detail {
-inline std::int64_t signed_word(std::uint32_t v) {
-    return v >> 31 ? std::int64_t(v) - 0x100000000ll : std::int64_t(v);
-}
-inline bool greater(binary_float::Number a, binary_float::Number b) {
-    if (!a.mantissa && !b.mantissa) return false;
-    if (a.negative != b.negative) return !a.negative;
-    const auto order = a.mantissa == 0            ? -1
-                       : b.mantissa == 0          ? 1
-                       : a.exponent != b.exponent ? (a.exponent > b.exponent ? 1 : -1)
-                       : a.mantissa != b.mantissa ? (a.mantissa > b.mantissa ? 1 : -1)
-                                                  : 0;
-    return a.negative ? order < 0 : order > 0;
-}
+
+
 inline void update(BackgroundMeshPool& pool, unsigned precision) {
     using namespace binary_float;
     const auto sub = [&](Number a, Number b) {
@@ -34,12 +24,12 @@ inline void update(BackgroundMeshPool& pool, unsigned precision) {
                                                                 {{0x3f800000u, 0x3f800000u}}}};
     const auto half = binary64(0x3fe0000000000000ull), two = binary64(0x4000000000000000ull),
                three = binary64(0x4008000000000000ull), full = binary64(0x406fe00000000000ull);
-    for (std::uint32_t index = 0; signed_word(index) < signed_word(pool.count); ++index) {
+    for (std::uint32_t index = 0; signedWord(index) < signedWord(pool.count); ++index) {
         auto& mesh = pool.meshes.at(index);
         const auto q = [](std::uint32_t value) { return finite_binary32(value); };
-        if (signed_word(mesh.rowCount) > 11)
+        if (signedWord(mesh.rowCount) > 11)
             THKKD_THROW((std::out_of_range("Background mesh rows exceed recovered initializer domain")));
-        for (std::uint32_t row = 0; signed_word(row) < signed_word(mesh.rowCount); ++row) {
+        for (std::uint32_t row = 0; signedWord(row) < signedWord(mesh.rowCount); ++row) {
             auto& strip = mesh.rows[row];
             strip.depth = to_binary32(sub(q(strip.depth), three));
             for (unsigned vertex = 0; vertex < 6; ++vertex) {
@@ -68,7 +58,7 @@ inline void update(BackgroundMeshPool& pool, unsigned precision) {
         if (!greater(sub(q(mesh.farPlane), q(mesh.farFade)), {}) ||
             !greater(sub(q(mesh.nearFade), q(mesh.nearPlane)), {}))
             continue;
-        for (std::uint32_t row = 0; signed_word(row) < signed_word(mesh.rowCount); ++row) {
+        for (std::uint32_t row = 0; signedWord(row) < signedWord(mesh.rowCount); ++row) {
             auto& strip = mesh.rows[row];
             if (greater(sub(q(mesh.nearPlane), mul(q(mesh.spacing), half)), q(strip.depth))) {
                 const auto delta =
@@ -102,12 +92,12 @@ inline void update(BackgroundMeshPool& pool, unsigned precision) {
     }
 }
 inline void sort(BackgroundMeshPool& pool) {
-    for (std::uint32_t index = 0; signed_word(index) < signed_word(pool.count); ++index) {
+    for (std::uint32_t index = 0; signedWord(index) < signedWord(pool.count); ++index) {
         auto& mesh = pool.meshes.at(index);
-        if (signed_word(mesh.rowCount) > 11)
+        if (signedWord(mesh.rowCount) > 11)
             THKKD_THROW((std::out_of_range("Background mesh rows exceed recovered initializer domain")));
-        for (std::uint32_t i = 0; signed_word(i) < signed_word(mesh.rowCount); ++i)
-            for (std::uint32_t j = i + 1; signed_word(j) < signed_word(mesh.rowCount); ++j)
+        for (std::uint32_t i = 0; signedWord(i) < signedWord(mesh.rowCount); ++i)
+            for (std::uint32_t j = i + 1; signedWord(j) < signedWord(mesh.rowCount); ++j)
                 if (greater(binary_float::finite_binary32(mesh.rows[j].depth),
                             binary_float::finite_binary32(mesh.rows[i].depth)))
                     std::swap(mesh.rows[i], mesh.rows[j]);
@@ -116,9 +106,8 @@ inline void sort(BackgroundMeshPool& pool) {
 }
 inline bool background_mesh_presentation_enabled(std::uint32_t enabled, std::uint32_t stage, std::uint32_t part,
                                                  std::uint32_t subphase, std::uint32_t boss_state) {
-    using background_mesh_presentation_detail::signed_word;
     return enabled != 0 && boss_state != 2 &&
-           (stage == 4 || stage == 5 || (stage == 6 && (signed_word(part) > 1 || signed_word(subphase) > 3)));
+           (stage == 4 || stage == 5 || (stage == 6 && (signedWord(part) > 1 || signedWord(subphase) > 3)));
 }
 inline void advanceBackgroundMeshes(BackgroundMeshPool& pool,std::uint32_t scene,unsigned precision) {
     if (scene) return;

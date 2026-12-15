@@ -1,12 +1,13 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase20_sanae(){
     if(stage.frame==200){services.beginAttack(90,stage.bossHpMultiplier*35000u,spells::Present);enemy().behavior = 0;integer(0)=0;integer(1)=90000;}if(frame()<300)return;
-    const auto tier=signed_word(enemy().hp)>21000?0u:signed_word(enemy().hp)>14000?1u:2u;
-    if(tier==1&&signed_word(integer(1))>21000){integer(0)=0;clear_projectiles(pool,100);}else if(tier==2&&signed_word(integer(1))>14000){integer(0)=0;clear_projectiles(pool,100);}
+    const auto tier=signedWord(enemy().hp)>21000?0u:signedWord(enemy().hp)>14000?1u:2u;
+    if(tier==1&&signedWord(integer(1))>21000){integer(0)=0;clear_projectiles(pool,100);}else if(tier==2&&signedWord(integer(1))>14000){integer(0)=0;clear_projectiles(pool,100);}
     const auto flash=[&](bool burst){effect(burst?14u:12u,{{0,255,0}});effect_at(burst?14u:13u,{{0,255,0}},player.position.x,player.position.y);};
     const auto emit=[&](unsigned count,double spacing,std::uint64_t speed,std::uint64_t angle,bool absolute=false){ex_boss_late_timeline_emit(pool,{{16,0,{{0,255,0}},0,255,1,41},enemy().position.x,enemy().position.y,count,crt_sse2::bits(spacing),speed,angle,absolute?1u:0u,0},player,stage,random,precision,math);};
     const auto pair=[&](std::uint64_t speed0,std::uint64_t speed1){emit(16,0.392699081698725,speed0,0);emit(16,0.392699081698725,speed1,crt_sse2::bits(0.1963495408493625));};
@@ -17,16 +18,16 @@ inline void Engine::phase20_sanae(){
             auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[2])),m.constant(192.0)));value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[2])),m.constant(140.0)));b.behavior = 187;b.clearProtected = 1;
         }
     };
-    const auto step=remainder(integer(0),tier==0?300u:tier==1?440u:370u);
+    const auto step=signedRemainder(integer(0),tier==0?300u:tier==1?440u:370u);
     if(step==0)flash(false);else if(step==40)flash(true);
     else if(tier==0){if(step==60)lattice(0);else if(step==120)lattice(1);else if(step==180)pair(crt_sse2::bits(2.0),0x3ff0000000000000ull);else if(step==230)pair(crt_sse2::bits(1.75),crt_sse2::bits(0.75));else if(step==280)pair(crt_sse2::bits(1.5),crt_sse2::bits(0.5));}
     else if(tier==1){if(step==60)lattice(2);else if(step==280)lattice(3);else if(step==100||step==320)pair(crt_sse2::bits(2.0),0x3ff0000000000000ull);else if(step==160||step==380)pair(crt_sse2::bits(1.5),crt_sse2::bits(0.5));}
     else if(step==60)lattice(4);
     if(tier==2){
-        if(remainder(integer(0),80)==0){emit(5,1.2566370614359201,crt_sse2::bits(1.5),0);emit(5,1.2566370614359201,crt_sse2::bits(0.7),crt_sse2::bits(angle::pi));
+        if(signedRemainder(integer(0),80)==0){emit(5,1.2566370614359201,crt_sse2::bits(1.5),0);emit(5,1.2566370614359201,crt_sse2::bits(0.7),crt_sse2::bits(angle::pi));
             for(unsigned i=1;i<=2;++i){emit(5,1.2566370614359201,crt_sse2::bits(1.5),m.store(m.mul(m.integer(i),m.constant(0.04))));emit(5,1.2566370614359201,crt_sse2::bits(1.5),m.store(m.mul(m.integer(i),m.constant(-0.04))));emit(5,1.2566370614359201,crt_sse2::bits(0.7),m.store(m.add(m.mul(m.integer(i),m.constant(0.04)),m.constant(angle::pi))));emit(5,1.2566370614359201,crt_sse2::bits(0.7),m.store(m.add(m.mul(m.integer(i),m.constant(-0.04)),m.constant(angle::pi))));}
         }
-        if(remainder(integer(0),160)==0)emit(19,0.33069396353576846,crt_sse2::bits(2.0),crt_sse2::bits(angle::halfPi),true);
+        if(signedRemainder(integer(0),160)==0)emit(19,0.33069396353576846,crt_sse2::bits(2.0),crt_sse2::bits(angle::halfPi),true);
     }
     ++integer(0);integer(1)=enemy().hp;
 }

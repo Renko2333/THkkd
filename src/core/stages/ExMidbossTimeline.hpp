@@ -1,10 +1,10 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "core/stages/ExMidbossArithmetic.hpp"
 #include "core/stages/ExMidbossEmission.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/BossStageContext.hpp"
@@ -12,7 +12,6 @@
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
 inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
-    using namespace ex_midboss_detail;
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto boss=phase.boss_index;
     const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -44,7 +43,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             if(slot!=-1){auto& b=pool.bullets[slot];b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 109;b.clearProtected = 1;b.speed = 0;const auto side=random.integer_bits(1,precision,true);b.counters[0] = side;b.values[0] = b.counters[0]?crt_sse2::bits(angle::pi):0;b.values[1] = crt_sse2::bits(0.1);}
             enemy().animation = 0;
         }
-        if(signed_word(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.load(stage.reals[0]),m.constant(0.06)));if(remainder(stage.frame,300)==199)move_target();}
+        if(signedWord(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.load(stage.reals[0]),m.constant(0.06)));if(signedRemainder(stage.frame,300)==199)move_target();}
         break;
     case 2:
         if(stage.frame==200){target(110.0);services.beginAttack(60,8000,spells::LowTide);}
@@ -56,12 +55,12 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             if(slot!=-1){auto& b=pool.bullets[slot];b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 112;b.clearProtected = 1;b.values[0] = 0;}
             enemy().animation = 0;
         }
-        if(signed_word(stage.frame)>=300&&remainder(stage.frame,300)==299)move_target();
+        if(signedWord(stage.frame)>=300&&signedRemainder(stage.frame,300)==299)move_target();
         break;
     case 3:
         if(stage.frame==200){target(120.0);services.beginAttack(60,21000,spells::SaltMill);costume(3);}
         else if(stage.frame==260){stage.reals[0]=crt_sse2::bits(angle::halfPi);stage.reals[1]=0;stage.integers[0]=5;stage.integers[1]=255;stage.integers[2]=0;stage.integers[3]=5;enemy().animation = 0;}
-        if(signed_word(stage.frame)>=260){
+        if(signedWord(stage.frame)>=260){
             switch(stage.integers[0]){
             case 0:stage.integers[2]+=5;if(stage.integers[2]==255)stage.integers[0]=1;break;
             case 1:stage.integers[1]-=5;if(stage.integers[1]==0)stage.integers[0]=2;break;
@@ -77,7 +76,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
                 const auto x=m.store(m.add(m.mul(math.cosine(stage.reals[0]),m.constant(192.0)),m.constant(192.0)));
                 ex_midboss_emit(pool,{{second?2u:4u,second?1:2,{{stage.integers[1],stage.integers[2],stage.integers[3]}},second?2u:0u,255,0,41},x,crt_sse2::bits(second?-35.0:-8.0),1,0,speed_bits,crt_sse2::bits(angle::halfPi),1,0},player,stage,random,precision,math);
             };
-            emit(false);if(remainder(stage.frame,68)==0)emit(true);
+            emit(false);if(signedRemainder(stage.frame,68)==0)emit(true);
             stage.reals[0]=m.store(m.add(m.load(stage.reals[0]),m.constant(0.12)));
             stage.reals[1]=m.store(m.add(m.load(stage.reals[1]),m.constant(0.033)));
             stage.reals[2]=m.store(m.add(m.load(stage.reals[2]),m.constant(0.188)));

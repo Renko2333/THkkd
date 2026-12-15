@@ -1,5 +1,6 @@
 // 恢复 0x006415e0..0x00641b45，保留移动、退场、曲线推进和发射的原顺序。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
@@ -9,21 +10,18 @@ inline void update_sixth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto n = [](std::uint64_t bits) { return binary64(bits); };
-    const auto signed_word = [](std::uint32_t value) {
-        return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-    };
     auto displacement = multiply(n(enemy.parameters.values[2]), n(crt_sse2::bits(50.)), working);
     displacement.negative = !displacement.negative;
     enemy.position.x = to_binary64(add(n(enemy.position.x), displacement, working));
     enemy.position.y = to_binary64(add(multiply(functions.sine(enemy.parameters.values[1]), n(crt_sse2::bits(20.)), working),
         n(enemy.parameters.values[0]), working));
-    if (signed_word(enemy.age) > 100) {
+    if (signedWord(enemy.age) > 100) {
         const auto x = crt_sse2::real(enemy.position.x);
         if (x < -20. || x > 404.) enemy.active = 0;
     }
     enemy.parameters.values[1] = to_binary64(add(n(enemy.parameters.values[1]), n(enemy.parameters.values[2]), working));
     enemy.parameters.values[0] = to_binary64(add(n(enemy.parameters.values[0]), n(crt_sse2::bits(.4)), working));
-    const bool low = signed_word(parameters.difficulty) <= 1;
+    const bool low = signedWord(parameters.difficulty) <= 1;
     if (enemy.age == (low ? 76u : 36u)) {
         parameters.reals[0] = crt_sse2::bits(2.); parameters.reals[1] = crt_sse2::bits(.95);
         const auto difficulty = parameters.difficulty < 6 ? parameters.difficulty : 3;

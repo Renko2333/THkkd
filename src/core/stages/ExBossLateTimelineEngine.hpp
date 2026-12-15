@@ -1,10 +1,10 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExBossLateTimelineServices.hpp"
-#include "core/stages/ExBossLateTimelineArithmetic.hpp"
 #include "core/stages/ExBossLateTimelineEmission.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -21,6 +21,7 @@
 #include "core/player/ItemPool.hpp"
 #include "core/stages/ExBossLateTimelineColor.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
+using Number=binary_float::Number;
 struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;PlayerState& player;
     BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
@@ -35,7 +36,7 @@ struct Engine{
     Projectile& bullet(std::uint32_t slot){return links[slot];}
     std::uint32_t& integer(unsigned i){return stage.integers[i];}
     std::uint64_t& real(unsigned i){return stage.reals[i];}
-    std::int64_t frame(){return signed_word(stage.frame);}
+    std::int64_t frame(){return signedWord(stage.frame);}
     void reset(){stage.frame=0;}
     void costume(std::uint32_t kind){enemy().animation = kind;enemy().animationTicks = 0;enemy().animationFrame = 0;}
     void target(double y=80.0,double rate=40.0){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(y);enemy().parameters.values[2] = crt_sse2::bits(rate);enemy().parameters.values[3] = crt_sse2::bits(rate);}

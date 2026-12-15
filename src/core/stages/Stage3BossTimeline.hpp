@@ -1,5 +1,7 @@
 // 原692200..69414A完整十阶段，保留入口Boss槽缓存及时间轴直接发弹。
 #pragma once
+#include "simulation/stages/Selection.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -12,21 +14,20 @@
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
-#include "core/stages/Stage3BossTimelineArithmetic.hpp"
 namespace kaikeidou {
 inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BossStageContext& context,
     StageResourceContext& resources,
     Random& random,RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
     (void)player;(void)resources;(void)platform;
-    using namespace stage3_boss_timeline_detail;using Number=binary_float::Number;
+    using Number=binary_float::Number;
     const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
     const auto c=[](double value){return crt_sse2::bits(value);};
     const auto r=[&](std::uint64_t offset){return m.load(offset);};
     const auto w=[&](std::uint64_t& offset,Number value){offset = m.store(value);};
-    const auto pick=[&](std::array<std::uint32_t,6> values){return stage3_boss_timeline_pick_integer(stage.difficulty,values);};
-    const auto real=[&](std::array<std::uint64_t,6> values){return stage3_boss_timeline_pick_real(stage.difficulty,values);};
+    const auto pick=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(stage.difficulty,values);};
+    const auto real=[&](std::array<std::uint64_t,6> values){return selectRank<std::uint64_t>(stage.difficulty,values);};
     const auto effect_at=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,std::uint32_t red,std::uint32_t green,std::uint32_t blue){
         const auto color=services.color(red,green,blue);allocate_effect(effects,projectiles.sound_triggers,{kind,color,x,y});
     };
@@ -70,7 +71,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     case 5:
         if(stage.frame==1)move(50.0,50.0);
         else if(stage.frame==21){
-            const bool normal=signed_word(stage.difficulty)<=2;stage.integers[10]=normal?20u:220u;stage.integers[11]=normal?80u:50u;stage.integers[12]=normal?200u:10u;
+            const bool normal=signedWord(stage.difficulty)<=2;stage.integers[10]=normal?20u:220u;stage.integers[11]=normal?80u:50u;stage.integers[12]=normal?200u:10u;
             for(unsigned i=0;i<4;++i){const auto color=rgb();effect_at(10,i>=2?c(448.0):0,i%2?c(448.0):0,color[0],color[1],color[2]);}
             enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
         }else if(stage.frame==51){
@@ -78,7 +79,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             const auto hp=pick({{23000,23000,17000,17000,0,0}})*stage.bossHpMultiplier;services.beginAttack(50,hp,spells::Storm(stage.difficulty));enemy().behavior = 0;const auto color=rgb();effect(color[0],color[1],color[2]);
         }else if(stage.frame==60){stage.reals[0]=c(angle::halfPi);stage.reals[4]=0;stage.reals[1]=0;stage.reals[5]=0;stage.reals[2]=0;stage.reals[6]=0;stage.reals[3]=0;stage.reals[7]=0;
             stage.reals[10]=0;stage.reals[11]=0;stage.reals[12]=0;stage.reals[13]=0;stage.reals[14]=c(300.0);real20=c(angle::halfPi);
-        }else if(signed_word(stage.frame)>=61){
+        }else if(signedWord(stage.frame)>=61){
             auto value=math.sine(stage.reals[4]);stage.reals[0]=m.store(m.add(m.add(m.mul(value,m.constant(0.002)),m.constant(0.01)),m.load(stage.reals[0])));
             value=math.sine(stage.reals[6]);stage.reals[2]=m.store(m.mul(value,m.constant(200.0)));stage.reals[6]=m.store(m.add(m.load(stage.reals[6]),m.constant(0.0069)));
             value=math.sine(stage.reals[7]);stage.reals[3]=m.store(m.mul(value,m.constant(80.0)));stage.reals[7]=m.store(m.add(m.load(stage.reals[7]),m.constant(0.0028)));
@@ -93,7 +94,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
                 stage.reals[11]=m.store(m.add(m.load(stage.reals[11]),m.constant(difficulty<=1?0.0088:0.0095)));
                 value=math.sine(stage.reals[13]);stage.reals[12]=m.store(m.add(m.add(m.mul(value,m.constant(difficulty%2?25.0:20.0)),m.constant(difficulty==0?55.0:difficulty==1?45.0:difficulty==2?50.0:40.0)),m.load(stage.reals[14])));
                 stage.reals[13]=m.store(m.add(m.load(stage.reals[13]),m.constant(difficulty==0?0.0007:difficulty==1?0.011:0.013)));
-                if(difficulty==3&&remainder(stage.frame,90)==0){emit({10,0,{{255,16,0}},2,255,1,41},enemy().position.x,enemy().position.y,7,c(0.8975979010256572),c(1.3),real20,1,0);real20=m.store(m.sub(m.load(real20),m.constant(0.3)));}
+                if(difficulty==3&&signedRemainder(stage.frame,90)==0){emit({10,0,{{255,16,0}},2,255,1,41},enemy().position.x,enemy().position.y,7,c(0.8975979010256572),c(1.3),real20,1,0);real20=m.store(m.sub(m.load(real20),m.constant(0.3)));}
             }
             if(stage.frame==61){
                 for(std::uint32_t i=0;i<=4;++i)for(std::uint32_t j=0;j<=6;++j)for(std::uint32_t k=0;k<6;++k){
@@ -125,12 +126,12 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         else if(stage.frame==101){
 
             services.beginAttack(50,26000,spells::Biwa(stage.difficulty));enemy().behavior = 0;enemy().position.x = c(192.0);enemy().position.y = c(140.0);stage.integers[0]=pick({{160,100,80,65,0,0}});stage.integers[1]=pick({{8,10,13,13,0,0}});stage.integers[3]=0;
-        }else if(signed_word(stage.frame)>=130){
-            if(remainder(stage.frame,5)==0)for(unsigned side=0;side<2;++side)for(unsigned position=0;position<3;++position){
+        }else if(signedWord(stage.frame)>=130){
+            if(signedRemainder(stage.frame,5)==0)for(unsigned side=0;side<2;++side)for(unsigned position=0;position<3;++position){
                 auto x=side?m.add(m.constant(192.0),m.load(stage.reals[1])):m.sub(m.constant(192.0),m.load(stage.reals[1]));if(position==0)x=m.sub(x,m.constant(30.0));else if(position==2)x=m.add(x,m.constant(30.0));
                 emit({14,2,{{255,255,255}},0,255,0,41},m.store(x),c(-8.0),1,0,c(5.5),c(angle::halfPi),1,0);
             }
-            if(remainder(stage.frame,20)==0)stage.integers[2]=random.integer_bits(255,precision,true);
+            if(signedRemainder(stage.frame,20)==0)stage.integers[2]=random.integer_bits(255,precision,true);
             if(stage.frame==200){
                 stage.reals[0]=c(-260.0);
                 for(unsigned side=0;side<2;++side){
@@ -141,9 +142,9 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
                 }
             }
             stage.reals[0]=m.store(m.mul(m.load(stage.reals[0]),m.constant(0.995)));
-            if(signed_word(stage.frame)>signed_word(stage.integers[0]+40u)){
-                if(stage.integers[3]==0&&remainder(stage.frame,stage.integers[0])==0){stage.integers[3]=1;effect(255,255,255);}
-                else if(remainder(stage.frame,stage.integers[0])==40){const auto spacing=stage3_initial_turn_rate(stage.integers[1],bits);emit({12,3,{{0,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,stage.integers[1],spacing,c(1.5),0,0,50);}
+            if(signedWord(stage.frame)>signedWord(stage.integers[0]+40u)){
+                if(stage.integers[3]==0&&signedRemainder(stage.frame,stage.integers[0])==0){stage.integers[3]=1;effect(255,255,255);}
+                else if(signedRemainder(stage.frame,stage.integers[0])==40){const auto spacing=stage3_initial_turn_rate(stage.integers[1],bits);emit({12,3,{{0,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,stage.integers[1],spacing,c(1.5),0,0,50);}
             }
         }break;
     case 8:if(stage.frame==32)services.retire_boss(0);else if(stage.frame==196)services.dialog(6);break;

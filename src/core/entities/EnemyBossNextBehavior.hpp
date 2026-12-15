@@ -1,5 +1,6 @@
 // 完整恢复61F360与63F4E0，保留32位门槛回绕、颜色回调前坐标缓存和原发射参数。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/shared/EffectPool.hpp"
@@ -19,9 +20,8 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
     std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,
     RandomPrecision precision,GameMath& math,BossStageServices& services){
     using namespace binary_float;const auto working=static_cast<unsigned>(precision);
-    const auto signed_word=[](std::uint32_t value){return value>>31?std::int64_t(value)-0x100000000ll:std::int64_t(value);};
     const auto age=enemy.age,threshold=parameters.integers[1]+40u;
-    if(signed_word(age)<signed_word(threshold)){
+    if(signedWord(age)<signedWord(threshold)){
         if(age==parameters.integers[1]){
             const auto y=options_detail::stored_bits(enemy.position.y),x=options_detail::stored_bits(enemy.position.x);
             const auto color=services.color(0,0,255);
@@ -34,8 +34,8 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
         return;
     }
     if(age==threshold)enemy.animation = 0;
-    const auto remainder=signed_word(age)%140;
-    if(remainder!=0&&remainder!=12&&remainder!=24&&!(signed_word(parameters.difficulty)>=2&&(remainder==36||remainder==48)))return;
+    const auto remainder=signedWord(age)%140;
+    if(remainder!=0&&remainder!=12&&remainder!=24&&!(signedWord(parameters.difficulty)>=2&&(remainder==36||remainder==48)))return;
     if(remainder==0){
         const auto sub=[&](Number a,Number b){b.negative=!b.negative;return to_binary64(add(a,b,working));};
         const auto dx=sub(binary64(player_x),binary64(enemy.position.x)),dy=sub(binary64(player_y),binary64(enemy.position.y));

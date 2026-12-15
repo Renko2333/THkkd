@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/menu/TitleState.hpp"
 #include "core/frontend/MenuTitleReturnServices.hpp"
@@ -89,9 +90,9 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContex
         r.speed = m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.1))), m.load(crt_sse2::bits(20.0))));
         r.acceleration = crt_sse2::bits(-0.8);
         value = api.platform_random(314);
-        r.angle = integer_bits(static_cast<std::uint32_t>(music_presentation_detail::signed_word(value) / 100));
+        r.angle = integer_bits(static_cast<std::uint32_t>(signedWord(value) / 100));
         value = api.platform_random(120);
-        const auto quotient = static_cast<std::uint32_t>(music_presentation_detail::signed_word(value) / 2000);
+        const auto quotient = static_cast<std::uint32_t>(signedWord(value) / 2000);
         r.rotation = m.store(m.add(m.integer(quotient), m.load(crt_sse2::bits(0.03))));
         r.settled = 0;
     }

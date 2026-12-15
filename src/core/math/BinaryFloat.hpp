@@ -140,6 +140,23 @@ inline Number add(Number number, Number one, unsigned precision) {
     number.mantissa = result.high;
     return rounded(number, result.low, precision);
 }
+
+inline Number subtract(Number a, Number b, unsigned precision) {
+    b.negative = !b.negative;
+    return add(a, b, precision);
+}
+inline int compare(Number a, Number b) {
+    if (!a.mantissa && !b.mantissa) return 0;
+    if (!a.mantissa) return b.negative ? 1 : -1;
+    if (!b.mantissa) return a.negative ? -1 : 1;
+    if (a.negative != b.negative) return a.negative ? -1 : 1;
+    const int order = a.exponent != b.exponent ? (a.exponent < b.exponent ? -1 : 1) :
+                      a.mantissa == b.mantissa ? 0 : (a.mantissa < b.mantissa ? -1 : 1);
+    return a.negative ? -order : order;
+}
+inline bool greater(Number a, Number b) { return compare(a,b)>0; }
+inline bool less(Number a, Number b) { return compare(a,b)<0; }
+
 inline std::uint64_t to_binary64(Number number) {
     const auto sign = std::uint64_t(number.negative) << 63;
     if (!number.mantissa) return sign;

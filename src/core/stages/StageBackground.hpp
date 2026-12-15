@@ -1,5 +1,6 @@
 // 完整610020背景更新、65F590视口偏移与42F870矩阵构造。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -15,7 +16,6 @@ inline void update_stage_background(StageResourceContext& c,const StageState& li
     const std::uint32_t& frame,const PlayerState& player,Random& random,RandomPrecision precision,
     GameMath& math,StageBackgroundServices& services){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
-    const auto signed_word=[](std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:std::int64_t(v);};
     const auto q=[&](unsigned i){return m.load(c.reals[i]);};
     const auto sum=[&](unsigned i,double amount){c.reals[i]=m.store(m.add(q(i),m.constant(amount)));};
     const auto sub=[&](unsigned i,double amount){c.reals[i]=m.store(m.sub(q(i),m.constant(amount)));};
@@ -42,9 +42,9 @@ inline void update_stage_background(StageResourceContext& c,const StageState& li
         else{c.integers[0]=2;c.integers[1]=1920;services.movie_pause(c.handles[4],0);}break;}
     case 3:
         if(life.boss_state==2)sine(1,2);
-        else if(c.part==0&&signed_word(frame)>=450&&signed_word(frame)<=949){
+        else if(c.part==0&&signedWord(frame)>=450&&signedWord(frame)<=949){
             c.reals[0]=m.store(m.sub(q(0),divide(integer(frame-450u),m.constant(2500.),bits)));
-        }else if(signed_word(frame)>=950&&crt_sse2::real(c.reals[0])>-1552.)sub(0,.2);
+        }else if(signedWord(frame)>=950&&crt_sse2::real(c.reals[0])>-1552.)sub(0,.2);
         break;
     case 4:viewport(5,6);break;
     case 5:
@@ -60,7 +60,7 @@ inline void update_stage_background(StageResourceContext& c,const StageState& li
         }break;
     case 6:
         if(life.boss_state==2)orbit();
-        else if(signed_word(c.part)<=1&&signed_word(life.subphase)<=3){
+        else if(signedWord(c.part)<=1&&signedWord(life.subphase)<=3){
             for(unsigned i=0;i<2;++i){if(crt_sse2::real(c.reals[i])<768.)sum(i,1.2);
                 else{sub(i,1536.);c.integers[i]=0u-random.integer_bits(300,precision,true);}}
             c.integers[2]-=1;

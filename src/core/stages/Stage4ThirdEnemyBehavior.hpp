@@ -1,38 +1,39 @@
 // 原敌69..72；按原顺序保留signed除法、移动前缀、环上双点发射及原配置53。
 #pragma once
+#include "simulation/stages/Selection.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage4ThirdArithmetic.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
     StageState& p,Random& random,RandomPrecision precision,GameMath& math){
-    using namespace stage4_third_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+    const PreciseMath m{static_cast<unsigned>(precision)};
     const auto q=[&](std::uint64_t offset){return m.load(offset);};
     const auto put=[&](std::uint64_t& offset,binary_float::Number value){offset = m.store(value);};
-    const auto age=[&](){return signed_word(e.age);};
+    const auto age=[&](){return signedWord(e.age);};
     const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint64_t x,std::uint64_t y,
         std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t config){
         emit_projectiles(pool,{{kind,0,color,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,config},px,py,p,random,precision,math);
     };
     if(behavior==69){
-        if(!remainder(e.age,e.parameters.counters[0])){
+        if(!signedRemainder(e.age,e.parameters.counters[0])){
             const auto angle=e.parameters.values[0];
-            const auto spacing=stage4_third_pick_real(p.difficulty,{{0,crt_sse2::bits(angle::halfPi),crt_sse2::bits(angle::quarterPi),crt_sse2::bits(angle::quarterPi),0,0}});
-            const auto count=stage4_third_pick_integer(p.difficulty,{{1,3,5,5,0,0}});
+            const auto spacing=selectRank<std::uint64_t>(p.difficulty,{{0,crt_sse2::bits(angle::halfPi),crt_sse2::bits(angle::quarterPi),crt_sse2::bits(angle::quarterPi),0,0}});
+            const auto count=selectRank<std::uint32_t>(p.difficulty,{{1,3,5,5,0,0}});
             emit(2,{{210,16,230}},2,e.position.x,e.position.y,count,spacing,crt_sse2::bits(1.2),angle,1,0);
         }
-        if(signed_word(p.frame)>=3300){
+        if(signedWord(p.frame)>=3300){
             if(crt_sse2::real(e.position.x)<192.){put(e.position.x,m.sub(q(e.position.x),m.constant(0.5)));if(crt_sse2::real(e.position.x)< -30.)e.active = 0;}
             else{put(e.position.x,m.add(q(e.position.x),m.constant(0.5)));if(crt_sse2::real(e.position.x)>414.)e.active = 0;}
-        }else e.position.y = stage4_third_approach(e.position.y,py,crt_sse2::bits(100.0),m.precision);
+        }else e.position.y = easeToward(e.position.y,py,crt_sse2::bits(100.0),m.precision);
         return;
     }
     if(behavior==70){
-        const auto cycle=remainder(e.age,e.parameters.counters[0]);
+        const auto cycle=signedRemainder(e.age,e.parameters.counters[0]);
         if(cycle<=30){if(cycle%10==0&&e.parameters.counters[1]==1)emit(10,{{255,255,0}},0,e.position.x,e.position.y,1,0,e.parameters.values[2],0,0,0);}
         else{put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));}
         if(crt_sse2::real(e.position.x)< -30.||crt_sse2::real(e.position.x)>414.)e.active = 0;
@@ -40,8 +41,8 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
     }
     if(behavior==71){
         put(e.position.y,m.add(m.add(m.load(crt_sse2::bits(1.)),q(e.parameters.values[0])),q(e.position.y)));put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.constant(0.97)));
-        if(!remainder(e.age,e.parameters.counters[0])&&age()<418){
-            const auto count=stage4_third_pick_integer(p.difficulty,{{1,2,3,3,0,0}});
+        if(!signedRemainder(e.age,e.parameters.counters[0])&&age()<418){
+            const auto count=selectRank<std::uint32_t>(p.difficulty,{{1,2,3,3,0,0}});
             emit(0,{{255,0,0}},0,e.position.x,e.position.y,count,crt_sse2::bits(0.32),crt_sse2::bits(2.0),crt_sse2::bits(angle::pi),0,51);
         }
         if(crt_sse2::real(e.position.y)>478.)e.active = 0;
@@ -50,7 +51,7 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
     if(behavior==72){
         if(age()<=100){put(e.position.x,m.add(m.mul(q(e.parameters.values[1]),m.constant(50.0)),q(e.position.x)));put(e.position.y,m.add(q(e.position.y),m.constant(1.4)));}
         else if(age()>=160&&age()<=1200){
-            if(!remainder(e.age,e.parameters.counters[0])){
+            if(!signedRemainder(e.age,e.parameters.counters[0])){
                 for(unsigned side=0;side<2;++side){
                     const auto angle=[&](){return side?m.store(m.add(q(e.parameters.values[0]),m.constant(angle::pi))):e.parameters.values[0];};
                     const auto sine=math.sine(angle());const auto y=m.store(m.add(m.mul(sine,m.constant(64.0)),q(e.position.y)));

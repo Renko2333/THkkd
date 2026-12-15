@@ -1,18 +1,19 @@
 // 四面后半段676B70..6772E6；池满仍推进横向出敌游标，保留选择器调用顺序。
 #pragma once
+#include "simulation/stages/Selection.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
-#include "core/stages/Stage4ThirdArithmetic.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
 inline void stage4_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random&,GameMath&,RandomPrecision precision){
-    using namespace stage4_third_detail;const PreciseMath m{static_cast<unsigned>(precision)};
-    const auto pick=[&](std::array<std::uint32_t,6> values){return stage4_third_pick_integer(stage.difficulty,values);};
+    const PreciseMath m{static_cast<unsigned>(precision)};
+    const auto pick=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(stage.difficulty,values);};
     const auto spawn=[&]()->Enemy*{const auto index=allocate_enemy(enemies);return index<0?nullptr:&enemies.enemies[static_cast<std::size_t>(index)];};
     const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = hp;e.drops = items;e.behavior = behavior;};
-    const auto frame=signed_word(stage.frame);
+    const auto frame=signedWord(stage.frame);
     if(stage.frame==50){
         for(std::int32_t side=-1;side<=1;side+=2)if(auto* e=spawn()){
             header(*e,5,8000,1,69);e->position.x = m.store(m.integer(static_cast<std::uint32_t>(side*185+192)));e->position.y = crt_sse2::bits(-30.0);

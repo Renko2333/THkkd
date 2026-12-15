@@ -2,7 +2,6 @@
 #pragma once
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage5BossEarlyArithmetic.hpp"
 namespace kaikeidou { namespace stage5_boss_early_detail {
 struct EnemyPhase {std::uint64_t x,y,b8_target,b8_divisor,c0_target,c0_divisor;std::uint32_t event_age,next_state;std::uint64_t reset_b8,reset_c0;bool spawn;};
 inline constexpr std::array<EnemyPhase,20> enemy_phases{{

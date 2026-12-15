@@ -1,5 +1,4 @@
 #pragma once
-#include "core/stages/Stage6BossTimelineArithmetic.hpp"
 namespace kaikeidou {
 inline void ex_boss_middle_timeline_color(ProjectilePools& pool,std::uint32_t slot,std::uint32_t r,std::uint32_t g,std::uint32_t b){
     ProjectileLinks links(pool);auto& view=links[slot];view.color[0] = r;view.color[1] = g;view.color[2] = b;

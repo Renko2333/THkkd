@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
@@ -10,11 +11,11 @@ inline void Engine::phase13(){
         auto& s=pool.secondary[1];s.active = 1;pool.sound_triggers[18]=1;s.values[0] = crt_sse2::bits(1.2566370614359201);s.values[1] = crt_sse2::bits(280.0);s.values[2] = crt_sse2::bits(0.0062);s.values[3] = 0;
         auto value=math.cosine(s.values[0]);s.position.x = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(192.0)));value=math.sine(s.values[0]);s.position.y = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(90.0)));
         s.radius = crt_sse2::bits(800.0);s.targetRadius = crt_sse2::bits(80.0);s.color[0] = crt_sse2::bits(0.9);s.color[1] = crt_sse2::bits(0.2);s.color[2] = crt_sse2::bits(0.7);s.behavior = 158;s.touching = 0;s.phase = 0;costume(3);
-    }else if(who==1&&frame()>=60&&frame()<=210&&remainder(stage.frame,10)==0){
+    }else if(who==1&&frame()>=60&&frame()<=210&&signedRemainder(stage.frame,10)==0){
         const auto index=stage.frame/10u-6u;const auto angle=m.store(m.add(m.mul(m.integer(index),m.constant(0.392699081698725)),m.constant(angle::halfPi)));auto& s=pool.secondary[index];s.active = 1;pool.sound_triggers[18]=1;
         auto value=math.cosine(angle);s.position.x = m.store(m.add(m.mul(value,m.constant(150.0)),m.constant(192.0)));value=math.sine(angle);s.position.y = m.store(m.add(m.mul(value,m.constant(150.0)),m.constant(224.0)));
         s.radius = crt_sse2::bits(800.0);s.targetRadius = crt_sse2::bits(20.0);s.color[0] = crt_sse2::bits(0.5);s.color[1] = crt_sse2::bits(0.5);s.color[2] = crt_sse2::bits(0.5);s.behavior = 163;s.touching = 0;s.phase = 0;s.counters[0] = 0;if(stage.frame==60)costume(3);
-    }else if(who==2&&frame()>=60&&frame()<=198&&remainder(stage.frame,6)==0){
+    }else if(who==2&&frame()>=60&&frame()<=198&&signedRemainder(stage.frame,6)==0){
         const auto index=stage.frame/6u-10u;const auto angle=m.store(m.sub(m.mul(m.integer(index),m.constant(0.26179938779915)),m.constant(0.5235987755983)));auto& s=pool.secondary[index];s.active = 1;pool.sound_triggers[18]=1;
         s.values[0] = angle;s.values[1] = crt_sse2::bits(65.0);s.values[2] = s.values[0];s.values[3] = s.values[1];s.values[4] = crt_sse2::bits(100.0);s.values[5] = crt_sse2::bits(100.0);
         auto value=math.cosine(s.values[0]);s.position.x = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(192.0)));value=math.sine(s.values[0]);s.position.y = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(224.0)));

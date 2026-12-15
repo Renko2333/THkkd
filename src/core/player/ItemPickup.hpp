@@ -1,5 +1,6 @@
 // 恢复完整 0x0065a180..0x0065a928 道具拾取，按槽序奖励后清空，再统一结算资源。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/player/PlayerOptions.hpp"
@@ -19,9 +20,7 @@ struct ItemPickupServices {
     }
 };
 namespace item_pickup_detail {
-inline std::int64_t signed_word(std::uint32_t value) {
-    return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-}
+
 inline double real(std::uint64_t bits) { double result; std::memcpy(&result, &bits, 8); return result; }
 inline std::uint32_t power_level(std::uint32_t power, unsigned precision) {
     using namespace binary_float;
@@ -40,7 +39,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
     ItemPickupServices& services) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const auto signed_value = item_pickup_detail::signed_word;
+
     const auto before = item_pickup_detail::power_level(player.power, working);
     const auto add_secondary = [&](std::uint64_t increment, bool clamp) {
         context.playerBubbleRadius = to_binary64(add(binary64(context.playerBubbleRadius), binary64(increment), working));
@@ -58,7 +57,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
         context.pattern_integer_3 += 3u;
     };
     for (auto& item : pool.items) {
-        if (signed_value(item.active) < 1) continue;
+        if (signedWord(item.active) < 1) continue;
         auto opposite_x = binary64(player.position.x); opposite_x.negative = !opposite_x.negative;
         const auto dx = binary64(to_binary64(add(binary64(item.position.x), opposite_x, working)));
         auto opposite_y = binary64(player.position.y); opposite_y.negative = !opposite_y.negative;
@@ -121,20 +120,20 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
         }
         item.active = 0;
     }
-    if (signed_value(player.power) > 400) player.power = 400;
+    if (signedWord(player.power) > 400) player.power = 400;
     const auto after = item_pickup_detail::power_level(player.power, working);
-    if (signed_value(after - before) > 0) {
+    if (signedWord(after - before) > 0) {
         services.reset_options(options, player, {context.character, context.weapon}, before, after);
         sounds[15] = 1;
     }
-    if (signed_value(player.hydrogen) >= 384) {
+    if (signedWord(player.hydrogen) >= 384) {
         player.hydrogen = player.hydrogen - (384u - player.startingHydrogen);
-        if (signed_value(player.bombs) < 8) { player.bombs = player.bombs + 1u; sounds[17] = 1; }
+        if (signedWord(player.bombs) < 8) { player.bombs = player.bombs + 1u; sounds[17] = 1; }
     }
-    if (signed_value(player.oxygen) >= 64) {
+    if (signedWord(player.oxygen) >= 64) {
         player.oxygen = player.oxygen - 64u;
-        if (signed_value(player.lives) < 8) { player.lives = player.lives + 1u; sounds[16] = 1; }
+        if (signedWord(player.lives) < 8) { player.lives = player.lives + 1u; sounds[16] = 1; }
     }
-    if (signed_value(player.score) > 999999999 || signed_value(player.score) < 0) player.score = 999999999;
+    if (signedWord(player.score) > 999999999 || signedWord(player.score) < 0) player.score = 999999999;
 }
 }

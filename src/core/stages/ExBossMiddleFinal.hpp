@@ -1,5 +1,7 @@
 // EX关底9..15的17个普通/次弹行为；保留固定槽读取及缓存敌索引。
 #pragma once
+#include "core/math/FiniteSqrt.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -7,12 +9,11 @@
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/ExBossMiddleFinalArithmetic.hpp"
 #include "core/stages/ExBossMiddleFinalEmitter.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const StageState& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,GameMath& math){
- using namespace ex_boss_middle_final_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+ const PreciseMath m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==147||behavior==158||behavior==163||behavior==166;
 
  const auto c=[](double a){return a;};
@@ -25,7 +26,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
   if(behavior==147){
    const auto dx=m.store(m.sub(m.load(player.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));
    if(crt_sse2::real(b.values[0])<c(0.01))b.values[0] = m.store(m.add(m.load(b.values[0]),m.constant(1e-06)));
-   auto distance=ex_boss_middle_final_sqrt(m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy)))),m.precision);const auto speed=m.store(m.mul(distance,m.load(b.values[0])));
+   auto distance=finite_square_root(m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy)))),m.precision);const auto speed=m.store(m.mul(distance,m.load(b.values[0])));
    auto trig=math.cosine(angle);b.position.x = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.x)));trig=math.sine(angle);b.position.y = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.y)));return;
   }
   if(behavior==163){
@@ -62,7 +63,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
   }
   position();return;
  }
- if(behavior==150){const auto dx=m.store(m.sub(m.load(zero.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(zero.position.y),m.load(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));const auto distance=ex_boss_middle_final_sqrt(m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy)))),m.precision);const auto speed=m.store(m.mul(distance,m.constant(0.01)));auto trig=math.cosine(angle);b.position.x = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.x)));trig=math.sine(angle);b.position.y = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.y)));return;}
+ if(behavior==150){const auto dx=m.store(m.sub(m.load(zero.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(zero.position.y),m.load(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));const auto distance=finite_square_root(m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy)))),m.precision);const auto speed=m.store(m.mul(distance,m.constant(0.01)));auto trig=math.cosine(angle);b.position.x = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.x)));trig=math.sine(angle);b.position.y = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.y)));return;}
  if(behavior==152||behavior==153){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));
   if(behavior==152){if(crt_sse2::real(b.position.x)>=c(392.0))b.position.x = m.store(m.sub(m.load(b.position.x),m.constant(400.0)));}else if(crt_sse2::real(b.position.x)<=c(-8.0))b.position.x = m.store(m.add(m.load(b.position.x),m.constant(400.0)));
   if(crt_sse2::real(b.position.y)>c(464.0))b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];return;
@@ -78,7 +79,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
   else if(behavior==165){b.values[0] = m.store(m.sub(m.load(b.values[0]),m.constant(0.006)));b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(0.75)));if(crt_sse2::real(b.values[1])>c(300.0))b.state = 0;}return;
  }
  if(behavior==157){auto trig=math.cosine(m.store(m.add(m.load(p.reals[0]),m.load(b.values[0]))));b.position.x = m.store(m.add(m.mul(trig,m.load(p.reals[1])),m.load(b.position.x)));trig=math.sine(m.store(m.add(m.load(p.reals[0]),m.load(b.values[0]))));b.position.y = m.store(m.add(m.mul(trig,m.load(p.reals[1])),m.load(b.position.y)));if(b.age==420)b.state = 0;return;}
- if(behavior==164){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));if(signed_word(b.age)<=50){b.velocity.x = m.store(m.mul(m.load(b.velocity.x),m.constant(0.97)));b.velocity.y = m.store(m.mul(m.load(b.velocity.y),m.constant(0.97)));return;}
+ if(behavior==164){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));if(signedWord(b.age)<=50){b.velocity.x = m.store(m.mul(m.load(b.velocity.x),m.constant(0.97)));b.velocity.y = m.store(m.mul(m.load(b.velocity.y),m.constant(0.97)));return;}
   if(crt_sse2::real(b.velocity.y)>=0.){if(crt_sse2::real(b.position.y)>c(480.0))b.state = 0;}else if(crt_sse2::real(b.position.y)<c(-32.0))b.state = 0;
   if(crt_sse2::real(b.velocity.x)>=0.){if(crt_sse2::real(b.position.x)>c(416.0))b.state = 0;}else if(crt_sse2::real(b.position.x)<c(-32.0))b.state = 0;return;
  }

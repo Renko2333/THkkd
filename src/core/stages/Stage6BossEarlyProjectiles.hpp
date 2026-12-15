@@ -1,17 +1,19 @@
 // 六面关底普通弹93..99；每个原浮点存回与服务后读取分别保留。
 #pragma once
+#include "core/math/FiniteSqrt.hpp"
+#include "simulation/stages/Selection.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage6BossEarlyArithmetic.hpp"
 #include "core/stages/Stage6BossEarlyEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,
  StageState& p,Random& random,RandomPrecision precision,GameMath& math){
- using namespace stage6_boss_early_detail;const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
+ const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
 
- const auto selector=[&](){return stage6_boss_early_pick_real(p.difficulty,{{crt_sse2::bits(0.7),crt_sse2::bits(0.8),crt_sse2::bits(0.9),0x3ff0000000000000ull,0,0}});};
+ const auto selector=[&](){return selectRank<std::uint64_t>(p.difficulty,{{crt_sse2::bits(0.7),crt_sse2::bits(0.8),crt_sse2::bits(0.9),0x3ff0000000000000ull,0,0}});};
  const auto random_shot=[&](bool green){
   const auto position_angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
   const auto direction=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
@@ -24,22 +26,22 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
  if(behavior==93){
   const auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(b.position.x)));
   const auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(b.position.y)));b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[2])));
-  if(signed_word(b.age)<=60){b.values[1] = m.store(m.mul(m.load(b.values[1]),m.constant(0.97)));b.values[2] = m.store(m.mul(m.load(b.values[2]),m.constant(0.99)));}
+  if(signedWord(b.age)<=60){b.values[1] = m.store(m.mul(m.load(b.values[1]),m.constant(0.97)));b.values[2] = m.store(m.mul(m.load(b.values[2]),m.constant(0.99)));}
   else{b.values[1] = easeToward(b.values[1],crt_sse2::bits(4.0),crt_sse2::bits(40.0),m.precision);b.values[2] = m.store(m.mul(m.load(b.values[2]),m.constant(0.99)));}
-  if(remainder(b.age,p.integers[2])==0)random_shot(false);if(remainder(b.age,p.integers[4])==0)random_shot(false);
+  if(signedRemainder(b.age,p.integers[2])==0)random_shot(false);if(signedRemainder(b.age,p.integers[4])==0)random_shot(false);
   if(crt_sse2::real(b.position.x)<-80.||crt_sse2::real(b.position.x)>464.||crt_sse2::real(b.position.y)<-80.||crt_sse2::real(b.position.y)>528.)b.state = 0;return;
  }
  if(behavior==94){
-  if(signed_word(b.age)<=60){const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[0])),m.constant(192.0)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[0])),m.constant(224.0)));b.values[0] = easeToward(b.values[0],b.values[1],crt_sse2::bits(20.0),m.precision);}
+  if(signedWord(b.age)<=60){const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[0])),m.constant(192.0)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[0])),m.constant(224.0)));b.values[0] = easeToward(b.values[0],b.values[1],crt_sse2::bits(20.0),m.precision);}
   else{const auto cosine=math.cosine(b.values[4]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.constant(192.0)));const auto sine=math.sine(b.values[4]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.constant(224.0)));b.values[4] = m.store(m.add(m.load(b.values[4]),m.load(b.values[2])));b.values[2] = easeToward(b.values[2],b.values[3],crt_sse2::bits(40.0),m.precision);}
-  if(remainder(b.age,p.integers[2])==0)random_shot(false);if(remainder(b.age,p.integers[3])==0)random_shot(false);return;
+  if(signedRemainder(b.age,p.integers[2])==0)random_shot(false);if(signedRemainder(b.age,p.integers[3])==0)random_shot(false);return;
  }
  if(behavior==95){
-  if(signed_word(b.age)<=59){b.position.x = easeToward(b.position.x,b.values[0],crt_sse2::bits(20.0),m.precision);b.position.y = easeToward(b.position.y,b.values[1],crt_sse2::bits(20.0),m.precision);return;}
-  if(remainder(b.age,p.integers[2])==0||remainder(b.age,p.integers[3])==0){const bool blue=b.counters[0]==0;const auto angle=b.values[2],speed=b.values[4],y=b.position.y,x=b.position.x;stage6_boss_early_emit(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,angle,1,96},player,p,random,precision,math);}
+  if(signedWord(b.age)<=59){b.position.x = easeToward(b.position.x,b.values[0],crt_sse2::bits(20.0),m.precision);b.position.y = easeToward(b.position.y,b.values[1],crt_sse2::bits(20.0),m.precision);return;}
+  if(signedRemainder(b.age,p.integers[2])==0||signedRemainder(b.age,p.integers[3])==0){const bool blue=b.counters[0]==0;const auto angle=b.values[2],speed=b.values[4],y=b.position.y,x=b.position.x;stage6_boss_early_emit(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,angle,1,96},player,p,random,precision,math);}
   b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[3])));if(b.age!=200)return;
   const auto offset=crt_sse2::bits(random.integer_bits(1,precision,true)?0.9:-0.9);
-  for(std::uint32_t i=0;signed_word(i)<=signed_word(p.integers[5]);++i){
+  for(std::uint32_t i=0;signedWord(i)<=signedWord(p.integers[5]);++i){
    const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));const bool blue=b.counters[0]==0;
    const auto direction=m.store(m.add(m.load(angle),m.load(offset)));const auto selected=selector();const auto speed=m.store(m.mul(m.load(selected),m.load(p.reals[0])));
    const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.constant(40.0)),m.load(b.position.y)));const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.constant(40.0)),m.load(b.position.x)));
@@ -49,8 +51,8 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   remove_projectile(pool,index,100);return;
  }
  if(behavior==96){
-  if(signed_word(b.age)>=signed_word(b.counters[1])){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));}
-  else if(signed_word(b.age)>=signed_word(b.counters[0])){
+  if(signedWord(b.age)>=signedWord(b.counters[1])){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));}
+  else if(signedWord(b.age)>=signedWord(b.counters[0])){
    if(b.age==b.counters[0]){const auto x=selector();b.velocity.x = m.store(m.mul(m.load(x),m.load(b.velocity.x)));const auto y=selector();b.velocity.y = m.store(m.mul(m.load(y),m.load(b.velocity.y)));}
    const auto factor=m.store(m.div(m.integer(b.age-b.counters[0]),m.integer(b.counters[1]-b.counters[0])));b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.load(factor)),m.load(b.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.load(factor)),m.load(b.position.y)));
   }else{b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.load(b.values[0])),m.load(b.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.load(b.values[0])),m.load(b.position.y)));b.values[0] = m.store(m.mul(m.load(b.values[0]),m.load(p.reals[1])));}
@@ -59,15 +61,15 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
  if(behavior==97){
   const auto x_angle=m.store(m.add(m.load(p.reals[1]),m.load(b.values[1])));const auto cosine=math.cosine(x_angle);b.position.x = m.store(m.add(m.mul(cosine,m.constant(140.0)),m.constant(192.0)));
   const auto base=m.add(m.load(p.reals[1]),m.load(b.values[1]));const auto y_angle=m.store(m.add(base,base));const auto sine=math.sine(y_angle);b.position.y = m.store(m.add(m.mul(sine,m.constant(80.0)),m.constant(130.0)));
-  if(remainder(b.age,p.integers[2])==0)random_shot(false);if(remainder(b.age,p.integers[3])==0)random_shot(false);return;
+  if(signedRemainder(b.age,p.integers[2])==0)random_shot(false);if(signedRemainder(b.age,p.integers[3])==0)random_shot(false);return;
  }
  if(behavior==98){
   const auto dx=m.store(m.sub(m.load(player.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));
-  const auto distance2=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));const auto root=stage6_boss_early_sqrt(distance2,m.precision);const auto speed=m.store(m.mul(root,m.constant(0.007)));
+  const auto distance2=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));const auto root=finite_square_root(distance2,m.precision);const auto speed=m.store(m.mul(root,m.constant(0.007)));
   const auto cosine=math.cosine(angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(speed)),m.load(b.position.x)));const auto sine=math.sine(angle);b.position.y = m.store(m.add(m.mul(sine,m.load(speed)),m.load(b.position.y)));
-  if(p.difficulty==0)return;if(remainder(b.age,p.integers[2])==0)random_shot(true);if(remainder(b.age,p.integers[3])==0)random_shot(true);return;
+  if(p.difficulty==0)return;if(signedRemainder(b.age,p.integers[2])==0)random_shot(true);if(signedRemainder(b.age,p.integers[3])==0)random_shot(true);return;
  }
- if(behavior==99){b.position.x = easeToward(b.position.x,b.values[0],b.values[1],m.precision);if(compare(m.integer(b.age),m.load(b.values[2]))==0)remove_projectile(pool,index,100);const auto absolute=stage6_boss_early_absolute(m.store(m.sub(m.load(b.position.x),m.load(b.values[0]))));if(crt_sse2::real(absolute)<=30.)b.color = {255,0,0};return;}
+ if(behavior==99){b.position.x = easeToward(b.position.x,b.values[0],b.values[1],m.precision);if(compare(m.integer(b.age),m.load(b.values[2]))==0)remove_projectile(pool,index,100);const auto absolute=magnitudeBits(m.store(m.sub(m.load(b.position.x),m.load(b.values[0]))));if(crt_sse2::real(absolute)<=30.)b.color = {255,0,0};return;}
  THKKD_THROW((std::out_of_range("Stage6 boss early projectile outside93..99")));
 }
 }

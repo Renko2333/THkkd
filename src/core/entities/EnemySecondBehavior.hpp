@@ -1,21 +1,19 @@
 // 从 0x006425f0 恢复一面第二批敌人，保持共享发弹参数、分支优先级及随机调用顺序。
 // 坐标加法与瞄准沿用既有有限数接口；年龄和入场阈值按原 32 位指令解释。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
 namespace kaikeidou {
 inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
     StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
-    const auto signed_word = [](std::uint32_t value) {
-        return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : static_cast<std::int64_t>(value);
-    };
     const auto add_to = [&](std::uint64_t& destination, std::uint64_t operand) {
         destination = binary_float::to_binary64(binary_float::add(
             binary_float::binary64(destination), binary_float::binary64(operand), static_cast<unsigned>(precision)));
     };
-    const auto age = signed_word(enemy.age);
-    const auto entry_end = signed_word(enemy.parameters.counters[0] << 1);
+    const auto age = signedWord(enemy.age);
+    const auto entry_end = signedWord(enemy.parameters.counters[0] << 1);
     if (age <= entry_end) {
         add_to(enemy.position.x, enemy.velocity.x);
         add_to(enemy.position.y, enemy.velocity.y);

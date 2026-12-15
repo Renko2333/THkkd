@@ -1,5 +1,6 @@
 // 恢复 0x006400a0..0x0064036e 的状态及发射作用；原调度方忽略 EAX 返回值。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
@@ -19,8 +20,7 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
     const std::array<std::uint32_t, 6> periods{{29, 25, 13, 8, 0, 0}};
     const auto period = periods[difficulty < 6 ? difficulty : 3];
     if (!period) THKKD_THROW((EnemyThirteenthDivisionByZero()));
-    const auto signed_word = [](std::uint32_t value) { return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value; };
-    if (signed_word(enemy.age) % period != 0 || y >= 454.) return;
+    if (signedWord(enemy.age) % period != 0 || y >= 454.) return;
     const auto emit = [&](std::array<std::uint32_t, 3> color, std::uint64_t spacing, std::uint64_t angle) {
         ProjectileEmission emission;
         emission.allocation.kind = 0; emission.allocation.group = 0; emission.allocation.color = color;
@@ -34,9 +34,9 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
     };
     emit({{204, 204, 0}}, 0x3ff921fb54442d28ull, 0xbff921fb54442d28ull);
     emit({{0, 204, 204}}, 0x3ff921fb54442d28ull, 0x3ff921fb54442d28ull);
-    if (signed_word(difficulty) >= 1) {
+    if (signedWord(difficulty) >= 1) {
         emit({{204, 0, 204}}, 0x400921fb54442d28ull, 0x3ff921fb54442d28ull);
-        if (signed_word(difficulty) >= 2) emit({{34, 34, 255}}, 0x400921fb54442d28ull, 0);
+        if (signedWord(difficulty) >= 2) emit({{34, 34, 255}}, 0x400921fb54442d28ull, 0);
     }
 }
 }

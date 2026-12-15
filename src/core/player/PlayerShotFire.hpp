@@ -1,5 +1,6 @@
 // 恢复 0x005c4a90 发射入口、公共弹、七种机体弹及原 Replay 输入钩子。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerShotPools.hpp"
 #include "core/player/PlayerShotFireContext.hpp"
@@ -11,9 +12,7 @@
 
 namespace kaikeidou {
 namespace player_fire_detail {
-inline std::int64_t signed_word(std::uint32_t value) {
-    return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-}
+
 inline double real(std::uint64_t bits) { double value; std::memcpy(&value, &bits, 8); return value; }
 inline std::uint32_t floor_integer(binary_float::Number number) {
     using namespace binary_float;
@@ -27,7 +26,7 @@ inline std::uint32_t scaled_integer(std::uint32_t value, std::uint64_t scale, un
     return floor_integer(binary_float::multiply(binary_float::integer(value), binary_float::binary64(scale), precision));
 }
 inline std::uint32_t phase(std::uint32_t value, std::uint32_t period, std::uint32_t divisor, unsigned precision) {
-    const auto remainder = static_cast<std::uint32_t>(signed_word(value) % period);
+    const auto remainder = static_cast<std::uint32_t>(signedWord(value) % period);
     return floor_integer(binary_float::divide(binary_float::integer(remainder), binary_float::integer(divisor), precision));
 }
 inline std::uint64_t subtract(std::uint64_t left, std::uint64_t right, unsigned precision) {
@@ -62,7 +61,7 @@ inline std::uint32_t count_targets(const EnemyPool& enemies) {
 inline void common_shots(PlayerShotPools& pool, PlayerState& player, const PlayerShotFireContext& context,
     std::array<std::uint32_t, 100>& sounds, unsigned precision) {
     player.shotTicks = player.shotTicks + 1u;
-    if (signed_word(player.shotTicks) % 3) return;
+    if (signedWord(player.shotTicks) % 3) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     for (unsigned index = 0; index < 2; ++index) {
         const auto slot = allocate_common(pool);
@@ -91,7 +90,7 @@ inline std::uint32_t slow_input(PlayerShotFireContext& context, PlayerShotFireIn
 inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options,
     std::uint32_t selector, std::array<std::uint32_t, 100>& sounds, unsigned precision) {
     const auto divisor = selector == 2 ? 5 : 3;
-    if (signed_word(player.shotTicks) % divisor != 1) return;
+    if (signedWord(player.shotTicks) % divisor != 1) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     const auto angle = selector == 12 ? binary_float::to_binary64(binary_float::add(
         binary_float::binary64(0x4012d97c7f3321deull), binary_float::binary64(options.options[0].trail.angle[0]), precision)) : 0;
@@ -113,10 +112,10 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
 }
 inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPool& options,
     const EnemyPool& enemies, std::array<std::uint32_t, 100>& sounds, GameMath& math, unsigned precision) {
-    if (signed_word(player.animationTicks) % 20) return;
+    if (signedWord(player.animationTicks) % 20) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     const auto group = phase(player.animationTicks, 80, 20, precision);
-    if (signed_word(group) >= signed_word(level)) return;
+    if (signedWord(group) >= signedWord(level)) return;
     const auto first = group * 20u;
     for (auto index = first; index < first + 20u; ++index) if (pool.weapon[index].active) return;
     for (auto index = first; index < first + 20u; ++index) {
@@ -150,7 +149,7 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
 }
 inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, PlayerShotFireContext& context,
     PlayerShotFireInput& input, std::array<std::uint32_t, 100>& sounds, unsigned precision) {
-    if (!slow_input(context, input, true) || signed_word(player.shotTicks) % 3 != 1) return;
+    if (!slow_input(context, input, true) || signedWord(player.shotTicks) % 3 != 1) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     auto spread = level >= 4 ? 0xbfd70a3d70a3d70aull : (level == 3 ? 0xbfceb851eb851eb8ull : (level == 2 ? 0xbfbeb851eb851eb8ull : 0ull));
     for (std::uint32_t index = 0; index < level; ++index) {
@@ -167,10 +166,10 @@ inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, PlayerShot
 inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options,
     PlayerShotFireContext& context, PlayerShotFireInput& input, std::array<std::uint32_t, 100>& sounds, unsigned precision) {
     if (!slow_input(context, input, false)) {
-        if (signed_word(player.shotTicks) % 12) return;
+        if (signedWord(player.shotTicks) % 12) return;
         const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
         const auto option_index = phase(player.animationTicks, 48, 12, precision);
-        if (signed_word(level) <= signed_word(option_index)) return;
+        if (signedWord(level) <= signedWord(option_index)) return;
         const auto slot = allocate_sanae_c(pool);
         if (slot != -1) {
             auto& shot = pool.weapon[static_cast<std::size_t>(slot)]; const auto& option = options.options[option_index];
@@ -178,7 +177,7 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
             shot.speed = 0x4024000000000000ull; shot.damage = 3; shot.scale = 0x3fc47ae147ae147bull; shot.phase = 0;
         }
     } else {
-        if (signed_word(player.shotTicks) % 60 || signed_word(player.power) < 100) return;
+        if (signedWord(player.shotTicks) % 60 || signedWord(player.power) < 100) return;
         const auto slot = allocate_sanae_c(pool);
         if (slot != -1) {
             auto& shot = pool.weapon[static_cast<std::size_t>(slot)];

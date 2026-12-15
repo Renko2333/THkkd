@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
@@ -40,12 +42,12 @@ inline void Engine::phase9_reimu(){
     if(frame()<220)return;
     constexpr std::array<double,4> increments{{0.003,0.004,0.005,0.0152}};
     for(unsigned i=0;i<4;++i)real(i)=m.store(m.add(m.load(real(i)),m.constant(increments[i])));
-    ex_boss_middle_timeline_ease(real(5),real(6),crt_sse2::bits(150.0),m.precision);ex_boss_middle_timeline_ease(real(6),crt_sse2::bits(180.0),crt_sse2::bits(150.0),m.precision);
+    easeInPlace(real(5),real(6),crt_sse2::bits(150.0),m.precision);easeInPlace(real(6),crt_sse2::bits(180.0),crt_sse2::bits(150.0),m.precision);
     const auto rotate=[&](unsigned index){
         for(unsigned axis=0;axis<3;++axis){const auto sine=math.sine(real(axis));const auto angle=m.store(m.add(m.mul(sine,m.constant(0.0025)),m.load(real(10u+axis))));stage6_rotate_float3(axis,ex_vectors[index],angle,m.precision);}
         const auto slot=bullet(index).linkedSlot();auto& b=bullet(slot);b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[index].x),m.load(real(5))),m.load(s.position.x)));
         b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[index].y),m.load(real(5))),m.load(s.position.y)));
-        const auto z=binary_float::finite_binary32(ex_vectors[index].z);b.opacity = index<2?ex_boss_middle_timeline_convert(m.add(m.mul(z,m.constant(100.0)),m.constant(145.0))):ex_boss_middle_timeline_convert(m.div(m.mul(z,m.constant(86.5)),m.constant(1.732)))+168u;
+        const auto z=binary_float::finite_binary32(ex_vectors[index].z);b.opacity = index<2?colorInteger(m.add(m.mul(z,m.constant(100.0)),m.constant(145.0))):colorInteger(m.div(m.mul(z,m.constant(86.5)),m.constant(1.732)))+168u;
     };
     for(unsigned i=1;i<=9;++i)for(unsigned j=0;j<=9;++j)rotate(i*10u+j);for(unsigned i=0;i<2;++i)rotate(i);
 }
@@ -76,7 +78,7 @@ inline void Engine::phase9_sanae(){
     else if(stage.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(stage.frame==100){s.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;integer(2)=50;real(0)=crt_sse2::bits(1e-05);}
     if(frame()<150)return;
-    if(signed_word(integer(2))>=1){
+    if(signedWord(integer(2))>=1){
         --integer(2);if(integer(2)==40)effect_at(15,{{255,0,255}},s.position.x,s.position.y);
         else if(integer(2)==0){
             const auto source=ex_boss_middle_timeline_colored_effect(effects,effect_prefix,pool.sound_triggers,14,5,99999999,136,s.position.x,s.position.y,services);

@@ -1,16 +1,15 @@
 // 原109/111撞边生成110，112追踪玩家并清除附近零号外观普通弹。
 #pragma once
+#include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/ExMidbossArithmetic.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectUpdate.hpp"
 namespace kaikeidou {
 inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,StageState& p,EffectShake& shake,Random& random,RandomPrecision precision,GameMath& math){
-    using namespace ex_midboss_detail;
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& b=pool.bullets[index];
 
@@ -66,7 +65,7 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
         const auto dy=m.store(m.sub(m.load(player.position.y),m.load(b.position.y)));
         const auto angle=m.store(math.atan2(dy,dx));
         const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
-        const auto distance=ex_midboss_sqrt(square,m.precision);
+        const auto distance=finite_square_root(square,m.precision);
         const auto speed=m.store(m.mul(distance,m.load(b.values[0])));
         const auto cosine=math.cosine(angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(speed)),m.load(b.position.x)));
         const auto sine=math.sine(angle);b.position.y = m.store(m.add(m.mul(sine,m.load(speed)),m.load(b.position.y)));
@@ -76,7 +75,7 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
             const auto x=m.store(m.sub(m.load(other.position.x),m.load(b.position.x)));
             const auto y=m.store(m.sub(m.load(other.position.y),m.load(b.position.y)));
             const auto s=m.store(m.add(m.mul(m.load(x),m.load(x)),m.mul(m.load(y),m.load(y))));
-            if(compare(ex_midboss_sqrt(s,m.precision),m.constant(96.0))<=0)remove_projectile(pool,i,100);
+            if(compare(finite_square_root(s,m.precision),m.constant(96.0))<=0)remove_projectile(pool,i,100);
         }
         return;
     }

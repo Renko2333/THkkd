@@ -3,7 +3,7 @@
 #include "core/math/FiniteDivide.hpp"
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou::music_presentation_detail {
-inline std::int64_t signed_word(std::uint32_t n){return n>>31?std::int64_t(n)-0x100000000ll:std::int64_t(n);}
+
 inline std::uint32_t truncate_sse(binary_float::Number n){
  n=binary_float::binary64(binary_float::to_binary64(n));
  return n.exponent>=31?0x80000000u:binary_float::truncate(n);

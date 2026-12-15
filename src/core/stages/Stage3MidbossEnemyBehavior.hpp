@@ -1,36 +1,35 @@
 // 原敌51/52；按原分配顺序写入弹37、40、41，保留失败分配及阶段回绕。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3MidbossDependenciesArithmetic.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou {
 inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
  std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
- using namespace binary_float;using namespace stage3_midboss_dependencies_detail;
- (void)player_y;(void)random;const auto bits=static_cast<unsigned>(precision);
+ using namespace binary_float;(void)player_y;(void)random;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(crt_sse2::bits(a));};
  const auto q=[&](std::uint64_t o){return binary64(o);};
  const auto spawn=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint32_t delayed){return allocate_projectile(pools,{kind,group,color,blend,255,delayed,41});};
  if(behavior==51){
   enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(15.0),bits);
-  if(remainder(enemy.age,parameters.integers[2])==40){
+  if(signedRemainder(enemy.age,parameters.integers[2])==40){
    const auto slot=spawn(2,0,enemy.parameters.counters[0]?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,255,0}},2,1);
    if(slot!=-1){auto& bullet=pools.bullets[slot];bullet.behavior = 37;
     bullet.values[0] = to_binary64(divide(subtract(binary64(player_x),q(enemy.position.x),bits),c(80.0),bits));
     bullet.values[1] = crt_sse2::bits(-5.0);bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;bullet.counters[0] = enemy.parameters.counters[0];enemy.parameters.counters[0] = 1u-enemy.parameters.counters[0];
    }
   }
-  if(static_cast<std::uint32_t>(remainder(enemy.age,parameters.integers[2]))==parameters.integers[2]-1u)
+  if(static_cast<std::uint32_t>(signedRemainder(enemy.age,parameters.integers[2]))==parameters.integers[2]-1u)
    enemy.parameters.values[0] = to_binary64(divide(add(binary64(player_x),q(enemy.position.x),bits),c(2.0),bits));
   return;
  }
  if(behavior!=52)THKKD_THROW((std::out_of_range("Stage3 midboss enemy outside 51..52")));
- const auto age=signed_word(enemy.age);
+ const auto age=signedWord(enemy.age);
  if(age<=39){enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(12.0),bits);return;}
  const auto ring=[&](std::uint32_t delay,double right,double left,std::int32_t group){
   const auto slot=spawn(1,group,{{200,100,0}},0,0);if(slot==-1)return;auto& b=pools.bullets[slot];

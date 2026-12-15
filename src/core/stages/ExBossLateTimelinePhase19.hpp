@@ -1,11 +1,12 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase19(){
     const auto satellites=[&](std::uint32_t parent,unsigned count_index,unsigned layers,double radial_step,double radial_base,std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,bool track){
-        for(std::uint32_t i=0;signed_word(i)<signed_word(integer(count_index));++i)for(unsigned j=0;j<layers;++j){const auto slot=allocate_projectile(pool,{kind,group,color,0,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = parent;b.counters[1] = i;
+        for(std::uint32_t i=0;signedWord(i)<signedWord(integer(count_index));++i)for(unsigned j=0;j<layers;++j){const auto slot=allocate_projectile(pool,{kind,group,color,0,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = parent;b.counters[1] = i;
             b.values[0] = m.store(m.mul(m.div(m.constant(angle::twoPi),m.integer(integer(count_index))),m.integer(b.counters[1])));b.values[1] = m.store(m.add(m.mul(m.integer(j),m.constant(radial_step)),m.constant(radial_base)));b.angle = m.store(m.add(m.load(bullet(b.counters[0]).angle),m.load(b.values[0])));
             const auto& px=bullet(b.counters[0]);auto value=math.cosine(b.angle);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(px.position.x)));const auto& py=bullet(b.counters[0]);value=math.sine(b.angle);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(py.position.y)));b.behavior = 118;b.clearProtected = 1;
             if(track){if(i==0&&j==0)integer(3)=static_cast<std::uint32_t>(slot);else if(i==3&&j==0)integer(4)=static_cast<std::uint32_t>(slot);}

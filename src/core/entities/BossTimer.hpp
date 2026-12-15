@@ -1,5 +1,6 @@
 // 恢复完整0x61D280..0x61D448，保留旧计时值判断、32位回绕及超时前写入。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
@@ -31,7 +32,7 @@ inline void update_boss_timer(BossPhaseContext& phase,StageState& death,EnemyDam
             if(crt_sse2::real(panel[0])>384.)panel[0]=easeToward(panel[0],0x4077f00000000000ull,0x4028000000000000ull,precision);
             else panel[1]=easeToward(panel[1],0x4033000000000000ull,0x4028000000000000ull,precision);
         }
-        if(options_detail::signed_word(damage.secondsRemaining)<options_detail::signed_word(damage.duration-5u))phase.bonus-=presentation.bonus_decrement;
+        if(signedWord(damage.secondsRemaining)<signedWord(damage.duration-5u))phase.bonus-=presentation.bonus_decrement;
     }
     const auto old_tick=presentation.frameInSecond++;
     if(old_tick==59){

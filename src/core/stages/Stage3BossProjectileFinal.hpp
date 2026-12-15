@@ -1,16 +1,17 @@
 // 原弹45..50；保留分配别名、轨迹数组跨邻接字段读取与每处binary64落点。
 #pragma once
+#include "core/shared/FloorToInt32.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3BossFinalArithmetic.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
     std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
- using namespace stage3_boss_final_detail;const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
+ const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
  const auto r=[&](std::int64_t n){return p.reals[static_cast<std::size_t>(n)];};
  const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t delayed){
   emit_projectiles(pool,{{kind,group,color,0,255,delayed,41},b.position.x,b.position.y,1,0,speed,angle,absolute,0},px,py,p,random,precision,math);
@@ -31,15 +32,15 @@ inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint3
   }return;
  }
  if(behavior==46||behavior==47){
-  const auto age=b.age;auto segment=signed_word(stage3_boss_final_floor(m.store(m.div(m.integer(age),m.constant(5.0)))));
-  const auto position=m.store(m.add(m.integer(static_cast<std::uint32_t>(signed_word(age)%5)),m.load(b.values[0])));
+  const auto age=b.age;auto segment=signedWord(floor_to_int32(m.store(m.div(m.integer(age),m.constant(5.0)))));
+  const auto position=m.store(m.add(m.integer(static_cast<std::uint32_t>(signedWord(age)%5)),m.load(b.values[0])));
   std::int64_t next=segment+1;if(behavior==47){if(segment==3)next=7;else if(segment>3){segment+=3;next=segment+1;}}
   const auto lerp=[&](std::int64_t start){return m.store(m.add(m.mul(m.div(m.sub(m.load(r(start+next)),m.load(r(start+segment))),m.constant(5.0)),m.load(position)),m.load(r(start+segment))));};
   b.position.x = lerp(10);b.position.y = lerp(20);const auto dx=m.store(m.sub(m.load(r(10+next)),m.load(r(10+segment))));const auto dy=m.store(m.sub(m.load(r(20+next)),m.load(r(20+segment))));b.angle = m.store(math.atan2(dy,dx));
   if(b.age==29)b.state = 0;return;
  }
  if(behavior==48){
-  const bool low=signed_word(p.difficulty)<=1;
+  const bool low=signedWord(p.difficulty)<=1;
   const auto angle=[&](){if(low)return r(0);const auto a=m.mul(m.integer(b.counters[0]),m.load(r(0)));return m.store(m.add(a,a));};
   auto base=m.store(m.add(m.constant(192.0),m.load(r(2))));const auto cosine=math.cosine(angle());
   auto center=m.store(m.add(m.mul(m.mul(m.integer(b.counters[0]),m.load(r(1))),cosine),m.load(base)));const auto outer_cosine=math.cosine(m.store(m.add(m.load(b.values[0]),m.load(r(10)))));

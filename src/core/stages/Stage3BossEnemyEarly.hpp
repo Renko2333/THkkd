@@ -1,9 +1,11 @@
 // 原敌55..58，保留入场移动、姿态写序、发射优先级与两次随机重定位。
 #pragma once
+#include "simulation/stages/Selection.hpp"
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3BossEarlyArithmetic.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
@@ -11,7 +13,7 @@
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
  std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
- using namespace binary_float;using namespace stage3_boss_early_detail;const auto bits=static_cast<unsigned>(precision);
+ using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(crt_sse2::bits(a));};const auto q=[&](std::uint64_t o){return binary64(o);};
  const auto pose=[&](){enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;};
  const auto move=[&](){enemy.position.x = to_binary64(add(q(enemy.position.x),q(enemy.parameters.values[0]),bits));enemy.position.y = to_binary64(add(q(enemy.position.y),q(enemy.parameters.values[1]),bits));};
@@ -27,7 +29,7 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
  if(behavior==55){move();return;}
  if(behavior<56||behavior>58)THKKD_THROW((std::out_of_range("Stage3 early boss enemy outside 55..58")));
  if(behavior==58&&enemy.age==10)pose();
- if(signed_word(enemy.age)<=39)move();
+ if(signedWord(enemy.age)<=39)move();
  if(behavior==56){
   if(enemy.age==26)pose();
   if(enemy.age==56){
@@ -36,7 +38,7 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
  if(behavior==57){
-  const auto rem=remainder(parameters.frame,60);
+  const auto rem=signedRemainder(parameters.frame,60);
   if(rem==0||rem==30){
    const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 43;
     const auto angle=to_binary64(rem?subtract(c(0.4),multiply(random.real_number(crt_sse2::bits(800.0),precision),c(0.001),bits),bits):add(multiply(random.real_number(crt_sse2::bits(800.0),precision),c(0.001),bits),c(2.7415926535898003),bits));
@@ -45,13 +47,13 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
  if(enemy.age==40){
-  const auto count=stage3_boss_early_pick(parameters.difficulty,{{3,4,6,7,0,0}});
+  const auto count=selectRank<std::uint32_t>(parameters.difficulty,{{3,4,6,7,0,0}});
   auto position=to_binary64(add(random.real_number(crt_sse2::bits(32.0),precision),Number{},bits));
   // 原零分母生成局部+inf；此时循环只执行一次，首个有限出生位置仍保留。
   const auto stride=count?to_binary64(divide(c(352.0),integer(count),bits)):0x7ff0000000000000ull;
   for(std::uint32_t i=0;i<=count;++i){
    const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 44;b.position.x = position;b.position.y = crt_sse2::bits(-10.0);b.velocity.y = 0;
-    const auto distance=final_projectile_absolute(to_binary64(subtract(q(enemy.position.x),binary64(b.position.x),bits)));
+    const auto distance=magnitudeBits(to_binary64(subtract(q(enemy.position.x),binary64(b.position.x),bits)));
     b.values[0] = to_binary64(add(multiply(binary64(distance),c(0.0008),bits),c(0.06),bits));b.clearProtected = 1;
    }
    position=count?to_binary64(add(binary64(position),binary64(stride),bits)):stride;

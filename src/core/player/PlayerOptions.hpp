@@ -1,14 +1,13 @@
 // 恢复 0x00657ed0 及 0x00657dd0，只写原函数指定字段。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/OptionsPool.hpp"
 #include <cstring>
 
 namespace kaikeidou {
 namespace options_detail {
-inline std::int64_t signed_word(std::uint32_t value) {
-    return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-}
+
 // FLD/FSTP 将 binary64 sNaN 的 quiet 位设为 1，保留符号和其余 payload。
 inline std::uint64_t stored_bits(std::uint64_t value) {
     const auto absolute = value & 0x7fffffffffffffffull;
@@ -26,13 +25,13 @@ inline void initialize_player_option(PlayerOption& option, std::uint64_t field_2
 inline void reset_player_options(OptionsPool& pool, const PlayerState& player, const OptionsContext& context,
     std::uint32_t first, std::uint32_t last) {
     const auto selector = context.character * 10u + context.weapon;
-    const auto end = options_detail::signed_word(last);
+    const auto end = signedWord(last);
     const bool clear_both = selector == 0 || selector == 1 || selector == 2 || selector == 11 || selector == 12;
     const bool positions_only = selector == 10;
     const bool clear_40_only = selector == 21;
     const bool clear_38_and_positions = selector == 22;
     if (clear_both || positions_only || clear_40_only || clear_38_and_positions) {
-        for (auto index = first; options_detail::signed_word(index) < end; ++index) {
+        for (auto index = first; signedWord(index) < end; ++index) {
             auto& option = pool.options.at(static_cast<std::size_t>(index));
             if (clear_both || clear_38_and_positions) option.offset.x = 0;
             if (clear_both || clear_40_only) option.offset.y = 0;

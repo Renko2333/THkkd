@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
@@ -7,7 +8,7 @@ inline void Engine::phase4_reimu(){
     if(stage.frame==1)target(120.0,30.0);
     else if(stage.frame==150){services.beginAttack(60,stage.bossHpMultiplier*23000u,spells::HigherSelf);integer(1)=1;}
     if(frame()<250)return;
-    integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,600));
+    integer(0)=static_cast<std::uint32_t>(signedRemainder(stage.frame,600));
     const auto period=integer(0);
     if(period==250||period==350||period==450||period==550){
         auto value=m.mul(random.real_number(crt_sse2::bits(200.0),precision),m.constant(0.1));real(0)=m.store(period==350||period==450?m.sub(m.constant(344.0),value):m.add(value,m.constant(40.0)));

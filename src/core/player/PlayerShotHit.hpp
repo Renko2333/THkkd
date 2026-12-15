@@ -1,5 +1,6 @@
 // 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -19,7 +20,7 @@ struct PlayerShotHitServices {
 };
 namespace player_shot_hit_detail {
 
-inline std::int64_t signed_word(std::uint32_t value) { return value>>31?static_cast<std::int64_t>(value)-0x100000000ll:value; }
+
 inline std::uint32_t count_visible(const EnemyPool& enemies) {
     std::uint32_t count=0;
     for(const auto& enemy:enemies.enemies)if(enemy.active==1&&player_shot_target_in_view(enemy))++count;
@@ -77,7 +78,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
     };
     const auto firing=[&](){return input(context,source,context.fire.fire_binding)!=0;};
-    const auto option_count=[&](){return signed_word(m.roundedInteger(m.mul(m.integer(player.power),m.constant(.01)),false));};
+    const auto option_count=[&](){return signedWord(m.roundedInteger(m.mul(m.integer(player.power),m.constant(.01)),false));};
     switch(selector) {
     case 0: entity_shots(40,{{4,4,32,32}});break;
     case 1:
@@ -108,7 +109,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
         break;
     case 20:
-        if(firing()&&input(context,source,context.fire.slow_binding)==0&&signed_word(player.power)>=100&&context.fire.fire_lock==0) {
+        if(firing()&&input(context,source,context.fire.slow_binding)==0&&signedWord(player.power)>=100&&context.fire.fire_lock==0) {
             const auto divisor=m.add(m.mul(m.integer(count_visible(enemies)),m.constant(.2)),m.constant(1.));
             auto amount=m.roundedInteger(m.div(m.load(options.options[0].trail.x[0]),divisor),true);
             if(player.bombTicks!=0)amount=m.roundedInteger(m.mul(m.integer(amount),m.constant(.5)),true);

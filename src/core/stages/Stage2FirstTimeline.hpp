@@ -1,11 +1,11 @@
 // 二面part0完整67C8F0..67D0D1，保留失败分配后的参数推进和字段写入次序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/math/GameMath.hpp"
-#include "core/stages/Stage2FirstArithmetic.hpp"
 namespace kaikeidou {
 inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
     StageResourceContext& resources,StageServices& services,GameMath& math,unsigned precision){
@@ -47,7 +47,7 @@ inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
             e->parameters.values[0] = to_binary64(integer(earlier?120u-side*60u:side*240u-30u));
             e->parameters.values[1] = to_binary64(earlier?add(mul(integer(side),n(2.5)),n(-1.25)):sub(integer(1),add(integer(side),integer(side))));
             e->parameters.values[2] = to_binary64(integer(earlier?side*300u+42u:side*240u+72u));
-            const auto angle=stage2_first_degrees(e->parameters.values[0],precision);
+            const auto angle=radians(e->parameters.values[0],precision);
             const auto cosine=math.cosine(angle);
             e->position.x = to_binary64(add(mul(cosine,n(128.0)),binary64(e->parameters.values[2])));
             e->position.y = to_binary64(add(mul(math.sine(angle),n(128.0)),n(-10.0)));

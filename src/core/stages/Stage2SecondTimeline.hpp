@@ -1,5 +1,6 @@
 // 二面part1完整67BF50..67C8C2，保留Boss槽缓存、难度重读及交替弹幕顺序。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -11,19 +12,14 @@
 #include "core/stages/Stage2BossMath.hpp"
 namespace kaikeidou {
 namespace stage2_second_detail {
-inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:std::int64_t(v);}
+
 template<class T> inline T select(std::uint32_t difficulty,const std::array<T,6>& values){return values[difficulty<6?difficulty:3];}
-inline std::int64_t remainder(std::uint32_t dividend,std::uint32_t divisor){
-    if(!divisor)THKKD_THROW((std::domain_error("Original 67C40A integer division by zero")));
-    if(dividend==0x80000000u&&divisor==0xffffffffu)THKKD_THROW((std::domain_error("Original 67C40A signed quotient overflow")));
-    return signed_word(dividend)%signed_word(divisor);
-}
+
 }
 inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
     Random& random,RandomPrecision precision,BossStageServices& services){
-    using namespace binary_float;using stage2_second_detail::signed_word;
-    const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
+    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
@@ -56,12 +52,12 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             stage.reals[1]=real({{0x3ff4cccccccccccdull,0x3ff8000000000000ull,0x3ffccccccccccccdull,0x4000000000000000ull,0,0}});
             stage.reals[2]=real({{0x3f554c985f06f694ull,0x3f5d7dbf487fcb92ull,0x3f5e4f765fd8adacull,0x3f6205bc01a36e2full,0,0}});
             stage.integers[3]=stage.difficulty==3?10u:8u;stage.reals[3]=m.store(m.integer(stage.difficulty==3?60u:80u));
-        }else if(signed_word(stage.frame)>=60){
-            if(stage2_second_detail::remainder(stage.frame,stage.integers[1])==0){
+        }else if(signedWord(stage.frame)>=60){
+            if(signedRemainder(stage.frame,stage.integers[1])==0){
                 const auto offset=m.store(m.sub(divide(random.real_number(0x4082c00000000000ull,precision),m.constant(10.),bits),m.constant(50.)));
                 const bool negative=stage.integers[0]==0;stage.integers[0]=1u-stage.integers[0];
                 const auto shoot=[&](bool horizontal,bool reverse,std::uint64_t shift){
-                    for(std::uint32_t i=0xffffffffu;signed_word(i)<=signed_word(stage.integers[horizontal?3:2]);++i){
+                    for(std::uint32_t i=0xffffffffu;signedWord(i)<=signedWord(stage.integers[horizontal?3:2]);++i){
                         const auto slot=allocate_projectile(projectiles,{0,0,reverse?std::array<std::uint32_t,3>{{0,16,255}}:std::array<std::uint32_t,3>{{235,0,0}},0,255,1,41});
                         if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
                         if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.integer(i),q(stage.reals[3])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
@@ -70,9 +66,9 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
                     }
                 };
                 shoot(false,negative,offset);
-                if(signed_word(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.constant(10.),bits),m.constant(21.)));shoot(true,stage.integers[0]==0,x);}
+                if(signedWord(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.constant(10.),bits),m.constant(21.)));shoot(true,stage.integers[0]==0,x);}
             }
-            if(signed_word(stage.frame)%220==210){
+            if(signedWord(stage.frame)%220==210){
                 enemy().parameters.values[0] = m.store(m.sub(m.add(random.real_number(0x4064000000000000ull,precision),m.constant(192.)),m.constant(80.)));
                 enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(0x404e000000000000ull,precision),m.constant(140.)),m.constant(30.)));
             }

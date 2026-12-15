@@ -1,5 +1,6 @@
 // 恢复 0x00658f10 的擦弹与受击，以及 0x00657e90 的敌人接触半径选择。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/shared/CircleCollision.hpp"
@@ -19,13 +20,8 @@ struct CollisionServices {
     virtual ~CollisionServices() = default;
     virtual std::uint32_t special_collision(PlayerState& player, ProjectilePools& projectiles, CollisionContext& context) = 0;
 };
-namespace collision_detail {
-inline std::int64_t signed_word(std::uint32_t value) {
-    return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : static_cast<std::int64_t>(value);
-}
-}
 inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
-    const auto kind = collision_detail::signed_word(kind_bits);
+    const auto kind = signedWord(kind_bits);
     if (kind <= 4) return 16;
     if (kind == 5) return 24;
     if (kind <= 19) return 32;
@@ -33,7 +29,6 @@ inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
 }
 inline void update_player_collision(PlayerState& player, EnemyPool& enemies, ProjectilePools& projectiles,
     CollisionContext& context, CollisionServices& services, unsigned precision) {
-    using collision_detail::signed_word;
     if (context.option_a7ebf8 != 0 && context.mode_a7e618 != 0) return;
     const auto hit = [&]() {
         player.state = 1; player.stateTicks = 0; projectiles.sound_triggers[11] = 1;
@@ -55,10 +50,10 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 projectiles.sound_triggers[14] = 1;
                 const auto resource = player.oxygen;
                 player.oxygen = resource - 1u;
-                if (signed_word(resource) <= 0) {
+                if (signedWord(resource) <= 0) {
                     const auto lives = player.lives;
                     player.lives = lives - 1u;
-                    if (signed_word(lives) <= 0) {
+                    if (signedWord(lives) <= 0) {
                         context.scene_a78e2c = 5; context.scene_step_a87f48 = 0; context.scene_choice_a87f50 = 0;
                     } else player.oxygen = player.oxygen + 64u;
                 }
@@ -71,7 +66,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 player.graze = player.graze + 1u;
                 player.score = player.score + 10u;
                 projectiles.sound_triggers[14] = 1;
-                const auto numerator = signed_word(player.graze), denominator = signed_word(player.grazePerOxygen);
+                const auto numerator = signedWord(player.graze), denominator = signedWord(player.grazePerOxygen);
                 if (denominator == 0 || (numerator == -0x80000000ll && denominator == -1))
                     THKKD_THROW((std::domain_error("Collision graze division raises original x86 divide exception")));
                 if (numerator % denominator == 0) player.oxygen = player.oxygen + 1u;

@@ -7,12 +7,9 @@
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-namespace stage3_second_detail {
-}
 inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
     StageBossServices& services){
-    using namespace stage3_second_detail;
     auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};

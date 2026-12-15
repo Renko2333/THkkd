@@ -1,21 +1,22 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/ExBossLateOtherArithmetic.hpp"
 #include "core/stages/ExBossLateOtherInterpolation.hpp"
 #include "core/stages/ExBossLateOtherEmission.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 namespace kaikeidou { namespace ex_boss_late_other_detail {
+using Number=binary_float::Number;
 struct Engine{
     ProjectilePools& pool;std::uint32_t index;const PlayerState& player;const StageState& p;const EnemyPool& enemies;
     const BossPhaseContext& phase;const BossStageContext& context;Random& random;RandomPrecision precision;GameMath& math;PreciseMath m;
     ProjectileLinks links{pool};
     Projectile& at(std::uint32_t slot){return links[slot];}
     Projectile& b(){return pool.bullets[index];}
-    std::int64_t age(){return signed_word(b().age);}
+    std::int64_t age(){return signedWord(b().age);}
     std::uint64_t real(unsigned i)const{return p.reals[i];}
     std::uint32_t bossHp() const {
         const auto index = phase.boss_index;

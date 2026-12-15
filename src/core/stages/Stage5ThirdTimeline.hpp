@@ -1,5 +1,7 @@
 // 原674F90..67562C；背景先更新，池满后仍推进两个角度缓存。
 #pragma once
+#include "simulation/stages/Selection.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -7,12 +9,11 @@
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/math/GameMath.hpp"
-#include "core/stages/Stage5ThirdArithmetic.hpp"
 namespace kaikeidou {
 inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     StageResourceContext& background,Random&,GameMath& math,RandomPrecision precision){
-    using namespace stage5_third_detail;const PreciseMath m{static_cast<unsigned>(precision)};auto& bg=background.reals;
-    const auto frame=[&](){return signed_word(stage.frame);};
+    const PreciseMath m{static_cast<unsigned>(precision)};auto& bg=background.reals;
+    const auto frame=[&](){return signedWord(stage.frame);};
     auto sine=math.sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));
     sine=math.sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));
     sine=math.sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));
@@ -24,12 +25,12 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     };
     if(stage.frame==1){
         stage.reals[0]=crt_sse2::bits(-angle::halfPi);
-        stage.reals[1]=stage5_third_pick_real(stage.difficulty,{{crt_sse2::bits(2.0),crt_sse2::bits(2.3),crt_sse2::bits(2.6),crt_sse2::bits(3.0),0,0}});
+        stage.reals[1]=selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(2.0),crt_sse2::bits(2.3),crt_sse2::bits(2.6),crt_sse2::bits(3.0),0,0}});
         stage.reals[2]=crt_sse2::bits(-0.3);stage.integers[0]=100;stage.integers[1]=220;
-        stage.integers[2]=stage5_third_pick_integer(stage.difficulty,{{50,45,40,35,0,0}});stage.integers[3]=80;
+        stage.integers[2]=selectRank<std::uint32_t>(stage.difficulty,{{50,45,40,35,0,0}});stage.integers[3]=80;
     }else if((frame()>=100&&frame()<=800)||(frame()>=1200&&frame()<=1900)){
         const bool first=frame()<=800;
-        if(remainder(stage.frame,first?22u:26u)==0){
+        if(signedRemainder(stage.frame,first?22u:26u)==0){
             for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
                 header(*e,first?1u:2u,100,1,first?87u:88u);
                 const auto angle=m.store(m.add(m.mul(m.integer(i),m.constant(2.0943951023932)),m.load(stage.reals[0])));
@@ -41,7 +42,7 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             stage.reals[0]=m.store(m.add(m.load(stage.reals[0]),m.constant(0.5)));
         }
     }else if(frame()>=2300&&frame()<=3200){
-        if(remainder(stage.frame,20)==0){
+        if(signedRemainder(stage.frame,20)==0){
             if(auto* e=spawn()){
                 header(*e,0,80,2,89);e->parameters.values[0] = stage.reals[2];e->parameters.values[1] = crt_sse2::bits(420.0);
                 cosine=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.load(e->parameters.values[1])),m.load(bg[5])));

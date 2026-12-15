@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
@@ -7,11 +9,11 @@ inline void Engine::phase16_sanae_final(){
     if(stage.frame==4800){clear_projectiles(pool,100);random.real_number(crt_sse2::bits(6283.0),precision);random.real_number(crt_sse2::bits(6283.0),precision);integer(0)=0;integer(1)=0;real(8)=crt_sse2::bits(64.0);real(9)=crt_sse2::bits(320.0);real(2)=crt_sse2::bits(192.0);const auto value=random.real_number(crt_sse2::bits(6283.0),precision);real(3)=m.store(m.mul(value,m.constant(0.001)));real(4)=real(3);real(5)=crt_sse2::bits(0.0165);real(6)=crt_sse2::bits(0.0244);real(7)=crt_sse2::bits(80.0);real(10)=crt_sse2::bits(1.9);}
     else if(stage.frame==4860){effect_at(10,{{255,0,0}},real(8),0);effect_at(10,{{0,0,255}},real(9),0);}
     if(frame()<4900)return;
-    if(remainder(stage.frame,180)>=140){integer(1)=1;if(remainder(stage.frame,180)==140)pool.sound_triggers[44]=1;}
-    else{integer(1)=0;if(remainder(stage.frame,180)==100)effect_at(10,{{255,0,255}},real(2),0);else if(remainder(stage.frame,180)==0)pool.sound_triggers[44]=1;}
-    const auto line=[&](unsigned source,std::array<std::uint32_t,3> color){const auto packed=services.color(color[0],color[1],color[2]);const auto y2=integer(0)+16u;const auto x2=ex_boss_late_timeline_convert(m.add(m.constant(32.0),m.load(real(source))));const auto x1=ex_boss_late_timeline_convert(m.add(m.constant(32.0),m.load(real(source))));services.draw_line(x1,16,x2,y2,packed,1);};
-    line(8,{{255,0,0}});line(9,{{0,0,255}});line(2,{{255,0,255}});if(signed_word(integer(0))<448)integer(0)+=8;
-    if(remainder(stage.frame,2)==0){
+    if(signedRemainder(stage.frame,180)>=140){integer(1)=1;if(signedRemainder(stage.frame,180)==140)pool.sound_triggers[44]=1;}
+    else{integer(1)=0;if(signedRemainder(stage.frame,180)==100)effect_at(10,{{255,0,255}},real(2),0);else if(signedRemainder(stage.frame,180)==0)pool.sound_triggers[44]=1;}
+    const auto line=[&](unsigned source,std::array<std::uint32_t,3> color){const auto packed=services.color(color[0],color[1],color[2]);const auto y2=integer(0)+16u;const auto x2=colorInteger(m.add(m.constant(32.0),m.load(real(source))));const auto x1=colorInteger(m.add(m.constant(32.0),m.load(real(source))));services.draw_line(x1,16,x2,y2,packed,1);};
+    line(8,{{255,0,0}});line(9,{{0,0,255}});line(2,{{255,0,255}});if(signedWord(integer(0))<448)integer(0)+=8;
+    if(signedRemainder(stage.frame,2)==0){
         const auto first=static_cast<std::uint32_t>(allocate_projectile(pool,{0,0,{{255,0,0}},0,255,0,41}));if(first!=0xffffffffu){auto& b=bullet(first);b.counters[0] = 0;b.position.y = crt_sse2::bits(-20.0);b.behavior = 192;b.clearProtected = 1;}
         const auto second=static_cast<std::uint32_t>(allocate_projectile(pool,{0,0,{{0,0,255}},0,255,0,41}));if(second!=0xffffffffu){auto& b=bullet(second);b.counters[0] = 0;b.position.y = crt_sse2::bits(-20.0);b.behavior = 192;b.clearProtected = 1;}
         const auto slot=allocate_projectile(pool,{9,0,{{255,0,255}},2,255,0,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = crt_sse2::bits(-999999.0);b.position.y = crt_sse2::bits(-20.0);b.behavior = 193;b.clearProtected = 1;b.counters[0] = first;b.counters[1] = second;}

@@ -16,9 +16,7 @@ struct Number {
     bool infinite() const { return special && !nan(); }
     bool zero() const { return !special && !finite.mantissa; }
 };
-inline std::int64_t signed_word(std::uint32_t w) {
-    return w >> 31 ? std::int64_t(w) - 0x100000000ll : w;
-}
+
 inline Number exceptional(std::uint64_t bits) {
     Number n;
     n.special = bits;
@@ -80,8 +78,8 @@ inline int compare(Number a, Number b) {
     if (a.infinite() && b.infinite()) return a.negative() == b.negative() ? 0 : a.negative() ? -1 : 1;
     if (a.infinite()) return a.negative() ? -1 : 1;
     if (b.infinite()) return b.negative() ? 1 : -1;
-    if (stage6_boss_timeline_detail::greater(a.finite, b.finite)) return 1;
-    if (stage6_boss_timeline_detail::greater(b.finite, a.finite)) return -1;
+    if (binary_float::greater(a.finite, b.finite)) return 1;
+    if (binary_float::greater(b.finite, a.finite)) return -1;
     return 0;
 }
 inline bool lt(Number a, Number b) {
@@ -98,11 +96,7 @@ inline bool ge(Number a, Number b) {
     auto c = compare(a, b);
     return c == 0 || c == 1;
 }
-inline std::int64_t remainder(std::uint32_t n, std::uint32_t d) {
-    if (!d || (n == 0x80000000u && d == 0xffffffffu))
-        THKKD_THROW((std::domain_error("Signed division out of range")));
-    return signed_word(n) % signed_word(d);
-}
+
 inline std::uint32_t convert(Number n) {
     if (n.special) return 0x80000000u;
     const auto stored = binary_float::to_binary64(n.finite);

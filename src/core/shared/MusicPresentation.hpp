@@ -1,5 +1,6 @@
 // 原652D80..652ED0音乐切换，以及6134C7..61354B提示数值更新。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/MusicPresentationContext.hpp"
 #include "core/shared/MusicPresentationServices.hpp"
@@ -23,9 +24,9 @@ inline void switch_music(std::uint32_t track, std::uint32_t mode, MusicPresentat
         }
         std::string path = "bgm/bgm00.mp3";
         if (track != 0) {
-            const auto remainder = music_presentation_detail::signed_word(track) % 2;
+            const auto remainder = signedWord(track) % 2;
             const auto bank =
-                music_presentation_detail::signed_word(music_presentation_detail::filename_bank(track, precision));
+                signedWord(music_presentation_detail::filename_bank(track, precision));
             path = "bgm/bgm" + std::to_string(bank) + std::to_string(1 - remainder) + ".mp3";
         }
         context.audio_handle = static_cast<std::uint32_t>(services.load_sound(path, 3, 0xffffffffu));
@@ -39,7 +40,7 @@ inline void switch_music(std::uint32_t track, std::uint32_t mode, MusicPresentat
 inline void update_music_presentation(MusicPresentationContext& context, unsigned precision) {
     if (context.banner.ticks == 0) return;
     context.banner.ticks = context.banner.ticks - 1u;
-    const auto timer = music_presentation_detail::signed_word(context.banner.ticks);
+    const auto timer = signedWord(context.banner.ticks);
     if (timer >= 360) return;
     if (timer >= 100)
         context.banner.x =

@@ -1,5 +1,6 @@
 // 从 0x005f9050..0x005f8690 恢复行为 4..11，按原 x87 指令与 double 写回顺序执行。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/math/BinaryFloat.hpp"
@@ -8,9 +9,7 @@
 
 namespace kaikeidou {
 namespace projectile_motion_detail {
-inline std::int64_t signed_word(std::uint32_t value) {
-    return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-}
+
 inline void boundary(Projectile& projectile, std::uint32_t quadrant) {
     const auto x = crt_sse2::real(projectile.position.x);
     const auto y = crt_sse2::real(projectile.position.y);
@@ -32,9 +31,9 @@ inline void update_accelerated_projectile(Projectile& projectile, std::uint32_t 
 inline void update_ramping_projectile(Projectile& projectile, std::uint32_t behavior, unsigned precision) {
     if (behavior < 8 || behavior > 11) THKKD_THROW((std::out_of_range("Ramping projectile behavior outside range")));
     using namespace binary_float;
-    const auto age = projectile_motion_detail::signed_word(projectile.age);
-    const auto start = projectile_motion_detail::signed_word(projectile.counters[0]);
-    const auto end = projectile_motion_detail::signed_word(projectile.counters[1]);
+    const auto age = signedWord(projectile.age);
+    const auto start = signedWord(projectile.counters[0]);
+    const auto end = signedWord(projectile.counters[1]);
     if (age >= end) {
         for (const auto axis : {&Position::x, &Position::y}) projectile.position.*axis = to_binary64(add(binary64(projectile.position.*axis), binary64(projectile.velocity.*axis), precision));
     } else if (age >= start) {

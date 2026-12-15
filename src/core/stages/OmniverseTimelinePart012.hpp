@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
@@ -21,11 +22,11 @@ inline void Engine::part1(){
  case 5:integer(3)-=5;if(integer(3)==0)integer(0)=0;break;
  default:break;
  }
- if(remainder(frame(),5)==0){
+ if(signedRemainder(frame(),5)==0){
   auto slot=allocate(0,0,{{integer(1),integer(2),integer(3)}});
-  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0));b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = crt_sse2::bits(-20.0);b.behavior = 196;b.values[0] = real(0);b.values[1] = remainder(frame(),80)<=signed_word(integer(4))?0:real(4);b.counters[0] = 1;}
+  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0));b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = crt_sse2::bits(-20.0);b.behavior = 196;b.values[0] = real(0);b.values[1] = signedRemainder(frame(),80)<=signedWord(integer(4))?0:real(4);b.counters[0] = 1;}
   slot=allocate(0,0,{{integer(1),integer(2),integer(3)}});
-  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0)^0x8000000000000000ull);b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = crt_sse2::bits(468.0);b.behavior = 196;b.values[0] = real(0)^0x8000000000000000ull;const auto low=signed_word(80u-integer(4));b.values[1] = remainder(frame(),80)>=low&&remainder(frame(),80)<=80?0:real(4);b.counters[0] = 0xffffffffu;}
+  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0)^0x8000000000000000ull);b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = crt_sse2::bits(468.0);b.behavior = 196;b.values[0] = real(0)^0x8000000000000000ull;const auto low=signedWord(80u-integer(4));b.values[1] = signedRemainder(frame(),80)>=low&&signedRemainder(frame(),80)<=80?0:real(4);b.counters[0] = 0xffffffffu;}
  }
  real(0)=m.store(m.add(m.load(real(0)),m.load(real(1))));real(4)=m.store(m.add(m.load(real(4)),m.constant(0.02)));if(frame()==1700)integer(4)=60;
 }

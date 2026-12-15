@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
@@ -16,11 +18,11 @@ inline void Engine::phase20_reimu(){
             value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(real(0))));value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(real(1))));b.behavior = 182;b.clearProtected = 1;
         }
     }
-    ex_boss_late_timeline_ease(real(0),enemy().position.x,crt_sse2::bits(100.0),m.precision);ex_boss_late_timeline_ease(real(1),enemy().position.y,crt_sse2::bits(100.0),m.precision);ex_boss_late_timeline_ease(real(2),enemy().position.x,crt_sse2::bits(150.0),m.precision);ex_boss_late_timeline_ease(real(3),enemy().position.y,crt_sse2::bits(150.0),m.precision);
-    if(remainder(stage.frame,50)==0){ex_boss_late_timeline_emit(pool,{{16,0,{{255,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,16,crt_sse2::bits(0.392699081698725),crt_sse2::bits(2.0),0,0,0},player,stage,random,precision,math);ex_boss_late_timeline_emit(pool,{{16,0,{{255,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,16,crt_sse2::bits(0.392699081698725),crt_sse2::bits(1.7),crt_sse2::bits(0.1963495408493625),0,0},player,stage,random,precision,math);}
-    if(remainder(stage.frame,400)==339){auto value=random.real_number(crt_sse2::bits(1600.0),precision);enemy().parameters.values[0] = m.store(m.add(m.mul(value,m.constant(0.1)),m.constant(112.0)));value=random.real_number(crt_sse2::bits(400.0),precision);enemy().parameters.values[1] = m.store(m.add(m.mul(value,m.constant(0.1)),m.constant(70.0)));}
-    if(signed_word(enemy().hp)<=9000){if(signed_word(integer(1))>9000){clear_projectiles(pool,0);integer(2)=0;}}
-    else if(signed_word(enemy().hp)<=18000&&signed_word(integer(1))>18000){clear_projectiles(pool,0);integer(2)=0;}
+    easeInPlace(real(0),enemy().position.x,crt_sse2::bits(100.0),m.precision);easeInPlace(real(1),enemy().position.y,crt_sse2::bits(100.0),m.precision);easeInPlace(real(2),enemy().position.x,crt_sse2::bits(150.0),m.precision);easeInPlace(real(3),enemy().position.y,crt_sse2::bits(150.0),m.precision);
+    if(signedRemainder(stage.frame,50)==0){ex_boss_late_timeline_emit(pool,{{16,0,{{255,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,16,crt_sse2::bits(0.392699081698725),crt_sse2::bits(2.0),0,0,0},player,stage,random,precision,math);ex_boss_late_timeline_emit(pool,{{16,0,{{255,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,16,crt_sse2::bits(0.392699081698725),crt_sse2::bits(1.7),crt_sse2::bits(0.1963495408493625),0,0},player,stage,random,precision,math);}
+    if(signedRemainder(stage.frame,400)==339){auto value=random.real_number(crt_sse2::bits(1600.0),precision);enemy().parameters.values[0] = m.store(m.add(m.mul(value,m.constant(0.1)),m.constant(112.0)));value=random.real_number(crt_sse2::bits(400.0),precision);enemy().parameters.values[1] = m.store(m.add(m.mul(value,m.constant(0.1)),m.constant(70.0)));}
+    if(signedWord(enemy().hp)<=9000){if(signedWord(integer(1))>9000){clear_projectiles(pool,0);integer(2)=0;}}
+    else if(signedWord(enemy().hp)<=18000&&signedWord(integer(1))>18000){clear_projectiles(pool,0);integer(2)=0;}
     integer(1)=enemy().hp;++integer(2);
 }
 }}

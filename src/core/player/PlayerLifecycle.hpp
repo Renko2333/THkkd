@@ -1,5 +1,6 @@
 // 恢复 0x00660860..0x00660b10 的完整角色状态机；外部作用按原顺序交给服务接口。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ObjectRecord.hpp"
@@ -15,21 +16,16 @@ struct LifecycleServices {
     virtual void reset_speed(std::uint64_t scale) = 0;
     virtual void original_action(std::uint32_t action, std::uint32_t mode) = 0;
 };
-namespace lifecycle_detail {
-inline std::int64_t signed_word(std::uint32_t value) {
-    return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-}
-}
 inline void update_player_lifecycle(PlayerState& player, StageState& context, Random& random,
     RandomPrecision precision, LifecycleServices& services) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const auto signed_value = lifecycle_detail::signed_word;
+
     if (player.state == 1) {
         context.flash = 80;
         random.integer_bits(1, precision, true);
         const auto threshold = context.character == 1 || context.character == 2 ? 8 : 16;
-        if (signed_value(player.stateTicks) > threshold) {
+        if (signedWord(player.stateTicks) > threshold) {
             player.state = 2; player.stateTicks = 0; player.invincibility = 310;
             context.hit_flag = 1; context.flash = 255;
             if (context.difficulty == 5) {
@@ -49,7 +45,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Ra
                     services.effect(11, color, effect_x, effect_y);
                     player.power = 0;
                     services.reset_options(0, 0);
-                    if (signed_value(player.bombs) < 2) player.bombs = 2;
+                    if (signedWord(player.bombs) < 2) player.bombs = 2;
                     player.position.x = 0x4068000000000000ull;
                     player.position.y = 0x407e000000000000ull;
                     if (context.index == 5 && context.part == 3 && context.subphase == 11 && context.boss_state == 2)
@@ -60,17 +56,17 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Ra
     }
     if (player.state == 2) {
         random.integer_bits(1, precision, true);
-        if (signed_value(player.stateTicks) < 40) {
+        if (signedWord(player.stateTicks) < 40) {
             auto decrease = binary64(0x3ff8000000000000ull);
             decrease.negative = true;
             player.position.y = to_binary64(add(binary64(player.position.y), decrease, working));
-        } else if (signed_value(player.stateTicks) >= 280) {
+        } else if (signedWord(player.stateTicks) >= 280) {
             player.state = 0; player.stateTicks = 0;
         }
     }
-    if (signed_value(player.invincibility) > 0) {
+    if (signedWord(player.invincibility) > 0) {
         player.invincibility = player.invincibility - 1u;
-        if (signed_value(player.bombTicks) > 0) {
+        if (signedWord(player.bombTicks) > 0) {
             player.bombTicks = player.bombTicks - 1u;
             if (player.bombTicks == 0) {
                 context.flash = 255;
@@ -82,7 +78,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Ra
     player.animationTicks = player.animationTicks + 1u;
     const auto phase = multiply(integer(player.stateTicks), binary64(0x3fb999999999999aull), working);
     const auto converted = truncate(binary64(to_binary64(phase)));
-    player.sprite = static_cast<std::uint32_t>(signed_value(converted) % 4);
+    player.sprite = static_cast<std::uint32_t>(signedWord(converted) % 4);
     if (player.clearTicks != 0) {
         player.clearTicks = player.clearTicks - 1u;
         if (player.clearTicks == 0 && context.practice != 0) {

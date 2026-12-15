@@ -1,44 +1,44 @@
 // 五面关底敌94..98；字段与随机服务顺序按原指令保留。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage5BossFinalArithmetic.hpp"
 #include "core/stages/Stage5BossFinalEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
  StageState& p,Random& random,RandomPrecision precision,GameMath& math){
- using namespace stage5_boss_final_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+ const PreciseMath m{static_cast<unsigned>(precision)};
  const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,binary_float::Number v){off = m.store(v);};const auto value=[&](std::uint64_t off){return crt_sse2::real(off);};
  const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t delayed,std::uint64_t x,std::uint64_t y){stage5_boss_final_emit(pool,{{kind,0,color,0,255,delayed,41},x,y,count,spacing,speed,angle,absolute,0},player,p,random,precision,math);};
  if(behavior==94){
   auto sine=math.sine(e.parameters.values[2]);put(e.position.x,m.add(m.mul(sine,m.constant(170.0)),m.constant(192.0)));
   sine=math.sine(e.parameters.values[1]);put(e.position.y,m.add(m.mul(sine,m.constant(80.0)),m.constant(100.0)));
   put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.002)));sine=math.sine(e.parameters.values[0]);put(e.parameters.values[2],m.add(m.add(m.mul(sine,m.constant(0.0045)),m.constant(0.007)),q(e.parameters.values[2])));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.008)));
-  if(remainder(e.age,24)==0){const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
+  if(signedRemainder(e.age,24)==0){const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
    for(unsigned side=0;side<2;++side){const auto slot=allocate_projectile(pool,{0,0,{{128,255,128}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.values[0] = side?m.store(m.add(m.load(angle),m.constant(angle::pi))):angle;b.values[1] = m.store(m.add(random.real_number(crt_sse2::bits(512.0),precision),m.constant(-64.0)));sine=math.sine(b.values[0]);b.position.x = m.store(m.mul(sine,m.constant(64.0)));b.position.y = crt_sse2::bits(-8.0);b.behavior = 79;}
   }return;
  }
  if(behavior==95){
   auto direction=math.sine(e.parameters.values[0]);auto angle_value=m.mul(direction,m.constant(angle::pi));const auto angle=m.store(m.add(angle_value,angle_value));direction=math.sine(angle);put(e.position.x,m.add(m.mul(direction,m.constant(180.0)),m.constant(192.0)));direction=math.cosine(angle);put(e.position.y,m.sub(m.constant(224.0),m.mul(direction,m.constant(180.0))));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.01512)));
-  if(remainder(e.age,3)==0){const auto slot=allocate_projectile(pool,{3,2,{{255,255,0}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.position.x = e.position.x;b.position.y = e.position.y;const auto dx=m.store(m.sub(m.constant(192.0),m.load(b.position.x))),dy=m.store(m.sub(m.constant(224.0),m.load(b.position.y)));const auto target=m.store(math.atan2(dy,dx));direction=math.cosine(target);b.velocity.x = m.store(m.mul(direction,m.constant(1.2)));direction=math.sine(target);b.velocity.y = m.store(m.mul(direction,m.constant(1.2)));b.counters[0] = 120;b.counters[1] = 180;b.behavior = 81;}}return;
+  if(signedRemainder(e.age,3)==0){const auto slot=allocate_projectile(pool,{3,2,{{255,255,0}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.position.x = e.position.x;b.position.y = e.position.y;const auto dx=m.store(m.sub(m.constant(192.0),m.load(b.position.x))),dy=m.store(m.sub(m.constant(224.0),m.load(b.position.y)));const auto target=m.store(math.atan2(dy,dx));direction=math.cosine(target);b.velocity.x = m.store(m.mul(direction,m.constant(1.2)));direction=math.sine(target);b.velocity.y = m.store(m.mul(direction,m.constant(1.2)));b.counters[0] = 120;b.counters[1] = 180;b.behavior = 81;}}return;
  }
  if(behavior==96){
   auto direction=math.cosine(e.parameters.values[0]);auto base=m.store(m.add(m.mul(direction,m.add(m.load(p.reals[0]),m.load(p.reals[1]))),m.constant(192.0)));auto angle=m.store(m.mul(m.div(m.add(m.load(p.reals[0]),m.load(p.reals[1])),m.load(p.reals[1])),q(e.parameters.values[1])));direction=math.cosine(angle);put(e.position.x,m.sub(m.load(base),m.mul(direction,m.load(p.reals[2]))));
   direction=math.sine(e.parameters.values[0]);base=m.store(m.add(m.mul(direction,m.add(m.load(p.reals[0]),m.load(p.reals[1]))),m.constant(112.0)));angle=m.store(m.mul(m.div(m.add(m.load(p.reals[0]),m.load(p.reals[1])),m.load(p.reals[1])),q(e.parameters.values[1])));direction=math.sine(angle);put(e.position.y,m.sub(m.load(base),m.mul(direction,m.load(p.reals[2]))));
   put(e.parameters.values[0],m.add(m.mul(m.constant(0.011),q(e.parameters.values[2])),q(e.parameters.values[0])));put(e.parameters.values[1],m.add(m.mul(m.constant(0.024),q(e.parameters.values[2])),q(e.parameters.values[1])));if(value(e.parameters.values[2])<1.)put(e.parameters.values[2],m.add(q(e.parameters.values[2]),m.constant(0.0015)));
-  if(remainder(e.age,3)==0){const auto slot=allocate_projectile(pool,{12,0,{{255,64,64}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.position.x = e.position.x;b.position.y = e.position.y;direction=math.cosine(p.reals[3]);b.velocity.x = m.store(m.mul(direction,m.constant(2.2)));direction=math.sine(p.reals[3]);b.velocity.y = m.store(m.mul(direction,m.constant(2.2)));b.angle = p.reals[3];b.counters[0] = 500;b.counters[1] = 540;b.behavior = 81;}}
+  if(signedRemainder(e.age,3)==0){const auto slot=allocate_projectile(pool,{12,0,{{255,64,64}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.position.x = e.position.x;b.position.y = e.position.y;direction=math.cosine(p.reals[3]);b.velocity.x = m.store(m.mul(direction,m.constant(2.2)));direction=math.sine(p.reals[3]);b.velocity.y = m.store(m.mul(direction,m.constant(2.2)));b.angle = p.reals[3];b.counters[0] = 500;b.counters[1] = 540;b.behavior = 81;}}
   p.reals[3]=m.store(m.sub(m.load(p.reals[3]),m.constant(0.06)));
-  if(signed_word(e.age)>=300&&remainder(e.age,40)==0)emit(10,{{0,200,30}},5,crt_sse2::bits(1.2566370614359201),crt_sse2::bits(2.0),0,0,1,crt_sse2::bits(192.0),crt_sse2::bits(112.0));return;
+  if(signedWord(e.age)>=300&&signedRemainder(e.age,40)==0)emit(10,{{0,200,30}},5,crt_sse2::bits(1.2566370614359201),crt_sse2::bits(2.0),0,0,1,crt_sse2::bits(192.0),crt_sse2::bits(112.0));return;
  }
  if(behavior==97){
   const auto random_shot=[&](double maximum,double bias,std::array<std::uint32_t,3> color,std::uint32_t absolute){const auto angle=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(maximum),precision),m.constant(0.01)),m.constant(bias)));const auto speed=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(200.0),precision),m.constant(0.001)),m.constant(1.0)));const auto y=e.position.y,x=e.position.x;emit(4,color,1,crt_sse2::bits(0.2),speed,angle,absolute,1,x,y);};
   if(e.parameters.counters[0]==0){put(e.position.y,m.sub(q(e.position.y),q(e.parameters.values[1])));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.08)));random_shot(200.0,-1.0,{{0,0,255}},0);random_shot(160.0,-0.8,{{0,0,255}},0);if(value(e.position.y)< -150.){e.parameters.counters[0] = 1;e.position.x = crt_sse2::bits(534.0);e.position.y = crt_sse2::bits(20.0);e.parameters.values[0] = crt_sse2::bits(2.5);e.parameters.values[1] = 0;}return;}
   if(e.parameters.counters[0]==1||e.parameters.counters[0]==2){const bool left=e.parameters.counters[0]==1;put(e.position.x,left?m.sub(q(e.position.x),q(e.parameters.values[0])):m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.032)));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.05)));const std::array<std::uint32_t,3> color=left?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}};
-   random_shot(180.0,left?-0.9:2.2415926535898003,color,1);if(remainder(p.frame,4)==0)random_shot(220.0,left?-1.1:2.0415926535898,color,1);else if(remainder(p.frame,4)==2)random_shot(140.0,left?-0.7:2.4415926535898,color,1);
+   random_shot(180.0,left?-0.9:2.2415926535898003,color,1);if(signedRemainder(p.frame,4)==0)random_shot(220.0,left?-1.1:2.0415926535898,color,1);else if(signedRemainder(p.frame,4)==2)random_shot(140.0,left?-0.7:2.4415926535898,color,1);
    if(left&&value(e.position.x)< -150.){e.parameters.counters[0] = 2;e.position.x = crt_sse2::bits(-150.0);e.position.y = crt_sse2::bits(20.0);e.parameters.values[0] = crt_sse2::bits(2.5);e.parameters.values[1] = 0;}
    else if(!left&&value(e.position.x)>534.){e.parameters.counters[0] = 3;e.position.x = crt_sse2::bits(192.0);e.position.y = crt_sse2::bits(-150.0);e.parameters.values[0] = 0;e.parameters.values[1] = crt_sse2::bits(10.0);emit(1,{{255,255,0}},25,crt_sse2::bits(0.13),crt_sse2::bits(1.35),crt_sse2::bits(angle::halfPi),1,0,crt_sse2::bits(192.0),crt_sse2::bits(-16.0));emit(1,{{255,255,0}},26,crt_sse2::bits(0.11),crt_sse2::bits(1.58),crt_sse2::bits(angle::halfPi),1,0,crt_sse2::bits(192.0),crt_sse2::bits(-64.0));}return;
   }
@@ -50,8 +50,8 @@ inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,Proje
   const auto signal=[&](std::uint32_t column){auto& target=pool.secondary[e.parameters.counters[1]*4u+column];target.phase = 2;};
   const auto create_secondaries=[&](bool reverse){
    for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column){auto& b=pool.secondary[column+row*4];b.values[0] = m.store(m.sub(m.load(b.values[0]),m.constant(82.0)));}
-   if(signed_word(p.difficulty)<1)return;
-   for(unsigned i=0;i<3;++i){if(i==1&&signed_word(p.difficulty)<2)break;if(i==2&&p.difficulty!=3)break;auto& b=pool.secondary[20+i];b.active = 1;if(i==0)pool.sound_triggers[18]=1;b.position.x = crt_sse2::bits(i==0?192.0:i==1?(reverse?128.0:256.0):(reverse?64.0:320.0));b.position.y = crt_sse2::bits(418.0);b.radius = 0;b.targetRadius = crt_sse2::bits(48.0);b.behavior = 84;b.touching = 0;b.phase = 0;b.color[0] = crt_sse2::bits(0.9);b.color[1] = crt_sse2::bits(0.9);b.color[2] = crt_sse2::bits(0.9);}
+   if(signedWord(p.difficulty)<1)return;
+   for(unsigned i=0;i<3;++i){if(i==1&&signedWord(p.difficulty)<2)break;if(i==2&&p.difficulty!=3)break;auto& b=pool.secondary[20+i];b.active = 1;if(i==0)pool.sound_triggers[18]=1;b.position.x = crt_sse2::bits(i==0?192.0:i==1?(reverse?128.0:256.0):(reverse?64.0:320.0));b.position.y = crt_sse2::bits(418.0);b.radius = 0;b.targetRadius = crt_sse2::bits(48.0);b.behavior = 84;b.touching = 0;b.phase = 0;b.color[0] = crt_sse2::bits(0.9);b.color[1] = crt_sse2::bits(0.9);b.color[2] = crt_sse2::bits(0.9);}
   };
   if(phase==0){approach(crt_sse2::bits(-160.0),10.0);if(value(e.position.x)<= -150.){e.parameters.counters[0] = 1;e.position.y = crt_sse2::bits(64.0);e.parameters.values[0] = crt_sse2::bits(96.0);signal(0);}return;}
   if(phase>=1&&phase<=3){approach(e.parameters.values[0],10.0);if(compare(q(e.position.x),m.sub(q(e.parameters.values[0]),m.constant(0.1)))>0){e.parameters.counters[0] = phase+1;if(phase<3){e.parameters.values[0] = crt_sse2::bits(phase==1?192.0:288.0);signal(phase);}}return;}

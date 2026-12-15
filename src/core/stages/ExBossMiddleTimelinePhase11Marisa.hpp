@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
@@ -18,7 +20,7 @@ inline void Engine::phase11_marisa(){
     if(frame()>=320){
         if(stage.frame==700){enemy().parameters.values[0] = crt_sse2::bits(172.0);enemy().parameters.values[1] = crt_sse2::bits(72.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
         else if(stage.frame==960){effect(12,{{0,0,255}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}
-        else if(frame()>=1000&&remainder(stage.frame,60)==0)for(unsigned i=0;i<2;++i){
+        else if(frame()>=1000&&signedRemainder(stage.frame,60)==0)for(unsigned i=0;i<2;++i){
             ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(1.2))),crt_sse2::bits(angle::pi),0,0},player,stage,random,precision,math);
             ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(2.4))),0,0,0},player,stage,random,precision,math);
         }
@@ -27,20 +29,20 @@ inline void Engine::phase11_marisa(){
             bullet(1000).values[9] = m.store(m.sub(m.load(bullet(1000).values[9]),m.constant(48.0)));
             for(unsigned x=0;x<8;++x){for(unsigned y=11;y>=1;--y)bullet(y*10u+x).gridCell() = bullet((y-1u)*10u+x).gridCell();bullet(x).gridCell() = 0;}++integer(2);
             const auto place=[&](std::uint32_t value){for(unsigned i=0;i<3;++i){std::uint32_t x;do{x=random.integer_bits(7,precision,true);}while(bullet(x).gridCell()!=0);bullet(x).gridCell() = value;}};
-            const auto residue=remainder(integer(2),6);if(residue<=2){if(residue<=1)place(1);place(0xffffffffu);}else if(residue==4){for(unsigned x=0;x<8;++x)bullet(x).gridCell() = 0xffffffffu;}else if(residue==5){place(1);place(0xffffffffu);}
+            const auto residue=signedRemainder(integer(2),6);if(residue<=2){if(residue<=1)place(1);place(0xffffffffu);}else if(residue==4){for(unsigned x=0;x<8;++x)bullet(x).gridCell() = 0xffffffffu;}else if(residue==5){place(1);place(0xffffffffu);}
         }
-        if(remainder(stage.frame,180)==0)effect_at(13,{{255,255,255}},player.position.x,player.position.y);
-        if(remainder(stage.frame,180)==40){
-            auto x=ex_boss_middle_timeline_convert(m.div(m.load(player.position.x),m.constant(48.0)));if(signed_word(x)<0)x=0;if(signed_word(x)>7)x=7;
-            auto y=ex_boss_middle_timeline_convert(m.div(m.sub(m.load(player.position.y),m.load(bullet(1000).values[9])),m.constant(48.0)));if(signed_word(y)<0)y=0;if(signed_word(y)>11)y=11;
+        if(signedRemainder(stage.frame,180)==0)effect_at(13,{{255,255,255}},player.position.x,player.position.y);
+        if(signedRemainder(stage.frame,180)==40){
+            auto x=colorInteger(m.div(m.load(player.position.x),m.constant(48.0)));if(signedWord(x)<0)x=0;if(signedWord(x)>7)x=7;
+            auto y=colorInteger(m.div(m.sub(m.load(player.position.y),m.load(bullet(1000).values[9])),m.constant(48.0)));if(signedWord(y)<0)y=0;if(signedWord(y)>11)y=11;
             ex_boss_middle_timeline_grid(pool,x,y);pool.sound_triggers[44]=1;
         }
     }
     for(unsigned i=1;i<=8;++i){const auto y2=integer(0)+16u;services.draw_line(i*48u+32u,16,i*48u+32u,y2,0xffffff,1);}
     for(unsigned i=1;i<=10;++i){
-        const auto y2=ex_boss_middle_timeline_convert(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));const auto x2=integer(1)+32u;
-        const auto y1=ex_boss_middle_timeline_convert(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));services.draw_line(32,y1,x2,y2,0xffffff,1);
+        const auto y2=colorInteger(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));const auto x2=integer(1)+32u;
+        const auto y1=colorInteger(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));services.draw_line(32,y1,x2,y2,0xffffff,1);
     }
-    if(signed_word(integer(0))<=448)integer(0)+=4;if(signed_word(integer(1))<=384)integer(1)+=4;
+    if(signedWord(integer(0))<=448)integer(0)+=4;if(signedWord(integer(1))<=384)integer(1)+=4;
 }
 }}

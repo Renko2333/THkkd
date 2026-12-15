@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
@@ -15,13 +16,13 @@ inline void Engine::phase11_reimu(){
     else if(frame()>=280){
         if(stage.frame==900){enemy().parameters.values[0] = crt_sse2::bits(212.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
         else if(stage.frame==1160){effect(12,{{255,0,0}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}
-        else if(frame()>=1200&&remainder(stage.frame,6)==0){
+        else if(frame()>=1200&&signedRemainder(stage.frame,6)==0){
             ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.5),real(0),1,0},player,stage,random,precision,math);
             auto negative=m.load(real(0));negative.negative=!negative.negative;
             ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.7),m.store(m.mul(negative,m.constant(1.3))),1,0},player,stage,random,precision,math);
             real(0)=m.store(m.add(m.load(real(0)),m.constant(0.18)));
         }
-        const auto residue=remainder(stage.frame,240);
+        const auto residue=signedRemainder(stage.frame,240);
         if(residue==40||residue==160){
             const bool reverse=residue==160;auto value=random.real_number(crt_sse2::bits(800.0),precision);const auto shift=m.store(m.mul(value,m.constant(0.01)));
             value=random.real_number(crt_sse2::bits(400.0),precision);const auto speed=m.store(m.add(m.mul(value,m.constant(0.001)),m.constant(1.2)));const auto top=random.integer_bits(24,precision,true),bottom=random.integer_bits(24,precision,true);
@@ -30,7 +31,7 @@ inline void Engine::phase11_reimu(){
             };
             for(unsigned i=0;i<=24;++i){spawn(i,crt_sse2::bits(-8.0));if(i==top)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.integer(j*16u-8u)));if(i==bottom)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.integer(0xfffffff8u-j*16u)));}
         }
-        if(remainder(stage.frame,100)==0){integer(3)=1u-integer(3);pool.sound_triggers[44]=1;}
+        if(signedRemainder(stage.frame,100)==0){integer(3)=1u-integer(3);pool.sound_triggers[44]=1;}
     }
 }
 }}

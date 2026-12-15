@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
@@ -18,6 +19,6 @@ inline void Engine::part7_marisa(){
  else if(frame()==100)effect_at(10,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));
  else if(frame()==140){effect_at(14,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=allocate(30,0,{{255,255,255}},0,1);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(140.0);b.behavior = 224;b.clearProtected = 1;b.angle = 0x3ff0000000000000ull;}}
  else if(frame()==300)effect_at(10,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));
- if(signed_frame()<200||signed_word(integer(2))<1)return;--integer(2);if(integer(2)==40)effect_at(10,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));else if(integer(2)==0){effect_at(14,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=static_cast<std::uint32_t>(services.allocate_boss(7));auto& e=enemy_at(slot);e.behavior = 144;e.position.x = crt_sse2::bits(192.0);e.position.y = crt_sse2::bits(140.0);e.maxHp = 50;e.hp = 50;e.parameters.counters[0] = 38;e.parameters.counters[1] = 0;integer(0)=slot;s.stage.boss_state=2;s.phase.boss_index=0;}
+ if(signed_frame()<200||signedWord(integer(2))<1)return;--integer(2);if(integer(2)==40)effect_at(10,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));else if(integer(2)==0){effect_at(14,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=static_cast<std::uint32_t>(services.allocate_boss(7));auto& e=enemy_at(slot);e.behavior = 144;e.position.x = crt_sse2::bits(192.0);e.position.y = crt_sse2::bits(140.0);e.maxHp = 50;e.hp = 50;e.parameters.counters[0] = 38;e.parameters.counters[1] = 0;integer(0)=slot;s.stage.boss_state=2;s.phase.boss_index=0;}
 }
 }

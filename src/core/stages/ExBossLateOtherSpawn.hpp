@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -6,7 +7,7 @@
 namespace kaikeidou { namespace ex_boss_late_other_detail {
 inline void Engine::normal185(){
  if(b().counters[0]==0){auto value=math.cosine(b().values[0]);b().position.x = m.store(m.add(m.mul(value,m.constant(3.5)),m.load(b().position.x)));value=math.sine(b().values[0]);b().position.y = m.store(m.add(m.mul(value,m.constant(3.5)),m.load(b().position.y)));b().values[0] = m.store(m.add(m.load(b().values[0]),m.load(b().values[1])));if(compare(m.integer(0),m.load(b().position.y))>0||compare(m.constant(448.0),m.load(b().position.y))<0||compare(m.integer(0),m.load(b().position.x))>0||compare(m.constant(384.0),m.load(b().position.x))<0){b().counters[0] = 1;b().age = 0xffffffffu;}return;}
- if(b().counters[0]!=1||remainder(b().age,2)!=0)return;
+ if(b().counters[0]!=1||signedRemainder(b().age,2)!=0)return;
  const auto slot=allocate_projectile(pool,{9,0,{{0,0,255}},2,255,1,41});if(slot!=-1){auto& c=at(static_cast<std::uint32_t>(slot));c.position.x = b().position.x;c.position.y = b().position.y;c.values[0] = m.store(m.add(m.load(b().values[0]),m.constant(angle::pi)));auto v=m.load(b().values[1]);v.negative=!v.negative;c.values[1] = m.store(v);c.behavior = 186;}
  if(b().age!=38)return;
  const auto emit=[&](std::uint32_t count,double spacing,double speed,std::uint64_t angle,std::uint32_t absolute){ex_boss_late_other_emit(pool,{{16,0,{{0,0,255}},0,255,1,41},b().position.x,b().position.y,count,crt_sse2::bits(spacing),crt_sse2::bits(speed),angle,absolute,0},player,p,random,precision,math);};
@@ -17,7 +18,7 @@ inline void Engine::normal185(){
 inline void Engine::normal187(){const auto angle=m.store(m.add(m.constant(-angle::halfPi),m.load(b().values[0])));auto value=math.cosine(angle);b().position.x = m.store(m.add(m.mul(value,m.load(b().values[2])),m.constant(192.0)));value=math.sine(angle);b().position.y = m.store(m.add(m.mul(value,m.load(b().values[2])),m.constant(140.0)));
  if(age()<=19){b().values[2] = easeToward(b().values[2],b().values[3],crt_sse2::bits(8.0),m.precision);return;}
  if(age()>=200){b().values[2] = easeToward(b().values[2],0,crt_sse2::bits(10.0),m.precision);if(compare(m.constant(16.0),m.load(b().values[2]))>0)remove_projectile(pool,index,100);return;}
- if(b().counters[0]==1&&remainder(b().age,8)==0){const auto slot=allocate_projectile(pool,{9,0,{{0,255,0}},2,255,1,41});if(slot!=-1){auto& c=at(static_cast<std::uint32_t>(slot));c.values[0] = angle;c.values[1] = 0;c.values[2] = crt_sse2::bits(compare(m.integer(0),m.load(b().values[1]))<=0?0.02:-0.02);c.values[3] = b().values[2];value=math.cosine(c.values[0]);c.position.x = m.store(m.add(m.mul(value,m.load(c.values[3])),m.constant(192.0)));value=math.sine(c.values[0]);c.position.y = m.store(m.add(m.mul(value,m.load(c.values[3])),m.constant(140.0)));c.behavior = 188;c.age = b().age-200u;}}
+ if(b().counters[0]==1&&signedRemainder(b().age,8)==0){const auto slot=allocate_projectile(pool,{9,0,{{0,255,0}},2,255,1,41});if(slot!=-1){auto& c=at(static_cast<std::uint32_t>(slot));c.values[0] = angle;c.values[1] = 0;c.values[2] = crt_sse2::bits(compare(m.integer(0),m.load(b().values[1]))<=0?0.02:-0.02);c.values[3] = b().values[2];value=math.cosine(c.values[0]);c.position.x = m.store(m.add(m.mul(value,m.load(c.values[3])),m.constant(192.0)));value=math.sine(c.values[0]);c.position.y = m.store(m.add(m.mul(value,m.load(c.values[3])),m.constant(140.0)));c.behavior = 188;c.age = b().age-200u;}}
  b().values[0] = easeToward(b().values[0],b().values[1],b().values[4],m.precision);
 }
 inline void Engine::normal188(){if(age()<0)return;auto value=math.cosine(b().values[0]);b().position.x = m.store(m.add(m.mul(value,m.load(b().values[3])),m.constant(192.0)));value=math.sine(b().values[0]);b().position.y = m.store(m.add(m.mul(value,m.load(b().values[3])),m.constant(140.0)));b().values[0] = m.store(m.add(m.load(b().values[0]),m.load(b().values[1])));b().values[1] = easeToward(b().values[1],b().values[2],crt_sse2::bits(60.0),m.precision);if(compare(m.constant(-7.8539816339745006),m.load(b().values[0]))>0||compare(m.constant(4.7123889803847),m.load(b().values[0]))<0)remove_projectile(pool,index,0);}

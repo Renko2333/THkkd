@@ -1,11 +1,11 @@
 // 原二面关底敌行为入口，复用既有发射、效果和颜色服务。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage2BossTarget.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage2MidbossArithmetic.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/shared/EffectPool.hpp"
@@ -16,7 +16,7 @@
 namespace kaikeidou {
 inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
     std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services,const Stage2BossTarget& destination,const std::array<std::uint32_t,3>* original_stack_rgb=nullptr){
-    using namespace binary_float;using stage2_midboss_detail::subtract;using stage2_midboss_detail::signed_word;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(crt_sse2::bits(a));};
+    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(crt_sse2::bits(a));};
 
     const auto r=[&](std::uint64_t off){return binary64(off);};const auto w=[&](std::uint64_t& off,Number value){off = to_binary64(value);};
     const auto emit=[&](ProjectileAllocation allocation,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{allocation,x,y,count,spacing,speed,angle,absolute,configuration},player_x,player_y,parameters,random,precision,math);};
@@ -26,7 +26,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
             if(enemy.age==40){enemy.parameters.counters[0] = 1;enemy.age = 0;parameters.reals[0]=0;enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}return;
         }
         if(enemy.parameters.counters[0]!=1||parameters.difficulty>3)return;const auto d=parameters.difficulty;const std::uint32_t threshold=d==0?50:d==1?65:d==2?60:70;bool reset=false;
-        if(signed_word(enemy.age)<=threshold){parameters.integers[0]=threshold-enemy.age;parameters.integers[1]=parameters.integers[0]+40;
+        if(signedWord(enemy.age)<=threshold){parameters.integers[0]=threshold-enemy.age;parameters.integers[1]=parameters.integers[0]+40;
             for(unsigned ring=0;ring<=1;++ring){
                 const bool flip=enemy.parameters.counters[1]!=0;
                 if(d<=1){
@@ -44,21 +44,21 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
             if(enemy.age==threshold)enemy.animation = 0;
         }
         if(enemy.age==(d==0?160u:d==1?100u:110u)){reset=true;if(d<=1)parameters.reals[1]=to_binary64(add(binary64(parameters.reals[1]),c(1.21),bits));}
-        if(reset){enemy.parameters.counters[0] = 0;enemy.age = 0;enemy.parameters.counters[1] = 1u-enemy.parameters.counters[1];w(enemy.parameters.values[0],add(random.real_number(crt_sse2::bits(120.0),precision),c(132.0),bits));const auto y=signed_word(parameters.difficulty)<=1?crt_sse2::bits(180.0):to_binary64(add(random.real_number(crt_sse2::bits(40.0),precision),c(100.0),bits));enemy.parameters.values[1] = y;}return;
+        if(reset){enemy.parameters.counters[0] = 0;enemy.age = 0;enemy.parameters.counters[1] = 1u-enemy.parameters.counters[1];w(enemy.parameters.values[0],add(random.real_number(crt_sse2::bits(120.0),precision),c(132.0),bits));const auto y=signedWord(parameters.difficulty)<=1?crt_sse2::bits(180.0):to_binary64(add(random.real_number(crt_sse2::bits(40.0),precision),c(100.0),bits));enemy.parameters.values[1] = y;}return;
     }
     if(behavior==38){
         w(enemy.position.x,add(multiply(math.cosine(enemy.parameters.values[0]),c(50.0),bits),c(192.0),bits));w(enemy.parameters.values[0],add(r(enemy.parameters.values[0]),c(0.017),bits));
-        if(stage2_midboss_detail::remainder(enemy.age,parameters.integers[1])==0){auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(314.0),precision),c(0.01),bits));std::array<std::uint32_t,3> color{};bool defined=false;
-            for(std::uint32_t i=0;i<=11;++i){parameters.integers[0]=i;const auto selected=stage2_midboss_detail::remainder(i+enemy.parameters.counters[3],12);
+        if(signedRemainder(enemy.age,parameters.integers[1])==0){auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(314.0),precision),c(0.01),bits));std::array<std::uint32_t,3> color{};bool defined=false;
+            for(std::uint32_t i=0;i<=11;++i){parameters.integers[0]=i;const auto selected=signedRemainder(i+enemy.parameters.counters[3],12);
                 if(selected>=0){color=spectrum[static_cast<std::size_t>(selected)];defined=true;}else if(!defined){if(!original_stack_rgb)THKKD_THROW((std::runtime_error("Missing original enemy38 stack RGB")));color=*original_stack_rgb;defined=true;}
                 const auto speed=parameters.reals[3];const auto spacing=enemy.parameters.counters[6]?to_binary64(divide(c(angle::twoPi),integer(enemy.parameters.counters[6]),bits)):0x7ff0000000000000ull;const auto n=enemy.parameters.counters[6];emit({0,0,color,0,255,0,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,1,30);
                 angle=to_binary64(subtract(binary64(angle),multiply(integer(parameters.integers[2]),binary64(parameters.reals[4]),bits),bits));
             }
             enemy.parameters.counters[3] = enemy.parameters.counters[3]+1u;parameters.integers[2]=0u-parameters.integers[2];
         }
-        if(stage2_midboss_detail::remainder(enemy.age,enemy.parameters.counters[4])==99){enemy.parameters.counters[5] = enemy.parameters.counters[5]+1u;
+        if(signedRemainder(enemy.age,enemy.parameters.counters[4])==99){enemy.parameters.counters[5] = enemy.parameters.counters[5]+1u;
             for(std::uint32_t i=0;i<=11;++i){const auto angle=to_binary64(multiply(integer(i+enemy.parameters.counters[5]),c(0.5235987755983),bits));emit({1,0,spectrum[i],2,255,1,41},enemy.position.x,enemy.position.y,1,0,crt_sse2::bits(1.8),angle,0,0);
-                if(signed_word(parameters.difficulty)>=2){const auto second=to_binary64(multiply(integer(i+enemy.parameters.counters[5]),c(0.5235987755983),bits));emit({1,0,spectrum[i],2,255,1,41},enemy.position.x,enemy.position.y,1,0,crt_sse2::bits(2.5),second,0,0);}
+                if(signedWord(parameters.difficulty)>=2){const auto second=to_binary64(multiply(integer(i+enemy.parameters.counters[5]),c(0.5235987755983),bits));emit({1,0,spectrum[i],2,255,1,41},enemy.position.x,enemy.position.y,1,0,crt_sse2::bits(2.5),second,0,0);}
             }
         }return;
     }
@@ -84,11 +84,11 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     if(behavior==40){
         if(enemy.parameters.counters[0]==0){enemy.position.x = easeToward(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(35.0),crt_sse2::bits(20.0),bits);const auto age=enemy.age;
             if(age==20)effect(255,128,0);
-            else if(signed_word(age)>=60&&signed_word(age)<=174){if(age==60){enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}else if(age==174)enemy.animation = 0;
-                if(stage2_midboss_detail::remainder(age,6)==0)for(std::uint32_t i=0;i<=4;++i)for(unsigned side=0;side<2;++side){const auto slot=allocate_projectile(projectiles,{1,1,{{255,128,0}},0,255,1,41});if(slot==-1)continue;auto& bullet=projectiles.bullets[slot];bullet.behavior = 32;bullet.values[0] = 0;bullet.values[1] = 0;const auto value=multiply(integer(i),c(31.2),bits);bullet.values[2] = to_binary64(side?add(value,c(256.0),bits):subtract(c(128.0),value,bits));bullet.position.x = bullet.values[2];bullet.position.y = to_binary64(add(multiply(integer(age-66u),c(4.14),bits),integer(i*5u),bits));bullet.age = (0u-(age-60u))*3u-120u;bullet.clearProtected = 1;}
+            else if(signedWord(age)>=60&&signedWord(age)<=174){if(age==60){enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}else if(age==174)enemy.animation = 0;
+                if(signedRemainder(age,6)==0)for(std::uint32_t i=0;i<=4;++i)for(unsigned side=0;side<2;++side){const auto slot=allocate_projectile(projectiles,{1,1,{{255,128,0}},0,255,1,41});if(slot==-1)continue;auto& bullet=projectiles.bullets[slot];bullet.behavior = 32;bullet.values[0] = 0;bullet.values[1] = 0;const auto value=multiply(integer(i),c(31.2),bits);bullet.values[2] = to_binary64(side?add(value,c(256.0),bits):subtract(c(128.0),value,bits));bullet.position.x = bullet.values[2];bullet.position.y = to_binary64(add(multiply(integer(age-66u),c(4.14),bits),integer(i*5u),bits));bullet.age = (0u-(age-60u))*3u-120u;bullet.clearProtected = 1;}
             }else if(age==210)effect(0,255,255);else if(age==249){enemy.parameters.counters[0] = 1;enemy.age = 0xffffffffu;}return;
         }
-        w(enemy.position.x,add(multiply(math.sine(enemy.parameters.values[0]),c(150.0),bits),c(192.0),bits));w(enemy.parameters.values[0],add(r(enemy.parameters.values[0]),r(enemy.parameters.values[1]),bits));if(crt_sse2::real(enemy.parameters.values[1])<=0.0132)w(enemy.parameters.values[1],add(r(enemy.parameters.values[1]),c(0.005),bits));if(stage2_midboss_detail::remainder(enemy.age,10)!=0)return;
+        w(enemy.position.x,add(multiply(math.sine(enemy.parameters.values[0]),c(150.0),bits),c(192.0),bits));w(enemy.parameters.values[0],add(r(enemy.parameters.values[0]),r(enemy.parameters.values[1]),bits));if(crt_sse2::real(enemy.parameters.values[1])<=0.0132)w(enemy.parameters.values[1],add(r(enemy.parameters.values[1]),c(0.005),bits));if(signedRemainder(enemy.age,10)!=0)return;
         const auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(6283.0),precision),c(0.001),bits));const auto radius=to_binary64(random.real_number(crt_sse2::bits(64.0),precision));const auto firing=to_binary64(add(multiply(random.real_number(crt_sse2::bits(280.0),precision),c(0.001),bits),c(1.4307963267949),bits));const auto base=to_binary64(subtract(r(enemy.position.y),c(8.0),bits));const auto y=to_binary64(add(multiply(math.sine(angle),binary64(radius),bits),binary64(base),bits));const auto x=to_binary64(add(multiply(math.cosine(angle),binary64(radius),bits),r(enemy.position.x),bits));emit({4,2,{{0,255,255}},0,255,1,41},x,y,1,0,crt_sse2::bits(1.1),firing,1,0);return;
     }
     if(behavior==41){
@@ -96,7 +96,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
             if(enemy.age==40)effect(0,255,255);if(enemy.age==79){enemy.position.x = crt_sse2::bits(192.0);enemy.position.y = crt_sse2::bits(428.0);enemy.parameters.counters[0] = 1;enemy.age = 0xffffffffu;}return;
         }
         enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(40.0),crt_sse2::bits(400.0),bits);w(enemy.position.x,add(multiply(math.sine(enemy.parameters.values[0]),c(96.0),bits),c(192.0),bits));w(enemy.parameters.values[0],add(r(enemy.parameters.values[0]),c(0.02),bits));
-        const auto residue=stage2_midboss_detail::remainder(enemy.age,10);if(residue!=0&&residue!=5)return;const bool second=residue==5;
+        const auto residue=signedRemainder(enemy.age,10);if(residue!=0&&residue!=5)return;const bool second=residue==5;
         const auto slot=allocate_projectile(projectiles,{4,0,second?std::array<std::uint32_t,3>{{0,255,96}}:std::array<std::uint32_t,3>{{0,96,255}},0,255,1,41});if(slot==-1)return;auto& bullet=projectiles.bullets[slot];
         bullet.behavior = 33;bullet.counters[0] = 0;bullet.values[0] = to_binary64(multiply(r(enemy.parameters.values[0]),c(4.0),bits));bullet.values[1] = crt_sse2::bits(second?-0.97:-0.72);
         bullet.values[2] = to_binary64(add(multiply(random.real_number(crt_sse2::bits(20.0),precision),c(0.01),bits),c(-0.1),bits));
@@ -106,8 +106,8 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     }
     if(behavior==42){
         if(enemy.age==40){const auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(314.0),precision),c(0.01),bits));const bool easy=parameters.difficulty==0;emit({1,0,{{0,255,255}},0,255,1,41},enemy.position.x,enemy.position.y,easy?6:8,crt_sse2::bits(easy?1.0471975511966:angle::quarterPi),crt_sse2::bits(1.5),angle,1,34);enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}
-        if(signed_word(parameters.difficulty)>=2&&signed_word(enemy.age)>=680){if(enemy.age==680)effect(255,0,0);
-            if(stage2_midboss_detail::remainder(enemy.age,180)==179){const auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(314.0),precision),c(0.01),bits));
+        if(signedWord(parameters.difficulty)>=2&&signedWord(enemy.age)>=680){if(enemy.age==680)effect(255,0,0);
+            if(signedRemainder(enemy.age,180)==179){const auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(314.0),precision),c(0.01),bits));
                 for(std::uint32_t i=0;i<=3;++i){parameters.integers[1]=i;const auto spacing=enemy.parameters.counters[0]?to_binary64(divide(c(angle::twoPi),integer(enemy.parameters.counters[0]),bits)):0x7ff0000000000000ull;emit({11,0,{{255,0,0}},2,255,1,41},enemy.position.x,enemy.position.y,enemy.parameters.counters[0],spacing,crt_sse2::bits(3.0),angle,1,36);}
             }
         }
@@ -117,9 +117,9 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     enemy.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]),c(50.0),bits),c(192.0),bits));
     enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]),c(0.017),bits));
     enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(80.0),crt_sse2::bits(10.0),bits);
-    if(enemy.parameters.counters[0]!=1||stage2_midboss_detail::remainder(enemy.age,parameters.integers[1]))return;
+    if(enemy.parameters.counters[0]!=1||signedRemainder(enemy.age,parameters.integers[1]))return;
     constexpr std::array<std::array<std::uint32_t,3>,12> colors{{{{0,0,255}},{{128,0,255}},{{255,0,255}},{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}}}};
-    for(std::uint32_t ring=0;signed_word(ring)<=signed_word(parameters.integers[2]);++ring){parameters.integers[0]=ring;
+    for(std::uint32_t ring=0;signedWord(ring)<=signedWord(parameters.integers[2]);++ring){parameters.integers[0]=ring;
         for(std::uint32_t color=0;color<=11;++color){const auto angle=to_binary64(add(multiply(integer(color),c(0.5235987755983),bits),binary64(enemy.parameters.values[1]),bits));
             ProjectileEmission input{{11,0,colors[color],2,255,0,41},enemy.position.x,enemy.position.y,1,0,parameters.reals[3],angle,1,29};
             emit_projectiles(projectiles,input,player_x,player_y,parameters,random,precision,math);

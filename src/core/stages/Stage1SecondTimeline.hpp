@@ -1,5 +1,6 @@
 // 一面part1的完整0x67d7d0..0x67e2cd；Boss分配/配置/演出/退场由同场景服务承接。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
@@ -9,14 +10,13 @@
 
 namespace kaikeidou {
 namespace stage1_second_detail {
-inline std::int64_t signed_word(std::uint32_t value) { return value >> 31 ? std::int64_t(value) - 0x100000000ll : value; }
+
 template<class T> inline T select(std::uint32_t difficulty, const std::array<T,6>& values) { return values[difficulty < 6 ? difficulty : 3]; }
 }
 inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, ProjectilePools& projectiles,
     EffectPool& effects, BossPhaseContext& phase, BossStageContext& context,
     Random& random, GameMath& math, RandomPrecision precision, BossStageServices& services) {
     using namespace binary_float;
-    using stage1_second_detail::signed_word;
     const auto bits = static_cast<unsigned>(precision);
     auto boss = phase.boss_index;
     const auto enemy_at = [&](std::uint32_t index) -> Enemy& { return index==0xffffffffu ? context.enemy_prefix : enemies.enemies[index]; };
@@ -56,7 +56,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
         } else if(stage.frame==40) enemy_at(boss).animation = 0;
         break;
     case 2:
-        if(signed_word(stage.difficulty)<=1) {
+        if(signedWord(stage.difficulty)<=1) {
             if(stage.frame==1) { enemy_at(boss).behavior = 14;origin(); }
             else if(stage.frame==40) transition_effect(0x4054000000000000ull);
             else if(stage.frame==80) {
@@ -64,7 +64,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
                 auto& enemy=enemy_at(boss);enemy.behavior = 16;enemy.age = 150;
                 stage.integers[0]=pick({{4,6,8,8,0,0}});origin();stage.reals[3]=speed();enemy.animation = 0;
             }
-        } else if(signed_word(stage.frame)<=32) {
+        } else if(signedWord(stage.frame)<=32) {
             if(stage.frame==1) {auto& enemy=enemy_at(boss);enemy.behavior = 14;enemy.age = 0;stage.reals[0]=0x4068000000000000ull;stage.reals[1]=0x4051800000000000ull;}
             else if(stage.frame==8) {
                 services.beginAttack(40,pick({{0,0,14000,9000,0,0}}),spells::Gamble(stage.difficulty));
@@ -72,7 +72,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             } else if(stage.frame==20) transition_effect(0x4051800000000000ull);
         } else {
             if(stage.frame==60)enemy_at(boss).animation = 0;
-            const auto remainder=signed_word(stage.frame)%180;
+            const auto remainder=signedWord(stage.frame)%180;
             if(remainder>=60&&remainder<=86) {
                 if(remainder==86) {
                     const auto slot=allocate_projectile(projectiles,{2,2,{{255,0,0}},2,255,0,41});
@@ -105,7 +105,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
                     bullet.position.x = enemy_at(boss).position.x;bullet.position.y = enemy_at(boss).position.y;bullet.velocity.x = 0;
                     bullet.velocity.y = to_binary64(add(multiply(integer(i),binary64(0x3fc1eb851eb851ecull),bits),integer(1),bits));bullet.behavior = 3;
                 }
-            } else if(signed_word(stage.frame)%17==0) {
+            } else if(signedWord(stage.frame)%17==0) {
                 const auto slot=allocate_projectile(projectiles,{0,3,{{255,0,255}},0,255,0,41});
                 if(slot!=-1) {
                     auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.position.x = 0x4068000000000000ull;bullet.position.y = 0xc034000000000000ull;

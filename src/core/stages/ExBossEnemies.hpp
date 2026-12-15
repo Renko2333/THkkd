@@ -1,19 +1,19 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "core/math/FiniteSqrt.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/ExBossEnemiesArithmetic.hpp"
 #include "core/stages/ExBossEnemiesEmitter.hpp"
 #include "core/stages/ExBossEnemyServices.hpp"
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
     ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,GameMath& math,ExBossEnemyServices& services){
-    using namespace ex_boss_enemies_detail;
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];
     if(behavior==136){
@@ -22,7 +22,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         const auto dy=m.store(m.sub(m.load(center.position.y),m.load(e.position.y)));
         const auto angle=m.store(math.atan2(dy,dx));
         const auto squared=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
-        const auto distance=m.store(ex_boss_enemies_sqrt(squared,m.precision));
+        const auto distance=m.store(finite_square_root(squared,m.precision));
         const auto speed=m.store(m.mul(m.load(distance),m.load(p.reals[0])));
         auto value=math.cosine(angle);e.position.x = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.x)));
         value=math.sine(angle);e.position.y = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.y)));
@@ -31,7 +31,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
             p.integers[2]=140;p.reals[0]=crt_sse2::bits(0.005);p.reals[1]=0;
             center.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;return;
         }
-        if(signed_word(e.age)<30)return;
+        if(signedWord(e.age)<30)return;
         e.parameters.counters[0] = e.parameters.counters[0]-1u;if(e.parameters.counters[0])return;
         p.integers[0]=0;p.integers[1]=120;
         ex_boss_enemies_emit(pool,{{9,0,{{0,0,255}},2,255,1,41},e.position.x,e.position.y,11,
@@ -39,14 +39,14 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         p.integers[0]=0;p.integers[1]=40;
         ex_boss_enemies_emit(pool,{{9,0,{{255,0,0}},2,255,1,41},e.position.x,e.position.y,8,
             crt_sse2::bits(angle::quarterPi),crt_sse2::bits(1.5),e.parameters.values[1],0,2},player,p,random,precision,math);
-        e.parameters.counters[0] = e.parameters.counters[1];if(signed_word(e.parameters.counters[1])>20)e.parameters.counters[1] = e.parameters.counters[1]-4u;
+        e.parameters.counters[0] = e.parameters.counters[1];if(signedWord(e.parameters.counters[1])>20)e.parameters.counters[1] = e.parameters.counters[1]-4u;
         e.parameters.values[0] = m.store(m.add(m.load(e.parameters.values[0]),m.constant(0.2855993321445273)));
         e.parameters.values[1] = m.store(m.add(m.load(e.parameters.values[1]),m.constant(0.392699081698725)));return;
     }
     if(behavior==137){
-        if(e.parameters.counters[1]||remainder(e.age,120)!=0)return;
+        if(e.parameters.counters[1]||signedRemainder(e.age,120)!=0)return;
         auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
-        const bool early=signed_word(protection.secondsRemaining)>=30;
+        const bool early=signedWord(protection.secondsRemaining)>=30;
         for(unsigned j=0;j<(early?42u:72u);++j){
             const auto slot=allocate_projectile(pool,early?ProjectileAllocation{1,2,{{255,0,0}},2,255,0,41}:ProjectileAllocation{33,2,{{0,0,0}},0,255,0,41});
             if(slot!=-1){
@@ -64,11 +64,11 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
     THKKD_THROW((std::out_of_range("EX boss enemy outside136..137")));
 }
 inline void update_ex_boss_enemy_projectile(ProjectilePools& pool,std::uint32_t index,RandomPrecision precision,GameMath& math){
-    using namespace ex_boss_enemies_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+    const PreciseMath m{static_cast<unsigned>(precision)};
     auto& b=pool.bullets[index];
     auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(b.position.x)));
     value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(b.position.y)));
-    const auto age=signed_word(b.age);
+    const auto age=signedWord(b.age);
     if(age>=30&&age<=59){b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[2])));b.values[1] = m.store(m.mul(m.load(b.values[1]),m.constant(0.98)));}
     if(compare(m.constant(464.0),m.load(b.position.y))<0||compare(m.constant(-16.0),m.load(b.position.y))>0||
        compare(m.constant(400.0),m.load(b.position.x))<0||compare(m.constant(-16.0),m.load(b.position.x))>0)b.state = 0;

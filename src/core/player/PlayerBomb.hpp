@@ -1,5 +1,6 @@
 // 完整65e330/65d7b0炸弹更新和65d470初始化，原屏震、速度及屏内筛选依赖同序执行。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerBombPool.hpp"
@@ -48,32 +49,32 @@ inline void initialize_player_bomb(PlayerState& player,PlayerBombPool& pool,cons
 inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerBombContext& context,
     PlayerShotFireContext& fire,BossPhaseContext& boss,const EnemyDamageContext& damage,const EnemyPool& enemies,
     EffectShake& shake,Random& random,PlayerShotFireInput& input,GameMath& math,unsigned precision){
-    using options_detail::signed_word;const PreciseMath m{precision};auto& b=pool.bombs[0];
-    if(player.bombs!=0&&(player.state==0||player.state==1||(player.state==2&&signed_word(player.stateTicks)>=40))&&player.bombTicks==0){
+    const PreciseMath m{precision};auto& b=pool.bombs[0];
+    if(player.bombs!=0&&(player.state==0||player.state==1||(player.state==2&&signedWord(player.stateTicks)>=40))&&player.bombTicks==0){
         auto key=input.read_counter(context.bomb_binding);
         if(fire.replay_variant){key=key!=0?1u:0u;if(fire.replay_mode!=0)key=(fire.replay_buttons>>4)&1u;else fire.replay_buttons|=key*16u;}
         if(key==1&&fire.fire_lock==0)initialize_player_bomb(player,pool,fire,boss,shake,math,precision);
     }
     if(player.bombTicks==0)return;
-    if(signed_word(damage.duration-damage.secondsRemaining)>signed_word(damage.graceSeconds))boss.bomb_flag=1;
-    if(signed_word(player.bombTicks)<30)player.bombCaption.x = easeToward(player.bombCaption.x,crt_sse2::bits(-384.),crt_sse2::bits(20.),precision);
+    if(signedWord(damage.duration-damage.secondsRemaining)>signedWord(damage.graceSeconds))boss.bomb_flag=1;
+    if(signedWord(player.bombTicks)<30)player.bombCaption.x = easeToward(player.bombCaption.x,crt_sse2::bits(-384.),crt_sse2::bits(20.),precision);
     else if(crt_sse2::real(player.bombCaption.y)<428.){
         if(crt_sse2::real(player.bombCaption.x)<0.)player.bombCaption.x = easeToward(player.bombCaption.x,crt_sse2::bits(1.),crt_sse2::bits(12.),precision);
         else player.bombCaption.y = easeToward(player.bombCaption.y,crt_sse2::bits(429.),crt_sse2::bits(12.),precision);
     }
     const auto duration=player_bomb_durations.at(fire.options.character*3u+fire.options.weapon);
-    if(signed_word(player.bombTicks)>signed_word(duration-32u))context.screen_tint=static_cast<std::uint8_t>((player.bombTicks-(duration-32u))*6u+63u);
-    else if(signed_word(player.bombTicks)<32)context.screen_tint=static_cast<std::uint8_t>((32u-player.bombTicks)*6u+63u);
+    if(signedWord(player.bombTicks)>signedWord(duration-32u))context.screen_tint=static_cast<std::uint8_t>((player.bombTicks-(duration-32u))*6u+63u);
+    else if(signedWord(player.bombTicks)<32)context.screen_tint=static_cast<std::uint8_t>((32u-player.bombTicks)*6u+63u);
     const auto add = [&](std::uint64_t& field, binary_float::Number value) { field = m.store(m.add(m.load(field), value)); };
     const auto addc = [&](std::uint64_t& field, double value) { add(field, m.constant(value)); };
     const auto mulc = [&](std::uint64_t& field, double value) { field = m.store(m.mul(m.load(field), m.constant(value))); };
-    const auto selector=fire.options.character*10u+fire.options.weapon;const auto timer=signed_word(player.bombTicks);
+    const auto selector=fire.options.character*10u+fire.options.weapon;const auto timer=signedWord(player.bombTicks);
     if(selector==0){
         if(timer<=40){mulc(b.rotation, .707);addc(b.intensity, -6.2);}
         else{add(b.scale, m.load(b.radius));mulc(b.radius, .96);addc(b.phase, .043);}
         b.spin = m.store(m.mul(math.sine(b.phase),m.load(b.rotation)));
     }else if(selector==1){
-        if(timer<=signed_word(player_bomb_durations[1]-10u)){addc(b.spin, .0001);if(timer<20)addc(b.orbScale, -.05);}
+        if(timer<=signedWord(player_bomb_durations[1]-10u)){addc(b.spin, .0001);if(timer<20)addc(b.orbScale, -.05);}
         for(const auto& e:enemies.enemies)if(e.active==1&&player_bomb_enemy_visible(e)){
             const auto x=m.store(m.sub(m.load(e.position.x),m.load(b.center.x)));
             const auto y=m.store(m.sub(m.load(e.position.y),m.load(b.center.y)));const auto angle=m.store(math.atan2(y,x));
@@ -86,9 +87,9 @@ inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerB
             pool.bombs[i].position.y = m.store(m.add(m.mul(math.sine(angle),m.load(radius)),m.load(b.center.y)));
         }
         add(b.scale, m.load(b.spin));addc(b.rotation, .05);
-    }else if(selector==2){addc(b.position.y, -2.);addc(b.scale, -.07);if(timer>=signed_word(player_bomb_durations[2]-20u))addc(b.radius, .05);else if(timer<20)addc(b.radius, -.05);}
+    }else if(selector==2){addc(b.position.y, -2.);addc(b.scale, -.07);if(timer>=signedWord(player_bomb_durations[2]-20u))addc(b.radius, .05);else if(timer<20)addc(b.radius, -.05);}
     else if(selector==10){
-        if(timer>=signed_word(player_bomb_durations[3]-19u))addc(b.phase, 12.75);else if(timer<20)addc(b.phase, -12.75);
+        if(timer>=signedWord(player_bomb_durations[3]-19u))addc(b.phase, 12.75);else if(timer<20)addc(b.phase, -12.75);
         const auto dx=m.store(m.mul(math.cosine(b.rotation),m.constant(128.))),dy=m.store(m.mul(math.sine(b.rotation),m.constant(128.)));
         b.position.x = m.store(m.add(m.load(player.position.x),m.load(dx)));b.position.y = m.store(m.add(m.load(player.position.y),m.load(dy)));
         pool.bombs[1].position.x = m.store(m.sub(m.load(player.position.x),m.load(dx)));pool.bombs[1].position.y = m.store(m.sub(m.load(player.position.y),m.load(dy)));
@@ -117,8 +118,8 @@ inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerB
             v.scale = m.store(m.sub(m.mul(m.integer(player.bombTicks-player_bomb_durations[7]),m.constant(.07)),m.constant(17.)));v.radius = crt_sse2::bits(90.);return;
         }
     }else if(selector==22){
-        if(timer>=signed_word(player_bomb_durations[8]-99u)){add(b.scale, m.load(b.radius));addc(b.radius, .00015);}
-        else if(timer>=signed_word(player_bomb_durations[8]-119u)){mulc(b.scale, 1.147);if(player.bombTicks==player_bomb_durations[8]-100u)set_effect_screen_shake(shake,4,player.bombTicks);}
+        if(timer>=signedWord(player_bomb_durations[8]-99u)){add(b.scale, m.load(b.radius));addc(b.radius, .00015);}
+        else if(timer>=signedWord(player_bomb_durations[8]-119u)){mulc(b.scale, 1.147);if(player.bombTicks==player_bomb_durations[8]-100u)set_effect_screen_shake(shake,4,player.bombTicks);}
         else if(timer<21){mulc(b.scale, .85);if(player.bombTicks==20)b.strength = 16;}
         else if(player.bombTicks==player_bomb_durations[8]-120u)b.strength = 20;
     }

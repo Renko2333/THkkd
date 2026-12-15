@@ -1,5 +1,6 @@
 // 完整恢复敌人行为14..17；行为0对应61f690空函数，计时及动画由原调用方另行推进。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -8,8 +9,8 @@
 
 namespace kaikeidou {
 namespace boss_enemy_detail {
-inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
-inline binary_float::Number subtract(binary_float::Number a,binary_float::Number b,unsigned bits){b.negative=!b.negative;return binary_float::add(a,b,bits);}
+
+
 inline void ease(std::uint64_t& field,std::uint64_t target,std::uint64_t divisor,RandomPrecision precision){
     field = easeToward(field,target,divisor,static_cast<unsigned>(precision));
 }
@@ -43,13 +44,13 @@ inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_
     const auto vy=to_binary64(multiply(math.sine(aim),binary64(parameters.reals[3]),bits));
     const auto degrees=to_degrees(aim,bits);
     for(unsigned ring=0;ring<(sixteenth?2u:1u);++ring){
-        for(std::uint32_t i=0;signed_word(i)<=signed_word(parameters.integers[sixteenth?0:4]);++i){
+        for(std::uint32_t i=0;signedWord(i)<=signedWord(parameters.integers[sixteenth?0:4]);++i){
             const auto slot=allocate_projectile(projectiles,{10,0,{{0,255,10}},0,255,1,41});
             if(slot==-1)continue;
             auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.behavior = 12;
             bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;
             Number offset;
-            if(sixteenth){const auto value=signed_word(i*360u)/signed_word(parameters.integers[0]+1u);offset=integer(static_cast<std::uint32_t>(value));}
+            if(sixteenth){const auto value=signedWord(i*360u)/signedWord(parameters.integers[0]+1u);offset=integer(static_cast<std::uint32_t>(value));}
             else offset=multiply(integer(i),binary64(parameters.reals[2]),bits);
             const auto angle=to_radians(to_binary64(add(offset,binary64(degrees),bits)),bits);
             bullet.angle = angle;
@@ -82,12 +83,12 @@ inline void update_fifteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
 inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
-    boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(boss_enemy_detail::signed_word(enemy.age)>=150?18.:30.),precision);
+    boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(signedWord(enemy.age)>=150?18.:30.),precision);
     const auto age=enemy.age;
     if(age==150||age==200)boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,math,true);
     else if(age==155){
         if(crt_sse2::real(parameters.reals[0])<=192.)parameters.reals[0]=to_binary64(add(random.real_number(crt_sse2::bits(80.),precision),integer(242),bits));
-        else parameters.reals[0]=to_binary64(boss_enemy_detail::subtract(integer(142),random.real_number(crt_sse2::bits(80.),precision),bits));
+        else parameters.reals[0]=to_binary64(binary_float::subtract(integer(142),random.real_number(crt_sse2::bits(80.),precision),bits));
         parameters.reals[1]=to_binary64(add(random.real_number(crt_sse2::bits(40.),precision),integer(35),bits));
     }else if(age==270)boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,true);
 }

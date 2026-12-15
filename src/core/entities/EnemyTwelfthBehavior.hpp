@@ -1,5 +1,6 @@
 // 恢复完整 0x00640370..0x006408d2 行为12，保留三段移动与group1多组发射的共享参数顺序。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
@@ -8,10 +9,7 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
     StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const auto signed_word = [](std::uint32_t value) {
-        return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value;
-    };
-    const auto age = signed_word(enemy.age);
+    const auto age = signedWord(enemy.age);
     if (age <= 80) {
         enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(-2.)), working));
     } else if (age <= 110) {
@@ -20,7 +18,7 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(3.)), working));
         if (crt_sse2::real(enemy.position.x) > 414.) enemy.active = 0;
     }
-    if (!((enemy.age == 30 && signed_word(parameters.difficulty) >= 2) || enemy.age == 110)) return;
+    if (!((enemy.age == 30 && signedWord(parameters.difficulty) >= 2) || enemy.age == 110)) return;
     const auto emit = [&](std::uint32_t configuration, std::uint32_t timer) {
         if (configuration == 2) { parameters.integers[0] = 0; parameters.integers[1] = timer; }
         const auto difficulty = parameters.difficulty < 6 ? parameters.difficulty : 3;
@@ -36,8 +34,8 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
     };
-    if (signed_word(parameters.difficulty) >= 1) {
-        if (signed_word(parameters.difficulty) >= 2) emit(2, 45);
+    if (signedWord(parameters.difficulty) >= 1) {
+        if (signedWord(parameters.difficulty) >= 2) emit(2, 45);
         emit(2, 30);
     }
     emit(2, 15);

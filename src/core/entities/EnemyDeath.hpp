@@ -1,5 +1,6 @@
 // 恢复完整 0x6596c0 掉落和 0x65a950 死亡；阶段推进与像素颜色由调用方服务提供。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -9,7 +10,7 @@
 
 namespace kaikeidou {
 namespace enemy_death_detail {
-inline std::int64_t signed_word(std::uint32_t value) { return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value; }
+
 inline double real(std::uint64_t bits) { double result; std::memcpy(&result, &bits, 8); return result; }
 inline bool special_five(const StageState& c) { return c.index == 5 && c.part == 3 && c.subphase == 11; }
 inline std::uint64_t sum(std::uint64_t left, std::uint64_t right, unsigned precision) {
@@ -57,7 +58,7 @@ inline std::uint64_t clamped_x(std::uint64_t x) {
 inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, std::uint32_t reward,
     std::uint64_t x, std::uint64_t y, bool boss, Random& random, GameMath& math, RandomPrecision precision) {
     using namespace binary_float; const auto working = static_cast<unsigned>(precision);
-    for (std::uint32_t element = 0; signed_word(element) < signed_word(count); ++element) {
+    for (std::uint32_t element = 0; signedWord(element) < signedWord(count); ++element) {
         const auto slot = find_free_item(items); if (slot == -1) continue;
         auto& item = items.items[static_cast<std::size_t>(slot)];
         set_item_base(item, reward, kind); item.position.x = loaded_coordinate(x);
@@ -83,7 +84,7 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
     using namespace enemy_death_detail;
     const auto& enemy = enemies.enemies[index]; const auto kind = enemy.kind;
     const auto working = static_cast<unsigned>(precision);
-    if (signed_word(kind) >= 10) {
+    if (signedWord(kind) >= 10) {
         auto x = enemy.position.x, y = enemy.position.y;
         if (stage.index == 6 && stage.part == 3 && (stage.subphase == 17 || stage.subphase == 18)) {
             x = 0x4068000000000000ull; y = 0x4059000000000000ull;
@@ -96,12 +97,12 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
         scatter(items, 10, 0, 0, x, y, true, random, math, precision);
     }
     if (kind == 5) {
-        if (signed_word(enemy.drops) > 0) fixed_three(items, enemy.position.x, enemy.position.y, special_five(stage) ? 1 : 0, working);
+        if (signedWord(enemy.drops) > 0) fixed_three(items, enemy.position.x, enemy.position.y, special_five(stage) ? 1 : 0, working);
         return;
     }
     std::uint32_t item_kind;
     switch (kind) {
-    case 0: item_kind = special_five(stage) || signed_word(player.power) < 400 ? 0u : 4u; break;
+    case 0: item_kind = special_five(stage) || signedWord(player.power) < 400 ? 0u : 4u; break;
     case 1: item_kind = 3; break; case 2: item_kind = 4; break; case 3: item_kind = 5; break; case 4: item_kind = 7; break;
     default: return;
     }
@@ -111,7 +112,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
     EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
-    if (signed_word(enemy.hp) >= 1) return;
+    if (signedWord(enemy.hp) >= 1) return;
     const auto kind = enemy.kind; const auto working = static_cast<unsigned>(precision);
     const auto effect = [&](std::uint32_t effect_kind, std::uint32_t r, std::uint32_t g, std::uint32_t b) {
         const auto y = enemy.position.y, x = enemy.position.x;
@@ -122,8 +123,8 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
         const std::array<std::array<std::uint32_t, 3>, 6> colors{{{{255,0,0}},{{0,0,255}},{{0,255,0}},{{0,255,255}},{{255,128,0}},{{255,0,255}}}};
         if (color_index < colors.size()) effect(0, colors[color_index][0], colors[color_index][1], colors[color_index][2]);
     };
-    if (signed_word(kind) >= 100) { enemy.active = 0; ordinary_effect(kind - 100u); return; }
-    if (signed_word(kind) < 10) {
+    if (signedWord(kind) >= 100) { enemy.active = 0; ordinary_effect(kind - 100u); return; }
+    if (signedWord(kind) < 10) {
         enemy.active = 0; ordinary_effect(kind);
         if (special_five(stage) && enemy.drops) {
             if (kind <= 5) {

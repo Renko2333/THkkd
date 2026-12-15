@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/math/BinaryFloat32.hpp"
@@ -7,10 +8,7 @@ namespace kaikeidou {
 inline void initialize_background_mesh(BackgroundMeshPool& pool, const std::array<std::uint32_t, 16>& args,
                                        unsigned precision) {
     using namespace binary_float;
-    const auto signed_word = [](std::uint32_t v) {
-        return v >> 31 ? std::int64_t(v) - 0x100000000ll : std::int64_t(v);
-    };
-    if (signed_word(pool.count) >= 10) return;
+    if (signedWord(pool.count) >= 10) return;
     const auto index = pool.count;
     pool.count += 1;
     auto& r = pool.meshes.at(index);
@@ -34,13 +32,13 @@ inline void initialize_background_mesh(BackgroundMeshPool& pool, const std::arra
     r.nearPlane = to_binary32(q(args[12]));
     r.rowCount = 11;
     if (r.orientation == 0) r.rowCount = args[15];
-    if (signed_word(r.rowCount - 1u) <= 0) return;
+    if (signedWord(r.rowCount - 1u) <= 0) return;
     r.spacing = to_binary32(divide(sub(q(r.farPlane), q(r.nearPlane)), integer(r.rowCount - 1u), precision));
     const auto u = to_binary32(divide(integer(r.left), integer(r.textureSize), precision));
     const auto du = to_binary32(divide(integer(r.right - r.left), integer(r.textureSize), precision));
     const auto v = to_binary32(divide(integer(r.top), integer(r.textureSize), precision));
     const auto dv = to_binary32(divide(integer(r.bottom - r.top), integer(r.textureSize), precision));
-    if (signed_word(r.rowCount) > 11)
+    if (signedWord(r.rowCount) > 11)
         THKKD_THROW((std::out_of_range("Background mesh strips exceed recovered object storage")));
     constexpr std::array<std::array<std::uint32_t, 2>, 6> uv{{{{0, 0}},
                                                               {{0x3f800000, 0}},
@@ -48,7 +46,7 @@ inline void initialize_background_mesh(BackgroundMeshPool& pool, const std::arra
                                                               {{0x3f800000, 0x3f800000}},
                                                               {{0, 0x3f800000}},
                                                               {{0x3f800000, 0}}}};
-    for (std::uint32_t row = 0; signed_word(row) < signed_word(r.rowCount); ++row) {
+    for (std::uint32_t row = 0; signedWord(row) < signedWord(r.rowCount); ++row) {
         auto& strip = r.rows[row];
         strip.centerX = to_binary32(q(args[13]));
         strip.centerY = to_binary32(q(args[14]));

@@ -1,8 +1,8 @@
 // 原二面中Boss弹行为22、23、24；Boss槽-1使用既有敌池前置记录。
 #pragma once
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage2MidbossArithmetic.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/BossPhaseContext.hpp"
@@ -12,7 +12,7 @@
 namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
     const BossPhaseContext& phase,const Enemy& enemy_prefix,const StageState& parameters,GameMath& math,RandomPrecision precision){
-    using namespace binary_float;using namespace stage2_midboss_detail;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
+    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
     const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     if(behavior==22||behavior==23){
         const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies.at(phase.boss_index);
@@ -30,7 +30,7 @@ inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t
         return;
     }
     if(behavior!=24)THKKD_THROW((std::out_of_range("Stage2 midboss projectile outside 22..24")));
-    const auto age=signed_word(bullet.age);
+    const auto age=signedWord(bullet.age);
     if(age>=0){
         bullet.angle = to_binary64(add(divide(multiply(binary64(bullet.values[1]),binary64(bullet.speed),bits),c(3.5),bits),binary64(bullet.values[0]),bits));
         if(age<=55){

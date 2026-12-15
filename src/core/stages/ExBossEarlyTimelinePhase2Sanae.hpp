@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
@@ -8,8 +10,8 @@ inline void Engine::phase2_sanae(){
     else if(stage.frame==250){const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(224.0)});integer(0)=60;real(2)=crt_sse2::bits(192.0);real(3)=crt_sse2::bits(224.0);real(0)=real(2);real(1)=real(3);costume(3);}
     if(frame()<290)return;
     if(stage.frame==290)effect(14,{{255,255,255}});
-    ex_boss_early_timeline_ease(real(2),player.position.x,crt_sse2::bits(20.0),m.precision);ex_boss_early_timeline_ease(real(3),player.position.y,crt_sse2::bits(20.0),m.precision);
-    ex_boss_early_timeline_ease(real(0),real(2),crt_sse2::bits(40.0),m.precision);ex_boss_early_timeline_ease(real(1),real(3),crt_sse2::bits(40.0),m.precision);
+    easeInPlace(real(2),player.position.x,crt_sse2::bits(20.0),m.precision);easeInPlace(real(3),player.position.y,crt_sse2::bits(20.0),m.precision);
+    easeInPlace(real(0),real(2),crt_sse2::bits(40.0),m.precision);easeInPlace(real(1),real(3),crt_sse2::bits(40.0),m.precision);
     const auto emit=[&](bool reflected){
         const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
         const auto direction=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
@@ -22,7 +24,7 @@ inline void Engine::phase2_sanae(){
         else{const auto value=math.cosine(angle);x=m.store(m.add(m.mul(value,m.load(radius)),m.load(real(0))));}
         ex_boss_early_timeline_emit(pool,{{0,0,{{color+(reflected?97u:157u),color+97u,color+(reflected?157u:97u)}},0,255,1,41},x,y,1,0,crt_sse2::bits(2.0),direction,1,2},player,stage,random,precision,math);
     };
-    if(remainder(stage.frame,4)==0)emit(false);else if(remainder(stage.frame,4)==2)emit(true);
-    if(remainder(stage.frame,300)==269)move_target(100.0);
+    if(signedRemainder(stage.frame,4)==0)emit(false);else if(signedRemainder(stage.frame,4)==2)emit(true);
+    if(signedRemainder(stage.frame,300)==269)move_target(100.0);
 }
 }}

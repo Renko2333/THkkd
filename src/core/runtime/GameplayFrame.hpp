@@ -611,8 +611,8 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             if(resource_world && kaikeidou::background_mesh_presentation_enabled(b.savedata.options[3],
                     lifecycle.stage,timeline.part,timeline.subphase,lifecycle.boss_state))
                 kaikeidou::advanceBackgroundMeshes(state->background.mesh,lifecycle.scene,static_cast<unsigned>(precision));
-            begin_pixel_frame(frame_context,0);
             if(lifecycle.scene==0) kaikeidou::update_boss_visuals(state->enemies,b.phase,b.presentation,static_cast<unsigned>(precision));
+            begin_pixel_frame(frame_context,0);
             if(lifecycle.scene!=1||lifecycle.practice!=0)
                 kaikeidou::advanceBossAnimations(state->enemies,random,static_cast<unsigned>(precision));
             if(lifecycle.scene!=1||lifecycle.practice!=0)

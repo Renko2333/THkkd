@@ -25,8 +25,7 @@ add_library(thkkd_core STATIC
     src/game/menu/Library.cpp
     src/game/menu/Settings.cpp
     src/game/training/Training.cpp
-    src/presentation/render/NativeDisplayData.cpp
-    src/presentation/render/NativeRenderLowered.cpp
+    src/presentation/render/GameplayRenderer.cpp
     src/presentation/dialogue/Dialogue.cpp
 )
 target_include_directories(thkkd_core PUBLIC src)

@@ -7,7 +7,7 @@
 #include "core/stages/StageBackgroundServices.hpp"
 #include "presentation/audio/MusicController.hpp"
 #include "game/input/DirectInput.hpp"
-#include "presentation/render/NativeDisplayRuntime.hpp"
+#include "presentation/render/RenderQueue.hpp"
 #include "presentation/render/MotionTracker.hpp"
 #include <fstream>
 #include <memory>
@@ -15,6 +15,7 @@
 
 namespace kaikeidou {
 
+class GameStartEntryMemory;
 class GameHost final : public SaveIO, public StageBackgroundServices, public MusicPresentationServices {
     using U = std::uint32_t;
     GameState& world_;
@@ -28,12 +29,9 @@ class GameHost final : public SaveIO, public StageBackgroundServices, public Mus
     };
     std::array<VideoClock, MediaPosition::slots.size()> movies_{};
     U music_start_ = 0;
-    NativeDisplayCtx native_ctx_{};
     MotionTracker motion_{};
-    bool ctx_bound_ = false;
 
     bool try_data_path(std::string_view name, std::string& out_path) const;
-    void ensure_ctx_bound();
 
 public:
     GameStartEntryMemory* memory = nullptr;
@@ -80,7 +78,6 @@ public:
     int movie_seek(U handle, U position) override;
     int movie_play(U handle, U mode, U flag) override;
     int movie_pause(U handle, U) override;
-    bool movie_playing(U handle) { return backend_.moviePlaying(handle); }
     int set_viewport_matrix(const std::array<U, 16>& matrix) override;
     int set_create_sound_data_type(U) override { return 0; }
     int load_sound(std::string_view path, U, U) override { return static_cast<int>(backend_.loadSound(path)); }

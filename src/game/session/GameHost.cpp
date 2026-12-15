@@ -1,5 +1,6 @@
 #include "game/session/GameHost.hpp"
-#include "presentation/render/NativeHotRender.hpp"
+#include "presentation/render/GameplayRenderer.hpp"
+#include "core/runtime/GameStartEntryMemory.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include <algorithm>
 #include <cmath>
@@ -13,10 +14,6 @@ GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& ba
                    DirectMotionState& input)
     : world_(state), save_root_(std::move(save_root)), backend_(backend), render_queue(queue), direct_motion(input),
       music(state.music, *this, state.savedata.options[1], state.menu.outer_scene, state.lifecycle.scene) {
-    native_ctx_.queue = &render_queue;
-    native_ctx_.meshes = &world_.meshes;
-    native_ctx_.host_platform = this;
-    native_ctx_.precision = 24;
 }
 
 namespace {
@@ -56,18 +53,18 @@ bool GameHost::try_data_path(std::string_view name, std::string& out_path) const
     return true;
 }
 
-void GameHost::ensure_ctx_bound() {
-    if (!ctx_bound_ && memory) {
-        native_ctx_.rebind(*memory);
-        ctx_bound_ = true;
-    }
-}
-
 void GameHost::present_gameplay() {
     if (skip_pixels) return;
-    ensure_ctx_bound();
     memory->reconcile();
-    native_present_gameplay(native_ctx_, world_, render_queue, motion_, high_refresh);
+    const auto& life = world_.lifecycle;
+    if (life.stage == 2 && life.boss_state != 2 && !life.scene && world_.savedata.options[3]) {
+        const auto handle = world_.resources.handles[0];
+        if (!backend_.moviePlaying(handle)) {
+            movie_seek(handle, 0);
+            movie_play(handle, 1, 0);
+        }
+    }
+    paintGameplay(*this, world_, render_queue, motion_, high_refresh);
 }
 
 MediaPosition GameHost::position() const {

@@ -27,7 +27,6 @@ class GameHost final : public GamePlatformServices {
     bool rendering_snapshot_ = false, suppress_drawing_ = false;
 
     bool try_data_path(std::string_view name, std::string& out_path) const;
-    bool try_memory_string(U address, std::string& text) const;
     void ensure_ctx_bound();
     void draw_scene();
     std::int32_t call_backend(const MenuSceneRequest& r) const;
@@ -59,7 +58,7 @@ public:
     GameHost(GameState& state, std::string save_root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input);
 
     using GamePlatformServices::invoke;
-    MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
+    MenuScenePlatformResult invoke(const MenuSceneRequest&) override;
     bool open(std::string_view name, bool writing) override;
     std::size_t read(std::uint8_t* dst, std::size_t size) override;
     void write(const std::uint8_t* src, std::size_t size) override;

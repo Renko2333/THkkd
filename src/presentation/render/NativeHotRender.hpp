@@ -274,8 +274,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
     drawBoard(ctx,world,q,line.event);
     native_display_611ff0(ctx);
 
-    const std::uint64_t avg = world.scene.timing.data.quad(8);
-    if ((avg & 0x7fffffffffffffffull) != 0ull) q.header.fps_shown = 1;
+    q.header.fps_shown = 1;
 
     const std::int32_t flash = static_cast<std::int32_t>(world.runtime.ending.fade);
     if (flash >= 1) {

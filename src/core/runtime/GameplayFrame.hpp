@@ -139,7 +139,6 @@
 #include "core/stages/ExBossEnemies.hpp"
 #include "core/stages/ExBossControlProjectiles.hpp"
 #include "core/stages/ExBossLateTimeline.hpp"
-#include "core/frontend/MenuTitleReturn.hpp"
 #include "core/stages/ExBossHeavy.hpp"
 #include "core/stages/ExBossMiddleFinal.hpp"
 #include "core/stages/ExBossLateOther.hpp"

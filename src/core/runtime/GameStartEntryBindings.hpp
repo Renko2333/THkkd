@@ -60,10 +60,8 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa7e614,r.options_context.weapon);
  memory.bind(0xa7e614,r.fire.options.weapon);
  memory.bind(0xa7e614,r.boss_phase.weapon);
- memory.bind(0xa7e610,r.menu.difficulty);
  memory.bind(0xa7e610,r.lifecycle.difficulty);
  memory.bind(0xa7e610,r.patterns.difficulty);
- memory.bind(0xa7e618,r.menu.game_mode);
  memory.bind(0xa7e618,r.lifecycle.practice);
  memory.bind(0xa7e618,r.gameplay.practice);
  memory.bind(0xb3e2ec,r.resources.stage);
@@ -126,9 +124,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa7eba0,r.boss_phase.spell_remaining);
  memory.bind(0xa7eba4,r.boss_phase.spell_index);
  memory.bind(0xa87f30,r.practice_selected);
- memory.bind(0xa87f40,r.menu.option_selected);
  memory.bind(0xa87f4c,r.menu.timer);
- memory.bind(0xb41215,r.menu.replay_submode);
  memory.bind(0xa73060,r.fire.fire_lock);
  memory.bind(0xa8ce88,r.lifecycle.playerBubbleRadius);
  memory.bind(0xa733dc,r.savedata.bindings);
@@ -145,26 +141,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa733ec,r.dialogue_context.confirm_binding);
  memory.bind(0xa733fc,r.dialogue_context.skip_binding);
  memory.bind(0xa733f4,r.gameplay.slow_binding);
- memory.bind(0xa73230,r.menu.sound_requests);
  memory.bind(0xa87f20,r.menu.main_selected);
- memory.bind(0xa87f24,r.menu.difficulty_selected);
- memory.bind(0xa87f28,r.menu.character_selected);
- memory.bind(0xa87f2c,r.menu.weapon_selected);
- memory.bind(0xa87f34,r.menu.music_selected);
- memory.bind(0xa87f38,r.menu.music_scroll);
- memory.bind(0xa87f3c,r.menu.key_selected);
- memory.bind(0xa87f44,r.menu.character_phase);
- memory.bind(0xa74ba0,r.menu.font);
- memory.bind(0xa72ff8,r.menu.title_graph);
- memory.bind(0xa733c4,r.menu.card_graphs);
- memory.bind(0xa734a0,r.menu.cards);
- memory.bind(0xa77480,r.menu.characters);
- memory.bind(0xb3e2f0,r.menu.weapons);
- memory.bind(0xa758a8,r.menu.character_transition_bits);
- memory.bind(0xb3e2e0,r.menu.weapon_transition_bits);
- memory.bind(0xa87f60,r.menu.music_x_bits);
- memory.bind(0xa773b4,r.menu.key_pending);
- memory.bind(0xa7a238,r.menu.option_pending);
  memory.bind(0xa73550,r.runtime.effect_prefix);
  memory.bind(0xb3e350,r.runtime.vectors);
  if(replay_variant){

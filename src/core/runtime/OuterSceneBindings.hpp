@@ -1,6 +1,7 @@
 // 各既有Runtime共用同一批原址对象；新增资产区域先建立，再统一seal。
 #pragma once
-#include "core/frontend/MenuSceneBindings.hpp"
+#include "core/runtime/GameStartEntryBindings.hpp"
+#include "core/frontend/MenuSceneRuntimeContext.hpp"
 #include "resources/GameAssets.hpp"
 #include "core/player/PlayerCollision.hpp"
 namespace kaikeidou {
@@ -21,8 +22,12 @@ inline GameStartEntryMemoryExtensions unique_outer_scene_extensions(const GameSt
 }
 inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs& game,MenuSceneRuntimeContext& menu,
  CollisionContext& collision,GameAssets& assets,
- GameStartEntryMachineFrame& frame,bool replay_variant,GameStartEntryMemoryExtensions extra={}){
- OuterSceneBindingCollector c;bind_menu_scene_state(c,game,menu,replay_variant);bind_collision(c,collision);
+ GameStartEntryMemoryExtensions extra={}){
+ OuterSceneBindingCollector c;bind_collision(c,collision);
+ c.bind(0xb4310c,menu.title.replay_mode);
+ c.bind(0xb43a00,menu.title.save_disabled);
+ c.bind(0xa71e08,menu.keyboard_counts);
+ c.bind(0xa72208,menu.logical_input);
  c.bind(0xa87f00,assets.boardFrame);
  c.bind(0xa74f48,assets.focusRing);
  c.bind(0xa75858,assets.spellResult);
@@ -53,7 +58,7 @@ inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs&
  c.bind(0xa74ba0,assets.fonts);
  c.bind(0xa72ff8,game.dialogue_context.player_portraits);c.bind(0xa74ea8,game.dialogue_context.boss_portraits);c.bind(0xa79050,game.dialogue_context.titles);
  c.bind(0xa7586c,game.dialogue_context.panel);c.bind(0xa74bd4,game.dialogue_context.font);c.bind(0xa74f48,game.gameplay.slow_graph);
- c.bind(0xb43c00,game.pause.eof_flags);c.bind_bytes(frame.stack_address,frame.stack.data(),frame.stack.size());
+ c.bind(0xb43c00,game.pause.eof_flags);
  c.entries.insert(c.entries.end(),extra.begin(),extra.end());return unique_outer_scene_extensions(c.entries);
 }
 }

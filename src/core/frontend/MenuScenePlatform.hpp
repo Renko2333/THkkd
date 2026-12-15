@@ -1,8 +1,6 @@
 // 统一宿主只接平台边界；场景主体、输入计数、资源与音量计算由恢复模块推进。
 #pragma once
 #include "core/frontend/SaveData.hpp"
-#include "core/frontend/MenuReplayServices.hpp"
-#include "core/frontend/MenuReplayRuntime.hpp"
 #include "core/runtime/GameStartEntryContext.hpp"
 #include <string_view>
 #include <vector>
@@ -27,9 +25,7 @@ struct MenuSceneRequest {
  std::vector<std::uint8_t> bytes;
 };
 struct MenuScenePlatformResult {
- std::uint32_t eax=0,ecx=0,edx=0;
- std::vector<MenuReplayWrite> writes;
- std::vector<std::uint8_t> bytes; // 键盘状态等输出缓冲的实际已提供字节。
+    std::uint32_t eax=0;
 };
 struct MenuScenePlatform {
  virtual ~MenuScenePlatform()=default;
@@ -37,9 +33,8 @@ struct MenuScenePlatform {
  virtual void begin_gameplay(){present_gameplay();}
  virtual void present_gameplay(){}
  virtual void finish_gameplay(){}
- virtual MenuScenePlatformResult invoke(const MenuSceneRequest& request,MenuReplayFormatMemory* local_stack=nullptr)=0;
+ virtual MenuScenePlatformResult invoke(const MenuSceneRequest& request)=0;
+ virtual std::uint32_t physical_input_count(std::uint32_t) const=0;
  virtual SaveIO& savedata_io()=0;
 };
-struct MenuSceneInputTransfer {std::uint32_t target=0,binding=0,source=0;};
-struct MenuScenePlatformOutputFault {MenuSceneApi api;std::uint32_t index=0,required=0;};
 }

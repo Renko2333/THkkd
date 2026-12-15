@@ -1,5 +1,6 @@
 #include "game/session/Runtime.hpp"
 #include "game/menu/Settings.hpp"
+#include "presentation/render/Footer.hpp"
 
 namespace kaikeidou {
 void GameSession::sample_input() {
@@ -70,12 +71,7 @@ bool GameSession::step() {
         }
     } else run_ending();
     play_effects();
-    if (!host_.skip_pixels) {
-        draw_menu_scene_footer(534, 2, true, true, [this](const MenuSceneRequest& request) {
-            return host_.invoke(request);
-        });
-    }
-    throttle_menu_frame(world_.scene.timing, 24, host_);
+    if (!host_.skip_pixels) drawAttribution(host_.render_queue);
     host_.finish_frame();
     return true;
 }

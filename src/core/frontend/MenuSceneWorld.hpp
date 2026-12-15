@@ -12,8 +12,7 @@ struct MenuSceneWorld {
  BossAllocationContext boss_allocation;BossPhaseContext boss_phase;BossPresentationContext boss_presentation;BossStageContext boss_stage;EnemyDamageContext protection;Stage6RuntimeContext runtime;
  MusicPresentationContext music;StageTitleContext title;StageResourceContext resources;BackgroundMeshPool meshes;SaveData savedata;Random random{0};MenuStartContext menu;
  GameplayPresentationDispatchContext gameplay;ReplayPauseEntryContext pause;PlayerBombContext bomb_context;
- GameStartEntryGaps gaps;ReplayState replay;GameStartEntryMachineFrame frame;MenuSceneRuntimeContext scene;
+ GameStartEntryGaps gaps;ReplayState replay;MenuSceneRuntimeContext scene;
  GameStartEntryRefs references(){return {player,enemies,projectiles,items,effects,shake,options,options_context,shots,bombs,fire,dialogue,dialogue_context,lifecycle,patterns,death,stage_patterns,extended_patterns,stage4_patterns,boss_allocation,boss_phase,boss_presentation,boss_stage,protection,runtime,music,title,resources,meshes,savedata,random,menu,gameplay,pause,bomb_context,scene.selection.practice_selected,scene.selection.weapon};}
- void prepare_frame(bool replay_variant){frame.stack_address=0x1000000;frame.stack.assign(0x10000,0);frame.registers.esp=0x1008000;frame.registers.ebp=0x1008004;fire.replay_variant=replay_variant;boss_phase.replay_variant=replay_variant;dialogue_context.replay_variant=replay_variant;}
 };
 }

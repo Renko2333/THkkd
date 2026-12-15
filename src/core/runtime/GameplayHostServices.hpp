@@ -5,7 +5,7 @@
 #include "core/runtime/GameplayFrameWorldView.hpp"
 #include "core/runtime/GameplayHostPlatform.hpp"
 #include "core/frontend/MenuSceneRuntimeContext.hpp"
-#include "core/frontend/MenuTitleReturn.hpp"
+#include "game/menu/Title.hpp"
 namespace kaikeidou {
 class GameplayHostServices:public BossPhaseServices,public Stage6BossTimelineServices,public BossPresentationServices,
  public DialogueServices,public SaveIO,public StageBackgroundServices,public MusicPresentationServices,public LifecycleServices {

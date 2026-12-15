@@ -18,7 +18,7 @@
 #include "core/stages/StagePatternContext.hpp"
 #include "core/shared/MusicPresentationContext.hpp"
 #include "core/stages/StageTitleContext.hpp"
-#include "core/frontend/MenuStartContext.hpp"
+#include "game/menu/TitleState.hpp"
 #include "core/runtime/GameplayPresentationDispatchContext.hpp"
 #include "core/frontend/ReplayPauseEntryContext.hpp"
 #include <vector>
@@ -48,21 +48,5 @@ struct GameStartEntryRefs {
  GameplayPresentationDispatchContext& gameplay;ReplayPauseEntryContext& pause;PlayerBombContext& bomb_context;
  std::uint32_t& practice_selected; // A87F30，MenuCharacterPracticeContext.practice_selected。
  std::uint32_t& weapon; // A7E614，MenuCharacterPracticeContext.weapon。
-};
-struct GameStartEntryRegisters {
- std::uint32_t eax=0,ecx=0,edx=0,ebx=0,esp=0,ebp=0,esi=0,edi=0,eflags=0x202;
-};
-struct GameStartEntryMachineFrame {
- GameStartEntryRegisters registers;
- std::uint32_t stack_address=0;
- std::vector<std::uint8_t> stack;
-};
-enum class GameStartEntryOutcomeKind {scene100,original_failure_transfer,memory_fault};
-struct GameStartEntryOutcome {
- GameStartEntryOutcomeKind kind=GameStartEntryOutcomeKind::scene100;
- std::uint32_t target=0x65345a,fault_address=0,fault_bytes=0;
- bool write_fault=false;
- GameStartEntryRegisters registers;
- std::vector<std::uint32_t> open_handles;
 };
 }

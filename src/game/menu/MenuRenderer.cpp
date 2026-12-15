@@ -1,5 +1,7 @@
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
+#include "presentation/animation/Title.hpp"
+#include "presentation/render/Footer.hpp"
 #include "game/menu/SelectionText.hpp"
 #include "core/frontend/MenuUnlock.hpp"
 #include <cmath>
@@ -243,7 +245,7 @@ void MenuController::build() {
 
 void MenuController::render_title() {
     auto& q = host.render_queue;
-    present_menu_objects(w.scene.title,w.scene.assets,24,host.math,host);
+    drawTitleLetters(w.scene.title,w.assets,host.math,q);
     q.set_blend(2,255);
     q.draw_rota_graph_f(160,320,1,0,w.assets.playerPortraits[0][0],1,0);
     q.set_blend(0,255);
@@ -399,8 +401,8 @@ void MenuController::draw() {
     auto& q = host.render_queue;
     q.begin_frame();
     if (!busy()) {
-        present_menu_strips(w.scene.title,w.resources,host);
-        present_menu_particles(w.scene.title,w.resources,24,host);
+        drawTitleBackground(w.scene.title,w.resources,q);
+        drawBubbles(w.scene.title,w.resources,host,q);
     } else {
         q.draw_box(0,0,640,480,0x07051c);
     }
@@ -410,7 +412,7 @@ void MenuController::draw() {
     else if (page == Page::Music) render_music();
     else {
         q.set_blend(2,255);
-        label(q,10,10,title,0xc1415c,30,false,w.scene.assets.help_fonts[0]);
+        label(q,10,10,title,0xc1415c,30,false,w.assets.fonts[1]);
         q.set_blend(0,255);
         if (page == Page::Name) render_name();
         else {
@@ -464,9 +466,7 @@ void MenuController::draw() {
     }
     if (!status.empty()) label(q,48,page == Page::Title ? 28 : 438,status,0xffdf92,16);
     q.set_default_font_size(16);
-    auto invoke = [&](const MenuSceneRequest& r){return host.invoke(r);};
-    draw_menu_scene_footer(2,page == Page::Title ? 2 : 463,false,true,invoke);
-    draw_menu_scene_footer(534,2,true,true,invoke);
+    drawAttribution(q,page == Page::Title ? 2 : 463);
     q.header.high_refresh = host.high_refresh;
     q.header.fps_shown = 1;
     q.end_frame();

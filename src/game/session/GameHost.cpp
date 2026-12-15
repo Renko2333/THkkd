@@ -1,5 +1,4 @@
 #include "game/session/GameHost.hpp"
-#include "core/frontend/MenuReplayFormat.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include <algorithm>
 #include <cmath>
@@ -10,7 +9,7 @@
 namespace kaikeidou {
 
 GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend* backend, RenderQueue& queue, DirectMotionState& input)
-    : GamePlatformServices(state, 24, true),
+    : GamePlatformServices(state),
       save_root_(std::move(save_root)),
       backend_(backend),
       render_queue(queue),
@@ -24,14 +23,6 @@ GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend* ba
 
 namespace {
 using U = std::uint32_t;
-using Bytes = std::vector<std::uint8_t>;
-
-Bytes word(U n) {
-    Bytes b(4);
-    std::memcpy(b.data(), &n, 4);
-    return b;
-}
-
 bool drawing(U n) {
     switch (n) {
     case 0x404830: case 0x4048a0: case 0x40dd90: case 0x41bb70:
@@ -96,18 +87,6 @@ bool GameHost::try_data_path(std::string_view name, std::string& out_path) const
     }
     out_path = resolved.u8string();
     return true;
-}
-
-bool GameHost::try_memory_string(U address, std::string& text) const {
-    text.clear();
-    if (!memory) return false;
-    for (U i = 0; i < 16384; ++i) {
-        std::uint8_t c = 0;
-        if (!memory->try_byte(address + i, c)) return false;
-        if (!c) return true;
-        text.push_back(char(c));
-    }
-    return false;
 }
 
 void GameHost::ensure_ctx_bound() {
@@ -225,11 +204,11 @@ void GameHost::present_gameplay() {
     draw_scene();
 }
 
-MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFormatMemory* local) {
+MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r) {
     U api = U(r.api);
     const auto& a = r.words;
     auto arg = [&](unsigned i) { return i < a.size() ? a[i] : 0u; };
-    MenuScenePlatformResult out{0, world_.frame.registers.ecx, world_.frame.registers.edx, {}, {}};
+    MenuScenePlatformResult out;
     if ((suppress_drawing_ || skip_pixels) && drawing(api)) return out;
     if (rendering_snapshot_ && (api == 0x43e010 || api == 0x43e0d0 || api == 0x43fd40 ||
                                 api == 0x440240 || api == 0x4425f0 || api == 0x4434d0)) return out;
@@ -299,69 +278,7 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
                                      arg(2), arg(3), arg(4), arg(5));
         }
         break;
-    case 0x43d9f0:
-        out.bytes.resize(256);
-        std::memcpy(out.bytes.data(), direct_motion.buf.keys.data(), 256);
-        break;
-    case 0x43da40:
-        out.eax = direct_motion.buf.pad_state;
-        break;
-    case 0x437fd0: out.eax = U(std::uint64_t(frames) * 1000 / 60); break;
-    case 0x69722c: break;
-    case 0x443d40: out.eax = 1; break;
     case 0x4049a0: out.eax = (arg(0) << 16) | (arg(1) << 8) | arg(2); break;
-    case 0x432c20:
-        out.eax = U(call_backend(r));
-        out.writes.push_back({0x8b63f4, word(out.eax)});
-        break;
-    case 0x4331b0:
-        render_queue.set_default_font_size(decode_i32(arg(0)));
-        out.eax = U(call_backend(r));
-        break;
-    case 0x437f00: {
-        std::string formatted;
-        if (!r.texts.empty()) {
-            const auto format = r.texts[0];
-            unsigned argument = 3, text_argument = 1;
-            for (std::size_t i = 0; i < format.size(); ++i) {
-                if (format[i] != '%') { formatted += format[i]; continue; }
-                if (i + 1 < format.size() && format[i + 1] == '%') { formatted += '%'; ++i; continue; }
-                const auto start = i;
-                while (++i < format.size() && std::string_view("diuxXofFeEgGsc").find(format[i]) == std::string_view::npos) {}
-                if (i == format.size()) break;
-                const std::string spec(format.substr(start, i - start + 1));
-                char buf[4096]{};
-                if (format[i] == 's') {
-                    std::string value;
-                    if (text_argument < r.texts.size()) {
-                        value = std::string(r.texts[text_argument++]);
-                        if (argument < a.size()) ++argument;
-                    } else if (argument < a.size()) {
-                        try_memory_string(arg(argument++), value);
-                    }
-                    std::snprintf(buf, sizeof(buf), spec.c_str(), value.c_str());
-                } else if (std::string_view("fFeEgG").find(format[i]) != std::string_view::npos) {
-                    const U lo = argument < a.size() ? arg(argument++) : 0;
-                    const U hi = argument < a.size() ? arg(argument++) : 0;
-                    std::snprintf(buf, sizeof(buf), spec.c_str(), decode_f64(lo, hi));
-                } else {
-                    const U v = argument < a.size() ? arg(argument++) : 0;
-                    std::snprintf(buf, sizeof(buf), spec.c_str(), v);
-                }
-                formatted += buf;
-            }
-        }
-        render_queue.draw_string(decode_i32(arg(0)), decode_i32(arg(1)),
-                                 formatted.data(), formatted.size(),
-                                 arg(2), world_.scene.default_font, 0, 0);
-        out.eax = 0;
-        break;
-    }
-    case 0x455740: {
-        if (!local) return out;
-        out.eax = format_menu_replay_integer(*local, {arg(0), arg(1), arg(2), arg(3)});
-        break;
-    }
     case 0x656c70: out.eax = U(input_count(arg(0))); break;
     case 0x438f70: break;
     default:

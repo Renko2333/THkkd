@@ -3,40 +3,49 @@
 #include "GameState.hpp"
 #include "core/math/GameMath.hpp"
 #include "core/runtime/GameplayHostContext.hpp"
-#include "core/frontend/MenuPresentation.hpp"
-#include "core/frontend/MenuScenePeripheral.hpp"
 namespace kaikeidou {
-class GamePlatformServices:public MenuScenePlatform,public SaveIO,
- public StageBackgroundServices,public MusicPresentationServices,
- public MenuPresentationServices {
+class GamePlatformServices : public MenuScenePlatform,
+                             public SaveIO,
+                             public StageBackgroundServices,
+                             public MusicPresentationServices {
 protected:
- using U=std::uint32_t;using Q=std::uint64_t;
- GameState& world_;unsigned precision_;bool variant_;
- MenuScenePlatformResult api(U n,std::vector<U> a={},std::vector<std::string_view> t={}){return invoke(MenuSceneRequest{static_cast<MenuSceneApi>(n),std::move(a),std::move(t),{}});}
- static std::int32_t signed32(U v){return static_cast<std::int32_t>(menu_scene_detail::signed_word(v));}
-public:
- GameStartEntryMemory* memory=nullptr;RecoveredGameMath math;
- GamePlatformServices(GameState& w,unsigned bits,bool variant):world_(w),precision_(bits),variant_(variant){}
- virtual MenuScenePlatformResult invoke(const MenuSceneRequest&,MenuReplayFormatMemory* =nullptr)override=0;
- SaveIO& savedata_io()override{return *this;}
- std::int32_t delete_graph(U h,U f)override{return signed32(api(0x403e20,{h,f}).eax);}U load_graph(std::string_view p,U f)override{return api(0x43c090,{f},{p}).eax;}U platform_random(U n)override{return api(0x466760,{n}).eax;}
- std::int32_t movie_seek(U h,U p)override{return signed32(api(0x406770,{h,p}).eax);}std::int32_t movie_play(U h,U m,U f)override{return signed32(api(0x406690,{h,m,f}).eax);}std::int32_t movie_pause(U h,U f)override{return signed32(api(0x406700,{h,f}).eax);}
- std::int32_t set_viewport_matrix(const std::array<U,16>& m)override{return signed32(api(0x40a9a0,std::vector<U>(m.begin(),m.end())).eax);}
- std::int32_t set_create_sound_data_type(U n)override{return signed32(api(0x43e0d0,{n}).eax);}std::int32_t stop_sound(U h)override{return signed32(api(0x440240,{h}).eax);}std::int32_t delete_sound(U h,U f)override{return signed32(api(0x43e010,{h,f}).eax);}
- std::int32_t load_sound(std::string_view p,U n,U h)override{return signed32(api(0x4434d0,{n,h},{p}).eax);}std::int32_t set_volume(U v,U h)override{return signed32(api(0x43fd40,{v,h}).eax);}std::int32_t play_sound(U h,U m,U f)override{return signed32(api(0x4425f0,{h,m,f}).eax);}
- std::int32_t physical_input_count(U binding){return signed32(read_menu_scene_input(*memory,binding,false,[&](const MenuSceneRequest& r){return invoke(r);}));}
- std::int32_t input_count(U binding)override{return signed32(read_menu_scene_input(*memory,binding,variant_,[&](const MenuSceneRequest& r){return invoke(r);}));}
- U color(U r,U g,U b)override{return api(0x4049a0,{r,g,b}).eax;}void blend(U m,U a)override{api(0x404830,{m,a});}
- void draw_font_text(std::int32_t x,std::int32_t y,std::string_view t,U c,U font,U edge,U vertical)override{api(0x437c90,{U(x),U(y),c,font,edge,vertical},{t});}
- void brightness(U r,U g,U b)override{api(0x4048a0,{r,g,b});}
- void draw_rotated_sprite(U x,U y,Q scale,Q angle,U graph,U transparent,U turn)override{api(0x41c910,{x,y,U(scale),U(scale>>32),U(angle),U(angle>>32),graph,transparent,turn});}
- void draw_fps(U x,U y){world_.frame.registers.ecx=present_menu_fps(world_.scene.timing,world_.scene.title,x,y,world_.frame.registers.ecx,precision_,*this,variant_);}
- void draw_graph(U x,U y,U g,U t)override{api(0x41bb70,{x,y,g,t});}U text_width(U font,std::string_view t)override{return api(0x437c20,{font},{t}).eax;}
- MenuPresentationRegisters draw_formatted(U x,U y,U c,std::string_view t,bool number,Q value)override{std::vector<U> args{x,y,c};if(number){args.push_back(U(value));args.push_back(U(value>>32));}auto out=api(0x437f00,std::move(args),{t});return {out.eax,out.ecx};}
- U now_count(U n)override{return api(0x437fd0,{n}).eax;}void sleep_ms(U n)override{api(0x69722c,{n});}
- void change_stage_resources(std::int32_t)override{THKKD_THROW((std::logic_error("Unexpected host resource dispatcher")));}void present_component(MenuStartComponent)override{THKKD_THROW((std::logic_error("Unexpected host menu component")));}
- void draw_help(std::string_view,std::string_view)override{THKKD_THROW((std::logic_error("Unexpected host help")));}void move_cursor(U x,U y)override{draw_fps(x,y);}void present_cursor()override{world_.frame.registers.ecx=throttle_menu_frame(world_.scene.timing,precision_,*this,&world_.scene.keyboard_counts);}
- void menu_body(U)override{THKKD_THROW((std::logic_error("Unexpected host menu body")));}void replay_ui_route()override{THKKD_THROW((std::logic_error("Unexpected host Replay UI")));}
+    using U = std::uint32_t;
+    using Q = std::uint64_t;
+    GameState& world_;
+    MenuScenePlatformResult api(U n, std::vector<U> a = {}, std::vector<std::string_view> t = {}) {
+        return invoke(MenuSceneRequest{static_cast<MenuSceneApi>(n), std::move(a), std::move(t), {}});
+    }
+    static std::int32_t signed32(U v) { return static_cast<std::int32_t>(v); }
 
+public:
+    GameStartEntryMemory* memory = nullptr;
+    RecoveredGameMath math;
+    explicit GamePlatformServices(GameState& w) : world_(w) {}
+    virtual MenuScenePlatformResult invoke(const MenuSceneRequest&) override = 0;
+    SaveIO& savedata_io() override { return *this; }
+    std::int32_t delete_graph(U h, U f) override { return signed32(api(0x403e20, {h, f}).eax); }
+    U load_graph(std::string_view p, U f) override { return api(0x43c090, {f}, {p}).eax; }
+    U platform_random(U n) override { return api(0x466760, {n}).eax; }
+    std::int32_t movie_seek(U h, U p) override { return signed32(api(0x406770, {h, p}).eax); }
+    std::int32_t movie_play(U h, U m, U f) override { return signed32(api(0x406690, {h, m, f}).eax); }
+    std::int32_t movie_pause(U h, U f) override { return signed32(api(0x406700, {h, f}).eax); }
+    std::int32_t set_viewport_matrix(const std::array<U, 16>& m) override {
+        return signed32(api(0x40a9a0, std::vector<U>(m.begin(), m.end())).eax);
+    }
+    std::int32_t set_create_sound_data_type(U n) override { return signed32(api(0x43e0d0, {n}).eax); }
+    std::int32_t stop_sound(U h) override { return signed32(api(0x440240, {h}).eax); }
+    std::int32_t delete_sound(U h, U f) override { return signed32(api(0x43e010, {h, f}).eax); }
+    std::int32_t load_sound(std::string_view p, U n, U h) override {
+        return signed32(api(0x4434d0, {n, h}, {p}).eax);
+    }
+    std::int32_t set_volume(U v, U h) override { return signed32(api(0x43fd40, {v, h}).eax); }
+    std::int32_t play_sound(U h, U m, U f) override { return signed32(api(0x4425f0, {h, m, f}).eax); }
+    U physical_input_count(U binding) const override { return world_.scene.logical_input[binding]; }
+    int input_count(U binding) const {
+        if (!world_.replay.mode) return signed32(physical_input_count(binding));
+        const auto bit = binding == 11 ? 7u : binding;
+        return (world_.fire.replay_buttons >> bit) & 1u;
+    }
+    U text_width(U font, std::string_view text) { return api(0x437c20, {font}, {text}).eax; }
 };
 }

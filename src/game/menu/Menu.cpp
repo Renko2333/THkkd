@@ -58,9 +58,8 @@ void MenuController::home(int item) {
     trail.clear();
     set_page(Page::Title,item);
     w.menu.main_selected = item;
-    w.menu.phase = w.menu.timer = w.menu.game_mode = 0;
+    w.menu.phase = w.menu.timer = w.lifecycle.practice = 0;
     w.menu.outer_scene = 10;
-    w.menu.replay_submode = 0;
     session.synchronize();
 }
 
@@ -174,7 +173,7 @@ void MenuController::volumes() {
     auto volume = [&](unsigned n) {return music_presentation_detail::volume(w.savedata.options[n],24);};
     host.set_volume(volume(1),w.music.audio_handle);
     const unsigned se = volume(2);
-    for (auto sound : w.scene.sound_handles) if (sound) host.set_volume(se,sound);
+    for (auto sound : w.assets.sounds) if (sound) host.set_volume(se,sound);
 }
 
 void MenuController::change_settings(bool commit) {
@@ -531,7 +530,7 @@ int MenuController::frame() {
         if (dir) ++repeat;
     }
     if (sound>=0 && !session.speeding()) {
-        const auto h=w.scene.sound_handles[sound];
+        const auto h=w.assets.sounds[sound];
         host.stop_sound(h);
         host.play_sound(h,1,1);
     }

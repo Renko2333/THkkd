@@ -52,13 +52,6 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend* backend) {
     impl_->platform->memory = &impl_->game->memory();
     impl_->world->initialize(*impl_->game, true);
 
-    auto result = impl_->game->begin_application();
-    for (auto handle : result.open_config_handles) impl_->platform->close_config(handle);
-    if (result.kind != ApplicationStartupKind::entered_outer) {
-        error_ = "Application startup did not reach menu";
-        stop();
-        return -1;
-    }
     impl_->session = std::make_unique<GameSession>(*impl_->world, *impl_->platform, *impl_->game);
     impl_->menu = std::make_unique<MenuController>(*impl_->world, *impl_->platform, *impl_->game, *impl_->session, save_root_);
     set_high_refresh(settings()[Setting::Smooth] != 0);

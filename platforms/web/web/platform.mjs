@@ -292,7 +292,6 @@ export class Platform {
     case 0x406690: this.movies.setPlaying(a[0], true, !!(a[1] & 2)); return 0;
     case 0x406700: this.movies.setPlaying(a[0], false); return 0;
     case 0x4067e0: return +!!this.movies.active.get(a[0])?.playing;
-    case 0x443d80: case 0x40db50: case 0x41f450: case 0x42e940: case 0x4463a0: case 0x446510: case 0x4494c0: case 0x444500: case 0x444530: case 0x444540: return 0;
     default: throw Error('未实现的浏览器平台调用：0x' + api.toString(16));
     }
   }

@@ -9,13 +9,12 @@ struct GameState : MenuSceneWorld {
     MenuBootstrapContext bootstrap;
     MenuBootstrapGaps bootstrap_gaps;
     PauseGameoverContext pause_context;
-    ApplicationStartupContext startup;
     GameplayHudTailContext hud;
     ObjectRecord<1200> ex_vectors;
 
     CombinedGameHostRefs combined_refs() {
         return {references(), gaps, replay, frame, scene, collision, ending,
-                bootstrap, bootstrap_gaps, pause_context, startup, hud, ex_vectors};
+                bootstrap, bootstrap_gaps, pause_context, hud, ex_vectors};
     }
     void initialize(CombinedGameHost& host, bool replay_variant) {
         auto& memory = host.memory();
@@ -26,7 +25,6 @@ struct GameState : MenuSceneWorld {
         for (unsigned i = 0; i < bindings.size(); ++i) memory.word(0xa733dc + i * 4, bindings[i]);
         for (unsigned i = 0; i < settings.size(); ++i) memory.word(0xa7ebf8 + i * 4, settings[i]);
         memory.word(0xa78e28, 0xffffffffu);
-        startup.security_cookie = 0x13572468;
         memory.reconcile();
         host.seal();
     }

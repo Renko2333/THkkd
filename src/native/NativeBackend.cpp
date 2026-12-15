@@ -294,18 +294,6 @@ std::int32_t NativeBackend::platform_call(
         return (it != movies_.end() && it->second.stream.is_playing()) ? 1 : 0;
     }
 
-    case 0x443d80:
-    case 0x40db50:
-    case 0x41f450:
-    case 0x42e940:
-    case 0x4463a0:
-    case 0x446510:
-    case 0x4494c0:
-    case 0x444500:
-    case 0x444530:
-    case 0x444540:
-        return 0;
-
     default:
         return 0;
     }

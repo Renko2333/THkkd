@@ -7,24 +7,16 @@
 #include "presentation/render/NativeDisplayRuntime.hpp"
 #include "presentation/render/NativeHotRender.hpp"
 #include <fstream>
-#include <map>
 #include <memory>
 #include <string>
 
 namespace kaikeidou {
 
-class GameHost final : public GamePlatformServices, public ApplicationStartupServices {
-    using Bytes = std::vector<std::uint8_t>;
+class GameHost final : public GamePlatformServices {
     std::string save_root_;
     IPlatformBackend* backend_ = nullptr;
     std::fstream save_file_;
-    struct ConfigFile {
-        std::fstream stream;
-        std::string write_path;
-    };
-    std::map<U, ConfigFile> config_files_;
     std::string save_write_path_;
-    U next_handle_ = 0x70000000u;
     struct VideoClock { U origin = 0; bool playing = false; };
     std::array<VideoClock, MediaPosition::slots.size()> movies_{};
     U music_start_ = 0;
@@ -63,10 +55,8 @@ public:
 
     using GamePlatformServices::invoke;
     MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
-    ApplicationStartupPlatformResult invoke(const ApplicationStartupRequest&) override;
-    void close_config(U handle);
     CombinedGameHostPlatform combined_platform() {
-        return {*this, *this, pause_platform(), *this, *this, *this};
+        return {*this, *this, pause_platform(), *this, *this};
     }
 
     bool open(std::string_view name, bool writing) override;

@@ -40,12 +40,6 @@ bool valid_data(std::string_view name, const fs::path& path) {
         kaikeidou::ReplayData data;
         return kaikeidou::load_replay(path.u8string(), data);
     }
-    if (name == "config.txt") {
-        if (!size || size > 64) return false;
-        std::ifstream file(path, std::ios::binary);
-        std::string s(size, '\0');
-        return file.read(s.data(), s.size()) && s.find_first_not_of("0123456789\r\n") == std::string::npos;
-    }
     const auto it = std::find(save_names.begin(), save_names.end(), name);
     if (it == save_names.end() || size != lengths[it - save_names.begin()]) return false;
     if (it != save_names.begin()) return true;
@@ -71,7 +65,7 @@ class Import {
             if (bytes > kaikeidou::maxReplayBytes) return false;
         } else {
             name = lower(name);
-            if (name != "config.txt" && std::find(save_names.begin(), save_names.end(), name) == save_names.end()) return false;
+            if (std::find(save_names.begin(), save_names.end(), name) == save_names.end()) return false;
             if (bytes > SaveData::byte_count) return false;
         }
         if (bytes > max_archive - total_ || !seen_.insert(lower(name)).second) return false;
@@ -180,7 +174,6 @@ std::string UserData::export_zip(const std::string& output, unsigned& skipped) c
     std::vector<std::string> names;
     std::error_code ec;
     for (auto name : save_names) if (fs::is_regular_file(root_ / name, ec)) names.emplace_back(name);
-    if (fs::is_regular_file(root_ / "config.txt", ec)) names.emplace_back("config.txt");
     for (const auto& name : names) {
         if (!valid_data(name, root_ / fs::u8path(name))) return "文件格式或校验无效：" + name;
     }

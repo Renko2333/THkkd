@@ -398,67 +398,11 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     }
     case 0x656c70: out.eax = U(input_count(arg(0))); break;
     case 0x438f70: break;
-    case 0x4f4572: {
-        std::string path;
-        if (r.texts.size() < 2 || !try_data_path(r.texts[0], path)) { out.eax = 0; break; }
-        const bool writing = r.texts[1].find('w') != std::string::npos;
-        if (writing) {
-            std::error_code ec;
-            std::filesystem::create_directories(std::filesystem::u8path(path).parent_path(), ec);
-        }
-        auto mode = writing ? (std::ios::out | std::ios::binary | std::ios::trunc) : (std::ios::in | std::ios::binary);
-        std::fstream file(std::filesystem::u8path(path), mode);
-        if (!file.is_open()) { out.eax = 0; break; }
-        out.eax = ++next_handle_;
-        config_files_.emplace(out.eax, ConfigFile{std::move(file), writing ? std::move(path) : std::string{}});
-        break;
-    }
-    case 0x4f4366: {
-        auto it = config_files_.find(a[2]);
-        if (it == config_files_.end()) break;
-        Bytes bytes;
-        char c;
-        while (bytes.size() + 1 < a[1] && it->second.stream.get(c)) {
-            bytes.push_back(std::uint8_t(c));
-            if (c == '\n') break;
-        }
-        if (bytes.empty()) break;
-        bytes.push_back(0);
-        out.writes.push_back({a[0], std::move(bytes)});
-        out.eax = a[0];
-        break;
-    }
-    case 0x4f4257: {
-        auto it = config_files_.find(a[1]);
-        if (it != config_files_.end() && !r.texts.empty()) it->second.stream << r.texts[0];
-        break;
-    }
-    case 0x4f4600: {
-        close_config(a[0]);
-        out.eax = 0;
-        break;
-    }
     default:
         if (api >= 0x600000 && api < 0x690000) draw_scene(api);
         else out.eax = U(call_backend(r));
         break;
     }
-    return out;
-}
-
-void GameHost::close_config(U handle) {
-    auto it = config_files_.find(handle);
-    if (it == config_files_.end()) return;
-    auto path = std::move(it->second.write_path);
-    config_files_.erase(it);
-    if (!path.empty()) saved(path);
-}
-
-ApplicationStartupPlatformResult GameHost::invoke(const ApplicationStartupRequest& r) {
-    std::vector<std::string_view> views(r.texts.begin(), r.texts.end());
-    MenuScenePlatformResult m = invoke(MenuSceneRequest{static_cast<MenuSceneApi>(r.api), r.words, std::move(views), {}}, nullptr);
-    ApplicationStartupPlatformResult out{m.eax, {}};
-    for (auto& w : m.writes) out.writes.push_back({w.address, std::move(w.bytes)});
     return out;
 }
 

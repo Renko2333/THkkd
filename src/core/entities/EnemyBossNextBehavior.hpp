@@ -1,5 +1,6 @@
 // 完整恢复61F360与63F4E0，保留32位门槛回绕、颜色回调前坐标缓存和原发射参数。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -10,8 +11,8 @@ namespace kaikeidou {
 inline void update_twenty_second_enemy(Enemy& enemy,RandomPrecision precision){
     using namespace binary_float;const auto working=static_cast<unsigned>(precision);
     if(enemy.parameters.counters[0]==0){
-        enemy.position.x = ease_option_value(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);
-        enemy.position.y = ease_option_value(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),working);
+        enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);
+        enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),working);
     }else enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[2]),working));
 }
 inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
@@ -27,8 +28,8 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
             allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
             enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;
         }else{
-            enemy.position.x = ease_option_value(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);
-            enemy.position.y = ease_option_value(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),working);
+            enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);
+            enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),working);
         }
         return;
     }

@@ -12,7 +12,7 @@ inline void Engine::phase8(){
         s.active = 1;pool.sound_triggers[18]=1;s.position.x = crt_sse2::bits(who==2?344.0:192.0);s.position.y = crt_sse2::bits(224.0);s.radius = crt_sse2::bits(800.0);s.targetRadius = crt_sse2::bits(32.0);
         s.color[0] = 0x3ff0000000000000ull;s.color[1] = who==0?crt_sse2::bits(0.6):0x3ff0000000000000ull;s.color[2] = 0x3ff0000000000000ull;s.behavior = who==0?146u:who==1?149u:151u;s.touching = 0;s.phase = 0;costume(3);
     }
-    if(compare(m.add(m.q(s.targetRadius),m.c(1.0)),m.q(s.radius))>0&&stage5_boss_secondary_contact(pool,player,m.precision)){
+    if(compare(m.add(m.load(s.targetRadius),m.constant(1.0)),m.load(s.radius))>0&&stage5_boss_secondary_contact(pool,player,m.precision)){
         ++stage.subphase;reset();s.phase = 1;s.radius = s.targetRadius;
     }
 }

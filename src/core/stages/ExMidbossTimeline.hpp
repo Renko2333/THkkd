@@ -1,5 +1,6 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -12,7 +13,7 @@
 namespace kaikeidou {
 inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
     using namespace ex_midboss_detail;
-    const Arithmetic m{{static_cast<unsigned>(precision)}};
+    const PreciseMath m{static_cast<unsigned>(precision)};
     auto boss=phase.boss_index;
     const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
     const auto reset=[&](){stage.frame=0;};
@@ -21,11 +22,11 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
     const auto move_target=[&](){
         enemy().parameters.values[0] = player.position.x;
         const auto ry=random.real_number(crt_sse2::bits(500.0),precision);
-        enemy().parameters.values[1] = m.store(m.add(m.mul(ry,m.c(0.1)),m.c(70.0)));
-        if(compare(m.c(130.0),m.q(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = crt_sse2::bits(130.0);
-        else if(compare(m.c(254.0),m.q(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = crt_sse2::bits(254.0);
+        enemy().parameters.values[1] = m.store(m.add(m.mul(ry,m.constant(0.1)),m.constant(70.0)));
+        if(compare(m.constant(130.0),m.load(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = crt_sse2::bits(130.0);
+        else if(compare(m.constant(254.0),m.load(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = crt_sse2::bits(254.0);
         const auto rx=random.real_number(crt_sse2::bits(60.0),precision);
-        enemy().parameters.values[0] = m.store(m.add(m.add(rx,m.c(-30.0)),m.q(enemy().parameters.values[0])));
+        enemy().parameters.values[0] = m.store(m.add(m.add(rx,m.constant(-30.0)),m.load(enemy().parameters.values[0])));
     };
     switch(stage.subphase){
     case 0:
@@ -43,7 +44,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             if(slot!=-1){auto& b=pool.bullets[slot];b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 109;b.clearProtected = 1;b.speed = 0;const auto side=random.integer_bits(1,precision,true);b.counters[0] = side;b.values[0] = b.counters[0]?crt_sse2::bits(angle::pi):0;b.values[1] = crt_sse2::bits(0.1);}
             enemy().animation = 0;
         }
-        if(signed_word(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.q(stage.reals[0]),m.c(0.06)));if(remainder(stage.frame,300)==199)move_target();}
+        if(signed_word(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.load(stage.reals[0]),m.constant(0.06)));if(remainder(stage.frame,300)==199)move_target();}
         break;
     case 2:
         if(stage.frame==200){target(110.0);services.beginAttack(60,8000,spells::LowTide);}
@@ -71,15 +72,15 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             default:break;
             }
             const auto emit=[&](bool second){
-                auto speed=m.add(m.mul(math.sine(stage.reals[1]),m.c(0.5)),m.c(2.5));if(second)speed=m.add(speed,speed);
+                auto speed=m.add(m.mul(math.sine(stage.reals[1]),m.constant(0.5)),m.constant(2.5));if(second)speed=m.add(speed,speed);
                 const auto speed_bits=m.store(speed);
-                const auto x=m.store(m.add(m.mul(math.cosine(stage.reals[0]),m.c(192.0)),m.c(192.0)));
+                const auto x=m.store(m.add(m.mul(math.cosine(stage.reals[0]),m.constant(192.0)),m.constant(192.0)));
                 ex_midboss_emit(pool,{{second?2u:4u,second?1:2,{{stage.integers[1],stage.integers[2],stage.integers[3]}},second?2u:0u,255,0,41},x,crt_sse2::bits(second?-35.0:-8.0),1,0,speed_bits,crt_sse2::bits(angle::halfPi),1,0},player,stage,random,precision,math);
             };
             emit(false);if(remainder(stage.frame,68)==0)emit(true);
-            stage.reals[0]=m.store(m.add(m.q(stage.reals[0]),m.c(0.12)));
-            stage.reals[1]=m.store(m.add(m.q(stage.reals[1]),m.c(0.033)));
-            stage.reals[2]=m.store(m.add(m.q(stage.reals[2]),m.c(0.188)));
+            stage.reals[0]=m.store(m.add(m.load(stage.reals[0]),m.constant(0.12)));
+            stage.reals[1]=m.store(m.add(m.load(stage.reals[1]),m.constant(0.033)));
+            stage.reals[2]=m.store(m.add(m.load(stage.reals[2]),m.constant(0.188)));
         }
         break;
     case 4:if(stage.frame==32)services.retire_boss(1);else if(stage.frame==64){++stage.part;stage.subphase=0;reset();}break;

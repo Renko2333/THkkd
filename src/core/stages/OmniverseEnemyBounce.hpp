@@ -2,7 +2,7 @@
 #include "core/stages/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
 inline void Engine::enemy142(){
- auto& b=enemies.enemies[index];b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));if(lt(m.q(b.position.x),m.c(10.0))||gt(m.q(b.position.x),m.c(374.0)))b.velocity.x = m.store(m.mul(m.q(b.velocity.x),m.c(-1.0)));if(lt(m.q(b.position.y),m.c(10.0))||gt(m.q(b.position.y),m.c(438.0)))b.velocity.y = m.store(m.mul(m.q(b.velocity.y),m.c(-1.0)));
+ auto& b=enemies.enemies[index];b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));if(lt(m.load(b.position.x),m.constant(10.0))||gt(m.load(b.position.x),m.constant(374.0)))b.velocity.x = m.store(m.mul(m.load(b.velocity.x),m.constant(-1.0)));if(lt(m.load(b.position.y),m.constant(10.0))||gt(m.load(b.position.y),m.constant(438.0)))b.velocity.y = m.store(m.mul(m.load(b.velocity.y),m.constant(-1.0)));
  switch(frame()){case 500:b.kind = 103;break;case 1000:b.kind = 102;break;case 1500:b.kind = 104;break;case 2000:b.kind = 100;break;case 2500:b.kind = 105;break;default:break;}
  std::uint32_t kind,limit,blend=0;std::array<std::uint32_t,3> color{};
  switch(b.kind){

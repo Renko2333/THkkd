@@ -1,5 +1,6 @@
 // 完整60ECB0背景切换与60E900视频控制；资源返回句柄及回调后的状态重读保持原序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/BackgroundMesh.hpp"
@@ -24,17 +25,17 @@ inline void control_stage_movies(std::uint32_t mode,StageResourceContext& c,Stag
 }
 inline void change_stage_resources(std::uint32_t stage,StageResourceContext& c,BackgroundMeshPool& pool,const PlayerState& player,
     Random& random,RandomPrecision precision,GameMath& math,StageResourceServices& services){
-    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const options_motion_detail::Arithmetic m{bits};
+    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     const auto set=[&](unsigned i,double value){c.reals[i]=crt_sse2::bits(value);};
     const auto load=[&](unsigned slot,std::string_view name){const auto handle=services.load_graph(name,0);c.handles[slot]=handle;};
     const auto f=[](double value){return to_binary32(binary64(crt_sse2::bits(value)));};
     const auto mesh=[&](std::uint32_t handle,std::uint32_t mode,double upper,double plane,double lower,double bottom,double x,double y,std::uint32_t rows){
         initialize_background_mesh(pool,{{handle,512,0,0,512,512,f(100.),f(100.),mode,f(upper),f(plane),f(lower),f(bottom),f(x),f(y),rows}},bits);
     };
-    const auto sine_scaled=[&](unsigned target,unsigned argument,double scale){const auto value=math.sine(options_detail::stored_bits(c.reals[argument]));c.reals[target]=m.store(m.mul(value,m.n(scale)));};
-    const auto orbit=[&](){const auto value=services.platform_random(6283);c.reals[4]=m.store(m.mul(m.i(value),m.n(.001)));
-        const auto cosine=math.cosine(options_detail::stored_bits(c.reals[4]));c.reals[2]=m.store(m.sub(m.add(m.mul(cosine,m.n(500.)),m.n(192.)),m.n(1075.)));
-        const auto sine=math.sine(options_detail::stored_bits(c.reals[4]));c.reals[3]=m.store(m.sub(m.add(m.mul(sine,m.n(500.)),m.n(224.)),m.n(1075.)));
+    const auto sine_scaled=[&](unsigned target,unsigned argument,double scale){const auto value=math.sine(options_detail::stored_bits(c.reals[argument]));c.reals[target]=m.store(m.mul(value,m.constant(scale)));};
+    const auto orbit=[&](){const auto value=services.platform_random(6283);c.reals[4]=m.store(m.mul(m.integer(value),m.constant(.001)));
+        const auto cosine=math.cosine(options_detail::stored_bits(c.reals[4]));c.reals[2]=m.store(m.sub(m.add(m.mul(cosine,m.constant(500.)),m.constant(192.)),m.constant(1075.)));
+        const auto sine=math.sine(options_detail::stored_bits(c.reals[4]));c.reals[3]=m.store(m.sub(m.add(m.mul(sine,m.constant(500.)),m.constant(224.)),m.constant(1075.)));
     };
     const auto character_image=[&](bool extra){double scale;
         if(c.character==0){load(3,"dat/img/back/back710.png");scale=extra?.15:.3;}
@@ -54,13 +55,13 @@ inline void change_stage_resources(std::uint32_t stage,StageResourceContext& c,B
         const auto handle=services.load_graph("dat/img/back/back503.jpg",0);
         mesh(handle,1,800.,600.,-500.,-700.,24.,340.,1);mesh(handle,1,800.,600.,-500.,-700.,24.,140.,1);mesh(handle,1,800.,600.,-500.,-700.,624.,340.,1);mesh(handle,1,800.,600.,-500.,-700.,624.,140.,1);
         set(0,0.);set(1,0.);set(2,0.);set(3,0.);sine_scaled(4,2,60.);
-        const auto cosine=math.cosine(options_detail::stored_bits(c.reals[0]));c.reals[5]=m.store(m.add(m.mul(cosine,m.q(c.reals[4])),m.n(192.)));
-        const auto sine=math.sine(options_detail::stored_bits(c.reals[0]));c.reals[6]=m.store(m.add(m.mul(sine,m.q(c.reals[4])),m.n(224.)));
+        const auto cosine=math.cosine(options_detail::stored_bits(c.reals[0]));c.reals[5]=m.store(m.add(m.mul(cosine,m.load(c.reals[4])),m.constant(192.)));
+        const auto sine=math.sine(options_detail::stored_bits(c.reals[0]));c.reals[6]=m.store(m.add(m.mul(sine,m.load(c.reals[4])),m.constant(224.)));
         set(10,1.);set(11,1.);set(12,1.);load(0,"dat/img/back/back510.jpg");load(1,"dat/img/back/back002.png");load(2,"dat/img/back/back520.bmp");break;}
     case 5:{pool.count=0;auto handle=services.load_graph("dat/img/back/back600.png",0);mesh(handle,2,800.,500.,-500.,-700.,324.,-40.,3);
         handle=services.load_graph("dat/img/back/back601.png",0);for(double x:{-476.,-276.,-76.,124.,524.,724.,924.,1124.})mesh(handle,2,800.,500.,-500.,-700.,x,-40.,3);
-        c.reals[0]=m.store(m.sub(m.n(192.),m.mul(m.sub(m.q(player.position.x),m.n(192.)),m.n(1.2))));c.reals[1]=options_detail::stored_bits(c.reals[0]);set(4,-150.);
-        c.reals[2]=m.store(m.sub(m.q(c.reals[4]),m.mul(m.sub(m.q(player.position.y),m.n(224.)),m.n(.02))));c.reals[3]=options_detail::stored_bits(c.reals[2]);
+        c.reals[0]=m.store(m.sub(m.constant(192.),m.mul(m.sub(m.load(player.position.x),m.constant(192.)),m.constant(1.2))));c.reals[1]=options_detail::stored_bits(c.reals[0]);set(4,-150.);
+        c.reals[2]=m.store(m.sub(m.load(c.reals[4]),m.mul(m.sub(m.load(player.position.y),m.constant(224.)),m.constant(.02))));c.reals[3]=options_detail::stored_bits(c.reals[2]);
         load(1,"dat/img/back/back002.png");load(2,"dat/img/back/back520.bmp");load(3,"dat/img/back/back610.jpg");load(4,"dat/img/back/back510.jpg");load(5,"dat/img/back/back410.jpg");load(6,"dat/img/back/back411.jpg");set(1,0.);sine_scaled(2,1,192.);break;}
     case 6:{load(0,"dat/img/back/back700.png");load(5,"dat/img/back/back700.png");set(0,0.);set(1,-768.);
         c.integers[0]=0u-random.integer_bits(300,precision,true);c.integers[1]=0u-random.integer_bits(300,precision,true);c.integers[2]=60;c.integers[3]=random.integer_bits(5,precision,true);

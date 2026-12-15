@@ -1,5 +1,6 @@
 // 四面首段677870..678BFB；各次分配、数值存回和参数读取保持原顺序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -8,7 +9,7 @@
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
 inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageServices& services){
- using namespace binary_float;const stage_detail::Arithmetic m{static_cast<unsigned>(precision)};
+ using namespace binary_float;const PreciseMath m{static_cast<unsigned>(precision)};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
  const auto frame=[&](){std::int32_t v;std::memcpy(&v,&stage.frame,4);return v;};
  const auto pick=[&](std::array<std::uint32_t,6> a){return a[stage.difficulty<6?stage.difficulty:3];};
@@ -24,15 +25,15 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
   const bool right=stage.frame==200;
   for(std::uint32_t i=0;i<12;++i)if(auto* e=spawn()){
    header(*e,i%3,80,1,60);e->position.x = c(right?414.0:-30.0);e->position.y = c(right?150.0:80.0);
-   auto angle=m.mul(m.i(i),n(0.13));e->parameters.values[0] = m.store(right?m.sub(n(-1.3),angle):m.add(angle,n(1.3)));
-   e->parameters.values[1] = m.store(m.add(m.mul(m.i(i),n(0.04)),n(-0.07)));
-   auto turn=m.i(i);if(right)turn.negative=!turn.negative;e->parameters.values[2] = m.store(m.mul(turn,n(0.2)));
+   auto angle=m.mul(m.integer(i),n(0.13));e->parameters.values[0] = m.store(right?m.sub(n(-1.3),angle):m.add(angle,n(1.3)));
+   e->parameters.values[1] = m.store(m.add(m.mul(m.integer(i),n(0.04)),n(-0.07)));
+   auto turn=m.integer(i);if(right)turn.negative=!turn.negative;e->parameters.values[2] = m.store(m.mul(turn,n(0.2)));
   }
   if(!right){stage.integers[0]=pick({{38,30,25,20,0,0}});stage.reals[0]=c(5.0);stage.reals[1]=c(0.9);stage.reals[2]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
  }else if(stage.frame==420)services.title();
  else if(stage.frame==550){
   for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
-   header(*e,5,10000,1,61);e->parameters.values[0] = c(192.0);e->parameters.values[1] = c(-160.0);e->parameters.values[2] = m.store(m.mul(m.i(i),n(2.0943951023932)));e->parameters.values[3] = 0;
+   header(*e,5,10000,1,61);e->parameters.values[0] = c(192.0);e->parameters.values[1] = c(-160.0);e->parameters.values[2] = m.store(m.mul(m.integer(i),n(2.0943951023932)));e->parameters.values[3] = 0;
    auto cosine=math.cosine(e->parameters.values[2]);auto a=e->parameters.values[3];auto saved=m.store(cosine);auto sine=math.sine(a);
    e->position.x = m.store(m.add(m.mul(m.mul(sine,binary64(saved)),n(128.0)),binary64(e->parameters.values[0])));
    auto sine0=math.sine(e->parameters.values[2]);a=e->parameters.values[3];saved=m.store(sine0);sine=math.sine(a);
@@ -40,8 +41,8 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
   }
  }else if(frame()>=800&&frame()<=1100){
   if(frame()%15==0){if(auto* e=spawn()){
-   header(*e,0,80,2,62);e->parameters.values[0] = c(-30.0);e->parameters.values[1] = m.store(m.mul(m.i(stage.frame),n(0.3)));e->parameters.values[2] = m.store(m.mul(m.i(stage.frame),n(0.1)));
-   auto sine=math.sine(e->parameters.values[1]);e->position.x = m.store(m.add(m.mul(sine,n(9.0)),binary64(e->parameters.values[0])));e->position.y = m.store(m.i(stage.integers[1]));
+   header(*e,0,80,2,62);e->parameters.values[0] = c(-30.0);e->parameters.values[1] = m.store(m.mul(m.integer(stage.frame),n(0.3)));e->parameters.values[2] = m.store(m.mul(m.integer(stage.frame),n(0.1)));
+   auto sine=math.sine(e->parameters.values[1]);e->position.x = m.store(m.add(m.mul(sine,n(9.0)),binary64(e->parameters.values[0])));e->position.y = m.store(m.integer(stage.integers[1]));
   }stage.integers[1]+=9;}
   if(stage.frame==800){stage.integers[0]=pick({{35,25,20,16,0,0}});stage.integers[1]=30;stage.reals[2]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
  }else if(frame()>=1400&&frame()<=1600){

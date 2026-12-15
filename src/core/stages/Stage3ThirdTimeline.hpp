@@ -1,5 +1,6 @@
 // 三面后半段678C00..67935D；保留随机中间落点、池满翻转和环形敌参数缓存。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -8,7 +9,7 @@
 #include "core/math/FiniteDivide.hpp"
 namespace kaikeidou {
 inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,GameMath& math,RandomPrecision precision){
-    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const stage_detail::Arithmetic m{bits};
+    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     const auto n=[](double a){return binary64(crt_sse2::bits(a));};
     const auto frame=[&](){return stage.frame>>31?std::int64_t(stage.frame)-0x100000000ll:std::int64_t(stage.frame);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
@@ -17,7 +18,7 @@ inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     if(frame()>=60&&frame()<=250){
         if(frame()%30==0)if(auto* e=spawn()){
             header(*e,1,80,2);e->behavior = 53;
-            const auto cosine=math.cosine(m.store(m.mul(m.i(stage.frame),n(1.2))));
+            const auto cosine=math.cosine(m.store(m.mul(m.integer(stage.frame),n(1.2))));
             e->position.x = m.store(m.add(m.mul(cosine,n(170.0)),n(192.0)));e->position.y = crt_sse2::bits(-20.0);
             e->parameters.values[0] = crt_sse2::bits(!(crt_sse2::real(e->position.x)<=192.)?1.3:-1.3);
             e->parameters.values[1] = crt_sse2::bits(!(crt_sse2::real(e->position.x)<=192.)?-0.08:0.08);
@@ -42,7 +43,7 @@ inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,Projectile
         for(std::uint32_t i=0;i<count;++i)if(auto* e=spawn()){
             header(*e,first?(i%4?3u:4u):(i%3?1u:0u),first?500u:130u,first?1u:2u);
             e->parameters.values[0] = crt_sse2::bits(-256.0);e->parameters.values[1] = crt_sse2::bits(128.0);
-            e->parameters.values[2] = m.store(divide(m.mul(m.i(i),n(angle::twoPi)),m.i(count),bits));e->parameters.values[3] = crt_sse2::bits(1.8);
+            e->parameters.values[2] = m.store(divide(m.mul(m.integer(i),n(angle::twoPi)),m.integer(count),bits));e->parameters.values[3] = crt_sse2::bits(1.8);
             const auto cosine=math.cosine(e->parameters.values[2]);e->position.x = m.store(m.add(m.mul(cosine,n(100.0)),binary64(e->parameters.values[0])));
             const auto sine=math.sine(e->parameters.values[2]);e->position.y = m.store(m.add(m.mul(sine,n(100.0)),binary64(e->parameters.values[1])));
             e->parameters.counters[0] = period;e->behavior = 45;

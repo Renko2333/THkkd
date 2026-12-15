@@ -1,5 +1,6 @@
 // 原敌90..93；93的状态表保留四次趋近、切换字段及成功分配后随机的原顺序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -10,11 +11,11 @@
 namespace kaikeidou {
 inline void update_stage5_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState&,
  StageState& p,Random& random,RandomPrecision precision,GameMath& math){
- using namespace stage5_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};const auto q=[&](std::uint64_t o){return m.q(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
+ using namespace stage5_boss_early_detail;const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  const auto approach=[&](std::uint64_t& o,std::uint64_t target,std::uint64_t divisor){o = stage5_boss_early_approach(o,target,divisor,m.precision);};
  if(behavior==90){approach(e.position.x,e.parameters.values[0],e.parameters.values[2]);approach(e.position.y,e.parameters.values[1],e.parameters.values[2]);approach(e.parameters.values[2],crt_sse2::bits(20.0),crt_sse2::bits(30.0));return;}
- if(behavior==91){const auto first=math.cosine(e.parameters.values[0]);const auto x_angle=m.store(m.add(m.mul(first,m.c(1.5)),m.c(-angle::halfPi)));const auto x_cosine=math.cosine(x_angle);put(e.position.x,m.add(m.mul(x_cosine,m.c(160.0)),m.c(192.0)));const auto second=math.cosine(e.parameters.values[0]);const auto y_angle=m.store(m.add(m.mul(second,m.c(1.5)),m.c(-angle::halfPi)));const auto y_sine=math.sine(y_angle);put(e.position.y,m.add(m.mul(y_sine,m.c(160.0)),m.c(180.0)));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.c(0.02)));return;}
- if(behavior==92){const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,m.c(160.0)),m.c(192.0)));const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,m.c(160.0)),m.c(224.0)));approach(e.parameters.values[0],e.parameters.values[1],crt_sse2::bits(40.0));if(!remainder(e.age,60))put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(0.6283185307179601)));return;}
+ if(behavior==91){const auto first=math.cosine(e.parameters.values[0]);const auto x_angle=m.store(m.add(m.mul(first,m.constant(1.5)),m.constant(-angle::halfPi)));const auto x_cosine=math.cosine(x_angle);put(e.position.x,m.add(m.mul(x_cosine,m.constant(160.0)),m.constant(192.0)));const auto second=math.cosine(e.parameters.values[0]);const auto y_angle=m.store(m.add(m.mul(second,m.constant(1.5)),m.constant(-angle::halfPi)));const auto y_sine=math.sine(y_angle);put(e.position.y,m.add(m.mul(y_sine,m.constant(160.0)),m.constant(180.0)));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.02)));return;}
+ if(behavior==92){const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,m.constant(160.0)),m.constant(192.0)));const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,m.constant(160.0)),m.constant(224.0)));approach(e.parameters.values[0],e.parameters.values[1],crt_sse2::bits(40.0));if(!remainder(e.age,60))put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.constant(0.6283185307179601)));return;}
  if(behavior!=93)THKKD_THROW((std::out_of_range("Stage5 early enemy outside90..93")));
  const bool low=signed_word(p.difficulty)<=1;const auto state=e.parameters.counters[0];if(state>=(low?4u:8u))return;const auto index=low?state:p.difficulty==2?4u+state:12u+state;const auto& phase=enemy_phases[index];
  approach(e.position.x,phase.x,e.parameters.values[2]);approach(e.position.y,phase.y,e.parameters.values[3]);approach(e.parameters.values[2],phase.b8_target,phase.b8_divisor);approach(e.parameters.values[3],phase.c0_target,phase.c0_divisor);

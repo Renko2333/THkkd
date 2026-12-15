@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExBossHeavyArithmetic.hpp"
 #include "core/stages/ExBossHeavyServices.hpp"
@@ -8,7 +9,7 @@
 namespace kaikeidou { namespace ex_boss_heavy_detail {
 struct Engine{
     ProjectilePools& pool;std::uint32_t index;const PlayerState& player;const StageState& p;EffectPool& effects;
-    Random& random;RandomPrecision precision;GameMath& math;ExBossHeavyServices& services;Arithmetic m;
+    Random& random;RandomPrecision precision;GameMath& math;ExBossHeavyServices& services;PreciseMath m;
     ProjectileLinks links{pool};
     Projectile& at(std::uint32_t slot){return links[slot];}
     Projectile& b(){return pool.bullets[index];}

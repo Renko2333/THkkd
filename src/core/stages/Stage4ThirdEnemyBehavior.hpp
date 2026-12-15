@@ -1,5 +1,6 @@
 // 原敌69..72；按原顺序保留signed除法、移动前缀、环上双点发射及原配置53。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -9,8 +10,8 @@
 namespace kaikeidou {
 inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
     StageState& p,Random& random,RandomPrecision precision,GameMath& math){
-    using namespace stage4_third_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};
-    const auto q=[&](std::uint64_t offset){return m.q(offset);};
+    using namespace stage4_third_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+    const auto q=[&](std::uint64_t offset){return m.load(offset);};
     const auto put=[&](std::uint64_t& offset,binary_float::Number value){offset = m.store(value);};
     const auto age=[&](){return signed_word(e.age);};
     const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint64_t x,std::uint64_t y,
@@ -25,8 +26,8 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
             emit(2,{{210,16,230}},2,e.position.x,e.position.y,count,spacing,crt_sse2::bits(1.2),angle,1,0);
         }
         if(signed_word(p.frame)>=3300){
-            if(crt_sse2::real(e.position.x)<192.){put(e.position.x,m.sub(q(e.position.x),m.c(0.5)));if(crt_sse2::real(e.position.x)< -30.)e.active = 0;}
-            else{put(e.position.x,m.add(q(e.position.x),m.c(0.5)));if(crt_sse2::real(e.position.x)>414.)e.active = 0;}
+            if(crt_sse2::real(e.position.x)<192.){put(e.position.x,m.sub(q(e.position.x),m.constant(0.5)));if(crt_sse2::real(e.position.x)< -30.)e.active = 0;}
+            else{put(e.position.x,m.add(q(e.position.x),m.constant(0.5)));if(crt_sse2::real(e.position.x)>414.)e.active = 0;}
         }else e.position.y = stage4_third_approach(e.position.y,py,crt_sse2::bits(100.0),m.precision);
         return;
     }
@@ -38,7 +39,7 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         return;
     }
     if(behavior==71){
-        put(e.position.y,m.add(m.add(m.q(crt_sse2::bits(1.)),q(e.parameters.values[0])),q(e.position.y)));put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.c(0.97)));
+        put(e.position.y,m.add(m.add(m.load(crt_sse2::bits(1.)),q(e.parameters.values[0])),q(e.position.y)));put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.constant(0.97)));
         if(!remainder(e.age,e.parameters.counters[0])&&age()<418){
             const auto count=stage4_third_pick_integer(p.difficulty,{{1,2,3,3,0,0}});
             emit(0,{{255,0,0}},0,e.position.x,e.position.y,count,crt_sse2::bits(0.32),crt_sse2::bits(2.0),crt_sse2::bits(angle::pi),0,51);
@@ -47,19 +48,19 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         return;
     }
     if(behavior==72){
-        if(age()<=100){put(e.position.x,m.add(m.mul(q(e.parameters.values[1]),m.c(50.0)),q(e.position.x)));put(e.position.y,m.add(q(e.position.y),m.c(1.4)));}
+        if(age()<=100){put(e.position.x,m.add(m.mul(q(e.parameters.values[1]),m.constant(50.0)),q(e.position.x)));put(e.position.y,m.add(q(e.position.y),m.constant(1.4)));}
         else if(age()>=160&&age()<=1200){
             if(!remainder(e.age,e.parameters.counters[0])){
                 for(unsigned side=0;side<2;++side){
-                    const auto angle=[&](){return side?m.store(m.add(q(e.parameters.values[0]),m.c(angle::pi))):e.parameters.values[0];};
-                    const auto sine=math.sine(angle());const auto y=m.store(m.add(m.mul(sine,m.c(64.0)),q(e.position.y)));
-                    const auto cosine=math.cosine(angle());const auto x=m.store(m.add(m.mul(cosine,m.c(64.0)),q(e.position.x)));
+                    const auto angle=[&](){return side?m.store(m.add(q(e.parameters.values[0]),m.constant(angle::pi))):e.parameters.values[0];};
+                    const auto sine=math.sine(angle());const auto y=m.store(m.add(m.mul(sine,m.constant(64.0)),q(e.position.y)));
+                    const auto cosine=math.cosine(angle());const auto x=m.store(m.add(m.mul(cosine,m.constant(64.0)),q(e.position.x)));
                     const auto blue=e.parameters.counters[1]==0xffffffffu?255u:0u;const auto red=e.parameters.counters[1]==0xffffffffu?0u:255u;
                     emit(1,{{red,255,blue}},0,x,y,1,0,crt_sse2::bits(1.2),0,0,53);
                 }
             }
             put(e.parameters.values[0],m.add(q(e.parameters.values[0]),q(e.parameters.values[1])));
-        }else if(age()>=1300){put(e.position.x,m.add(m.mul(q(e.parameters.values[1]),m.c(25.0)),q(e.position.x)));put(e.position.y,m.sub(q(e.position.y),m.c(1.2)));if(crt_sse2::real(e.position.y)< -30.)e.active = 0;}
+        }else if(age()>=1300){put(e.position.x,m.add(m.mul(q(e.parameters.values[1]),m.constant(25.0)),q(e.position.x)));put(e.position.y,m.sub(q(e.position.y),m.constant(1.2)));if(crt_sse2::real(e.position.y)< -30.)e.active = 0;}
         return;
     }
     THKKD_THROW((std::out_of_range("Stage4 third enemy outside69..72")));

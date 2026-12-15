@@ -1,5 +1,6 @@
 // 三面关底局部整数选择与逐指令精度算术；共享数值库保持原字节。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/math/FiniteDivide.hpp"
@@ -15,16 +16,6 @@ inline std::int64_t remainder(std::uint32_t numerator,std::uint32_t denominator)
     if(numerator==0x80000000u&&denominator==0xffffffffu)THKKD_THROW((std::domain_error("Original stage3 boss timeline IDIV overflow")));
     return signed_word(numerator)%signed_word(denominator);
 }
-struct Arithmetic {
-    using Number=binary_float::Number;unsigned precision;
-    Number q(std::uint64_t value)const{return binary_float::binary64(value);}
-    Number c(double value)const{return q(crt_sse2::bits(value));}
-    Number i(std::uint32_t value)const{return binary_float::integer(value);}
-    Number add(Number a,Number b)const{return binary_float::add(a,b,precision);}
-    Number sub(Number a,Number b)const{b.negative=!b.negative;return add(a,b);}
-    Number mul(Number a,Number b)const{return binary_float::multiply(a,b,precision);}
-    Number div(Number a,Number b)const{return binary_float::divide(a,b,precision);}
-    std::uint64_t store(Number value)const{return binary_float::to_binary64(value);}
-};
+
 }
 }

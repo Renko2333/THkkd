@@ -1,5 +1,6 @@
 // 原敌47..50完整行为；字段落点、发射顺序及原IDIV故障边界按原指令保留。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -69,7 +70,7 @@ inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,P
         return;
     }
     if(behavior==50){
-        if(age<=50){enemy.position.x = ease_option_value(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = ease_option_value(enemy.position.y,crt_sse2::bits(224.0),crt_sse2::bits(20.0),bits);return;}
+        if(age<=50){enemy.position.x = easeToward(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(224.0),crt_sse2::bits(20.0),bits);return;}
         if(age<=650){
             if(remainder(enemy.age,enemy.parameters.counters[0])==0){
                 fire(12,0,{{0,enemy.parameters.counters[1],enemy.parameters.counters[1]}},0,enemy.parameters.counters[2],enemy.parameters.values[0],enemy.parameters.values[1],enemy.parameters.values[2],1,0);

@@ -1,5 +1,6 @@
 // 原652D80..652ED0音乐切换，以及6134C7..61354B提示数值更新。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/shared/MusicPresentationContext.hpp"
 #include "core/shared/MusicPresentationServices.hpp"
 #include "core/shared/MusicPresentationArithmetic.hpp"
@@ -42,9 +43,9 @@ inline void update_music_presentation(MusicPresentationContext& context, unsigne
     if (timer >= 360) return;
     if (timer >= 100)
         context.banner.x =
-            ease_option_value(context.banner.x, 0x4077c00000000000ull, 0x4034000000000000ull, precision);
+            easeToward(context.banner.x, 0x4077c00000000000ull, 0x4034000000000000ull, precision);
     else if (timer <= 60)
         context.banner.x =
-            ease_option_value(context.banner.x, 0x4089000000000000ull, 0x403e000000000000ull, precision);
+            easeToward(context.banner.x, 0x4089000000000000ull, 0x403e000000000000ull, precision);
 }
 }

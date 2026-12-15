@@ -1,12 +1,13 @@
 // 一面part2的完整67D0E0..67D7C8，保留失败分配后的旧槽检查和转段计时写入。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 
 namespace kaikeidou {
 inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
     const Enemy& enemy_prefix, StageServices& services, unsigned precision) {
-    const stage_detail::Arithmetic arithmetic{precision};
+    const PreciseMath arithmetic{precision};
     const auto frame = stage.frame;
     const auto signed_frame = frame >> 31 ? std::int64_t(frame) - 0x100000000ll : std::int64_t(frame);
     const auto spawn = [&](std::uint32_t kind, std::uint32_t hp, std::uint32_t behavior, std::uint32_t items) -> Enemy* {
@@ -50,9 +51,9 @@ inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
                 const auto signed_kind = kind >> 31 ? std::int64_t(kind) - 0x100000000ll : std::int64_t(kind);
                 enemy.maxHp = signed_kind > 2 ? 80u : 40u; enemy.hp = enemy.maxHp;
                 enemy.behavior = 20; enemy.drops = 1;
-                enemy.position.x = arithmetic.store(arithmetic.i(side != 0 ? 0xffffffecu : 404u));
-                enemy.position.y = arithmetic.store(arithmetic.i((frame % 28u) * 9u + 30u));
-                enemy.velocity.x = arithmetic.store(arithmetic.i(side != 0 ? 3u : 0xfffffffdu));
+                enemy.position.x = arithmetic.store(arithmetic.integer(side != 0 ? 0xffffffecu : 404u));
+                enemy.position.y = arithmetic.store(arithmetic.integer((frame % 28u) * 9u + 30u));
+                enemy.velocity.x = arithmetic.store(arithmetic.integer(side != 0 ? 3u : 0xfffffffdu));
                 enemy.age = 0;
                 ++kind; if (kind == 5) kind = 0;
                 side = 1u - side;

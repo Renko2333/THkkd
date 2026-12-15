@@ -1,5 +1,6 @@
 // 原敌51/52；按原分配顺序写入弹37、40、41，保留失败分配及阶段回绕。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -16,7 +17,7 @@ inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,Proj
  const auto q=[&](std::uint64_t o){return binary64(o);};
  const auto spawn=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint32_t delayed){return allocate_projectile(pools,{kind,group,color,blend,255,delayed,41});};
  if(behavior==51){
-  enemy.position.x = ease_option_value(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(15.0),bits);
+  enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(15.0),bits);
   if(remainder(enemy.age,parameters.integers[2])==40){
    const auto slot=spawn(2,0,enemy.parameters.counters[0]?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,255,0}},2,1);
    if(slot!=-1){auto& bullet=pools.bullets[slot];bullet.behavior = 37;
@@ -30,7 +31,7 @@ inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,Proj
  }
  if(behavior!=52)THKKD_THROW((std::out_of_range("Stage3 midboss enemy outside 51..52")));
  const auto age=signed_word(enemy.age);
- if(age<=39){enemy.position.x = ease_option_value(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(12.0),bits);return;}
+ if(age<=39){enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(12.0),bits);return;}
  const auto ring=[&](std::uint32_t delay,double right,double left,std::int32_t group){
   const auto slot=spawn(1,group,{{200,100,0}},0,0);if(slot==-1)return;auto& b=pools.bullets[slot];
   b.behavior = 40;b.position.x = enemy.position.x;b.position.y = enemy.position.y;b.counters[0] = delay-enemy.age;b.values[4] = enemy.parameters.counters[0]==1?crt_sse2::bits(right):crt_sse2::bits(left);

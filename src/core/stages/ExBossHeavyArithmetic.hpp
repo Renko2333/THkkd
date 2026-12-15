@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage6BossTimelineArithmetic.hpp"
@@ -9,7 +10,7 @@ using Number=binary_float::Number;
 using stage6_boss_timeline_detail::signed_word;
 using stage6_boss_timeline_detail::remainder;
 using stage5_boss_final_detail::compare;
-struct Arithmetic:stage6_boss_timeline_detail::Arithmetic{Number c(double value)const{return q(crt_sse2::bits(value));}};
+
 }
 inline binary_float::Number ex_boss_heavy_radians(std::uint64_t angle,unsigned bits){using namespace binary_float;return divide(multiply(binary64(angle),binary64(crt_sse2::bits(angle::pi)),bits),binary64(crt_sse2::bits(180.0)),bits);}
 inline binary_float::Number ex_boss_heavy_sqrt(std::uint64_t value,unsigned bits){return finite_square_root(value,bits);}

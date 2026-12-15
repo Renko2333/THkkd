@@ -1,5 +1,6 @@
 // 一面首段 0x0067e2f0 的完整出敌时间轴，包含转入下一段的帧处理。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/math/BinaryFloat.hpp"
@@ -15,21 +16,12 @@ struct StageServices {
 };
 namespace stage_detail {
 inline std::uint64_t bits(double value) { std::uint64_t result; std::memcpy(&result, &value, 8); return result; }
-struct Arithmetic {
-    unsigned precision;
-    using Number = binary_float::Number;
-    Number n(double value) const { return binary_float::binary64(bits(value)); }
-    Number i(std::uint32_t value) const { return binary_float::integer(value); }
-    Number add(Number left, Number right) const { return binary_float::add(left, right, precision); }
-    Number sub(Number left, Number right) const { right.negative = !right.negative; return add(left, right); }
-    Number mul(Number left, Number right) const { return binary_float::multiply(left, right, precision); }
-    std::uint64_t store(Number number) const { return binary_float::to_binary64(number); }
-};
+
 }
 
 inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageServices& services, unsigned precision) {
     using stage_detail::bits;
-    const stage_detail::Arithmetic math{precision};
+    const PreciseMath math{precision};
     const auto frame = timeline.frame;
     const auto signed_frame = frame >> 31 ? static_cast<std::int64_t>(frame) - 0x100000000ll : static_cast<std::int64_t>(frame);
     const auto spawn = [&](std::uint32_t kind, std::uint32_t hp, std::uint32_t behavior, std::uint32_t field_1c = 1) -> Enemy* {
@@ -49,15 +41,15 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
         const auto kind = frame == 130 ? 3u : (frame == 110 ? 2u : (frame == 90 ? 1u : 0u));
         for (unsigned side = 0; side < 2; ++side) if (auto* enemy = spawn(kind + (frame == 130 ? side : 0), hp, 1)) {
             enemy->facing = side ? 1u : 2u;
-            const auto displacement = math.mul(math.i(frame + 30u), math.n(.75));
-            enemy->position.x = math.store(side ? math.add(displacement, math.n(404.)) : math.sub(math.n(-20.), displacement));
-            enemy->position.y = math.store(math.sub(math.n(-10.), math.mul(math.i(frame + 30u), math.n(.5))));
+            const auto displacement = math.mul(math.integer(frame + 30u), math.constant(.75));
+            enemy->position.x = math.store(side ? math.add(displacement, math.constant(404.)) : math.sub(math.constant(-20.), displacement));
+            enemy->position.y = math.store(math.sub(math.constant(-10.), math.mul(math.integer(frame + 30u), math.constant(.5))));
             enemy->velocity.x = 0; enemy->parameters.counters[0] = side;
         }
     } else if (frame == 260) services.title();
     else if (frame == 500 || frame == 560) {
         for (unsigned i = 0; i < 5; ++i) if (auto* enemy = spawn(i == 0 || i == 4 ? 1u : (i == 2 ? 2u : 0u), 40, 2)) {
-            enemy->position.x = math.store(math.i(frame == 500 ? i * 50u + 50u : 334u - i * 50u));
+            enemy->position.x = math.store(math.integer(frame == 500 ? i * 50u + 50u : 334u - i * 50u));
             enemy->parameters.counters[0] = frame == 500 ? i + 4u : 7u - i;
             enemy->parameters.values[0] = bits(frame == 500 ? -1.5 : 1.5);
             enemy->position.y = bits(-20.); enemy->velocity.x = 0; enemy->velocity.y = bits(5.);
@@ -88,7 +80,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
     } else if (signed_frame >= 1440 && signed_frame <= 1744) {
         if (signed_frame % 32 == 0) if (auto* enemy = spawn(0, 60, 7, 2)) {
             enemy->position.x = bits(192.); enemy->position.y = bits(-20.);
-            enemy->velocity.x = math.store(math.mul(math.sub(math.n(796.), math.mul(math.i(frame), math.n(.5))), math.n(.015)));
+            enemy->velocity.x = math.store(math.mul(math.sub(math.constant(796.), math.mul(math.integer(frame), math.constant(.5))), math.constant(.015)));
         }
     } else if (frame == 1800 || frame == 1840 || frame == 1880) {
         if (auto* enemy = spawn(4, 100, 8)) {
@@ -99,9 +91,9 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
         }
     } else if (signed_frame >= 2250 && signed_frame <= 2700) {
         if (signed_frame % 19 == 12) if (auto* enemy = spawn(1, 50, 10)) {
-            const auto argument = math.store(math.mul(math.i(frame), math.n(3.)));
+            const auto argument = math.store(math.mul(math.integer(frame), math.constant(3.)));
             const auto cosine = services.cosine(argument);
-            enemy->position.x = math.store(math.add(math.mul(cosine, math.n(160.)), math.n(192.)));
+            enemy->position.x = math.store(math.add(math.mul(cosine, math.constant(160.)), math.constant(192.)));
             enemy->position.y = bits(-20.);
         }
         if (signed_frame % 100 == 0) {
@@ -112,7 +104,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
     } else if (frame == 3000) {
         if (auto* enemy = spawn(5, 80, 13)) {
             enemy->position.x = bits(192.);
-            enemy->position.y = math.store(math.i(0u - 33u - (timeline.difficulty == 2 ? 10u : 0u)));
+            enemy->position.y = math.store(math.integer(0u - 33u - (timeline.difficulty == 2 ? 10u : 0u)));
             const std::array<double, 6> speeds{{3.5, 4., 4.5, 5.05, 0., 0.}};
             enemy->velocity.y = bits(speeds[timeline.difficulty < 6 ? timeline.difficulty : 3]);
         }

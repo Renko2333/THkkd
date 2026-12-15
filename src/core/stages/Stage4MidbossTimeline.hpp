@@ -1,5 +1,6 @@
 // 原6772F0..677863，入口缓存Boss槽，服务后按原地址重新读取阶段字段。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage4MidbossArithmetic.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -10,10 +11,10 @@
 namespace kaikeidou {
 inline void stage4_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
  const std::uint32_t& character,StageBossServices& services,unsigned precision){
- using namespace stage4_midboss_detail;const Arithmetic m{{precision}};auto boss=phase.boss_index;
+ using namespace stage4_midboss_detail;const PreciseMath m{precision};auto boss=phase.boss_index;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
  const auto put=[&](std::uint64_t& o,binary_float::Number value){o = m.store(value);};
- const auto change=[&](std::uint64_t& o,double c,bool subtract){const auto a=m.q(o);put(o,subtract?m.sub(a,m.c(c)):m.add(a,m.c(c)));};
+ const auto change=[&](std::uint64_t& o,double c,bool subtract){const auto a=m.load(o);put(o,subtract?m.sub(a,m.constant(c)):m.add(a,m.constant(c)));};
  const auto effect=[&](const std::uint32_t* color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{12,packed,x,y});};
  switch(stage.subphase){
  case 0:

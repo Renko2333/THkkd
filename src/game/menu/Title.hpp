@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "game/menu/TitleState.hpp"
 #include "core/frontend/MenuTitleReturnServices.hpp"
 #include "core/shared/MusicPresentation.hpp"
@@ -35,7 +36,7 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContex
                                   MusicPresentationContext& music, const std::uint32_t& game_scene,
                                   const SaveData& save, unsigned precision, MenuTitleReturnServices& api) {
     using namespace menu_title_return_detail;
-    const options_motion_detail::Arithmetic m{precision};
+    const PreciseMath m{precision};
     auto value = api.platform_random(400);
     title.strips[0].x = integer_bits(value - 100u);
     value = api.platform_random(400);
@@ -68,30 +69,30 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContex
     for (unsigned i = 0; i < 50; ++i) {
         auto& r = title.particles[i];
         value = api.platform_random(20);
-        r.scale = m.store(m.add(m.mul(m.i(value), m.q(crt_sse2::bits(0.025))), m.q(crt_sse2::bits(0.3))));
+        r.scale = m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.025))), m.load(crt_sse2::bits(0.3))));
         value = api.platform_random(740);
         r.position.x = integer_bits(value - 50u);
         value = api.platform_random(580);
         r.position.y = integer_bits(value - 50u);
         value = api.platform_random(20);
-        r.velocity.x = m.store(m.sub(m.mul(m.i(value), m.q(crt_sse2::bits(0.05))), m.q(crt_sse2::bits(0.5))));
-        auto negative = m.q(r.scale);
+        r.velocity.x = m.store(m.sub(m.mul(m.integer(value), m.load(crt_sse2::bits(0.05))), m.load(crt_sse2::bits(0.5))));
+        auto negative = m.load(r.scale);
         negative.negative = !negative.negative;
         r.velocity.y = m.store(
-            m.sub(m.mul(m.mul(negative, m.q(r.scale)), m.q(crt_sse2::bits(6.0))), m.q(crt_sse2::bits(0.2))));
+            m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(crt_sse2::bits(6.0))), m.load(crt_sse2::bits(0.2))));
     }
     for (std::uint32_t i = 0; i < 5; ++i) {
         auto& r = title.objects[i];
         r.position.x = integer_bits(i * 100u + 120u);
         r.position.y = crt_sse2::bits(-70.0);
         value = api.platform_random(30);
-        r.speed = m.store(m.add(m.mul(m.i(value), m.q(crt_sse2::bits(0.1))), m.q(crt_sse2::bits(20.0))));
+        r.speed = m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.1))), m.load(crt_sse2::bits(20.0))));
         r.acceleration = crt_sse2::bits(-0.8);
         value = api.platform_random(314);
         r.angle = integer_bits(static_cast<std::uint32_t>(music_presentation_detail::signed_word(value) / 100));
         value = api.platform_random(120);
         const auto quotient = static_cast<std::uint32_t>(music_presentation_detail::signed_word(value) / 2000);
-        r.rotation = m.store(m.add(m.i(quotient), m.q(crt_sse2::bits(0.03))));
+        r.rotation = m.store(m.add(m.integer(quotient), m.load(crt_sse2::bits(0.03))));
         r.settled = 0;
     }
     switch_music(0, 1, music, menu.outer_scene, game_scene, save.options[1], precision, api);

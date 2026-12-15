@@ -1,10 +1,11 @@
 // 二面part2完整67B790..67BF50，依次保留分配、实时帧重读、随机与清弹写入。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
 inline void stage2_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,RandomPrecision precision){
-    const stage_detail::Arithmetic m{static_cast<unsigned>(precision)};
+    const PreciseMath m{static_cast<unsigned>(precision)};
     const auto signed_frame=[&](){return stage.frame>>31?std::int64_t(stage.frame)-0x100000000ll:std::int64_t(stage.frame);};
     const auto spawn=[&](std::uint32_t kind,std::uint32_t hp,std::uint32_t behavior,std::uint32_t items)->Enemy*{
         const auto slot=allocate_enemy(enemies);if(slot==-1)return nullptr;auto& enemy=enemies.enemies[static_cast<std::size_t>(slot)];
@@ -14,13 +15,13 @@ inline void stage2_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     const auto select=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     if(signed_frame()>=60&&signed_frame()<=130){
         if(signed_frame()%11==0){
-            if(auto* enemy=spawn(0,60,30,1)){enemy->position.x = 0x4079400000000000ull;enemy->position.y = m.store(m.i(static_cast<std::uint32_t>((signed_frame()%7)*28+10)));enemy->parameters.values[0] = 0xc010000000000000ull;enemy->parameters.values[1] = angle();}
-            if(auto* enemy=spawn(1,60,31,1)){enemy->position.x = 0xc034000000000000ull;enemy->position.y = m.store(m.i(static_cast<std::uint32_t>((signed_frame()%7)*28+10)));enemy->parameters.values[0] = 0x4010000000000000ull;enemy->parameters.values[1] = angle();}
+            if(auto* enemy=spawn(0,60,30,1)){enemy->position.x = 0x4079400000000000ull;enemy->position.y = m.store(m.integer(static_cast<std::uint32_t>((signed_frame()%7)*28+10)));enemy->parameters.values[0] = 0xc010000000000000ull;enemy->parameters.values[1] = angle();}
+            if(auto* enemy=spawn(1,60,31,1)){enemy->position.x = 0xc034000000000000ull;enemy->position.y = m.store(m.integer(static_cast<std::uint32_t>((signed_frame()%7)*28+10)));enemy->parameters.values[0] = 0x4010000000000000ull;enemy->parameters.values[1] = angle();}
         }
     }else if(signed_frame()>=380&&signed_frame()<=550){
         if(signed_frame()%20==0){
-            if(auto* enemy=spawn(2,90,32,1)){enemy->position.x = m.store(m.i(signed_frame()%40?40u:90u));enemy->position.y = 0xc034000000000000ull;enemy->parameters.values[0] = 0x4020000000000000ull;enemy->parameters.values[1] = angle();}
-            if(auto* enemy=spawn(2,90,32,1)){enemy->position.x = m.store(m.i(signed_frame()%40?344u:294u));enemy->position.y = 0xc034000000000000ull;enemy->parameters.values[0] = 0x4020000000000000ull;enemy->parameters.values[1] = angle();}
+            if(auto* enemy=spawn(2,90,32,1)){enemy->position.x = m.store(m.integer(signed_frame()%40?40u:90u));enemy->position.y = 0xc034000000000000ull;enemy->parameters.values[0] = 0x4020000000000000ull;enemy->parameters.values[1] = angle();}
+            if(auto* enemy=spawn(2,90,32,1)){enemy->position.x = m.store(m.integer(signed_frame()%40?344u:294u));enemy->position.y = 0xc034000000000000ull;enemy->parameters.values[0] = 0x4020000000000000ull;enemy->parameters.values[1] = angle();}
         }
     }else if(stage.frame==800){
         if(auto* enemy=spawn(3,170000,33,3)){enemy->position.x = 0x4068000000000000ull;enemy->position.y = 0xc034000000000000ull;enemy->parameters.values[0] = 0x4024000000000000ull;}

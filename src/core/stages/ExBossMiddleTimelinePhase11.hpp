@@ -16,19 +16,19 @@ inline void Engine::phase11_reimu(){
         if(stage.frame==900){enemy().parameters.values[0] = crt_sse2::bits(212.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
         else if(stage.frame==1160){effect(12,{{255,0,0}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}
         else if(frame()>=1200&&remainder(stage.frame,6)==0){
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.c(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.5),real(0),1,0},player,stage,random,precision,math);
-            auto negative=m.q(real(0));negative.negative=!negative.negative;
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.c(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.7),m.store(m.mul(negative,m.c(1.3))),1,0},player,stage,random,precision,math);
-            real(0)=m.store(m.add(m.q(real(0)),m.c(0.18)));
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.5),real(0),1,0},player,stage,random,precision,math);
+            auto negative=m.load(real(0));negative.negative=!negative.negative;
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.7),m.store(m.mul(negative,m.constant(1.3))),1,0},player,stage,random,precision,math);
+            real(0)=m.store(m.add(m.load(real(0)),m.constant(0.18)));
         }
         const auto residue=remainder(stage.frame,240);
         if(residue==40||residue==160){
-            const bool reverse=residue==160;auto value=random.real_number(crt_sse2::bits(800.0),precision);const auto shift=m.store(m.mul(value,m.c(0.01)));
-            value=random.real_number(crt_sse2::bits(400.0),precision);const auto speed=m.store(m.add(m.mul(value,m.c(0.001)),m.c(1.2)));const auto top=random.integer_bits(24,precision,true),bottom=random.integer_bits(24,precision,true);
+            const bool reverse=residue==160;auto value=random.real_number(crt_sse2::bits(800.0),precision);const auto shift=m.store(m.mul(value,m.constant(0.01)));
+            value=random.real_number(crt_sse2::bits(400.0),precision);const auto speed=m.store(m.add(m.mul(value,m.constant(0.001)),m.constant(1.2)));const auto top=random.integer_bits(24,precision,true),bottom=random.integer_bits(24,precision,true);
             const auto spawn=[&](unsigned i,std::uint64_t y){const auto slot=allocate_projectile(pool,{21,1,reverse?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{0,0,255}},0,255,1,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
-                b.position.x = m.store(reverse?m.sub(m.add(m.c(384.0),m.q(shift)),m.i(i*16u)):m.add(m.sub(m.i(0),m.q(shift)),m.i(i*16u)));b.position.y = y;b.velocity.x = reverse?(speed^0x8000000000000000ull):speed;b.velocity.y = crt_sse2::bits(0.4);b.behavior = reverse?153u:152u;b.clearProtected = 1;b.counters[0] = reverse?1u:0u;
+                b.position.x = m.store(reverse?m.sub(m.add(m.constant(384.0),m.load(shift)),m.integer(i*16u)):m.add(m.sub(m.integer(0),m.load(shift)),m.integer(i*16u)));b.position.y = y;b.velocity.x = reverse?(speed^0x8000000000000000ull):speed;b.velocity.y = crt_sse2::bits(0.4);b.behavior = reverse?153u:152u;b.clearProtected = 1;b.counters[0] = reverse?1u:0u;
             };
-            for(unsigned i=0;i<=24;++i){spawn(i,crt_sse2::bits(-8.0));if(i==top)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.i(j*16u-8u)));if(i==bottom)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.i(0xfffffff8u-j*16u)));}
+            for(unsigned i=0;i<=24;++i){spawn(i,crt_sse2::bits(-8.0));if(i==top)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.integer(j*16u-8u)));if(i==bottom)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.integer(0xfffffff8u-j*16u)));}
         }
         if(remainder(stage.frame,100)==0){integer(3)=1u-integer(3);pool.sound_triggers[44]=1;}
     }

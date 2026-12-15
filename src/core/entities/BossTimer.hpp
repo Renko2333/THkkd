@@ -1,5 +1,6 @@
 // 恢复完整0x61D280..0x61D448，保留旧计时值判断、32位回绕及超时前写入。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
@@ -27,8 +28,8 @@ inline void update_boss_timer(BossPhaseContext& phase,StageState& death,EnemyDam
             }else{subtract(2,0x3fe3333333333333ull);subtract(3,0x3ff8000000000000ull);}
         }
         if(crt_sse2::real(panel[1])>19.){
-            if(crt_sse2::real(panel[0])>384.)panel[0]=ease_option_value(panel[0],0x4077f00000000000ull,0x4028000000000000ull,precision);
-            else panel[1]=ease_option_value(panel[1],0x4033000000000000ull,0x4028000000000000ull,precision);
+            if(crt_sse2::real(panel[0])>384.)panel[0]=easeToward(panel[0],0x4077f00000000000ull,0x4028000000000000ull,precision);
+            else panel[1]=easeToward(panel[1],0x4033000000000000ull,0x4028000000000000ull,precision);
         }
         if(options_detail::signed_word(damage.secondsRemaining)<options_detail::signed_word(damage.duration-5u))phase.bonus-=presentation.bonus_decrement;
     }

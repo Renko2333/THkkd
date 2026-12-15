@@ -9,9 +9,9 @@ inline void Engine::phase16_sanae_moves(){
         real(2)=crt_sse2::bits(e.right?400.0:-16.0);real(3)=crt_sse2::bits(e.mode==4?224.0:e.right?348.0:100.0);integer(2)=83;auto& b=bullet(e.slot);b.counters[0] = e.mode;
         if(e.mode==3){b.counters[2] = e.right?1u:0xffffffffu;b.counters[3] = e.right?0u-integer(1):integer(1);b.counters[5] = integer(2);if(e.extra==2)b.counters[6] = random.integer_bits(1,precision,true);}
         else{b.counters[5] = integer(2);b.counters[6] = e.right?0u-integer(1):integer(1);b.counters[7] = random.integer_bits(7,precision,true);}
-        b.beamOrigin() = ex_boss_late_timeline_convert(m.q(real(3)));b.beamLength() = 0;
-        if(e.extra==1){const auto value=random.real_number(crt_sse2::bits(6283.0),precision);b.values[1] = m.store(m.mul(value,m.c(0.001)));}
-        else if(e.extra==2){b.values[0] = m.store(m.i(random.integer_bits(6,precision,true)*5u-15u));b.values[1] = 0;}
+        b.beamOrigin() = ex_boss_late_timeline_convert(m.load(real(3)));b.beamLength() = 0;
+        if(e.extra==1){const auto value=random.real_number(crt_sse2::bits(6283.0),precision);b.values[1] = m.store(m.mul(value,m.constant(0.001)));}
+        else if(e.extra==2){b.values[0] = m.store(m.integer(random.integer_bits(6,precision,true)*5u-15u));b.values[1] = 0;}
         else if(e.extra==3)b.values[0] = crt_sse2::bits(40.0);
         b.position.x = real(2);b.position.y = real(3);b.age = 0;if(e.advance)++integer(1);return;
     }

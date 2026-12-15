@@ -1,5 +1,6 @@
 // 原675630..675C43；背景计算先于Boss槽缓存，阶段服务之后按原位置重读字段。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage5MidbossTimelineArithmetic.hpp"
@@ -16,18 +17,18 @@ namespace kaikeidou {
 inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
  BossPresentationContext& presentation,StageResourceContext& background,
  GameMath& math,StageBossServices& services,unsigned precision){
- using namespace stage5_midboss_timeline_detail;const Arithmetic m{{precision}};
+ using namespace stage5_midboss_timeline_detail;const PreciseMath m{precision};
  {
   const auto wave=math.sine(background.reals[1]);
-  background.reals[0]=m.store(m.add(m.add(m.mul(wave,m.c(0.003)),m.c(0.004)),m.q(background.reals[0])));
+  background.reals[0]=m.store(m.add(m.add(m.mul(wave,m.constant(0.003)),m.constant(0.004)),m.load(background.reals[0])));
  }
  {
   const auto wave=math.sine(background.reals[3]);
-  background.reals[2]=m.store(m.add(m.add(m.mul(wave,m.c(0.003)),m.c(0.006)),m.q(background.reals[2])));
+  background.reals[2]=m.store(m.add(m.add(m.mul(wave,m.constant(0.003)),m.constant(0.006)),m.load(background.reals[2])));
  }
- {const auto wave=math.sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.c(60.0)));}
- {const auto wave=math.cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.q(background.reals[4])),m.c(192.0)));}
- {const auto wave=math.sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.q(background.reals[4])),m.c(224.0)));}
+ {const auto wave=math.sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.constant(60.0)));}
+ {const auto wave=math.cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(192.0)));}
+ {const auto wave=math.sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(224.0)));}
  auto boss=phase.boss_index;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
  switch(stage.subphase){
@@ -72,8 +73,8 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
   else if(stage.frame==160)services.retire_boss(2);
   else if(stage.frame==220){++stage.part;stage.subphase=0;stage.frame=0;}
   if(signed_word(stage.frame)>=2){
-   enemy().parameters.values[2] = m.store(m.sub(m.q(enemy().parameters.values[2]),m.c(0.4)));
-   enemy().parameters.values[3] = m.store(m.sub(m.q(enemy().parameters.values[3]),m.c(0.4)));allocation.opacity-=2;
+   enemy().parameters.values[2] = m.store(m.sub(m.load(enemy().parameters.values[2]),m.constant(0.4)));
+   enemy().parameters.values[3] = m.store(m.sub(m.load(enemy().parameters.values[3]),m.constant(0.4)));allocation.opacity-=2;
   }
   break;
  default:break;

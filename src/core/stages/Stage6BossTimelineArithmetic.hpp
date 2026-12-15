@@ -1,5 +1,6 @@
 // 六面关底局部整数选择与逐指令精度算术；共享数值库保持原字节。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/math/FiniteDivide.hpp"
@@ -20,19 +21,8 @@ inline std::int64_t remainder(std::uint32_t numerator,std::uint32_t denominator)
 }
 inline std::uint32_t quotient(std::uint32_t a,std::uint32_t b){(void)remainder(a,b);return static_cast<std::uint32_t>(signed_word(a)/signed_word(b));}
 inline bool greater(binary_float::Number a,binary_float::Number b){if(!a.mantissa&&!b.mantissa)return false;if(a.negative!=b.negative)return !a.negative;const auto order=a.mantissa==0?-1:b.mantissa==0?1:a.exponent!=b.exponent?(a.exponent>b.exponent?1:-1):a.mantissa!=b.mantissa?(a.mantissa>b.mantissa?1:-1):0;return a.negative?order<0:order>0;}
-struct Arithmetic {
-    using Number=binary_float::Number;unsigned precision;
-    Number q(std::uint64_t value)const{return binary_float::binary64(value);}
-    Number c(double value)const{return q(crt_sse2::bits(value));}
-    Number i(std::uint32_t value)const{return binary_float::integer(value);}
-    Number add(Number a,Number b)const{return binary_float::add(a,b,precision);}
-    Number sub(Number a,Number b)const{b.negative=!b.negative;return add(a,b);}
-    Number mul(Number a,Number b)const{return binary_float::multiply(a,b,precision);}
-    Number div(Number a,Number b)const{return binary_float::divide(a,b,precision);}
-    std::uint64_t store(Number value)const{return binary_float::to_binary64(value);}
-    std::uint64_t divide_integer_bits(Number numerator,std::uint32_t denominator)const{if(!denominator)return !numerator.mantissa?0xfff8000000000000ull:(numerator.negative?0xfff0000000000000ull:0x7ff0000000000000ull);return store(div(numerator,i(denominator)));}
-};
+
 }
 inline std::uint64_t stage6_boss_timeline_absolute(std::uint64_t value){return value&0x7fffffffffffffffull;}
-inline void stage6_boss_timeline_ease_real(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned precision){value=ease_option_value(value,target,divisor,precision);}
+inline void stage6_boss_timeline_ease_real(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned precision){value=easeToward(value,target,divisor,precision);}
 }

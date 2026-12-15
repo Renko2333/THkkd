@@ -1,9 +1,10 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage6BossTimelineArithmetic.hpp"
 #include "core/stages/Stage5BossFinalArithmetic.hpp"
 namespace kaikeidou {
-inline void ex_boss_early_timeline_ease(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned bits){value=ease_option_value(value,target,divisor,bits);}
+inline void ex_boss_early_timeline_ease(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned bits){value=easeToward(value,target,divisor,bits);}
 inline binary_float::Number ex_boss_early_timeline_sqrt(std::uint64_t value,unsigned bits){return finite_square_root(value,bits);}
 inline std::uint32_t ex_boss_early_timeline_convert(binary_float::Number value){return stage5_boss_final_color_integer(value,true);}
 namespace ex_boss_early_timeline_detail {
@@ -12,6 +13,6 @@ using stage5_boss_final_detail::compare;
 using stage5_boss_final_detail::signed_word;
 using stage5_boss_final_detail::remainder;
 
-struct Arithmetic:options_motion_detail::Arithmetic{Number c(double value)const{return q(crt_sse2::bits(value));}};
+
 }
 }

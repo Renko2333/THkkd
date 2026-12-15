@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossLateOtherArithmetic.hpp"
@@ -10,7 +11,7 @@
 namespace kaikeidou { namespace ex_boss_late_other_detail {
 struct Engine{
     ProjectilePools& pool;std::uint32_t index;const PlayerState& player;const StageState& p;const EnemyPool& enemies;
-    const BossPhaseContext& phase;const BossStageContext& context;Random& random;RandomPrecision precision;GameMath& math;Arithmetic m;
+    const BossPhaseContext& phase;const BossStageContext& context;Random& random;RandomPrecision precision;GameMath& math;PreciseMath m;
     ProjectileLinks links{pool};
     Projectile& at(std::uint32_t slot){return links[slot];}
     Projectile& b(){return pool.bullets[index];}
@@ -22,9 +23,9 @@ struct Engine{
         return index == enemies.enemies.size() ? player.lives : enemies.enemies[index].hp;
     }
     void transport();
-    void directed_outside(double low,double xhigh,double yhigh){if(compare(m.i(0),m.q(b().velocity.y))<=0){if(compare(m.c(yhigh),m.q(b().position.y))<0)b().state = 0;}else if(compare(m.c(low),m.q(b().position.y))>0)b().state = 0;if(compare(m.i(0),m.q(b().velocity.x))<=0){if(compare(m.c(xhigh),m.q(b().position.x))<0)b().state = 0;}else if(compare(m.c(low),m.q(b().position.x))>0)b().state = 0;}
+    void directed_outside(double low,double xhigh,double yhigh){if(compare(m.integer(0),m.load(b().velocity.y))<=0){if(compare(m.constant(yhigh),m.load(b().position.y))<0)b().state = 0;}else if(compare(m.constant(low),m.load(b().position.y))>0)b().state = 0;if(compare(m.integer(0),m.load(b().velocity.x))<=0){if(compare(m.constant(xhigh),m.load(b().position.x))<0)b().state = 0;}else if(compare(m.constant(low),m.load(b().position.x))>0)b().state = 0;}
 
-    void outside(double low,double xhigh,double yhigh){if(compare(m.c(low),m.q(b().position.x))>0||compare(m.c(xhigh),m.q(b().position.x))<0||compare(m.c(low),m.q(b().position.y))>0||compare(m.c(yhigh),m.q(b().position.y))<0)b().state = 0;}
+    void outside(double low,double xhigh,double yhigh){if(compare(m.constant(low),m.load(b().position.x))>0||compare(m.constant(xhigh),m.load(b().position.x))<0||compare(m.constant(low),m.load(b().position.y))>0||compare(m.constant(yhigh),m.load(b().position.y))<0)b().state = 0;}
     void normal123();void normal124();void normal125();void normal126();void normal127();void normal167();void normal168();void normal169();
     void normal177();void normal178();void normal179();void normal180();void normal181();void normal182();void normal183();void normal184();void normal185();void normal186();void normal187();void normal188();void normal192();void normal193();
 };

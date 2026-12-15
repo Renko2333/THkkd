@@ -1,3 +1,4 @@
+#include "simulation/math/PreciseMath.hpp"
 #include "game/progression/Endings.hpp"
 #include "game/session/Runtime.hpp"
 #include "core/player/OptionsMotion.hpp"
@@ -73,9 +74,9 @@ void GameSession::run_ending() {
         }
     } else {
         if (!host_.skip_pixels) {
-            const options_motion_detail::Arithmetic m{24};
+            const PreciseMath m{24};
             const auto y =
-                m.store(m.add(m.mul(m.i(state.frame), m.q(0x3fb999999999999aull)), m.q(0x405f000000000000ull)));
+                m.store(m.add(m.mul(m.integer(state.frame), m.load(0x3fb999999999999aull)), m.load(0x405f000000000000ull)));
             q.draw_rota_graph_f(320, static_cast<float>(crt_sse2::real(y)) + 16.0f, 1.0, 0,
                                 world_.assets.creditsBackground, 1, 0);
             whiteScreen(q, 64);

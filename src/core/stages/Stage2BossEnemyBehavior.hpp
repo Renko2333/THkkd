@@ -1,5 +1,6 @@
 // 原二面关底敌行为入口，复用既有发射、效果和颜色服务。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage2BossTarget.hpp"
@@ -21,7 +22,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     const auto emit=[&](ProjectileAllocation allocation,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{allocation,x,y,count,spacing,speed,angle,absolute,configuration},player_x,player_y,parameters,random,precision,math);};
     constexpr std::array<std::array<std::uint32_t,3>,12> spectrum{{{{0,0,255}},{{128,0,255}},{{255,0,255}},{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}}}};
     if(behavior==37){
-        if(enemy.parameters.counters[0]==0){enemy.position.x = ease_option_value(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.0),bits);enemy.position.y = ease_option_value(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.0),bits);
+        if(enemy.parameters.counters[0]==0){enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.0),bits);
             if(enemy.age==40){enemy.parameters.counters[0] = 1;enemy.age = 0;parameters.reals[0]=0;enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}return;
         }
         if(enemy.parameters.counters[0]!=1||parameters.difficulty>3)return;const auto d=parameters.difficulty;const std::uint32_t threshold=d==0?50:d==1?65:d==2?60:70;bool reset=false;
@@ -63,7 +64,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     }
     const auto effect=[&](std::uint32_t red,std::uint32_t green,std::uint32_t blue){const auto y=enemy.position.y,x=enemy.position.x;const auto color=services.color(red,green,blue);allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});};
     if(behavior==39){
-        if(enemy.parameters.counters[0]==0){enemy.position.x = ease_option_value(enemy.position.x,destination.x.read(),crt_sse2::bits(20.0),bits);enemy.position.y = ease_option_value(enemy.position.y,destination.y.read(),crt_sse2::bits(20.0),bits);
+        if(enemy.parameters.counters[0]==0){enemy.position.x = easeToward(enemy.position.x,destination.x.read(),crt_sse2::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,destination.y.read(),crt_sse2::bits(20.0),bits);
             if(enemy.age==20)effect(0,255,255);else if(enemy.age==59){enemy.parameters.counters[0] = 1;enemy.age = 0xffffffffu;enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}return;
         }
         if(enemy.parameters.counters[0]==1){const bool easy=parameters.difficulty==0;
@@ -81,7 +82,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
         if(enemy.parameters.counters[0]==2&&enemy.age==enemy.parameters.counters[1]){enemy.parameters.counters[0] = 0;enemy.age = 0xffffffffu;w(enemy.parameters.values[0],multiply(random.real_number(crt_sse2::bits(6283.0),precision),c(0.001),bits));destination.x.set(to_binary64(integer(crt_sse2::real(destination.x.read())<192.?242:142)));destination.x.set(to_binary64(add(add(random.real_number(crt_sse2::bits(20.0),precision),c(-10.0),bits),binary64(destination.x.read()),bits)));destination.y.set(to_binary64(add(random.real_number(crt_sse2::bits(40.0),precision),c(120.0),bits)));}return;
     }
     if(behavior==40){
-        if(enemy.parameters.counters[0]==0){enemy.position.x = ease_option_value(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = ease_option_value(enemy.position.y,crt_sse2::bits(35.0),crt_sse2::bits(20.0),bits);const auto age=enemy.age;
+        if(enemy.parameters.counters[0]==0){enemy.position.x = easeToward(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(35.0),crt_sse2::bits(20.0),bits);const auto age=enemy.age;
             if(age==20)effect(255,128,0);
             else if(signed_word(age)>=60&&signed_word(age)<=174){if(age==60){enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;}else if(age==174)enemy.animation = 0;
                 if(stage2_midboss_detail::remainder(age,6)==0)for(std::uint32_t i=0;i<=4;++i)for(unsigned side=0;side<2;++side){const auto slot=allocate_projectile(projectiles,{1,1,{{255,128,0}},0,255,1,41});if(slot==-1)continue;auto& bullet=projectiles.bullets[slot];bullet.behavior = 32;bullet.values[0] = 0;bullet.values[1] = 0;const auto value=multiply(integer(i),c(31.2),bits);bullet.values[2] = to_binary64(side?add(value,c(256.0),bits):subtract(c(128.0),value,bits));bullet.position.x = bullet.values[2];bullet.position.y = to_binary64(add(multiply(integer(age-66u),c(4.14),bits),integer(i*5u),bits));bullet.age = (0u-(age-60u))*3u-120u;bullet.clearProtected = 1;}
@@ -91,10 +92,10 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
         const auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(6283.0),precision),c(0.001),bits));const auto radius=to_binary64(random.real_number(crt_sse2::bits(64.0),precision));const auto firing=to_binary64(add(multiply(random.real_number(crt_sse2::bits(280.0),precision),c(0.001),bits),c(1.4307963267949),bits));const auto base=to_binary64(subtract(r(enemy.position.y),c(8.0),bits));const auto y=to_binary64(add(multiply(math.sine(angle),binary64(radius),bits),binary64(base),bits));const auto x=to_binary64(add(multiply(math.cosine(angle),binary64(radius),bits),r(enemy.position.x),bits));emit({4,2,{{0,255,255}},0,255,1,41},x,y,1,0,crt_sse2::bits(1.1),firing,1,0);return;
     }
     if(behavior==41){
-        if(enemy.parameters.counters[0]==0){enemy.position.x = ease_option_value(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = ease_option_value(enemy.position.y,crt_sse2::bits(428.0),crt_sse2::bits(20.0),bits);
+        if(enemy.parameters.counters[0]==0){enemy.position.x = easeToward(enemy.position.x,crt_sse2::bits(192.0),crt_sse2::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(428.0),crt_sse2::bits(20.0),bits);
             if(enemy.age==40)effect(0,255,255);if(enemy.age==79){enemy.position.x = crt_sse2::bits(192.0);enemy.position.y = crt_sse2::bits(428.0);enemy.parameters.counters[0] = 1;enemy.age = 0xffffffffu;}return;
         }
-        enemy.position.y = ease_option_value(enemy.position.y,crt_sse2::bits(40.0),crt_sse2::bits(400.0),bits);w(enemy.position.x,add(multiply(math.sine(enemy.parameters.values[0]),c(96.0),bits),c(192.0),bits));w(enemy.parameters.values[0],add(r(enemy.parameters.values[0]),c(0.02),bits));
+        enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(40.0),crt_sse2::bits(400.0),bits);w(enemy.position.x,add(multiply(math.sine(enemy.parameters.values[0]),c(96.0),bits),c(192.0),bits));w(enemy.parameters.values[0],add(r(enemy.parameters.values[0]),c(0.02),bits));
         const auto residue=stage2_midboss_detail::remainder(enemy.age,10);if(residue!=0&&residue!=5)return;const bool second=residue==5;
         const auto slot=allocate_projectile(projectiles,{4,0,second?std::array<std::uint32_t,3>{{0,255,96}}:std::array<std::uint32_t,3>{{0,96,255}},0,255,1,41});if(slot==-1)return;auto& bullet=projectiles.bullets[slot];
         bullet.behavior = 33;bullet.counters[0] = 0;bullet.values[0] = to_binary64(multiply(r(enemy.parameters.values[0]),c(4.0),bits));bullet.values[1] = crt_sse2::bits(second?-0.97:-0.72);
@@ -115,7 +116,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     if(behavior!=36)THKKD_THROW((std::out_of_range("Stage2 boss enemy not implemented")));
     enemy.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]),c(50.0),bits),c(192.0),bits));
     enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]),c(0.017),bits));
-    enemy.position.y = ease_option_value(enemy.position.y,crt_sse2::bits(80.0),crt_sse2::bits(10.0),bits);
+    enemy.position.y = easeToward(enemy.position.y,crt_sse2::bits(80.0),crt_sse2::bits(10.0),bits);
     if(enemy.parameters.counters[0]!=1||stage2_midboss_detail::remainder(enemy.age,parameters.integers[1]))return;
     constexpr std::array<std::array<std::uint32_t,3>,12> colors{{{{0,0,255}},{{128,0,255}},{{255,0,255}},{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}}}};
     for(std::uint32_t ring=0;signed_word(ring)<=signed_word(parameters.integers[2]);++ring){parameters.integers[0]=ring;

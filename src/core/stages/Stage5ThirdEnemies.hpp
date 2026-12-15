@@ -1,5 +1,6 @@
 // 原敌87..89；保留重复难度分支、两次独立选择器及每个服务后的坐标重读。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -10,8 +11,8 @@
 namespace kaikeidou {
 inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
     StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
-    using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};
-    const auto q=[&](std::uint64_t at){return m.q(at);};const auto put=[&](std::uint64_t& at,binary_float::Number value){at = m.store(value);};
+    using namespace stage5_third_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+    const auto q=[&](std::uint64_t at){return m.load(at);};const auto put=[&](std::uint64_t& at,binary_float::Number value){at = m.store(value);};
     const auto age=[&](){return signed_word(e.age);};
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t count,
         std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute){
@@ -26,7 +27,7 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         if(remainder(e.age,divisor)!=0||age()>signed_word(p.integers[3]))return;
         if(behavior==87)emit(10,0,{{0,0,255}},4,crt_sse2::bits(angle::halfPi),p.reals[1],crt_sse2::bits(angle::quarterPi),0);
         else{
-            const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
+            const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
             const auto speed=p.reals[1];
             const auto denominator=stage5_third_pick_integer(p.difficulty,{{8,9,10,11,0,0}});
             const auto spacing=stage3_initial_turn_rate(denominator,m.precision);
@@ -36,9 +37,9 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         return;
     }
     if(behavior==89){
-        const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,q(e.parameters.values[1])),m.q(background.reals[5])));
-        const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,q(e.parameters.values[1])),m.q(background.reals[6])));
-        put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.c(1.9)));
+        const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,q(e.parameters.values[1])),m.load(background.reals[5])));
+        const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,q(e.parameters.values[1])),m.load(background.reals[6])));
+        put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.constant(1.9)));
         if(crt_sse2::real(e.parameters.values[1])<=0.){e.active = 0;return;}
         if(remainder(e.age,p.integers[2]+20u)!=0)return;
         const auto x=crt_sse2::real(e.position.x),y=crt_sse2::real(e.position.y);

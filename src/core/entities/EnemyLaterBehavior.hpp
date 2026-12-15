@@ -1,5 +1,6 @@
 // 完整恢复 63fe10/63fbd0/63f9a0/63f7b0 的敌人18..21，保留触发、共享参数和出界判断顺序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
@@ -32,7 +33,7 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
     };
     if (behavior == 21) {
         if (age <= 30 || age >= 900) {
-            enemy.position.y = ease_option_value(enemy.position.y, crt_sse2::bits(age <= 30 ? 120. : -40.), crt_sse2::bits(20.), working);
+            enemy.position.y = easeToward(enemy.position.y, crt_sse2::bits(age <= 30 ? 120. : -40.), crt_sse2::bits(20.), working);
             if (age >= 900 && crt_sse2::real(enemy.position.y) < -30.) enemy.active = 0;
         } else {
             const auto period = signed_word(parameters.integers[0]);

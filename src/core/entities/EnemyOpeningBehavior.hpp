@@ -1,5 +1,6 @@
 // 恢复 0x00642870 的一面开场敌人行为，以及 0x006446c0 的通常敌人动画更新段。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -8,13 +9,13 @@
 namespace kaikeidou {
 inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
     const StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
-    const stage_detail::Arithmetic math{static_cast<unsigned>(precision)};
+    const PreciseMath math{static_cast<unsigned>(precision)};
     const auto age_bits = enemy.age;
     const auto age = age_bits >> 31 ? static_cast<std::int64_t>(age_bits) - 0x100000000ll : static_cast<std::int64_t>(age_bits);
     const bool left_side = enemy.parameters.counters[0] == 0;
     if (age < 101) {
-        enemy.position.x = math.store(math.add(math.n(left_side ? 2. : -2.), binary_float::binary64(enemy.position.x)));
-        const auto dy = math.i(static_cast<std::uint32_t>(4 - age / 20));
+        enemy.position.x = math.store(math.add(math.constant(left_side ? 2. : -2.), binary_float::binary64(enemy.position.x)));
+        const auto dy = math.integer(static_cast<std::uint32_t>(4 - age / 20));
         enemy.position.y = math.store(math.add(dy, binary_float::binary64(enemy.position.y)));
     } else if (age == 150) {
         const auto kind_bits = enemy.kind;
@@ -32,11 +33,11 @@ inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.absolute = 0; emission.configuration = 0;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
     } else if (age > 169) {
-        auto horizontal = math.add(binary_float::binary64(enemy.velocity.x), math.n(1.));
+        auto horizontal = math.add(binary_float::binary64(enemy.velocity.x), math.constant(1.));
         if (!left_side) horizontal.negative = !horizontal.negative;
         enemy.position.x = math.store(math.add(binary_float::binary64(enemy.position.x), horizontal));
-        enemy.position.y = math.store(math.sub(binary_float::binary64(enemy.position.y), math.n(.7)));
-        enemy.velocity.x = math.store(math.add(binary_float::binary64(enemy.velocity.x), math.n(.09)));
+        enemy.position.y = math.store(math.sub(binary_float::binary64(enemy.position.y), math.constant(.7)));
+        enemy.velocity.x = math.store(math.add(binary_float::binary64(enemy.velocity.x), math.constant(.09)));
         const auto x = crt_sse2::real(enemy.position.x);
         if (x > 404. || x < -20.) enemy.active = 0;
     }

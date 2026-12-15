@@ -14,14 +14,14 @@ inline void Engine::phase15(){
         integer(0)=parents[0];integer(1)=parents[1];real(0)=crt_sse2::bits(3.0);real(1)=crt_sse2::bits(0.94);
         for(unsigned i=0;i<8;++i){orbit_child(parents[0],i,{{0,0,0}},15,false,1,33,75.0);orbit_child(parents[1],i,{{0,0,0}},15,true,1,33,75.0);if(i==0){orbit_child(parents[0],i,{{0,0,0}},15,false,1,20,30.0);orbit_child(parents[1],i,{{0,0,0}},15,true,1,20,30.0);}}
     }
-    const auto distance=ex_boss_middle_timeline_absolute(m.store(m.sub(m.q(bullet(integer(1)).position.x),m.q(bullet(integer(0)).position.x))));
-    if(compare(m.q(distance),m.c(187.0))<=0){
+    const auto distance=ex_boss_middle_timeline_absolute(m.store(m.sub(m.load(bullet(integer(1)).position.x),m.load(bullet(integer(0)).position.x))));
+    if(compare(m.load(distance),m.constant(187.0))<=0){
         constexpr std::array<unsigned,3> periods{{5,9,7}};constexpr std::array<double,3> angle_range{{120.0,80.0,150.0}},angle_base{{-0.6,-0.4,-0.75}},speed_base{{1.3,1.5,0.9}};
         for(unsigned k=0;k<3;++k)if(remainder(stage.frame,periods[k])==0){
-            auto value=random.real_number(crt_sse2::bits(angle_range[k]),precision);const auto angle=m.store(m.add(m.mul(value,m.c(0.01)),m.c(angle_base[k])));
-            value=random.real_number(crt_sse2::bits(100.0),precision);const auto speed=m.store(m.add(m.mul(value,m.c(0.01)),m.c(speed_base[k])));
-            const auto ybase=m.store(m.sub(m.q(bullet(integer(0)).position.y),m.c(8.0)));value=random.real_number(crt_sse2::bits(160.0),precision);const auto y=m.store(m.add(m.mul(value,m.c(0.1)),m.q(ybase)));
-            const auto x=m.store(m.div(m.add(m.q(bullet(integer(0)).position.x),m.q(bullet(integer(1)).position.x)),m.c(2.0)));
+            auto value=random.real_number(crt_sse2::bits(angle_range[k]),precision);const auto angle=m.store(m.add(m.mul(value,m.constant(0.01)),m.constant(angle_base[k])));
+            value=random.real_number(crt_sse2::bits(100.0),precision);const auto speed=m.store(m.add(m.mul(value,m.constant(0.01)),m.constant(speed_base[k])));
+            const auto ybase=m.store(m.sub(m.load(bullet(integer(0)).position.y),m.constant(8.0)));value=random.real_number(crt_sse2::bits(160.0),precision);const auto y=m.store(m.add(m.mul(value,m.constant(0.1)),m.load(ybase)));
+            const auto x=m.store(m.div(m.add(m.load(bullet(integer(0)).position.x),m.load(bullet(integer(1)).position.x)),m.constant(2.0)));
             const auto blue=random.integer_bits(255,precision,true),green=random.integer_bits(255,precision,true),red=random.integer_bits(255,precision,true);
             ex_boss_middle_timeline_emit(pool,{{k==2?4u:0u,k==2?3:2,{{red,green,blue}},0,255,0,41},x,y,2,crt_sse2::bits(angle::pi),speed,angle,1,1},player,stage,random,precision,math);
         }

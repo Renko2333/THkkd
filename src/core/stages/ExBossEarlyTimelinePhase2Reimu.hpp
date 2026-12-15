@@ -13,23 +13,23 @@ inline void Engine::phase2_reimu(){
         else if(integer(1)==2){integer(1)=3;integer(2)=0;integer(3)=255;integer(4)=0;}
         else{integer(1)=0;integer(2)=0;integer(3)=0;integer(4)=255;}
         effect(12,{{integer(2),integer(3),integer(4)}});
-        real(0)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(1200.0),precision),m.c(0.001)),m.c(-2.1707963267949)));real(1)=real(0);
-        const auto cosine=math.cosine(real(0));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.c(150.0)),m.c(192.0)));
-        const auto sine=math.sine(real(0));put(enemy().parameters.values[1],m.add(m.mul(sine,m.c(150.0)),m.c(224.0)));costume(3);
+        real(0)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(1200.0),precision),m.constant(0.001)),m.constant(-2.1707963267949)));real(1)=real(0);
+        const auto cosine=math.cosine(real(0));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.constant(150.0)),m.constant(192.0)));
+        const auto sine=math.sine(real(0));put(enemy().parameters.values[1],m.add(m.mul(sine,m.constant(150.0)),m.constant(224.0)));costume(3);
     }else if(signed_word(integer(0))>=290||signed_word(integer(0))<=50){
         for(unsigned i=0;i<2;++i){
             std::uint64_t x=0,y=0;
             do{
-                const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
-                const auto radius=m.store(m.mul(random.real_number(crt_sse2::bits(1300.0),precision),m.c(0.1)));
-                auto value=math.cosine(real(i));const auto xbase=m.store(m.add(m.mul(value,m.c(220.0)),m.c(192.0)));value=math.cosine(angle);x=m.store(m.add(m.mul(value,m.q(radius)),m.q(xbase)));
-                value=math.sine(real(i));const auto ybase=m.store(m.add(m.mul(value,m.c(220.0)),m.c(224.0)));value=math.sine(angle);y=m.store(m.add(m.mul(value,m.q(radius)),m.q(ybase)));
-            }while(compare(m.q(x),m.n(0.))<0||compare(m.q(x),m.c(384.0))>0||compare(m.q(y),m.n(0.))<0||compare(m.q(y),m.c(448.0))>0);
+                const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
+                const auto radius=m.store(m.mul(random.real_number(crt_sse2::bits(1300.0),precision),m.constant(0.1)));
+                auto value=math.cosine(real(i));const auto xbase=m.store(m.add(m.mul(value,m.constant(220.0)),m.constant(192.0)));value=math.cosine(angle);x=m.store(m.add(m.mul(value,m.load(radius)),m.load(xbase)));
+                value=math.sine(real(i));const auto ybase=m.store(m.add(m.mul(value,m.constant(220.0)),m.constant(224.0)));value=math.sine(angle);y=m.store(m.add(m.mul(value,m.load(radius)),m.load(ybase)));
+            }while(compare(m.load(x),m.constant(0.))<0||compare(m.load(x),m.constant(384.0))>0||compare(m.load(y),m.constant(0.))<0||compare(m.load(y),m.constant(448.0))>0);
             const auto slot=allocate_projectile(pool,{4,0,{{integer(2),integer(3),integer(4)}},0,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = x;b.position.y = y;
-            const auto direction=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
+            const auto direction=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
             b.velocity.x = m.store(math.cosine(direction));b.velocity.y = m.store(math.sine(direction));b.values[0] = 0;b.behavior = 128;
         }
-        real(0)=m.store(m.add(m.q(real(0)),m.c(0.03490658503988667)));real(1)=m.store(m.sub(m.q(real(1)),m.c(0.03490658503988667)));
+        real(0)=m.store(m.add(m.load(real(0)),m.constant(0.03490658503988667)));real(1)=m.store(m.sub(m.load(real(1)),m.constant(0.03490658503988667)));
         if(integer(0)==20)effect(12,{{255u-integer(2),255u-integer(3),255u-integer(4)}});
     }else if(integer(0)==60){
         const auto slot=allocate_projectile(pool,{18,0,{{255u-integer(2),255u-integer(3),255u-integer(4)}},2,255,0,41});if(slot==-1)return;

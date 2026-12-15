@@ -1,3 +1,4 @@
+#include "simulation/math/PreciseMath.hpp"
 #include "presentation/Pilots.hpp"
 #include "presentation/audio/TrackNames.hpp"
 #include "presentation/hud/SpellTitles.hpp"
@@ -276,7 +277,7 @@ void MenuController::render_selection() {
             std::memcpy(&out, &number, sizeof(out));
             return out;
         };
-        const auto next = ease_option_value(bits(value), bits(target), bits(divisor), 24);
+        const auto next = easeToward(bits(value), bits(target), bits(divisor), 24);
         std::memcpy(&value, &next, sizeof(value));
     };
     const auto blend = [&](int mode, double opacity) {

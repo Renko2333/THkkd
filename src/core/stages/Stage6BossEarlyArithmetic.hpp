@@ -1,5 +1,6 @@
 // 六面关底前组逐指令精度算术与有符号整数除法。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePool.hpp"
@@ -20,9 +21,6 @@ inline int compare(binary_float::Number a,binary_float::Number b){
  if(!a.mantissa&&!b.mantissa)return 0;if(!a.mantissa)return b.negative?1:-1;if(!b.mantissa)return a.negative?-1:1;
  if(a.negative!=b.negative)return a.negative?-1:1;const int magnitude=a.exponent!=b.exponent?(a.exponent<b.exponent?-1:1):a.mantissa==b.mantissa?0:a.mantissa<b.mantissa?-1:1;return a.negative?-magnitude:magnitude;
 }
-struct Arithmetic {using Number=binary_float::Number;unsigned precision;
- Number q(std::uint64_t v)const{return binary_float::binary64(v);}Number c(double a)const{return q(crt_sse2::bits(a));}Number i(std::uint32_t v)const{return binary_float::integer(v);}
- Number add(Number a,Number b)const{return binary_float::add(a,b,precision);}Number sub(Number a,Number b)const{b.negative=!b.negative;return add(a,b);}Number mul(Number a,Number b)const{return binary_float::multiply(a,b,precision);}Number div(Number a,Number b)const{return binary_float::divide(a,b,precision);}std::uint64_t store(Number n)const{return binary_float::to_binary64(n);}
-};
+
 }
 }

@@ -11,15 +11,15 @@ inline void Engine::phase22(){
     if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
     if(stage.frame==1){services.begin_boss_effect();presentation.entry_timer=1;}
     else if(stage.frame==30){
-        enemy_at(integer(3)).parameters.values[0] = m.store(m.add(m.q(enemy_at(integer(3)).parameters.values[0]),m.c(30.0)));enemy_at(integer(4)).parameters.values[0] = m.store(m.sub(m.q(enemy_at(integer(4)).parameters.values[0]),m.c(30.0)));
-        enemy_at(integer(2)).parameters.values[1] = m.store(m.add(m.q(enemy_at(integer(2)).parameters.values[1]),m.c(40.0)));enemy_at(integer(3)).parameters.values[1] = m.store(m.add(m.q(enemy_at(integer(3)).parameters.values[1]),m.c(50.0)));enemy_at(integer(4)).parameters.values[1] = m.store(m.add(m.q(enemy_at(integer(4)).parameters.values[1]),m.c(50.0)));
+        enemy_at(integer(3)).parameters.values[0] = m.store(m.add(m.load(enemy_at(integer(3)).parameters.values[0]),m.constant(30.0)));enemy_at(integer(4)).parameters.values[0] = m.store(m.sub(m.load(enemy_at(integer(4)).parameters.values[0]),m.constant(30.0)));
+        enemy_at(integer(2)).parameters.values[1] = m.store(m.add(m.load(enemy_at(integer(2)).parameters.values[1]),m.constant(40.0)));enemy_at(integer(3)).parameters.values[1] = m.store(m.add(m.load(enemy_at(integer(3)).parameters.values[1]),m.constant(50.0)));enemy_at(integer(4)).parameters.values[1] = m.store(m.add(m.load(enemy_at(integer(4)).parameters.values[1]),m.constant(50.0)));
     }else if(stage.frame==100){
         integer(5)=0;services.beginAttack(150,stage.bossHpMultiplier*16000u,spells::SpaceTime);
         enemy_at(integer(3)).maxHp = 13000;enemy_at(integer(3)).hp = 13000;enemy_at(integer(4)).maxHp = 13000;enemy_at(integer(4)).hp = 13000;
     }else if(stage.frame==160){
         for(unsigned i=2;i<=4;++i){enemy_at(integer(i)).behavior = 137;enemy_at(integer(i)).parameters.counters[1] = 0;enemy_at(integer(i)).parameters.counters[2] = 1;
-            auto value=random.real_number(crt_sse2::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[0] = m.store(m.mul(value,m.c(0.001)));value=random.real_number(crt_sse2::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[1] = m.store(m.mul(value,m.c(0.001)));
-            enemy_at(integer(i)).parameters.values[2] = m.store(m.add(m.add(m.mul(m.i(i),m.c(0.0065)),m.c(0.021)),m.c(angle::pi)));enemy_at(integer(i)).parameters.values[3] = m.store(m.add(m.add(m.mul(m.i(i),m.c(0.0042)),m.c(0.021)),m.c(angle::pi)));enemy_at(integer(i)).age = i==2?0u:60u;
+            auto value=random.real_number(crt_sse2::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[0] = m.store(m.mul(value,m.constant(0.001)));value=random.real_number(crt_sse2::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[1] = m.store(m.mul(value,m.constant(0.001)));
+            enemy_at(integer(i)).parameters.values[2] = m.store(m.add(m.add(m.mul(m.integer(i),m.constant(0.0065)),m.constant(0.021)),m.constant(angle::pi)));enemy_at(integer(i)).parameters.values[3] = m.store(m.add(m.add(m.mul(m.integer(i),m.constant(0.0042)),m.constant(0.021)),m.constant(angle::pi)));enemy_at(integer(i)).age = i==2?0u:60u;
         }
         bullet(integer(0)).counters[1] = 1;bullet(integer(1)).counters[1] = 1;
     }

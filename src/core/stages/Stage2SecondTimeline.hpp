@@ -1,5 +1,6 @@
 // 二面part1完整67BF50..67C8C2，保留Boss槽缓存、难度重读及交替弹幕顺序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/BossPhaseContext.hpp"
@@ -22,7 +23,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
     EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
     Random& random,RandomPrecision precision,BossStageServices& services){
     using namespace binary_float;using stage2_second_detail::signed_word;
-    const auto bits=static_cast<unsigned>(precision);const stage_detail::Arithmetic m{bits};
+    const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
@@ -54,26 +55,26 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             stage.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});
             stage.reals[1]=real({{0x3ff4cccccccccccdull,0x3ff8000000000000ull,0x3ffccccccccccccdull,0x4000000000000000ull,0,0}});
             stage.reals[2]=real({{0x3f554c985f06f694ull,0x3f5d7dbf487fcb92ull,0x3f5e4f765fd8adacull,0x3f6205bc01a36e2full,0,0}});
-            stage.integers[3]=stage.difficulty==3?10u:8u;stage.reals[3]=m.store(m.i(stage.difficulty==3?60u:80u));
+            stage.integers[3]=stage.difficulty==3?10u:8u;stage.reals[3]=m.store(m.integer(stage.difficulty==3?60u:80u));
         }else if(signed_word(stage.frame)>=60){
             if(stage2_second_detail::remainder(stage.frame,stage.integers[1])==0){
-                const auto offset=m.store(m.sub(divide(random.real_number(0x4082c00000000000ull,precision),m.n(10.),bits),m.n(50.)));
+                const auto offset=m.store(m.sub(divide(random.real_number(0x4082c00000000000ull,precision),m.constant(10.),bits),m.constant(50.)));
                 const bool negative=stage.integers[0]==0;stage.integers[0]=1u-stage.integers[0];
                 const auto shoot=[&](bool horizontal,bool reverse,std::uint64_t shift){
                     for(std::uint32_t i=0xffffffffu;signed_word(i)<=signed_word(stage.integers[horizontal?3:2]);++i){
                         const auto slot=allocate_projectile(projectiles,{0,0,reverse?std::array<std::uint32_t,3>{{0,16,255}}:std::array<std::uint32_t,3>{{235,0,0}},0,255,1,41});
                         if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.i(i),q(stage.reals[3])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
-                        else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.i(i),q(stage.reals[0])),q(shift)));}
+                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.integer(i),q(stage.reals[3])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
+                        else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.integer(i),q(stage.reals[0])),q(shift)));}
                         bullet.values[0] = stage.reals[2]^(reverse?0x8000000000000000ull:0ull);bullet.behavior = horizontal?23u:22u;
                     }
                 };
                 shoot(false,negative,offset);
-                if(signed_word(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.n(10.),bits),m.n(21.)));shoot(true,stage.integers[0]==0,x);}
+                if(signed_word(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.constant(10.),bits),m.constant(21.)));shoot(true,stage.integers[0]==0,x);}
             }
             if(signed_word(stage.frame)%220==210){
-                enemy().parameters.values[0] = m.store(m.sub(m.add(random.real_number(0x4064000000000000ull,precision),m.n(192.)),m.n(80.)));
-                enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(0x404e000000000000ull,precision),m.n(140.)),m.n(30.)));
+                enemy().parameters.values[0] = m.store(m.sub(m.add(random.real_number(0x4064000000000000ull,precision),m.constant(192.)),m.constant(80.)));
+                enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(0x404e000000000000ull,precision),m.constant(140.)),m.constant(30.)));
             }
         }break;
     case 3:

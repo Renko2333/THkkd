@@ -1,5 +1,6 @@
 // 四面关底局部整数选择与逐指令精度算术；共享数值库保持原字节。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/math/FiniteDivide.hpp"
@@ -19,17 +20,7 @@ inline std::int64_t remainder(std::uint32_t numerator,std::uint32_t denominator)
     return signed_word(numerator)%signed_word(denominator);
 }
 inline std::uint32_t quotient(std::uint32_t a,std::uint32_t b){(void)remainder(a,b);return static_cast<std::uint32_t>(signed_word(a)/signed_word(b));}
-struct Arithmetic {
-    using Number=binary_float::Number;unsigned precision;
-    Number q(std::uint64_t value)const{return binary_float::binary64(value);}
-    Number c(double value)const{return q(crt_sse2::bits(value));}
-    Number i(std::uint32_t value)const{return binary_float::integer(value);}
-    Number add(Number a,Number b)const{return binary_float::add(a,b,precision);}
-    Number sub(Number a,Number b)const{b.negative=!b.negative;return add(a,b);}
-    Number mul(Number a,Number b)const{return binary_float::multiply(a,b,precision);}
-    Number div(Number a,Number b)const{return binary_float::divide(a,b,precision);}
-    std::uint64_t store(Number value)const{return binary_float::to_binary64(value);}
-};
+
 }
-inline void stage4_boss_timeline_ease_real(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned precision){value=ease_option_value(value,target,divisor,precision);}
+inline void stage4_boss_timeline_ease_real(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned precision){value=easeToward(value,target,divisor,precision);}
 }

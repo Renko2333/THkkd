@@ -1,5 +1,6 @@
 // 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/player/PlayerShotFireContext.hpp"
@@ -17,34 +18,7 @@ struct PlayerShotHitServices {
     virtual void damage(std::uint32_t slot, std::uint32_t amount) = 0;
 };
 namespace player_shot_hit_detail {
-struct Arithmetic {
-    using Number = binary_float::Number;
-    unsigned precision;
-    Number q(std::uint64_t value) const { return binary_float::binary64(value); }
-    Number n(double value) const { return q(crt_sse2::bits(value)); }
-    Number i(std::uint32_t value) const { return binary_float::integer(value); }
-    Number add(Number a, Number b) const { return binary_float::add(a,b,precision); }
-    Number sub(Number a, Number b) const { b.negative=!b.negative;return add(a,b); }
-    Number mul(Number a, Number b) const { return binary_float::multiply(a,b,precision); }
-    Number div(Number a, Number b) const { return binary_float::divide(a,b,precision); }
-    std::uint64_t store(Number value) const { return binary_float::to_binary64(value); }
-    bool le(Number a, Number b) const {
-        const bool negative_a=a.negative&&a.mantissa,negative_b=b.negative&&b.mantissa;
-        if(negative_a!=negative_b)return negative_a;
-        const auto magnitude=[](Number x,Number y) {
-            if(!x.mantissa||!y.mantissa)return x.mantissa?1:(y.mantissa?-1:0);
-            if(x.exponent!=y.exponent)return x.exponent<y.exponent?-1:1;
-            return x.mantissa==y.mantissa?0:(x.mantissa<y.mantissa?-1:1);
-        };
-        const auto compared=magnitude(a,b);return negative_a?compared>=0:compared<=0;
-    }
-    std::uint32_t rounded_integer(Number value,bool upward) const {
-        const auto stored=crt_sse2::real(store(value));
-        const auto rounded=upward?std::ceil(stored):std::floor(stored);
-        if(rounded<-2147483648.||rounded>2147483647.)THKKD_THROW((std::out_of_range("Player shot integer conversion outside declared range")));
-        return static_cast<std::uint32_t>(static_cast<std::int64_t>(rounded));
-    }
-};
+
 inline std::int64_t signed_word(std::uint32_t value) { return value>>31?static_cast<std::int64_t>(value)-0x100000000ll:value; }
 inline std::uint32_t count_visible(const EnemyPool& enemies) {
     std::uint32_t count=0;
@@ -52,20 +26,20 @@ inline std::uint32_t count_visible(const EnemyPool& enemies) {
     return count;
 }
 template<class Target> inline bool rectangle(const WeaponShot& shot,const Target& enemy,const std::array<std::uint32_t,4>& extents,unsigned precision) {
-    const Arithmetic m{precision};
-    const auto radius=[&](){return m.i(enemy_contact_radius(enemy.kind));};
-    const auto left=m.store(m.sub(m.q(shot.position.x),m.i(extents[0])));
-    if(!m.le(m.q(left),m.add(radius(),m.q(enemy.position.x))))return false;
-    const auto right=m.store(m.add(m.i(extents[1]),m.q(shot.position.x)));
-    if(!m.le(m.sub(m.q(enemy.position.x),radius()),m.q(right)))return false;
-    const auto top=m.store(m.sub(m.q(shot.position.y),m.i(extents[2])));
-    if(!m.le(m.q(top),m.add(radius(),m.q(enemy.position.y))))return false;
-    const auto bottom=m.store(m.add(m.i(extents[3]),m.q(shot.position.y)));
-    return m.le(m.sub(m.q(enemy.position.y),radius()),m.q(bottom));
+    const PreciseMath m{precision};
+    const auto radius=[&](){return m.integer(enemy_contact_radius(enemy.kind));};
+    const auto left=m.store(m.sub(m.load(shot.position.x),m.integer(extents[0])));
+    if(!m.lessEqual(m.load(left),m.add(radius(),m.load(enemy.position.x))))return false;
+    const auto right=m.store(m.add(m.integer(extents[1]),m.load(shot.position.x)));
+    if(!m.lessEqual(m.sub(m.load(enemy.position.x),radius()),m.load(right)))return false;
+    const auto top=m.store(m.sub(m.load(shot.position.y),m.integer(extents[2])));
+    if(!m.lessEqual(m.load(top),m.add(radius(),m.load(enemy.position.y))))return false;
+    const auto bottom=m.store(m.add(m.integer(extents[3]),m.load(shot.position.y)));
+    return m.lessEqual(m.sub(m.load(enemy.position.y),radius()),m.load(bottom));
 }
-inline std::uint64_t distance(const Arithmetic& m,std::uint64_t ax,std::uint64_t ay,std::uint64_t bx,std::uint64_t by) {
-    const auto dx=m.q(m.store(m.sub(m.q(ax),m.q(bx))));
-    const auto dy=m.q(m.store(m.sub(m.q(ay),m.q(by))));
+inline std::uint64_t distance(const PreciseMath& m,std::uint64_t ax,std::uint64_t ay,std::uint64_t bx,std::uint64_t by) {
+    const auto dx=m.load(m.store(m.sub(m.load(ax),m.load(bx))));
+    const auto dy=m.load(m.store(m.sub(m.load(ay),m.load(by))));
     return m.store(finite_square_root(m.store(m.add(m.mul(dx,dx),m.mul(dy,dy))),m.precision));
 }
 inline std::uint32_t input(PlayerShotHitContext& context,PlayerShotFireInput& source,std::uint32_t binding) {
@@ -77,18 +51,18 @@ inline std::uint32_t input(PlayerShotHitContext& context,PlayerShotFireInput& so
 inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,EnemyPool& enemies,const PlayerState& player,
     PlayerShotHitContext& context,PlayerShotFireInput& source,PlayerShotHitServices& services,RandomPrecision precision,const Enemy* enemy_prefix=nullptr) {
     using namespace player_shot_hit_detail;
-    const auto working=static_cast<unsigned>(precision);const Arithmetic m{working};
+    const auto working=static_cast<unsigned>(precision);const PreciseMath m{working};
     const auto eligible=[](const auto& enemy){return enemy.active==1&&player_shot_target_in_view(enemy);};
-    const auto radius=[&](const Enemy& enemy){return m.i(enemy_contact_radius(enemy.kind));};
+    const auto radius=[&](const Enemy& enemy){return m.integer(enemy_contact_radius(enemy.kind));};
     for(auto& shot:pools.common)if(shot.active==1) {
         for(std::uint32_t slot=0;slot<80;++slot) {
             const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-            if(!m.le(m.sub(m.q(shot.position.y),m.n(32.)),m.add(radius(enemy),m.q(enemy.position.y))))continue;
-            if(!m.le(m.sub(m.q(shot.position.x),m.n(6.)),m.add(radius(enemy),m.q(enemy.position.x))))continue;
-            const auto right=m.store(m.add(m.q(shot.position.x),m.n(6.)));
-            if(!m.le(m.sub(m.q(enemy.position.x),radius(enemy)),m.q(right)))continue;
-            const auto bottom=m.store(m.add(m.q(shot.position.y),m.n(32.)));
-            if(!m.le(m.sub(m.q(enemy.position.y),radius(enemy)),m.q(bottom)))continue;
+            if(!m.lessEqual(m.sub(m.load(shot.position.y),m.constant(32.)),m.add(radius(enemy),m.load(enemy.position.y))))continue;
+            if(!m.lessEqual(m.sub(m.load(shot.position.x),m.constant(6.)),m.add(radius(enemy),m.load(enemy.position.x))))continue;
+            const auto right=m.store(m.add(m.load(shot.position.x),m.constant(6.)));
+            if(!m.lessEqual(m.sub(m.load(enemy.position.x),radius(enemy)),m.load(right)))continue;
+            const auto bottom=m.store(m.add(m.load(shot.position.y),m.constant(32.)));
+            if(!m.lessEqual(m.sub(m.load(enemy.position.y),radius(enemy)),m.load(bottom)))continue;
             shot.active = 0;services.damage(slot,shot.damage);break;
         }
     }
@@ -103,7 +77,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
     };
     const auto firing=[&](){return input(context,source,context.fire.fire_binding)!=0;};
-    const auto option_count=[&](){return signed_word(m.rounded_integer(m.mul(m.i(player.power),m.n(.01)),false));};
+    const auto option_count=[&](){return signed_word(m.roundedInteger(m.mul(m.integer(player.power),m.constant(.01)),false));};
     switch(selector) {
     case 0: entity_shots(40,{{4,4,32,32}});break;
     case 1:
@@ -125,19 +99,19 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             const auto& option=options.options.at(static_cast<std::size_t>(index));
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                if(!m.le(m.sub(m.q(option.position.x),m.n(2.)),m.add(radius(enemy),m.q(enemy.position.x))))continue;
-                const auto right=m.store(m.add(m.q(option.position.x),m.n(2.)));
-                if(!m.le(m.sub(m.q(enemy.position.x),radius(enemy)),m.q(right)))continue;
-                const auto bottom=m.store(m.add(m.q(option.position.y),m.n(8.)));
-                if(m.le(m.sub(m.q(enemy.position.y),radius(enemy)),m.q(bottom)))services.damage(slot,2);
+                if(!m.lessEqual(m.sub(m.load(option.position.x),m.constant(2.)),m.add(radius(enemy),m.load(enemy.position.x))))continue;
+                const auto right=m.store(m.add(m.load(option.position.x),m.constant(2.)));
+                if(!m.lessEqual(m.sub(m.load(enemy.position.x),radius(enemy)),m.load(right)))continue;
+                const auto bottom=m.store(m.add(m.load(option.position.y),m.constant(8.)));
+                if(m.lessEqual(m.sub(m.load(enemy.position.y),radius(enemy)),m.load(bottom)))services.damage(slot,2);
             }
         }
         break;
     case 20:
         if(firing()&&input(context,source,context.fire.slow_binding)==0&&signed_word(player.power)>=100&&context.fire.fire_lock==0) {
-            const auto divisor=m.add(m.mul(m.i(count_visible(enemies)),m.n(.2)),m.n(1.));
-            auto amount=m.rounded_integer(m.div(m.q(options.options[0].trail.x[0]),divisor),true);
-            if(player.bombTicks!=0)amount=m.rounded_integer(m.mul(m.i(amount),m.n(.5)),true);
+            const auto divisor=m.add(m.mul(m.integer(count_visible(enemies)),m.constant(.2)),m.constant(1.));
+            auto amount=m.roundedInteger(m.div(m.load(options.options[0].trail.x[0]),divisor),true);
+            if(player.bombTicks!=0)amount=m.roundedInteger(m.mul(m.integer(amount),m.constant(.5)),true);
             for(std::size_t index=0;index<3;++index)for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
                 const auto& option=options.options[index];
@@ -149,13 +123,13 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         if(firing()&&context.fire.fire_lock==0)for(std::int64_t index=0,count=option_count();index<count;++index) {
             const auto& option=options.options.at(static_cast<std::size_t>(index));
             const bool alternate=context.mode_a7ea98!=0;
-            const auto divisor=m.add(m.mul(m.i(count_visible(enemies)),m.n(alternate?.2:.1)),m.n(1.));
-            const auto amount=m.rounded_integer(m.add(m.div(m.q(option.trail.x[alternate ? 1 : 0]),divisor),m.n(alternate?.1:1.)),true);
+            const auto divisor=m.add(m.mul(m.integer(count_visible(enemies)),m.constant(alternate?.2:.1)),m.constant(1.));
+            const auto amount=m.roundedInteger(m.add(m.div(m.load(option.trail.x[alternate ? 1 : 0]),divisor),m.constant(alternate?.1:1.)),true);
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                const auto range=m.q(distance(m,player.position.x,player.position.y,enemy.position.x,enemy.position.y));
-                if(!m.le(m.sub(m.q(option.offset.y),radius(enemy)),range))continue;
-                if(m.le(range,m.add(radius(enemy),m.q(option.offset.y))))services.damage(slot,amount);
+                const auto range=m.load(distance(m,player.position.x,player.position.y,enemy.position.x,enemy.position.y));
+                if(!m.lessEqual(m.sub(m.load(option.offset.y),radius(enemy)),range))continue;
+                if(m.lessEqual(range,m.add(radius(enemy),m.load(option.offset.y))))services.damage(slot,amount);
             }
         }
         break;
@@ -164,9 +138,9 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             const auto& shot=pools.weapon[index];if(shot.active!=1)continue;
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
-                const auto range=m.q(distance(m,shot.position.x,shot.position.y,enemy.position.x,enemy.position.y));
-                const auto size=m.q(m.store(m.mul(m.q(shot.scale),m.n(50.))));
-                if(m.le(range,m.add(radius(enemy),size)))services.damage(slot,shot.damage);
+                const auto range=m.load(distance(m,shot.position.x,shot.position.y,enemy.position.x,enemy.position.y));
+                const auto size=m.load(m.store(m.mul(m.load(shot.scale),m.constant(50.))));
+                if(m.lessEqual(range,m.add(radius(enemy),size)))services.damage(slot,shot.damage);
             }
         }
         break;

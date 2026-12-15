@@ -12,15 +12,15 @@ inline void Engine::part4(){
  if(signed_frame()<160)return;
  if(remainder(frame(),120)==0){s.projectiles.sound_triggers[44]=1;++integer(0);if(integer(0)==4){integer(0)=0;integer(1)-=2;integer(3)-=2;s.allocation.opacity=0;s.protection.immunity=1;}else if(integer(0)==3){s.allocation.opacity=255;s.protection.immunity=0;}}
  --integer(2);if(integer(2)==0){integer(2)=integer(1);
-  for(unsigned lane=0;lane<3;++lane){auto value=rnd(1200.0);auto position=m.store(m.add(m.mul(value,m.c(0.01)),m.c(-8.0)));while(ge(m.c(lane==1?392.0:456.0),m.q(position))){
+  for(unsigned lane=0;lane<3;++lane){auto value=rnd(1200.0);auto position=m.store(m.add(m.mul(value,m.constant(0.01)),m.constant(-8.0)));while(ge(m.constant(lane==1?392.0:456.0),m.load(position))){
    const auto slot=allocate(21,0,lane==0?std::array<std::uint32_t,3>{{0,0,255}}:lane==1?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}});
    if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = lane==1?position:crt_sse2::bits(lane==0?394.0:-10.0);b.position.y = lane==1?crt_sse2::bits(-10.0):position;(lane==1?b.velocity.y:b.velocity.x) = lane==0?crt_sse2::bits(-1.0):0x3ff0000000000000ull;b.behavior = 203+lane;}
-   position=m.store(m.add(m.q(position),m.c(12.0)));
+   position=m.store(m.add(m.load(position),m.constant(12.0)));
   }}
  }
  --integer(4);if(integer(4)!=0)return;integer(4)=integer(3);
- for(unsigned side=0;side<2;++side){const auto value=rnd(1000.0);auto x=m.store(side==0?m.add(m.mul(value,m.c(0.01)),m.c(-8.0)):m.sub(m.c(392.0),m.mul(value,m.c(0.01))));auto y=crt_sse2::bits(458.0);
-  while(side==0?ge(m.c(392.0),m.q(x)):le(m.c(-8.0),m.q(x))){const auto slot=allocate(21,0,{{255,0,255}});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = x;b.position.y = y;b.velocity.y = crt_sse2::bits(-0.8);b.behavior = 206;}x=m.store(side==0?m.add(m.q(x),m.c(10.0)):m.sub(m.q(x),m.c(10.0)));y=m.store(m.add(m.q(y),m.c(7.0)));}
+ for(unsigned side=0;side<2;++side){const auto value=rnd(1000.0);auto x=m.store(side==0?m.add(m.mul(value,m.constant(0.01)),m.constant(-8.0)):m.sub(m.constant(392.0),m.mul(value,m.constant(0.01))));auto y=crt_sse2::bits(458.0);
+  while(side==0?ge(m.constant(392.0),m.load(x)):le(m.constant(-8.0),m.load(x))){const auto slot=allocate(21,0,{{255,0,255}});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = x;b.position.y = y;b.velocity.y = crt_sse2::bits(-0.8);b.behavior = 206;}x=m.store(side==0?m.add(m.load(x),m.constant(10.0)):m.sub(m.load(x),m.constant(10.0)));y=m.store(m.add(m.load(y),m.constant(7.0)));}
  }
 }
 }

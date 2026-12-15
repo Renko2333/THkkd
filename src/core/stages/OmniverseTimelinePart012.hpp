@@ -23,11 +23,11 @@ inline void Engine::part1(){
  }
  if(remainder(frame(),5)==0){
   auto slot=allocate(0,0,{{integer(1),integer(2),integer(3)}});
-  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0));b.position.x = m.store(m.add(m.mul(value,m.c(192.0)),m.c(192.0)));b.position.y = crt_sse2::bits(-20.0);b.behavior = 196;b.values[0] = real(0);b.values[1] = remainder(frame(),80)<=signed_word(integer(4))?0:real(4);b.counters[0] = 1;}
+  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0));b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = crt_sse2::bits(-20.0);b.behavior = 196;b.values[0] = real(0);b.values[1] = remainder(frame(),80)<=signed_word(integer(4))?0:real(4);b.counters[0] = 1;}
   slot=allocate(0,0,{{integer(1),integer(2),integer(3)}});
-  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0)^0x8000000000000000ull);b.position.x = m.store(m.add(m.mul(value,m.c(192.0)),m.c(192.0)));b.position.y = crt_sse2::bits(468.0);b.behavior = 196;b.values[0] = real(0)^0x8000000000000000ull;const auto low=signed_word(80u-integer(4));b.values[1] = remainder(frame(),80)>=low&&remainder(frame(),80)<=80?0:real(4);b.counters[0] = 0xffffffffu;}
+  if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=sine(real(0)^0x8000000000000000ull);b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = crt_sse2::bits(468.0);b.behavior = 196;b.values[0] = real(0)^0x8000000000000000ull;const auto low=signed_word(80u-integer(4));b.values[1] = remainder(frame(),80)>=low&&remainder(frame(),80)<=80?0:real(4);b.counters[0] = 0xffffffffu;}
  }
- real(0)=m.store(m.add(m.q(real(0)),m.q(real(1))));real(4)=m.store(m.add(m.q(real(4)),m.c(0.02)));if(frame()==1700)integer(4)=60;
+ real(0)=m.store(m.add(m.load(real(0)),m.load(real(1))));real(4)=m.store(m.add(m.load(real(4)),m.constant(0.02)));if(frame()==1700)integer(4)=60;
 }
 inline void Engine::part2(){
  if(t().subphase==0){begin(2,5,100.0);return;}if(t().subphase!=1||frame()!=0)return;

@@ -1,5 +1,6 @@
 // 完整恢复敌人行为14..17；行为0对应61f690空函数，计时及动画由原调用方另行推进。
 #pragma once
+#include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -10,7 +11,7 @@ namespace boss_enemy_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 inline binary_float::Number subtract(binary_float::Number a,binary_float::Number b,unsigned bits){b.negative=!b.negative;return binary_float::add(a,b,bits);}
 inline void ease(std::uint64_t& field,std::uint64_t target,std::uint64_t divisor,RandomPrecision precision){
-    field = ease_option_value(field,target,divisor,static_cast<unsigned>(precision));
+    field = easeToward(field,target,divisor,static_cast<unsigned>(precision));
 }
 inline void move(Enemy& enemy,const StageState& parameters,std::uint64_t divisor,RandomPrecision precision){
     ease(enemy.position.x,parameters.reals[0],divisor,precision);ease(enemy.position.y,parameters.reals[1],divisor,precision);

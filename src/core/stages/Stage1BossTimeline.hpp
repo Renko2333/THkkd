@@ -14,14 +14,6 @@ namespace kaikeidou {
 namespace stage1_boss_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
-// -1槽从A8E570开始，覆盖secondary[30]末48字节和secondary[31]全部192字节。
-struct BulletView {
-    ProjectilePools& pools;std::int32_t index;
-    std::uint8_t& byte(std::size_t offset){if(index!=-1)return reinterpret_cast<std::uint8_t*>(&pools.bullets[static_cast<std::size_t>(index)])[offset];const auto at=5904+offset;return reinterpret_cast<std::uint8_t*>(&pools.secondary[at/192])[at%192];}
-    void word(std::size_t offset,std::uint32_t value){for(unsigned i=0;i<4;++i)byte(offset+i)=static_cast<std::uint8_t>(value>>(8*i));}
-    void quad(std::size_t offset,std::uint64_t value){for(unsigned i=0;i<8;++i)byte(offset+i)=static_cast<std::uint8_t>(value>>(8*i));}
-    std::uint64_t quad(std::size_t offset){std::uint64_t v=0;for(unsigned i=0;i<8;++i)v|=std::uint64_t(byte(offset+i))<<(8*i);return v;}
-};
 }
 inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,const PlayerState& player,PatternParameters& parameters,BossPhaseContext& phase,
@@ -137,10 +129,10 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
                 const auto r=frame()%20;const bool left=r==(second?10:0),right=r==(second?0:10);
                 if(frame()>=first&&frame()<first+131&&(left||right)){const auto y=to_binary64(multiply(integer(timeline.frame-first),n(0x6d2480),bits));effect(10,left?0:c(0x6d1cb0),y,!left);}
                 if(frame()>=first+40&&frame()<first+171&&(left||right)){
-                    const auto slot=allocate_projectile(projectiles,{2,1,left?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}},2,255,0,41});BulletView bullet{projectiles,slot};
-                    bullet.quad(0xa0,left?c(0x6d1860):0);bullet.quad(0xa8,c(left?0x6d2748:0x6d2998));bullet.quad(0xb0,c(0x6d3178));
-                    bullet.quad(0x40,to_binary64(add(multiply(math.cosine(bullet.quad(0xa0)),n(0x6d2748),bits),binary64(bullet.quad(0xa8)),bits)));
-                    bullet.quad(0x48,to_binary64(multiply(integer(timeline.frame-first-40),n(0x6d2480),bits)));bullet.word(0x34,1);bullet.word(8,160);
+                    const auto slot=allocate_projectile(projectiles,{2,1,left?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}},2,255,0,41});ProjectileLinks links(projectiles);auto& bullet=links[slot];
+                    bullet.values[0] = left?c(0x6d1860):0;bullet.values[1] = c(left?0x6d2748:0x6d2998);bullet.values[2] = c(0x6d3178);
+                    bullet.position.x = to_binary64(add(multiply(math.cosine(bullet.values[0]),n(0x6d2748),bits),binary64(bullet.values[1]),bits));
+                    bullet.position.y = to_binary64(multiply(integer(timeline.frame-first-40),n(0x6d2480),bits));bullet.clearProtected = 1;bullet.behavior = 160;
                 }
             };easy(130,false);easy(370,true);
         }else if(parameters.difficulty==1||parameters.difficulty==2){
@@ -148,21 +140,21 @@ inline void stage1_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
                 for(unsigned i=0;i<14;++i){const bool selected=parameters.difficulty==1?((i%2)==(timeline.frame==88?0u:1u)):(timeline.frame==88?i<8:i>7);if(!selected)continue;const auto y=to_binary64(integer(i*34));effect(10,0,y,true);effect(10,c(0x6d1cb0),y);}
             }else if(timeline.frame==128||timeline.frame==ints[0]){
                 for(unsigned i=0;i<14;++i){const bool selected=parameters.difficulty==1?((i%2)==(timeline.frame==128?0u:1u)):(timeline.frame==128?i<8:i>7);if(!selected)continue;
-                    const auto first=allocate_projectile(projectiles,{2,1,{{255,0,0}},2,255,0,41});const auto second=allocate_projectile(projectiles,{2,1,{{0,255,0}},2,255,0,41});BulletView a{projectiles,first},b{projectiles,second};
-                    if(parameters.difficulty==1)b.quad(0xd8,c(0x6d3170));else if(parameters.difficulty==2)b.quad(0xd8,i%2?c(0x6d1ee8):c(0x6d1868));
-                    a.quad(0x40,c(0x6d1840));a.quad(0x48,to_binary64(integer(i*34)));a.quad(0x50,real_pick({{c(0x6d2488),c(0x6d1ad0),c(0x6d1b18),c(0x6d1b18),0,0}}));a.word(0x34,1);a.word(8,25);
-                    b.quad(0x40,c(0x6d1a38));b.quad(0x48,a.quad(0x48));b.quad(0x50,real_pick({{c(0x6d1fc0),c(0x6d2640),c(0x6d2248),c(0x6d2248),0,0}}));b.word(0x34,1);b.word(0x78,static_cast<std::uint32_t>(first));b.quad(0xa0,a.quad(0x50));b.word(0x7c,0);b.quad(0xa8,0);b.quad(0xb0,to_binary64(integer(pick({{180,190,210,210,0,0}}))));b.quad(0xb8,c(0x6d1900));b.word(8,21);
+                    const auto first=allocate_projectile(projectiles,{2,1,{{255,0,0}},2,255,0,41});const auto second=allocate_projectile(projectiles,{2,1,{{0,255,0}},2,255,0,41});ProjectileLinks links(projectiles);auto& a=links[first];auto& b=links[second];
+                    if(parameters.difficulty==1)b.values[7] = c(0x6d3170);else if(parameters.difficulty==2)b.values[7] = i%2?c(0x6d1ee8):c(0x6d1868);
+                    a.position.x = c(0x6d1840);a.position.y = to_binary64(integer(i*34));a.velocity.x = real_pick({{c(0x6d2488),c(0x6d1ad0),c(0x6d1b18),c(0x6d1b18),0,0}});a.clearProtected = 1;a.behavior = 25;
+                    b.position.x = c(0x6d1a38);b.position.y = a.position.y;b.velocity.x = real_pick({{c(0x6d1fc0),c(0x6d2640),c(0x6d2248),c(0x6d2248),0,0}});b.clearProtected = 1;b.counters[0] = static_cast<std::uint32_t>(first);b.values[0] = a.velocity.x;b.counters[1] = 0;b.values[1] = 0;b.values[2] = to_binary64(integer(pick({{180,190,210,210,0,0}})));b.values[3] = c(0x6d1900);b.behavior = 21;
                 }
             }
         }else{
             const auto orbit=[&](bool second){
-                const auto slot=allocate_projectile(projectiles,{10,2,second?std::array<std::uint32_t,3>{{200,0,0}}:std::array<std::uint32_t,3>{{0,200,0}},0,255,1,41});BulletView b{projectiles,slot};
-                b.quad(0xa0,to_binary64(multiply(random.real_number(c(0x6d1c60),precision),n(0x6d1950),bits)));b.quad(0xa8,c(0x6d1868));
-                b.quad(0x40,to_binary64(add(multiply(math.cosine(b.quad(0xa0)),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.position.x:enemy.position.x),bits)));
-                b.quad(0x48,to_binary64(add(multiply(math.sine(b.quad(0xa0)),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.position.y:enemy.position.y),bits)));
-                b.quad(0x50,to_binary64(multiply(math.cosine(b.quad(0xa0)),n(0x6d1868),bits)));
-                const auto sine=to_binary64(multiply(math.sine(b.quad(0xa0)),n(0x6d1868),bits));const auto scale=add(random.real_number(c(0x6d1aa8),precision),n(0x6d1960),bits);
-                b.quad(0x58,to_binary64(multiply(multiply(scale,binary64(sine),bits),n(0x6a7708),bits)));b.quad(0x60,to_binary64(math.atan2(b.quad(0x58),b.quad(0x50))));b.word(8,second?162u:161u);
+                const auto slot=allocate_projectile(projectiles,{10,2,second?std::array<std::uint32_t,3>{{200,0,0}}:std::array<std::uint32_t,3>{{0,200,0}},0,255,1,41});ProjectileLinks links(projectiles);auto& b=links[slot];
+                b.values[0] = to_binary64(multiply(random.real_number(c(0x6d1c60),precision),n(0x6d1950),bits));b.values[1] = c(0x6d1868);
+                b.position.x = to_binary64(add(multiply(math.cosine(b.values[0]),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.position.x:enemy.position.x),bits));
+                b.position.y = to_binary64(add(multiply(math.sine(b.values[0]),n(second?0x6d1878:0x6d1e20),bits),binary64(second?player.position.y:enemy.position.y),bits));
+                b.velocity.x = to_binary64(multiply(math.cosine(b.values[0]),n(0x6d1868),bits));
+                const auto sine=to_binary64(multiply(math.sine(b.values[0]),n(0x6d1868),bits));const auto scale=add(random.real_number(c(0x6d1aa8),precision),n(0x6d1960),bits);
+                b.velocity.y = to_binary64(multiply(multiply(scale,binary64(sine),bits),n(0x6a7708),bits));b.angle = to_binary64(math.atan2(b.velocity.y,b.velocity.x));b.behavior = second?162u:161u;
             };
             if(timeline.frame==130)effect(10,enemy.position.x,enemy.position.y);
             if(frame()>169&&frame()%4==0)orbit(false);

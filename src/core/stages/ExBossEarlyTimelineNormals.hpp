@@ -16,12 +16,12 @@ inline void Engine::normals(unsigned variant){
         for(unsigned side=0;side<2;++side){
             const auto kind=variant==5?18u+8u*(side?integer(0)==1:integer(0)!=1):18u;
             parents[side]=static_cast<std::uint32_t>(allocate_projectile(pool,{kind,1,color,2,255,1,41}));if(parents[side]==0xffffffffu)continue;
-            auto b=bullet(parents[side]);b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,117);
-            b.quad(0x60,variant==3&&side?m.store(m.add(m.mul(m.i(integer(0)),m.c(0x6d1b60)),m.q(angle))):angle);b.quad(0x58,constant(0x6d1ad0));
-            b.quad(0xa0,variant==5?m.store(m.i((side?344u:20u)+(integer(0)!=1?20u:0u))):constant(side?0x6d2160:0x6d1a40));
-            if(variant==3){b.quad(0xa8,constant(0x6d2fb0));if(signed_word(integer(1))<=1)b.quad(0xa8,m.store(m.mul(m.q(b.quad(0xa8)),m.c(0x6aca58))));}
-            else b.quad(0xa8,m.store(m.mul(m.i(integer(0)),m.c(0x6d2fb0))));
-            b.quad(0xe8,constant(variant==5?0x6d2f68:0x6d1bf0));b.word(0x34,1);
+            auto& b=bullet(parents[side]);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 117;
+            b.angle = variant==3&&side?m.store(m.add(m.mul(m.i(integer(0)),m.c(0x6d1b60)),m.q(angle))):angle;b.velocity.y = constant(0x6d1ad0);
+            b.values[0] = variant==5?m.store(m.i((side?344u:20u)+(integer(0)!=1?20u:0u))):constant(side?0x6d2160:0x6d1a40);
+            if(variant==3){b.values[1] = constant(0x6d2fb0);if(signed_word(integer(1))<=1)b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0x6aca58)));}
+            else b.values[1] = m.store(m.mul(m.i(integer(0)),m.c(0x6d2fb0)));
+            b.values[9] = constant(variant==5?0x6d2f68:0x6d1bf0);b.clearProtected = 1;
         }
         for(unsigned i=0;i<8;++i){
             const auto first=orbit_child(parents[0],i,color,variant,false);const auto second=orbit_child(parents[1],i,color,variant,true);

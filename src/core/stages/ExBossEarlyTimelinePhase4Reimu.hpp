@@ -14,9 +14,9 @@ inline void Engine::phase4_reimu(){
     }else if(period==290||period==390||period==490||period==590){
         const auto start=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
         for(unsigned i=0;i<32;++i){
-            const auto slot=allocate_projectile(pool,{1,period>=490?3:2,{{255,0,0}},0,255,0,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));
-            b.word(8,134);b.quad(0x40,real(0));b.quad(0x48,real(1));const auto direction=m.store(m.add(m.mul(m.mul(m.i(i),m.c(0x6d1ba0)),m.i(integer(1))),m.q(start)));
-            auto value=math.cosine(direction);b.quad(0x50,m.store(m.mul(value,m.c(0x6d1a40))));value=math.sine(direction);b.quad(0x58,m.store(m.mul(value,m.c(0x6d1a40))));b.word(0x78,32);b.word(0x7c,i);
+            const auto slot=allocate_projectile(pool,{1,period>=490?3:2,{{255,0,0}},0,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
+            b.behavior = 134;b.position.x = real(0);b.position.y = real(1);const auto direction=m.store(m.add(m.mul(m.mul(m.i(i),m.c(0x6d1ba0)),m.i(integer(1))),m.q(start)));
+            auto value=math.cosine(direction);b.velocity.x = m.store(m.mul(value,m.c(0x6d1a40)));value=math.sine(direction);b.velocity.y = m.store(m.mul(value,m.c(0x6d1a40)));b.counters[0] = 32;b.counters[1] = i;
         }
     }else if(period==50){effect(12,{{255,0,255}});costume(3);}
     else if(period==90){
@@ -24,9 +24,9 @@ inline void Engine::phase4_reimu(){
         const auto dx=m.store(m.sub(m.q(player.position.x),q(enemy().position.y)));const auto dy=m.store(m.sub(m.q(player.position.y),q(enemy().position.y)));
         const auto start=m.store(m.sub(math.atan2(dy,dx),m.c(0x6d1860)));
         for(unsigned i=0;i<48;++i){
-            const auto slot=allocate_projectile(pool,{2,1,{{255,0,255}},2,255,0,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));
-            b.word(8,134);b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);const auto direction=m.store(m.sub(m.q(start),m.mul(m.mul(m.i(i),m.c(0x6d2f80)),m.i(integer(1)))));
-            auto value=math.cosine(direction);b.quad(0x50,m.store(m.mul(value,m.c(0x6d25c0))));value=math.sine(direction);b.quad(0x58,m.store(m.mul(value,m.c(0x6d25c0))));b.word(0x78,96);b.word(0x7c,i*2u);
+            const auto slot=allocate_projectile(pool,{2,1,{{255,0,255}},2,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
+            b.behavior = 134;b.position.x = enemy().position.x;b.position.y = enemy().position.y;const auto direction=m.store(m.sub(m.q(start),m.mul(m.mul(m.i(i),m.c(0x6d2f80)),m.i(integer(1)))));
+            auto value=math.cosine(direction);b.velocity.x = m.store(m.mul(value,m.c(0x6d25c0)));value=math.sine(direction);b.velocity.y = m.store(m.mul(value,m.c(0x6d25c0)));b.counters[0] = 96;b.counters[1] = i*2u;
         }
     }else if(period==150){auto value=random.real_number(constant(0x6d1888),precision);put(enemy().parameters.values[0],m.add(value,m.c(0x6d2c80)));value=random.real_number(constant(0x6d1a78),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6d1d00)));}
 }

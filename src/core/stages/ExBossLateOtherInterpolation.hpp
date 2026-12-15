@@ -12,11 +12,12 @@ struct InterpolationValue{
 inline InterpolationValue interpolation_add(InterpolationValue a,InterpolationValue b,const Arithmetic& m){if(a.nan())return a;if(b.nan())return b;if(a.special&&b.special)return a.negative()==b.negative()?a:InterpolationValue{{},0xfff8000000000000ull};if(a.special)return a;if(b.special)return b;return {m.add(a.finite,b.finite),0};}
 inline InterpolationValue interpolation_sub(InterpolationValue a,InterpolationValue b,const Arithmetic& m){if(a.nan())return a;if(b.nan())return b;if(b.special)b.special^=0x8000000000000000ull;else b.finite.negative=!b.finite.negative;return interpolation_add(a,b,m);}
 inline InterpolationValue interpolation_mul(InterpolationValue a,InterpolationValue b,const Arithmetic& m){if(a.nan())return a;if(b.nan())return b;if(a.special||b.special){if((!a.special&&!a.finite.mantissa)||(!b.special&&!b.finite.mantissa))return {{},0xfff8000000000000ull};return {{},a.negative()!=b.negative()?0xfff0000000000000ull:0x7ff0000000000000ull};}return {m.mul(a.finite,b.finite),0};}
-inline void interpolate(ProjectilePools& pool,Bullet child,std::uint32_t denominator,const Arithmetic& m){
-    const auto age=child.word(12);InterpolationValue ratio;
+inline void interpolate(ProjectilePools& pool,Projectile& child,std::uint32_t denominator,const Arithmetic& m){
+    const auto age=child.age;InterpolationValue ratio;
     if(!denominator)ratio.special=!age?0xfff8000000000000ull:signed_word(age)<0?0xfff0000000000000ull:0x7ff0000000000000ull;
     else ratio=InterpolationValue::bits(m.store(m.div(m.i(age),m.i(denominator))),m);
-    for(auto offset:{0x40u,0x48u}){const Bullet first{pool,child.word(0x78)*240u},second{pool,child.word(0x7c)*240u};const auto delta=interpolation_sub(InterpolationValue::bits(second.quad(offset),m),InterpolationValue::bits(first.quad(offset),m),m);const auto product=interpolation_mul(delta,ratio,m);child.quad(offset,interpolation_add(product,InterpolationValue::bits(first.quad(offset),m),m).store(m));}
+    ProjectileLinks links(pool);
+    for(auto axis:{&Position::x,&Position::y}){const auto& first=links[child.counters[0]];const auto& second=links[child.counters[1]];const auto delta=interpolation_sub(InterpolationValue::bits(second.position.*axis,m),InterpolationValue::bits(first.position.*axis,m),m);const auto product=interpolation_mul(delta,ratio,m);child.position.*axis = interpolation_add(product,InterpolationValue::bits(first.position.*axis,m),m).store(m);}
 }
 inline bool interpolation_outside(std::uint64_t value,std::uint32_t low,std::uint32_t high,const Arithmetic& m){if((value&0x7ff0000000000000ull)==0x7ff0000000000000ull)return(value&0x000fffffffffffffull)==0;return compare(m.c(low),m.q(value))>0||compare(m.c(high),m.q(value))<0;}
 }}

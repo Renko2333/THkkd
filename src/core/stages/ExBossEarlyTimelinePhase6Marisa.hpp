@@ -16,10 +16,10 @@ inline void Engine::phase6_marisa(){
     }
     if(integer(0)==0){
         const auto slot=allocate_projectile(pool,{26,1,{{0,0,255}},2,255,1,41});
-        if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0xa0,constant(0x6d1860));b.quad(0xa8,m.store(m.mul(m.i(integer(1)),m.c(0x6d1e00))));
-            b.quad(0x40,m.store(ellipse(false,[&](){return b.quad(0xa0);},[&](){return real(2);},[&](){return m.q(real(0));},[&](){return m.q(real(1));},[&](){return m.q(real(3));})));
-            b.quad(0x48,m.store(ellipse(true,[&](){return b.quad(0xa0);},[&](){return real(2);},[&](){return m.q(real(0));},[&](){return m.q(real(1));},[&](){return m.q(real(4));})));
-            b.word(8,142);b.word(0x34,1);
+        if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.values[0] = constant(0x6d1860);b.values[1] = m.store(m.mul(m.i(integer(1)),m.c(0x6d1e00)));
+            b.position.x = m.store(ellipse(false,[&](){return b.values[0];},[&](){return real(2);},[&](){return m.q(real(0));},[&](){return m.q(real(1));},[&](){return m.q(real(3));}));
+            b.position.y = m.store(ellipse(true,[&](){return b.values[0];},[&](){return real(2);},[&](){return m.q(real(0));},[&](){return m.q(real(1));},[&](){return m.q(real(4));}));
+            b.behavior = 142;b.clearProtected = 1;
         }
         integer(1)=0u-integer(1);
     }

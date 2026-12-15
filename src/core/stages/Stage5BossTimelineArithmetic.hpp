@@ -18,20 +18,6 @@ inline std::int64_t remainder(std::uint32_t numerator,std::uint32_t denominator)
     return signed_word(numerator)%signed_word(denominator);
 }
 inline std::uint32_t quotient(std::uint32_t a,std::uint32_t b){(void)remainder(a,b);return static_cast<std::uint32_t>(signed_word(a)/signed_word(b));}
-struct BulletView {
- ProjectilePools& pools;std::uint32_t displacement;
- std::uint32_t address()const{return 0xa8e660u+displacement;}
- std::uint8_t* at(std::size_t offset,std::size_t size)const{
-  const auto target=displacement+static_cast<std::uint32_t>(offset);
-  if(target<=720000u-size)return reinterpret_cast<std::uint8_t*>(pools.bullets.data())+target;
-  if(target>=0xffffe800u&&std::uint64_t(target)+size<=0x100000000ull)return reinterpret_cast<std::uint8_t*>(pools.secondary.data())+(target+6144u);
-  THKKD_THROW((std::out_of_range("Stage5 bullet address outside supplied pools")));
- }
- std::uint32_t word(std::size_t offset)const{std::uint32_t v;std::memcpy(&v,at(offset,4),4);return v;}
- void word(std::size_t offset,std::uint32_t v)const{std::memcpy(at(offset,4),&v,4);}
- std::uint64_t quad(std::size_t offset)const{std::uint64_t v;std::memcpy(&v,at(offset,8),8);return v;}
- void quad(std::size_t offset,std::uint64_t v)const{std::memcpy(at(offset,8),&v,8);}
-};
 template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& target,const std::array<std::uint8_t,N>& source){
     std::size_t i=0;for(;i+4<=N;i+=4)std::memcpy(target.data()+i,source.data()+i,4);
     if(i+2<=N){std::memcpy(target.data()+i,source.data()+i,2);i+=2;}if(i<N)target[i]=source[i];

@@ -8,32 +8,32 @@ namespace kaikeidou {
 inline void update_stage4_boss_projectile_early(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,std::uint64_t px,std::uint64_t py,
  PatternParameters& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage4PatternContext& fourth,const std::uint32_t& integer5,
  Random& random,RandomPrecision precision,GameMath& math){
- using namespace stage4_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};final_projectile_detail::Record b{pool,index};const auto q=[&](std::size_t o){return m.q(b.quad(o));};const auto put=[&](std::size_t o,binary_float::Number n){b.quad(o,m.store(n));};
- if(behavior==54){const auto cx=math.cosine(b.quad(0xa0));put(0x40,m.add(m.mul(cx,q(0xb0)),m.c(0x6d1a60)));const auto sy=math.sine(b.quad(0xa0));put(0x48,m.add(m.mul(sy,q(0xb0)),m.c(0x6d1af0)));put(0xa0,m.add(q(0xa0),q(0xa8)));put(0xb0,m.add(q(0xb0),q(0xb8)));if(crt_sse2::real(b.quad(0xb0))>330.)b.word(0,0);b.word(0x3c,p.integers[3]!=b.word(0x78));return;}
+ using namespace stage4_boss_early_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};auto& b=pool.bullets[index];
+ if(behavior==54){const auto cx=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cx,m.q(b.values[2])),m.c(0x6d1a60)));const auto sy=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sy,m.q(b.values[2])),m.c(0x6d1af0)));b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[1])));b.values[2] = m.store(m.add(m.q(b.values[2]),m.q(b.values[3])));if(crt_sse2::real(b.values[2])>330.)b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];return;}
  if(behavior==55){
-  const auto reset=[&](std::uint32_t state){b.word(0x80,state);b.word(12,0);b.quad(0xa8,0);};
-  switch(b.word(0x80)){
-   case 0xfffffffeu:if(b.word(12)==60)reset(3);return;
-   case 0xffffffffu:if(b.word(12)==60)reset(1);return;
-   case 0:put(0xa8,m.mul(q(0xa8),m.c(0x6d1a20)));if(b.word(12)==60){reset(1);if(signed_word(p.difficulty)>=2)put(0xb8,m.mul(q(0xb8),m.c(0x6aca58)));}break;
-   case 1:b.quad(0x48,b.quad(0xb0));put(0xb0,m.add(q(0xb0),m.c(0x6d1868)));put(0xa8,m.add(q(0xa8),m.q(boss.extra_reals[1])));if(crt_sse2::real(b.quad(0xb0))>=404.){b.word(0x80,2);b.word(12,0);}break;
-   case 2:put(0xa8,m.mul(q(0xa8),m.c(0x6d1a20)));if(b.word(12)==60)reset(3);break;
-   case 3:b.quad(0x48,b.quad(0xb0));put(0xb0,m.sub(q(0xb0),m.c(0x6d1868)));put(0xa8,m.add(q(0xa8),m.q(boss.extra_reals[1])));if(crt_sse2::real(b.quad(0xb0))<=44.){b.word(0x80,0);b.word(12,0);}break;
+  const auto reset=[&](std::uint32_t state){b.counters[2] = state;b.age = 0;b.values[1] = 0;};
+  switch(b.counters[2]){
+   case 0xfffffffeu:if(b.age==60)reset(3);return;
+   case 0xffffffffu:if(b.age==60)reset(1);return;
+   case 0:b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0x6d1a20)));if(b.age==60){reset(1);if(signed_word(p.difficulty)>=2)b.values[3] = m.store(m.mul(m.q(b.values[3]),m.c(0x6aca58)));}break;
+   case 1:b.position.y = b.values[2];b.values[2] = m.store(m.add(m.q(b.values[2]),m.c(0x6d1868)));b.values[1] = m.store(m.add(m.q(b.values[1]),m.q(boss.extra_reals[1])));if(crt_sse2::real(b.values[2])>=404.){b.counters[2] = 2;b.age = 0;}break;
+   case 2:b.values[1] = m.store(m.mul(m.q(b.values[1]),m.c(0x6d1a20)));if(b.age==60)reset(3);break;
+   case 3:b.position.y = b.values[2];b.values[2] = m.store(m.sub(m.q(b.values[2]),m.c(0x6d1868)));b.values[1] = m.store(m.add(m.q(b.values[1]),m.q(boss.extra_reals[1])));if(crt_sse2::real(b.values[2])<=44.){b.counters[2] = 0;b.age = 0;}break;
    default:break;
   }
-  put(0xa0,m.add(q(0xa0),q(0xb8)));if(remainder(b.word(12),p.integers[3]))return;const bool easy=signed_word(p.difficulty)<=1;
-  const auto child=allocate_projectile(pool,{21,2,color(p,extra,fourth,integer5,b.word(0x7c)),0,255,1,41});if(child<0)return;auto& c=pool.bullets[static_cast<std::size_t>(child)];
-  const auto cosine=math.cosine(b.quad(0xa0));c.position.x = m.store(m.add(m.mul(cosine,q(0xa8)),easy?q(0x40):m.c(0x6d1a60)));const auto sine=math.sine(b.quad(0xa0));c.position.y = m.store(m.add(m.mul(m.mul(sine,q(0xa8)),m.c(easy?0x6d1900:0x6d1920)),q(0x48)));c.behavior = 56;c.contactDisabled = 1;c.counters[0] = b.word(0x78);c.counters[1] = b.word(0x7c);c.values[0] = easy?b.quad(0x40):constant(0x6d1a60);c.values[1] = b.quad(0x48);return;
+  b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[3])));if(remainder(b.age,p.integers[3]))return;const bool easy=signed_word(p.difficulty)<=1;
+  const auto child=allocate_projectile(pool,{21,2,color(p,extra,fourth,integer5,b.counters[1]),0,255,1,41});if(child<0)return;auto& c=pool.bullets[static_cast<std::size_t>(child)];
+  const auto cosine=math.cosine(b.values[0]);c.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),easy?m.q(b.position.x):m.c(0x6d1a60)));const auto sine=math.sine(b.values[0]);c.position.y = m.store(m.add(m.mul(m.mul(sine,m.q(b.values[1])),m.c(easy?0x6d1900:0x6d1920)),m.q(b.position.y)));c.behavior = 56;c.contactDisabled = 1;c.counters[0] = b.counters[0];c.counters[1] = b.counters[1];c.values[0] = easy?b.position.x:constant(0x6d1a60);c.values[1] = b.position.y;return;
  }
- if(behavior!=56)THKKD_THROW((std::out_of_range("Stage4 early projectile outside54..56")));const auto age=signed_word(b.word(12));if(age<=179)return;
- if(age<=239){if(b.word(12)==180){b.word(0x3c,0);std::uint64_t angle=0;bool angled=false;
-   if(b.word(0x78)==0){const auto dx=m.store(m.sub(m.q(px),q(0xa0))),dy=m.store(m.sub(m.q(py),q(0xa8)));angle=m.store(m.add(math.atan2(dy,dx),m.q(p.reals[1])));p.reals[1]=m.store(m.add(m.q(p.reals[1]),m.c(0x6d1b60)));angled=true;}
-   else if(b.word(0x78)==2){angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));angled=true;}
-   if(angled){const auto cosine=math.cosine(angle);put(0x50,m.mul(cosine,m.q(boss.extra_reals[0])));const auto sine=math.sine(angle);put(0x58,m.mul(sine,m.q(boss.extra_reals[0])));}
-   else if(b.word(0x78)==1){const auto cosine=math.cosine(p.reals[0]);put(0x50,m.mul(cosine,m.add(m.q(boss.extra_reals[0]),m.c(0x6d18e0))));const auto sine=math.sine(p.reals[0]);put(0x58,m.mul(sine,m.add(m.q(boss.extra_reals[0]),m.c(0x6d18e0))));p.reals[0]=m.store(m.sub(m.q(p.reals[0]),m.c(0x6d1c68)));}
+ if(behavior!=56)THKKD_THROW((std::out_of_range("Stage4 early projectile outside54..56")));const auto age=signed_word(b.age);if(age<=179)return;
+ if(age<=239){if(b.age==180){b.contactDisabled = 0;std::uint64_t angle=0;bool angled=false;
+   if(b.counters[0]==0){const auto dx=m.store(m.sub(m.q(px),m.q(b.values[0]))),dy=m.store(m.sub(m.q(py),m.q(b.values[1])));angle=m.store(m.add(math.atan2(dy,dx),m.q(p.reals[1])));p.reals[1]=m.store(m.add(m.q(p.reals[1]),m.c(0x6d1b60)));angled=true;}
+   else if(b.counters[0]==2){angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));angled=true;}
+   if(angled){const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.q(boss.extra_reals[0])));const auto sine=math.sine(angle);b.velocity.y = m.store(m.mul(sine,m.q(boss.extra_reals[0])));}
+   else if(b.counters[0]==1){const auto cosine=math.cosine(p.reals[0]);b.velocity.x = m.store(m.mul(cosine,m.add(m.q(boss.extra_reals[0]),m.c(0x6d18e0))));const auto sine=math.sine(p.reals[0]);b.velocity.y = m.store(m.mul(sine,m.add(m.q(boss.extra_reals[0]),m.c(0x6d18e0))));p.reals[0]=m.store(m.sub(m.q(p.reals[0]),m.c(0x6d1c68)));}
   }
-  put(0x40,m.add(m.div(m.mul(m.i(b.word(12)-180u),q(0x50)),m.c(0x6d1aa8)),q(0x40)));put(0x48,m.add(m.div(m.mul(m.i(b.word(12)-180u),q(0x58)),m.c(0x6d1aa8)),q(0x48)));return;
+  b.position.x = m.store(m.add(m.div(m.mul(m.i(b.age-180u),m.q(b.velocity.x)),m.c(0x6d1aa8)),m.q(b.position.x)));b.position.y = m.store(m.add(m.div(m.mul(m.i(b.age-180u),m.q(b.velocity.y)),m.c(0x6d1aa8)),m.q(b.position.y)));return;
  }
- put(0x40,m.add(q(0x40),q(0x50)));put(0x48,m.add(q(0x48),q(0x58)));const auto x=crt_sse2::real(b.quad(0x40)),y=crt_sse2::real(b.quad(0x48));if(y>456.||x< -8.||x>392.||y< -8.)b.word(0,0);
+ b.position.x = m.store(m.add(m.q(b.position.x),m.q(b.velocity.x)));b.position.y = m.store(m.add(m.q(b.position.y),m.q(b.velocity.y)));const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);if(y>456.||x< -8.||x>392.||y< -8.)b.state = 0;
 }
 }

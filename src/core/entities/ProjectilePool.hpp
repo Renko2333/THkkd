@@ -2,6 +2,8 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "simulation/Position.hpp"
 #include <array>
+#include <optional>
+#include <cstring>
 #include <stdexcept>
 
 namespace kaikeidou {
@@ -16,6 +18,11 @@ struct Projectile {
     std::array<std::uint32_t, 8> counters{};
     std::uint32_t animationTicks = 0, animationFrame = 0;
     std::array<std::uint64_t, 10> values{};
+
+    std::uint32_t& gridCell() { return animationFrame; }
+    std::uint32_t& linkedSlot() { return animationFrame; }
+    std::uint32_t& beamOrigin() { return animationFrame; }
+    std::uint32_t& beamLength() { return animationTicks; }
 };
 static_assert(sizeof(Projectile) == 240);
 
@@ -36,6 +43,30 @@ struct ProjectilePools {
     std::array<std::uint32_t, 4> cursors{};
     std::array<std::uint32_t, 100> sound_triggers{};
 };
+class ProjectileLinks {
+    ProjectilePools& pools;
+    std::optional<Projectile> overflow;
+
+    std::uint8_t* tail() const {
+        return reinterpret_cast<std::uint8_t*>(&pools.secondary) + sizeof(pools.secondary) - sizeof(Projectile);
+    }
+
+public:
+    explicit ProjectileLinks(ProjectilePools& pools) : pools(pools) {}
+    ProjectileLinks(const ProjectileLinks&) = delete;
+    ProjectileLinks& operator=(const ProjectileLinks&) = delete;
+
+    Projectile& operator[](std::uint32_t index) {
+        if (index != 0xffffffffu) return pools.bullets[index];
+        if (!overflow) std::memcpy(&overflow.emplace(), tail(), sizeof(Projectile));
+        return *overflow;
+    }
+
+    ~ProjectileLinks() {
+        if (overflow) std::memcpy(tail(), &*overflow, sizeof(Projectile));
+    }
+};
+
 struct ProjectileAllocation {
     std::uint32_t kind = 0;
     std::int32_t group = 0;

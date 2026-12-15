@@ -19,7 +19,7 @@ inline void Engine::phase22(){
             auto value=random.real_number(constant(0x6d1c60),precision);enemy_at(integer(i)).quad(0xa8,m.store(m.mul(value,m.c(0x6d1950))));value=random.real_number(constant(0x6d1c60),precision);enemy_at(integer(i)).quad(0xb0,m.store(m.mul(value,m.c(0x6d1950))));
             enemy_at(integer(i)).quad(0xb8,m.store(m.add(m.add(m.mul(m.i(i),m.c(0x6d20c8)),m.c(0x6d2500)),m.c(0x6d1860))));enemy_at(integer(i)).quad(0xc0,m.store(m.add(m.add(m.mul(m.i(i),m.c(0x6d2d58)),m.c(0x6d2500)),m.c(0x6d1860))));enemy_at(integer(i)).word(0xc,i==2?0u:60u);
         }
-        bullet(integer(0)).word(0x7c,1);bullet(integer(1)).word(0x7c,1);
+        bullet(integer(0)).counters[1] = 1;bullet(integer(1)).counters[1] = 1;
     }
 }
 inline void Engine::phase23(){

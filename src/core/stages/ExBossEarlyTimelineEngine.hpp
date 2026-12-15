@@ -22,7 +22,8 @@ struct Engine{
     PlayerShotFireInput& input;const std::array<std::uint32_t,5>& bindings;const PlayerShotFireContext& fire;
     std::uint32_t boss;Arithmetic m;
     Enemy& enemy(){return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);}
-    Bullet bullet(std::uint32_t slot){return {pool,slot*240u};}
+    ProjectileLinks links{pool};
+    Projectile& bullet(std::uint32_t slot){return links[slot];}
     Number q(std::uint64_t value){return m.q(value);}
     void put(std::uint64_t& field,Number value){field=m.store(value);}
     std::uint32_t& integer(unsigned i){if(i<5)return p.integers[i];if(i==5)return death.pattern_integer_5;return extra.integers_6_to_19.at(i-6);}
@@ -37,16 +38,16 @@ struct Engine{
     void move_target(std::uint32_t y_base=0x6d1d50){enemy().parameters.values[0] = player.position.x;const auto y=random.real_number(constant(0x6d2028),precision);put(enemy().parameters.values[1],m.add(m.mul(y,m.c(0x6d1960)),m.c(y_base)));if(compare(m.c(0x6d21f0),q(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = constant(0x6d21f0);else if(compare(m.c(0x6d2fa0),q(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = constant(0x6d2fa0);const auto x=random.real_number(constant(0x6d1aa8),precision);put(enemy().parameters.values[0],m.add(m.add(x,m.c(0x6d1b58)),q(enemy().parameters.values[0])));}
     std::uint32_t orbit_child(std::uint32_t parent,unsigned i,std::array<std::uint32_t,3> color,unsigned variant,bool second,unsigned delayed=1){
         const auto slot=static_cast<std::uint32_t>(allocate_projectile(pool,{1,2,color,0,255,delayed,41}));if(slot==0xffffffffu)return slot;
-        auto b=bullet(slot);b.word(0x78,parent);b.word(0x7c,i);b.quad(0xa0,m.store(m.mul(m.i(b.word(0x7c)),m.c(0x6d22d8))));
-        const auto radius=variant==5?constant((integer(0)==1)!=second?0x6d1a88:0x6d1b38):constant(0x6d1a88);b.quad(0xa8,radius);
-        b.quad(0x60,m.store(m.add(m.q(bullet(b.word(0x78)).quad(0x60)),m.q(b.quad(0xa0)))));
-        const auto xparent=bullet(b.word(0x78));const auto cosine=math.cosine(b.quad(0x60));b.quad(0x40,m.store(m.add(m.mul(cosine,m.q(b.quad(0xa8))),m.q(xparent.quad(0x40)))));
-        const auto yparent=bullet(b.word(0x78));const auto sine=math.sine(b.quad(0x60));b.quad(0x48,m.store(m.add(m.mul(sine,m.q(b.quad(0xa8))),m.q(yparent.quad(0x48)))));
-        b.word(8,118);b.word(0x34,1);return slot;
+        auto& b=bullet(slot);b.counters[0] = parent;b.counters[1] = i;b.values[0] = m.store(m.mul(m.i(b.counters[1]),m.c(0x6d22d8)));
+        const auto radius=variant==5?constant((integer(0)==1)!=second?0x6d1a88:0x6d1b38):constant(0x6d1a88);b.values[1] = radius;
+        b.angle = m.store(m.add(m.q(bullet(b.counters[0]).angle),m.q(b.values[0])));
+        const auto& xparent=bullet(b.counters[0]);const auto cosine=math.cosine(b.angle);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.q(xparent.position.x)));
+        const auto& yparent=bullet(b.counters[0]);const auto sine=math.sine(b.angle);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.q(yparent.position.y)));
+        b.behavior = 118;b.clearProtected = 1;return slot;
     }
     void link(std::uint32_t first,std::uint32_t second,unsigned numerator,std::uint32_t divisor,std::array<std::uint32_t,3> color,unsigned delayed=1){
-        const auto slot=allocate_projectile(pool,{0,3,color,0,255,delayed,41});if(slot==-1)return;auto b=bullet(static_cast<std::uint32_t>(slot));
-        b.word(0x78,first);b.word(0x7c,second);b.quad(0xa0,m.store(m.div(m.i(numerator),m.c(divisor))));b.quad(0x40,constant(0x6d2fa8));b.quad(0x48,constant(0x6d2fa8));b.word(8,119);
+        const auto slot=allocate_projectile(pool,{0,3,color,0,255,delayed,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
+        b.counters[0] = first;b.counters[1] = second;b.values[0] = m.store(m.div(m.i(numerator),m.c(divisor)));b.position.x = constant(0x6d2fa8);b.position.y = constant(0x6d2fa8);b.behavior = 119;
     }
     void phase0(){if(t.frame==1)services.dialog(13);consume({{1,2,3,4,5}});}
     void normals(unsigned variant);

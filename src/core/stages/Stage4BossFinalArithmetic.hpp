@@ -14,12 +14,6 @@
 namespace kaikeidou {
 inline std::uint64_t stage4_boss_final_approach(std::uint64_t value,std::uint64_t target,std::uint64_t divisor,unsigned precision){return ease_option_value(value,target,divisor,precision);}
 inline binary_float::Number stage4_boss_final_sqrt(std::uint64_t value,unsigned precision){return finite_square_root(value,precision);}
-inline std::int32_t stage4_boss_final_remove100(ProjectilePools& pool,std::uint32_t index){
-    if(index!=0xffffffffu)return remove_projectile(pool,index,100);
-    final_projectile_detail::Record b{pool,index};
-    if(b.word(0)==1||b.word(0)==2){b.word(0,3);b.word(0x10,0);b.word(8,0);if(!b.word(0x2c))b.word(0x2c,1);}
-    return -240;
-}
 namespace stage4_boss_final_detail {
 inline std::int64_t signed_word(std::uint32_t value){return value>>31?std::int64_t(value)-0x100000000ll:value;}
 inline std::int64_t remainder(std::uint32_t a,std::uint32_t b){if(!b)THKKD_THROW((std::domain_error("Stage4 final zero divisor")));if(a==0x80000000u&&b==0xffffffffu)THKKD_THROW((std::domain_error("Stage4 final quotient overflow")));return signed_word(a)%signed_word(b);}

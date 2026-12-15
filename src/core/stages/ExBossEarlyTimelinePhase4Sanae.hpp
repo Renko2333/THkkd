@@ -17,10 +17,10 @@ inline void Engine::phase4_sanae(){
     }else if((signed_word(integer(0))>=60&&signed_word(integer(0))<=79)||(signed_word(integer(0))>=195&&signed_word(integer(0))<=214)){
         const bool second=signed_word(integer(0))>=195;
         const auto slot=allocate_projectile(pool,{1,0,second?std::array<std::uint32_t,3>{{0,255,127}}:std::array<std::uint32_t,3>{{255,127,0}},0,255,0,41});
-        if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));b.word(8,134);
-            const auto offset=m.i((integer(0)-(second?195u:60u))*20u);b.quad(0x40,m.store(second?m.sub(m.sub(m.c(0x6d1cb0),m.q(real(4))),offset):m.add(m.add(m.n(0.),m.q(real(4))),offset)));
-            const auto base=m.store(m.add(m.q(real(1)),m.q(real(2))));auto value=math.sine(real(3));b.quad(0x48,m.store(m.add(m.mul(value,m.c(0x6d1c18)),m.q(base))));b.quad(0x50,0);
-            value=math.sine(real(3));b.quad(0x58,m.store(m.add(m.add(value,value),m.c(0x6d1938))));b.word(0x78,50);b.word(0x7c,49);
+        if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.behavior = 134;
+            const auto offset=m.i((integer(0)-(second?195u:60u))*20u);b.position.x = m.store(second?m.sub(m.sub(m.c(0x6d1cb0),m.q(real(4))),offset):m.add(m.add(m.n(0.),m.q(real(4))),offset));
+            const auto base=m.store(m.add(m.q(real(1)),m.q(real(2))));auto value=math.sine(real(3));b.position.y = m.store(m.add(m.mul(value,m.c(0x6d1c18)),m.q(base)));b.velocity.x = 0;
+            value=math.sine(real(3));b.velocity.y = m.store(m.add(m.add(value,value),m.c(0x6d1938)));b.counters[0] = 50;b.counters[1] = 49;
         }
         real(3)=m.store(m.add(m.q(real(3)),m.c(0x6d19c0)));
     }else if(integer(0)==19){auto value=random.real_number(constant(0x6b25b8),precision);put(enemy().parameters.values[0],m.add(value,m.c(0x6d2108)));value=random.real_number(constant(0x6d1a78),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25b8)));}

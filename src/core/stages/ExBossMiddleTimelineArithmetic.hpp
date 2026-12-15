@@ -16,7 +16,7 @@ using Number=binary_float::Number;
 using stage5_boss_final_detail::compare;
 using stage5_boss_final_detail::signed_word;
 using stage5_boss_final_detail::remainder;
-using Bullet=stage6_boss_timeline_detail::BulletView;
+
 struct Arithmetic:options_motion_detail::Arithmetic{Number c(std::uint32_t address)const{return q(constant(address));}};
 }
 }

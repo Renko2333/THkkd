@@ -10,9 +10,9 @@ inline void Engine::phase20_sanae(){
     const auto pair=[&](std::uint64_t speed0,std::uint64_t speed1){emit(16,0x6d27f8,speed0,0);emit(16,0x6d27f8,speed1,constant(0x6d1ba0));};
     const auto lattice=[&](unsigned variant){const auto selected=random.integer_bits(variant==4?2u:5u,precision,true);
         constexpr std::array<std::uint32_t,6> angles{{0x6d2e90,0x6d2d78,0x6d2ea8,0x6d2d70,0x6d1860,0x6d25e0}};
-        for(unsigned i=0;i<32;++i){const auto which=variant==4?(i%4u<=1?4u:5u):variant;const bool red=(which&1u)!=0;const auto slot=allocate_projectile(pool,{1,0,red?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},2,255,0,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));
-            b.quad(0xa0,0);b.quad(0xa8,constant(angles[which]));b.quad(0xb0,0);b.quad(0xb8,m.store(m.i(i*12u+((which==1||which==3)?22u:16u))));b.quad(0xc0,constant(which<2?0x6b25f8:which<4?0x6d1aa8:0x6d1ae8));b.word(0x78,i%(variant==4?3u:6u)==selected?1u:0u);
-            auto value=math.cosine(b.quad(0xa0));b.quad(0x40,m.store(m.add(m.mul(value,m.q(b.quad(0xb0))),m.c(0x6d1a60))));value=math.sine(b.quad(0xa0));b.quad(0x48,m.store(m.add(m.mul(value,m.q(b.quad(0xb0))),m.c(0x6d1f08))));b.word(8,187);b.word(0x34,1);
+        for(unsigned i=0;i<32;++i){const auto which=variant==4?(i%4u<=1?4u:5u):variant;const bool red=(which&1u)!=0;const auto slot=allocate_projectile(pool,{1,0,red?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},2,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
+            b.values[0] = 0;b.values[1] = constant(angles[which]);b.values[2] = 0;b.values[3] = m.store(m.i(i*12u+((which==1||which==3)?22u:16u)));b.values[4] = constant(which<2?0x6b25f8:which<4?0x6d1aa8:0x6d1ae8);b.counters[0] = i%(variant==4?3u:6u)==selected?1u:0u;
+            auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.q(b.values[2])),m.c(0x6d1a60)));value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.q(b.values[2])),m.c(0x6d1f08)));b.behavior = 187;b.clearProtected = 1;
         }
     };
     const auto step=remainder(integer(0),tier==0?300u:tier==1?440u:370u);

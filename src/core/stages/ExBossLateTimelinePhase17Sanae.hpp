@@ -25,10 +25,10 @@ inline void Engine::phase17_sanae(){
     if(remainder(t.frame,100)==0)background_color(true);
     if(frame()<900||remainder(t.frame,13)!=0)return;
     const auto color=colors.at(integer(4));
-    for(unsigned i=0;i<3;++i){const auto slot=allocate_projectile(pool,{31,1,color,0,255,0,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));b.word(8,181);b.quad(0xa0,0);
-        const auto sign=random.integer_bits(1,precision,true)!=0;auto value=random.real_number(constant(0x6b25b8),precision);value=m.add(m.mul(value,m.c(0x6a7888)),m.c(0x6d1cf8));if(!sign)value.negative=!value.negative;b.quad(0xa8,m.store(value));
-        const auto xbase=m.store(m.sub(m.q(real(3)),m.c(0x6d1898)));value=random.real_number(constant(0x6d24b8),precision);b.quad(0x40,m.store(m.add(m.mul(value,m.c(0x6a7708)),m.q(xbase))));b.quad(0x48,m.store(m.i(i*40u+518u)));b.quad(0x50,0);b.quad(0x58,constant(0x6d1e80));
-        value=random.real_number(constant(0x6d1c60),precision);b.quad(0x60,m.store(m.mul(value,m.c(0x6d1950))));b.word(0x3c,1);b.word(0x34,1);
+    for(unsigned i=0;i<3;++i){const auto slot=allocate_projectile(pool,{31,1,color,0,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.behavior = 181;b.values[0] = 0;
+        const auto sign=random.integer_bits(1,precision,true)!=0;auto value=random.real_number(constant(0x6b25b8),precision);value=m.add(m.mul(value,m.c(0x6a7888)),m.c(0x6d1cf8));if(!sign)value.negative=!value.negative;b.values[1] = m.store(value);
+        const auto xbase=m.store(m.sub(m.q(real(3)),m.c(0x6d1898)));value=random.real_number(constant(0x6d24b8),precision);b.position.x = m.store(m.add(m.mul(value,m.c(0x6a7708)),m.q(xbase)));b.position.y = m.store(m.i(i*40u+518u));b.velocity.x = 0;b.velocity.y = constant(0x6d1e80);
+        value=random.real_number(constant(0x6d1c60),precision);b.angle = m.store(m.mul(value,m.c(0x6d1950)));b.contactDisabled = 1;b.clearProtected = 1;
     }
     real(3)=m.store(m.add(m.q(real(3)),m.q(real(2))));
     if(positive(2)){if(compare(m.c(0x6d1a68),m.q(real(3)))<0){real(2)=m.store(m.mul(m.q(real(2)),m.c(0x6aca58)));advance_color(4);}}

@@ -8,12 +8,12 @@ inline void Engine::phase4_marisa(){
     if(frame()<290)return;
     if(remainder(t.frame,2)==0){
         const auto slot=allocate_projectile(pool,{12,1,{{0,0,255}},0,255,1,41});
-        if(slot!=-1){auto b=bullet(static_cast<std::uint32_t>(slot));b.word(8,135);
-            auto value=math.cosine(real(0));b.quad(0x50,m.store(m.mul(value,m.c(0x6d1910))));value=math.sine(real(0));b.quad(0x58,m.store(m.mul(value,m.c(0x6d1910))));
-            b.quad(0x40,m.store(m.add(m.mul(m.q(b.quad(0x50)),m.c(0x6d1e20)),m.q(player.position.x))));b.quad(0x48,m.store(m.add(m.mul(m.q(b.quad(0x58)),m.c(0x6d1e20)),m.q(player.position.y))));
-            const auto dx=m.store(m.sub(m.q(b.quad(0x40)),m.q(player.position.x)));const auto dy=m.store(m.sub(m.q(b.quad(0x48)),m.q(player.position.y)));b.quad(0x60,m.store(math.atan2(dy,dx)));
-            value=m.q(b.quad(0x50));value.negative=!value.negative;b.quad(0xa0,m.store(m.mul(value,m.c(0x6d1c18))));value=m.q(b.quad(0x58));value.negative=!value.negative;b.quad(0xa8,m.store(m.mul(value,m.c(0x6d1c18))));
-            b.word(0x78,30);b.word(0x7c,0);b.word(0x80,remainder(t.frame,8)==0?1u:0u);
+        if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.behavior = 135;
+            auto value=math.cosine(real(0));b.velocity.x = m.store(m.mul(value,m.c(0x6d1910)));value=math.sine(real(0));b.velocity.y = m.store(m.mul(value,m.c(0x6d1910)));
+            b.position.x = m.store(m.add(m.mul(m.q(b.velocity.x),m.c(0x6d1e20)),m.q(player.position.x)));b.position.y = m.store(m.add(m.mul(m.q(b.velocity.y),m.c(0x6d1e20)),m.q(player.position.y)));
+            const auto dx=m.store(m.sub(m.q(b.position.x),m.q(player.position.x)));const auto dy=m.store(m.sub(m.q(b.position.y),m.q(player.position.y)));b.angle = m.store(math.atan2(dy,dx));
+            value=m.q(b.velocity.x);value.negative=!value.negative;b.values[0] = m.store(m.mul(value,m.c(0x6d1c18)));value=m.q(b.velocity.y);value.negative=!value.negative;b.values[1] = m.store(m.mul(value,m.c(0x6d1c18)));
+            b.counters[0] = 30;b.counters[1] = 0;b.counters[2] = remainder(t.frame,8)==0?1u:0u;
         }
         real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d1c10)));
     }

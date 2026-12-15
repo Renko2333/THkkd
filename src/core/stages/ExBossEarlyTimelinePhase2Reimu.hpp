@@ -24,15 +24,15 @@ inline void Engine::phase2_reimu(){
                 auto value=math.cosine(real(i));const auto xbase=m.store(m.add(m.mul(value,m.c(0x6d2a48)),m.c(0x6d1a60)));value=math.cosine(angle);x=m.store(m.add(m.mul(value,m.q(radius)),m.q(xbase)));
                 value=math.sine(real(i));const auto ybase=m.store(m.add(m.mul(value,m.c(0x6d2a48)),m.c(0x6d1af0)));value=math.sine(angle);y=m.store(m.add(m.mul(value,m.q(radius)),m.q(ybase)));
             }while(compare(m.q(x),m.n(0.))<0||compare(m.q(x),m.c(0x6d1cb0))>0||compare(m.q(y),m.n(0.))<0||compare(m.q(y),m.c(0x6d19a0))>0);
-            const auto slot=allocate_projectile(pool,{4,0,{{integer(2),integer(3),integer(4)}},0,255,1,41});if(slot==-1)continue;auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,x);b.quad(0x48,y);
+            const auto slot=allocate_projectile(pool,{4,0,{{integer(2),integer(3),integer(4)}},0,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = x;b.position.y = y;
             const auto direction=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
-            b.quad(0x50,m.store(math.cosine(direction)));b.quad(0x58,m.store(math.sine(direction)));b.quad(0xa0,0);b.word(8,128);
+            b.velocity.x = m.store(math.cosine(direction));b.velocity.y = m.store(math.sine(direction));b.values[0] = 0;b.behavior = 128;
         }
         real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d2f88)));real(1)=m.store(m.sub(m.q(real(1)),m.c(0x6d2f88)));
         if(integer(0)==20)effect(12,{{255u-integer(2),255u-integer(3),255u-integer(4)}});
     }else if(integer(0)==60){
         const auto slot=allocate_projectile(pool,{18,0,{{255u-integer(2),255u-integer(3),255u-integer(4)}},2,255,0,41});if(slot==-1)return;
-        auto b=bullet(static_cast<std::uint32_t>(slot));b.quad(0x40,enemy().position.x);b.quad(0x48,enemy().position.y);b.word(8,129);b.word(0x34,1);
+        auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 129;b.clearProtected = 1;
     }
 }
 }}

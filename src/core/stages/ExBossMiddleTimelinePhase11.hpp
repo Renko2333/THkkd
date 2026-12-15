@@ -23,8 +23,8 @@ inline void Engine::phase11_reimu(){
         if(residue==40||residue==160){
             const bool reverse=residue==160;auto value=random.real_number(constant(0x6d1e38),precision);const auto shift=m.store(m.mul(value,m.c(0x6a7708)));
             value=random.real_number(constant(0x6d1a78),precision);const auto speed=m.store(m.add(m.mul(value,m.c(0x6d1950)),m.c(0x6d1a00)));const auto top=random.integer_bits(24,precision,true),bottom=random.integer_bits(24,precision,true);
-            const auto spawn=[&](unsigned i,std::uint64_t y){const auto slot=allocate_projectile(pool,{21,1,reverse?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{0,0,255}},0,255,1,41});if(slot==-1)return;auto b=bullet(static_cast<std::uint32_t>(slot));
-                b.quad(0x40,m.store(reverse?m.sub(m.add(m.c(0x6d1cb0),m.q(shift)),m.i(i*16u)):m.add(m.sub(m.i(0),m.q(shift)),m.i(i*16u))));b.quad(0x48,y);b.quad(0x50,reverse?(speed^0x8000000000000000ull):speed);b.quad(0x58,constant(0x6d18e0));b.word(8,reverse?153u:152u);b.word(0x34,1);b.word(0x78,reverse?1u:0u);
+            const auto spawn=[&](unsigned i,std::uint64_t y){const auto slot=allocate_projectile(pool,{21,1,reverse?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{0,0,255}},0,255,1,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
+                b.position.x = m.store(reverse?m.sub(m.add(m.c(0x6d1cb0),m.q(shift)),m.i(i*16u)):m.add(m.sub(m.i(0),m.q(shift)),m.i(i*16u)));b.position.y = y;b.velocity.x = reverse?(speed^0x8000000000000000ull):speed;b.velocity.y = constant(0x6d18e0);b.behavior = reverse?153u:152u;b.clearProtected = 1;b.counters[0] = reverse?1u:0u;
             };
             for(unsigned i=0;i<=24;++i){spawn(i,constant(0x6d1a30));if(i==top)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.i(j*16u-8u)));if(i==bottom)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.i(0xfffffff8u-j*16u)));}
         }

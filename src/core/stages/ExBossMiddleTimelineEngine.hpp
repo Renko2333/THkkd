@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/Float3.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExBossMiddleTimelineServices.hpp"
 #include "core/stages/ExBossMiddleTimelineArithmetic.hpp"
@@ -21,7 +22,7 @@ struct Engine{
     PatternParameters& p;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
     StagePatternContext& extra;Stage3BossTimelineContext& extended;EnemyDeathContext& death;const std::uint32_t& character;
     Random& random;RandomPrecision precision;GameMath& math;ExBossMiddleTimelineServices& services;
-    ObjectRecord<1200>& ex_vectors;Effect& effect_prefix;
+    ExtraPoints& ex_vectors;Effect& effect_prefix;
     std::uint32_t boss;Arithmetic m;
     Enemy& enemy(){return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);}
     ProjectileLinks links{pool};

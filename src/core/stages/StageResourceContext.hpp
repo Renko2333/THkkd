@@ -1,6 +1,6 @@
 // 关卡背景资源的原句柄与数值状态，平台句柄保持32位原位型。
 #pragma once
-#include "core/shared/ObjectRecord.hpp"
+#include "simulation/background/Mesh.hpp"
 #include <string_view>
 namespace kaikeidou {
 struct StageResourceContext {
@@ -8,10 +8,6 @@ struct StageResourceContext {
     std::array<std::uint64_t, 13> reals{}; // A73400..A73460
     std::array<std::uint32_t, 4> integers{}; // A75830..A7583C
     std::uint32_t stage = 0, part = 0, character = 0;
-};
-struct BackgroundMeshPool {
-    std::array<ObjectRecord<0x6f0>, 10> meshes{}; // A82F90..A874EF
-    std::uint32_t count = 0; // A773D8
 };
 struct StageResourceServices {
     virtual ~StageResourceServices() = default;

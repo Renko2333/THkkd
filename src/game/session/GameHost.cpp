@@ -17,6 +17,7 @@ GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend* ba
       direct_motion(input),
       music(state.music, *this, state.savedata.options[1], state.menu.outer_scene, state.lifecycle.scene) {
     native_ctx_.queue = &render_queue;
+    native_ctx_.meshes = &world_.meshes;
     native_ctx_.host_platform = this;
     native_ctx_.precision = 24;
 }

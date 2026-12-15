@@ -20,19 +20,19 @@ inline void Engine::phase9_reimu(){
         for(unsigned i=1;i<=9;++i)for(unsigned j=0;j<=9;++j){
             const auto slot=allocate_projectile(pool,{9,0,{{255u-i*25u,0,i*25u}},2,255,1,41});if(slot==-1)continue;
             auto value=math.cosine(m.store(m.mul(m.i(j),m.c(0x6d1dd8))));const auto cx=m.store(value);
-            value=math.sine(m.store(m.mul(m.i(i),m.c(0x6d29b8))));ex_vectors.word((i*10u+j)*12u,binary_float::to_binary32(m.mul(value,m.q(cx))));
+            value=math.sine(m.store(m.mul(m.i(i),m.c(0x6d29b8))));ex_vectors[i*10u+j].x = binary_float::to_binary32(m.mul(value,m.q(cx)));
             value=math.sine(m.store(m.mul(m.i(j),m.c(0x6d1dd8))));const auto sy=m.store(value);
-            value=math.sine(m.store(m.mul(m.i(i),m.c(0x6d29b8))));ex_vectors.word((i*10u+j)*12u+4u,binary_float::to_binary32(m.mul(value,m.q(sy))));
-            value=math.cosine(m.store(m.mul(m.i(i),m.c(0x6d29b8))));ex_vectors.word((i*10u+j)*12u+8u,binary_float::to_binary32(value));
+            value=math.sine(m.store(m.mul(m.i(i),m.c(0x6d29b8))));ex_vectors[i*10u+j].y = binary_float::to_binary32(m.mul(value,m.q(sy)));
+            value=math.cosine(m.store(m.mul(m.i(i),m.c(0x6d29b8))));ex_vectors[i*10u+j].z = binary_float::to_binary32(value);
             // 原5CC6A0从j读取初位置，随后仍以i*10+j保存弹槽索引。
-            auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(j*12u)),m.q(real(5))),m.q(s.position.x)));
-            b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(j*12u+4u)),m.q(real(5))),m.q(s.position.y)));b.behavior = 25;b.clearProtected = 1;bullet(i*10u+j).linkedSlot() = static_cast<std::uint32_t>(slot);
+            auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[j].x),m.q(real(5))),m.q(s.position.x)));
+            b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[j].y),m.q(real(5))),m.q(s.position.y)));b.behavior = 25;b.clearProtected = 1;bullet(i*10u+j).linkedSlot() = static_cast<std::uint32_t>(slot);
         }
         for(unsigned i=0;i<2;++i){
             const auto slot=allocate_projectile(pool,{1,0,{{255u-i*255u,0,i*255u}},2,255,1,41});if(slot==-1)continue;
-            ex_vectors.word(i*12u,0);ex_vectors.word(i*12u+4u,0);const auto value=math.cosine(m.store(m.mul(m.i(i),m.c(0x6d1860))));ex_vectors.word(i*12u+8u,binary_float::to_binary32(value));
-            auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(i*12u)),m.q(real(5))),m.q(s.position.x)));
-            b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(i*12u+4u)),m.q(real(5))),m.q(s.position.y)));b.behavior = 25;b.clearProtected = 1;bullet(i).linkedSlot() = static_cast<std::uint32_t>(slot);
+            ex_vectors[i].x = 0;ex_vectors[i].y = 0;const auto value=math.cosine(m.store(m.mul(m.i(i),m.c(0x6d1860))));ex_vectors[i].z = binary_float::to_binary32(value);
+            auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[i].x),m.q(real(5))),m.q(s.position.x)));
+            b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[i].y),m.q(real(5))),m.q(s.position.y)));b.behavior = 25;b.clearProtected = 1;bullet(i).linkedSlot() = static_cast<std::uint32_t>(slot);
         }
     }else if(t.frame==260)enemy().parameters.values[1] = constant(0x6d1a88);
     if(frame()<220)return;
@@ -40,10 +40,10 @@ inline void Engine::phase9_reimu(){
     for(unsigned i=0;i<4;++i)real(i)=m.store(m.add(m.q(real(i)),m.c(increments[i])));
     ex_boss_middle_timeline_ease(real(5),real(6),constant(0x6d1cc0),m.precision);ex_boss_middle_timeline_ease(real(6),constant(0x6d1858),constant(0x6d1cc0),m.precision);
     const auto rotate=[&](unsigned index){
-        for(unsigned axis=0;axis<3;++axis){const auto sine=math.sine(real(axis));const auto angle=m.store(m.add(m.mul(sine,m.c(0x6d2f10)),m.q(real(10u+axis))));stage6_rotate_float3(axis,ex_vectors.data.data()+index*12u,ex_vectors.data.data()+index*12u,angle,m.precision);}
-        const auto slot=bullet(index).linkedSlot();auto& b=bullet(slot);b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(index*12u)),m.q(real(5))),m.q(s.position.x)));
-        b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors.word(index*12u+4u)),m.q(real(5))),m.q(s.position.y)));
-        const auto z=binary_float::finite_binary32(ex_vectors.word(index*12u+8u));b.opacity = index<2?ex_boss_middle_timeline_convert(m.add(m.mul(z,m.c(0x6b25b8)),m.c(0x6d2ef8))):ex_boss_middle_timeline_convert(m.div(m.mul(z,m.c(0x6d2f08)),m.c(0x6d2f00)))+168u;
+        for(unsigned axis=0;axis<3;++axis){const auto sine=math.sine(real(axis));const auto angle=m.store(m.add(m.mul(sine,m.c(0x6d2f10)),m.q(real(10u+axis))));stage6_rotate_float3(axis,ex_vectors[index],angle,m.precision);}
+        const auto slot=bullet(index).linkedSlot();auto& b=bullet(slot);b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[index].x),m.q(real(5))),m.q(s.position.x)));
+        b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[index].y),m.q(real(5))),m.q(s.position.y)));
+        const auto z=binary_float::finite_binary32(ex_vectors[index].z);b.opacity = index<2?ex_boss_middle_timeline_convert(m.add(m.mul(z,m.c(0x6b25b8)),m.c(0x6d2ef8))):ex_boss_middle_timeline_convert(m.div(m.mul(z,m.c(0x6d2f08)),m.c(0x6d2f00)))+168u;
     };
     for(unsigned i=1;i<=9;++i)for(unsigned j=0;j<=9;++j)rotate(i*10u+j);for(unsigned i=0;i<2;++i)rotate(i);
 }

@@ -6,7 +6,6 @@
 #include "core/frontend/MenuPresentation.hpp"
 #include "core/stages/StageTitlePresentationServices.hpp"
 #include "core/entities/BossSpriteServices.hpp"
-#include "core/shared/BackgroundMeshPresentationServices.hpp"
 #include "core/frontend/EndingFadePresentation.hpp"
 namespace kaikeidou {
 class GameplayHostPlatform {
@@ -57,14 +56,5 @@ public:
  void blend(std::uint32_t m,std::uint32_t a)override{drawing_.blend(m,a);}
  void sprite(std::uint64_t x,std::uint64_t y,std::uint64_t s,std::uint64_t a,std::uint32_t g,std::uint32_t t,std::uint32_t f)override{present_menu_sprite_game(x,y,s,a,g,t,f,shake_,precision_,drawing_);}
  std::uint32_t sprite_handle(std::uint32_t address)const override{p_.memory.reconcile();return p_.memory.word(address);}
-};
-class GameplayHostMeshes final:public BackgroundMeshPresentationServices {
- GameplayHostPlatform& p_;BackgroundMeshPool& pool_;
-public:
- GameplayHostMeshes(GameplayHostPlatform&p,BackgroundMeshPool&pool):p_(p),pool_(pool){}
- std::int32_t set_clip(std::int32_t l,std::int32_t t,std::int32_t r,std::int32_t b)override{return static_cast<std::int32_t>(p_.call(0x40dd90,{std::uint32_t(l),std::uint32_t(t),std::uint32_t(r),std::uint32_t(b)}).eax);}
- std::int32_t draw_triangles(const std::uint8_t* vertices,std::uint32_t count,std::uint32_t graph,std::uint32_t transparent)override{
-  const auto start=reinterpret_cast<std::uintptr_t>(pool_.meshes.data()),at=reinterpret_cast<std::uintptr_t>(vertices);if(at<start||at-start>=sizeof(pool_.meshes))THKKD_THROW((std::logic_error("Mesh vertices must reference the shared pool")));const auto address=0xa82f90u+static_cast<std::uint32_t>(at-start);return static_cast<std::int32_t>(p_.call(0x41dd00,{address,count,graph,transparent}, {},std::vector<std::uint8_t>(vertices,vertices+count*3u*24u)).eax);
- }
 };
 }

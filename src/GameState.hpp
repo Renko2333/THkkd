@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/Float3.hpp"
 #include "core/frontend/MenuSceneWorld.hpp"
 #include "core/frontend/EndingCreditsAssets.hpp"
 #include "core/player/PlayerCollision.hpp"
@@ -11,6 +12,6 @@ struct GameState : MenuSceneWorld {
     EndingCreditsAssets ending;
     GameAssets assets;
     GameplayHudTailContext hud;
-    ObjectRecord<1200> ex_vectors;
+    ExtraPoints ex_vectors;
 };
 }

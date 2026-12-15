@@ -19,7 +19,7 @@ GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend* backend
                                         world.frame, true);
     for (auto& binding : extra) memory.bind_bytes(binding.address, binding.data, binding.size);
     bind_gameplay_hud_tail(memory, world.hud);
-    memory.bind(0xb3e3e0, world.ex_vectors.data);
+    memory.bind(0xb3e3e0, world.ex_vectors);
     host.memory = &memory;
     for (auto region : memory.regions()) memory.clear(region[0], region[1]);
     initialize_menu_replay_shared_cold(memory);

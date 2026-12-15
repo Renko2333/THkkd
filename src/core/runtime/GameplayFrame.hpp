@@ -199,7 +199,6 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
     auto& hit=frame_context.hit;
     auto& presentation_world=frame_context.presentation_world;
     auto& title_resources=frame_context.title_resources;
-    auto& mesh_services=frame_context.mesh_services;
     auto& sprite_services=frame_context.sprite_services;
     auto& title_graphics=frame_context.title_graphics;
     auto& ending_fade_services=frame_context.ending_fade_services;
@@ -613,12 +612,12 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             death_services.synchronize();death_services.sync_background();
             kaikeidou::update_stage_background(state->background.context,state->boss.death,timeline.frame,player,random,precision,math,death_services);
         }
-        begin_pixel_frame(frame_context,0);
         if(boss_world) {
             death_services.synchronize(); auto& b=state->boss;
             if(resource_world && kaikeidou::background_mesh_presentation_enabled(b.savedata.options[3],
                     lifecycle.stage,timeline.part,timeline.subphase,lifecycle.boss_state))
-                kaikeidou::present_background_meshes(state->background.mesh,lifecycle.scene,static_cast<unsigned>(precision),mesh_services);
+                kaikeidou::advanceBackgroundMeshes(state->background.mesh,lifecycle.scene,static_cast<unsigned>(precision));
+            begin_pixel_frame(frame_context,0);
             if(lifecycle.scene==0) kaikeidou::update_boss_visuals(state->enemies,b.phase,b.presentation,static_cast<unsigned>(precision));
             if(lifecycle.scene!=1||lifecycle.practice!=0)
                 kaikeidou::draw_boss_sprites(state->enemies,b.allocation,b.death,parameters,random,sprite_services,static_cast<unsigned>(precision));

@@ -166,7 +166,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa773b4,r.menu.key_pending);
  memory.bind(0xa7a238,r.menu.option_pending);
  memory.bind(0xa73550,r.runtime.effect_prefix);
- memory.bind(0xb3e350,r.runtime.vectors.data);
+ memory.bind(0xb3e350,r.runtime.vectors);
  if(replay_variant){
   memory.bind(0xb4310c,replay.mode);
   memory.bind(0xb43110,replay.cursor);

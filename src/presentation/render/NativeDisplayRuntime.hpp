@@ -31,7 +31,9 @@ struct NativeMemRegion {
     std::uint8_t* ptr;
 };
 
+struct BackgroundMeshPool;
 struct NativeDisplayCtx {
+    const BackgroundMeshPool* meshes = nullptr;
     using U = std::uint32_t;
     using Q = std::uint64_t;
 
@@ -403,8 +405,4 @@ void native_display_619a80(NativeDisplayCtx&);
 void native_display_619b80(NativeDisplayCtx&);
 void native_display_65cc50(NativeDisplayCtx&);
 void native_display_65cd00(NativeDisplayCtx&);
-void native_display_65f5f0(NativeDisplayCtx&);
-void native_display_65f630(NativeDisplayCtx&);
-void native_display_6602e0(NativeDisplayCtx&);
-void native_display_6603f0(NativeDisplayCtx&);
 } // namespace kaikeidou

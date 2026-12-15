@@ -16,11 +16,11 @@ inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& playe
     if(selector==0){
         std::array<std::array<std::uint64_t,2>,4> vertices{};
         for(std::uint32_t i=0;i<4;++i){
-            const auto angle=m.store(m.add(m.add(m.div(m.mul(m.i(i),m.q(0x400921fb54442d28ull)),m.n(2.)),m.q(pool.bombs[0].quad(0x48))),m.q(0x3fe921fb54442d28ull)));
-            const auto scale=m.store(m.mul(m.q(pool.bombs[0].quad(0x20)),m.n(50.)));
+            const auto angle=m.store(m.add(m.add(m.div(m.mul(m.i(i),m.q(0x400921fb54442d28ull)),m.n(2.)),m.q(pool.bombs[0].spin)),m.q(0x3fe921fb54442d28ull)));
+            const auto scale=m.store(m.mul(m.q(pool.bombs[0].scale),m.n(50.)));
             const auto radius=m.store(m.mul(finite_square_root(crt_sse2::bits(2.),precision),m.q(scale)));
-            vertices[i][0]=m.store(m.add(m.mul(math.cosine(angle),m.q(radius)),m.q(pool.bombs[0].quad(0x10))));
-            vertices[i][1]=m.store(m.add(m.mul(math.sine(angle),m.q(radius)),m.q(pool.bombs[0].quad(0x18))));
+            vertices[i][0]=m.store(m.add(m.mul(math.cosine(angle),m.q(radius)),m.q(pool.bombs[0].position.x)));
+            vertices[i][1]=m.store(m.add(m.mul(math.sine(angle),m.q(radius)),m.q(pool.bombs[0].position.y)));
         }
         for(std::uint32_t i=0;i<enemies.enemies.size();++i){const auto& e=enemies.enemies[i];if(e.word(0)!=1||!player_bomb_enemy_visible(e))continue;
             const auto x=options_detail::stored_bits(e.quad(0x38)),y=options_detail::stored_bits(e.quad(0x40));
@@ -35,7 +35,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& playe
     if(selector==12){
         std::array<std::uint32_t,7> columns{},rows{};
         const auto absolute=[](std::uint32_t v){return v>>31?0u-v:v;};
-        for(std::uint32_t i=0;i<7;++i){columns[i]=7u-absolute(pool.bombs[0].word(4)-i);rows[i]=7u-absolute(pool.bombs[0].word(8)-i);}
+        for(std::uint32_t i=0;i<7;++i){columns[i]=7u-absolute(pool.bombs[0].column()-i);rows[i]=7u-absolute(pool.bombs[0].row-i);}
         for(std::uint32_t i=0;i<enemies.enemies.size();++i){const auto& e=enemies.enemies[i];if(e.word(0)!=1||!player_bomb_enemy_visible(e))continue;
             const auto column=floor_to_int32(m.store(m.div(m.add(m.q(e.quad(0x38)),m.n(32.)),m.n(64.))));
             const auto row=floor_to_int32(m.store(m.div(m.q(e.quad(0x40)),m.n(64.))));
@@ -43,28 +43,30 @@ inline void hit_player_bombs(const PlayerBombPool& pool,const PlayerState& playe
         }
         clear_projectiles(projectiles,0);return;
     }
-    std::size_t count=0,field=0;double factor=1.;std::uint32_t amount=0;bool enemy_radius=false,active_enemy_bomb=false;
+    std::size_t count=0;
+    std::uint64_t PlayerBomb::* radiusField = &PlayerBomb::scale;
+    double factor=1.;std::uint32_t amount=0;bool enemy_radius=false,active_enemy_bomb=false;
     switch(selector){
-    case 1:count=8;field=0x50;factor=32.;amount=20;enemy_radius=true;break;
-    case 2:count=1;field=0x28;factor=128.;amount=24;enemy_radius=true;break;
-    case 10:count=2;field=0x20;factor=64.;amount=48;enemy_radius=true;break;
-    case 11:count=30;field=0x20;factor=128.;amount=2;active_enemy_bomb=true;break;
-    case 20:count=30;field=0x20;factor=16.;amount=8;active_enemy_bomb=true;break;
-    case 21:count=30;field=0x28;amount=12;active_enemy_bomb=true;break;
-    case 22:count=1;field=0x20;factor=100.;enemy_radius=true;break;
+    case 1:count=8;radiusField=&PlayerBomb::orbScale;factor=32.;amount=20;enemy_radius=true;break;
+    case 2:count=1;radiusField=&PlayerBomb::radius;factor=128.;amount=24;enemy_radius=true;break;
+    case 10:count=2;factor=64.;amount=48;enemy_radius=true;break;
+    case 11:count=30;factor=128.;amount=2;active_enemy_bomb=true;break;
+    case 20:count=30;factor=16.;amount=8;active_enemy_bomb=true;break;
+    case 21:count=30;radiusField=&PlayerBomb::radius;amount=12;active_enemy_bomb=true;break;
+    case 22:count=1;factor=100.;enemy_radius=true;break;
     default:return;
     }
     for(std::size_t index=0;index<count;++index){const auto& b=pool.bombs[index];
         for(std::uint32_t i=0;i<enemies.enemies.size();++i){const auto& e=enemies.enemies[i];if(e.word(0)!=1||!player_bomb_enemy_visible(e))continue;
-            if(active_enemy_bomb&&b.word(0)!=1)continue;
-            const auto d=distance(m,b.quad(0x10),b.quad(0x18),e.quad(0x38),e.quad(0x40));
-            auto radius=selector==21?m.q(b.quad(field)):m.mul(m.q(b.quad(field)),m.n(factor));
+            if(active_enemy_bomb&&b.active!=1)continue;
+            const auto d=distance(m,b.position.x,b.position.y,e.quad(0x38),e.quad(0x40));
+            auto radius=selector==21?m.q(b.*radiusField):m.mul(m.q(b.*radiusField),m.n(factor));
             if(enemy_radius){radius=m.q(m.store(radius));radius=m.add(m.mul(m.i(enemy_contact_radius(e.word(4))),m.n(.5)),radius);}
-            if(m.le(m.q(d),radius))services.damage(i,selector==22?b.word(4):amount);
+            if(m.le(m.q(d),radius))services.damage(i,selector==22?b.strength:amount);
         }
         for(std::size_t i=0;i<projectiles.bullets.size();++i){const auto& bullet=projectiles.bullets[i];if(bullet.word(0)!=1||!player_bomb_projectile_visible(bullet))continue;
-            const auto d=distance(m,b.quad(0x10),b.quad(0x18),bullet.quad(0x40),bullet.quad(0x48));
-            const auto radius=selector==21?m.q(b.quad(field)):m.mul(m.q(b.quad(field)),m.n(factor));
+            const auto d=distance(m,b.position.x,b.position.y,bullet.quad(0x40),bullet.quad(0x48));
+            const auto radius=selector==21?m.q(b.*radiusField):m.mul(m.q(b.*radiusField),m.n(factor));
             if(m.le(m.q(d),radius))remove_projectile(projectiles,i,0);
         }
     }

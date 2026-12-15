@@ -34,9 +34,9 @@ inline std::uint64_t subtract(std::uint64_t left, std::uint64_t right, unsigned 
     auto other = binary_float::binary64(right); other.negative = !other.negative;
     return binary_float::to_binary64(binary_float::add(binary_float::binary64(left), other, precision));
 }
-template<std::size_t Size, std::size_t Count>
-inline std::int32_t first_empty(const std::array<ObjectRecord<Size>, Count>& pool, std::size_t count) {
-    for (std::size_t index = 0; index < count; ++index) if (!pool[index].word(0)) return static_cast<std::int32_t>(index);
+template<class Shot, std::size_t Count>
+inline std::int32_t first_empty(const std::array<Shot, Count>& pool, std::size_t count) {
+    for (std::size_t index = 0; index < count; ++index) if (!pool[index].active) return static_cast<std::int32_t>(index);
     return -1;
 }
 // 0x5c2a90/2ad0/2b10/2b50/2b90/2bd0/2c10 的搜索范围分别保留。
@@ -68,11 +68,11 @@ inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Playe
         const auto slot = allocate_common(pool);
         if (slot == -1) continue;
         auto& shot = pool.common[static_cast<std::size_t>(slot)];
-        shot.word(0, 1);
-        shot.quad(8, binary_float::to_binary64(binary_float::add(binary_float::integer(index ? 12u : 0xfffffff4u),
-            binary_float::binary64(player.position.x), precision)));
-        shot.quad(0x10, subtract(player.position.y, 0x4042000000000000ull, precision));
-        shot.word(4, context.options.character == 2 ? 36u - 4u * level : 30u - 3u * level);
+        shot.active = 1;
+        shot.position.x = binary_float::to_binary64(binary_float::add(binary_float::integer(index ? 12u : 0xfffffff4u),
+            binary_float::binary64(player.position.x), precision));
+        shot.position.y = subtract(player.position.y, 0x4042000000000000ull, precision);
+        shot.damage = context.options.character == 2 ? 36u - 4u * level : 30u - 3u * level;
     }
     sounds[10] = 1;
 }
@@ -94,20 +94,20 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
     if (signed_word(player.shotTicks) % divisor != 1) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     const auto angle = selector == 12 ? binary_float::to_binary64(binary_float::add(
-        binary_float::binary64(0x4012d97c7f3321deull), binary_float::binary64(options.options[0].quad(0x190)), precision)) : 0;
+        binary_float::binary64(0x4012d97c7f3321deull), binary_float::binary64(options.options[0].trail.angle[0]), precision)) : 0;
     for (std::uint32_t index = 0; index < level; ++index) {
         const auto slot = selector == 0 ? allocate_reimu_a(pool) : (selector == 2 ? allocate_reimu_c(pool) :
             (selector == 10 ? allocate_marisa_a(pool) : allocate_marisa_c(pool)));
         if (slot == -1) continue;
         auto& shot = pool.weapon[static_cast<std::size_t>(slot)];
         const auto& option = options.options[index];
-        shot.word(0, 1);
-        if (selector == 2) shot.quad(0x28, binary_float::to_binary64(binary_float::multiply(
-            binary_float::integer(player.animationTicks), binary_float::binary64(0x3fb47ae147ae147bull), precision)));
-        shot.quad(0x10, option.quad(8));
-        shot.quad(0x18, selector == 0 ? subtract(option.quad(0x10), 0x4038000000000000ull, precision) : option.quad(0x10));
-        if (selector == 12) { shot.quad(0x28, angle); shot.quad(0x20, 0x4038000000000000ull); }
-        shot.word(4, selector == 2 ? 10 : 6);
+        shot.active = 1;
+        if (selector == 2) shot.angle = binary_float::to_binary64(binary_float::multiply(
+            binary_float::integer(player.animationTicks), binary_float::binary64(0x3fb47ae147ae147bull), precision));
+        shot.position.x = option.position.x;
+        shot.position.y = selector == 0 ? subtract(option.position.y, 0x4038000000000000ull, precision) : option.position.y;
+        if (selector == 12) { shot.angle = angle; shot.speed = 0x4038000000000000ull; }
+        shot.damage = selector == 2 ? 10 : 6;
     }
     sounds[10] = 1;
 }
@@ -118,10 +118,10 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
     const auto group = phase(player.animationTicks, 80, 20, precision);
     if (signed_word(group) >= signed_word(level)) return;
     const auto first = group * 20u;
-    for (auto index = first; index < first + 20u; ++index) if (pool.weapon[index].word(0)) return;
+    for (auto index = first; index < first + 20u; ++index) if (pool.weapon[index].active) return;
     for (auto index = first; index < first + 20u; ++index) {
         auto& shot = pool.weapon[index]; auto& option = options.options[group];
-        shot.word(0, 1); shot.word(4, 7); shot.quad(0x20, 0x4020000000000000ull); shot.word(8, index - first);
+        shot.active = 1; shot.damage = 7; shot.speed = 0x4020000000000000ull; shot.phase = index - first;
         if (index == first) {
             std::int32_t target = group == 1 || group == 3 ? 79 : 0;
             const auto direction = group == 1 || group == 3 ? -1 : 1;
@@ -131,19 +131,19 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
                 if (enemies.enemies[static_cast<std::size_t>(target)].word(0) != 1 || !target_inside(enemies, target)) continue;
                 if (group < 2 || ++found >= middle) break;
             }
-            shot.quad(0x10, option.quad(8)); shot.quad(0x18, option.quad(0x10));
-            if (target < 0 || target >= 80) { shot.quad(0x28, 0xbff921fb54442d28ull); option.word(0x4c, 0xffffffffu); }
+            shot.position.x = option.position.x; shot.position.y = option.position.y;
+            if (target < 0 || target >= 80) { shot.angle = 0xbff921fb54442d28ull; option.targetId = 0xffffffffu; }
             else {
                 const auto& enemy = enemies.enemies[static_cast<std::size_t>(target)];
-                const auto y = subtract(enemy.quad(0x40), shot.quad(0x18), precision);
-                const auto x = subtract(enemy.quad(0x38), shot.quad(0x10), precision);
-                shot.quad(0x28, binary_float::to_binary64(math.atan2(y, x)));
-                option.word(0x4c, enemy.word(0x24));
+                const auto y = subtract(enemy.quad(0x40), shot.position.y, precision);
+                const auto x = subtract(enemy.quad(0x38), shot.position.x, precision);
+                shot.angle = binary_float::to_binary64(math.atan2(y, x));
+                option.targetId = enemy.word(0x24);
             }
-            option.word(0x48, static_cast<std::uint32_t>(target));
-            option.quad(0x50, shot.quad(0x10)); option.quad(0xf0, shot.quad(0x18)); option.quad(0x190, shot.quad(0x28));
+            option.target = static_cast<std::uint32_t>(target);
+            option.trail.x[0] = shot.position.x; option.trail.y[0] = shot.position.y; option.trail.angle[0] = shot.angle;
         } else {
-            shot.quad(0x10, option.quad(0x50)); shot.quad(0x18, option.quad(0xf0)); shot.quad(0x28, option.quad(0x190));
+            shot.position.x = option.trail.x[0]; shot.position.y = option.trail.y[0]; shot.angle = option.trail.angle[0];
         }
     }
     sounds[10] = 1;
@@ -156,11 +156,11 @@ inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, PlayerShot
     for (std::uint32_t index = 0; index < level; ++index) {
         const auto slot = allocate_sanae_a(pool); if (slot == -1) continue;
         auto& shot = pool.weapon[static_cast<std::size_t>(slot)];
-        shot.word(0, 1); shot.quad(0x10, player.position.x);
-        shot.quad(0x18, subtract(player.position.y, 0x4030000000000000ull, precision));
-        shot.quad(0x20, spread);
+        shot.active = 1; shot.position.x = player.position.x;
+        shot.position.y = subtract(player.position.y, 0x4030000000000000ull, precision);
+        shot.speed = spread;
         spread = binary_float::to_binary64(binary_float::add(binary_float::binary64(spread), binary_float::binary64(0x3fceb851eb851eb8ull), precision));
-        shot.word(4, 5); shot.word(8, phase(player.shotTicks, 180, 60, precision));
+        shot.damage = 5; shot.phase = phase(player.shotTicks, 180, 60, precision);
     }
     sounds[10] = 1;
 }
@@ -174,18 +174,18 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
         const auto slot = allocate_sanae_c(pool);
         if (slot != -1) {
             auto& shot = pool.weapon[static_cast<std::size_t>(slot)]; const auto& option = options.options[option_index];
-            shot.word(0, 1); shot.quad(0x10, option.quad(8)); shot.quad(0x18, option.quad(0x10));
-            shot.quad(0x20, 0x4024000000000000ull); shot.word(4, 3); shot.quad(0x30, 0x3fc47ae147ae147bull); shot.word(8, 0);
+            shot.active = 1; shot.position.x = option.position.x; shot.position.y = option.position.y;
+            shot.speed = 0x4024000000000000ull; shot.damage = 3; shot.scale = 0x3fc47ae147ae147bull; shot.phase = 0;
         }
     } else {
         if (signed_word(player.shotTicks) % 60 || signed_word(player.power) < 100) return;
         const auto slot = allocate_sanae_c(pool);
         if (slot != -1) {
             auto& shot = pool.weapon[static_cast<std::size_t>(slot)];
-            shot.word(0, 1); shot.quad(0x10, player.position.x); shot.quad(0x18, player.position.y); shot.quad(0x20, 0);
-            shot.word(4, player.bombTicks ? scaled_integer(player.power, 0x3f847ae147ae147bull, precision) :
-                scaled_integer(player.power, 0x3fb999999999999aull, precision) + 10u);
-            shot.quad(0x30, 0x3fc47ae147ae147bull); shot.word(8, 0);
+            shot.active = 1; shot.position.x = player.position.x; shot.position.y = player.position.y; shot.speed = 0;
+            shot.damage = player.bombTicks ? scaled_integer(player.power, 0x3f847ae147ae147bull, precision) :
+                scaled_integer(player.power, 0x3fb999999999999aull, precision) + 10u;
+            shot.scale = 0x3fc47ae147ae147bull; shot.phase = 0;
         }
     }
     sounds[10] = 1;

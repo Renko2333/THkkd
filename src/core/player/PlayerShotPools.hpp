@@ -1,10 +1,24 @@
-// 原玩家弹对象池：0x00a87be0 为 20 个 24 字节槽，0x00a79090 为 80 个 56 字节槽。
 #pragma once
-#include "core/shared/ObjectRecord.hpp"
+#include "simulation/Position.hpp"
+#include <array>
 
 namespace kaikeidou {
-struct PlayerShotPools {
-    std::array<ObjectRecord<24>, 20> common{};
-    std::array<ObjectRecord<56>, 80> weapon{};
+struct PrimaryShot {
+    std::uint32_t active = 0, damage = 0;
+    Position position;
 };
+
+struct WeaponShot {
+    std::uint32_t active = 0, damage = 0, phase = 0, reserved = 0;
+    Position position;
+    std::uint64_t speed = 0, angle = 0, scale = 0;
+};
+
+struct PlayerShotPools {
+    std::array<PrimaryShot, 20> common{};
+    std::array<WeaponShot, 80> weapon{};
+};
+
+static_assert(sizeof(PrimaryShot) == 24);
+static_assert(sizeof(WeaponShot) == 56);
 }

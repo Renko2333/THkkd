@@ -140,7 +140,7 @@ std::uint32_t decode(GameState& w, const GameCheckpoint& point) {
     Fields<Reader> input{{point.state.data()}};
     std::uint32_t cursor = 0;
     fields(input, w, cursor);
-    w.stage.stage = point.stage;
+    w.stage.index = point.stage;
     w.replay.cursor = point.cursor;
     return cursor;
 }
@@ -158,7 +158,7 @@ std::size_t size() {
 }
 
 void capture(const GameState& w, GameCheckpoint& point) {
-    point.stage = w.stage.stage;
+    point.stage = w.stage.index;
     point.cursor = w.replay.cursor;
     point.music = w.music.current_track;
     point.state.resize(size());

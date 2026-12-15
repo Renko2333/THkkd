@@ -266,9 +266,9 @@ bool GameSession::prepare_section() {
         speed(false);
         return snapshot();
     }
-    if (l.stage != spec.stage || l.scene || world_.menu.outer_scene != 100 || world_.replay.cursor >= 150000)
+    if (l.index != spec.stage || l.scene || world_.menu.outer_scene != 100 || world_.replay.cursor >= 150000)
         return fail("该练习段落无法进入");
-    if (bubble(l.stage,l.part,l.subphase)) {
+    if (bubble(l.index,l.part,l.subphase)) {
         for (auto& circle : world_.projectiles.secondary) {
             if (circle.active == 1 && !circle.phase && circle.targetRadius) {
                 world_.player.position = circle.position;

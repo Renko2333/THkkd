@@ -32,13 +32,10 @@ public:
         game.runtime.ending.begin(character, continued);
     }
     void resolve_enemy_death(U index) override {
-        kaikeidou::resolve_enemy_death(game.enemies, index, game.items, game.effects, game.shake, game.projectiles,
-                                       game.player, game.stage, game.stage, game.random, math, precision, *this);
+        kaikeidou::resolve_enemy_death(game.enemies, index, game.items, game.effects, game.shake, game.projectiles, game.player, game.stage, game.random, math, precision, *this);
     }
     void advance_phase(U mode) override {
-        advance_boss_phase(mode, game.enemies, game.player, game.items, game.effects, game.shake, game.projectiles,
-                           game.savedata, game.stage, game.stage, game.boss_phase, game.random, math, precision,
-                           *this);
+        advance_boss_phase(mode, game.enemies, game.player, game.items, game.effects, game.shake, game.projectiles, game.savedata, game.stage, game.boss_phase, game.random, math, precision, *this);
     }
     std::int32_t allocate_boss(U kind) override {
         auto index = kaikeidou::allocate_boss(game.enemies, game.boss_allocation, game.boss_phase, game.stage,
@@ -46,8 +43,7 @@ public:
         return index;
     }
     void configure_phase(U spell, U seconds, U hp, U index) override {
-        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection,
-                             game.boss_presentation, game.stage, *this, precision, spell, seconds, hp, index);
+        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection, game.boss_presentation, *this, precision, spell, seconds, hp, index);
     }
     void begin_boss_effect() override { kaikeidou::begin_boss_effect(game.boss_presentation); }
     void retire_boss(U mode) override {
@@ -56,7 +52,7 @@ public:
                                game.boss_presentation, *this);
     }
     void sync_background() {
-        game.resources.stage = game.stage.stage;
+        game.resources.stage = game.stage.index;
         game.resources.part = game.stage.part;
         game.resources.character = game.stage.character;
     }
@@ -76,7 +72,7 @@ public:
     }
     void award_stage_clear() override {
         kaikeidou::award_stage_clear(game.player, game.savedata,
-                                     {game.stage.stage, game.stage.difficulty, game.stage.character,
+                                     {game.stage.index, game.stage.difficulty, game.stage.character,
                                       game.options_context.weapon, game.stage.practice},
                                      *this);
     }
@@ -185,9 +181,7 @@ public:
                            slot, amount, *this);
     }
     void check_enemy_death(std::uint32_t slot) override {
-        kaikeidou::resolve_enemy_death(h_.game.enemies, slot, h_.game.items, h_.game.effects, h_.game.shake,
-                                       h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.stage,
-                                       h_.game.random, h_.math, h_.precision, h_);
+        kaikeidou::resolve_enemy_death(h_.game.enemies, slot, h_.game.items, h_.game.effects, h_.game.shake, h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.random, h_.math, h_.precision, h_);
     }
 };
 class GameplayHostFirst final : public ExFirstServices, public ExBossEnemyServices {
@@ -197,7 +191,7 @@ public:
     explicit GameplayHostFirst(GameplayHostServices& h) : h_(h) {}
     void kill_enemy(std::uint32_t index) override { h_.resolve_enemy_death(index); }
     void music(std::uint32_t track, std::uint32_t mode) override { h_.music(track, mode); }
-    void title() override { start_stage_title(h_.game.title, h_.game.stage.stage, h_); }
+    void title() override { start_stage_title(h_.game.title, h_.game.stage.index, h_); }
     void clear(std::int32_t mode) override { clear_projectiles(h_.game.projectiles, mode); }
     binary_float::Number cosine(std::uint64_t value) override { return h_.math.cosine(value); }
 };

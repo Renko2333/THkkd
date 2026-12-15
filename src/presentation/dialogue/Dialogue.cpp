@@ -83,7 +83,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     }
     if (state.titleTicks) {
         q.set_blend(1, state.titleOpacity);
-        sprite(320, 352, 1.0, assets.bossNames[world.stage.stage]);
+        sprite(320, 352, 1.0, assets.bossNames[world.stage.index]);
     }
     q.set_blend(1, 128);
     sprite(192, 376, 1.0, assets.dialoguePanel);

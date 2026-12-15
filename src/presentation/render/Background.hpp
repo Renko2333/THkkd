@@ -241,7 +241,7 @@ class StageBackground {
 public:
     StageBackground(const GameState& state, RenderQueue& output)
         : world(state), queue(output), sprites(output, state.shake), images(state.resources),
-          stage(state.stage.stage), part(state.stage.part), phase(state.stage.subphase),
+          stage(state.stage.index), part(state.stage.part), phase(state.stage.subphase),
           frame(state.stage.frame), brightness(static_cast<std::uint8_t>(state.stage.flash)),
           left(32 + pixel(sprites.horizontal)), top(16 + pixel(sprites.vertical)) {}
     void paint() const {

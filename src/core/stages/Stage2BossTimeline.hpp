@@ -19,9 +19,9 @@ template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& targe
     if(i+2<=N){std::memcpy(target.data()+i,source.data()+i,2);i+=2;}if(i<N)target[i]=source[i];
 }
 }
-inline void stage2_boss_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PlayerState& player,StageState& p,BossPhaseContext& phase,BossStageContext& context,
-    StagePatternContext& extra,StageState& death,StageResourceContext& resources,
+inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BossStageContext& context,
+    StagePatternContext& extra,StageResourceContext& resources,
     RandomPrecision precision,StageBossServices& services,StageResourceServices& platform){
     using namespace stage2_boss_detail;const auto bits=static_cast<unsigned>(precision);
     const auto boss=phase.boss_index;
@@ -31,80 +31,80 @@ inline void stage2_boss_segment(StageState& timeline,EnemyPool& enemies,Projecti
         target.x.set(x);
         target.y.set(y);
     };
-    const auto pick=[&](std::array<std::uint32_t,6> values){return values[p.difficulty<6?p.difficulty:3];};
-    const auto real=[&](std::array<std::uint64_t,6> values){return values[p.difficulty<6?p.difficulty:3];};
+    const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
+    const auto real=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     const auto c=[](std::uint32_t address){return constant(address);};
     const auto integer=[](std::uint32_t value){return binary_float::to_binary64(binary_float::integer(value));};
     const auto effect=[&](std::uint32_t r,std::uint32_t g,std::uint32_t b){
         const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(r,g,b);
         allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
     };
-    switch(timeline.subphase){
+    switch(stage.subphase){
     case 0:
-        if(timeline.frame==1){services.dialog(2);resources.integers[0]=1;resources.integers[1]=255;
+        if(stage.frame==1){services.dialog(2);resources.integers[0]=1;resources.integers[1]=255;
             platform.movie_seek(resources.handles[3],0);platform.movie_play(resources.handles[3],1,0);}
         break;
     case 1:
-        if(timeline.frame==1)services.begin_boss_effect();
-        else if(timeline.frame==10)effect(0,255,255);
-        else if(timeline.frame==50){
+        if(stage.frame==1)services.begin_boss_effect();
+        else if(stage.frame==10)effect(0,255,255);
+        else if(stage.frame==50){
             enemy().parameters.counters[0] = 1;services.configure_phase(0,30,extra.boss_hp_multiplier*8500u,0xfffffff6u);
             enemy().parameters.values[1] = c(0x6d1de0);enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
-            p.integers[1]=pick({{100,80,48,42,0,0}});p.integers[2]=pick({{3,4,5,5,0,0}});
-            p.reals[0]=c(0x6d1ad8);p.reals[1]=c(0x6d19d8);
+            stage.integers[1]=pick({{100,80,48,42,0,0}});stage.integers[2]=pick({{3,4,5,5,0,0}});
+            stage.reals[0]=c(0x6d1ad8);stage.reals[1]=c(0x6d19d8);
             const auto selected=real({{c(0x6d2480),c(0x6d1ad8),c(0x6d25f0),c(0x6d2660),0,0}});
-            context.extra_reals[0]=stage2_boss_opening_turn_rate(selected,p.integers[1],bits);
+            context.extra_reals[0]=stage2_boss_opening_turn_rate(selected,stage.integers[1],bits);
             context.extra_reals[1]=real({{c(0x6d26e0),c(0x6d26e8),c(0x6d26f0),c(0x6d1eb8),0,0}});
         }
         break;
     case 2:
-        if(timeline.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = integer(signed_word(p.difficulty)>1?100u:160u);}
-        else if(timeline.frame==60){
-            switch(p.difficulty){case 0:copy_name(context.spell_name,name_6c6994);break;case 1:copy_name(context.spell_name,name_6c69a8);break;case 2:copy_name(context.spell_name,name_6c69bc);break;case 3:copy_name(context.spell_name,name_6c69d8);break;}
+        if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = integer(signed_word(stage.difficulty)>1?100u:160u);}
+        else if(stage.frame==60){
+            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6994);break;case 1:copy_name(context.spell_name,name_6c69a8);break;case 2:copy_name(context.spell_name,name_6c69bc);break;case 3:copy_name(context.spell_name,name_6c69d8);break;}
             const auto hp=pick({{18000,18000,12000,12000,0,0}})*extra.boss_hp_multiplier;
             services.configure_phase(1,40,hp,15);
             enemy().age = 0xffffffd8u;enemy().behavior = 37;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = 0;
-            enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = integer(signed_word(p.difficulty)>1?100u:160u);
-            p.reals[0]=0;p.reals[1]=0;context.extra_reals[0]=0;if(signed_word(p.difficulty)>=2)context.extra_reals[1]=0;
-        }else if(timeline.frame==100){if(signed_word(p.difficulty)<=1)effect(255,96,0);else effect(255,0,0);}
+            enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = integer(signed_word(stage.difficulty)>1?100u:160u);
+            stage.reals[0]=0;stage.reals[1]=0;context.extra_reals[0]=0;if(signed_word(stage.difficulty)>=2)context.extra_reals[1]=0;
+        }else if(stage.frame==100){if(signed_word(stage.difficulty)<=1)effect(255,96,0);else effect(255,0,0);}
         break;
     case 3:
-        if(timeline.frame==20){enemy().behavior = 14;enemy().parameters.values[0] = c(0x6d2108);enemy().parameters.values[1] = c(0x6d1f08);}
-        else if(timeline.frame==120)effect(0,255,255);
-        else if(timeline.frame==160){
+        if(stage.frame==20){enemy().behavior = 14;enemy().parameters.values[0] = c(0x6d2108);enemy().parameters.values[1] = c(0x6d1f08);}
+        else if(stage.frame==120)effect(0,255,255);
+        else if(stage.frame==160){
             services.configure_phase(0,30,extra.boss_hp_multiplier*9000u,0xfffffff6u);
             enemy().position.x = c(0x6d2108);enemy().position.y = c(0x6d1f08);enemy().behavior = 38;
             enemy().parameters.values[0] = c(0x6d1860);enemy().parameters.values[1] = c(0x6d1de0);enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;enemy().parameters.counters[3] = 0;
             enemy().parameters.counters[4] = pick({{294,258,186,171,0,0}});enemy().parameters.counters[5] = 0;enemy().parameters.counters[6] = pick({{7,9,11,12,0,0}});
-            p.integers[1]=pick({{98,86,62,57,0,0}});p.integers[2]=1;p.reals[0]=c(0x6d1ad8);p.reals[1]=c(0x6d19d8);
+            stage.integers[1]=pick({{98,86,62,57,0,0}});stage.integers[2]=1;stage.reals[0]=c(0x6d1ad8);stage.reals[1]=c(0x6d19d8);
             context.extra_reals[0]=real({{c(0x6d26c0),c(0x6d26c8),c(0x6d26d0),c(0x6d26d8),0,0}});
             context.extra_reals[1]=real({{c(0x6d26e8),c(0x6d26f0),c(0x6d1eb8),c(0x6d1eb8),0,0}});
             extra.real_4=real({{0,c(0x6d1ab8),c(0x6d1b68),c(0x6d1b48),0,0}});
         }
         break;
     case 4:
-        if(timeline.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = integer(pick({{242,242,192,192,0,0}}));enemy().parameters.values[1] = integer(pick({{140,140,35,428,0,0}}));}
-        else if(timeline.frame==60){
-            switch(p.difficulty){case 0:copy_name(context.spell_name,name_6c69f4);break;case 1:copy_name(context.spell_name,name_6c6a14);break;case 2:copy_name(context.spell_name,name_6c6a34);break;case 3:copy_name(context.spell_name,name_6c6a50);break;}
+        if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = integer(pick({{242,242,192,192,0,0}}));enemy().parameters.values[1] = integer(pick({{140,140,35,428,0,0}}));}
+        else if(stage.frame==60){
+            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c69f4);break;case 1:copy_name(context.spell_name,name_6c6a14);break;case 2:copy_name(context.spell_name,name_6c6a34);break;case 3:copy_name(context.spell_name,name_6c6a50);break;}
             const auto hp=pick({{10000,10000,8500,9000,0,0}})*extra.boss_hp_multiplier;
             const auto seconds=pick({{40,40,48,48,0,0}});services.configure_phase(1,seconds,hp,19);
-            if(signed_word(p.difficulty)<=1){enemy().behavior = 39;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = pick({{40,90,20,20,0,0}});enemy().parameters.values[0] = c(0x6d1de0);set_next_pair(c(0x6d2100), c(0x6d1f08));}
-            else if(p.difficulty==2){enemy().behavior = 40;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;}
+            if(signed_word(stage.difficulty)<=1){enemy().behavior = 39;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = pick({{40,90,20,20,0,0}});enemy().parameters.values[0] = c(0x6d1de0);set_next_pair(c(0x6d2100), c(0x6d1f08));}
+            else if(stage.difficulty==2){enemy().behavior = 40;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;}
             else{enemy().behavior = 41;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;}
         }
         break;
     case 5:
-        if(timeline.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = c(0x6d1af0);}
-        else if(timeline.frame==200){
+        if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(0x6d1a60);enemy().parameters.values[1] = c(0x6d1af0);}
+        else if(stage.frame==200){
             effect(0,255,255);
-            switch(p.difficulty){case 0:copy_name(context.spell_name,name_6c6a70);break;case 1:copy_name(context.spell_name,name_6c6a88);break;case 2:copy_name(context.spell_name,name_6c6aa0);break;case 3:copy_name(context.spell_name,name_6c6ab8);break;}
+            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6a70);break;case 1:copy_name(context.spell_name,name_6c6a88);break;case 2:copy_name(context.spell_name,name_6c6aa0);break;case 3:copy_name(context.spell_name,name_6c6ab8);break;}
             services.configure_phase(1,40,24000,23);enemy().position.x = c(0x6d1a60);enemy().position.y = c(0x6d1af0);enemy().behavior = 42;
-            enemy().parameters.counters[0] = pick({{8,8,10,15,0,0}});p.reals[0]=c(0x6d26b8);
-            p.reals[1]=real({{c(0x6d2570),c(0x6d26a8),c(0x6d26a8),c(0x6d26b0),0,0}});p.integers[0]=pick({{80,65,55,50,0,0}});
+            enemy().parameters.counters[0] = pick({{8,8,10,15,0,0}});stage.reals[0]=c(0x6d26b8);
+            stage.reals[1]=real({{c(0x6d2570),c(0x6d26a8),c(0x6d26a8),c(0x6d26b0),0,0}});stage.integers[0]=pick({{80,65,55,50,0,0}});
         }
         break;
-    case 6:if(timeline.frame==32)services.retire_boss(0);else if(timeline.frame==196)services.dialog(3);break;
-    case 7:if(timeline.frame==1)services.award_stage_clear();else if(timeline.frame==200){++death.stage;timeline.part=0;timeline.subphase=0;timeline.frame=0;p.frame=0;services.change_stage_resources(death.stage);}break;
+    case 6:if(stage.frame==32)services.retire_boss(0);else if(stage.frame==196)services.dialog(3);break;
+    case 7:if(stage.frame==1)services.award_stage_clear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;services.change_stage_resources(stage.index);}break;
     }
 }
 }

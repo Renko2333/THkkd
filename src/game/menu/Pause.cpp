@@ -99,7 +99,7 @@ bool GameSession::retry() {
 }
 
 bool GameSession::continue_game() {
-    const auto stage = world_.stage.stage;
+    const auto stage = world_.stage.index;
     start_stage();
     world_.scene.title.save_disabled = 1;
     auto& player = world_.player;

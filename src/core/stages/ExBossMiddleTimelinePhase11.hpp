@@ -6,20 +6,20 @@ inline void Engine::phase11(){
     if(character==0)phase11_reimu();else if(character==1)phase11_marisa();else phase11_sanae();
 }
 inline void Engine::phase11_reimu(){
-    if(t.frame==1)target(0x6d1d00,0x6b25f8);
-    else if(t.frame==80){effect(12,{{0,0,255}});costume(3);}
-    else if(t.frame==110){effect(12,{{0,255,0}});integer(3)=random.integer_bits(1,precision,true);real(0)=constant(0x6d1de0);}
-    else if(t.frame==150){ex_boss_middle_timeline_name(context.spell_name,0x6c5db0);services.configure_phase(1,90,extra.boss_hp_multiplier*24000u,137);enemy().parameters.values[0] = constant(0x6d2f30);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = constant(0x6d1aa8);enemy().parameters.values[3] = constant(0x6b25f8);}
+    if(stage.frame==1)target(0x6d1d00,0x6b25f8);
+    else if(stage.frame==80){effect(12,{{0,0,255}});costume(3);}
+    else if(stage.frame==110){effect(12,{{0,255,0}});integer(3)=random.integer_bits(1,precision,true);real(0)=constant(0x6d1de0);}
+    else if(stage.frame==150){ex_boss_middle_timeline_name(context.spell_name,0x6c5db0);services.configure_phase(1,90,extra.boss_hp_multiplier*24000u,137);enemy().parameters.values[0] = constant(0x6d2f30);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = constant(0x6d1aa8);enemy().parameters.values[3] = constant(0x6b25f8);}
     else if(frame()>=280){
-        if(t.frame==900){enemy().parameters.values[0] = constant(0x6d1df8);enemy().parameters.values[1] = constant(0x6d1b38);enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25f8);}
-        else if(t.frame==1160){effect(12,{{255,0,0}});enemy().parameters.values[0] = constant(0x6d1a60);costume(3);}
-        else if(frame()>=1200&&remainder(t.frame,6)==0){
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.c(0x6d1a88))),2,constant(0x6d1860),constant(0x6d1ad0),real(0),1,0},player,p,random,precision,math);
+        if(stage.frame==900){enemy().parameters.values[0] = constant(0x6d1df8);enemy().parameters.values[1] = constant(0x6d1b38);enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25f8);}
+        else if(stage.frame==1160){effect(12,{{255,0,0}});enemy().parameters.values[0] = constant(0x6d1a60);costume(3);}
+        else if(frame()>=1200&&remainder(stage.frame,6)==0){
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.c(0x6d1a88))),2,constant(0x6d1860),constant(0x6d1ad0),real(0),1,0},player,stage,random,precision,math);
             auto negative=m.q(real(0));negative.negative=!negative.negative;
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.c(0x6d1a88))),2,constant(0x6d1860),constant(0x6d1c80),m.store(m.mul(negative,m.c(0x6d2488))),1,0},player,p,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.c(0x6d1a88))),2,constant(0x6d1860),constant(0x6d1c80),m.store(m.mul(negative,m.c(0x6d2488))),1,0},player,stage,random,precision,math);
             real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d19b8)));
         }
-        const auto residue=remainder(t.frame,240);
+        const auto residue=remainder(stage.frame,240);
         if(residue==40||residue==160){
             const bool reverse=residue==160;auto value=random.real_number(constant(0x6d1e38),precision);const auto shift=m.store(m.mul(value,m.c(0x6a7708)));
             value=random.real_number(constant(0x6d1a78),precision);const auto speed=m.store(m.add(m.mul(value,m.c(0x6d1950)),m.c(0x6d1a00)));const auto top=random.integer_bits(24,precision,true),bottom=random.integer_bits(24,precision,true);
@@ -28,7 +28,7 @@ inline void Engine::phase11_reimu(){
             };
             for(unsigned i=0;i<=24;++i){spawn(i,constant(0x6d1a30));if(i==top)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.i(j*16u-8u)));if(i==bottom)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.i(0xfffffff8u-j*16u)));}
         }
-        if(remainder(t.frame,100)==0){integer(3)=1u-integer(3);pool.sound_triggers[44]=1;}
+        if(remainder(stage.frame,100)==0){integer(3)=1u-integer(3);pool.sound_triggers[44]=1;}
     }
 }
 }}

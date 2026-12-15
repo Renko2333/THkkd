@@ -17,6 +17,6 @@ inline void Engine::closing(){
   else if(lt(m.c(0x6d1dc8),m.q(enemy().position.x))){enemy().parameters.values[0] = constant(0x6d1dc0);const bool subtract=ge(m.c(0x6d2398),m.q(enemy().position.y));const auto value=rnd(0x6d2028);enemy().parameters.values[1] = m.store(subtract?m.sub(m.q(enemy().position.y),m.mul(value,m.c(0x6d1960))):m.add(m.mul(value,m.c(0x6d1960)),m.q(enemy().position.y)));}
   else{const auto base=m.store(m.sub(m.q(enemy().position.x),m.c(0x6d1aa8)));const auto value=rnd(0x6d1f20);enemy().parameters.values[0] = m.store(m.add(m.mul(value,m.c(0x6d1960)),m.q(base)));enemy().parameters.values[1] = gt(m.c(0x6d2398),m.q(enemy().position.y))?constant(0x6d1dd0):constant(0x6d2c00);}
   auto value=rnd(0x6b25b8);enemy().parameters.values[2] = m.store(m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25f8)));value=rnd(0x6b25b8);enemy().parameters.values[3] = m.store(m.add(m.mul(value,m.c(0x6d1960)),m.c(0x6b25f8)));
- }else if(frame()==140)services.retire_boss(2);else if(frame()==170){s.lifecycle.scene=6;s.boss.enemy_prefix.transition.phase = 0;s.boss.enemy_prefix.transition.selection = 0;}
+ }else if(frame()==140)services.retire_boss(2);else if(frame()==170){s.stage.scene=6;s.boss.enemy_prefix.transition.phase = 0;s.boss.enemy_prefix.transition.selection = 0;}
 }
 }

@@ -6,7 +6,7 @@
 #include "core/math/GameMath.hpp"
 #include "core/stages/Stage2FirstArithmetic.hpp"
 namespace kaikeidou {
-inline void stage2_first_segment(StageState& timeline,EnemyPool& pool,StageState& parameters,
+inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
     StageResourceContext& resources,StageServices& services,GameMath& math,unsigned precision){
     using namespace binary_float;using stage2_first_detail::constant;
     const auto c=[](std::uint32_t a){return constant(a);};
@@ -18,27 +18,27 @@ inline void stage2_first_segment(StageState& timeline,EnemyPool& pool,StageState
     const auto initialize=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){
         e.kind = kind;e.maxHp = hp;e.hp = hp;e.drops = items;e.behavior = behavior;
     };
-    const auto frame=timeline.frame;
+    const auto frame=stage.frame;
     const auto signed_frame=frame>>31?std::int64_t(frame)-0x100000000ll:std::int64_t(frame);
-    if(frame==1){services.music(3,1);services.title();resources.integers[0]=0;parameters.integers[0]=0;}
+    if(frame==1){services.music(3,1);services.title();resources.integers[0]=0;stage.integers[0]=0;}
     else if(signed_frame>=180&&signed_frame<=189){
         if(auto* e=spawn()){
-            initialize(*e,(timeline.frame&1u)?0u:2u,40,1,24);
-            e->position.x = to_binary64(add(mul(integer(timeline.frame-180u),n(0x6d2778)),n(0x6d2770)));
-            e->position.y = c(0x6d22c0);e->velocity.y = c(0x6d1ad8);e->parameters.counters[0] = 0;e->parameters.counters[1] = parameters.integers[0];
+            initialize(*e,(stage.frame&1u)?0u:2u,40,1,24);
+            e->position.x = to_binary64(add(mul(integer(stage.frame-180u),n(0x6d2778)),n(0x6d2770)));
+            e->position.y = c(0x6d22c0);e->velocity.y = c(0x6d1ad8);e->parameters.counters[0] = 0;e->parameters.counters[1] = stage.integers[0];
         }
-        ++parameters.integers[0];
+        ++stage.integers[0];
     }else if(signed_frame>=320&&signed_frame<=329){
         if(auto* e=spawn()){
-            initialize(*e,(timeline.frame&1u)?0u:1u,40,1,24);
-            e->position.x = to_binary64(add(mul(integer(329u-timeline.frame),n(0x6d2778)),n(0x6d2770)));
-            e->position.y = c(0x6d22c0);e->velocity.y = c(0x6d1ad8);e->parameters.counters[0] = 1;e->parameters.counters[1] = parameters.integers[0];
+            initialize(*e,(stage.frame&1u)?0u:1u,40,1,24);
+            e->position.x = to_binary64(add(mul(integer(329u-stage.frame),n(0x6d2778)),n(0x6d2770)));
+            e->position.y = c(0x6d22c0);e->velocity.y = c(0x6d1ad8);e->parameters.counters[0] = 1;e->parameters.counters[1] = stage.integers[0];
         }
-        parameters.reals[0]=0;++parameters.integers[0];
+        stage.reals[0]=0;++stage.integers[0];
     }else if(signed_frame>=420&&signed_frame<=490){
         if(signed_frame%10==0)if(auto* e=spawn()){
-            initialize(*e,0,40,3,25);e->position.x = c(0x6d1a60);e->position.y = c(0x6d19f0);e->parameters.values[0] = parameters.reals[0];
-            parameters.reals[0]=to_binary64(sub(binary64(parameters.reals[0]),n(0x6d2768)));
+            initialize(*e,0,40,3,25);e->position.x = c(0x6d1a60);e->position.y = c(0x6d19f0);e->parameters.values[0] = stage.reals[0];
+            stage.reals[0]=to_binary64(sub(binary64(stage.reals[0]),n(0x6d2768)));
         }
     }else if(frame==620||frame==650||frame==680||frame==710){
         const bool earlier=frame==620||frame==650;
@@ -57,7 +57,7 @@ inline void stage2_first_segment(StageState& timeline,EnemyPool& pool,StageState
             initialize(*e,5,150000,1,28);e->parameters.values[0] = c(0x6d1ad8);e->parameters.counters[0] = 0;e->position.x = c(0x6d1a60);e->position.y = c(0x6d2758);
         }
     }else if(frame==1300){
-        services.clear(100);++timeline.part;timeline.subphase=0;timeline.frame=0;parameters.frame=0;
+        services.clear(100);++stage.part;stage.subphase=0;stage.frame=0;
     }
 }
 }

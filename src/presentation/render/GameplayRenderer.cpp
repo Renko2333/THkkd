@@ -79,7 +79,7 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
 void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, MotionTracker& motion,
                    bool high_refresh) {
     const bool continuous = high_refresh && motion.has_prev_frame && world.stage.scene == 0u &&
-                            motion.prev_scene == 0u && motion.prev_stage == world.stage.stage;
+                            motion.prev_scene == 0u && motion.prev_stage == world.stage.index;
 
     const std::uint8_t tint = static_cast<std::uint8_t>(world.stage.flash);
     if (tint != 255u) q.set_bright(tint, tint, tint);
@@ -140,7 +140,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
 
     motion.has_prev_frame = true;
     motion.prev_scene = world.stage.scene;
-    motion.prev_stage = world.stage.stage;
+    motion.prev_stage = world.stage.index;
 }
 
 }

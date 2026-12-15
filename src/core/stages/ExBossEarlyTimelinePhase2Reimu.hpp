@@ -2,10 +2,10 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_reimu(){
-    if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1b38);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);}
-    else if(t.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5c54);services.configure_phase(1,57,extra.boss_hp_multiplier*20000u,125);integer(1)=3;}
+    if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1b38);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);}
+    else if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5c54);services.configure_phase(1,57,extra.boss_hp_multiplier*20000u,125);integer(1)=3;}
     if(frame()<250)return;
-    integer(0)=static_cast<std::uint32_t>(remainder(t.frame,420));
+    integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,420));
     if(integer(0)==250){
         if(integer(1)==0){integer(1)=1;integer(2)=255;integer(3)=0;integer(4)=0;}
         else if(integer(1)==1){integer(1)=2;integer(2)=255;integer(3)=255;integer(4)=0;}

@@ -3,14 +3,14 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::normals(unsigned variant){
     const std::array<std::uint32_t,3> color=variant==1?std::array<std::uint32_t,3>{{0,0,255}}:variant==3?std::array<std::uint32_t,3>{{0,255,255}}:std::array<std::uint32_t,3>{{0,255,0}};
-    if(variant==1&&t.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1a90);services.begin_boss_effect();}
-    else if(t.frame==(variant==1?81u:40u)){
+    if(variant==1&&stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1a90);services.begin_boss_effect();}
+    else if(stage.frame==(variant==1?81u:40u)){
         target();services.configure_phase(0,40,extra.boss_hp_multiplier*(variant==1?17000u:variant==3?16000u:15000u),0xfffffff6u);
         effect(12,color);integer(0)=random.integer_bits(1,precision,true)*2u-1u;if(variant==3)integer(1)=random.integer_bits(3,precision,true);costume(3);
     }
     const auto start=variant==1?120u:80u;if(frame()<start)return;
     if(variant==1){random.real_number(0x3ff0000000000000ull,precision);consume({{5,4,1,2,3}});}
-    if(remainder(t.frame,170)==start){
+    if(remainder(stage.frame,170)==start){
         const auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
         std::array<std::uint32_t,2> parents{};
         for(unsigned side=0;side<2;++side){
@@ -29,6 +29,6 @@ inline void Engine::normals(unsigned variant){
         }
         integer(0)=0u-integer(0);if(variant==3){++integer(1);if(integer(1)==4)integer(1)=0;}
     }
-    if(remainder(t.frame,300)==(variant==1?119:79))move_target();
+    if(remainder(stage.frame,300)==(variant==1?119:79))move_target();
 }
 }}

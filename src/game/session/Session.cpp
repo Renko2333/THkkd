@@ -89,7 +89,7 @@ bool GameSession::init(unsigned stage) {
     world_.fire.fire_lock = 0;
     world_.fire.replay_mode = playing();
     world_.scene.title.replay_mode = playing();
-    life.stage = stage;
+    life.index = stage;
     life.practice = practice;
     world_.replay.mode = playing();
     world_.replay.count = playing() ? tape_.count : 0;
@@ -178,7 +178,7 @@ bool GameSession::seek_frame() {
 
 bool GameSession::restore_start(bool restart) {
     const auto& p = tape_.checkpoints[selected_];
-    if (restart && world_.stage.stage == p.stage) {
+    if (restart && world_.stage.index == p.stage) {
         reset_progress();
         last_stage_ = p.stage;
     } else if (!init(p.stage))
@@ -243,8 +243,8 @@ void GameSession::speed(bool enabled) {
 }
 
 bool GameSession::after_frame() {
-    if (world_.stage.stage != last_stage_) {
-        last_stage_ = world_.stage.stage;
+    if (world_.stage.index != last_stage_) {
+        last_stage_ = world_.stage.index;
         if (!world_.scene.title.save_disabled && last_stage_ < 6 &&
             (!playing() || (tape_.format == ReplayFormat::EightWay && last_stage_ == captured_ &&
                             captured_ < tape_.checkpoints.size())) &&

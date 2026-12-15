@@ -11,7 +11,7 @@ namespace kaikeidou {
 namespace enemy_death_detail {
 inline std::int64_t signed_word(std::uint32_t value) { return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : value; }
 inline double real(std::uint64_t bits) { double result; std::memcpy(&result, &bits, 8); return result; }
-inline bool special_five(const StageState& c) { return c.stage == 5 && c.part == 3 && c.subphase == 11; }
+inline bool special_five(const StageState& c) { return c.index == 5 && c.part == 3 && c.subphase == 11; }
 inline std::uint64_t sum(std::uint64_t left, std::uint64_t right, unsigned precision) {
     return binary_float::to_binary64(binary_float::add(binary_float::binary64(left), binary_float::binary64(right), precision));
 }
@@ -78,38 +78,37 @@ inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, st
 }
 }
 inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uint32_t index,
-    const PlayerState& player, const StageState& parameters, const StageState& context,
+    const PlayerState& player, const StageState& stage,
     Random& random, GameMath& math, RandomPrecision precision) {
     using namespace enemy_death_detail;
     const auto& enemy = enemies.enemies[index]; const auto kind = enemy.kind;
     const auto working = static_cast<unsigned>(precision);
     if (signed_word(kind) >= 10) {
         auto x = enemy.position.x, y = enemy.position.y;
-        if (context.stage == 6 && context.part == 3 && (context.subphase == 17 || context.subphase == 18)) {
+        if (stage.index == 6 && stage.part == 3 && (stage.subphase == 17 || stage.subphase == 18)) {
             x = 0x4068000000000000ull; y = 0x4059000000000000ull;
-        } else if (context.stage == 7 && context.part == 7) {
-            if (context.character == 1) { const auto& other = enemies.enemies[parameters.integers[0]]; x = other.position.x; y = other.position.y; }
-            else { x = 0x4068000000000000ull; y = context.character == 0 ? 0x4054000000000000ull : 0x406c000000000000ull; }
+        } else if (stage.index == 7 && stage.part == 7) {
+            if (stage.character == 1) { const auto& other = enemies.enemies[stage.integers[0]]; x = other.position.x; y = other.position.y; }
+            else { x = 0x4068000000000000ull; y = stage.character == 0 ? 0x4054000000000000ull : 0x406c000000000000ull; }
         }
         fixed_three(items, x, y, 0, working);
         scatter(items, 20, 3, 0, x, y, true, random, math, precision);
         scatter(items, 10, 0, 0, x, y, true, random, math, precision);
     }
     if (kind == 5) {
-        if (signed_word(enemy.drops) > 0) fixed_three(items, enemy.position.x, enemy.position.y, special_five(context) ? 1 : 0, working);
+        if (signed_word(enemy.drops) > 0) fixed_three(items, enemy.position.x, enemy.position.y, special_five(stage) ? 1 : 0, working);
         return;
     }
     std::uint32_t item_kind;
     switch (kind) {
-    case 0: item_kind = special_five(context) || signed_word(player.power) < 400 ? 0u : 4u; break;
+    case 0: item_kind = special_five(stage) || signed_word(player.power) < 400 ? 0u : 4u; break;
     case 1: item_kind = 3; break; case 2: item_kind = 4; break; case 3: item_kind = 5; break; case 4: item_kind = 7; break;
     default: return;
     }
-    scatter(items, enemy.drops, item_kind, special_five(context) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, math, precision);
+    scatter(items, enemy.drops, item_kind, special_five(stage) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, math, precision);
 }
 inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPool& items, EffectPool& effects,
-    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& parameters,
-    StageState& context, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
+    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
     if (signed_word(enemy.hp) >= 1) return;
@@ -126,27 +125,27 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
     if (signed_word(kind) >= 100) { enemy.active = 0; ordinary_effect(kind - 100u); return; }
     if (signed_word(kind) < 10) {
         enemy.active = 0; ordinary_effect(kind);
-        if (special_five(context) && enemy.drops) {
+        if (special_five(stage) && enemy.drops) {
             if (kind <= 5) {
                 const std::array<std::array<std::uint32_t, 3>, 6> colors{{{{255,0,0}},{{0,0,255}},{{0,255,0}},{{0,255,255}},{{255,255,0}},{{255,0,255}}}};
                 const std::array<std::uint64_t, 6> spacing{{0x3f947ae147ae147bull,0x3fb1eb851eb851ecull,0x3fbeb851eb851eb8ull,0x3fa999999999999aull,0x3fa999999999999aull,0x3fe8000000000000ull}};
                 ProjectileEmission emission;
                 emission.allocation = {kind < 3 ? 4u : kind - 3u, 0, colors[kind], kind == 5 ? 2u : 0u, 255, 1, 41};
                 emission.x = enemy.position.x; emission.y = enemy.position.y;
-                emission.count = kind < 3 ? parameters.integers[2] : (kind == 3 ? parameters.integers[3] : (kind == 4 ? parameters.integers[4] : context.pattern_integer_5));
-                emission.spacing = spacing[kind]; emission.speed = parameters.reals[0];
-                emit_projectiles(projectiles, emission, player.position.x, player.position.y, parameters, random, precision, math);
+                emission.count = kind < 3 ? stage.integers[2] : (kind == 3 ? stage.integers[3] : (kind == 4 ? stage.integers[4] : stage.pattern_integer_5));
+                emission.spacing = spacing[kind]; emission.speed = stage.reals[0];
+                emit_projectiles(projectiles, emission, player.position.x, player.position.y, stage, random, precision, math);
             }
-            if (!player.bombTicks) drop_enemy_items(items, enemies, index, player, parameters, context, random, math, precision);
-        } else drop_enemy_items(items, enemies, index, player, parameters, context, random, math, precision);
+            if (!player.bombTicks) drop_enemy_items(items, enemies, index, player, stage, random, math, precision);
+        } else drop_enemy_items(items, enemies, index, player, stage, random, math, precision);
         return;
     }
-    if (context.stage == 6 && context.part == 3 && context.subphase == 22) {
-        ++context.pattern_integer_5;
-        if (context.pattern_integer_5 == 3) {
-            for (unsigned field = 2; field <= 4; ++field) enemies.enemies[parameters.integers[field]].behavior = 0;
-            for (unsigned field = 2; field <= 4; ++field) enemies.enemies[parameters.integers[field]].contactDisabled = 1;
-            for (unsigned field = 2; field <= 4; ++field) enemies.enemies[parameters.integers[field]].animation = 0;
+    if (stage.index == 6 && stage.part == 3 && stage.subphase == 22) {
+        ++stage.pattern_integer_5;
+        if (stage.pattern_integer_5 == 3) {
+            for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].behavior = 0;
+            for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].contactDisabled = 1;
+            for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].animation = 0;
             services.advance_phase(0);
         } else {
             const auto slot = allocate_projectile(projectiles, {18,1,{{0,0,0}},0,255,0,41});
@@ -160,7 +159,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             }
             set_effect_screen_shake(shake, 10, 8); effect(1, 0, 0, 0); enemy.active = 0;
         }
-    } else if (context.stage == 7 && context.part == 7 && context.character == 1) {
+    } else if (stage.index == 7 && stage.part == 7 && stage.character == 1) {
         for (unsigned iteration = 0; iteration < 10; ++iteration) {
             const auto angle = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
             Number radius;
@@ -175,7 +174,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             for (unsigned i = 0; i < 2; ++i) bullet.values[i] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
             bullet.values[2] = to_binary64(add(multiply(random.real_number(0x4059000000000000ull, precision), binary64(0x3ee4f8b588e368f1ull), working), binary64(0x3f826e978d4fdf3bull), working));
             bullet.values[3] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
-            bullet.values[4] = to_binary64(add(multiply(integer(parameters.integers[1]), integer(60), working), integer(30), working));
+            bullet.values[4] = to_binary64(add(multiply(integer(stage.integers[1]), integer(60), working), integer(30), working));
             Number turn;
             if (!random.integer_bits(1, precision, true)) {
                 auto amount = multiply(random.real_number(0x4069000000000000ull, precision), binary64(0x3f1a36e2eb1c432dull), working); amount.negative = !amount.negative;
@@ -186,8 +185,8 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             bullet.values[7] = to_binary64(add(multiply(random.real_number(0x4072c00000000000ull, precision), binary64(0x3f1a36e2eb1c432dull), working), binary64(0x3f847ae147ae147bull), working));
             bullet.values[8] = 0x4010000000000000ull; bullet.counters[0] = 0xffffffffu; bullet.behavior = 225; bullet.clearProtected = 1;
         }
-        ++parameters.integers[1]; parameters.integers[2] = 90;
+        ++stage.integers[1]; stage.integers[2] = 90;
         set_effect_screen_shake(shake, 10, 8); effect(1, 0, 0, 0); enemy.active = 0;
-    } else if (context.boss_state && enemy.maxHp) services.advance_phase(0);
+    } else if (stage.boss_state && enemy.maxHp) services.advance_phase(0);
 }
 }

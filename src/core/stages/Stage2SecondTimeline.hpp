@@ -18,73 +18,73 @@ inline std::int64_t remainder(std::uint32_t dividend,std::uint32_t divisor){
     return signed_word(dividend)%signed_word(divisor);
 }
 }
-inline void stage2_second_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,StageState& p,BossPhaseContext& phase,BossStageContext& context,
+inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
     Random& random,RandomPrecision precision,BossStageServices& services){
     using namespace binary_float;using stage2_second_detail::signed_word;
     const auto bits=static_cast<unsigned>(precision);const stage_detail::Arithmetic m{bits};
     auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
-    const auto pick=[&](std::array<std::uint32_t,6> values){return stage2_second_detail::select(p.difficulty,values);};
-    const auto real=[&](std::array<std::uint64_t,6> values){return stage2_second_detail::select(p.difficulty,values);};
+    const auto pick=[&](std::array<std::uint32_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
+    const auto real=[&](std::array<std::uint64_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
     const auto q=[](std::uint64_t value){return binary64(value);};
-    switch(timeline.subphase){
+    switch(stage.subphase){
     case 0:
-        if(timeline.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(1));
+        if(stage.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(1));
             enemy().position.x = 0x4068000000000000ull;enemy().position.y = 0xc03e000000000000ull;
             enemy().behavior = 29;enemy().parameters.counters[0] = 0;
-        }else if(timeline.frame==10)services.begin_boss_effect();
-        else if(timeline.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
+        }else if(stage.frame==10)services.begin_boss_effect();
+        else if(stage.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
             const auto color=services.color(0,255,255);allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
-        }else if(timeline.frame==60){timeline.subphase=1;timeline.frame=0;p.frame=0;}
+        }else if(stage.frame==60){stage.subphase=1;stage.frame=0;}
         break;
     case 1:
-        if(timeline.frame==1){enemy().parameters.counters[0] = 1;services.configure_phase(0,30,9000,0xfffffff6u);
+        if(stage.frame==1){enemy().parameters.counters[0] = 1;services.configure_phase(0,30,9000,0xfffffff6u);
             enemy().parameters.values[1] = 0xbff921fb54442d28ull;enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
-            p.integers[1]=pick({{50,30,25,20,0,0}});p.reals[0]=0x4008000000000000ull;p.reals[1]=0x3fe6666666666666ull;
+            stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=0x4008000000000000ull;stage.reals[1]=0x3fe6666666666666ull;
             const auto numerator=real({{0x4030000000000000ull,0x402c000000000000ull,0x4010000000000000ull,0x400599999999999aull,0,0}});
-            context.extra_reals[0]=stage2_boss_turn_rate(numerator,p.integers[1],bits);
+            context.extra_reals[0]=stage2_boss_turn_rate(numerator,stage.integers[1],bits);
             context.extra_reals[1]=real({{0x4000cccccccccccdull,0x4003333333333333ull,0x400599999999999aull,0x4008000000000000ull,0,0}});
         }break;
     case 2:
-        if(timeline.frame==32){
+        if(stage.frame==32){
             constexpr std::array<std::uint8_t,19> name{{0xb4,0xc5,0xb9,0xd6,0xa1,0xb8,0xb6,0xed,0xc0,0xd5,0xb8,0xd4,0xe4,0xf6,0xce,0xd0,0xa1,0xb9,0}};
-            if(p.difficulty<2){constexpr std::array<std::uint8_t,21> easy{{0xb4,0xc5,0xb7,0xfb,0xa1,0xb8,0xbf,0xb4,0xb2,0xbb,0xbc,0xfb,0xb5,0xc4,0xe4,0xf6,0xce,0xd0,0xa1,0xb9,0}};context.spell_name[0]=easy[0];for(unsigned i=1;i<21;i+=4)std::memcpy(context.spell_name.data()+i,easy.data()+i,4);}
-            else if(p.difficulty<4){for(unsigned i=0;i<16;i+=4)std::memcpy(context.spell_name.data()+i,name.data()+i,4);std::memcpy(context.spell_name.data()+16,name.data()+16,2);context.spell_name[18]=0;}
+            if(stage.difficulty<2){constexpr std::array<std::uint8_t,21> easy{{0xb4,0xc5,0xb7,0xfb,0xa1,0xb8,0xbf,0xb4,0xb2,0xbb,0xbc,0xfb,0xb5,0xc4,0xe4,0xf6,0xce,0xd0,0xa1,0xb9,0}};context.spell_name[0]=easy[0];for(unsigned i=1;i<21;i+=4)std::memcpy(context.spell_name.data()+i,easy.data()+i,4);}
+            else if(stage.difficulty<4){for(unsigned i=0;i<16;i+=4)std::memcpy(context.spell_name.data()+i,name.data()+i,4);std::memcpy(context.spell_name.data()+16,name.data()+16,2);context.spell_name[18]=0;}
             const auto hp=pick({{12000,12000,11500,11500,0,0}});services.configure_phase(1,40,hp,11);
             enemy().behavior = 14;enemy().parameters.values[0] = 0x4068000000000000ull;enemy().parameters.values[1] = 0x4057000000000000ull;
-            p.integers[0]=0;p.integers[1]=pick({{100,80,60,50,0,0}});p.integers[2]=pick({{9,10,11,12,0,0}});
-            p.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});
-            p.reals[1]=real({{0x3ff4cccccccccccdull,0x3ff8000000000000ull,0x3ffccccccccccccdull,0x4000000000000000ull,0,0}});
+            stage.integers[0]=0;stage.integers[1]=pick({{100,80,60,50,0,0}});stage.integers[2]=pick({{9,10,11,12,0,0}});
+            stage.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});
+            stage.reals[1]=real({{0x3ff4cccccccccccdull,0x3ff8000000000000ull,0x3ffccccccccccccdull,0x4000000000000000ull,0,0}});
             context.extra_reals[0]=real({{0x3f554c985f06f694ull,0x3f5d7dbf487fcb92ull,0x3f5e4f765fd8adacull,0x3f6205bc01a36e2full,0,0}});
-            p.integers[3]=p.difficulty==3?10u:8u;context.extra_reals[1]=m.store(m.i(p.difficulty==3?60u:80u));
-        }else if(signed_word(timeline.frame)>=60){
-            if(stage2_second_detail::remainder(timeline.frame,p.integers[1])==0){
+            stage.integers[3]=stage.difficulty==3?10u:8u;context.extra_reals[1]=m.store(m.i(stage.difficulty==3?60u:80u));
+        }else if(signed_word(stage.frame)>=60){
+            if(stage2_second_detail::remainder(stage.frame,stage.integers[1])==0){
                 const auto offset=m.store(m.sub(divide(random.real_number(0x4082c00000000000ull,precision),m.n(10.),bits),m.n(50.)));
-                const bool negative=p.integers[0]==0;p.integers[0]=1u-p.integers[0];
+                const bool negative=stage.integers[0]==0;stage.integers[0]=1u-stage.integers[0];
                 const auto shoot=[&](bool horizontal,bool reverse,std::uint64_t shift){
-                    for(std::uint32_t i=0xffffffffu;signed_word(i)<=signed_word(p.integers[horizontal?3:2]);++i){
+                    for(std::uint32_t i=0xffffffffu;signed_word(i)<=signed_word(stage.integers[horizontal?3:2]);++i){
                         const auto slot=allocate_projectile(projectiles,{0,0,reverse?std::array<std::uint32_t,3>{{0,16,255}}:std::array<std::uint32_t,3>{{235,0,0}},0,255,1,41});
                         if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
                         if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.i(i),q(context.extra_reals[1])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
-                        else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.i(i),q(p.reals[0])),q(shift)));}
+                        else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.i(i),q(stage.reals[0])),q(shift)));}
                         bullet.values[0] = context.extra_reals[0]^(reverse?0x8000000000000000ull:0ull);bullet.behavior = horizontal?23u:22u;
                     }
                 };
                 shoot(false,negative,offset);
-                if(signed_word(p.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.n(10.),bits),m.n(21.)));shoot(true,p.integers[0]==0,x);}
+                if(signed_word(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.n(10.),bits),m.n(21.)));shoot(true,stage.integers[0]==0,x);}
             }
-            if(signed_word(timeline.frame)%220==210){
+            if(signed_word(stage.frame)%220==210){
                 enemy().parameters.values[0] = m.store(m.sub(m.add(random.real_number(0x4064000000000000ull,precision),m.n(192.)),m.n(80.)));
                 enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(0x404e000000000000ull,precision),m.n(140.)),m.n(30.)));
             }
         }break;
     case 3:
-        if(timeline.frame==32){const auto x=crt_sse2::real(enemy().position.x);enemy().parameters.values[0] = x<192.?0xc059000000000000ull:0x407e400000000000ull;
+        if(stage.frame==32){const auto x=crt_sse2::real(enemy().position.x);enemy().parameters.values[0] = x<192.?0xc059000000000000ull:0x407e400000000000ull;
             enemy().parameters.values[1] = 0xc064000000000000ull;enemy().parameters.values[2] = 0x4046800000000000ull;enemy().parameters.values[3] = 0x4041800000000000ull;
             enemy().age = 0;enemy().behavior = 17;
-        }else if(timeline.frame==114)services.retire_boss(2);
-        else if(timeline.frame==128){++timeline.part;timeline.subphase=0;timeline.frame=0;p.frame=0;}
+        }else if(stage.frame==114)services.retire_boss(2);
+        else if(stage.frame==128){++stage.part;stage.subphase=0;stage.frame=0;}
         break;
     default:break;
     }

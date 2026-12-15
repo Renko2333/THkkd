@@ -115,14 +115,14 @@ void configurePlayer(GameState& world) {
 void GameSession::start_stage() {
     auto& life = world_.stage;
     life.scene = 0;
-    life.part = life.stage == 7 ? tape_.run.challenge : 0;
+    life.part = life.index == 7 ? tape_.run.challenge : 0;
     life.subphase = 0;
     resetObjects(world_);
     configurePlayer(world_);
-    world_.resources.stage = life.stage;
+    world_.resources.stage = life.index;
     world_.resources.character = life.character;
     world_.resources.part = life.part;
-    change_stage_resources(life.stage, world_.resources, world_.meshes, world_.player, world_.random,
+    change_stage_resources(life.index, world_.resources, world_.meshes, world_.player, world_.random,
                            RandomPrecision::bits24, host_.math, host_);
     control_stage_movies(1, world_.resources, host_);
     life.flash = 255;

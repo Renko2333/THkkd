@@ -13,19 +13,18 @@
 
 namespace kaikeidou {
 inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& allocation,BossPhaseContext& phase,
-    StageState& death,EnemyDamageContext& damage,BossPresentationContext& presentation,
-    StageState& parameters,BossPresentationServices& services,RandomPrecision precision,
+    StageState& stage,EnemyDamageContext& damage,BossPresentationContext& presentation,BossPresentationServices& services,RandomPrecision precision,
     std::uint32_t spell,std::uint32_t seconds,std::uint32_t hp,std::uint32_t spell_index){
     const auto index=phase.boss_index;
     auto& enemy=enemies.enemies.at(index);
     enemy.maxHp = hp;enemy.hp = hp;enemy.age = 0;enemy.contactDisabled = 0;
-    death.hit_flag=0;phase.bomb_flag=0;allocation.showMarker=1;
+    stage.hit_flag=0;phase.bomb_flag=0;allocation.showMarker=1;
     damage.secondsRemaining=seconds-1u;presentation.frameInSecond=0;
     damage.duration=seconds;damage.graceSeconds=2;damage.immunity=0;
-    if(spell==0)death.boss_state=1;
+    if(spell==0)stage.boss_state=1;
     else{
         services.prepare_spell_music();
-        death.boss_state=2;presentation.portraitVisible=1;
+        stage.boss_state=2;presentation.portraitVisible=1;
         presentation.spell_panel_reals[2]=0x4080000000000000ull;
         presentation.spell_panel_reals[3]=0x406fe00000000000ull;
         presentation.spell_panel_reals[0]=0x4078000000000000ull;
@@ -34,8 +33,8 @@ inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& alloc
         presentation.spell_ring_reals[0]=options_detail::stored_bits(enemy.position.x);
         presentation.spell_ring_reals[1]=options_detail::stored_bits(enemy.position.y);
         presentation.spell_ring_reals[3]=boss_spell_ring_rate(seconds,precision);
-        phase.spell_index=options_detail::signed_word(parameters.difficulty)<4?spell_index+parameters.difficulty:spell_index;
-        phase.bonus=parameters.difficulty==5?8000000u:(death.stage+1u+parameters.difficulty)*2000000u;
+        phase.spell_index=options_detail::signed_word(stage.difficulty)<4?spell_index+stage.difficulty:spell_index;
+        phase.bonus=stage.difficulty==5?8000000u:(stage.index+1u+stage.difficulty)*2000000u;
         presentation.bonus_decrement=enemies.enemies.at(phase.boss_index).maxHp==0?0u:
             boss_spell_bonus_decrement(phase.bonus,damage.duration,precision);
     }

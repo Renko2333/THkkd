@@ -2,9 +2,9 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase12(){
-    if(t.frame==40){target();services.configure_phase(0,60,extra.boss_hp_multiplier*12000u,0xfffffff6u);integer(0)=random.integer_bits(1,precision,true)*2u-1u;const auto a=random.real_number(constant(0x6d1c60),precision);real(0)=m.store(m.mul(a,m.c(0x6d1950)));effect_at(10,{{255,0,255}},m.store(m.i(integer(0)*90u+192u)),constant(0x6d1a40));costume(3);}
+    if(stage.frame==40){target();services.configure_phase(0,60,extra.boss_hp_multiplier*12000u,0xfffffff6u);integer(0)=random.integer_bits(1,precision,true)*2u-1u;const auto a=random.real_number(constant(0x6d1c60),precision);real(0)=m.store(m.mul(a,m.c(0x6d1950)));effect_at(10,{{255,0,255}},m.store(m.i(integer(0)*90u+192u)),constant(0x6d1a40));costume(3);}
     if(frame()<80)return;
-    if(remainder(t.frame,150)==80){
+    if(remainder(stage.frame,150)==80){
         const auto parent=static_cast<std::uint32_t>(allocate_projectile(pool,{26,1,{{255,0,255}},2,255,0,41}));if(parent!=0xffffffffu){auto& b=bullet(parent);
             b.position.x = m.store(m.i(integer(0)*90u+192u));b.position.y = constant(0x6d1d40);b.behavior = 121;b.angle = m.store(m.add(m.mul(m.i(integer(0)),m.q(real(0))),m.c(0x6d1ba0)));b.velocity.y = constant(0x6d1a00);b.counters[0] = integer(0);b.values[9] = constant(0x6d2ec8);b.clearProtected = 1;
         }
@@ -15,6 +15,6 @@ inline void Engine::phase12(){
         }
         integer(0)=0u-integer(0);
     }
-    real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d2500)));if(remainder(t.frame,300)==79)move_target(0x6d1d50,0x6b25b8);
+    real(0)=m.store(m.add(m.q(real(0)),m.c(0x6d2500)));if(remainder(stage.frame,300)==79)move_target(0x6d1d50,0x6b25b8);
 }
 }}

@@ -2,11 +2,11 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase6_marisa(){
-    if(t.frame==1){target(0x6d1a90,0x6b25f8);return;}
-    if(t.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5d30);services.configure_phase(1,60,extra.boss_hp_multiplier*16000u,132);return;}
-    if(t.frame==210){effect(12,{{0,0,255}});integer(1)=random.integer_bits(1,precision,true)*2u-1u;real(2)=constant(0x6d2f60);costume(3);return;}
+    if(stage.frame==1){target(0x6d1a90,0x6b25f8);return;}
+    if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5d30);services.configure_phase(1,60,extra.boss_hp_multiplier*16000u,132);return;}
+    if(stage.frame==210){effect(12,{{0,0,255}});integer(1)=random.integer_bits(1,precision,true)*2u-1u;real(2)=constant(0x6d2f60);costume(3);return;}
     if(frame()<250)return;
-    integer(0)=static_cast<std::uint32_t>(remainder(t.frame,250));real(0)=constant(0x6d1f60);real(1)=constant(0x6d1fe8);real(2)=m.store(m.sub(m.q(real(2)),m.c(0x6d2f58)));
+    integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,250));real(0)=constant(0x6d1f60);real(1)=constant(0x6d1fe8);real(2)=m.store(m.sub(m.q(real(2)),m.c(0x6d2f58)));
     auto value=math.cosine(real(2));real(3)=m.store(m.add(m.mul(value,m.c(0x6d1858)),q(enemy().position.x)));value=math.sine(real(2));real(4)=m.store(m.add(m.mul(value,m.c(0x6d1858)),q(enemy().position.y)));
     for(std::uint64_t theta=0;compare(m.c(0x6d2208),m.q(theta))>0;theta=m.store(m.add(m.q(theta),m.c(0x6d2358)))){
         const auto color=services.color(255,255,255);

@@ -9,16 +9,15 @@
 #include "core/stages/ExBossEarlyTimelinePhase7.hpp"
 #include "core/stages/ExBossEarlyTimelinePhase8.hpp"
 namespace kaikeidou {
-inline void ex_boss_early_segment(StageState& timeline,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,
-    StageState& p,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
-    StagePatternContext& extra,Stage3BossTimelineContext& extended,StageState& death,const std::uint32_t& character,
+inline void ex_boss_early_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
+    StagePatternContext& extra,Stage3BossTimelineContext& extended,const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossEarlyTimelineServices& services,PlayerShotFireInput& input,
     const std::array<std::uint32_t,5>& bindings,const PlayerShotFireContext& fire){
-    ex_boss_early_timeline_detail::Engine e{timeline,enemies,projectiles,effects,player,p,allocation,protection,context,extra,extended,death,character,random,precision,math,services,input,bindings,fire,phase.boss_index,{{static_cast<unsigned>(precision)}}};
-    switch(timeline.subphase){
+    ex_boss_early_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,context,extra,extended,character,random,precision,math,services,input,bindings,fire,phase.boss_index,{{static_cast<unsigned>(precision)}}};
+    switch(stage.subphase){
     case 0:e.phase0();break;case 1:e.normals(1);break;case 2:e.phase2();break;case 3:e.normals(3);break;case 4:e.phase4();break;
     case 5:e.normals(5);break;case 6:e.phase6();break;case 7:e.phase7();break;case 8:e.phase8();break;
-    default:if(timeline.subphase<=25)THKKD_THROW((std::out_of_range("EX later boss phase is outside early timeline")));break;
+    default:if(stage.subphase<=25)THKKD_THROW((std::out_of_range("EX later boss phase is outside early stage")));break;
     }
 }
 }

@@ -148,7 +148,7 @@ public:
         }
         case 22: {
             const auto enlarged =
-                world.stage.stage == 3 && world.stage.part == 3 && world.stage.subphase == 6;
+                world.stage.index == 3 && world.stage.part == 3 && world.stage.subphase == 6;
             familiar(p, enlarged ? static_cast<float>(crt_sse2::real(world.stage.reals[0])) : 1.0);
             break;
         }

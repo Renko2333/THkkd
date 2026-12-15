@@ -55,7 +55,7 @@ bool GameHost::try_data_path(std::string_view name, std::string& out_path) const
 void GameHost::present_gameplay() {
     if (skip_pixels) return;
     const auto& life = world_.stage;
-    if (life.stage == 2 && life.boss_state != 2 && !life.scene && world_.savedata.options[3]) {
+    if (life.index == 2 && life.boss_state != 2 && !life.scene && world_.savedata.options[3]) {
         const auto handle = world_.resources.handles[0];
         if (!backend_.moviePlaying(handle)) {
             movie_seek(handle, 0);

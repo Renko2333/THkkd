@@ -2,11 +2,11 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_sanae(){
-    if(t.frame==1)target(0x6d1d00,0x6b25f8);
-    else if(t.frame==160){ex_boss_early_timeline_name(context.spell_name,0x6c5ce8);services.configure_phase(1,60,extra.boss_hp_multiplier*20000u,130);}
-    else if(t.frame==260){real(0)=0;real(1)=constant(0x6d2f78);real(2)=m.store(m.mul(random.real_number(constant(0x6d1f70),precision),m.c(0x6d1960)));real(3)=0;real(4)=m.store(m.add(m.mul(random.real_number(constant(0x6d1a90),precision),m.c(0x6d1960)),m.c(0x6d2a88)));costume(3);}
+    if(stage.frame==1)target(0x6d1d00,0x6b25f8);
+    else if(stage.frame==160){ex_boss_early_timeline_name(context.spell_name,0x6c5ce8);services.configure_phase(1,60,extra.boss_hp_multiplier*20000u,130);}
+    else if(stage.frame==260){real(0)=0;real(1)=constant(0x6d2f78);real(2)=m.store(m.mul(random.real_number(constant(0x6d1f70),precision),m.c(0x6d1960)));real(3)=0;real(4)=m.store(m.add(m.mul(random.real_number(constant(0x6d1a90),precision),m.c(0x6d1960)),m.c(0x6d2a88)));costume(3);}
     if(frame()<290)return;
-    integer(0)=static_cast<std::uint32_t>(remainder(t.frame,270));
+    integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,270));
     if(integer(0)==20||integer(0)==155){
         const bool second=integer(0)==155;
         if(compare(m.c(0x6d19d0),m.q(real(1)))>0)real(1)=m.store(m.add(m.q(real(1)),m.c(0x6d2f70)));

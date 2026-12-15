@@ -15,7 +15,7 @@ inline std::int32_t allocate_boss(EnemyPool& pool,BossAllocationContext& allocat
         allocation.showMarker=1;allocation.opacity=255;death.boss_state=0;
         damage.immunity=0;allocation.kind=id;
         enemy.id = 1000;enemy.contactDisabled = 1;enemy.animation = 0;enemy.animationTicks = 0;enemy.animationFrame = 0;
-        switch(death.stage) {
+        switch(death.index) {
         case 0:phase.spell_remaining=death.part==1?0u:1u;break;
         case 1:case 2:phase.spell_remaining=death.part==1?0u:2u;break;
         case 3:case 4:phase.spell_remaining=death.part==1?0u:3u;break;

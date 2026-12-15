@@ -52,7 +52,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Ra
                     if (signed_value(player.bombs) < 2) player.bombs = 2;
                     player.position.x = 0x4068000000000000ull;
                     player.position.y = 0x407e000000000000ull;
-                    if (context.stage == 5 && context.part == 3 && context.subphase == 11 && context.boss_state == 2)
+                    if (context.index == 5 && context.part == 3 && context.subphase == 11 && context.boss_state == 2)
                         context.playerBubbleRadius = 0x4049000000000000ull;
                 }
             }

@@ -2,10 +2,10 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase6_sanae(){
-    if(t.frame==1){target(0x6d2780,0x6b25f8);return;}
-    if(t.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5d50);services.configure_phase(1,60,extra.boss_hp_multiplier*24000u,133);integer(3)=random.integer_bits(1,precision,true)*2u-1u;return;}
+    if(stage.frame==1){target(0x6d2780,0x6b25f8);return;}
+    if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5d50);services.configure_phase(1,60,extra.boss_hp_multiplier*24000u,133);integer(3)=random.integer_bits(1,precision,true)*2u-1u;return;}
     if(frame()<210)return;
-    integer(2)=static_cast<std::uint32_t>(remainder(t.frame,600));
+    integer(2)=static_cast<std::uint32_t>(remainder(stage.frame,600));
     if(integer(2)==210){effect(12,{{255,255,0}});integer(3)=0u-integer(3);costume(3);}
     else if(signed_word(integer(2))>=250&&signed_word(integer(2))<=400){
         if(remainder(integer(2),10)!=0)return;

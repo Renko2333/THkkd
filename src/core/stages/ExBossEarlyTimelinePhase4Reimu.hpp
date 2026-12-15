@@ -2,10 +2,10 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_reimu(){
-    if(t.frame==1)target(0x6d1d00,0x6b25f8);
-    else if(t.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5cb4);services.configure_phase(1,60,extra.boss_hp_multiplier*23000u,128);integer(1)=1;}
+    if(stage.frame==1)target(0x6d1d00,0x6b25f8);
+    else if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5cb4);services.configure_phase(1,60,extra.boss_hp_multiplier*23000u,128);integer(1)=1;}
     if(frame()<250)return;
-    integer(0)=static_cast<std::uint32_t>(remainder(t.frame,600));
+    integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,600));
     const auto period=integer(0);
     if(period==250||period==350||period==450||period==550){
         auto value=m.mul(random.real_number(constant(0x6d1ab0),precision),m.c(0x6d1960));real(0)=m.store(period==350||period==450?m.sub(m.c(0x6d23e0),value):m.add(value,m.c(0x6d1ae8)));

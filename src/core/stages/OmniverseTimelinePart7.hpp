@@ -2,7 +2,7 @@
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part7(){
- if(t().subphase==0){if(frame()==1){if(s.player.continues==0)services.music(14,1);boss=static_cast<std::uint32_t>(services.allocate_boss(7));const auto x=omniverse_timeline_character(s.lifecycle.character,{{192,999999,192}});enemy().position.x = m.store(m.i(x));const auto y=omniverse_timeline_character(s.lifecycle.character,{{0u-30u,0u-999999u,0u-30u}});enemy().position.y = m.store(m.i(y));if(character()==1)enemy().behavior = 0;else{enemy().behavior = 14;enemy().parameters.values[0] = constant(0x6d1a60);const auto target=omniverse_timeline_character(s.lifecycle.character,{{80,80,224}});enemy().parameters.values[1] = m.store(m.i(target));}}
+ if(t().subphase==0){if(frame()==1){if(s.player.continues==0)services.music(14,1);boss=static_cast<std::uint32_t>(services.allocate_boss(7));const auto x=omniverse_timeline_character(s.stage.character,{{192,999999,192}});enemy().position.x = m.store(m.i(x));const auto y=omniverse_timeline_character(s.stage.character,{{0u-30u,0u-999999u,0u-30u}});enemy().position.y = m.store(m.i(y));if(character()==1)enemy().behavior = 0;else{enemy().behavior = 14;enemy().parameters.values[0] = constant(0x6d1a60);const auto target=omniverse_timeline_character(s.stage.character,{{80,80,224}});enemy().parameters.values[1] = m.store(m.i(target));}}
   else if(frame()==10){if(character()!=1)services.begin_boss_effect();}else if(frame()==60){t().subphase=1;reset(0xffffffffu);}return;}
  if(t().subphase!=1)return;if(character()==0)part7_reimu();else if(character()==1)part7_marisa();else part7_sanae();
 }
@@ -17,6 +17,6 @@ inline void Engine::part7_marisa(){
  else if(frame()==100)effect_at(10,{{255,255,255}},constant(0x6d1a60),constant(0x6d1f08));
  else if(frame()==140){effect_at(14,{{255,255,255}},constant(0x6d1a60),constant(0x6d1f08));const auto slot=allocate(30,0,{{255,255,255}},0,1);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = constant(0x6d1a60);b.position.y = constant(0x6d1f08);b.behavior = 224;b.clearProtected = 1;b.angle = 0x3ff0000000000000ull;}}
  else if(frame()==300)effect_at(10,{{255,255,255}},constant(0x6d1a60),constant(0x6d1f08));
- if(signed_frame()<200||signed_word(integer(2))<1)return;--integer(2);if(integer(2)==40)effect_at(10,{{0,0,0}},constant(0x6d1a60),constant(0x6d1f08));else if(integer(2)==0){effect_at(14,{{0,0,0}},constant(0x6d1a60),constant(0x6d1f08));const auto slot=static_cast<std::uint32_t>(services.allocate_boss(7));auto& e=enemy_at(slot);e.behavior = 144;e.position.x = constant(0x6d1a60);e.position.y = constant(0x6d1f08);e.maxHp = 50;e.hp = 50;e.parameters.counters[0] = 38;e.parameters.counters[1] = 0;integer(0)=slot;s.lifecycle.boss_state=2;s.phase.boss_index=0;}
+ if(signed_frame()<200||signed_word(integer(2))<1)return;--integer(2);if(integer(2)==40)effect_at(10,{{0,0,0}},constant(0x6d1a60),constant(0x6d1f08));else if(integer(2)==0){effect_at(14,{{0,0,0}},constant(0x6d1a60),constant(0x6d1f08));const auto slot=static_cast<std::uint32_t>(services.allocate_boss(7));auto& e=enemy_at(slot);e.behavior = 144;e.position.x = constant(0x6d1a60);e.position.y = constant(0x6d1f08);e.maxHp = 50;e.hp = 50;e.parameters.counters[0] = 38;e.parameters.counters[1] = 0;integer(0)=slot;s.stage.boss_state=2;s.phase.boss_index=0;}
 }
 }

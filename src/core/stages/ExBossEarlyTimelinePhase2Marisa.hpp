@@ -2,14 +2,14 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_marisa(){
-    if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1cc0);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);}
-    else if(t.frame==150){
+    if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1cc0);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);}
+    else if(stage.frame==150){
         ex_boss_early_timeline_name(context.spell_name,0x6c5c78);services.configure_phase(1,61,27000,126);
         real(0)=constant(0x6d1a60);real(1)=constant(0x6d1cc0);real(2)=m.store(m.add(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)),m.c(0x6d1de0)));real(3)=0;
         if(random.integer_bits(1,precision,true))real(3)=m.store(m.mul(m.q(real(3)),m.c(0x6aca58)));
         real(4)=constant(0x6d1a90);real(5)=real(0);real(6)=real(1);
-    }else if(t.frame==240){const auto color=services.color(0,127,255);allocate_effect(effects,pool.sound_triggers,{10,color,constant(0x6d1a60),constant(0x6d1cc0)});costume(3);}
-    else if(t.frame==280){
+    }else if(stage.frame==240){const auto color=services.color(0,127,255);allocate_effect(effects,pool.sound_triggers,{10,color,constant(0x6d1a60),constant(0x6d1cc0)});costume(3);}
+    else if(stage.frame==280){
         for(unsigned i=0;i<6;++i){
             const auto slot=allocate_projectile(pool,{1,3,{{0,127,255}},2,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.counters[0] = i;b.values[0] = m.store(m.mul(m.i(b.counters[0]),m.c(0x6d2750)));b.values[1] = real(4);
@@ -33,7 +33,7 @@ inline void Engine::phase2_marisa(){
     }
     if(frame()<320)return;
     ex_boss_early_timeline_ease(real(0),real(5),constant(0x6b25f8),m.precision);ex_boss_early_timeline_ease(real(1),real(6),constant(0x6b25f8),m.precision);
-    integer(6)=static_cast<std::uint32_t>(remainder(t.frame,940));
+    integer(6)=static_cast<std::uint32_t>(remainder(stage.frame,940));
     if(signed_word(integer(6))>=320&&signed_word(integer(6))<=559){
         if(remainder(integer(6),4)==0){
             const auto vertex=static_cast<std::uint32_t>(signed_word(integer(6)-320u)/40);

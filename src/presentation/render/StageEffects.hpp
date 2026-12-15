@@ -54,7 +54,7 @@ inline void drawFrontEffects(const GameState& world, RenderQueue& queue) {
     }
     queue.set_blend(0, 255);
     const StageSprites sprites(queue, world.shake);
-    const auto channel = [tint = static_cast<std::uint8_t>(world.gameplay.tint)](std::uint64_t color) {
+    const auto channel = [tint = static_cast<std::uint8_t>(world.lifecycle.flash)](std::uint64_t color) {
         return pixel(static_cast<float>(crt_sse2::real(color) * tint));
     };
     for (const auto& bubble : world.projectiles.secondary) {

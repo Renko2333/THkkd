@@ -8,8 +8,6 @@ struct GameSession::Runtime {
     GameState world;
     GameHost host;
     GameStartEntryMemory memory;
-    bool playback = false;
-    GameplayFrameWorldView view;
     GameplayHostContext gameplay;
 
     Runtime(const std::string&, IPlatformBackend&, RenderQueue&, DirectMotionState&, const ReplayData&);

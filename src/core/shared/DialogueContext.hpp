@@ -1,15 +1,10 @@
 // 对话读取的共享状态和平台调用边界；句柄表保留原排列。
 #pragma once
-#include <array>
 #include <cstdint>
-#include <string_view>
 namespace kaikeidou {
 struct DialogueContext {
     std::uint32_t character=0, stage=0, scene=0, subphase=0, game_frame=0;
-    std::array<std::uint32_t,24> player_portraits{};
-    std::array<std::uint32_t,40> boss_portraits{};
-    std::array<std::uint32_t,8> titles{};
-    std::uint32_t panel=0, font=0, confirm_binding=5, skip_binding=6;
+    std::uint32_t confirm_binding=5, skip_binding=6;
     std::uint32_t replay_mode=0, replay_buttons=0;
     bool replay_variant=false;
 };

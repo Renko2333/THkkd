@@ -12,18 +12,10 @@ template<class Memory>void bind_collision(Memory& m,CollisionContext& c){
  m.bind(0xa74c10,c.projectile_radii);
 }
 
-struct OuterSceneBindingCollector {
- GameStartEntryMemoryExtensions entries;
- void bind_bytes(std::uint32_t address,void* data,std::size_t size){entries.push_back({address,data,size});}
- template<class T>void bind(std::uint32_t address,T& object){bind_bytes(address,&object,sizeof(object));}
-};
-inline GameStartEntryMemoryExtensions unique_outer_scene_extensions(const GameStartEntryMemoryExtensions& entries){
- GameStartEntryMemoryExtensions out;for(auto x:entries){const auto found=std::find_if(out.begin(),out.end(),[&](const auto& y){return x.address==y.address&&x.data==y.data&&x.size==y.size;});if(found==out.end())out.push_back(x);}return out;
-}
-inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs& game,MenuSceneRuntimeContext& menu,
- CollisionContext& collision,GameAssets& assets,
- GameStartEntryMemoryExtensions extra={}){
- OuterSceneBindingCollector c;bind_collision(c,collision);
+inline void bind_session_fields(GameStartEntryMemory& c,GameState& game){
+ auto& menu=game.scene;
+ auto& assets=game.assets;
+ bind_collision(c,game.collision);
  c.bind(0xb4310c,menu.title.replay_mode);
  c.bind(0xb43a00,menu.title.save_disabled);
  c.bind(0xa71e08,menu.keyboard_counts);
@@ -56,9 +48,6 @@ inline GameStartEntryMemoryExtensions outer_scene_extensions(GameStartEntryRefs&
  c.bind(0xa733c4,assets.difficulties);
  c.bind(0xa78e48,assets.sounds);
  c.bind(0xa74ba0,assets.fonts);
- c.bind(0xa72ff8,game.dialogue_context.player_portraits);c.bind(0xa74ea8,game.dialogue_context.boss_portraits);c.bind(0xa79050,game.dialogue_context.titles);
- c.bind(0xa7586c,game.dialogue_context.panel);c.bind(0xa74bd4,game.dialogue_context.font);c.bind(0xa74f48,game.gameplay.slow_graph);
- c.bind(0xb43c00,game.pause.eof_flags);
- c.entries.insert(c.entries.end(),extra.begin(),extra.end());return unique_outer_scene_extensions(c.entries);
+
 }
 }

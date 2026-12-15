@@ -242,7 +242,7 @@ public:
     StageBackground(const GameState& state, RenderQueue& output)
         : world(state), queue(output), sprites(output, state.shake), images(state.resources),
           stage(state.lifecycle.stage), part(state.lifecycle.part), phase(state.lifecycle.subphase),
-          frame(state.patterns.game_frame), brightness(static_cast<std::uint8_t>(state.gameplay.tint)),
+          frame(state.patterns.game_frame), brightness(static_cast<std::uint8_t>(state.lifecycle.flash)),
           left(32 + pixel(sprites.horizontal)), top(16 + pixel(sprites.vertical)) {}
     void paint() const {
         if (world.savedata.options[3]) {

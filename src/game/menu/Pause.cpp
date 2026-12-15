@@ -53,7 +53,7 @@ void GameSession::enter_pause(bool finished) {
     life.scene = 1;
     life.scene_phase = 0;
     life.scene_selection = playing();
-    world_.pause.eof_flags = finished;
+    world_.replay.ended = finished;
     synchronize();
     pause_stage_background(world_.resources, static_cast<StageBackgroundServices&>(host_));
     host_.music.pause();
@@ -76,7 +76,7 @@ void GameSession::draw_pause() {
     };
     text(50, 260, page.heading, 0xffffff);
     for (unsigned i = 0; i < page.count; ++i) {
-        if (world_.pause.eof_flags && page.choices[i] == Choice::Resume) continue;
+        if (world_.replay.ended && page.choices[i] == Choice::Resume) continue;
         const auto value = training() && page.choices[i] == Choice::Retry ? "重新开始" : label(page.choices[i], life.scene);
         text(100, 300 + int(i * 40), value, i == life.scene_selection ? 0xffff8c : 0x828282);
     }
@@ -154,7 +154,7 @@ bool GameSession::update_pause() {
     } else if (waiting) {
         commit = ++timer == 20;
     } else {
-        const unsigned first = world_.pause.eof_flags ? 1u : 0u;
+        const unsigned first = world_.replay.ended ? 1u : 0u;
         if (pressed(2)) {
             cursor = cursor == first ? page.count - 1 : cursor - 1;
             w.projectiles.sound_triggers[2] = 1;

@@ -32,7 +32,6 @@ target_include_directories(thkkd_core PUBLIC src)
 target_compile_options(thkkd_core PRIVATE
     -O3 -fno-exceptions -fno-rtti -fno-fast-math -ffp-contract=off -fsigned-char
     -Wno-narrowing -Wno-switch
-    -include "${CMAKE_CURRENT_SOURCE_DIR}/src/core/memory/RuntimeMemory.hpp"
 )
 
 add_library(thkkd_resources STATIC

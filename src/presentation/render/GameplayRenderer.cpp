@@ -81,7 +81,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
     const bool continuous = high_refresh && motion.has_prev_frame && world.lifecycle.scene == 0u &&
                             motion.prev_scene == 0u && motion.prev_stage == world.lifecycle.stage;
 
-    const std::uint8_t tint = static_cast<std::uint8_t>(world.gameplay.tint);
+    const std::uint8_t tint = static_cast<std::uint8_t>(world.lifecycle.flash);
     if (tint != 255u) q.set_bright(tint, tint, tint);
 
     StageBackground(world, q).paint();
@@ -109,12 +109,13 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
         drawFrontEffects(world, q);
         if (tint != 255u) q.set_bright(254, 254, 254);
 
-        if (host.input_count(world.gameplay.slow_binding) > 0) {
+        if (host.input_count(world.savedata.bindings[6]) > 0 ||
+            (host.always_hitbox && !world.lifecycle.scene && world.player.state != 1)) {
             const double sx = crt_sse2::real(world.shake.x);
             const double sy = crt_sse2::real(world.shake.y);
             q.set_motion(pdx, pdy);
             q.draw_rota_graph_f(static_cast<float>(px + 32.0 + sx), static_cast<float>(py + 16.0 + sy), 1.0, 0.0,
-                                world.gameplay.slow_graph, 1, 0);
+                                world.assets.focusRing, 1, 0);
             q.clear_motion();
         }
     }

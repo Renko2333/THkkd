@@ -1,8 +1,11 @@
 // 原地址到既有Context的完整绑定，重叠记录与标量作为可核对别名。
 #pragma once
-#include "core/runtime/GameStartEntryMemory.hpp"
+#include "core/memory/IndexedGameMemory.hpp"
+#include "GameState.hpp"
 namespace kaikeidou {
-inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRefs& r,GameStartEntryGaps& g,ReplayState& replay,bool replay_variant){
+inline void bind_game_start_entry(GameStartEntryMemory& memory,GameState& r){
+ auto& g=r.gaps;
+ auto& replay=r.replay;
  memory.bind(0xa8cd68,r.player);
  memory.bind(0xa87fe8,r.enemies.enemies);
  memory.bind(0xa7a234,r.enemies.next_id);
@@ -56,14 +59,13 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa74c0c,r.lifecycle.character);
  memory.bind(0xa74c0c,r.death.character);
  memory.bind(0xa74c0c,r.dialogue_context.character);
- memory.bind(0xa7e614,r.weapon);
+ memory.bind(0xa7e614,r.scene.selection.weapon);
  memory.bind(0xa7e614,r.options_context.weapon);
  memory.bind(0xa7e614,r.fire.options.weapon);
  memory.bind(0xa7e614,r.boss_phase.weapon);
  memory.bind(0xa7e610,r.lifecycle.difficulty);
  memory.bind(0xa7e610,r.patterns.difficulty);
  memory.bind(0xa7e618,r.lifecycle.practice);
- memory.bind(0xa7e618,r.gameplay.practice);
  memory.bind(0xb3e2ec,r.resources.stage);
  memory.bind(0xb3e2ec,r.lifecycle.stage);
  memory.bind(0xb3e2ec,r.death.stage);
@@ -77,21 +79,14 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xb3e2e8,r.patterns.game_frame);
  memory.bind(0xb3e2e8,r.dialogue_context.game_frame);
  memory.bind(0xa78e2c,r.lifecycle.scene);
- memory.bind(0xa78e2c,r.pause.scene);
- memory.bind(0xa78e2c,r.gameplay.scene);
  memory.bind(0xa78e2c,r.dialogue_context.scene);
  memory.bind(0xa87f48,r.menu.phase);
  memory.bind(0xa87f48,r.lifecycle.scene_phase);
- memory.bind(0xa87f48,r.pause.phase);
  memory.bind(0xa87f50,r.lifecycle.scene_selection);
- memory.bind(0xa87f50,r.pause.selection);
  memory.bind(0xa8ce58,r.menu.outer_scene);
  memory.bind(0xa8ce58,r.runtime.outer_scene);
  memory.bind(0xa7e5ec,r.lifecycle.flash);
- memory.bind(0xa7e5ec,r.gameplay.tint);
  memory.bind(0xa7e5ec,r.bomb_context.screen_tint);
- memory.bind(0xa8cdf8,r.gameplay.player_x_bits);
- memory.bind(0xa8ce00,r.gameplay.player_y_bits);
  memory.bind(0xa7ea40,r.boss_phase.boss_index);
  memory.bind(0xa7ea44,r.boss_allocation.field_a7ea44);
  memory.bind(0xa7ea48,r.boss_allocation.field_a7ea48);
@@ -123,7 +118,7 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa7eb9c,r.boss_presentation.bonus_decrement);
  memory.bind(0xa7eba0,r.boss_phase.spell_remaining);
  memory.bind(0xa7eba4,r.boss_phase.spell_index);
- memory.bind(0xa87f30,r.practice_selected);
+ memory.bind(0xa87f30,r.scene.selection.practice_selected);
  memory.bind(0xa87f4c,r.menu.timer);
  memory.bind(0xa73060,r.fire.fire_lock);
  memory.bind(0xa8ce88,r.lifecycle.playerBubbleRadius);
@@ -137,23 +132,16 @@ inline void bind_game_start_entry(GameStartEntryMemory& memory,GameStartEntryRef
  memory.bind(0xa733ec,r.fire.fire_binding);
  memory.bind(0xa733f4,r.fire.slow_binding);
  memory.bind(0xa733f0,r.bomb_context.bomb_binding);
- memory.bind(0xa733f8,r.pause.pause_binding);
  memory.bind(0xa733ec,r.dialogue_context.confirm_binding);
  memory.bind(0xa733fc,r.dialogue_context.skip_binding);
- memory.bind(0xa733f4,r.gameplay.slow_binding);
  memory.bind(0xa87f20,r.menu.main_selected);
  memory.bind(0xa73550,r.runtime.effect_prefix);
  memory.bind(0xb3e350,r.runtime.vectors);
- if(replay_variant){
   memory.bind(0xb4310c,replay.mode);
   memory.bind(0xb43110,replay.cursor);
   memory.bind(0xb43a08,replay.count);
-  memory.bind(0xb4310c,r.pause.replay_mode);
   memory.bind(0xb4310c,r.fire.replay_mode);
   memory.bind(0xb4310c,r.boss_phase.replay_mode);
   memory.bind(0xb4310c,r.dialogue_context.replay_mode);
-  memory.bind(0xb43110,r.pause.replay_cursor);
-  memory.bind(0xb43a08,r.pause.replay_count);
- }
 }
 }

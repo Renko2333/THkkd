@@ -10,7 +10,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     using namespace dialogue;
     const auto& state = world.dialogue;
     const auto& f = state.fields;
-    const auto& assets = world.dialogue_context;
+    const auto& assets = world.assets;
     const auto character = world.lifecycle.character;
     const auto scene = world.lifecycle.scene;
     const auto speaker = f.speaker;
@@ -35,13 +35,13 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
             for (unsigned i : {2u, 1u}) {
                 if (f.players[i] == keep) continue;
                 sprite(real(f.left[i].x), real(f.left[i].y) - (i == 2 ? 200.0 : 80.0), playerScale(f.players[i]),
-                       assets.player_portraits[f.players[i] * 8 + f.playerFaces[i]]);
+                       assets.playerPortraits[f.players[i]][f.playerFaces[i]]);
             }
         }
         const auto kind = f.playerGroup() ? character : f.players[0];
         const auto offset = (f.playerGroup() || speaker == 4) ? real(f.leftOffset) : 0.0;
         sprite(real(f.left[0].x), real(f.left[0].y) + offset, playerScale(character),
-               assets.player_portraits[kind * 8 + f.playerFaces[0]]);
+               assets.playerPortraits[kind][f.playerFaces[0]]);
         if (speaker != 1) q.set_bright(254, 254, 254);
     };
     const auto drawBoss = [&] {
@@ -53,9 +53,9 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
             for (unsigned i : {2u, 1u}) {
                 if (f.opponents[i] == keep) continue;
                 sprite(real(f.right[i].x), real(f.right[i].y) - (i == 2 ? 280.0 : 90.0), real(f.rightScale),
-                       assets.boss_portraits[35 + f.opponentFaces[i]]);
+                       assets.bossPortraits[7][f.opponentFaces[i]]);
             }
-            sprite(x, y + real(f.rightOffset), real(f.rightScale), assets.boss_portraits[35 + f.opponentFaces[0]]);
+            sprite(x, y + real(f.rightOffset), real(f.rightScale), assets.bossPortraits[7][f.opponentFaces[0]]);
         } else {
             if (kind == 4)
                 x -= 70.0;
@@ -65,7 +65,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
                 y -= 50.0;
             else if (kind == 7)
                 y -= 100.0;
-            sprite(x, y, 1.0, assets.boss_portraits[kind * 5 + f.opponentFaces[0]]);
+            sprite(x, y, 1.0, assets.bossPortraits[kind][f.opponentFaces[0]]);
         }
         if (speaker != 2) q.set_bright(254, 254, 254);
     };
@@ -83,20 +83,20 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     }
     if (state.titleTicks) {
         q.set_blend(1, state.titleOpacity);
-        sprite(320, 352, 1.0, assets.titles[world.lifecycle.stage]);
+        sprite(320, 352, 1.0, assets.bossNames[world.lifecycle.stage]);
     }
     q.set_blend(1, 128);
-    sprite(192, 376, 1.0, assets.panel);
+    sprite(192, 376, 1.0, assets.dialoguePanel);
     q.set_blend(2, 255);
-    sprite(192, 376, 1.0, assets.panel);
-    sprite(192, 376, 1.0, assets.panel);
+    sprite(192, 376, 1.0, assets.dialoguePanel);
+    sprite(192, 376, 1.0, assets.dialoguePanel);
     q.set_blend(0, 255);
     if (!scene && f.wait > 1) return dialogue::empty;
     const auto& row = dialogue::line(f.mode, character, f.line + (!scene && f.wait == 1), scene);
     const auto print = [&](std::string_view text, int y) {
         if (text.empty()) return;
         const auto paint = [&](int x, int py, std::uint32_t color) {
-            q.draw_string(x, py, text.data(), text.size(), color, assets.font, 0, 0, true);
+            q.draw_string(x, py, text.data(), text.size(), color, assets.fonts[13], 0, 0, true);
         };
         paint(56, y, ink);
         paint(58, y + 2, ink);

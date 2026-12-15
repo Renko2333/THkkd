@@ -8,15 +8,10 @@ namespace kaikeidou {
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
     : host(world, root, backend, queue, input), memory(world.random),
-      view(world.references(), world.ex_vectors, world.fire.fire_lock, world.fire.replay_buttons,
-           playback, world.savedata.bindings, world.scene.logical_input),
-      gameplay(world.references(), view, memory, world.scene, world.collision,
-               host, host.math, 24, input, tape.inputs, world.replay.cursor) {
+      gameplay(world, memory, host, input, tape.inputs) {
     world.fire.replay_variant = world.boss_phase.replay_variant = world.dialogue_context.replay_variant = true;
-    auto refs = world.references();
-    bind_game_start_entry(memory, refs, world.gaps, world.replay, true);
-    auto extra = outer_scene_extensions(refs, world.scene, world.collision, world.assets);
-    for (auto& binding : extra) memory.bind_bytes(binding.address, binding.data, binding.size);
+    bind_game_start_entry(memory, world);
+    bind_session_fields(memory, world);
     memory.bind(0xb3e3e0, world.ex_vectors);
     host.memory = &memory;
     for (auto region : memory.regions()) memory.clear(region[0], region[1]);
@@ -62,7 +57,7 @@ void GameSession::reset_progress() {
     auto& m = runtime_->memory;
     m.word(0xb43110, 0);
     m.word(0xb43108, 0);
-    m.word(0xb43c00, 0);
+    world_.replay.ended = false;
     m.word(0xa87f50, 0);
     m.word(0xa87f48, 0);
     m.word(0xa87f4c, 0);
@@ -81,7 +76,6 @@ bool GameSession::init(unsigned stage) {
     if (!active_) {
         active_ = true;
         host_.isolated = playing() || s.mode == GameMode::Training;
-        runtime_->playback = playing();
         host_.music.start_session(training());
         if (host_.isolated) {
             previous_ = world_.savedata;
@@ -226,7 +220,7 @@ void GameSession::leave() {
         m.word(0xb4310c, 0);
         m.word(0xb43a08, 0);
         m.word(0xb43a00, 0);
-        m.word(0xb43c00, 0);
+        world_.replay.ended = false;
         m.word(0xa7e618, 0);
         m.word(0xa78e2c, 0);
         m.word(0xa87f48, 0);
@@ -236,7 +230,6 @@ void GameSession::leave() {
         host_.direct_motion.reset_recording();
         host_.direct_motion.seek_motion(0);
     }
-    runtime_->playback = false;
     host_.music.start_session(false);
     input_ = InputSource::Live;
     active_ = seeking_ = preparing_ = false;

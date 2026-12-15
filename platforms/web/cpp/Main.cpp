@@ -3,7 +3,6 @@
 #include <emscripten.h>
 #include <cstdlib>
 #ifdef THKKD_VERIFY
-#include "core/memory/RuntimeMemory.hpp"
 #include "Snapshot.hpp"
 #endif
 #include "game/input/TouchControls.hpp"

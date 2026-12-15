@@ -1,6 +1,6 @@
 #include "game/session/GameHost.hpp"
 #include "presentation/render/GameplayRenderer.hpp"
-#include "core/runtime/GameStartEntryMemory.hpp"
+#include "core/memory/IndexedGameMemory.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include <algorithm>
 #include <cmath>
@@ -117,37 +117,6 @@ void GameHost::finish_frame() {
     if (skip_pixels) {
         ++frames;
         return;
-    }
-    if (always_hitbox && world_.menu.outer_scene == 100u && world_.lifecycle.scene == 0u &&
-        world_.player.state != 1u && !(world_.lifecycle.scene == 1u && world_.lifecycle.practice == 0u)) {
-        const U slow_bind = world_.gameplay.slow_binding;
-        const std::int32_t slow_val = slow_bind < world_.scene.logical_input.size()
-                                          ? static_cast<std::int32_t>(world_.scene.logical_input[slow_bind])
-                                          : 0;
-        if (slow_val <= 0) {
-            const double px = crt_sse2::real(world_.player.position.x);
-            const double py = crt_sse2::real(world_.player.position.y);
-            const double sx = crt_sse2::real(world_.shake.x);
-            const double sy = crt_sse2::real(world_.shake.y);
-            const int om = render_queue.mode, oa = render_queue.alpha;
-            const auto br = render_queue.bright_r, bg = render_queue.bright_g, bb = render_queue.bright_b;
-            const int x1 = render_queue.area_x1, y1 = render_queue.area_y1, x2 = render_queue.area_x2,
-                      y2 = render_queue.area_y2;
-            render_queue.set_blend(1, 255);
-            render_queue.set_bright(255, 255, 255);
-            render_queue.set_area(32, 16, 416, 464);
-            render_queue.set_motion(0.0f, 0.0f);
-            if (high_refresh && motion_.player.valid) {
-                render_queue.set_motion(static_cast<float>(px - motion_.player.x),
-                                        static_cast<float>(py - motion_.player.y));
-            }
-            render_queue.draw_rota_graph_f(static_cast<float>(px + 32.0 + sx), static_cast<float>(py + 16.0 + sy),
-                                           1.0, 0.0, world_.gameplay.slow_graph, 1, 0);
-            render_queue.clear_motion();
-            render_queue.set_blend(om, oa);
-            render_queue.set_bright(br, bg, bb);
-            render_queue.set_area(x1, y1, x2, y2);
-        }
     }
     render_queue.header.high_refresh = high_refresh ? 1u : 0u;
     render_queue.end_frame();

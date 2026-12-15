@@ -1,9 +1,18 @@
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
+#include "core/math/Random.hpp"
+#include "core/frontend/Replay.hpp"
+#include <algorithm>
+#include <cstring>
+#include <type_traits>
+#include <vector>
 #include <memory>
 #include <set>
 
 namespace kaikeidou {
+struct GameStartEntryAccessFault {
+ std::uint32_t address=0,bytes=0;bool writing=false;
+};
 class GameStartEntryMemory {
     using U=std::uint32_t;using Q=std::uint64_t;
     struct Binding {U address;std::size_t size;std::uint8_t* data;};

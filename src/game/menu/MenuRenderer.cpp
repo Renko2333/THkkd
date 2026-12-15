@@ -42,8 +42,13 @@ void label(RenderQueue& q, int x, int y, std::string_view t, unsigned color, int
 void MenuController::build() {
     dirty = false;
     rows.clear();
-    auto add = [&](std::string key, std::string value = {}, bool enabled = true, bool gbk = false) {
-        rows.push_back({std::move(key),std::move(value),enabled,gbk});
+    using A = Action;
+    auto add = [&](A action, std::string key, std::string value = {}, bool enabled = true,
+                   bool gbk = false, int index = 0, Page target = Page::Title) {
+        rows.push_back({action, std::move(key), std::move(value), enabled, gbk, index, target});
+    };
+    auto open = [&](Page target, const char* label) {
+        add(A::Open, label, {}, true, false, 0, target);
     };
     const auto& s = practice;
     const auto& v = w.savedata.options;
@@ -51,36 +56,41 @@ void MenuController::build() {
     case Page::Title:
         for (int i = 0; i < 9; ++i) {
             const int old = i == 5 ? 4 : i == 6 ? 5 : i;
-            add(i == 4 ? "Training" : std::string(menu_start_label(old,w.savedata,true)),{},
-                (i != 1 || extra_unlocked(w.savedata,-1,-1)) && (i != 2 || omniverse_unlocked(w.savedata)));
+            add(A::Title, i == 4 ? "Training" : std::string(menu_start_label(old,w.savedata,true)),{},
+                (i != 1 || extra_unlocked(w.savedata,-1,-1)) && (i != 2 || omniverse_unlocked(w.savedata)), false, i);
         }
         break;
-    case Page::Difficulty: title = "Rank Select"; for (auto t : ranks) add(t); break;
-    case Page::Player: title = "Player Select"; for (auto t : people) add(t); break;
+    case Page::Difficulty: title = "Rank Select"; for (int i = 0; i < int(std::size(ranks)); ++i) add(A::Difficulty, ranks[i], {}, true, false, i); break;
+    case Page::Player: title = "Player Select"; for (int i = 0; i < int(std::size(people)); ++i) add(A::Character, people[i], {}, true, false, i); break;
     case Page::Weapon:
         title = "Weapon Select";
-        for (auto weapon : weapons) add(std::string(people[s.character]) + " " + weapon);
+        for (int i = 0; i < int(std::size(weapons)); ++i)
+            add(A::Weapon, std::string(people[s.character]) + " " + weapons[i], {}, true, false, i);
         break;
     case Page::Training: {
         title = "Training";
-        if (s.stage == 7) add("Opponent",std::string(menu_character_practice_detail::boss_text(s.challenge)),true,true);
+        if (s.stage == 7) add(A::Opponent, "Opponent",std::string(menu_character_practice_detail::boss_text(s.challenge)),true,true);
         else {
-            add("Stage",stage_name(s.stage),s.stage < 6);
-            add("Section",section_name(s.section));
+            add(A::Stage, "Stage",stage_name(s.stage),s.stage < 6);
+            add(A::Section, "Section",section_name(s.section));
             if (s.section == 1 || s.section == 3) {
                 auto a = chosen_attack(s);
-                add("Attack",std::move(a.name),true,a.gbk);
+                add(A::Attack, "Attack",std::move(a.name),true,a.gbk);
             }
         }
-        add("Player",std::to_string(s.lives));
-        add("Bomb",std::to_string(s.bombs));
-        add("Power",std::to_string(s.power / 100) + "." + padded(s.power % 100));
-        add("Oxygen",std::to_string(s.oxygen));
-        add("Hydrogen",std::to_string(s.hydrogen));
-        add("Start");
+        add(A::Lives, "Player",std::to_string(s.lives));
+        add(A::Bombs, "Bomb",std::to_string(s.bombs));
+        add(A::Power, "Power",std::to_string(s.power / 100) + "." + padded(s.power % 100));
+        add(A::Oxygen, "Oxygen",std::to_string(s.oxygen));
+        add(A::Hydrogen, "Hydrogen",std::to_string(s.hydrogen));
         break;
     }
-    case Page::Replay: title = "Replay"; add("本地录像"); add("导入的录像"); add("导入录像"); break;
+    case Page::Replay:
+        title = "Replay";
+        open(Page::Local, "本地录像");
+        open(Page::Imported, "导入的录像");
+        add(A::LoadReplay, "导入录像");
+        break;
     case Page::Local: case Page::Imported: case Page::Slots: {
         title = page == Page::Slots ? "Save Replay" : page == Page::Local ? "Replay" : "Imported Replay";
         const auto& list = page == Page::Imported ? imported : local;
@@ -105,11 +115,11 @@ void MenuController::build() {
                     }
                 }
             }
-            add("No." + padded(i) + "  " + (f.path.empty() ? "--------" : player_name(info)),desc,
+            add(page == Page::Slots ? A::SaveSlot : A::OpenReplay, "No." + padded(i) + "  " + (f.path.empty() ? "--------" : player_name(info)),desc,
                 page == Page::Slots ? f.path.empty() || format == ReplayFormat::Structured :
-                    format != ReplayFormat::Invalid,gbk);
+                    format != ReplayFormat::Invalid, gbk, int(i));
         }
-        if (list.empty()) add("暂无录像",{},false);
+        if (list.empty()) add(A::Back, "暂无录像", {}, false);
         if (!rows[cursor].enabled) navigate(1);
         break;
     }
@@ -119,62 +129,70 @@ void MenuController::build() {
         if (f.format != ReplayFormat::Invalid) {
             const auto& run = f.run;
             if (run.stage == 7) {
-                add(run.mode == GameMode::Training ? "Training" : "Omniverse",
+                add(A::Watch, run.mode == GameMode::Training ? "Training" : "Omniverse",
                     std::string(menu_character_practice_detail::boss_text(run.challenge)),true,true);
             } else if (run.mode == GameMode::Training) {
                 auto a = run.attack ? chosen_attack(run) : Attack{0,section_name(run.section),false};
-                add("Training  " + stage_name(run.stage),std::move(a.name),true,a.gbk);
+                add(A::Watch, "Training  " + stage_name(run.stage),std::move(a.name),true,a.gbk);
             } else {
                 for (auto n=run.stage;n<=f.lastStage;++n)
-                    add(run.mode == GameMode::Practice ? "Practice  " + stage_name(n) : stage_name(n));
+                    add(A::Watch, run.mode == GameMode::Practice ? "Practice  " + stage_name(n) : stage_name(n),
+                        {}, true, false, int(n - run.stage));
             }
         }
-        add("导出录像");
+        add(A::ExportReplay, "导出录像");
         break;
     }
     case Page::Busy:
         title = session.preparing() ? "Training" : "Replay";
-        add("取消"); break;
+        add(A::Back, "取消"); break;
     case Page::Confirm: case Page::SavePrompt: case Page::Overwrite:
         title = page == Page::Confirm ? "Option" : "Save Replay";
-        add("是");add("否");break;
+        add(A::Confirm, "是");add(A::Decline, "否");break;
     case Page::Name: title = "Name Entry";break;
     case Page::Options:
         title = "Option";
-        for (const auto* t : {"画面设置","声音设置","按键设置","触控设置","Practice 设置","存档管理","重新导入资源","返回"}) add(t);
+        open(Page::Picture, "画面设置");
+        open(Page::Audio, "声音设置");
+        open(Page::Controls, "按键设置");
+        open(Page::Touch, "触控设置");
+        open(Page::Practice, "Practice 设置");
+        open(Page::Storage, "存档管理");
+        add(A::Assets, "重新导入资源");
+        add(A::Back, "返回");
         break;
     case Page::Picture:
         title = "Display";
-        add("Background",toggle(v[3]));add("高刷新率",toggle(options[S::Smooth]));add("判定点常显",toggle(options[S::Hitbox]));
-        if (display.desktop) add("显示模式",display_modes[options[S::Display]]);
+        add(A::Background, "Background",toggle(v[3]));add(A::Smooth, "高刷新率",toggle(options[S::Smooth]));add(A::Hitbox, "判定点常显",toggle(options[S::Hitbox]));
+        if (display.desktop) add(A::Display, "显示模式",display_modes[options[S::Display]]);
         if (display.windows) {
             const auto code = options.resolution();
             const auto width = code >> 16, height = code & 65535;
-            add("分辨率",options[S::Display] == 1 ? "桌面" :
+            add(A::Resolution, "分辨率",options[S::Display] == 1 ? "桌面" :
                 width ? std::to_string(width) + " x " + std::to_string(height) : "960 x 720",options[S::Display] != 1);
-            add("每次启动时询问",toggle(options[S::Ask]));
+            add(A::Prompt, "每次启动时询问",toggle(options[S::Ask]));
         }
-        add("保存");break;
+        add(A::SaveOptions, "保存");break;
     case Page::Audio:
         title = "Sound";
-        add("BGM",toggle(options[S::Music]));add("BGM Volume",std::to_string(v[1]));add("SE Volume",std::to_string(v[2]));
-        add("保存");break;
+        add(A::Bgm, "BGM",toggle(options[S::Music]));add(A::BgmVolume, "BGM Volume",std::to_string(v[1]));add(A::SeVolume, "SE Volume",std::to_string(v[2]));
+        add(A::SaveOptions, "保存");break;
     case Page::Practice:
-        title = "Practice";add("Matchless",toggle(v[0]));add("保存");break;
-    case Page::Controls: title = "Key Config"; add("键盘");add("手柄");add("恢复默认");add("保存");break;
+        title = "Practice";add(A::Matchless, "Matchless",toggle(v[0]));add(A::SaveOptions, "保存");break;
+    case Page::Controls: title = "Key Config"; add(A::Keyboard, "键盘");add(A::Gamepad, "手柄");add(A::Defaults, "恢复默认");add(A::SaveOptions, "保存");break;
     case Page::Bindings:
         title = gamepad ? "Gamepad" : "Keyboard";
         for (unsigned i=0;i<std::size(action_names);++i)
-            add(action_names[i],waiting && cursor == int(i) ? "..." :
-                gamepad ? options.button_name(options.pad[i]) : options.key_name(options.keyboard[i]));
-        add("完成");break;
+            add(A::Bind, action_names[i],waiting && cursor == int(i) ? "..." :
+                gamepad ? options.button_name(options.pad[i]) : options.key_name(options.keyboard[i]), true, false, int(i));
+        add(A::FinishBindings, "完成");break;
     case Page::Touch:
         title = "Touch";
-        add("触控操作",toggle(options[S::Touch]));add("移动方式",modes[options[S::Mode]]);
-        add("按住开火",toggle(options[S::Hold]));add("点按切换低速",toggle(options[S::Toggle]));
-        add("双击使用符卡",toggle(options[S::DoubleTap]));add("灵敏度",std::to_string(options[S::Gain])+"%");
-        add("自定义按键位置");add("保存");break;
-    case Page::Storage: title = "Save Data";add("导出存档与录像");add("导入存档与录像");break;
+        add(A::Touch, "触控操作",toggle(options[S::Touch]));add(A::Movement, "移动方式",modes[options[S::Mode]]);
+        add(A::Fire, "按住开火",toggle(options[S::Hold]));add(A::Slow, "点按切换低速",toggle(options[S::Toggle]));
+        add(A::DoubleTap, "双击使用符卡",toggle(options[S::DoubleTap]));add(A::Gain, "灵敏度",std::to_string(options[S::Gain])+"%");
+        add(A::Layout, "自定义按键位置");add(A::SaveOptions, "保存");break;
+    case Page::Storage: title = "Save Data";add(A::ExportSaves, "导出存档与录像");add(A::ImportSaves, "导入存档与录像");break;
     }
 }
 
@@ -248,9 +266,11 @@ void MenuController::draw() {
                     label(q,262,73,pilot(info.run)+"    "+ranks[info.run.difficulty],0x80ffff,22);
             }
             if (train) label(q,356,30,pilot(practice)+"    "+ranks[practice.difficulty],0x80ffff,19);
-            if (page == Page::Confirm || page == Page::SavePrompt || page == Page::Overwrite) {
+            const bool confirm = page == Page::Confirm || page == Page::SavePrompt || page == Page::Overwrite;
+            if (confirm) {
                 auto prompt = page == Page::SavePrompt ? "是否保存录像？" : page == Page::Overwrite ? "覆盖当前槽位？" : confirm_text;
-                label(q,114,138,prompt,0x80ffff,23);
+                const auto x = page == Page::Confirm ? 116 : page == Page::SavePrompt ? 240 : 228;
+                label(q,x,157,prompt,0x80ffff,23);
             }
             if (busy()) {
                 auto n = session.progress();
@@ -265,6 +285,10 @@ void MenuController::draw() {
                 int y=top+(i-first)*spacing;
                 const bool wide = list || train;
                 const auto ink = !row.enabled ? 0x656576 : focus ? 0xffcf00 : 0xc2bcd3;
+                if (confirm) {
+                    label(q, row.action == Action::Confirm ? 202 : 411, 253, row.key, ink, 26);
+                    continue;
+                }
                 const bool detail = page == Page::Details && !row.value.empty();
                 label(q,list?46:train||detail?76:choosing||page==Page::Difficulty?52:132,y,row.key,ink,list?19:count>9?21:24,list);
                 if (!row.value.empty()) {

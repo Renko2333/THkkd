@@ -35,7 +35,21 @@ private:
     static_assert(letters.size() == 84);
     static constexpr int pageRows = 13;
     struct Location { Page page; int cursor; };
-    struct Row { std::string key, value; bool enabled = true; bool gbk = false; };
+    enum class Action {
+        Title, Difficulty, Character, Weapon, Open, Back, Confirm, Decline,
+        Stage, Section, Attack, Opponent, Lives, Bombs, Power, Oxygen, Hydrogen,
+        LoadReplay, OpenReplay, Watch, ExportReplay, SaveSlot, ExportSaves, ImportSaves, Assets,
+        Background, Smooth, Hitbox, Display, Resolution, Prompt, Bgm, BgmVolume, SeVolume,
+        Keyboard, Gamepad, Defaults, Bind, FinishBindings, Touch, Movement, Fire, Slow, DoubleTap,
+        Gain, Layout, Matchless, SaveOptions
+    };
+    struct Row {
+        Action action;
+        std::string key, value;
+        bool enabled, gbk;
+        int index;
+        Page target;
+    };
     struct Film { std::string path; ReplayInfo info; };
     GameState& w;
     GameHost& host;

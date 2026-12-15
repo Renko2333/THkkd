@@ -12,11 +12,11 @@ class GameplayHostServices:public BossPhaseServices,public Stage6BossTimelineSer
 public:
  using U=std::uint32_t;using Q=std::uint64_t;
  GameStartEntryRefs game;GameplayFrameWorldView& state;StageTimeline& timeline;GameplayHostPlatform& platform;
- GameplayHostPresentation& drawing;GameMath& math;RandomPrecision precision;MenuSceneRuntimeContext& menu;
- GameplayHostServices(GameStartEntryRefs r,GameplayFrameWorldView& world,StageTimeline& time,GameplayHostPlatform& api,GameplayHostPresentation& gfx,GameMath& functions,RandomPrecision bits,MenuSceneRuntimeContext& scene):game(r),state(world),timeline(time),platform(api),drawing(gfx),math(functions),precision(bits),menu(scene){}
+ GameMath& math;RandomPrecision precision;MenuSceneRuntimeContext& menu;
+ GameplayHostServices(GameStartEntryRefs r,GameplayFrameWorldView& world,StageTimeline& time,GameplayHostPlatform& api,GameMath& functions,RandomPrecision bits,MenuSceneRuntimeContext& scene):game(r),state(world),timeline(time),platform(api),math(functions),precision(bits),menu(scene){}
  void synchronize(){auto& life=game.lifecycle;auto& d=game.death;d.stage=life.stage;d.part=timeline.part;d.subphase=timeline.subphase;d.character=life.character;d.boss_state=life.boss_state;game.boss_phase.hit_flag=life.hit_flag;game.boss_phase.weapon=game.options_context.weapon;game.patterns.game_frame=timeline.frame;}
  void publish(){auto& d=game.death;auto& l=game.lifecycle;timeline.part=d.part;timeline.subphase=d.subphase;timeline.frame=game.patterns.game_frame;l.stage=d.stage;l.part=d.part;l.subphase=d.subphase;l.boss_state=d.boss_state;l.hit_flag=game.boss_phase.hit_flag;}
- U color(U r,U g,U b)override{return drawing.color(r,g,b);}
+ U color(U r,U g,U b)override{return (r << 16) | (g << 8) | b;}
  void resolve_enemy_death(U index)override{synchronize();kaikeidou::resolve_enemy_death(game.enemies,index,game.items,game.effects,game.shake,game.projectiles,game.player,game.patterns,game.death,game.random,math,precision,*this);publish();}
  void advance_phase(U mode)override{advance_boss_phase(mode,game.enemies,game.player,game.items,game.effects,game.shake,game.projectiles,game.savedata,game.patterns,game.death,game.boss_phase,game.random,math,precision,*this);publish();}
  std::int32_t allocate_boss(U kind)override{synchronize();auto index=kaikeidou::allocate_boss(game.enemies,game.boss_allocation,game.boss_phase,game.death,game.protection,kind);publish();return index;}

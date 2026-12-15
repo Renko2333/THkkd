@@ -197,8 +197,8 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
     auto& hit=frame_context.hit;
     auto& presentation_world=frame_context.presentation_world;
     auto& title_resources=frame_context.title_resources;
-    auto& sprite_services=frame_context.sprite_services;
-    auto& title_graphics=frame_context.title_graphics;
+
+
         firing.fire_lock=state->fire_lock;
         auto& player = state->player;
         lifecycle.part = timeline.part; lifecycle.subphase = timeline.subphase;
@@ -617,7 +617,7 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             begin_pixel_frame(frame_context,0);
             if(lifecycle.scene==0) kaikeidou::update_boss_visuals(state->enemies,b.phase,b.presentation,static_cast<unsigned>(precision));
             if(lifecycle.scene!=1||lifecycle.practice!=0)
-                kaikeidou::draw_boss_sprites(state->enemies,b.allocation,b.death,parameters,random,sprite_services,static_cast<unsigned>(precision));
+                kaikeidou::advanceBossAnimations(state->enemies,random,static_cast<unsigned>(precision));
             if(lifecycle.scene!=1||lifecycle.practice!=0)
                 kaikeidou::update_projectile_presentation(state->projectiles,random,precision,true);
         }
@@ -633,7 +633,6 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             lifecycle.subphase=timeline.subphase=context.subphase;timeline.frame=context.game_frame;
             state->fire_lock=state->dialogue.fields.line;state->replay_buttons=context.replay_buttons;
         }
-        if(presentation_world)kaikeidou::present_stage_title(state->title,title_graphics,static_cast<unsigned>(precision));
         if(dialogue_world)kaikeidou::update_stage_clear_presentation(player);
         if(presentation_world)kaikeidou::update_music_presentation(state->music,static_cast<unsigned>(precision));
         frame_context.present_fps();

@@ -59,8 +59,6 @@ struct NativeDisplayCtx {
 
     RenderQueue* queue = nullptr;
     MenuScenePlatform* host_platform = nullptr;
-    void (*enemy_motion_cb)(void*, std::uint32_t) = nullptr;
-    void* enemy_motion_user = nullptr;
 
     static constexpr std::uint8_t kProjectileStyles[33]{
         0,1,14,14,14,14,14,14,14,14,14,14,14,2,14,14,14,
@@ -402,7 +400,6 @@ void native_display_6157a0(NativeDisplayCtx&);
 void native_display_6168a0(NativeDisplayCtx&);
 void native_display_618c30(NativeDisplayCtx&);
 void native_display_619a80(NativeDisplayCtx&);
-void native_display_619b80(NativeDisplayCtx&);
 void native_display_65cc50(NativeDisplayCtx&);
 void native_display_65cd00(NativeDisplayCtx&);
 } // namespace kaikeidou

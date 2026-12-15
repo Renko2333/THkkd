@@ -1,6 +1,7 @@
 #pragma once
 #include "presentation/render/NativeDisplayRuntime.hpp"
 #include "GameState.hpp"
+#include "presentation/render/StageSprites.hpp"
 #include "core/shared/MusicPresentation.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
@@ -164,22 +165,22 @@ inline void native_draw_bullets_smooth(NativeDisplayCtx& ctx, GameState& world, 
     native_draw_bullets(ctx, world, q, motion, continuous);
 }
 
-struct EnemyMotionBridge {
-    GameState* world;
-    RenderQueue* q;
-    MotionTracker* motion;
-    bool continuous;
-    static void on_enemy(void* user, std::uint32_t idx) {
-        auto* self = static_cast<EnemyMotionBridge*>(user);
-        if (idx >= 80u) { self->q->clear_motion(); return; }
-        const auto& e = self->world->enemies.enemies[idx];
-        const double ex = crt_sse2::real(e.position.x);
-        const double ey = crt_sse2::real(e.position.y);
-        const auto [dx, dy] = MotionTracker::step_coord(
-            self->motion->enemies[idx], ex, ey, e.id, e.kind, self->continuous);
-        self->q->set_motion(dx, dy);
+inline void drawEnemies(const GameState& world, RenderQueue& queue, MotionTracker& motion, bool continuous) {
+    const StageSprites sprites(queue,world.shake);
+    for(unsigned i=0;i<world.enemies.enemies.size();++i) {
+        const auto& enemy=world.enemies.enemies[i];
+        auto& previous=motion.enemies[i];
+        if(enemy.active!=1) {
+            previous.valid=0;
+            continue;
+        }
+        const auto [dx,dy]=MotionTracker::step_coord(previous,crt_sse2::real(enemy.position.x),crt_sse2::real(enemy.position.y),enemy.id,enemy.kind,continuous);
+        queue.set_motion(dx,dy);
+        if(enemy.kind>=100 || enemy.kind<10)drawEnemy(sprites,world.assets,enemy,enemy.kind>=100?enemy.kind-100:enemy.kind);
+        else drawBoss(sprites,world,enemy,enemy.kind-10);
     }
-};
+    queue.clear_motion();
+}
 
 inline void drawMusicBanner(NativeDisplayCtx& ctx,const GameState& world,RenderQueue& q,const dialogue::Line& line) {
     const auto draw=[&](const MusicBanner& banner){
@@ -233,18 +234,7 @@ inline void native_present_gameplay(NativeDisplayCtx& ctx, GameState& world, Ren
         native_display_618c30(ctx);
         native_draw_items(ctx, world, q, motion, continuous);
 
-        EnemyMotionBridge eb{&world, &q, &motion, continuous};
-        ctx.enemy_motion_cb = &EnemyMotionBridge::on_enemy;
-        ctx.enemy_motion_user = &eb;
-        native_display_619b80(ctx);
-        ctx.enemy_motion_cb = nullptr;
-        q.clear_motion();
-
-        // Mark inactive enemy prev slots cleanly.
-        for (std::uint32_t i = 0; i < 80u; ++i) {
-            if (world.enemies.enemies[i].active != 1u) motion.enemies[i].valid = 0;
-        }
-
+        drawEnemies(world,q,motion,continuous);
         if (tint != 255u) q.set_bright(254, 254, 254);
         native_display_65cd00(ctx);
 

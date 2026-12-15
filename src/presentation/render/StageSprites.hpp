@@ -1,0 +1,64 @@
+#pragma once
+#include "GameState.hpp"
+#include "core/entities/BossSprite.hpp"
+#include "presentation/render/RenderQueue.hpp"
+#include <cmath>
+
+namespace kaikeidou {
+inline int pixel(double value) {
+    return value >= -2147483648.0 && value < 2147483648.0 ? static_cast<int>(value) : INT32_MIN;
+}
+
+struct StageSprites {
+    RenderQueue& queue;
+    double horizontal, vertical;
+
+    StageSprites(RenderQueue& q, const EffectShake& shake)
+        : queue(q), horizontal(crt_sse2::real(shake.y)), vertical(crt_sse2::real(shake.x)) {}
+
+    void draw(double x, double y, double scale, double angle, std::uint32_t image, int transparent = 1,
+              int flip = 0) const {
+        const auto sx = static_cast<float>(static_cast<float>(x) + 32.0f + horizontal);
+        const auto sy = static_cast<float>(static_cast<float>(y) + 16.0f + vertical);
+        queue.draw_rota_graph_f(sx, sy, scale, angle, image, transparent, flip);
+    }
+};
+
+inline void drawBoss(const StageSprites& sprites, const GameState& world, const Enemy& enemy, unsigned kind) {
+    if (kind >= 8) return;
+    double scale = 1.0;
+    if (kind == 4 && world.lifecycle.stage == 3 && world.lifecycle.part == 3 && world.lifecycle.subphase == 6)
+        scale = crt_sse2::real(world.patterns.reals[0]);
+    unsigned bank = 0, frame = enemy.animationFrame;
+    bool flip = false;
+    if (kind == 5 && enemy.animation >= 3 && enemy.animation <= 5) {
+        bank = 3;
+        flip = enemy.animation == 5;
+    } else if (kind != 2 && enemy.animation == 3)
+        bank = 3;
+    else {
+        if (kind != 2) {
+            bank = bossDirection(enemy, 24);
+            if ((bank && !enemy.animation) || (!bank && (enemy.animation == 1 || enemy.animation == 2))) frame = 0;
+        }
+        if (!bank && kind != 5 && frame == 0xffffffffu) frame = 1;
+    }
+    const auto handle = world.assets.bosses[kind][bank * 4 + frame];
+    sprites.queue.set_blend(1, world.boss_allocation.field_a7ea5c);
+    sprites.draw(crt_sse2::real(enemy.position.x), crt_sse2::real(enemy.position.y), scale, 0, handle, 1, flip);
+    sprites.queue.set_blend(0, 255);
+}
+
+inline void drawEnemy(const StageSprites& sprites, const GameAssets& assets, const Enemy& enemy, unsigned kind) {
+    constexpr std::array<unsigned, 6> colors{0xff4040, 0x4040ff, 0x40ff40, 0x40ffff, 0xffff40, 0xff40ff};
+    const auto x = crt_sse2::real(enemy.position.x), y = crt_sse2::real(enemy.position.y);
+    sprites.draw(x, y, 1.0, 0, assets.enemies[kind][enemy.sprite], 1, enemy.facing == 1);
+    const auto width =
+        pixel((static_cast<float>(static_cast<int>(enemy.hp)) / static_cast<float>(static_cast<int>(enemy.maxHp))) *
+              24.0f);
+    const auto left = static_cast<unsigned>(pixel(x)) + 20u;
+    const auto top = static_cast<unsigned>(pixel(y)) - 10u;
+    sprites.queue.draw_line(left, top + 1u, left + width, top + 1u, 0x202020, 1);
+    sprites.queue.draw_line(left, top, left + width, top, colors[kind], 1);
+}
+}

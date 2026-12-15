@@ -38,7 +38,7 @@ struct GameplayHostContext {
  const std::uint32_t& cursor;
  PlayerShotFireContext& firing;LifecycleContext& lifecycle;StageTimeline timeline;Random& random;RandomPrecision precision;
  GameMath& math;PatternParameters& parameters;DialogueContext& dialogue_context;PlayerBombContext& bomb_context;CollisionContext& collision;
- GameplayHostPlatform platform;GameplayHostPresentation graphics;GameplayHostServices death_services;GameplayHostServices& player_services;
+ GameplayHostPlatform platform;GameplayHostServices death_services;GameplayHostServices& player_services;
  GameplayHostFirst services;GameplayHostPhysicalInput physical;GameplayHostLogicalInput fire_input;GameplayHostLogicalInput& midboss_input;GameplayHostLogicalInput& item_input;
  GameplayHostPhysicalInput& replay_counter;
  GameplayHostTitleReturn title_return;GameplayHostLateTimeline ex_late_services;
@@ -48,8 +48,8 @@ struct GameplayHostContext {
  OmniverseWorldRuntimeServices<GameplayHostServices,GameplayHostLateTimeline> omni_services;
  GameplayHostEnemies enemy_services;OmniverseBehaviorContext omni_context;
  GameplayHostCollision collision_services;ItemPickupServices pickup_services;PlayerShotHitContext hit;
- GameplayHostServices& title_resources;GameplayHostBossSprites sprite_services;
- GameplayHostPresentation& title_graphics;
+ GameplayHostServices& title_resources;
+
  bool replay_world=true,boss_world=true,resource_world=true,extended_world=true,full_six_world=true,ex_world=true,omniverse_world=true,action_world=true,dialogue_world=true,presentation_world=true;
  void move_player() {
   kaikeidou::move_player(motion, state->player, state->input, state->bindings, firing.replay_buttons,
@@ -57,7 +57,7 @@ struct GameplayHostContext {
  }
  void present_fps() {}
  GameplayHostContext(GameStartEntryRefs refs,GameplayFrameWorldView& world,GameStartEntryMemory& memory,GameStartEntryMachineFrame& frame,MenuSceneRuntimeContext& scene,CollisionContext& collisions,MenuScenePlatform& api,GameMath& functions,unsigned bits,DirectMotionState& direct,const std::vector<std::uint8_t>& inputs,const std::uint32_t& sample):
-  game(refs),state(&world),gameplay_memory(memory),menu(scene),motion(direct),samples(inputs),cursor(sample),firing(refs.fire),lifecycle(refs.lifecycle),random(refs.random),precision(static_cast<RandomPrecision>(bits)),math(functions),parameters(refs.patterns),dialogue_context(refs.dialogue_context),bomb_context(refs.bomb_context),collision(collisions),platform(memory,frame,api),graphics(platform,refs.shake,bits),death_services(refs,world,timeline,platform,graphics,functions,precision,scene),player_services(death_services),services(death_services),physical(platform),fire_input(world,platform),midboss_input(fire_input),item_input(fire_input),replay_counter(physical),title_return(death_services),ex_late_services(death_services,title_return),ex_boss_services(death_services),ex_middle_services(death_services),ex_heavy_services(death_services),omni_services(death_services,ex_late_services),enemy_services(death_services),omni_context{refs.effects,refs.runtime.effect_prefix,refs.shake,refs.player,refs.patterns,refs.boss_stage,refs.resources},collision_services(bits),title_resources(death_services),sprite_services(platform,graphics,refs.shake,bits),title_graphics(graphics){
+  game(refs),state(&world),gameplay_memory(memory),menu(scene),motion(direct),samples(inputs),cursor(sample),firing(refs.fire),lifecycle(refs.lifecycle),random(refs.random),precision(static_cast<RandomPrecision>(bits)),math(functions),parameters(refs.patterns),dialogue_context(refs.dialogue_context),bomb_context(refs.bomb_context),collision(collisions),platform(memory,frame,api),death_services(refs,world,timeline,platform,functions,precision,scene),player_services(death_services),services(death_services),physical(platform),fire_input(world,platform),midboss_input(fire_input),item_input(fire_input),replay_counter(physical),title_return(death_services),ex_late_services(death_services,title_return),ex_boss_services(death_services),ex_middle_services(death_services),ex_heavy_services(death_services),omni_services(death_services,ex_late_services),enemy_services(death_services),omni_context{refs.effects,refs.runtime.effect_prefix,refs.shake,refs.player,refs.patterns,refs.boss_stage,refs.resources},collision_services(bits),title_resources(death_services){
   timeline.frame=refs.patterns.game_frame;timeline.part=refs.lifecycle.part;timeline.subphase=refs.lifecycle.subphase;timeline.difficulty=refs.lifecycle.difficulty;
   memory.bind(0xb3e2e8,timeline.frame);memory.bind(0xa77390,timeline.part);memory.bind(0xa733c0,timeline.subphase);memory.bind(0xa7e610,timeline.difficulty);
   memory.bind(0xb43108,refs.fire.replay_buttons);

@@ -56,7 +56,7 @@ public:
     using GamePlatformServices::invoke;
     MenuScenePlatformResult invoke(const MenuSceneRequest&, MenuReplayFormatMemory* = nullptr) override;
     CombinedGameHostPlatform combined_platform() {
-        return {*this, pause_platform(), *this, *this};
+        return {*this, pause_platform(), *this};
     }
 
     bool open(std::string_view name, bool writing) override;

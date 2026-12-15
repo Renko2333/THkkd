@@ -25,6 +25,18 @@ void MenuController::set_page(Page next, int selection) {
     dirty = true;
     page = next;
     cursor = selection;
+    if (page == Page::Difficulty) {
+        rank_position = cursor;
+        card_scales.fill(.8);
+    }
+    if (page == Page::Player && portraits[0].scale == 0) {
+        for (int i = 0; i < 3; ++i) {
+            auto& p = portraits[(cursor + i) % 3];
+            p = {i == 0 ? 320. : i == 1 ? 480. : 160., 375., .8, 0.};
+        }
+        weapon_x.fill(320.);
+    }
+    if (page == Page::Music) scroll = 0;
     status.clear();
     waiting = false;
     held = true;
@@ -59,7 +71,7 @@ void MenuController::returned(bool save) {
         back();
         return;
     }
-    home(playback ? 5 : int(w.menu.main_selected));
+    home(playback ? replay_index : int(w.menu.main_selected));
 }
 
 void MenuController::reset_input() {
@@ -70,35 +82,53 @@ void MenuController::reset_input() {
 
 bool MenuController::busy() const { return page == Page::Busy; }
 
-void MenuController::open_title(int index) {
-    auto& m = w.menu;
-    m.main_selected = index;
-    m.game_mode = index == 3;
-    m.phase = m.timer = 0;
-    switch (index) {
-    case 0: case 3: initialize_menu_difficulty(m); break;
-    case 1: initialize_menu_extra_confirm(m); break;
-    case 2: initialize_menu_omniverse_confirm(m); break;
-    case 4: push(Page::Difficulty,practice.difficulty); break;
-    case 5:
-        scan();
-        push(Page::Replay);
-        break;
-    case 6: menu_start_detail::initialize_music(m); break;
-    case 7: push(Page::Options); break;
+void MenuController::open_start(GameMode selected) {
+    mode = selected;
+    auto& run = selection();
+    run.mode = mode;
+    portraits = {};
+    weapon_opacity = 0;
+    weapon_alpha = {};
+    if (mode == GameMode::Extra || mode == GameMode::Omniverse) {
+        run.stage = mode == GameMode::Extra ? 6 : 7;
+        run.difficulty = run.stage - 2;
+        push(Page::Difficulty);
+    } else {
+        if (mode != GameMode::Training) {
+            if (run.difficulty >= 4) run.difficulty = 1;
+            run.stage = run.challenge = 0;
+        }
+        push(Page::Difficulty, run.difficulty);
     }
-    game.memory().reconcile();
-    if (m.outer_scene != 10) {
-        game.memory().clear(0xa71e08,256*4);
-        game.memory().clear(0xa72208,16*4);
-        game.memory().word(0xa71e08 + 44*4,1);
-        game.memory().word(0xa72208 + w.savedata.bindings[4]*4,1);
+}
+
+void MenuController::launch() {
+    auto& run = selection();
+    run.matchless = mode == GameMode::Practice && w.savedata.options[0];
+    if (!session.record(run)) {
+        status = session.error();
+        session.leave();
+    }
+}
+
+void MenuController::choose_weapon(int weapon) {
+    auto& run = selection();
+    run.weapon = weapon;
+    switch (mode) {
+    case GameMode::Training:
+        push(Page::Training, practice.stage == 6 ? 1 : 0);
+        break;
+    case GameMode::Practice: push(Page::Stage, run.stage); break;
+    case GameMode::Omniverse: push(Page::Opponent, run.challenge); break;
+    default: launch(); break;
     }
 }
 
 void MenuController::back(bool commit) {
     if (waiting || capture >= 0) { waiting = false; capture = -1; held = true; return; }
     if (page == Page::Busy) { finish_job("已取消"); return; }
+    if (page == Page::Music && w.music.current_track)
+        switch_music(0, 1, w.music, w.menu.outer_scene, w.lifecycle.scene, w.savedata.options[1], 24, host);
     if (page == Page::SavePrompt) { session.leave(); home(w.menu.main_selected); return; }
     if (!commit) {
         if (page == Page::Bindings) (gamepad ? options.pad : options.keyboard) = priorBindings;
@@ -118,7 +148,9 @@ void MenuController::navigate(int delta) {
         cursor = cycle(cursor,n,delta);
         if (rows[cursor].enabled) break;
     }
+    last_move = delta;
     if (page == Page::Title) w.menu.main_selected = cursor;
+    if (page == Page::Music) scroll = std::clamp(scroll, cursor - 9, cursor);
 }
 
 void MenuController::move_name(int delta, bool vertical) {
@@ -297,25 +329,36 @@ int MenuController::activate() {
     using A = Action;
     const Row& row = rows[cursor];
     switch (row.action) {
-    case A::Title:
-        if (row.index == 8) return 1;
-        open_title(row.index);
+    case A::Quit: return 1;
+    case A::Options: push(Page::Options); break;
+    case A::Music: push(Page::Music); break;
+    case A::Library:
+        scan();
+        push(Page::Replay);
         break;
-    case A::Difficulty:
-        if (practice.difficulty != unsigned(row.index)) {
-            practice.stage = row.index >= 4 ? row.index + 2 : 0;
-            practice.section = practice.attack = 0;
+    case A::Start: open_start(GameMode(row.index)); break;
+    case A::Difficulty: {
+        auto& run = selection();
+        if (run.difficulty != unsigned(row.index)) {
+            run.stage = row.index >= 4 ? row.index + 2 : 0;
+            run.section = run.attack = 0;
         }
-        practice.difficulty = row.index;
-        push(Page::Player, practice.character);
+        run.difficulty = row.index;
+        push(Page::Player, run.character);
         break;
-    case A::Character:
-        practice.character = row.index;
-        push(Page::Weapon, practice.weapon);
+    }
+    case A::Character: {
+        auto& run = selection();
+        if (run.character != unsigned(row.index)) run.weapon = 0;
+        run.character = row.index;
+        push(Page::Weapon, run.weapon);
         break;
-    case A::Weapon:
-        practice.weapon = row.index;
-        push(Page::Training, practice.stage == 6 ? 1 : 0);
+    }
+    case A::Weapon: choose_weapon(row.index); break;
+    case A::ChooseStage: campaign.stage = row.index; launch(); break;
+    case A::ChooseOpponent: campaign.challenge = row.index; launch(); break;
+    case A::Track:
+        switch_music(row.index, 1, w.music, w.menu.outer_scene, w.lifecycle.scene, w.savedata.options[1], 24, host);
         break;
     case A::Open:
         if (page == Page::Options) {
@@ -413,8 +456,9 @@ int MenuController::frame() {
     } else if (down & 32) {
         status.clear();
         if (page==Page::Title) {
-            if (cursor==8) return 1;
-            cursor=8;w.menu.main_selected=8;
+            if (rows[cursor].action == Action::Quit) return 1;
+            const auto quit = std::find_if(rows.begin(), rows.end(), [](const Row& r) { return r.action == Action::Quit; });
+            w.menu.main_selected = cursor = int(quit - rows.begin());
         } else back();
         sound=1;
     } else if (down & 16) {
@@ -430,7 +474,7 @@ int MenuController::frame() {
             status.clear();dirty=true;
             const int sign=(dir&5)?-1:1;
             if (page==Page::Name) move_name(sign,dir&12);
-            else if ((dir & 12) || page==Page::Player || page==Page::Weapon ||
+            else if ((dir & 12) || page==Page::Player || page==Page::Weapon || page==Page::Difficulty ||
                      page==Page::Confirm || page==Page::Overwrite || page==Page::SavePrompt) navigate(sign);
             else if (!rows.empty() && rows[cursor].enabled) adjust(sign);
             sound=2;

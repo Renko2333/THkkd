@@ -52,7 +52,6 @@ template<class Memory>OuterSceneOutcome step_outer_scene_frame(Memory& memory,Ga
    }else r.eax=memory.word(0xb3e2e8);
    out.source=0x653444;const auto old=r.eax;outer_scene_detail::add_flags(r,old,1);r.eax=old+1u;memory.word(0xb3e2e8,r.eax);
   }
-  if(actual>=10&&actual<=17){constexpr std::array<U,8> sites{{0x65331c,0x653335,0x65334e,0x653367,0x653399,0x6533b2,0x6533cb,0x653380}};out.source=sites[actual-10];draw_menu_scene_footer(2,actual==10?2u:463u,false,replay_variant,invoke);}
   out.source=0x65345a;play_menu_scene_sounds(memory,invoke);out.source=0x653466;draw_menu_scene_footer(replay_variant?534u:512u,2,true,replay_variant,invoke);
   out.source=0x65346e;memory.reconcile();services.throttle(frame);out.source=0x653473;invoke({MenuSceneApi::screen_flip,{},{},{}});
   out.source=0x65347e;const U old=memory.word(0xa87f1c);outer_scene_detail::add_flags(r,old,1);r.ecx=old+1u;memory.word(0xa87f1c,r.ecx);out.exact_registers=outer_ecx|outer_eflags;out.target=0x653290;return finish();

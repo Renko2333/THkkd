@@ -11,7 +11,6 @@ struct CombinedGameHostRefs {
 };
 struct CombinedGameHostPlatform {
  MenuScenePlatform& menu;PauseGameoverHost pause;EndingCreditsPlatform& ending;
- BossPhaseServices& failure;
 };
 class CombinedGameHost {
  class Forward final:public OuterSceneGameplayServices {
@@ -23,9 +22,9 @@ class CombinedGameHost {
  GameplayFrameWorldView world_;OuterSceneRuntime outer_;GameplayFramePresentationRegisters presentation_;
  GameplayHostContext context_;GameplayFrameRuntime<GameplayHostContext> gameplay_;
 public:
- CombinedGameHost(CombinedGameHostRefs refs,CombinedGameHostPlatform host,bool replay_variant,unsigned precision,GameMath& math,const GameStartEntryMemoryExtensions& extra={},ReplayFailureContinuationPolicy policy={}):
+ CombinedGameHost(CombinedGameHostRefs refs,CombinedGameHostPlatform host,bool replay_variant,unsigned precision,GameMath& math,const GameStartEntryMemoryExtensions& extra={}):
   refs_(refs),host_(host),variant_(replay_variant),world_(refs.game,refs.ex_vectors,refs.game.fire.fire_lock,refs.game.fire.replay_buttons,playback_,refs.game.savedata.bindings,refs.menu.logical_input),
-  outer_(refs.game,refs.gaps,refs.replay,refs.frame,refs.menu,refs.collision,refs.ending,refs.assets,refs.pause,replay_variant,precision,math,{host.menu,host.pause,host.ending,host.failure,forward_},extra,std::move(policy)),
+  outer_(refs.game,refs.gaps,refs.replay,refs.frame,refs.menu,refs.collision,refs.ending,refs.assets,refs.pause,replay_variant,precision,math,{host.menu,host.pause,host.ending,forward_},extra),
   context_(refs.game,world_,outer_.memory(),refs.frame,refs.menu,refs.collision,host.menu,math,precision,presentation_),gameplay_(refs.game,context_,presentation_){
   bind_gameplay_hud_tail(outer_.memory(),refs.hud);outer_.memory().bind(0xb3e3e0,refs.ex_vectors.data);forward_.target=&gameplay_;forward_.hud_outcome=&context_.hud_outcome;
   refs.game.fire.replay_variant=replay_variant;refs.game.boss_phase.replay_variant=replay_variant;refs.game.dialogue_context.replay_variant=replay_variant;

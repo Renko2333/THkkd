@@ -27,7 +27,7 @@ public:
     void wait_for_stage();
 private:
     enum class Page {
-        Title, Difficulty, Player, Weapon, Training, Replay, Local, Imported, Details,
+        Title, Difficulty, Player, Weapon, Stage, Opponent, Music, Training, Replay, Local, Imported, Details,
         SavePrompt, Slots, Name, Overwrite, Options, Picture, Audio, Controls, Bindings,
         Touch, Practice, Storage, Confirm, Busy
     };
@@ -36,7 +36,8 @@ private:
     static constexpr int pageRows = 13;
     struct Location { Page page; int cursor; };
     enum class Action {
-        Title, Difficulty, Character, Weapon, Open, Back, Confirm, Decline,
+        Start, Library, Music, Options, Quit, Difficulty, Character, Weapon, ChooseStage, ChooseOpponent, Track,
+        Open, Back, Confirm, Decline,
         Stage, Section, Attack, Opponent, Lives, Bombs, Power, Oxygen, Hydrogen,
         LoadReplay, OpenReplay, Watch, ExportReplay, SaveSlot, ExportSaves, ImportSaves, Assets,
         Background, Smooth, Hitbox, Display, Resolution, Prompt, Bgm, BgmVolume, SeVolume,
@@ -71,7 +72,21 @@ private:
     std::string title, status, name, confirm_text;
     HostAction confirm = HostAction::None;
     Film selected{};
-    RunSpec practice;
+    RunSpec practice, campaign;
+    GameMode mode = GameMode::Story;
+    RunSpec& selection() { return mode == GameMode::Training ? practice : campaign; }
+    struct Portrait { double x, y, scale, alpha; };
+    std::array<Portrait, 3> portraits{};
+    std::array<double, 3> weapon_x{}, weapon_alpha{};
+    double rank_position = 0, weapon_opacity = 0;
+    std::array<double, 6> card_scales{};
+    int scroll = 0, last_move = 1;
+    static constexpr int replay_index = 5;
+    void open_start(GameMode);
+    void choose_weapon(int weapon);
+    void launch();
+    void render_selection();
+    void render_music();
     RuntimeSettings original;
     std::array<std::uint32_t,5> oldGameSettings{};
     void push(Page next, int selection = 0);
@@ -82,7 +97,6 @@ private:
     void navigate(int delta);
     void adjust(int delta);
     int activate();
-    void open_title(int index);
     void set_page(Page next, int selection);
     void change_settings(bool commit);
     void read_binding(std::array<std::uint8_t,256>&, unsigned&);

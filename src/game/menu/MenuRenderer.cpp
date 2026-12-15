@@ -1,5 +1,8 @@
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
+#include "game/menu/SelectionText.hpp"
+#include "core/frontend/MenuUnlock.hpp"
+#include <cmath>
 #include "game/training/Training.hpp"
 #include <algorithm>
 
@@ -53,23 +56,66 @@ void MenuController::build() {
     const auto& s = practice;
     const auto& v = w.savedata.options;
     switch (page) {
-    case Page::Title:
-        for (int i = 0; i < 9; ++i) {
-            const int old = i == 5 ? 4 : i == 6 ? 5 : i;
-            add(A::Title, i == 4 ? "Training" : std::string(menu_start_label(old,w.savedata,true)),{},
-                (i != 1 || extra_unlocked(w.savedata,-1,-1)) && (i != 2 || omniverse_unlocked(w.savedata)), false, i);
+    case Page::Title: {
+        const bool omni = omniverse_unlocked(w.savedata);
+        add(A::Start, "Game Start", {}, true, false, int(GameMode::Story));
+        add(A::Start, "Extra Start", {}, extra_unlocked(w.savedata, -1, -1), false, int(GameMode::Extra));
+        add(A::Start, omni ? "Omniverse" : "??? Start", {}, omni, false, int(GameMode::Omniverse));
+        add(A::Start, "Practice Start", {}, true, false, int(GameMode::Practice));
+        add(A::Start, "Training", {}, true, false, int(GameMode::Training));
+        add(A::Library, "Replay");
+        add(A::Music, "Music Room");
+        add(A::Options, "Option");
+        add(A::Quit, "Quit");
+        break;
+    }
+    case Page::Difficulty: {
+        title = "Rank Select";
+        if (mode == GameMode::Extra || mode == GameMode::Omniverse) {
+            const auto rank = selection().difficulty;
+            add(A::Difficulty, ranks[rank], {}, true, false, int(rank));
+        } else {
+            for (int i = 0; i < (mode == GameMode::Training ? 6 : 4); ++i)
+                add(A::Difficulty, ranks[i], {}, true, false, i);
         }
         break;
-    case Page::Difficulty: title = "Rank Select"; for (int i = 0; i < int(std::size(ranks)); ++i) add(A::Difficulty, ranks[i], {}, true, false, i); break;
-    case Page::Player: title = "Player Select"; for (int i = 0; i < int(std::size(people)); ++i) add(A::Character, people[i], {}, true, false, i); break;
+    }
+    case Page::Player:
+        title = "Player Select";
+        for (int i = 0; i < int(std::size(people)); ++i) add(A::Character, people[i], {}, true, false, i);
+        break;
     case Page::Weapon:
         title = "Weapon Select";
-        for (int i = 0; i < int(std::size(weapons)); ++i)
-            add(A::Weapon, std::string(people[s.character]) + " " + weapons[i], {}, true, false, i);
+        for (int i = 0; i < int(std::size(weapons)); ++i) {
+            const auto character = selection().character;
+            const bool enabled = mode != GameMode::Extra || extra_unlocked(w.savedata, character, i);
+            add(A::Weapon, std::string(pilots[character].weapons[i].name), {}, enabled, false, i);
+        }
+        break;
+    case Page::Stage:
+        title = "Stage Select";
+        for (int i = 0; i < 6; ++i) {
+            const bool unlocked = menu_unlock_detail::progress_word(w.savedata, campaign.difficulty,
+                campaign.character, campaign.weapon, i) != 0;
+            add(A::ChooseStage, unlocked ? stage_name(i) : "------", {}, unlocked, false, i);
+        }
+        break;
+    case Page::Opponent:
+        title = "Enemy Select";
+        for (int i = 0; i < int(opponents.size()); ++i)
+            add(A::ChooseOpponent, std::string(opponents[i]), {}, true, false, i);
+        break;
+    case Page::Music:
+        title = "Music Room";
+        for (unsigned i = 0; i < music_notes.size(); ++i) {
+            auto label = "No. " + padded(i+1) + "  ";
+            label += music_presentation_detail::title(i);
+            add(A::Track, std::move(label), {}, true, true, int(i));
+        }
         break;
     case Page::Training: {
         title = "Training";
-        if (s.stage == 7) add(A::Opponent, "Opponent",std::string(menu_character_practice_detail::boss_text(s.challenge)),true,true);
+        if (s.stage == 7) add(A::Opponent, "Opponent",std::string(opponents[s.challenge]));
         else {
             add(A::Stage, "Stage",stage_name(s.stage),s.stage < 6);
             add(A::Section, "Section",section_name(s.section));
@@ -110,8 +156,7 @@ void MenuController::build() {
                     if (info.lastStage < 6) desc += "   " + stage_name(info.lastStage);
                     if (info.lastStage == 7) {
                         desc += "   ";
-                        desc += menu_character_practice_detail::boss_text(run.challenge);
-                        gbk = true;
+                        desc += opponents[run.challenge];
                     }
                 }
             }
@@ -130,7 +175,7 @@ void MenuController::build() {
             const auto& run = f.run;
             if (run.stage == 7) {
                 add(A::Watch, run.mode == GameMode::Training ? "Training" : "Omniverse",
-                    std::string(menu_character_practice_detail::boss_text(run.challenge)),true,true);
+                    std::string(opponents[run.challenge]));
             } else if (run.mode == GameMode::Training) {
                 auto a = run.attack ? chosen_attack(run) : Attack{0,section_name(run.section),false};
                 add(A::Watch, "Training  " + stage_name(run.stage),std::move(a.name),true,a.gbk);
@@ -219,6 +264,114 @@ void MenuController::render_name() {
     label(q,357,408,"OK",cursor==85?0xffffff:0x808080,21);
 }
 
+void MenuController::render_selection() {
+    auto& q = host.render_queue;
+    const auto& art = w.assets;
+    const auto& run = selection();
+    const auto ease = [](double& value, double target, double rate = .1) {
+        value += (target - value) * rate;
+        if (std::abs(target - value) < .001) value = target;
+    };
+    const auto blend = [&](int mode, double opacity) {
+        q.set_blend(mode, std::clamp(int(opacity * 255 + .5), 0, 255));
+    };
+    const auto& fonts = art.fonts;
+    const auto text = [&](int x, int y, std::string_view t, unsigned color, int font) {
+        label(q, x, y, t, color, 16, false, fonts[font]);
+    };
+    std::string_view subtitle;
+    switch (page) {
+    case Page::Difficulty: subtitle = "去哪里游泳？"; break;
+    case Page::Player: subtitle = "谁要游泳？"; break;
+    case Page::Weapon: subtitle = "拿什么去？"; break;
+    case Page::Stage: subtitle = "哪一关？"; break;
+    default: subtitle = "对手是谁？"; break;
+    }
+    if (page == Page::Difficulty) {
+        ease(rank_position, cursor);
+        for (int i = 0; i < int(rows.size()); ++i) {
+            ease(card_scales[i], i == cursor ? 1. : .4);
+            const float y = float(260 + (i - rank_position) * 128);
+            if (y < -115 || y > 595) continue;
+            q.set_blend(2, 255);
+            q.draw_rota_graph_f(320, y, card_scales[i], 0, art.difficulties[rows[i].index], 0, 0);
+        }
+    } else {
+        const bool selecting = page == Page::Player;
+        const bool weapons = page == Page::Weapon;
+        const unsigned character = selecting ? unsigned(cursor) : run.character;
+        const auto& pilot = pilots[character];
+        const bool locked = mode == GameMode::Extra && !extra_unlocked(w.savedata, character, -1);
+        q.set_blend(2, 255);
+        q.draw_rota_graph_f(512, 34, .2, 0, art.difficulties[run.difficulty], 0, 0);
+        q.set_blend(0, 255);
+        text(238, 50, pilot.name, locked ? 0x7f6700 : 0xffcf00, 3);
+        text(192, 98, pilot.ability, locked ? 0x7f7f6f : 0xffffdf, 4);
+        text(192, 118, pilot.bonus, locked ? 0x7f7f6f : 0xffffdf, 4);
+        ease(weapon_opacity, weapons ? 1. : 0., .2);
+        for (int i = 0; i < 3; ++i) {
+            const bool active = weapons && cursor == i;
+            ease(weapon_x[i], active ? 250. : 320., .2);
+            ease(weapon_alpha[i], active ? 1. : 0., .2);
+            if (!weapons && !weapon_opacity) continue;
+            const auto& weapon = pilot.weapons[i];
+            const auto x = int(weapon_x[i]), y = 170 + i * 100;
+            const bool available = mode != GameMode::Extra || extra_unlocked(w.savedata, character, i);
+            blend(1, weapon_opacity);
+            text(x, y, weapon.name, active && available ? 0x80ffff : 0x408080, 3);
+            if (weapon_alpha[i] > 0) {
+                blend(1, weapon_alpha[i]);
+                text(x, y+40, weapon.shot, available ? 0xdfffff : 0x6f8080, 4);
+                text(x, y+60, weapon.spell, available ? 0xdfffff : 0x6f8080, 4);
+            }
+        }
+        for (unsigned i = 0; i < 3; ++i) {
+            const unsigned slot = i == 2 ? 0 : (last_move > 0 ? i+1 : 2-i);
+            const auto which = (character + slot) % 3;
+            auto& pose = portraits[which];
+            ease(pose.x, slot == 0 ? (selecting ? 320 : 116) : slot == 1 ? 480 : 160);
+            ease(pose.y, slot ? 375 : 320);
+            ease(pose.scale, (slot ? .6 : 1.) * (which == 2 ? 1.15 : 1.));
+            ease(pose.alpha, selecting || slot == 0 ? 1. : 0.);
+            if (pose.alpha <= 0) continue;
+            blend(1, pose.alpha);
+            q.draw_rota_graph_f(float(pose.x), float(pose.y), pose.scale, 0, art.playerPortraits[which][0], 1, 0);
+        }
+        if (!selecting && !weapons) {
+            const bool omni = page == Page::Opponent;
+            q.set_blend(1, 165);
+            q.draw_box(241, 144, 590, 454, 0x04051a);
+            q.set_blend(0, 255);
+            for (int i = 0; i < int(rows.size()); ++i) {
+                const auto& row = rows[i];
+                const auto color = !row.enabled ? 0x706b80 : cursor == i ? 0xffcf00 : 0xb9b5cf;
+                label(q, omni ? 285 : 350, 172+i*(omni ? 32 : 44), row.key, color, 22);
+            }
+        }
+    }
+    q.set_blend(2, 255);
+    text(20, 30, subtitle, 0x00ff00, 2);
+    text(10, 10, title, 0x600000, 1);
+    q.set_blend(0, 255);
+}
+
+void MenuController::render_music() {
+    auto& q = host.render_queue;
+    q.set_blend(2, 255);
+    label(q, 10, 10, title, 0xc1415c, 30, false, w.assets.fonts[1]);
+    q.set_blend(0, 255);
+    for (int i = scroll; i < scroll+10; ++i) {
+        const auto& row = rows[i];
+        const auto ink = cursor == i ? 0xffff80 : i == int(w.music.current_track) ? 0x80ffff : 0xa9a4be;
+        label(q, cursor == i ? 60 : 64, 90+(i-scroll)*22, row.key, ink, 16, row.gbk);
+    }
+    const auto track = w.music.current_track;
+    if (track < music_notes.size()) {
+        label(q, 68, 336, music_presentation_detail::title(track), 0xffffff, 18, true);
+        label(q, 68, 370, music_notes[track], 0xffffff, 16);
+    }
+}
+
 void MenuController::draw() {
     auto& q = host.render_queue;
     q.begin_frame();
@@ -229,36 +382,20 @@ void MenuController::draw() {
         q.draw_box(0,0,640,480,0x07051c);
     }
     if (page == Page::Title) render_title();
+    else if (page == Page::Difficulty || page == Page::Player || page == Page::Weapon ||
+             page == Page::Stage || page == Page::Opponent) render_selection();
+    else if (page == Page::Music) render_music();
     else {
         q.set_blend(2,255);
         label(q,10,10,title,0xc1415c,30,false,w.scene.assets.help_fonts[0]);
         q.set_blend(0,255);
-        if (page == Page::Difficulty) {
-            q.set_blend(2,255);
-            q.draw_rota_graph_f(413,240,.46,0,w.menu.card_graphs[cursor],1,0);
-            q.set_blend(0,255);
-        } else if (page == Page::Player || page == Page::Weapon) {
-            const unsigned character = page == Page::Player ? unsigned(cursor) : practice.character;
-            const auto graph = character ? w.scene.selection.other_character_graphs[character-1] : w.menu.title_graph;
-            q.set_blend(2,255);
-            q.draw_rota_graph_f(456,286,.92,0,graph,1,0);
-            q.set_blend(0,255);
-            using menu_character_practice_detail::character_text;
-            const auto entry = page == Page::Player ? 3u : unsigned(cursor);
-            label(q,42,328,character_text(character,entry,0),0x80ffff,22,true);
-            for (unsigned line=1;line<=2;++line) {
-                const auto detail = entry == 3 ? character_text(character,entry+line,0) : character_text(character,entry,line);
-                label(q,42,350+line*22,detail,0xffffdf,16,true);
-            }
-        }
         if (page == Page::Name) render_name();
         else {
             const bool list = page == Page::Local || page == Page::Imported || page == Page::Slots;
             const bool train = page == Page::Training;
             const int count = int(rows.size()), spacing = list ? 28 : count > 9 ? 32 : count > 7 ? 38 : 40;
             const int first = list ? cursor / pageRows * pageRows : 0;
-            const bool choosing = page == Page::Player || page == Page::Weapon;
-            const int top = list ? 68 : page == Page::Details ? 144 : choosing ? 141 : train ? 84 : 252-count*spacing/2;
+            const int top = list ? 68 : page == Page::Details ? 144 : train ? 84 : 252-count*spacing/2;
             if (page == Page::Details) {
                 const auto& info = selected.info;
                 label(q,98,73,player_name(info),0xffcf00,24,true);
@@ -290,7 +427,7 @@ void MenuController::draw() {
                     continue;
                 }
                 const bool detail = page == Page::Details && !row.value.empty();
-                label(q,list?46:train||detail?76:choosing||page==Page::Difficulty?52:132,y,row.key,ink,list?19:count>9?21:24,list);
+                label(q,list?46:train||detail?76:132,y,row.key,ink,list?19:count>9?21:24,list);
                 if (!row.value.empty()) {
                     const int x = list ? 267 : train ? 228 : detail ? 300 : 375;
                     const int width = 614-x;

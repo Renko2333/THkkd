@@ -39,21 +39,6 @@ struct MenuScenePlatform {
  virtual MenuScenePlatformResult invoke(const MenuSceneRequest& request,MenuReplayFormatMemory* local_stack=nullptr)=0;
  virtual SaveIO& savedata_io()=0;
 };
-enum class MenuSceneInputRestoreRule {shifted_popad};
-struct MenuSceneInputRegisterTransfer {
- std::uint32_t entry=0xb4241d,return_instruction=0xb424a5,scene=0,phase=0,binding=0,mode=0,bitmap=0,leaf_value=0;
- MenuSceneInputRestoreRule restore_rule=MenuSceneInputRestoreRule::shifted_popad;
-};
-enum class MenuSceneOutcomeKind {completed,gameplay_ready,exit_requested,unhandled_scene,startup_transfer,memory_fault,input_transfer,platform_output_fault,format_fault,input_register_transfer};
-struct MenuSceneOutcome {
- MenuSceneOutcomeKind kind=MenuSceneOutcomeKind::completed;
- std::uint32_t entry_scene=0,scene=0,outer_frame=0,last_ecx=0,target=0,fault_address=0,fault_bytes=0;
- bool write_fault=false;
- GameStartEntryOutcome startup;
- MenuReplaySaveOutcome replay_save;
- MenuSceneInputRegisterTransfer input_register_transfer;
- std::vector<MenuReplayWrite> partial_stack_writes;
-};
 struct MenuSceneInputTransfer {std::uint32_t target=0,binding=0,source=0;};
 struct MenuScenePlatformOutputFault {MenuSceneApi api;std::uint32_t index=0,required=0;};
 }

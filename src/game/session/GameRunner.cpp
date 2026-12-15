@@ -90,32 +90,8 @@ int GameRunner::step() {
         return impl_->menu->frame();
     }
     if (scene == 10 || scene == 16 || impl_->menu->busy()) return impl_->menu->frame();
-    if (scene == 99) {
-        RunSpec spec;
-        spec.difficulty = w.menu.difficulty;
-        spec.character = w.resources.character;
-        spec.weapon = w.scene.selection.weapon;
-        spec.stage = w.resources.stage;
-        spec.challenge = spec.stage == 7 ? w.scene.selection.practice_selected : 0;
-        spec.mode = spec.stage == 7 ? GameMode::Omniverse : spec.stage == 6 ? GameMode::Extra :
-                    w.menu.game_mode ? GameMode::Practice : GameMode::Story;
-        spec.matchless = spec.mode == GameMode::Practice && w.savedata.options[0];
-        reset_input();
-        if (!run.record(spec)) { error_ = run.error(); return -1; }
-        return 0;
-    }
     const bool paused = scene == 100 && w.lifecycle.scene != 0;
-    auto step_menu = [&]() {
-        auto& keys = direct_input().keys;
-        const auto escape = keys[1], cancel = keys[45];
-        if (escape || (direct_input().pad_state & (1u << logical[7]))) keys[45] = 1;
-        keys[1] = 0;
-        auto result = impl_->game->step();
-        keys[1] = escape;
-        keys[45] = cancel;
-        return result;
-    };
-    auto result = scene >= 11 && scene <= 17 ? step_menu() : impl_->game->step();
+    auto result = impl_->game->step();
     if (result.kind == OuterSceneOutcomeKind::exit_requested) return 1;
     if (result.kind != OuterSceneOutcomeKind::completed) {
         error_ = "Unsupported game boundary at " + std::to_string(result.source);

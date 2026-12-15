@@ -62,7 +62,7 @@ void MenuController::completed(std::string message, std::string replay) {
     if (!message.empty()) {status=std::move(message);return;}
     if (replay.empty()) return;
     if (!thkkd::UserData::is_replay(replay)) {status="录像路径无效";return;}
-    home(5);
+    home(replay_index);
     scan();
     auto slot = std::find_if(local.begin(),local.end(),[&](const Film& f){return f.path==replay;});
     if (slot != local.end()) {
@@ -90,7 +90,7 @@ void MenuController::finish_job(std::string message) {
     if (!trail.empty()) {
         const auto dest=trail.back();trail.pop_back();
         set_page(dest.page,dest.cursor);
-    } else home(5);
+    } else home(replay_index);
     scan();
     if (page==Page::Details) selected.info=describe_replay(from_root(selected.path));
     status=std::move(message);

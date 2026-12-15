@@ -68,7 +68,7 @@ public:
     int input_count(U binding) const {
         if (!world_.replay.mode) return static_cast<int>(physical_input_count(binding));
         const auto bit = binding == 11 ? 7u : binding;
-        return (world_.fire.replay_buttons >> bit) & 1u;
+        return (world_.input.recorded >> bit) & 1u;
     }
     U text_width(U font, std::string_view text) { return backend_.textWidth(font, text); }
     U platform_random(U maximum) override;

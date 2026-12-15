@@ -10,7 +10,7 @@ namespace kaikeidou::omniverse_timeline_detail {
 using namespace extended;
 struct Engine{
  OmniverseTimelineState& s;Random& random;RandomPrecision precision;GameMath& math;OmniverseTimelineServices& services;
- PlayerShotFireInput& input;const std::array<std::uint32_t,9>& bindings;const PlayerShotFireContext& fire;std::uint32_t boss;ExtendedMath m;
+ const BattleInput& input;std::uint32_t boss;ExtendedMath m;
  StageState& t(){return s.stage;}std::uint32_t frame(){return t().frame;}std::int64_t signed_frame(){return signedWord(frame());}
  std::uint32_t& integer(unsigned i){return s.stage.integers[i];}std::uint64_t& real(unsigned i){return s.stage.reals[i];}
  std::uint32_t character(){return s.stage.character;}
@@ -23,7 +23,7 @@ struct Engine{
  Effect& effect_view(std::uint32_t i){return i==0xffffffffu?s.runtime.effect_prefix:s.effects.effects[i];}
  Number cosine(std::uint64_t a){return extended::cosine(math,a);}Number sine(std::uint64_t a){return extended::sine(math,a);}
  Number rnd(double a){return random.real_number(crt_sse2::bits(a),precision);}std::uint32_t random_integer(std::uint32_t n){return random.integer_bits(n,precision,true);}
- std::uint32_t read(unsigned i){return omniverse_timeline_input(bindings[i],fire,input);}
+
  void reset(std::uint32_t n){t().frame=n;}
  void begin(std::uint32_t kind,std::uint32_t track,double target_y){if(frame()==1){if(s.player.continues==0)services.music(track,1);boss=static_cast<std::uint32_t>(services.allocate_boss(kind));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-30.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(target_y);}else if(frame()==10)services.begin_boss_effect();else if(frame()==60){t().subphase=1;reset(0xffffffffu);}}
  void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}

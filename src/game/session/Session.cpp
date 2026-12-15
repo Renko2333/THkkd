@@ -7,7 +7,7 @@ namespace kaikeidou {
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
     : host(world, root, backend, queue, input), gameplay(world, host, input, tape.inputs) {
-    world.fire.replay_variant = world.boss_phase.replay_variant = world.dialogue_context.replay_variant = true;
+    world.boss_phase.replay_variant = true;
     world.music.current_track = ~0u;
 }
 
@@ -46,7 +46,7 @@ bool GameSession::fail(const char* error) {
 void GameSession::reset_progress() {
     world_.replay.cursor = 0;
     world_.replay.ended = false;
-    world_.fire.replay_buttons = 0;
+    world_.input = {};
     world_.stage.scene = 0;
     world_.stage.scene_phase = 0;
     world_.stage.scene_selection = 0;
@@ -83,11 +83,11 @@ bool GameSession::init(unsigned stage) {
     life.difficulty = s.difficulty;
     life.character = s.character;
     world_.options_context = {s.character, s.weapon};
-    world_.fire.options = world_.options_context;
-    world_.fire.fire_binding = world_.savedata.bindings[4];
-    world_.fire.slow_binding = world_.savedata.bindings[6];
-    world_.fire.fire_lock = 0;
-    world_.fire.replay_mode = playing();
+
+
+
+
+
     world_.scene.title.replay_mode = playing();
     life.index = stage;
     life.practice = practice;
@@ -185,7 +185,7 @@ bool GameSession::restore_start(bool restart) {
         return false;
     host_.music.restore(p.music, p.position.music != 0);
     checkpoint::restore(world_, p);
-    world_.fire.fire_lock = world_.dialogue.fields.line;
+
     world_.resources.part = world_.stage.part;
     if (p.stage == 1 && world_.resources.integers[0] >= 2) host_.delete_graph(world_.resources.handles[2], 0);
     if (world_.title.active && p.stage < stage_title_paths.size()) {

@@ -34,7 +34,7 @@ bool GameSession::simulate() {
     auto& context = runtime_->gameplay;
     execute_gameplay_frame(context);
     if (!playing())
-        tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.fire.replay_buttons);
+        tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.input.recorded);
     ++w.replay.cursor;
     ++w.stage.frame;
     if (w.stage.scene && training() && state() == SessionState::Defeated) {

@@ -90,7 +90,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
     if (!(world.stage.scene == 1u && world.stage.practice == 0u)) {
         if (tint != 255u) q.set_bright(tint, tint, tint);
         drawRearEffects(world, q);
-        ShotPainter(world, q).paint(host);
+        ShotPainter(world, q).paint();
         drawItems(world, q, motion, continuous);
 
         drawEnemies(world, q, motion, continuous);
@@ -110,7 +110,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
         drawFrontEffects(world, q);
         if (tint != 255u) q.set_bright(254, 254, 254);
 
-        if (host.input_count(world.savedata.bindings[6]) > 0 ||
+        if (world.input.down(BattleKey::Focus) ||
             (host.always_hitbox && !world.stage.scene && world.player.state != 1)) {
             const double sx = crt_sse2::real(world.shake.x);
             const double sy = crt_sse2::real(world.shake.y);

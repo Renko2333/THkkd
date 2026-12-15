@@ -28,7 +28,7 @@ struct Engine{
     const std::uint32_t& character;
     Random& random;RandomPrecision precision;GameMath& math;ExBossLateTimelineServices& services;
     ItemPool& items;BossPresentationContext& presentation;StageResourceContext& background;EffectShake& shake;Stage6RuntimeContext& runtime;
-    PlayerShotFireInput& input;const std::array<std::uint32_t,5>& bindings;const PlayerShotFireContext& fire;
+    const BattleInput& input;
     std::uint32_t boss;PreciseMath m;
     Enemy& enemy_at(std::uint32_t slot){ return stageEnemy(enemies,context,slot); }
     Enemy& enemy(){ return enemy_at(boss); }

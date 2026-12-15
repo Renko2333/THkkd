@@ -68,7 +68,7 @@ public:
     void persist_spell_records(const SaveData& data) override { store_spell_records(data, *this); }
     void dialog(U mode) override {
         initialize_dialogue(game.dialogue, mode);
-        game.fire.fire_lock = game.dialogue.fields.line;
+
     }
     void award_stage_clear() override {
         kaikeidou::award_stage_clear(game.player, game.savedata,
@@ -109,7 +109,7 @@ public:
     std::int32_t set_volume(U volume, U handle) override { return platform.set_volume(volume, handle); }
     std::int32_t play_sound(U handle, U type, U top) override { return platform.play_sound(handle, type, top); }
     void music(U track, U mode) override { platform.play_track(track, mode); }
-    U read_counter(U binding) override { return platform.physical_input_count(binding); }
+
     void drop_items() override { drop_death_items(game.items, game.player, game.stage.character, math, precision); }
     void effect(U kind, U ink, Q x, Q y) override {
         allocate_effect(game.effects, game.projectiles.sound_triggers, {kind, ink, x, y});

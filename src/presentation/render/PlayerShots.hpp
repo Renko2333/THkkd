@@ -119,10 +119,10 @@ public:
           ticks(world.player.animationTicks), character(world.stage.character),
           weapon(world.options_context.weapon) {}
 
-    void paint(const GameHost& host) const {
+    void paint() const {
         for (const auto& shot : world.shots.common)
             if (static_cast<int>(shot.active) > 0) draw(shot.position, 1, 0, world.assets.primaryShots[character]);
-        const auto firing = [&] { return !world.dialogue.fields.line && host.input_count(world.fire.fire_binding); };
+        const auto firing = [&] { return !world.dialogue.fields.line && world.input.down(BattleKey::Shoot); };
         switch (loadout(character, weapon)) {
         case Loadout::ReimuA:
         case Loadout::MarisaA: weaponShots(40, 1, false); break;
@@ -137,7 +137,7 @@ public:
             if (firing()) lasers();
             break;
         case Loadout::SanaeA:
-            return threeColors(firing() && !host.input_count(world.fire.slow_binding) && world.player.power >= 100);
+            return threeColors(firing() && !world.input.down(BattleKey::Focus) && world.player.power >= 100);
         case Loadout::SanaeB: return rings(firing());
         case Loadout::SanaeC: spinningShots(); break;
         }

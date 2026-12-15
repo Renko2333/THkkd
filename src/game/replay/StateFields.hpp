@@ -121,7 +121,7 @@ template <class IO, class State> void stage(IO& io, State& w) {
         }
     auto& music = w.music.banner;
     io(music.ticks, music.x, music.track);
-    io(w.fire.replay_buttons, w.stage.scene_phase, w.stage.scene_selection, w.menu.timer);
+    io(w.input.recorded, w.stage.scene_phase, w.stage.scene_selection, w.menu.timer);
 }
 template <bool Training, class IO, class State> void fields(IO& io, State& w, std::uint32_t& cursor) {
     io(cursor);

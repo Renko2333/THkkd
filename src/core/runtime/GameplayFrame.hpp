@@ -153,15 +153,12 @@ template<class C>void begin_pixel_frame(C&,...){ }
 // Context以引用提供下列状态和服务，与菜单/暂停使用相同生产对象。
 template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_context){
     auto& state=frame_context.state;
-    auto& firing=frame_context.firing;
     auto& stage=state->stage;
     auto& random=frame_context.random;
     auto& precision=frame_context.precision;
     auto& player_services=frame_context.player_services;
-    auto& replay_world=frame_context.replay_world;
     auto& boss_world=frame_context.boss_world;
     auto& math=frame_context.math;
-    auto& fire_input=frame_context.fire_input;
     auto& death_services=frame_context.death_services;
     auto& resource_world=frame_context.resource_world;
     auto& services=frame_context.services;
@@ -179,29 +176,23 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
     auto& ex_control_services=frame_context.ex_control_services;
     auto& omni_context=frame_context.omni_context;
     auto& ex_heavy_services=frame_context.ex_heavy_services;
-    auto& midboss_input=frame_context.midboss_input;
-    auto& item_input=frame_context.item_input;
     auto& presentation_world=frame_context.presentation_world;
     auto& title_resources=frame_context.title_resources;
 
 
-        firing.fire_lock=frame_context.current_line;
         auto& player = state->player;
         auto& bubbleRadius = state->projectiles.secondary[0].targetRadius;
         kaikeidou::update_player_lifecycle(player, stage, bubbleRadius, random, precision, player_services);
         frame_context.move_player();
-        kaikeidou::OptionsMotionInput options_input;
-        options_input.bindings = {{frame_context.bindings[0], frame_context.bindings[1], frame_context.bindings[3], frame_context.bindings[6]}};
-        options_input.logical_input = frame_context.counters;
-        if(replay_world) for(std::uint32_t i=0;i<options_input.logical_input.size();++i)
-            options_input.logical_input[i]=fire_input.read_counter(i);
-        kaikeidou::update_player_options(state->options, player, state->options_context, options_input, static_cast<unsigned>(precision), math);
+        auto& input = frame_context.controls;
+        const bool locked = frame_context.current_line!=0;
+        kaikeidou::update_player_options(state->options, player, state->options_context, input, static_cast<unsigned>(precision), math);
         kaikeidou::update_player_shots(state->shots, state->options, state->enemies, state->options_context, precision, math,
             boss_world ? &state->boss_stage.enemy_prefix : nullptr,&player);
-        kaikeidou::fire_player_shots(state->shots, player, state->options, state->enemies, firing, frame_context.replay_counter, state->projectiles.sound_triggers, math, precision);
+        kaikeidou::fire_player_shots(state->shots, player, state->options, state->enemies, state->options_context, locked, input, state->projectiles.sound_triggers, math, precision);
         if(action_world) {
-            kaikeidou::update_player_bombs(player,state->bombs,frame_context.bindings[5],stage.flash,firing,state->boss_phase,
-                state->protection,state->enemies,state->shake,random,frame_context.replay_counter,math,static_cast<unsigned>(precision));
+            kaikeidou::update_player_bombs(player,state->bombs,locked,stage.flash,state->options_context,state->boss_phase,
+                state->protection,state->enemies,state->shake,random,input,math,static_cast<unsigned>(precision));
 
         }
 
@@ -246,26 +237,26 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         else if (full_six_world && stage.index==5 && (stage.part==2||stage.part==3))
             kaikeidou::stage6_boss_segment(stage, state->enemies, state->projectiles, state->effects, state->items, player, state->boss_phase, state->boss_allocation, state->protection, state->boss_stage, state->runtime, state->resources, stage.character, random, precision, math, death_services);
         else if (full_six_world && stage.index==6 && stage.part==0)
-            kaikeidou::ex_first_segment(stage, state->enemies, state->projectiles, state->boss_stage, random, precision, math, services, fire_input, {{frame_context.bindings[0],frame_context.bindings[1],frame_context.bindings[2],frame_context.bindings[3],frame_context.bindings[6]}}, firing);
+            kaikeidou::ex_first_segment(stage, state->enemies, state->projectiles, state->boss_stage, random, precision, math, services, input);
         else if (full_six_world && stage.index==6 && stage.part==1)
             kaikeidou::ex_midboss_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_stage, random, precision, math, death_services);
         else if (full_six_world && stage.index==6 && stage.part==2)
             kaikeidou::ex_third_segment(stage, state->enemies, state->projectiles, state->boss_stage, random, precision, math);
         else if (full_six_world && stage.index==6 && stage.part==3 && stage.subphase<=8)
-            kaikeidou::ex_boss_early_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_allocation, state->protection, state->boss_stage, stage.character, random, precision, math, ex_boss_services, fire_input, {{frame_context.bindings[0],frame_context.bindings[1],frame_context.bindings[2],frame_context.bindings[3],frame_context.bindings[6]}}, firing);
+            kaikeidou::ex_boss_early_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_allocation, state->protection, state->boss_stage, stage.character, random, precision, math, ex_boss_services, input);
         else if (full_six_world && stage.index==6 && stage.part==3 && stage.subphase<=15){
             if(!ex_world)THKKD_THROW((std::runtime_error("EX middle stage requires 71-region drawing protocol")));
             kaikeidou::ex_boss_middle_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_allocation, state->protection, state->boss_stage, stage.character, random, precision, math, ex_middle_services, state->ex_vectors, state->runtime.effect_prefix);
         }
         else if (full_six_world && stage.index==6 && stage.part==3 && stage.subphase<=25){
             if(!ex_world)THKKD_THROW((std::runtime_error("EX late stage requires 71-region drawing protocol")));
-            kaikeidou::ex_boss_late_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_allocation, state->protection, state->boss_stage, stage.character, random, precision, math, ex_late_services, state->items, state->boss_presentation, state->resources, state->shake, state->runtime, fire_input, {{frame_context.bindings[0],frame_context.bindings[1],frame_context.bindings[2],frame_context.bindings[3],frame_context.bindings[6]}}, firing);
+            kaikeidou::ex_boss_late_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_allocation, state->protection, state->boss_stage, stage.character, random, precision, math, ex_late_services, state->items, state->boss_presentation, state->resources, state->shake, state->runtime, input);
         }
         else if (omniverse_world && stage.index==7){
             kaikeidou::OmniverseTimelineState omni_state{stage,state->enemies,state->projectiles,state->effects,player,
                 state->options,state->shots,state->items,state->boss_phase,state->boss_allocation,
                 state->protection,state->boss_stage,state->boss_presentation,state->runtime,state->shake};
-            kaikeidou::update_omniverse_timeline(omni_state,random,precision,math,omni_services,fire_input,frame_context.bindings,firing);
+            kaikeidou::update_omniverse_timeline(omni_state,random,precision,math,omni_services,input);
             stage.scene_phase=state->boss_stage.enemy_prefix.transition.phase;
             stage.scene_selection=state->boss_stage.enemy_prefix.transition.selection;
         }
@@ -276,7 +267,6 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         else if (dialogue_world && stage.part==3) kaikeidou::stage1_boss_segment(stage, state->enemies, state->projectiles, state->effects, player, state->boss_phase, state->boss_stage, random, math, precision, death_services);
         else THKKD_THROW((std::runtime_error("Stage segment remains to be recovered")));
 
-        firing.fire_lock=frame_context.current_line;
         for (auto& enemy : state->enemies.enemies) if (enemy.active == 1) {
             if (enemy.behavior == 0) {}
             else if (enemy.behavior == 1)
@@ -372,7 +362,7 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             else if(full_six_world && enemy.behavior>=99 && enemy.behavior<=103)
                 kaikeidou::update_stage6_first_enemy(enemy.behavior,enemy,state->projectiles,player,stage,random,precision,math);
             else if(full_six_world && enemy.behavior>=106 && enemy.behavior<=108)
-                kaikeidou::update_stage6_midboss_enemy(enemy.behavior,enemy,state->projectiles,player,stage,state->boss_allocation,state->protection,frame_context.bindings[6],midboss_input,random,precision,math);
+                kaikeidou::update_stage6_midboss_enemy(enemy.behavior,enemy,state->projectiles,player,stage,state->boss_allocation,state->protection,input.down(BattleKey::Focus),random,precision,math);
             else if(full_six_world && enemy.behavior>=109 && enemy.behavior<=113)
                 kaikeidou::update_stage6_boss_early_enemy(enemy.behavior,enemy,state->projectiles,state->effects,player,
                     stage,random,precision,math,death_services);
@@ -488,11 +478,10 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         });
 
 
-        if(action_world) kaikeidou::hit_player_bombs(state->bombs,player,firing,state->enemies,state->projectiles,enemy_services,math,static_cast<unsigned>(precision));
+        if(action_world) kaikeidou::hit_player_bombs(state->bombs,player,state->options_context,state->enemies,state->projectiles,enemy_services,math,static_cast<unsigned>(precision));
         kaikeidou::hit_player_shots(state->shots, state->options, state->enemies, player,
-            firing, stage.boss_state, fire_input, enemy_services, precision,
+            state->options_context, frame_context.current_line != 0, stage.boss_state, input, enemy_services, precision,
             boss_world ? &state->boss_stage.enemy_prefix : nullptr);
-        frame_context.buttons = firing.replay_buttons;
         kaikeidou::update_player_collision(player,state->enemies,state->projectiles,stage,state->savedata.options[0]!=0,static_cast<unsigned>(precision));
         kaikeidou::update_item_pickup(state->items, player, state->options,stage,state->options_context.weapon,bubbleRadius,state->projectiles.sound_triggers,precision);
         kaikeidou::update_effect_frame(state->effects, state->shake, random, precision);
@@ -501,7 +490,7 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             kaikeidou::update_boss_timer(b.boss_phase,b.stage,b.protection,b.boss_presentation,death_services,static_cast<unsigned>(precision));
 
         }
-        kaikeidou::update_item_motion(state->items, player, {frame_context.bindings[6]}, item_input, math, precision);
+        kaikeidou::update_item_motion(state->items, player, input.down(BattleKey::Focus), math, precision);
         if(presentation_world)kaikeidou::update_stage_title(state->title,stage.index,title_resources);
         if(resource_world) {
             death_services.sync_background();
@@ -520,16 +509,9 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
                 kaikeidou::update_projectile_presentation(state->projectiles,random,precision,true);
         }
         if(dialogue_world) {
-            auto& context=frame_context.dialogue_context;
-            context.character=stage.character;context.stage=stage.index;context.scene=stage.scene;
-            context.subphase=stage.subphase;context.game_frame=stage.frame;
-            context.confirm_binding=frame_context.bindings[4];context.skip_binding=frame_context.bindings[8];
-            context.replay_variant=state->boss_phase.replay_variant;context.replay_mode=state->boss_phase.replay_mode;
-            context.replay_buttons=frame_context.buttons;
-            kaikeidou::dialogue::update(state->dialogue,context,state->enemies,state->boss_stage.enemy_prefix,
+            kaikeidou::dialogue::update(state->dialogue,input,state->enemies,state->boss_stage.enemy_prefix,
                 state->boss_allocation,state->projectiles,player,death_services,static_cast<unsigned>(precision),stage,state->items,random,math);
-            stage.subphase=context.subphase;stage.frame=context.game_frame;
-            frame_context.current_line=state->dialogue.fields.line;frame_context.buttons=context.replay_buttons;
+            frame_context.current_line=state->dialogue.fields.line;
         }
         if(dialogue_world)kaikeidou::update_stage_clear_presentation(player);
         if(presentation_world)kaikeidou::update_music_presentation(state->music,static_cast<unsigned>(precision));

@@ -9,7 +9,7 @@
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/player/PlayerLifecycle.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
-#include "core/player/PlayerShotFireContext.hpp"
+#include "simulation/BattleInput.hpp"
 #include "core/player/PlayerShotPools.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/shared/EffectUpdate.hpp"
@@ -28,7 +28,4 @@ struct OmniverseTimelineServices:StageBossServices{
  virtual void return_to_title(bool replay_variant)=0;virtual void initialize_title_visuals()=0;
 
 };
-inline std::uint32_t omniverse_timeline_input(std::uint32_t binding,const PlayerShotFireContext& fire,PlayerShotFireInput& input){
- if(fire.replay_variant&&fire.replay_mode){const auto bit=binding==11?7u:binding;return bit<32?((fire.replay_buttons>>bit)&1u):0u;}return input.read_counter(binding);
-}
 }

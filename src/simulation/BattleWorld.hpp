@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/BattleInput.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/player/ItemPool.hpp"
@@ -28,9 +29,8 @@ struct BattleWorld {
     OptionsContext options_context;
     PlayerShotPools shots;
     PlayerBombPool bombs;
-    PlayerShotFireContext fire;
+    BattleInput input;
     DialogueState dialogue;
-    DialogueContext dialogue_context;
     StageState stage;
     BossAllocationContext boss_allocation;
     BossPhaseContext boss_phase;

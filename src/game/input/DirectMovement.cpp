@@ -1,3 +1,4 @@
+#include "simulation/BattleInput.hpp"
 #include "game/input/DirectMovement.hpp"
 
 namespace kaikeidou {
@@ -39,14 +40,17 @@ bool apply_direct_movement(DirectMotionState& motion, std::uint64_t& x, std::uin
 }
 
 void move_player(DirectMotionState& motion, PlayerState& player, std::array<std::uint32_t, 16>& counters,
-                 const std::array<std::uint32_t, 9>& bindings, std::uint32_t& buttons,
+                 const std::array<std::uint32_t, 9>& bindings, BattleInput& controls,
                  const std::vector<std::uint8_t>& samples, std::uint32_t cursor, bool playback) {
+    auto& buttons = controls.recorded;
     MovementInput input;
     if (playback) {
         buttons = samples[cursor];
+        controls.buttons = buttons;
         input = replay_movement(buttons);
     } else {
         input = live_movement(counters, bindings, buttons);
+        sampleActions(controls, counters, bindings);
     }
 
     const auto previous = player.position;
@@ -65,12 +69,16 @@ void move_player(DirectMotionState& motion, PlayerState& player, std::array<std:
         direction_from_delta(real_quad(at.x) - real_quad(previous.x), real_quad(at.y) - real_quad(previous.y));
     if (!(buttons & 6u) && (dir.left || dir.right)) {
         counters[bindings[dir.left ? 0 : 1]] = 1;
-        buttons |= dir.left ? 2u : 4u;
+        const auto movement = dir.left ? 2u : 4u;
+        controls.buttons |= movement;
+        buttons |= movement;
         faceMovement(player, dir.left, dir.right);
     }
     if (!(buttons & 9u) && (dir.up || dir.down)) {
         counters[bindings[dir.up ? 2 : 3]] = 1;
-        buttons |= dir.up ? 8u : 1u;
+        const auto movement = dir.up ? 8u : 1u;
+        controls.buttons |= movement;
+        buttons |= movement;
     }
 }
 

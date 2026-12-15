@@ -69,7 +69,7 @@ inline std::uint32_t word(const GameState& w, std::uint32_t address) {
     case 0xb43110: return w.replay.cursor;
     case 0xb4310c: return w.replay.mode;
     case 0xb43a08: return w.replay.count;
-    case 0xb43108: return w.fire.replay_buttons;
+    case 0xb43108: return w.input.recorded;
     case 0xa74c08: return w.random.cursor();
     case 0xb3e2ec: return w.stage.index;
     case 0xb3e2e8: return w.stage.frame;

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/BattleInput.hpp"
 #include "simulation/dialogue/Animation.hpp"
 #include "simulation/dialogue/Scenes.hpp"
 #include "core/shared/DialogueContext.hpp"
@@ -79,7 +80,7 @@ inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState
     }
 }
 
-inline bool animate(DialogueState& state, DialogueContext& context, unsigned precision) {
+inline bool animate(DialogueState& state, StageState& context, unsigned precision) {
     using crt_sse2::bits;
     using crt_sse2::real;
     auto& f = state.fields;
@@ -89,7 +90,7 @@ inline bool animate(DialogueState& state, DialogueContext& context, unsigned pre
             (f.opponents[0] != keep && real(f.right[0].x) > 584.0)) {
             f.line = 0;
             ++context.subphase;
-            context.game_frame = 0;
+            context.frame = 0;
         }
         return false;
     }
@@ -116,15 +117,15 @@ inline bool animate(DialogueState& state, DialogueContext& context, unsigned pre
     return true;
 }
 
-inline void update(DialogueState& state, DialogueContext& context, EnemyPool& enemies, Enemy& prefix,
+inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, Enemy& prefix,
                    BossAllocationContext& allocation, ProjectilePools& projectiles, const PlayerState& player,
                    DialogueServices& services, unsigned precision, StageState& parameters, ItemPool& items,
                    Random& random, GameMath& math) {
     using crt_sse2::bits;
     auto& f = state.fields;
-    if (!f.line || !animate(state, context, precision)) return;
-    const auto character = context.character;
-    const auto& line = dialogue::line(f.mode, character, f.line, context.scene);
+    if (!f.line || !animate(state, parameters, precision)) return;
+    const auto character = parameters.character;
+    const auto& line = dialogue::line(f.mode, character, f.line, parameters.scene);
     show(state, line);
     if (line.cue == Cue::Bubble) {
         const auto number = f.line;
@@ -210,20 +211,8 @@ inline void update(DialogueState& state, DialogueContext& context, EnemyPool& en
         state.titleTicks = 400;
         state.titleOpacity = 0;
     }
-    if (!context.scene && !f.wait) {
-        bool advance = false;
-        if (context.replay_variant) {
-            const auto counter = services.read_counter(context.skip_binding);
-            if (context.replay_mode)
-                advance = ((context.replay_buttons >> 6) & 1) != 0;
-            else {
-                context.replay_buttons |= counter == 1 ? 64u : 0u;
-                advance = counter == 1;
-            }
-        } else
-            advance = services.read_counter(context.confirm_binding) == 1 ||
-                      services.read_counter(context.skip_binding) != 0;
-        if (advance) {
+    if (!parameters.scene && !f.wait) {
+        if (input.record(BattleKey::Advance)) {
             ++f.line;
             f.elapsed = 0;
         } else

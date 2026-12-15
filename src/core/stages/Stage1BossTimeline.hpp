@@ -5,7 +5,6 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/shared/EffectPool.hpp"
@@ -19,8 +18,7 @@ inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
 }
 inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,
-    BossStageContext& context,StagePatternContext& extra,
-    Random& random,GameMath& math,RandomPrecision precision,StageBossServices& services){
+    BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageBossServices& services){
     using namespace binary_float;using namespace stage1_boss_detail;
     const auto bits=static_cast<unsigned>(precision);const auto boss=phase.boss_index;
     const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return slot==0xffffffffu?context.enemy_prefix:enemies.enemies[slot];};
@@ -73,7 +71,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         if(frame()<34){
             if(stage.frame==1)services.begin_boss_effect();
             else if(stage.frame==12)transition(enemy.position.x,enemy.position.y);
-            else if(stage.frame==33){set_frame(pick({{229,179,79,51,0,0}}));ints[0]=0;services.configure_phase(0,30,extra.boss_hp_multiplier*11000u,0xfffffff6u);enemy.behavior = 14;enemy.age = 40;enemy.animation = 0;}
+            else if(stage.frame==33){set_frame(pick({{229,179,79,51,0,0}}));ints[0]=0;services.configure_phase(0,30,stage.bossHpMultiplier*11000u,0xfffffff6u);enemy.behavior = 14;enemy.age = 40;enemy.animation = 0;}
         }else{
             if(remainder<8||(remainder>13&&remainder<22))wave(remainder,false);
             if(remainder==signed_word(pick({{148,112,26,8,0,0}}))&&++ints[0]==2){
@@ -89,16 +87,16 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     }
     case 2:
         if(stage.frame==32){
-            spell_name(context.spell_name.data(),0,stage.difficulty);services.configure_phase(1,40,extra.boss_hp_multiplier*9500u,3);
+            spell_name(context.spell_name.data(),0,stage.difficulty);services.configure_phase(1,40,stage.bossHpMultiplier*9500u,3);
             enemy.age = 0;enemy.parameters.counters[0] = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(90.0);enemy.behavior = 22;
-            ints[4]=10;stage.pattern_integer_5=pick({{20,20,32,32,0,0}})+1;extra.integers_6_to_19[0]=pick({{40,30,19,16,0,0}});extra.integers_6_to_19[1]=pick({{8,8,8,8,0,0}});
-            extra.real_4=real_pick({{c(2.0),c(2.0),c(2.5),c(2.5),0,0}});for(unsigned i=10;i<20;++i)extra.integers_6_to_19[i-6]=0;
+            ints[4]=10;stage.integers[5]=pick({{20,20,32,32,0,0}})+1;stage.integers[6]=pick({{40,30,19,16,0,0}});stage.integers[7]=pick({{8,8,8,8,0,0}});
+            stage.reals[4]=real_pick({{c(2.0),c(2.0),c(2.5),c(2.5),0,0}});for(unsigned i=10;i<20;++i)stage.integers[i]=0;
         }else if(stage.frame==80){enemy_at(phase.boss_index).parameters.values[0] = c(24.0);enemy.parameters.values[1] = c(60.0);}
         else if(frame()>137){
-            if(frame()%signed_word(extra.integers_6_to_19[0])==0){extra.integers_6_to_19[ints[4]-6]=stage.pattern_integer_5;extra.reals_10_to_19[ints[4]-10]=to_binary64(multiply(random.real_number(c(3840.0),precision),n(0.1),bits));if(++ints[4]==20)ints[4]=10;}
-            for(unsigned i=10;i<20;++i){auto& count=extra.integers_6_to_19[i-6];if(count&&signed_word(--count)%signed_word(extra.integers_6_to_19[1])==0){
+            if(frame()%signed_word(stage.integers[6])==0){stage.integers[ints[4]]=stage.integers[5];stage.reals[ints[4]]=to_binary64(multiply(random.real_number(c(3840.0),precision),n(0.1),bits));if(++ints[4]==20)ints[4]=10;}
+            for(unsigned i=10;i<20;++i){auto& count=stage.integers[i];if(count&&signed_word(--count)%signed_word(stage.integers[7])==0){
                 const auto slot=allocate_projectile(projectiles,{9,0,{{0,128,255}},2,255,1,41});if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                bullet.position.x = extra.reals_10_to_19[i-10];bullet.position.y = c(4.0);bullet.velocity.y = extra.real_4;bullet.behavior = 18;
+                bullet.position.x = stage.reals[i];bullet.position.y = c(4.0);bullet.velocity.y = stage.reals[4];bullet.behavior = 18;
             }}
             const auto cycle=signed_word(stage.frame-138)%signed_word(pick({{350,300,228,210,0,0}}));
             if(stage.frame==138){enemy.age = 0;enemy.parameters.values[0] = c(24.0);enemy.parameters.values[1] = c(60.0);}
@@ -117,7 +115,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         const auto remainder=signed_word(stage.frame-40)%signed_word(pick({{195,155,87,64,0,0}}));
         if(stage.frame==1){enemy.behavior = 14;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(140.0);}
         else if(stage.frame==60)transition(c(192.0),c(140.0));
-        else if(stage.frame==100){set_frame(pick({{194,154,86,63,0,0}})+40);ints[4]=0;ints[3]=0xffffffe2u;services.configure_phase(0,30,extra.boss_hp_multiplier*11000u,0xfffffff6u);enemy.age = 40;enemy.behavior = 14;enemy.parameters.values[0] = enemy.position.x;enemy.parameters.values[1] = enemy.position.y;enemy.animation = 0;}
+        else if(stage.frame==100){set_frame(pick({{194,154,86,63,0,0}})+40);ints[4]=0;ints[3]=0xffffffe2u;services.configure_phase(0,30,stage.bossHpMultiplier*11000u,0xfffffff6u);enemy.age = 40;enemy.behavior = 14;enemy.parameters.values[0] = enemy.position.x;enemy.parameters.values[1] = enemy.position.y;enemy.animation = 0;}
         else if(frame()>100){
             if(remainder<8||(remainder>13&&remainder<22))wave(remainder,true);
             if(remainder==signed_word(pick({{118,102,26,8,0,0}}))&&++ints[4]==2){ints[4]=0;enemy.age = 0;enemy.parameters.values[0] = to_binary64(sub(add(random.real_number(c(100.0),precision),n(192.0),bits),n(50.0)));enemy.parameters.values[1] = to_binary64(sub(add(random.real_number(c(60.0),precision),n(140.0),bits),n(30.0)));}

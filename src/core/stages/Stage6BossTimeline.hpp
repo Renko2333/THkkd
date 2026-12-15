@@ -9,8 +9,6 @@
 #include "core/stages/Stage6BossTimelineColoredEffect.hpp"
 #include "core/stages/Stage6BossTimelineEmitter.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
@@ -24,13 +22,13 @@
 namespace kaikeidou {
 inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,ItemPool& items,
  const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,
- BossStageContext& context,StagePatternContext& extra,Stage3BossTimelineContext& extended,Stage6RuntimeContext& runtime,
+ BossStageContext& context,Stage6RuntimeContext& runtime,
  StageResourceContext& background,const std::uint32_t& character,Random& random,RandomPrecision precision,GameMath& math,Stage6BossTimelineServices& services){
  using namespace stage6_boss_timeline_detail;using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const Arithmetic m{bits};auto boss=phase.boss_index;
  const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return slot==0xffffffffu?context.enemy_prefix:enemies.enemies.at(slot);};const auto enemy=[&]()->Enemy&{return enemy_at(boss);};
  const auto c=[](double value){return crt_sse2::bits(value);};const auto frame=[&](){return signed_word(stage.frame);};
- const auto integer=[&](unsigned i)->std::uint32_t&{if(i<5)return stage.integers[i];if(i==5)return stage.pattern_integer_5;return extra.integers_6_to_19.at(i-6);};
- const auto real_slot=[&](unsigned i)->std::uint64_t&{if(i<2)return stage.reals[i];if(i<4)return context.extra_reals[i-2];if(i==4)return extra.real_4;if(i<10)return extended.reals_5_to_9[i-5];if(i<20)return extra.reals_10_to_19[i-10];return extended.reals_20_to_29.at(i-20);};
+ const auto integer=[&](unsigned i)->std::uint32_t&{return stage.integers[i];};
+ const auto real_slot=[&](unsigned i)->std::uint64_t&{return stage.reals[i];};
  const auto pick=[&](std::array<std::uint32_t,6> values){return stage6_boss_timeline_pick_integer(stage.difficulty,values);};const auto real=[&](std::array<std::uint64_t,6> values){return stage6_boss_timeline_pick_real(stage.difficulty,values);};const auto who=[&](std::array<std::uint32_t,3> values){return stage6_boss_timeline_pick_character(character,values);};
  const auto q=[&](std::uint64_t offset){return m.q(offset);};const auto put=[&](std::uint64_t& offset,Number value){offset = m.store(value);};
  const auto rnd=[&](double maximum){return random.real_number(c(maximum),precision);};const auto rndi=[&](std::uint32_t maximum){return random.integer_bits(maximum,precision,true);};
@@ -46,12 +44,12 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){stage6_boss_timeline_emit(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player,stage,random,precision,math);};
  switch(stage.subphase){
  case 0:stage6_boss_timeline_ease_real(background.reals[4],c(150.0),c(60.0),bits);if(stage.frame==300)services.dialog(12);(void)random.real_number(0,precision);break;
- case 1:if(stage.frame==1){move(80.0);services.begin_boss_effect();}else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(80.0);integer(0)=0;integer(1)=120;integer(2)=pick({{11,7,9,7,0,0}});integer(4)=pick({{13,11,11,11,0,0}});integer(3)=pick({{220,210,200,190,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.5),c(2.6),0,0}});services.configure_phase(0,40,extra.boss_hp_multiplier*15000u,0xfffffff6u);enemy().behavior = 109u+(signed_word(stage.difficulty)>1?1u:0u);enemy().parameters.counters[0] = 1;}break;
+ case 1:if(stage.frame==1){move(80.0);services.begin_boss_effect();}else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(80.0);integer(0)=0;integer(1)=120;integer(2)=pick({{11,7,9,7,0,0}});integer(4)=pick({{13,11,11,11,0,0}});integer(3)=pick({{220,210,200,190,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.5),c(2.6),0,0}});services.configure_phase(0,40,stage.bossHpMultiplier*15000u,0xfffffff6u);enemy().behavior = 109u+(signed_word(stage.difficulty)>1?1u:0u);enemy().parameters.counters[0] = 1;}break;
 
  case 3:{
   const auto ribbon=[&](std::uint32_t direction,double divisor,double factor,double angle,bool red){const auto index=allocate_projectile(projectiles,{18,0,red?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},2,255,0,41});if(index==-1)return;auto& b=bullet(static_cast<std::uint32_t>(index));b.counters[0] = direction;b.values[0] = m.store(m.sub(m.c(224.0),q(enemy().position.y)));b.values[1] = c(divisor);b.values[2] = 0;const auto value=real({{c(0.7),c(0.8),0x3ff0000000000000ull,0x3ff0000000000000ull,0,0}});b.values[3] = m.store(m.mul(m.q(value),m.c(factor)));b.values[4] = c(angle);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 94;b.clearProtected = 1;};
   if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = m.store(m.i(pick({{100,100,100,224,0,0}})));}
-  else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = m.store(m.i(pick({{100,100,100,224,0,0}})));integer(0)=0;integer(1)=120;integer(2)=pick({{15,13,7,7,0,0}});integer(3)=pick({{19,15,13,13,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.7),c(2.7),0,0}});services.configure_phase(0,45,extra.boss_hp_multiplier*15000u,0xfffffff6u);}
+  else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = m.store(m.i(pick({{100,100,100,224,0,0}})));integer(0)=0;integer(1)=120;integer(2)=pick({{15,13,7,7,0,0}});integer(3)=pick({{19,15,13,13,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.7),c(2.7),0,0}});services.configure_phase(0,45,stage.bossHpMultiplier*15000u,0xfffffff6u);}
   else if(stage.frame==100){effect({{0,0,255}});mark();}
   else if(stage.frame==140){if(stage.difficulty==3){ribbon(1,190.0,0.021,0.0,false);ribbon(1,190.0,0.021,angle::pi,false);}else ribbon(1,190.0,0.021,-angle::halfPi,false);enemy().animation = 0;}
   else if(stage.frame==200)enemy().parameters.values[1] = c(100.0);
@@ -59,14 +57,14 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   else if(stage.frame==400){ribbon(0xffffffffu,90.0,-0.033,-angle::halfPi,true);enemy().animation = 0;}break;}
  case 5:{
   if(stage.frame==1)move(224.0);
-  else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(224.0);integer(2)=pick({{7,5,3,3,0,0}});integer(3)=pick({{8,7,5,4,0,0}});integer(4)=1;integer(5)=pick({{23,25,27,29,0,0}});real_slot(0)=c(2.8);real_slot(1)=real({{c(0.942),c(0.942),c(0.942),c(0.942),0,0}});services.configure_phase(0,60,extra.boss_hp_multiplier*18000u,0xfffffff6u);}
+  else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(224.0);integer(2)=pick({{7,5,3,3,0,0}});integer(3)=pick({{8,7,5,4,0,0}});integer(4)=1;integer(5)=pick({{23,25,27,29,0,0}});real_slot(0)=c(2.8);real_slot(1)=real({{c(0.942),c(0.942),c(0.942),c(0.942),0,0}});services.configure_phase(0,60,stage.bossHpMultiplier*18000u,0xfffffff6u);}
   if(frame()>=90){if(remainder(stage.frame,300)==90){integer(0)=340;integer(1)=integer(0)+60u;integer(4)=1u-integer(4);effect(integer(4)==0?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,0,0}});mark();}
    else if(remainder(stage.frame,300)==130){const bool vertical=integer(4)!=0;for(unsigned side=0;side<2;++side){const auto index=allocate_projectile(projectiles,{18,0,vertical?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},2,255,0,41});if(index==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(index));b.counters[0] = vertical?1u:0u;b.values[0] = c(vertical?192.0:side==0?292.0:92.0);b.values[1] = c(vertical?(side==0?324.0:124.0):224.0);b.values[2] = m.store(m.mul(rnd(6283.0),m.c(0.001)));const auto sign=rndi(1);const auto value=m.mul(rnd(100.0),m.c(0.0005));const auto turn=m.store(sign?m.add(value,m.c(0.111)):m.sub(m.c(-0.111),value));b.values[3] = turn;if(vertical)b.values[4] = m.store(m.mul(m.q(real_slot(0)),m.c(side==0?1.18:0.83)));else b.values[4] = real_slot(0);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 95;b.clearProtected = 1;}enemy().animation = 0;}
    --integer(0);--integer(1);
   }break;}
  case 7:{
   if(stage.frame==1)move(130.0);
-  else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(130.0);integer(0)=0;integer(1)=140;integer(2)=pick({{15,15,9,7,0,0}});integer(3)=pick({{19,19,13,11,0,0}});real_slot(0)=real({{c(2.3),c(2.6),c(3.4),c(3.6),0,0}});real_slot(1)=c(4.7123889803847);real_slot(2)=0;real_slot(3)=0;services.configure_phase(0,60,extra.boss_hp_multiplier*13000u,0xfffffff6u);}
+  else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(130.0);integer(0)=0;integer(1)=140;integer(2)=pick({{15,15,9,7,0,0}});integer(3)=pick({{19,19,13,11,0,0}});real_slot(0)=real({{c(2.3),c(2.6),c(3.4),c(3.6),0,0}});real_slot(1)=c(4.7123889803847);real_slot(2)=0;real_slot(3)=0;services.configure_phase(0,60,stage.bossHpMultiplier*13000u,0xfffffff6u);}
   else if(stage.frame==90){effect({{0,0,255}});mark();}
   else if(stage.frame==120)effect({{255,0,0}});
   else if(stage.frame==160){for(unsigned side=0;side<2;++side){const auto index=allocate_projectile(projectiles,{18,0,side==0?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,0,0}},2,255,0,41});if(index==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(index));b.counters[0] = side==0?1u:0xffffffffu;b.values[0] = c(-angle::halfPi);b.values[1] = side==0?0:c(angle::pi);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 97;b.clearProtected = 1;}enemy().animation = 0;}
@@ -76,7 +74,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
  case 2:{
   if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(120.0);enemy().parameters.values[2] = c(40.0);enemy().parameters.values[3] = c(40.0);}
-  else if(stage.frame==100){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c5fc8);break;case 1:copy_name(context.spell_name,name_6c5fe4);break;case 2:copy_name(context.spell_name,name_6c6000);break;case 3:copy_name(context.spell_name,name_b410be,2);break;}services.configure_phase(1,60,extra.boss_hp_multiplier*13000u,94);integer(0)=pick({{16,14,12,10,0,0}});integer(1)=pick({{6,8,10,12,0,0}});real_slot(0)=m.store(m.i(pick({{260,280,300,320,0,0}})));real_slot(1)=real({{c(2.7),c(3.0),c(3.3),c(3.4),0,0}});}
+  else if(stage.frame==100){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c5fc8);break;case 1:copy_name(context.spell_name,name_6c5fe4);break;case 2:copy_name(context.spell_name,name_6c6000);break;case 3:copy_name(context.spell_name,name_b410be,2);break;}services.configure_phase(1,60,stage.bossHpMultiplier*13000u,94);integer(0)=pick({{16,14,12,10,0,0}});integer(1)=pick({{6,8,10,12,0,0}});real_slot(0)=m.store(m.i(pick({{260,280,300,320,0,0}})));real_slot(1)=real({{c(2.7),c(3.0),c(3.3),c(3.4),0,0}});}
   else if(stage.frame==160){effect({{255,255,255}});mark();}
   if(frame()>=200){if(stage.frame==200)enemy().animation = 0;
    if(remainder(stage.frame,integer(0))==0){std::uint64_t x,y;for(;;){x=m.store(rnd(384.0));y=m.store(random.real_number(real_slot(0),precision));const auto dx=m.store(m.sub(m.q(player.position.x),m.q(x))),dy=m.store(m.sub(m.q(player.position.y),m.q(y)));const auto squared=m.store(m.add(m.mul(m.q(dx),m.q(dx)),m.mul(m.q(dy),m.q(dy))));if(greater(finite_square_root(squared,bits),m.c(140.0)))break;}
@@ -89,7 +87,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
  case 4:{
   if(stage.frame==1){move(100.0);integer(9)=stage.frame;}
-  else if(stage.frame==100){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c602c);break;case 1:copy_name(context.spell_name,name_6c6044);break;case 2:copy_name(context.spell_name,name_6c605c);break;case 3:copy_name(context.spell_name,name_6c6074);break;}services.configure_phase(1,60,extra.boss_hp_multiplier*14000u,98);integer(0)=0;integer(1)=pick({{15,20,20,25,0,0}});integer(2)=pick({{9,15,10,12,0,0}});}
+  else if(stage.frame==100){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c602c);break;case 1:copy_name(context.spell_name,name_6c6044);break;case 2:copy_name(context.spell_name,name_6c605c);break;case 3:copy_name(context.spell_name,name_6c6074);break;}services.configure_phase(1,60,stage.bossHpMultiplier*14000u,98);integer(0)=0;integer(1)=pick({{15,20,20,25,0,0}});integer(2)=pick({{9,15,10,12,0,0}});}
   if(frame()>=200){const bool high=signed_word(stage.difficulty)>1;const auto cycle=remainder(integer(9),high?600u:400u);
    if(integer(0)==0){if(cycle==200||(player_shot_hit_detail::count_visible(enemies)==1&&player.bombTicks==0)){integer(0)=1;effect({{255,255,255}});integer(9)=200;mark();}}
    else{const auto old_counter=integer(0)++;if(old_counter==40){integer(0)=0;const auto y=enemy().position.y,x=enemy().position.x;const auto effect_index=static_cast<std::uint32_t>(colored(1,high?100u:120u,112,x,y));
@@ -104,7 +102,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
  case 6:{
   if(stage.frame==1)move(60.0);
-  else if(stage.frame==100){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c608c);break;case 1:copy_name(context.spell_name,name_6c60ac);break;case 2:copy_name(context.spell_name,name_6c60cc);break;case 3:copy_name(context.spell_name,name_6c60f0);break;}services.configure_phase(1,60,extra.boss_hp_multiplier*16000u,102);real_slot(0)=0x3ff0000000000000ull;real_slot(1)=0;}
+  else if(stage.frame==100){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c608c);break;case 1:copy_name(context.spell_name,name_6c60ac);break;case 2:copy_name(context.spell_name,name_6c60cc);break;case 3:copy_name(context.spell_name,name_6c60f0);break;}services.configure_phase(1,60,stage.bossHpMultiplier*16000u,102);real_slot(0)=0x3ff0000000000000ull;real_slot(1)=0;}
   else if(stage.frame==160){effect({{0,0,255}});mark();}
   if(frame()>=200){const auto mode=stage.difficulty;real_slot(0)=m.store(m.add(m.q(real_slot(0)),m.c(mode<=1?0.006:0.01)));if(mode>2)real_slot(1)=m.store(m.add(m.q(real_slot(1)),m.c(0.007)));
    auto angle=m.store(m.sub(m.q(real_slot(0)),m.c(1.0)));auto sine=math.sine(angle);put(enemy().position.x,m.add(m.mul(sine,m.c(mode<=1?120.0:80.0)),m.c(192.0)));angle=m.store(m.mul(m.sub(m.q(real_slot(0)),m.c(1.0)),m.c(2.3)));sine=math.sine(angle);put(enemy().position.y,m.add(m.mul(sine,m.c(20.0)),m.c(60.0)));

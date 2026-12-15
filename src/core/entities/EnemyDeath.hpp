@@ -132,7 +132,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                 ProjectileEmission emission;
                 emission.allocation = {kind < 3 ? 4u : kind - 3u, 0, colors[kind], kind == 5 ? 2u : 0u, 255, 1, 41};
                 emission.x = enemy.position.x; emission.y = enemy.position.y;
-                emission.count = kind < 3 ? stage.integers[2] : (kind == 3 ? stage.integers[3] : (kind == 4 ? stage.integers[4] : stage.pattern_integer_5));
+                emission.count = kind < 3 ? stage.integers[2] : (kind == 3 ? stage.integers[3] : (kind == 4 ? stage.integers[4] : stage.integers[5]));
                 emission.spacing = spacing[kind]; emission.speed = stage.reals[0];
                 emit_projectiles(projectiles, emission, player.position.x, player.position.y, stage, random, precision, math);
             }
@@ -141,8 +141,8 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
         return;
     }
     if (stage.index == 6 && stage.part == 3 && stage.subphase == 22) {
-        ++stage.pattern_integer_5;
-        if (stage.pattern_integer_5 == 3) {
+        ++stage.integers[5];
+        if (stage.integers[5] == 3) {
             for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].behavior = 0;
             for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].contactDisabled = 1;
             for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].animation = 0;

@@ -4,7 +4,6 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage2BossArithmetic.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
@@ -24,7 +23,7 @@ inline void orbit_step(Projectile& p,GameMath& math,unsigned bits){
 }
 }
 inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    const StageState& parameters,const BossStageContext& stage,GameMath& math,RandomPrecision precision){
+    const StageState& parameters,GameMath& math,RandomPrecision precision){
     using namespace binary_float;using stage2_midboss_detail::subtract;using stage2_midboss_detail::signed_word;const auto bits=static_cast<unsigned>(precision);auto& p=pool.bullets[index];
     const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     const auto move=[&](double factor=0.0,std::uint64_t speed=0,bool local=false){
@@ -49,7 +48,7 @@ inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t in
     case 30:{
         if(age<0)return;const auto remainder=static_cast<std::uint32_t>(age%100);const bool first=remainder<=49;
         auto time=integer(remainder);if(!first)time=subtract(time,c(50.0),bits);
-        const auto speed=to_binary64(add(divide(binary64(p.speed),subtract(c(10.0),multiply(time,binary64(stage.extra_reals[0]),bits),bits),bits),multiply(integer(p.age),c(0.03),bits),bits));
+        const auto speed=to_binary64(add(divide(binary64(p.speed),subtract(c(10.0),multiply(time,binary64(parameters.reals[2]),bits),bits),bits),multiply(integer(p.age),c(0.03),bits),bits));
         bend();p.values[1] = to_binary64(first?add(binary64(p.values[1]),binary64(p.values[2]),bits):subtract(binary64(p.values[1]),binary64(p.values[2]),bits));move(0.0,speed,true);cull();return;
     }
     case 31:{

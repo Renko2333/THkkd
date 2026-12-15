@@ -1,5 +1,6 @@
 // 原弹57..64；动态参数EA、分配自别名、随机调用顺序及x87中间落点按原指令保留。
 #pragma once
+#include "core/stages/Stage4BossEarlyArithmetic.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -7,17 +8,12 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    std::uint64_t px,std::uint64_t py,const StageState& p,BossStageContext& boss,const StagePatternContext& extra,
-    const Stage3BossTimelineContext& final,const Stage4PatternContext& stage4,const std::uint32_t& integer5,
-    Random& random,RandomPrecision precision,GameMath& math){
+    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
     using namespace stage4_boss_final_detail;const Arithmetic m{{static_cast<unsigned>(precision)}};auto& b=pool.bullets[index];
 
     const auto age=[&](){return signed_word(b.age);};
     const auto colors=[&](){
-        const auto blue=integer_address(0xa78588u+b.counters[1]*40u,p,extra,stage4,integer5);
-        const auto green=integer_address(0xa78584u+b.counters[1]*40u,p,extra,stage4,integer5);
-        const auto red=integer_address(0xa78580u+b.counters[1]*40u,p,extra,stage4,integer5);
-        return std::array<std::uint32_t,3>{{red,green,blue}};
+        return stage4_boss_early_detail::color(p,b.counters[1]);
     };
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,
         std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,
@@ -49,16 +45,17 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         return;
     }
     if(behavior==58){
-        if(signed_word(b.counters[1])>=0){
+        const auto rotation=signed_word(b.counters[1]);
+        if(rotation>=0){
             const auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.c(192.0)));
             const auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.q(b.values[1])),m.c(224.0)));
-            const auto increment=real_address(0xa87dc0u+b.counters[1]*8u,p,boss,extra,final);b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(increment)));
+            const auto increment=p.reals[rotation];b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(increment)));
         }else{
             const auto cosine=m.store(math.cosine(b.values[0]));const auto radius_x=math.cosine(b.values[2]);
             b.position.x = m.store(m.add(m.mul(m.add(m.mul(radius_x,m.c(32.0)),m.q(b.values[1])),m.q(cosine)),m.c(192.0)));
             const auto sine=m.store(math.sine(b.values[0]));const auto radius_y=math.cosine(b.values[2]);
             b.position.y = m.store(m.add(m.mul(m.add(m.mul(radius_y,m.c(32.0)),m.q(b.values[1])),m.q(sine)),m.c(224.0)));
-            const auto increment=m.q(real_address(0xa87db8u+(0u-b.counters[1])*8u,p,boss,extra,final));
+            const auto increment=m.q(p.reals[-rotation-1]);
             b.values[0] = m.store(m.add(m.add(increment,increment),m.q(b.values[0])));b.values[2] = m.store(m.add(m.q(b.values[2]),m.c(0.015)));
         }
         if(b.age==700)remove_projectile(pool,index,100);
@@ -79,9 +76,9 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
             const auto speed=p.reals[1];const auto spacing=m.store(m.mul(random.real_number(crt_sse2::bits(300.0),precision),m.c(0.01)));
             const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?2u:3u,spacing,speed,angle,0,configuration,0);
         }else if(b.counters[0]==1){
-            const auto angle=boss.extra_reals[0];const auto speed=first?m.store(m.add(m.q(p.reals[1]),m.c(0.2))):p.reals[1];
+            const auto angle=p.reals[2];const auto speed=first?m.store(m.add(m.q(p.reals[1]),m.c(0.2))):p.reals[1];
             const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?5u:6u,crt_sse2::bits(first?1.2566370614359201:1.0471975511966),speed,angle,1,configuration,0);
-            boss.extra_reals[0]=m.store(m.add(m.q(boss.extra_reals[0]),m.c(0.111)));
+            p.reals[2]=m.store(m.add(m.q(p.reals[2]),m.c(0.111)));
         }else{
             const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));const auto speed=p.reals[1];
             const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?4u:5u,crt_sse2::bits(first?angle::halfPi:1.2566370614359201),speed,angle,1,configuration,0);
@@ -120,8 +117,8 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
             if(remainder(b.age,20)==0){
                 b.values[2] = m.store(m.mul(m.q(b.values[2]),m.c(-1.0)));
                 const auto phase=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));
-                for(std::uint32_t i=0;signed_word(i)<signed_word(integer5);++i){
-                    const auto angle=m.store(m.add(m.mul(m.div(m.c(angle::twoPi),m.i(integer5)),m.i(i)),m.q(phase)));
+                for(std::uint32_t i=0;signed_word(i)<signed_word(p.integers[5]);++i){
+                    const auto angle=m.store(m.add(m.mul(m.div(m.c(angle::twoPi),m.i(p.integers[5])),m.i(i)),m.q(phase)));
                     const auto direction=m.store(m.add(m.q(angle),m.q(b.values[2])));const auto speed=m.store(m.add(m.q(p.reals[0]),m.q(b.values[3])));
                     const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.q(b.values[1])),m.q(b.position.y)));
                     const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.q(b.values[1])),m.q(b.position.x)));
@@ -129,7 +126,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
                 }
                 b.values[1] = m.store(m.add(m.q(b.values[1]),m.c(24.0)));b.values[3] = m.store(m.add(m.q(b.values[3]),m.c(0.2)));
             }
-            if(b.age==200)b.age = extra.integers_6_to_19[0];
+            if(b.age==200)b.age = p.integers[6];
         }
         return;
     }

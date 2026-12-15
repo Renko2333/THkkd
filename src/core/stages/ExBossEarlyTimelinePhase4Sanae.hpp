@@ -4,7 +4,7 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_sanae(){
     if(stage.frame==1)target(120.0,30.0);
-    else if(stage.frame==160){ex_boss_early_timeline_name(context.spell_name,0x6c5ce8);services.configure_phase(1,60,extra.boss_hp_multiplier*20000u,130);}
+    else if(stage.frame==160){ex_boss_early_timeline_name(context.spell_name,0x6c5ce8);services.configure_phase(1,60,stage.bossHpMultiplier*20000u,130);}
     else if(stage.frame==260){real(0)=0;real(1)=crt_sse2::bits(-75.0);real(2)=m.store(m.mul(random.real_number(crt_sse2::bits(360.0),precision),m.c(0.1)));real(3)=0;real(4)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(80.0),precision),m.c(0.1)),m.c(-2.0)));costume(3);}
     if(frame()<290)return;
     integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,270));

@@ -10,10 +10,10 @@
 #include "core/stages/ExBossEarlyTimelinePhase8.hpp"
 namespace kaikeidou {
 inline void ex_boss_early_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
-    StagePatternContext& extra,Stage3BossTimelineContext& extended,const std::uint32_t& character,
+    const std::uint32_t& character,
     Random& random,RandomPrecision precision,GameMath& math,ExBossEarlyTimelineServices& services,PlayerShotFireInput& input,
     const std::array<std::uint32_t,5>& bindings,const PlayerShotFireContext& fire){
-    ex_boss_early_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,context,extra,extended,character,random,precision,math,services,input,bindings,fire,phase.boss_index,{{static_cast<unsigned>(precision)}}};
+    ex_boss_early_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,context,character,random,precision,math,services,input,bindings,fire,phase.boss_index,{{static_cast<unsigned>(precision)}}};
     switch(stage.subphase){
     case 0:e.phase0();break;case 1:e.normals(1);break;case 2:e.phase2();break;case 3:e.normals(3);break;case 4:e.phase4();break;
     case 5:e.normals(5);break;case 6:e.phase6();break;case 7:e.phase7();break;case 8:e.phase8();break;

@@ -14,7 +14,7 @@ inline void Engine::phase11_sanae(){
         }
     };
     if(stage.frame==1)target(120.0,30.0);
-    else if(stage.frame==80){ex_boss_middle_timeline_name(context.spell_name,0x6c5dec);services.configure_phase(1,90,extra.boss_hp_multiplier*20000u,139);}
+    else if(stage.frame==80){ex_boss_middle_timeline_name(context.spell_name,0x6c5dec);services.configure_phase(1,90,stage.bossHpMultiplier*20000u,139);}
     else if(stage.frame==180){effect(12,{{0,0,255}});costume(3);}
     else if(stage.frame==220){aim();real(1)=crt_sse2::bits(1.6);real(2)=crt_sse2::bits(3.9415926535898);real(3)=crt_sse2::bits(296.0);integer(0)=0xffffffffu;shape(0);}
     else if(stage.frame==230)effect(12,{{0,255,0}});

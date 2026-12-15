@@ -8,14 +8,13 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/math/GameMath.hpp"
 namespace kaikeidou {
 inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
- BossPresentationContext& presentation,const StagePatternContext& extra,StageResourceContext& background,
+ BossPresentationContext& presentation,StageResourceContext& background,
  GameMath& math,StageBossServices& services,unsigned precision){
  using namespace stage5_midboss_timeline_detail;const Arithmetic m{{precision}};
  {
@@ -46,7 +45,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    allocate_effect(effects,pool.sound_triggers,{12,color,x,y});allocation.opacity=255;
    enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
   }else if(stage.frame==81){
-   services.configure_phase(0,30,extra.boss_hp_multiplier*12000u,0xfffffff6u);enemy().parameters.counters[0] = 1;
+   services.configure_phase(0,30,stage.bossHpMultiplier*12000u,0xfffffff6u);enemy().parameters.counters[0] = 1;
    enemy().parameters.counters[1] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{22,22,14,12,0,0}});
    enemy().parameters.counters[2] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{28,28,20,14,0,0}});
    enemy().parameters.values[0] = crt_sse2::bits(-angle::halfPi);enemy().parameters.values[1] = crt_sse2::bits(-angle::halfPi);

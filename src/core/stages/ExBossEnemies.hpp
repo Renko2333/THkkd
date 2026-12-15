@@ -2,7 +2,6 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -12,8 +11,7 @@
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
-    ProjectilePools& pool,PlayerState& player,StageState& p,BossStageContext& context,
-    const EnemyDamageContext& protection,Random& random,RandomPrecision precision,GameMath& math,ExBossEnemyServices& services){
+    ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,GameMath& math,ExBossEnemyServices& services){
     using namespace ex_boss_enemies_detail;
     const Arithmetic m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];

@@ -5,7 +5,6 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
@@ -14,19 +13,17 @@
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/math/GameMath.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
 #include "core/stages/Stage5BossTimelineArithmetic.hpp"
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 namespace kaikeidou {
 inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
  const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,
- BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,StagePatternContext& extra,
- Stage3BossTimelineContext& extended,StageResourceContext& background,Random& random,
+ BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,StageResourceContext& background,Random& random,
  RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
  (void)platform;using namespace stage5_boss_timeline_detail;using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const Arithmetic m{bits};auto boss=phase.boss_index;const auto route=stage.subphase;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto q=[&](std::uint64_t off){return m.q(off);};const auto put=[&](std::uint64_t& off,Number n){off = m.store(n);};
- const auto real_slot=[&](unsigned i)->std::uint64_t&{if(i<2)return stage.reals[i];if(i<4)return context.extra_reals[i-2];if(i==4)return extra.real_4;if(i<10)return extended.reals_5_to_9[i-5];if(i<20)return extra.reals_10_to_19[i-10];return extended.reals_20_to_29.at(i-20);};
+ const auto real_slot=[&](unsigned i)->std::uint64_t&{return stage.reals[i];};
  const auto pick=[&](std::array<std::uint32_t,6> v){return stage5_boss_timeline_pick_integer(stage.difficulty,v);};const auto real=[&](std::array<std::uint64_t,6> v){return stage5_boss_timeline_pick_real(stage.difficulty,v);};
  auto& bg=background.reals;const auto frame=[&](){return signed_word(stage.frame);};const auto rnd=[&](double a){return random.real_number(c(a),precision);};
  const auto effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto value=services.color(color[0],color[1],color[2]);allocate_effect(effects,projectiles.sound_triggers,{12,value,x,y});};
@@ -54,7 +51,7 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   break;}
  case 1:case 4:case 7:{copy_background();const auto color=route==1?std::array<std::uint32_t,3>{{255,0,0}}:route==4?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{0,0,255}};const auto start=route==1?120u:140u;
   if(stage.frame==1){if(route==1){move(192.0,80.0,210.0);services.begin_boss_effect();}else{enemy().behavior = 90;auto cosine=math.cosine(c(route==4?-0.07079632679490011:-angle::halfPi));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.c(160.0)),m.c(192.0)));auto sine=math.sine(c(route==4?-0.07079632679490011:-angle::halfPi));put(enemy().parameters.values[1],m.add(m.mul(sine,m.c(160.0)),m.c(route==4?180.0:224.0)));enemy().parameters.values[2] = c(60.0);}}
-  else if(stage.frame==(route==1?81u:101u)){services.configure_phase(0,route==7?50u:40u,extra.boss_hp_multiplier*(route==1?13000u:route==4?8000u:6500u),0xfffffff6u);effect(color);if(route==1)allocation.opacity=255;mark();}
+  else if(stage.frame==(route==1?81u:101u)){services.configure_phase(0,route==7?50u:40u,stage.bossHpMultiplier*(route==1?13000u:route==4?8000u:6500u),0xfffffff6u);effect(color);if(route==1)allocation.opacity=255;mark();}
   else if(stage.frame==start){if(route==4){enemy().behavior = 91;enemy().parameters.values[0] = 0;}else if(route==7){enemy().behavior = 92;enemy().age = 1;enemy().parameters.values[0] = c(-angle::halfPi);enemy().parameters.values[1] = c(-angle::halfPi);}real_slot(2)=c(route==4?angle::pi:-angle::pi);auto angle=aim();real_slot(0)=m.store(m.add(angle,m.q(real_slot(2))));real_slot(1)=c(route==4?1.5:1.6);enemy().parameters.counters[0] = route==1?pick({{48,40,32,32,0,0}}):route==4?pick({{32,28,24,24,0,0}}):pick({{70,50,40,30,0,0}});enemy().parameters.counters[1] = route==1?pick({{6,7,9,11,0,0}}):route==4?pick({{6,8,10,12,0,0}}):pick({{6,8,9,10,0,0}});pattern73(color);}
   if(frame()>=signed_word(start)){auto angle=aim();real_slot(0)=m.store(m.add(angle,m.q(real_slot(2))));stage5_boss_timeline_ease_real(real_slot(2),0,c(40.0),bits);if(remainder(stage.frame,enemy().parameters.counters[0])==0)pattern74(color);
    if(route==1&&remainder(stage.frame,300)==0){auto x=rnd(280.0);put(enemy().parameters.values[0],m.add(x,m.c(52.0)));auto y=rnd(60.0);put(enemy().parameters.values[1],m.add(y,m.c(60.0)));enemy().parameters.values[2] = c(210.0);}}
@@ -94,17 +91,17 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   }
   break;}
  case 3:{
-  if(stage.frame==1){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c633c);break;case 1:copy_name(context.spell_name,name_6c634c);break;case 2:copy_name(context.spell_name,name_6c635c);break;case 3:copy_name(context.spell_name,name_6c6374);break;}const auto hp=pick({{11000,11000,9000,7500,0,0}})*extra.boss_hp_multiplier;services.configure_phase(1,50,hp,71);}
+  if(stage.frame==1){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c633c);break;case 1:copy_name(context.spell_name,name_6c634c);break;case 2:copy_name(context.spell_name,name_6c635c);break;case 3:copy_name(context.spell_name,name_6c6374);break;}const auto hp=pick({{11000,11000,9000,7500,0,0}})*stage.bossHpMultiplier;services.configure_phase(1,50,hp,71);}
   else if(stage.frame==61){effect({{0,255,255}});mark();}
   else if(stage.frame==101)move(30.0,30.0,10.0);
   else if(stage.frame==151){enemy().behavior = 93;enemy().age = 0;enemy().parameters.counters[0] = 0;enemy().parameters.values[2] = c(40.0);enemy().parameters.values[3] = c(40.0);real_slot(0)=real({{c(2.7),c(2.7),c(2.0),c(1.6),0,0}});real_slot(1)=c(0.96);real_slot(2)=m.store(m.mul(rnd(6283.0),m.c(0.001)));real_slot(3)=m.store(m.mul(rnd(6283.0),m.c(0.001)));}break;}
  case 6:{
-  if(stage.frame==1){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6390);break;case 1:copy_name(context.spell_name,name_6c63ac);break;case 2:copy_name(context.spell_name,name_6c63c8);break;case 3:copy_name(context.spell_name,name_6c63e4);break;}const auto hp=pick({{10000,7000,24000,12000,0,0}})*extra.boss_hp_multiplier;const auto seconds=pick({{50,50,50,53,0,0}});services.configure_phase(1,seconds,hp,75);}
+  if(stage.frame==1){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6390);break;case 1:copy_name(context.spell_name,name_6c63ac);break;case 2:copy_name(context.spell_name,name_6c63c8);break;case 3:copy_name(context.spell_name,name_6c63e4);break;}const auto hp=pick({{10000,7000,24000,12000,0,0}})*stage.bossHpMultiplier;const auto seconds=pick({{50,50,50,53,0,0}});services.configure_phase(1,seconds,hp,75);}
   if(stage.difficulty==0){if(stage.frame==61){effect({{0,255,0}});mark();}else if(stage.frame==101){enemy().behavior = 94;enemy().parameters.values[0] = 0;enemy().parameters.values[2] = 0;enemy().parameters.values[1] = 0;}}
   else if(stage.difficulty==1){if(stage.frame==61){effect({{255,255,0}});mark();}else if(stage.frame==101){enemy().behavior = 95;enemy().parameters.values[0] = c(-angle::halfPi);auto sine=math.sine(enemy().parameters.values[0]);auto product=m.mul(sine,m.c(angle::pi));const auto angle=m.store(m.add(product,product));sine=math.sine(angle);put(enemy().position.x,m.add(m.mul(sine,m.c(180.0)),m.c(192.0)));auto cosine=math.cosine(angle);put(enemy().position.y,m.sub(m.c(224.0),m.mul(cosine,m.c(180.0))));}}
   else if(stage.difficulty==2){if(stage.frame==61){effect({{255,128,128}});mark();}else if(stage.frame==101){enemy().behavior = 96;enemy().parameters.values[0] = c(-angle::halfPi);enemy().parameters.values[1] = c(-angle::halfPi);enemy().parameters.values[2] = 0;real_slot(0)=c(32.0);real_slot(1)=c(24.0);real_slot(2)=c(-32.0);real_slot(3)=c(-angle::halfPi);const auto index=allocate_projectile(projectiles,{2,0,{{255,255,0}},2,255,1,41});if(index!=-1){auto& b=bullet(static_cast<std::uint32_t>(index));b.behavior = 25;b.position.x = c(192.0);b.position.y = c(112.0);b.clearProtected = 1;}}}
   else{if(stage.frame==61){effect({{0,0,255}});mark();}else if(stage.frame==101){enemy().behavior = 97;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;}}break;}
- case 9:{if(stage.frame==1){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6400);break;case 1:copy_name(context.spell_name,name_6c641c);break;case 2:copy_name(context.spell_name,name_6c6438);break;case 3:copy_name(context.spell_name,name_6c6458);break;}services.configure_phase(1,49,extra.boss_hp_multiplier*8000u,79);}else if(stage.frame==61){effect({{255,255,255}});mark();}else if(stage.frame==101){enemy().behavior = 98;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = 0;}break;}
+ case 9:{if(stage.frame==1){switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6400);break;case 1:copy_name(context.spell_name,name_6c641c);break;case 2:copy_name(context.spell_name,name_6c6438);break;case 3:copy_name(context.spell_name,name_6c6458);break;}services.configure_phase(1,49,stage.bossHpMultiplier*8000u,79);}else if(stage.frame==61){effect({{255,255,255}});mark();}else if(stage.frame==101){enemy().behavior = 98;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = 0;}break;}
 
  case 11:{
   const auto gt=[&](Number a,Number b){const auto d=m.sub(a,b);return !d.negative&&d.mantissa!=0;};

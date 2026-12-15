@@ -5,7 +5,7 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase6_marisa(){
     if(stage.frame==1){target(80.0,30.0);return;}
-    if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5d30);services.configure_phase(1,60,extra.boss_hp_multiplier*16000u,132);return;}
+    if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5d30);services.configure_phase(1,60,stage.bossHpMultiplier*16000u,132);return;}
     if(stage.frame==210){effect(12,{{0,0,255}});integer(1)=random.integer_bits(1,precision,true)*2u-1u;real(2)=crt_sse2::bits(-angle::quarterPi);costume(3);return;}
     if(frame()<250)return;
     integer(0)=static_cast<std::uint32_t>(remainder(stage.frame,250));real(0)=crt_sse2::bits(280.0);real(1)=crt_sse2::bits(190.0);real(2)=m.store(m.sub(m.q(real(2)),m.c(0.0075)));

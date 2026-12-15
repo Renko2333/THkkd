@@ -1,4 +1,3 @@
-// Boss时间轴的额外实数与符卡名称；旧发弹参数布局保持原来的两个实数。
 #pragma once
 #include <array>
 #include <cstdint>
@@ -6,7 +5,6 @@
 
 namespace kaikeidou {
 struct BossStageContext {
-    std::array<std::uint64_t, 2> extra_reals{}; // A87DD0、A87DD8。
     std::array<std::uint8_t, 64> spell_name{}; // A7EAB8..A7EAF8。
     Enemy enemy_prefix; // A87EF0..A87FE8，保留Boss分配失败后对-1槽的原写入。
 };

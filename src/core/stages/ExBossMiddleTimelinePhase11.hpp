@@ -11,7 +11,7 @@ inline void Engine::phase11_reimu(){
     if(stage.frame==1)target(120.0,30.0);
     else if(stage.frame==80){effect(12,{{0,0,255}});costume(3);}
     else if(stage.frame==110){effect(12,{{0,255,0}});integer(3)=random.integer_bits(1,precision,true);real(0)=crt_sse2::bits(-angle::halfPi);}
-    else if(stage.frame==150){ex_boss_middle_timeline_name(context.spell_name,0x6c5db0);services.configure_phase(1,90,extra.boss_hp_multiplier*24000u,137);enemy().parameters.values[0] = crt_sse2::bits(-230.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
+    else if(stage.frame==150){ex_boss_middle_timeline_name(context.spell_name,0x6c5db0);services.configure_phase(1,90,stage.bossHpMultiplier*24000u,137);enemy().parameters.values[0] = crt_sse2::bits(-230.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
     else if(frame()>=280){
         if(stage.frame==900){enemy().parameters.values[0] = crt_sse2::bits(212.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
         else if(stage.frame==1160){effect(12,{{255,0,0}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}

@@ -27,7 +27,6 @@ void resetBoss(GameState& world) {
     world.boss_presentation = {};
     world.protection = {};
     world.boss_stage.spell_name.fill(0);
-    world.boss_stage.extra_reals.fill(0);
     auto& prefix = world.boss_stage.enemy_prefix;
     prefix.active = prefix.kind = prefix.behavior = prefix.age = 0;
     world.stage.boss_state = 0;
@@ -54,11 +53,7 @@ void resetObjects(GameState& world) {
     world.stage.integers.fill(0);
     world.stage.reals.fill(0);
     world.stage.frame = 0;
-    world.stage.pattern_integer_5 = 0;
-    world.stage_patterns = {};
-    world.stage_patterns.boss_hp_multiplier = 1;
-    world.stage4_patterns = {};
-    world.extended_patterns = {};
+    world.stage.bossHpMultiplier = 1;
     world.resources.integers.fill(0);
     world.resources.reals.fill(0);
     resetBoss(world);

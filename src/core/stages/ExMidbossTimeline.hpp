@@ -79,7 +79,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             emit(false);if(remainder(stage.frame,68)==0)emit(true);
             stage.reals[0]=m.store(m.add(m.q(stage.reals[0]),m.c(0.12)));
             stage.reals[1]=m.store(m.add(m.q(stage.reals[1]),m.c(0.033)));
-            context.extra_reals[0]=m.store(m.add(m.q(context.extra_reals[0]),m.c(0.188)));
+            stage.reals[2]=m.store(m.add(m.q(stage.reals[2]),m.c(0.188)));
         }
         break;
     case 4:if(stage.frame==32)services.retire_boss(1);else if(stage.frame==64){++stage.part;stage.subphase=0;reset();}break;

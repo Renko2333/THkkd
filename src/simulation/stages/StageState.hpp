@@ -9,8 +9,8 @@ struct StageState {
     std::uint32_t hit_flag = 0, scene = 0, scene_phase = 0, scene_selection = 0;
     std::uint8_t flash = 0;
     std::uint64_t playerBubbleRadius = 0;
-    std::array<std::uint32_t, 5> integers{};
-    std::uint32_t pattern_integer_5 = 0;
-    std::array<std::uint64_t, 2> reals{};
+    std::uint32_t bossHpMultiplier = 0;
+    std::array<std::uint32_t, 40> integers{};
+    std::array<std::uint64_t, 30> reals{};
 };
 }

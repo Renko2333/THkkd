@@ -7,11 +7,10 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,EffectPool& effects,
-    std::uint64_t px,std::uint64_t py,StageState& p,StagePatternContext& extra,Stage3BossTimelineContext& context,
-    Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace stage3_boss_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const auto age=[&](){return signed_word(e.age);};
- const auto set_real=[&](unsigned i,std::uint64_t v){if(i<20)extra.reals_10_to_19.at(i-10)=v;else context.reals_20_to_29.at(i-20)=v;};
+ const auto set_real=[&](unsigned i,std::uint64_t value){p.reals[i]=value;};
  const auto fire=[&](std::uint32_t count,double spacing,std::uint64_t angle){
   emit_projectiles(pool,{{12,0,{{0,0,180}},0,255,1,41},p.reals[1],crt_sse2::bits(448.0),count,crt_sse2::bits(spacing),crt_sse2::bits(1.2),angle,1,0},px,py,p,random,precision,math);
  };

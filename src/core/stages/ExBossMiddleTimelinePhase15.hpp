@@ -4,7 +4,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase15(){
-    if(stage.frame==40){target(190.0);services.configure_phase(0,60,extra.boss_hp_multiplier*18000u,0xfffffff6u);effect_at(10,{{64,64,64}},crt_sse2::bits(50.0),crt_sse2::bits(90.0));effect_at(10,{{64,64,64}},crt_sse2::bits(334.0),crt_sse2::bits(90.0));costume(3);}
+    if(stage.frame==40){target(190.0);services.configure_phase(0,60,stage.bossHpMultiplier*18000u,0xfffffff6u);effect_at(10,{{64,64,64}},crt_sse2::bits(50.0),crt_sse2::bits(90.0));effect_at(10,{{64,64,64}},crt_sse2::bits(334.0),crt_sse2::bits(90.0));costume(3);}
     if(frame()<80)return;
     if(stage.frame==80){
         std::array<std::uint32_t,2> parents{};

@@ -7,7 +7,7 @@
 #include "core/stages/Stage6BossEarlyEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,
- StageState& p,const std::uint32_t& integer5,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,Random& random,RandomPrecision precision,GameMath& math){
  using namespace stage6_boss_early_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
 
  const auto selector=[&](){return stage6_boss_early_pick_real(p.difficulty,{{crt_sse2::bits(0.7),crt_sse2::bits(0.8),crt_sse2::bits(0.9),0x3ff0000000000000ull,0,0}});};
@@ -38,7 +38,7 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   if(remainder(b.age,p.integers[2])==0||remainder(b.age,p.integers[3])==0){const bool blue=b.counters[0]==0;const auto angle=b.values[2],speed=b.values[4],y=b.position.y,x=b.position.x;stage6_boss_early_emit(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,angle,1,96},player,p,random,precision,math);}
   b.values[2] = m.store(m.add(m.q(b.values[2]),m.q(b.values[3])));if(b.age!=200)return;
   const auto offset=crt_sse2::bits(random.integer_bits(1,precision,true)?0.9:-0.9);
-  for(std::uint32_t i=0;signed_word(i)<=signed_word(integer5);++i){
+  for(std::uint32_t i=0;signed_word(i)<=signed_word(p.integers[5]);++i){
    const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));const bool blue=b.counters[0]==0;
    const auto direction=m.store(m.add(m.q(angle),m.q(offset)));const auto selected=selector();const auto speed=m.store(m.mul(m.q(selected),m.q(p.reals[0])));
    const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.c(40.0)),m.q(b.position.y)));const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.c(40.0)),m.q(b.position.x)));

@@ -43,8 +43,8 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             enemy().parameters.values[1] = 0xbff921fb54442d28ull;enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
             stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=0x4008000000000000ull;stage.reals[1]=0x3fe6666666666666ull;
             const auto numerator=real({{0x4030000000000000ull,0x402c000000000000ull,0x4010000000000000ull,0x400599999999999aull,0,0}});
-            context.extra_reals[0]=stage2_boss_turn_rate(numerator,stage.integers[1],bits);
-            context.extra_reals[1]=real({{0x4000cccccccccccdull,0x4003333333333333ull,0x400599999999999aull,0x4008000000000000ull,0,0}});
+            stage.reals[2]=stage2_boss_turn_rate(numerator,stage.integers[1],bits);
+            stage.reals[3]=real({{0x4000cccccccccccdull,0x4003333333333333ull,0x400599999999999aull,0x4008000000000000ull,0,0}});
         }break;
     case 2:
         if(stage.frame==32){
@@ -56,8 +56,8 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             stage.integers[0]=0;stage.integers[1]=pick({{100,80,60,50,0,0}});stage.integers[2]=pick({{9,10,11,12,0,0}});
             stage.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});
             stage.reals[1]=real({{0x3ff4cccccccccccdull,0x3ff8000000000000ull,0x3ffccccccccccccdull,0x4000000000000000ull,0,0}});
-            context.extra_reals[0]=real({{0x3f554c985f06f694ull,0x3f5d7dbf487fcb92ull,0x3f5e4f765fd8adacull,0x3f6205bc01a36e2full,0,0}});
-            stage.integers[3]=stage.difficulty==3?10u:8u;context.extra_reals[1]=m.store(m.i(stage.difficulty==3?60u:80u));
+            stage.reals[2]=real({{0x3f554c985f06f694ull,0x3f5d7dbf487fcb92ull,0x3f5e4f765fd8adacull,0x3f6205bc01a36e2full,0,0}});
+            stage.integers[3]=stage.difficulty==3?10u:8u;stage.reals[3]=m.store(m.i(stage.difficulty==3?60u:80u));
         }else if(signed_word(stage.frame)>=60){
             if(stage2_second_detail::remainder(stage.frame,stage.integers[1])==0){
                 const auto offset=m.store(m.sub(divide(random.real_number(0x4082c00000000000ull,precision),m.n(10.),bits),m.n(50.)));
@@ -66,9 +66,9 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
                     for(std::uint32_t i=0xffffffffu;signed_word(i)<=signed_word(stage.integers[horizontal?3:2]);++i){
                         const auto slot=allocate_projectile(projectiles,{0,0,reverse?std::array<std::uint32_t,3>{{0,16,255}}:std::array<std::uint32_t,3>{{235,0,0}},0,255,1,41});
                         if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.i(i),q(context.extra_reals[1])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
+                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.i(i),q(stage.reals[3])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
                         else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.i(i),q(stage.reals[0])),q(shift)));}
-                        bullet.values[0] = context.extra_reals[0]^(reverse?0x8000000000000000ull:0ull);bullet.behavior = horizontal?23u:22u;
+                        bullet.values[0] = stage.reals[2]^(reverse?0x8000000000000000ull:0ull);bullet.behavior = horizontal?23u:22u;
                     }
                 };
                 shoot(false,negative,offset);

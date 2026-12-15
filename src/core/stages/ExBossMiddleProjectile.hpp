@@ -2,7 +2,6 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -11,10 +10,9 @@
 #include "core/shared/EffectPool.hpp"
 
 namespace kaikeidou::ex_boss_middle_projectile_detail {
-inline std::uint32_t integer_slot(const StageState& stage,const StagePatternContext& extra,std::uint32_t index){const auto a=0xa78558u+index*4u;if(a>=0xa78558u&&a<0xa7856cu)return stage.integers[(a-0xa78558u)/4u];if(a==0xa7856cu)return stage.pattern_integer_5;if(a>=0xa78570u&&a<0xa785a8u)return extra.integers_6_to_19[(a-0xa78570u)/4u];THKKD_THROW((std::out_of_range("EX middle global integer outside0..19")));}
 }
 namespace kaikeidou {
-inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EffectPool& effects,const PlayerState& player,const StageState& stage,const BossStageContext& context,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EffectPool& effects,const PlayerState& player,const StageState& stage,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace ex_boss_middle_projectile_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];const auto c=[](double a){return a;};
  if(behavior==128){b.position.x = m.store(m.add(m.mul(m.q(b.velocity.x),m.q(b.values[0])),m.q(b.position.x)));b.position.y = m.store(m.add(m.mul(m.q(b.velocity.y),m.q(b.values[0])),m.q(b.position.y)));b.values[0] = ease_option_value(b.values[0],crt_sse2::bits(0.2),crt_sse2::bits(30.0),m.precision);if(b.age==350)remove_projectile(pool,index,0);return;}
  if(behavior==129){b.position.x = ease_option_value(b.position.x,crt_sse2::bits(192.0),crt_sse2::bits(15.0),m.precision);b.position.y = ease_option_value(b.position.y,crt_sse2::bits(224.0),crt_sse2::bits(15.0),m.precision);
@@ -23,12 +21,12 @@ inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t
   else if(b.age==100){effect(14);for(unsigned j=0;j<30;++j){for(unsigned slow=0;slow<2;++slow){const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));const auto v=m.mul(random.real_number(crt_sse2::bits(100.0),precision),m.c(0.01));const auto speed=m.store(m.add(v,slow?m.q(0x3ff0000000000000ull):m.c(2.0)));const auto blue=255u-stage.integers[4],green=255u-stage.integers[3],red=255u-stage.integers[2];ex_boss_middle_projectile_emit(pool,{{11,1,{{red,green,blue}},2,255,0,41},crt_sse2::bits(192.0),crt_sse2::bits(224.0),1,0,speed,angle,1,0},player,stage,random,precision,math);}}}
   else if(b.age==101)remove_projectile(pool,index,100);return;
  }
- if(behavior==130){auto angle=m.store(m.add(m.q(context.extra_reals[0]),m.q(b.values[0])));auto v=math.cosine(angle);b.position.x = m.store(m.add(m.mul(v,m.q(b.values[1])),m.q(stage.reals[0])));angle=m.store(m.add(m.q(context.extra_reals[0]),m.q(b.values[0])));v=math.sine(angle);b.position.y = m.store(m.add(m.mul(v,m.q(b.values[1])),m.q(stage.reals[1])));return;}
+ if(behavior==130){auto angle=m.store(m.add(m.q(stage.reals[2]),m.q(b.values[0])));auto v=math.cosine(angle);b.position.x = m.store(m.add(m.mul(v,m.q(b.values[1])),m.q(stage.reals[0])));angle=m.store(m.add(m.q(stage.reals[2]),m.q(b.values[0])));v=math.sine(angle);b.position.y = m.store(m.add(m.mul(v,m.q(b.values[1])),m.q(stage.reals[1])));return;}
  if(behavior==131) {
      ProjectileLinks links(pool);
      for(auto axis : {&Position::x, &Position::y}) {
-         const auto& start = links[integer_slot(stage, extra, b.counters[0])];
-         const auto& end = links[integer_slot(stage, extra, b.counters[1])];
+         const auto& start = links[stage.integers[b.counters[0]]];
+         const auto& end = links[stage.integers[b.counters[1]]];
          b.position.*axis = m.store(m.add(m.mul(m.div(m.sub(m.q(end.position.*axis),m.q(start.position.*axis)),m.c(5.0)),m.i(b.counters[2])),m.q(start.position.*axis)));
      }
      return;

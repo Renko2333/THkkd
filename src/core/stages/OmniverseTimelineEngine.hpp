@@ -10,7 +10,7 @@ struct Engine{
  OmniverseTimelineState& s;Random& random;RandomPrecision precision;GameMath& math;OmniverseTimelineServices& services;
  PlayerShotFireInput& input;const std::array<std::uint32_t,9>& bindings;const PlayerShotFireContext& fire;std::uint32_t boss;Arithmetic m;
  StageState& t(){return s.stage;}std::uint32_t frame(){return t().frame;}std::int64_t signed_frame(){return signed_word(frame());}
- std::uint32_t& integer(unsigned i){return s.stage.integers.at(i);}std::uint64_t& real(unsigned i){if(i<2)return s.stage.reals[i];if(i<4)return s.boss.extra_reals[i-2];if(i==4)return s.extra.real_4;THKKD_THROW((std::out_of_range("Omniverse real index")));}
+ std::uint32_t& integer(unsigned i){return s.stage.integers[i];}std::uint64_t& real(unsigned i){return s.stage.reals[i];}
  std::uint32_t character(){return s.stage.character;}
  ProjectileLinks links{s.projectiles};
  Enemy& enemy_at(std::uint32_t i){ return stageEnemy(s.enemies,s.boss,i); }

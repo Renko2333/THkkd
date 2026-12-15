@@ -5,8 +5,6 @@
 #include "core/stages/Stage2BossTarget.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage2MidbossArithmetic.hpp"
-#include "core/entities/BossStageContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/shared/EffectPool.hpp"
@@ -16,8 +14,7 @@
 #include <cstring>
 namespace kaikeidou {
 inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
-    std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,BossStageContext& stage,const StagePatternContext& extra,
-    Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services,const Stage2BossTarget& destination,const std::array<std::uint32_t,3>* original_stack_rgb=nullptr){
+    std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math,EnemyDeathServices& services,const Stage2BossTarget& destination,const std::array<std::uint32_t,3>* original_stack_rgb=nullptr){
     using namespace binary_float;using stage2_midboss_detail::subtract;using stage2_midboss_detail::signed_word;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(crt_sse2::bits(a));};
 
     const auto r=[&](std::uint64_t off){return binary64(off);};const auto w=[&](std::uint64_t& off,Number value){off = to_binary64(value);};
@@ -32,15 +29,15 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
             for(unsigned ring=0;ring<=1;++ring){
                 const bool flip=enemy.parameters.counters[1]!=0;
                 if(d<=1){
-                    const auto angle=stage.extra_reals[0];auto value=math.sine(parameters.reals[1]);const auto y=to_binary64(add(multiply(value,binary64(parameters.reals[0]),bits),r(enemy.position.y),bits));value=math.cosine(parameters.reals[1]);const auto x=to_binary64(add(multiply(value,binary64(parameters.reals[0]),bits),r(enemy.position.x),bits));
+                    const auto angle=parameters.reals[2];auto value=math.sine(parameters.reals[1]);const auto y=to_binary64(add(multiply(value,binary64(parameters.reals[0]),bits),r(enemy.position.y),bits));value=math.cosine(parameters.reals[1]);const auto x=to_binary64(add(multiply(value,binary64(parameters.reals[0]),bits),r(enemy.position.x),bits));
                     emit({10,2,flip?std::array<std::uint32_t,3>{{0,255,96}}:std::array<std::uint32_t,3>{{255,96,0}},d==1&&!flip?1u:0u,255,1,41},x,y,1,0,crt_sse2::bits(d?1.7:1.1),angle,1,2);
                     parameters.reals[1]=to_binary64(flip?subtract(binary64(parameters.reals[1]),c(d?0.122:0.1586),bits):add(binary64(parameters.reals[1]),c(d?0.122:0.1586),bits));
-                    stage.extra_reals[0]=to_binary64(subtract(binary64(stage.extra_reals[0]),c(flip?0.2:d?0.112:0.1456),bits));parameters.reals[0]=to_binary64(add(binary64(parameters.reals[0]),c(d?0.8:1.04),bits));
+                    parameters.reals[2]=to_binary64(subtract(binary64(parameters.reals[2]),c(flip?0.2:d?0.112:0.1456),bits));parameters.reals[0]=to_binary64(add(binary64(parameters.reals[0]),c(d?0.8:1.04),bits));
                 }else{
-                    for(unsigned side=0;side<2;++side){const auto angle=side?to_binary64(add(binary64(stage.extra_reals[0]),binary64(stage.extra_reals[1]),bits)):stage.extra_reals[0];const auto y=to_binary64(add(c(-10.0),binary64(parameters.reals[0]),bits));const auto value=multiply(math.cosine(parameters.reals[1]),c(64.0),bits);const auto x=to_binary64(side?subtract(r(enemy.position.x),value,bits):add(value,r(enemy.position.x),bits));
+                    for(unsigned side=0;side<2;++side){const auto angle=side?to_binary64(add(binary64(parameters.reals[2]),binary64(parameters.reals[3]),bits)):parameters.reals[2];const auto y=to_binary64(add(c(-10.0),binary64(parameters.reals[0]),bits));const auto value=multiply(math.cosine(parameters.reals[1]),c(64.0),bits);const auto x=to_binary64(side?subtract(r(enemy.position.x),value,bits):add(value,r(enemy.position.x),bits));
                         const auto color=flip?(side?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,255,0}}):(side?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}});emit({10,2,color,1,255,1,41},x,y,1,0,crt_sse2::bits(2.0),angle,1,2);
                     }
-                    parameters.reals[0]=to_binary64(add(binary64(parameters.reals[0]),c(2.45),bits));parameters.reals[1]=to_binary64(add(binary64(parameters.reals[1]),c(0.122),bits));stage.extra_reals[0]=to_binary64(subtract(binary64(stage.extra_reals[0]),c(0.15),bits));stage.extra_reals[1]=to_binary64(add(binary64(stage.extra_reals[1]),c(0.04),bits));
+                    parameters.reals[0]=to_binary64(add(binary64(parameters.reals[0]),c(2.45),bits));parameters.reals[1]=to_binary64(add(binary64(parameters.reals[1]),c(0.122),bits));parameters.reals[2]=to_binary64(subtract(binary64(parameters.reals[2]),c(0.15),bits));parameters.reals[3]=to_binary64(add(binary64(parameters.reals[3]),c(0.04),bits));
                 }
             }
             if(enemy.age==threshold)enemy.animation = 0;
@@ -53,8 +50,8 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
         if(stage2_midboss_detail::remainder(enemy.age,parameters.integers[1])==0){auto angle=to_binary64(multiply(random.real_number(crt_sse2::bits(314.0),precision),c(0.01),bits));std::array<std::uint32_t,3> color{};bool defined=false;
             for(std::uint32_t i=0;i<=11;++i){parameters.integers[0]=i;const auto selected=stage2_midboss_detail::remainder(i+enemy.parameters.counters[3],12);
                 if(selected>=0){color=spectrum[static_cast<std::size_t>(selected)];defined=true;}else if(!defined){if(!original_stack_rgb)THKKD_THROW((std::runtime_error("Missing original enemy38 stack RGB")));color=*original_stack_rgb;defined=true;}
-                const auto speed=stage.extra_reals[1];const auto spacing=enemy.parameters.counters[6]?to_binary64(divide(c(angle::twoPi),integer(enemy.parameters.counters[6]),bits)):0x7ff0000000000000ull;const auto n=enemy.parameters.counters[6];emit({0,0,color,0,255,0,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,1,30);
-                angle=to_binary64(subtract(binary64(angle),multiply(integer(parameters.integers[2]),binary64(extra.real_4),bits),bits));
+                const auto speed=parameters.reals[3];const auto spacing=enemy.parameters.counters[6]?to_binary64(divide(c(angle::twoPi),integer(enemy.parameters.counters[6]),bits)):0x7ff0000000000000ull;const auto n=enemy.parameters.counters[6];emit({0,0,color,0,255,0,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,1,30);
+                angle=to_binary64(subtract(binary64(angle),multiply(integer(parameters.integers[2]),binary64(parameters.reals[4]),bits),bits));
             }
             enemy.parameters.counters[3] = enemy.parameters.counters[3]+1u;parameters.integers[2]=0u-parameters.integers[2];
         }
@@ -123,10 +120,10 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior,Enemy& enemy,Project
     constexpr std::array<std::array<std::uint32_t,3>,12> colors{{{{0,0,255}},{{128,0,255}},{{255,0,255}},{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}}}};
     for(std::uint32_t ring=0;signed_word(ring)<=signed_word(parameters.integers[2]);++ring){parameters.integers[0]=ring;
         for(std::uint32_t color=0;color<=11;++color){const auto angle=to_binary64(add(multiply(integer(color),c(0.5235987755983),bits),binary64(enemy.parameters.values[1]),bits));
-            ProjectileEmission input{{11,0,colors[color],2,255,0,41},enemy.position.x,enemy.position.y,1,0,stage.extra_reals[1],angle,1,29};
+            ProjectileEmission input{{11,0,colors[color],2,255,0,41},enemy.position.x,enemy.position.y,1,0,parameters.reals[3],angle,1,29};
             emit_projectiles(projectiles,input,player_x,player_y,parameters,random,precision,math);
         }
     }
-    enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]),binary64(stage.extra_reals[0]),bits));
+    enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]),binary64(parameters.reals[2]),bits));
 }
 }

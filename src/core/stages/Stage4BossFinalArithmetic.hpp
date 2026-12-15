@@ -1,10 +1,6 @@
-// 四面关底晚期的原地址映射及精度落点，动态EA先按32位回绕再访问已映射槽。
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
-#include "core/stages/Stage4PatternContext.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/player/OptionsMotion.hpp"
@@ -24,17 +20,6 @@ inline int compare(binary_float::Number a,binary_float::Number b){
     int order=0;if(!a.mantissa||!b.mantissa)order=(a.mantissa!=0)-(b.mantissa!=0);
     else if(a.exponent!=b.exponent)order=a.exponent<b.exponent?-1:1;else if(a.mantissa!=b.mantissa)order=a.mantissa<b.mantissa?-1:1;
     return a.negative?-order:order;
-}
-inline std::uint32_t integer_address(std::uint32_t address,const StageState& p,const StagePatternContext& extra,const Stage4PatternContext& stage4,const std::uint32_t& integer5){
-    if(address<0xa78558u||address>=0xa785f8u||(address-0xa78558u)%4)THKKD_THROW((std::out_of_range("Stage4 final integer EA outside mapped0..39")));
-    const auto index=(address-0xa78558u)/4;
-    if(index<5)return p.integers[index];if(index==5)return integer5;if(index<20)return extra.integers_6_to_19[index-6];return stage4.integers_20_to_39[index-20];
-}
-inline std::uint64_t real_address(std::uint32_t address,const StageState& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage3BossTimelineContext& final){
-    if(address<0xa87dc0u||address>=0xa87eb0u||(address-0xa87dc0u)%8)THKKD_THROW((std::out_of_range("Stage4 final real EA outside mapped0..29")));
-    const auto index=(address-0xa87dc0u)/8;
-    if(index<2)return p.reals[index];if(index<4)return boss.extra_reals[index-2];if(index==4)return extra.real_4;
-    if(index<10)return final.reals_5_to_9[index-5];if(index<20)return extra.reals_10_to_19[index-10];return final.reals_20_to_29[index-20];
 }
 }
 }

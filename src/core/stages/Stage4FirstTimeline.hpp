@@ -28,7 +28,7 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
    e->parameters.values[1] = m.store(m.add(m.mul(m.i(i),n(0.04)),n(-0.07)));
    auto turn=m.i(i);if(right)turn.negative=!turn.negative;e->parameters.values[2] = m.store(m.mul(turn,n(0.2)));
   }
-  if(!right){stage.integers[0]=pick({{38,30,25,20,0,0}});stage.reals[0]=c(5.0);stage.reals[1]=c(0.9);context.extra_reals[0]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
+  if(!right){stage.integers[0]=pick({{38,30,25,20,0,0}});stage.reals[0]=c(5.0);stage.reals[1]=c(0.9);stage.reals[2]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
  }else if(stage.frame==420)services.title();
  else if(stage.frame==550){
   for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
@@ -43,7 +43,7 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
    header(*e,0,80,2,62);e->parameters.values[0] = c(-30.0);e->parameters.values[1] = m.store(m.mul(m.i(stage.frame),n(0.3)));e->parameters.values[2] = m.store(m.mul(m.i(stage.frame),n(0.1)));
    auto sine=math.sine(e->parameters.values[1]);e->position.x = m.store(m.add(m.mul(sine,n(9.0)),binary64(e->parameters.values[0])));e->position.y = m.store(m.i(stage.integers[1]));
   }stage.integers[1]+=9;}
-  if(stage.frame==800){stage.integers[0]=pick({{35,25,20,16,0,0}});stage.integers[1]=30;context.extra_reals[0]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
+  if(stage.frame==800){stage.integers[0]=pick({{35,25,20,16,0,0}});stage.integers[1]=30;stage.reals[2]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
  }else if(frame()>=1400&&frame()<=1600){
   if(frame()%35==0)for(unsigned i=0;i<2;++i)if(auto* e=spawn()){header(*e,1,130,2,63);e->position.x = c(i?222.0:40.0);e->position.y = c(-30.0);}
   if(stage.frame==1400){stage.integers[0]=pick({{120,90,40,25,0,0}});stage.reals[0]=real({{c(1.3),c(1.8),c(2.2),c(2.4),0,0}});}

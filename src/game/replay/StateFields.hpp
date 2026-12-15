@@ -107,10 +107,7 @@ template <class IO, class State> void boss(IO& io, State& w) {
 
 template <class IO, class State> void stage(IO& io, State& w) {
     io(w.stage.part, w.stage.subphase, w.stage.frame, w.stage.flash);
-    io(w.stage.integers, w.stage.pattern_integer_5, w.stage_patterns.integers_6_to_19,
-       w.stage4_patterns.integers_20_to_39);
-    io(w.stage.reals, w.boss_stage.extra_reals, w.stage_patterns.real_4, w.extended_patterns.reals_5_to_9,
-       w.stage_patterns.reals_10_to_19, w.extended_patterns.reals_20_to_29, w.stage_patterns.boss_hp_multiplier);
+    io(w.stage.integers, w.stage.reals, w.stage.bossHpMultiplier);
     io(w.runtime.vectors, w.ex_vectors);
     io(w.title.active, w.title.age, w.title.opacity, w.resources.integers, w.resources.reals);
     auto& d = w.dialogue.fields;

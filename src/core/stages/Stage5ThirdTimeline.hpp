@@ -4,13 +4,12 @@
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/math/GameMath.hpp"
 #include "core/stages/Stage5ThirdArithmetic.hpp"
 namespace kaikeidou {
 inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    BossStageContext& context,StageResourceContext& background,Random&,GameMath& math,RandomPrecision precision){
+    StageResourceContext& background,Random&,GameMath& math,RandomPrecision precision){
     using namespace stage5_third_detail;const Arithmetic m{static_cast<unsigned>(precision)};auto& bg=background.reals;
     const auto frame=[&](){return signed_word(stage.frame);};
     auto sine=math.sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.c(0.003)),m.c(0.004)),m.q(bg[0])));
@@ -25,7 +24,7 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     if(stage.frame==1){
         stage.reals[0]=crt_sse2::bits(-angle::halfPi);
         stage.reals[1]=stage5_third_pick_real(stage.difficulty,{{crt_sse2::bits(2.0),crt_sse2::bits(2.3),crt_sse2::bits(2.6),crt_sse2::bits(3.0),0,0}});
-        context.extra_reals[0]=crt_sse2::bits(-0.3);stage.integers[0]=100;stage.integers[1]=220;
+        stage.reals[2]=crt_sse2::bits(-0.3);stage.integers[0]=100;stage.integers[1]=220;
         stage.integers[2]=stage5_third_pick_integer(stage.difficulty,{{50,45,40,35,0,0}});stage.integers[3]=80;
     }else if((frame()>=100&&frame()<=800)||(frame()>=1200&&frame()<=1900)){
         const bool first=frame()<=800;
@@ -43,12 +42,12 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     }else if(frame()>=2300&&frame()<=3200){
         if(remainder(stage.frame,20)==0){
             if(auto* e=spawn()){
-                header(*e,0,80,2,89);e->parameters.values[0] = context.extra_reals[0];e->parameters.values[1] = crt_sse2::bits(420.0);
+                header(*e,0,80,2,89);e->parameters.values[0] = stage.reals[2];e->parameters.values[1] = crt_sse2::bits(420.0);
                 cosine=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.q(e->parameters.values[1])),m.q(bg[5])));
                 sine=math.sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(sine,m.q(e->parameters.values[1])),m.q(bg[6])));
                 e->age = stage.frame;
             }
-            context.extra_reals[0]=m.store(m.sub(m.q(context.extra_reals[0]),m.c(0.5)));
+            stage.reals[2]=m.store(m.sub(m.q(stage.reals[2]),m.c(0.5)));
         }
     }else if(stage.frame==3650)clear_projectiles(projectiles,100);
     else if(stage.frame==3750){++stage.part;stage.subphase=0;stage.frame=0;}

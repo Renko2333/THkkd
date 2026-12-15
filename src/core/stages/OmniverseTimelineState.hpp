@@ -4,7 +4,6 @@
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StageBossServices.hpp"
 #include "core/stages/Stage6BossTimelineArithmetic.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
@@ -20,7 +19,7 @@ struct OmniverseTimelineState{
  StageState& stage;EnemyPool& enemies;ProjectilePools& projectiles;EffectPool& effects;PlayerState& player;
  const OptionsPool& options;const PlayerShotPools& player_shots;ItemPool& items;
  BossPhaseContext& phase;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& boss;
- StagePatternContext& extra;BossPresentationContext& presentation;Stage6RuntimeContext& runtime;EffectShake& shake;
+ BossPresentationContext& presentation;Stage6RuntimeContext& runtime;EffectShake& shake;
 };
 struct OmniverseTimelineServices:StageBossServices{
  virtual void music(std::uint32_t track,std::uint32_t mode)=0;

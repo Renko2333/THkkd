@@ -51,8 +51,8 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             stage.integers[2]=pick({{220,160,100,80,0,0}});
             stage.integers[3]=pick({{310,220,130,100,0,0}});
             stage.integers[4]=pick({{4,6,12,16,0,0}});
-            context.extra_reals[0]=to_binary64(divide(integer(360),add(integer(stage.integers[4]),integer(1),bits),bits));
-            context.extra_reals[1]=speed();
+            stage.reals[2]=to_binary64(divide(integer(360),add(integer(stage.integers[4]),integer(1),bits),bits));
+            stage.reals[3]=speed();
         } else if(stage.frame==40) enemy_at(boss).animation = 0;
         break;
     case 2:
@@ -62,7 +62,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             else if(stage.frame==80) {
                 services.configure_phase(0,32,9500,0xfffffff6u);
                 auto& enemy=enemy_at(boss);enemy.behavior = 16;enemy.age = 150;
-                stage.integers[0]=pick({{4,6,8,8,0,0}});origin();context.extra_reals[1]=speed();enemy.animation = 0;
+                stage.integers[0]=pick({{4,6,8,8,0,0}});origin();stage.reals[3]=speed();enemy.animation = 0;
             }
         } else if(signed_word(stage.frame)<=32) {
             if(stage.frame==1) {auto& enemy=enemy_at(boss);enemy.behavior = 14;enemy.age = 0;stage.reals[0]=0x4068000000000000ull;stage.reals[1]=0x4051800000000000ull;}

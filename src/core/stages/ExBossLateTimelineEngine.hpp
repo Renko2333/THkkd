@@ -12,8 +12,6 @@
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
 #include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/stages/StageResourceContext.hpp"
@@ -25,7 +23,7 @@ namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;PlayerState& player;
     BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
-    StagePatternContext& extra;Stage3BossTimelineContext& extended;const std::uint32_t& character;
+    const std::uint32_t& character;
     Random& random;RandomPrecision precision;GameMath& math;ExBossLateTimelineServices& services;
     ItemPool& items;BossPresentationContext& presentation;StageResourceContext& background;EffectShake& shake;Stage6RuntimeContext& runtime;
     PlayerShotFireInput& input;const std::array<std::uint32_t,5>& bindings;const PlayerShotFireContext& fire;
@@ -34,8 +32,8 @@ struct Engine{
     Enemy& enemy(){ return enemy_at(boss); }
     ProjectileLinks links{pool};
     Projectile& bullet(std::uint32_t slot){return links[slot];}
-    std::uint32_t& integer(unsigned i){if(i<5)return stage.integers[i];if(i==5)return stage.pattern_integer_5;return extra.integers_6_to_19.at(i-6);}
-    std::uint64_t& real(unsigned i){if(i<2)return stage.reals[i];if(i<4)return context.extra_reals[i-2];if(i==4)return extra.real_4;if(i<10)return extended.reals_5_to_9[i-5];if(i<20)return extra.reals_10_to_19[i-10];return extended.reals_20_to_29.at(i-20);}
+    std::uint32_t& integer(unsigned i){return stage.integers[i];}
+    std::uint64_t& real(unsigned i){return stage.reals[i];}
     std::int64_t frame(){return signed_word(stage.frame);}
     void reset(){stage.frame=0;}
     void costume(std::uint32_t kind){enemy().animation = kind;enemy().animationTicks = 0;enemy().animationFrame = 0;}

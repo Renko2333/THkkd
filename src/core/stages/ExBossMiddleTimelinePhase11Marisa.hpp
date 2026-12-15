@@ -13,7 +13,7 @@ inline void Engine::phase11_marisa(){
             const auto shade=side?0u:254u;ex_boss_middle_timeline_color(pool,slot,shade,shade,shade);b.gridCell() = 0;b.counters[0] = x;b.counters[1] = y;
             b.position.x = m.store(m.i(b.counters[0]*48u-2976u));b.position.y = m.store(m.add(m.add(m.q(bullet(1000).values[9]),m.c(24.0)),m.i(b.counters[1]*48u)));b.behavior = side?154u:155u;
         }
-    }else if(stage.frame==240){ex_boss_middle_timeline_name(context.spell_name,0x6c5dcc);services.configure_phase(1,90,extra.boss_hp_multiplier*24000u,138);enemy().parameters.values[0] = crt_sse2::bits(614.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
+    }else if(stage.frame==240){ex_boss_middle_timeline_name(context.spell_name,0x6c5dcc);services.configure_phase(1,90,stage.bossHpMultiplier*24000u,138);enemy().parameters.values[0] = crt_sse2::bits(614.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
     if(frame()<140)return;
     if(frame()>=320){
         if(stage.frame==700){enemy().parameters.values[0] = crt_sse2::bits(172.0);enemy().parameters.values[1] = crt_sse2::bits(72.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}

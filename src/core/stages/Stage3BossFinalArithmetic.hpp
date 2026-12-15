@@ -2,8 +2,6 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/FloorToInt32.hpp"
@@ -27,9 +25,6 @@ inline int compare(binary_float::Number a,binary_float::Number b){
  int order=0;if(!a.mantissa||!b.mantissa)order=(a.mantissa!=0)-(b.mantissa!=0);else if(a.exponent!=b.exponent)order=a.exponent<b.exponent?-1:1;else if(a.mantissa!=b.mantissa)order=a.mantissa<b.mantissa?-1:1;
  return a.negative?-order:order;
 }
-inline std::uint64_t real(std::int64_t index,const StageState& p,const BossStageContext& boss,const StagePatternContext& extra,const Stage3BossTimelineContext& final){
- if(index>=0&&index<2)return p.reals[static_cast<std::size_t>(index)];if(index>=2&&index<4)return boss.extra_reals[static_cast<std::size_t>(index-2)];if(index==4)return extra.real_4;
- if(index>=5&&index<10)return final.reals_5_to_9[static_cast<std::size_t>(index-5)];if(index>=10&&index<20)return extra.reals_10_to_19[static_cast<std::size_t>(index-10)];if(index>=20&&index<30)return final.reals_20_to_29[static_cast<std::size_t>(index-20)];THKKD_THROW((std::out_of_range("Stage3 final real index outside mapped 0..29")));
-}
+
 }
 }

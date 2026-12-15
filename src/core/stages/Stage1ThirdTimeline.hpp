@@ -2,11 +2,10 @@
 #pragma once
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/stages/StagePatternContext.hpp"
 
 namespace kaikeidou {
 inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
-    StagePatternContext& context, const Enemy& enemy_prefix, StageServices& services, unsigned precision) {
+    const Enemy& enemy_prefix, StageServices& services, unsigned precision) {
     const stage_detail::Arithmetic arithmetic{precision};
     const auto frame = stage.frame;
     const auto signed_frame = frame >> 31 ? std::int64_t(frame) - 0x100000000ll : std::int64_t(frame);
@@ -40,8 +39,8 @@ inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
             enemy->velocity.x = 0x4010000000000000ull; enemy->age = 0; enemy->parameters.counters[1] = 0;
         }
     } else if (signed_frame >= 600 && signed_frame < 1100) {
-        auto& side = context.integers_6_to_19[2];
-        auto& kind = context.integers_6_to_19[3];
+        auto& side = stage.integers[8];
+        auto& kind = stage.integers[9];
         if (frame == 700) { kind = 0; side = 0; }
         if (frame % 200 < 81 && frame % 8 == 0) {
             const auto slot = allocate_enemy(enemies);

@@ -2,13 +2,12 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage2MidbossArithmetic.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    StageState& parameters,const BossStageContext& stage,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
     using namespace binary_float;using namespace stage2_midboss_detail;const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     enemy.position.x = to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]),c(50.0),bits),c(192.0),bits));
@@ -24,7 +23,7 @@ inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectile
         parameters.integers[0]=0u-ring*4u;
         for(unsigned color=0;color<=5;++color){
             const auto angle=to_binary64(add(multiply(integer(color),c(1.0471975511966),bits),binary64(enemy.parameters.values[1]),bits));
-            fire(color,angle,stage.extra_reals[1],true);
+            fire(color,angle,parameters.reals[3],true);
         }
     }
     enemy.parameters.counters[1] = enemy.parameters.counters[1]+1u;
@@ -42,6 +41,6 @@ inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectile
             }
         }
     }
-    enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]),binary64(stage.extra_reals[0]),bits));
+    enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]),binary64(parameters.reals[2]),bits));
 }
 }

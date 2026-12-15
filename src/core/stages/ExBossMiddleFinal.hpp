@@ -46,7 +46,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
  if(behavior==122){b.angle = m.store(m.add(m.mul(m.q(b.values[0]),m.q(b.values[2])),m.q(b.angle)));if(crt_sse2::real(b.values[2])<1.)b.values[2] = m.store(m.add(m.q(b.values[2]),m.c(0.01)));const auto target=m.store(m.add(m.q(player.position.x),m.q(b.values[1])));b.position.x = ease_option_value(b.position.x,target,crt_sse2::bits(30.0),m.precision);return;}
  if(behavior==148){
   const auto position=[&](){auto angle=m.store(m.add(m.q(p.reals[0]),m.q(b.values[0])));auto trig=math.cosine(angle);b.position.x = m.store(m.add(m.mul(trig,m.q(b.values[2])),m.q(zero.position.x)));angle=m.store(m.add(m.q(p.reals[0]),m.q(b.values[0])));trig=math.sine(angle);b.position.y = m.store(m.add(m.mul(trig,m.q(b.values[2])),m.q(zero.position.y)));};
-  if(b.counters[0]==0){b.values[2] = ease_option_value(b.values[2],boss.extra_reals[0],crt_sse2::bits(15.0),m.precision);position();return;}
+  if(b.counters[0]==0){b.values[2] = ease_option_value(b.values[2],p.reals[2],crt_sse2::bits(15.0),m.precision);position();return;}
   if(b.counters[0]!=1)return;
   b.values[2] = ease_option_value(b.values[2],crt_sse2::bits(80.0),crt_sse2::bits(10.0),m.precision);
   if(crt_sse2::real(b.values[2])<=c(150.0)){

@@ -12,7 +12,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossPhaseContext& phase,BossStageContext& boss,const StagePatternContext& extra,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
  using namespace ex_boss_early_final_detail;const Arithmetic m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==146||behavior==149||behavior==151;
 
@@ -55,8 +55,8 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
  }
  if(behavior==141){auto trig=math.cosine(b.values[1]);b.position.x = m.store(m.add(m.mul(trig,m.q(b.values[0])),m.c(-20.0)));trig=math.sine(b.values[1]);b.position.y = m.store(m.add(m.mul(trig,m.q(b.values[0])),m.c(224.0)));b.angle = m.store(m.add(m.q(b.values[1]),m.c(angle::halfPi)));b.values[1] = m.store(m.add(m.q(b.values[1]),m.q(p.reals[0])));if(crt_sse2::real(b.values[1])>c(angle::halfPi))b.state = 0;return;}
  if(behavior==142){
-  const auto ellipse=[&](){auto trig=math.cosine(b.values[0]);auto a=m.store(m.mul(trig,m.q(p.reals[0])));trig=math.cosine(boss.extra_reals[0]);auto left=m.store(m.mul(trig,m.q(a)));trig=math.sine(b.values[0]);a=m.store(m.mul(trig,m.q(p.reals[1])));trig=math.sine(boss.extra_reals[0]);b.position.x = m.store(m.add(m.sub(m.q(left),m.mul(trig,m.q(a))),m.q(boss.extra_reals[1])));
-   trig=math.cosine(b.values[0]);a=m.store(m.mul(trig,m.q(p.reals[0])));trig=math.sine(boss.extra_reals[0]);left=m.store(m.mul(trig,m.q(a)));trig=math.sine(b.values[0]);a=m.store(m.mul(trig,m.q(p.reals[1])));trig=math.cosine(boss.extra_reals[0]);b.position.y = m.store(m.add(m.add(m.mul(trig,m.q(a)),m.q(left)),m.q(extra.real_4)));};
+  const auto ellipse=[&](){auto trig=math.cosine(b.values[0]);auto a=m.store(m.mul(trig,m.q(p.reals[0])));trig=math.cosine(p.reals[2]);auto left=m.store(m.mul(trig,m.q(a)));trig=math.sine(b.values[0]);a=m.store(m.mul(trig,m.q(p.reals[1])));trig=math.sine(p.reals[2]);b.position.x = m.store(m.add(m.sub(m.q(left),m.mul(trig,m.q(a))),m.q(p.reals[3])));
+   trig=math.cosine(b.values[0]);a=m.store(m.mul(trig,m.q(p.reals[0])));trig=math.sine(p.reals[2]);left=m.store(m.mul(trig,m.q(a)));trig=math.sine(b.values[0]);a=m.store(m.mul(trig,m.q(p.reals[1])));trig=math.cosine(p.reals[2]);b.position.y = m.store(m.add(m.add(m.mul(trig,m.q(a)),m.q(left)),m.q(p.reals[4])));};
   if(signed_word(b.age)<=200){ellipse();b.values[0] = m.store(m.add(m.q(b.values[0]),m.q(b.values[1])));const auto dx=m.store(m.sub(m.q(b.position.x),m.q(enemy().position.x))),dy=m.store(m.sub(m.q(b.position.y),m.q(enemy().position.y)));const auto angle=m.store(math.atan2(dy,dx));
    const auto emit=[&](std::uint32_t kind,std::uint32_t red,std::uint32_t green,std::uint32_t blue,double speed,std::uint64_t direction){const auto y=b.position.y,x=b.position.x;ex_boss_early_final_emit(pool,{{kind,0,{{red,green,blue}},0,255,1,41},x,y,1,0,crt_sse2::bits(speed),direction,1,0},player,p,random,precision,math);};
    if(remainder(b.age,4)==0){constexpr double speeds[]{2.4,3.0,3.6,4.2,4.8};for(unsigned j=0;j<5;++j)emit(11,j*32,j*32,255,speeds[j],angle);}

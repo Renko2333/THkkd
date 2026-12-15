@@ -3,7 +3,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase10(){
-    if(stage.frame==40){target();services.configure_phase(0,40,extra.boss_hp_multiplier*17000u,0xfffffff6u);effect(12,{{255,0,0}});integer(0)=random.integer_bits(1,precision,true)*2u-1u;costume(3);}
+    if(stage.frame==40){target();services.configure_phase(0,40,stage.bossHpMultiplier*17000u,0xfffffff6u);effect(12,{{255,0,0}});integer(0)=random.integer_bits(1,precision,true)*2u-1u;costume(3);}
     if(frame()<80)return;
     if(remainder(stage.frame,160)==80){
         const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.c(0.001)));std::array<std::uint32_t,2> parents{};

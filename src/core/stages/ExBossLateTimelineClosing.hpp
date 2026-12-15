@@ -14,7 +14,7 @@ inline void Engine::phase22(){
         enemy_at(integer(3)).parameters.values[0] = m.store(m.add(m.q(enemy_at(integer(3)).parameters.values[0]),m.c(30.0)));enemy_at(integer(4)).parameters.values[0] = m.store(m.sub(m.q(enemy_at(integer(4)).parameters.values[0]),m.c(30.0)));
         enemy_at(integer(2)).parameters.values[1] = m.store(m.add(m.q(enemy_at(integer(2)).parameters.values[1]),m.c(40.0)));enemy_at(integer(3)).parameters.values[1] = m.store(m.add(m.q(enemy_at(integer(3)).parameters.values[1]),m.c(50.0)));enemy_at(integer(4)).parameters.values[1] = m.store(m.add(m.q(enemy_at(integer(4)).parameters.values[1]),m.c(50.0)));
     }else if(stage.frame==100){
-        integer(5)=0;ex_boss_late_timeline_name(context.spell_name,0x6c5f6c);services.configure_phase(1,150,extra.boss_hp_multiplier*16000u,152);
+        integer(5)=0;ex_boss_late_timeline_name(context.spell_name,0x6c5f6c);services.configure_phase(1,150,stage.bossHpMultiplier*16000u,152);
         enemy_at(integer(3)).maxHp = 13000;enemy_at(integer(3)).hp = 13000;enemy_at(integer(4)).maxHp = 13000;enemy_at(integer(4)).hp = 13000;
     }else if(stage.frame==160){
         for(unsigned i=2;i<=4;++i){enemy_at(integer(i)).behavior = 137;enemy_at(integer(i)).parameters.counters[1] = 0;enemy_at(integer(i)).parameters.counters[2] = 1;

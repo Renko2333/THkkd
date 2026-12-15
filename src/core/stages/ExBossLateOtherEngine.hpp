@@ -6,18 +6,16 @@
 #include "core/stages/ExBossLateOtherEmission.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossStageContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 namespace kaikeidou { namespace ex_boss_late_other_detail {
 struct Engine{
     ProjectilePools& pool;std::uint32_t index;const PlayerState& player;const StageState& p;const EnemyPool& enemies;
-    const BossPhaseContext& phase;const BossStageContext& context;const StagePatternContext& extra;const Stage3BossTimelineContext& extended;Random& random;RandomPrecision precision;GameMath& math;Arithmetic m;
+    const BossPhaseContext& phase;const BossStageContext& context;Random& random;RandomPrecision precision;GameMath& math;Arithmetic m;
     ProjectileLinks links{pool};
     Projectile& at(std::uint32_t slot){return links[slot];}
     Projectile& b(){return pool.bullets[index];}
     std::int64_t age(){return signed_word(b().age);}
-    std::uint64_t real(unsigned i)const{if(i<2)return p.reals[i];if(i<4)return context.extra_reals[i-2];if(i==4)return extra.real_4;if(i<10)return extended.reals_5_to_9[i-5];return extra.reals_10_to_19.at(i-10);}
+    std::uint64_t real(unsigned i)const{return p.reals[i];}
     std::uint32_t bossHp() const {
         const auto index = phase.boss_index;
         if (index == 0xffffffffu) return context.enemy_prefix.hp;

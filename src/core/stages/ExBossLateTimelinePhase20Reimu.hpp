@@ -3,7 +3,7 @@
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase20_reimu(){
-    if(stage.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f2c);services.configure_phase(1,90,extra.boss_hp_multiplier*27000u,149);}
+    if(stage.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f2c);services.configure_phase(1,90,stage.bossHpMultiplier*27000u,149);}
     else if(stage.frame==300){effect(12,{{255,0,0}});effect_at(13,{{255,0,0}},player.position.x,player.position.y);}
     if(frame()<340)return;
     if(stage.frame==340){

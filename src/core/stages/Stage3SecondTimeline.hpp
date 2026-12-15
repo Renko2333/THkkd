@@ -3,7 +3,6 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/StageBossServices.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
@@ -17,7 +16,7 @@ template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& targe
 }
 inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
-    StagePatternContext& extra,StageBossServices& services){
+    StageBossServices& services){
     using namespace stage3_second_detail;
     auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -39,7 +38,7 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         else if(stage.frame==40){stage.subphase=2;stage.frame=0;effect(0,255,0);}
         break;
     case 2:
-        if(stage.frame==1){services.configure_phase(0,30,extra.boss_hp_multiplier*13000u,0xfffffff6u);
+        if(stage.frame==1){services.configure_phase(0,30,stage.bossHpMultiplier*13000u,0xfffffff6u);
             enemy().behavior = 51;enemy().parameters.counters[0] = 0;stage.integers[0]=pick({{3,4,5,6,0,0}});
             stage.integers[1]=pick({{3,3,4,5,0,0}});stage.integers[2]=pick({{160,140,120,120,0,0}});}
         break;

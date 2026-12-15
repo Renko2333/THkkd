@@ -8,13 +8,10 @@
 #include "simulation/dialogue/State.hpp"
 #include "core/shared/DialogueContext.hpp"
 #include "core/stages/StageResources.hpp"
-#include "core/stages/Stage3BossTimelineContext.hpp"
-#include "core/stages/Stage4PatternContext.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/BossStageContext.hpp"
-#include "core/stages/StagePatternContext.hpp"
 #include "core/shared/MusicPresentationContext.hpp"
 #include "core/stages/StageTitleContext.hpp"
 #include "core/player/PlayerCollision.hpp"
@@ -37,9 +34,6 @@ struct BattleWorld {
     DialogueState dialogue;
     DialogueContext dialogue_context;
     StageState stage;
-    StagePatternContext stage_patterns;
-    Stage3BossTimelineContext extended_patterns;
-    Stage4PatternContext stage4_patterns;
     BossAllocationContext boss_allocation;
     BossPhaseContext boss_phase;
     BossPresentationContext boss_presentation;

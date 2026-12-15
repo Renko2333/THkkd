@@ -26,7 +26,7 @@ struct OmniverseTimelineServices:StageBossServices{
  virtual void draw_circle(std::uint32_t x,std::uint32_t y,std::uint32_t radius,std::uint32_t color,std::uint32_t fill)=0;
  virtual void pause_background()=0;virtual void stop_music()=0;
  virtual void return_to_title(bool replay_variant)=0;virtual void initialize_title_visuals()=0;
- virtual std::uint64_t acos_bits(std::uint64_t argument)=0;
+
 };
 inline std::uint32_t omniverse_timeline_input(std::uint32_t binding,const PlayerShotFireContext& fire,PlayerShotFireInput& input){
  if(fire.replay_variant&&fire.replay_mode){const auto bit=binding==11?7u:binding;return bit<32?((fire.replay_buttons>>bit)&1u):0u;}return input.read_counter(binding);

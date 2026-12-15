@@ -3,7 +3,6 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/OmniverseTimelineState.hpp"
 #include "core/stages/OmniverseBehaviorContext.hpp"
-#include "core/stages/OmniverseAcosRuntime.hpp"
 #include <functional>
 #include <stdexcept>
 namespace kaikeidou {
@@ -26,7 +25,6 @@ template<class Host,class Title> struct OmniverseWorldRuntimeServices final:Omni
  void stop_music()override{title.stop_music();}
  void return_to_title(bool variant)override{title.return_to_title(variant);}
  void initialize_title_visuals()override{title.initialize_title_visuals();}
- std::uint64_t acos_bits(std::uint64_t argument)override{return checked_omniverse_acos_bits(argument,1,0x1f80,0x7f);}
  void kill_enemy(std::uint32_t index)override{host.resolve_enemy_death(index);}
  void draw_line(std::uint32_t x1,std::uint32_t y1,std::uint32_t x2,std::uint32_t y2,std::uint32_t color_value,std::uint32_t thickness)override{
   if(!line)THKKD_THROW((std::runtime_error("Omniverse line drawing requires platform stream")));line(x1,y1,x2,y2,color_value,thickness);

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/ArcCosine.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -40,7 +41,7 @@ inline void Engine::geometry_update(){
 inline void Engine::geometry_intersections(){
  for(std::uint32_t i=1;signedWord(i)<=signedWord(integer(0)-1u);++i){auto& a=enemy_at(i);if(a.parameters.counters[0]!=1)continue;
   for(std::uint32_t j=i+1;signedWord(j)<=signedWord(integer(0));++j){auto& b=enemy_at(j);if(b.parameters.counters[0]!=1)continue;std::uint64_t xs[2]{crt_sse2::bits(-99999.0),crt_sse2::bits(-99999.0)},ys[2]{};
-   const auto circle_line=[&](const Enemy& circle,const Enemy& line,bool horizontal){const auto delta=m.store(m.sub(m.load(line.parameters.values[horizontal?1:0]),m.load(circle.parameters.values[horizontal?1:0])));const auto absolute=extended::absolute(delta);if(!le(m.load(absolute),m.load(circle.parameters.values[2])))return;const auto again=extended::absolute(delta);const auto angle=services.acos_bits(m.store(m.div(m.load(again),m.load(circle.parameters.values[2]))));const auto zero=m.load(0);const auto base=horizontal?(le(zero,m.load(delta))?crt_sse2::bits(angle::halfPi):crt_sse2::bits(-angle::halfPi)):(le(zero,m.load(delta))?0:crt_sse2::bits(angle::pi));
+   const auto circle_line=[&](const Enemy& circle,const Enemy& line,bool horizontal){const auto delta=m.store(m.sub(m.load(line.parameters.values[horizontal?1:0]),m.load(circle.parameters.values[horizontal?1:0])));const auto absolute=extended::absolute(delta);if(!le(m.load(absolute),m.load(circle.parameters.values[2])))return;const auto again=extended::absolute(delta);const auto angle=arcCosine(m.store(m.div(m.load(again),m.load(circle.parameters.values[2]))));const auto zero=m.load(0);const auto base=horizontal?(le(zero,m.load(delta))?crt_sse2::bits(angle::halfPi):crt_sse2::bits(-angle::halfPi)):(le(zero,m.load(delta))?0:crt_sse2::bits(angle::pi));
     for(unsigned k=0;k<2;++k){auto theta=m.store(k==0?m.add(m.load(base),m.load(angle)):m.sub(m.load(base),m.load(angle)));auto value=cosine(theta);xs[k]=m.store(m.add(m.mul(value,m.load(circle.parameters.values[2])),m.load(circle.parameters.values[0])));theta=m.store(k==0?m.add(m.load(base),m.load(angle)):m.sub(m.load(base),m.load(angle)));value=sine(theta);ys[k]=m.store(m.add(m.mul(value,m.load(circle.parameters.values[2])),m.load(circle.parameters.values[1])));}
    };
    if(a.parameters.counters[1]==0){if(b.parameters.counters[1]==1){xs[0]=b.parameters.values[0];ys[0]=a.parameters.values[1];}else if(b.parameters.counters[1]==2)circle_line(b,a,true);}

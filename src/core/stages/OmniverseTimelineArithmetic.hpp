@@ -38,6 +38,9 @@ inline std::uint32_t omniverse_timeline_character(const std::uint32_t& character
 inline omniverse_timeline_detail::Number omniverse_timeline_cosine(GameMath& math,std::uint64_t arg){if((arg&0x7ff0000000000000ull)==0x7ff0000000000000ull){return omniverse_timeline_detail::exceptional((arg&0xfffffffffffffull)?arg|0x8000000000000ull:0xfff8000000000000ull);}return math.cosine(arg);}
 inline omniverse_timeline_detail::Number omniverse_timeline_sine(GameMath& math,std::uint64_t arg){if((arg&0x7ff0000000000000ull)==0x7ff0000000000000ull){return omniverse_timeline_detail::exceptional((arg&0xfffffffffffffull)?arg|0x8000000000000ull:0xfff8000000000000ull);}return math.sine(arg);}
 inline omniverse_timeline_detail::Number omniverse_timeline_sqrt(std::uint64_t arg,unsigned precision){if((arg&0x7ff0000000000000ull)==0x7ff0000000000000ull)return omniverse_timeline_detail::exceptional((arg&0xfffffffffffffull)?arg|0x8000000000000ull:arg>>63?0xfff8000000000000ull:arg);if(arg>>63&&(arg&0x7fffffffffffffffull))return omniverse_timeline_detail::exceptional(0xfff8000000000000ull);return finite_square_root(arg,precision);}
-template<class Record> inline void omniverse_timeline_ease_object(Record object,unsigned offset,std::uint64_t target,std::uint64_t divisor,unsigned precision){const omniverse_timeline_detail::Arithmetic m{precision};object.quad(offset,m.store(m.add(m.div(m.sub(m.q(target),m.q(object.quad(offset))),m.q(divisor)),m.q(object.quad(offset)))));}
+inline void omniverse_timeline_ease_object(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned precision){
+    const omniverse_timeline_detail::Arithmetic m{precision};
+    value=m.store(m.add(m.div(m.sub(m.q(target),m.q(value)),m.q(divisor)),m.q(value)));
+}
 inline void omniverse_timeline_ease(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor,unsigned precision){const omniverse_timeline_detail::Arithmetic m{precision};value=m.store(m.add(m.div(m.sub(m.q(target),m.q(value)),m.q(divisor)),m.q(value)));}
 }

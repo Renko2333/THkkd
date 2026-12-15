@@ -3,9 +3,9 @@
 #include "core/stages/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
 inline void Engine::simple_enemy(){
- auto b=object();
- if(behavior==140){auto value=sine(b.quad(168));put(56,m.add(m.mul(value,m.c(0x6d1d50)),m.c(0x6d1a60)));put(168,m.add(q(168),m.c(0x6d1d48)));return;}
- if(behavior==145){auto value=cosine(b.quad(184));put(56,m.add(m.mul(value,q(192)),q(168)));value=sine(b.quad(184));put(64,m.add(m.mul(m.mul(value,q(192)),m.c(0x6d18f0)),q(176)));put(184,m.add(m.mul(m.i(b.word(128)),m.c(0x6d19e0)),q(184)));put(192,m.add(q(192),m.c(0x6d19d8)));if(le(m.c(0x6d19d0),q(192))||lt(q(64),m.c(0x6d1d40)))b.word(0,0);return;}
+ auto& b=enemies.enemies[index];
+ if(behavior==140){auto value=sine(b.parameters.values[0]);b.position.x = m.store(m.add(m.mul(value,m.c(0x6d1d50)),m.c(0x6d1a60)));b.parameters.values[0] = m.store(m.add(m.q(b.parameters.values[0]),m.c(0x6d1d48)));return;}
+ if(behavior==145){auto value=cosine(b.parameters.values[2]);b.position.x = m.store(m.add(m.mul(value,m.q(b.parameters.values[3])),m.q(b.parameters.values[0])));value=sine(b.parameters.values[2]);b.position.y = m.store(m.add(m.mul(m.mul(value,m.q(b.parameters.values[3])),m.c(0x6d18f0)),m.q(b.parameters.values[1])));b.parameters.values[2] = m.store(m.add(m.mul(m.i(b.parameters.counters[0]),m.c(0x6d19e0)),m.q(b.parameters.values[2])));b.parameters.values[3] = m.store(m.add(m.q(b.parameters.values[3]),m.c(0x6d19d8)));if(le(m.c(0x6d19d0),m.q(b.parameters.values[3]))||lt(m.q(b.position.y),m.c(0x6d1d40)))b.active = 0;return;}
  THKKD_THROW((std::out_of_range("Omniverse simple enemy behavior")));
 }
 }

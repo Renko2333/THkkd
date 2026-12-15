@@ -49,6 +49,7 @@ private:
     void apply_resources();
     bool start_section();
     bool init(unsigned stage);
+    void start_stage();
     bool snapshot();
     bool fail(const char*);
     bool after_frame();

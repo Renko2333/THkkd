@@ -17,6 +17,7 @@ add_library(thkkd_core STATIC
     src/game/input/DirectMovement.cpp
     src/game/session/Session.cpp
     src/game/session/Frame.cpp
+    src/game/session/Start.cpp
     src/game/progression/Ending.cpp
     src/game/menu/Pause.cpp
     src/game/menu/Menu.cpp

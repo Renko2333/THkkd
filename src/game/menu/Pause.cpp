@@ -104,8 +104,7 @@ bool GameSession::retry() {
 
 bool GameSession::continue_game() {
     const auto stage = world_.lifecycle.stage;
-    auto refs = world_.references();
-    game_start_entry_detail::initialize(refs, runtime_->memory, 1, true, 24, host_.math, host_);
+    start_stage();
     world_.scene.title.save_disabled = 1;
     auto& player = world_.player;
     player.continues = player.continues + 1;
@@ -168,7 +167,7 @@ bool GameSession::update_pause() {
             w.projectiles.sound_triggers[2] = 1;
         }
         if (pausing && !first && (pressed(7) || (pressed(4) && page.choices[cursor] == Choice::Resume))) {
-            control_stage_movies(0, w.resources, static_cast<GameStartEntryServices&>(host_));
+            control_stage_movies(0, w.resources, host_);
             host_.music.resume();
             life.scene = 0;
         } else if (pressed(4)) {

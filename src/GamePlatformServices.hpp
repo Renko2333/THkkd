@@ -4,11 +4,10 @@
 #include "core/math/GameMath.hpp"
 #include "core/runtime/GameplayHostContext.hpp"
 #include "core/frontend/MenuPresentation.hpp"
-#include "core/runtime/GameStartEntryInitialization.hpp"
 #include "core/frontend/MenuScenePeripheral.hpp"
 namespace kaikeidou {
 class GamePlatformServices:public MenuScenePlatform,public SaveIO,
- public StageBackgroundServices,public GameStartEntryServices,public MusicPresentationServices,
+ public StageBackgroundServices,public MusicPresentationServices,
  public MenuPresentationServices {
 protected:
  using U=std::uint32_t;using Q=std::uint64_t;
@@ -25,7 +24,6 @@ public:
  std::int32_t set_viewport_matrix(const std::array<U,16>& m)override{return signed32(api(0x40a9a0,std::vector<U>(m.begin(),m.end())).eax);}
  std::int32_t set_create_sound_data_type(U n)override{return signed32(api(0x43e0d0,{n}).eax);}std::int32_t stop_sound(U h)override{return signed32(api(0x440240,{h}).eax);}std::int32_t delete_sound(U h,U f)override{return signed32(api(0x43e010,{h,f}).eax);}
  std::int32_t load_sound(std::string_view p,U n,U h)override{return signed32(api(0x4434d0,{n,h},{p}).eax);}std::int32_t set_volume(U v,U h)override{return signed32(api(0x43fd40,{v,h}).eax);}std::int32_t play_sound(U h,U m,U f)override{return signed32(api(0x4425f0,{h,m,f}).eax);}
- GameStartEntryPlatformResult platform(GameStartEntryPlatformApi a,const std::vector<U>& args)override{auto result=api(static_cast<U>(a),args);GameStartEntryPlatformResult out{result.eax,result.ecx,result.edx,{}};for(auto& w:result.writes)out.writes.push_back({w.address,w.bytes});return out;}
  std::int32_t physical_input_count(U binding){return signed32(read_menu_scene_input(*memory,binding,false,[&](const MenuSceneRequest& r){return invoke(r);}));}
  std::int32_t input_count(U binding)override{return signed32(read_menu_scene_input(*memory,binding,variant_,[&](const MenuSceneRequest& r){return invoke(r);}));}
  U color(U r,U g,U b)override{return api(0x4049a0,{r,g,b}).eax;}void blend(U m,U a)override{api(0x404830,{m,a});}

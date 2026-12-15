@@ -115,8 +115,7 @@ bool GameSession::init(unsigned stage) {
     m.word(0xb41215, 0);
     m.word(0xa8ce58, 99);
     host_.reset_media();
-    auto refs = world_.references();
-    game_start_entry_detail::initialize(refs, m, 1, true, 24, host_.math, host_);
+    start_stage();
     m.word(0xa8ce58, 100);
     m.reconcile();
     last_stage_ = stage;

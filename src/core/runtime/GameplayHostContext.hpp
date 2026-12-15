@@ -26,15 +26,6 @@ public:
     explicit GameplayHostLogicalInput(GameHost& p) : platform_(p) {}
     std::uint32_t read_counter(std::uint32_t b) override { return platform_.input_count(b); }
 };
-class GameplayHostCollision final : public CollisionServices {
-    unsigned precision_;
-
-public:
-    explicit GameplayHostCollision(unsigned bits) : precision_(bits) {}
-    std::uint32_t special_collision(PlayerState& player, ProjectilePools& pools, CollisionContext&) override {
-        return stage5_boss_secondary_contact(pools, player, precision_);
-    }
-};
 struct GameplayHostContext {
     void render_gameplay() { platform.present_gameplay(); }
 
@@ -52,8 +43,6 @@ struct GameplayHostContext {
     RandomPrecision precision;
     GameMath& math;
     DialogueContext& dialogue_context;
-    PlayerBombContext& bomb_context;
-    CollisionContext& collision;
     GameHost& platform;
     GameplayHostServices death_services;
     GameplayHostServices& player_services;
@@ -72,9 +61,6 @@ struct GameplayHostContext {
     OmniverseWorldRuntimeServices<GameplayHostServices, GameplayHostLateTimeline> omni_services;
     GameplayHostEnemies enemy_services;
     OmniverseBehaviorContext omni_context;
-    GameplayHostCollision collision_services;
-    ItemPickupServices pickup_services;
-    PlayerShotHitContext hit;
     GameplayHostServices& title_resources;
 
     static constexpr bool replay_world = true, boss_world = true, resource_world = true, extended_world = true,
@@ -91,7 +77,7 @@ struct GameplayHostContext {
           current_line(refs.dialogue.fields.line), buttons(refs.fire.replay_buttons), motion(direct),
           samples(inputs), cursor(refs.replay.cursor), firing(refs.fire), random(refs.random),
           precision(RandomPrecision::bits24), math(api.math), dialogue_context(refs.dialogue_context),
-          bomb_context(refs.bomb_context), collision(refs.collision), platform(api),
+          platform(api),
           death_services(refs, platform, math, precision, refs.scene), player_services(death_services),
           services(death_services), physical(platform), fire_input(platform), midboss_input(fire_input),
           item_input(fire_input), replay_counter(physical), title_return(death_services),
@@ -101,7 +87,7 @@ struct GameplayHostContext {
           omni_context{
               refs.effects,  refs.runtime.effect_prefix, refs.shake, refs.player, refs.stage, refs.boss_stage,
               refs.resources},
-          collision_services(24), title_resources(death_services) {
+          title_resources(death_services) {
         ex_boss_services.pixel = [this](U x, U y, U ink) { platform.draw_pixel(x, y, ink); };
         ex_middle_services.line = [this](U x1, U y1, U x2, U y2, U ink, U width) {
             platform.draw_line(x1, y1, x2, y2, ink, width);

@@ -13,7 +13,7 @@
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
-#include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
+#include "simulation/projectile/BubbleContact.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 using Number=binary_float::Number;
 struct Engine{

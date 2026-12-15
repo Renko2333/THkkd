@@ -16,7 +16,7 @@
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/math/GameMath.hpp"
-#include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
+#include "simulation/projectile/BubbleContact.hpp"
 namespace kaikeidou {
 inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
  const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,
@@ -82,7 +82,7 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   }
   const auto difference=m.sub(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius));
   if((route!=10||frame()>=180)&&!difference.negative&&difference.mantissa){
-   if(stage5_boss_secondary_contact(projectiles,player,bits)){
+   if(markBubbleContacts(projectiles,player,bits)){
     ++stage.subphase;stage.frame=0;
     if(route==2){bg[10]=0x3ff0000000000000ull;bg[11]=c(0.4);bg[12]=c(0.2);}
     else if(route==5){if(stage.difficulty==0){bg[10]=c(0.2);bg[11]=c(0.8);bg[12]=c(0.2);}else if(stage.difficulty==1){bg[10]=c(0.3);bg[11]=c(0.3);bg[12]=0;}else if(stage.difficulty==2){bg[10]=0x3ff0000000000000ull;bg[11]=c(0.5);bg[12]=c(0.5);}else{bg[10]=c(0.4);bg[11]=c(0.4);bg[12]=c(0.8);}}

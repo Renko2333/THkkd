@@ -14,7 +14,6 @@
 #include "core/entities/BossStageContext.hpp"
 #include "core/shared/MusicPresentationContext.hpp"
 #include "core/stages/StageTitleContext.hpp"
-#include "core/player/PlayerCollision.hpp"
 #include "simulation/Float3.hpp"
 
 namespace kaikeidou {
@@ -30,7 +29,6 @@ struct BattleWorld {
     PlayerShotPools shots;
     PlayerBombPool bombs;
     PlayerShotFireContext fire;
-    PlayerBombContext bomb_context;
     DialogueState dialogue;
     DialogueContext dialogue_context;
     StageState stage;
@@ -43,7 +41,6 @@ struct BattleWorld {
     StageTitleContext title;
     StageResourceContext resources;
     BackgroundMeshPool meshes;
-    CollisionContext collision;
     ExtraPoints ex_vectors;
     Random random{0};
 };

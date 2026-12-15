@@ -19,7 +19,6 @@
 #include "core/player/PlayerMovement.hpp"
 #include "core/player/PlayerLifecycle.hpp"
 #include "core/player/PlayerCollision.hpp"
-#include "core/entities/ProjectileCollisionRadii.hpp"
 #include "core/player/ItemDrop.hpp"
 #include "core/shared/EffectUpdate.hpp"
 #include "core/shared/GameColor.hpp"
@@ -30,7 +29,6 @@
 #include "core/player/PlayerShotUpdate.hpp"
 #include "core/player/PlayerShotFire.hpp"
 #include "core/player/PlayerShotHit.hpp"
-#include "core/player/PlayerShotHitLiveModeServices.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/entities/EnemyDeath.hpp"
 #include "core/entities/BossAllocation.hpp"
@@ -182,20 +180,15 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
     auto& omni_context=frame_context.omni_context;
     auto& ex_heavy_services=frame_context.ex_heavy_services;
     auto& midboss_input=frame_context.midboss_input;
-    auto& collision=frame_context.collision;
-    auto& collision_services=frame_context.collision_services;
-    auto& pickup_services=frame_context.pickup_services;
     auto& item_input=frame_context.item_input;
-    auto& hit=frame_context.hit;
     auto& presentation_world=frame_context.presentation_world;
     auto& title_resources=frame_context.title_resources;
 
 
         firing.fire_lock=frame_context.current_line;
         auto& player = state->player;
-        stage.playerBubbleRadius = state->projectiles.secondary[0].targetRadius;
-        kaikeidou::update_player_lifecycle(player, stage, random, precision, player_services);
-        state->projectiles.secondary[0].targetRadius = stage.playerBubbleRadius;
+        auto& bubbleRadius = state->projectiles.secondary[0].targetRadius;
+        kaikeidou::update_player_lifecycle(player, stage, bubbleRadius, random, precision, player_services);
         frame_context.move_player();
         kaikeidou::OptionsMotionInput options_input;
         options_input.bindings = {{frame_context.bindings[0], frame_context.bindings[1], frame_context.bindings[3], frame_context.bindings[6]}};
@@ -207,11 +200,9 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
             boss_world ? &state->boss_stage.enemy_prefix : nullptr,&player);
         kaikeidou::fire_player_shots(state->shots, player, state->options, state->enemies, firing, frame_context.replay_counter, state->projectiles.sound_triggers, math, precision);
         if(action_world) {
-            auto& bomb_context=frame_context.bomb_context;
-            bomb_context.bomb_binding=frame_context.bindings[5];bomb_context.screen_tint=stage.flash;
-            kaikeidou::update_player_bombs(player,state->bombs,bomb_context,firing,state->boss_phase,
+            kaikeidou::update_player_bombs(player,state->bombs,frame_context.bindings[5],stage.flash,firing,state->boss_phase,
                 state->protection,state->enemies,state->shake,random,frame_context.replay_counter,math,static_cast<unsigned>(precision));
-            stage.flash=bomb_context.screen_tint;
+
         }
 
         if (resource_world && stage.index==1 && stage.part==0)
@@ -498,23 +489,12 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
 
 
         if(action_world) kaikeidou::hit_player_bombs(state->bombs,player,firing,state->enemies,state->projectiles,enemy_services,math,static_cast<unsigned>(precision));
-        hit.fire = firing; hit.mode_a7ea98 = stage.boss_state;
-        kaikeidou::PlayerShotHitLiveModeServices live_hit_services(enemy_services,hit,state->stage.boss_state);
-        kaikeidou::hit_player_shots(state->shots, state->options, state->enemies, player, hit, fire_input, live_hit_services, precision,
+        kaikeidou::hit_player_shots(state->shots, state->options, state->enemies, player,
+            firing, stage.boss_state, fire_input, enemy_services, precision,
             boss_world ? &state->boss_stage.enemy_prefix : nullptr);
-        firing.replay_buttons = hit.fire.replay_buttons;
         frame_context.buttons = firing.replay_buttons;
-        collision.stage_b3e2ec = stage.index; collision.part_a77390 = stage.part; collision.phase_a733c0 = stage.subphase;
-        collision.option_a7ebf8 = state->savedata.options[0];
-        collision.mode_a7e618 = stage.practice; collision.character_a74c0c = stage.character; collision.mode_a7ea98 = stage.boss_state;
-        collision.scene_a78e2c = stage.scene; collision.scene_step_a87f48 = stage.scene_phase; collision.scene_choice_a87f50 = stage.scene_selection;
-        kaikeidou::update_player_collision(player, state->enemies, state->projectiles, collision, collision_services, static_cast<unsigned>(precision));
-        stage.scene = collision.scene_a78e2c; stage.scene_phase = collision.scene_step_a87f48; stage.scene_selection = collision.scene_choice_a87f50;
-        kaikeidou::ItemPickupContext pickup{stage.character, state->options_context.weapon, stage.integers[1], stage.integers[3],
-            state->projectiles.secondary[0].targetRadius};
-        kaikeidou::update_item_pickup(state->items, player, state->options, pickup, state->projectiles.sound_triggers, precision, pickup_services);
-        stage.integers[1] = pickup.pattern_integer_1; stage.integers[3] = pickup.pattern_integer_3;
-        state->projectiles.secondary[0].targetRadius = pickup.playerBubbleRadius;
+        kaikeidou::update_player_collision(player,state->enemies,state->projectiles,stage,state->savedata.options[0]!=0,static_cast<unsigned>(precision));
+        kaikeidou::update_item_pickup(state->items, player, state->options,stage,state->options_context.weapon,bubbleRadius,state->projectiles.sound_triggers,precision);
         kaikeidou::update_effect_frame(state->effects, state->shake, random, precision);
         if(boss_world) {
              auto& b=*state;

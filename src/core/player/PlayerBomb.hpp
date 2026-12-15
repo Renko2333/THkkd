@@ -4,7 +4,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerBombPool.hpp"
-#include "core/player/PlayerBombContext.hpp"
 #include "core/player/PlayerShotFireContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
@@ -46,12 +45,12 @@ inline void initialize_player_bomb(PlayerState& player,PlayerBombPool& pool,cons
     }else if(selector==21)player.invincibility = player.bombTicks+20u;
     else if(selector==22){player.invincibility = player.bombTicks+20u;at_player();b.scale = crt_sse2::bits(0.);b.radius = crt_sse2::bits(0.);b.strength = 32;}
 }
-inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerBombContext& context,
+inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,std::uint32_t bombBinding,std::uint8_t& tint,
     PlayerShotFireContext& fire,BossPhaseContext& boss,const EnemyDamageContext& damage,const EnemyPool& enemies,
     EffectShake& shake,Random& random,PlayerShotFireInput& input,GameMath& math,unsigned precision){
     const PreciseMath m{precision};auto& b=pool.bombs[0];
     if(player.bombs!=0&&(player.state==0||player.state==1||(player.state==2&&signedWord(player.stateTicks)>=40))&&player.bombTicks==0){
-        auto key=input.read_counter(context.bomb_binding);
+        auto key=input.read_counter(bombBinding);
         if(fire.replay_variant){key=key!=0?1u:0u;if(fire.replay_mode!=0)key=(fire.replay_buttons>>4)&1u;else fire.replay_buttons|=key*16u;}
         if(key==1&&fire.fire_lock==0)initialize_player_bomb(player,pool,fire,boss,shake,math,precision);
     }
@@ -63,8 +62,8 @@ inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerB
         else player.bombCaption.y = easeToward(player.bombCaption.y,crt_sse2::bits(429.),crt_sse2::bits(12.),precision);
     }
     const auto duration=player_bomb_durations.at(fire.options.character*3u+fire.options.weapon);
-    if(signedWord(player.bombTicks)>signedWord(duration-32u))context.screen_tint=static_cast<std::uint8_t>((player.bombTicks-(duration-32u))*6u+63u);
-    else if(signedWord(player.bombTicks)<32)context.screen_tint=static_cast<std::uint8_t>((32u-player.bombTicks)*6u+63u);
+    if(signedWord(player.bombTicks)>signedWord(duration-32u))tint=static_cast<std::uint8_t>((player.bombTicks-(duration-32u))*6u+63u);
+    else if(signedWord(player.bombTicks)<32)tint=static_cast<std::uint8_t>((32u-player.bombTicks)*6u+63u);
     const auto add = [&](std::uint64_t& field, binary_float::Number value) { field = m.store(m.add(m.load(field), value)); };
     const auto addc = [&](std::uint64_t& field, double value) { add(field, m.constant(value)); };
     const auto mulc = [&](std::uint64_t& field, double value) { field = m.store(m.mul(m.load(field), m.constant(value))); };

@@ -19,7 +19,7 @@
 #include "core/player/ItemPool.hpp"
 #include "core/player/PlayerShotHit.hpp"
 #include "core/math/BinaryFloat32.hpp"
-#include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
+#include "simulation/projectile/BubbleContact.hpp"
 #include "core/stages/Stage6Float3Rotation.hpp"
 namespace kaikeidou {
 inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,ItemPool& items,
@@ -191,7 +191,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
  case 8:if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = m.store(m.integer(who({{224,224,80}})));stage.subphase=9;stage.frame=0;}break;
  case 10:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(stage.frame==0)protection.immunity=2;else if(stage.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(210.0);}else if(stage.frame==160){circle.active = 1;projectiles.sound_triggers[18]=1;circle.position.x = c(192.0);circle.position.y = c(330.0);circle.radius = c(800.0);circle.targetRadius = c(120.0);circle.color[0] = 0x3ff0000000000000ull;circle.color[1] = 0x3ff0000000000000ull;circle.color[2] = 0x3ff0000000000000ull;circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
-  if(greater(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius))&&stage5_boss_secondary_contact(projectiles,player,bits)){++stage.subphase;stage.frame=0;circle.phase = 1;circle.radius = circle.targetRadius;}break;}
+  if(greater(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius))&&markBubbleContacts(projectiles,player,bits)){++stage.subphase;stage.frame=0;circle.phase = 1;circle.radius = circle.targetRadius;}break;}
  case 12:if(stage.frame==32)services.retire_boss(0);else if(stage.frame==196){++stage.subphase;stage.frame=0;}break;
  case 13:if(stage.frame==1)services.award_stage_clear();else if(stage.frame==256)runtime.ending.fade=1;else if(stage.frame==511){services.pause_background();services.music(15,1);services.beginEnding(character,player.continues!=0);}break;
  default:break;

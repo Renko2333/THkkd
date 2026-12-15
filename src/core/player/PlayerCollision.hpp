@@ -1,5 +1,8 @@
 // 恢复 0x00658f10 的擦弹与受击，以及 0x00657e90 的敌人接触半径选择。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/projectile/BubbleContact.hpp"
+#include "core/entities/ProjectileCollisionRadii.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -9,17 +12,6 @@
 #include <stdexcept>
 
 namespace kaikeidou {
-struct CollisionContext {
-    std::uint32_t option_a7ebf8 = 0, mode_a7e618 = 0;
-    std::uint32_t stage_b3e2ec = 0, part_a77390 = 0, phase_a733c0 = 0;
-    std::uint32_t character_a74c0c = 0, mode_a7ea98 = 0;
-    std::uint32_t scene_a78e2c = 0, scene_step_a87f48 = 0, scene_choice_a87f50 = 0;
-    std::array<std::array<std::uint64_t, 2>, 40> projectile_radii{};
-};
-struct CollisionServices {
-    virtual ~CollisionServices() = default;
-    virtual std::uint32_t special_collision(PlayerState& player, ProjectilePools& projectiles, CollisionContext& context) = 0;
-};
 inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
     const auto kind = signedWord(kind_bits);
     if (kind <= 4) return 16;
@@ -28,10 +20,12 @@ inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
     return 16;
 }
 inline void update_player_collision(PlayerState& player, EnemyPool& enemies, ProjectilePools& projectiles,
-    CollisionContext& context, CollisionServices& services, unsigned precision) {
-    if (context.option_a7ebf8 != 0 && context.mode_a7e618 != 0) return;
+                                    StageState& state, bool practiceInvincibility, unsigned precision) {
+    if (practiceInvincibility && state.practice != 0) return;
     const auto hit = [&]() {
-        player.state = 1; player.stateTicks = 0; projectiles.sound_triggers[11] = 1;
+        player.state = 1;
+        player.stateTicks = 0;
+        projectiles.sound_triggers[11] = 1;
     };
     const auto overlap = [&](std::uint64_t x, std::uint64_t y, std::uint64_t radius) {
         return circles_overlap(x, y, player.position.x, player.position.y, radius, player.hitRadius, precision);
@@ -40,7 +34,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
         auto& bullet = projectiles.bullets[index];
         if (bullet.state != 1 || bullet.contactDisabled != 0) continue;
         const auto kind = bullet.kind;
-        const auto& radii = context.projectile_radii.at(kind);
+        const auto& radii = projectile_collision_radii[kind];
         if (!overlap(bullet.position.x, bullet.position.y, radii[0])) continue;
         if (kind == 34) {
             if (bullet.animationFrame == 0) {
@@ -54,8 +48,11 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                     const auto lives = player.lives;
                     player.lives = lives - 1u;
                     if (signedWord(lives) <= 0) {
-                        context.scene_a78e2c = 5; context.scene_step_a87f48 = 0; context.scene_choice_a87f50 = 0;
-                    } else player.oxygen = player.oxygen + 64u;
+                        state.scene = 5;
+                        state.scene_phase = 0;
+                        state.scene_selection = 0;
+                    } else
+                        player.oxygen = player.oxygen + 64u;
                 }
             }
         } else {
@@ -68,25 +65,33 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 projectiles.sound_triggers[14] = 1;
                 const auto numerator = signedWord(player.graze), denominator = signedWord(player.grazePerOxygen);
                 if (denominator == 0 || (numerator == -0x80000000ll && denominator == -1))
-                    THKKD_THROW((std::domain_error("Collision graze division raises original x86 divide exception")));
+                    THKKD_THROW(
+                        (std::domain_error("Collision graze division raises original x86 divide exception")));
                 if (numerator % denominator == 0) player.oxygen = player.oxygen + 1u;
             }
         }
         if (overlap(bullet.position.x, bullet.position.y, radii[1])) {
             remove_projectile(projectiles, index, 0);
-            if (player.state == 0 && player.invincibility == 0) { hit(); return; }
+            if (player.state == 0 && player.invincibility == 0) {
+                hit();
+                return;
+            }
         }
     }
     if (player.state != 0 || player.invincibility != 0) return;
     for (const auto& enemy : enemies.enemies) {
         if (enemy.active != 1 || enemy.contactDisabled != 0) continue;
         const auto radius = binary_float::to_binary64(binary_float::integer(enemy_contact_radius(enemy.kind) - 8u));
-        if (overlap(enemy.position.x, enemy.position.y, radius)) { hit(); return; }
+        if (overlap(enemy.position.x, enemy.position.y, radius)) {
+            hit();
+            return;
+        }
     }
-    const auto stage = context.stage_b3e2ec, part = context.part_a77390, phase = context.phase_a733c0;
+    const auto stage = state.index, part = state.part, phase = state.subphase;
     const bool special = (stage == 4 && part == 3) || (stage == 5 && part == 1 && phase == 5) ||
-        (stage == 5 && part == 3 && phase == 11) || (stage == 6 && part == 3 && (phase == 9 || phase == 14)) ||
-        (stage == 7 && part == 5 && phase == 1 && context.character_a74c0c != 2);
-    if (special && context.mode_a7ea98 == 2 && services.special_collision(player, projectiles, context) == 0) hit();
+                         (stage == 5 && part == 3 && phase == 11) ||
+                         (stage == 6 && part == 3 && (phase == 9 || phase == 14)) ||
+                         (stage == 7 && part == 5 && phase == 1 && state.character != 2);
+    if (special && state.boss_state == 2 && markBubbleContacts(projectiles, player, precision) == 0) hit();
 }
 }

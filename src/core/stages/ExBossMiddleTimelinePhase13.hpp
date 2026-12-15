@@ -30,7 +30,7 @@ inline void Engine::phase13(){
         s.behavior = 166;s.touching = 0;s.phase = 0;if(stage.frame==60)costume(3);
     }
     auto& last=pool.secondary[who==0?1u:who==1?15u:23u];
-    if((who==0||frame()>=(who==1?210:198))&&compare(m.add(m.load(last.targetRadius),m.constant(1.0)),m.load(last.radius))>0&&stage5_boss_secondary_contact(pool,player,m.precision)){
+    if((who==0||frame()>=(who==1?210:198))&&compare(m.add(m.load(last.targetRadius),m.constant(1.0)),m.load(last.radius))>0&&markBubbleContacts(pool,player,m.precision)){
         ++stage.subphase;reset();if(who==0)pool.secondary[0].radius = pool.secondary[0].targetRadius;else for(unsigned i=0;i<(who==1?16u:24u);++i){auto& s=pool.secondary[i];s.phase = 1;s.radius = s.targetRadius;}
     }
 }

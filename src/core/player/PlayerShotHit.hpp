@@ -13,7 +13,6 @@
 #include <cmath>
 
 namespace kaikeidou {
-struct PlayerShotHitContext { PlayerShotFireContext fire; std::uint32_t mode_a7ea98 = 0; };
 struct PlayerShotHitServices {
     virtual ~PlayerShotHitServices() = default;
     virtual void damage(std::uint32_t slot, std::uint32_t amount) = 0;
@@ -43,14 +42,13 @@ inline std::uint64_t distance(const PreciseMath& m,std::uint64_t ax,std::uint64_
     const auto dy=m.load(m.store(m.sub(m.load(ay),m.load(by))));
     return m.store(finite_square_root(m.store(m.add(m.mul(dx,dx),m.mul(dy,dy))),m.precision));
 }
-inline std::uint32_t input(PlayerShotHitContext& context,PlayerShotFireInput& source,std::uint32_t binding) {
-    auto& fire=context.fire;
+inline std::uint32_t input(const PlayerShotFireContext& fire,PlayerShotFireInput& source,std::uint32_t binding) {
     if(fire.replay_variant&&fire.replay_mode!=0)return (fire.replay_buttons>>(binding==11?7u:binding))&1u;
     return source.read_counter(binding);
 }
 }
 inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,EnemyPool& enemies,const PlayerState& player,
-    PlayerShotHitContext& context,PlayerShotFireInput& source,PlayerShotHitServices& services,RandomPrecision precision,const Enemy* enemy_prefix=nullptr) {
+    const PlayerShotFireContext& fire,const std::uint32_t& bossState,PlayerShotFireInput& source,PlayerShotHitServices& services,RandomPrecision precision,const Enemy* enemy_prefix=nullptr) {
     using namespace player_shot_hit_detail;
     const auto working=static_cast<unsigned>(precision);const PreciseMath m{working};
     const auto eligible=[](const auto& enemy){return enemy.active==1&&player_shot_target_in_view(enemy);};
@@ -67,7 +65,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             shot.active = 0;services.damage(slot,shot.damage);break;
         }
     }
-    const auto selector=context.fire.options.character*10u+context.fire.options.weapon;
+    const auto selector=fire.options.character*10u+fire.options.weapon;
     const auto entity_shots=[&](std::size_t count,std::array<std::uint32_t,4> extents) {
         for(std::size_t index=0;index<count;++index) {
             auto& shot=pools.weapon[index];if(shot.active!=1)continue;
@@ -77,7 +75,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
             }
         }
     };
-    const auto firing=[&](){return input(context,source,context.fire.fire_binding)!=0;};
+    const auto firing=[&](){return input(fire,source,fire.fire_binding)!=0;};
     const auto option_count=[&](){return signedWord(m.roundedInteger(m.mul(m.integer(player.power),m.constant(.01)),false));};
     switch(selector) {
     case 0: entity_shots(40,{{4,4,32,32}});break;
@@ -96,7 +94,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
     case 2: entity_shots(40,{{16,16,16,16}});break;
     case 10: case 12: entity_shots(40,{{8,8,8,8}});break;
     case 11:
-        if(firing()&&context.fire.fire_lock==0)for(std::int64_t index=0,count=option_count();index<count;++index) {
+        if(firing()&&fire.fire_lock==0)for(std::int64_t index=0,count=option_count();index<count;++index) {
             const auto& option=options.options.at(static_cast<std::size_t>(index));
             for(std::uint32_t slot=0;slot<80;++slot) {
                 const auto& enemy=enemies.enemies[slot];if(!eligible(enemy))continue;
@@ -109,7 +107,7 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
         break;
     case 20:
-        if(firing()&&input(context,source,context.fire.slow_binding)==0&&signedWord(player.power)>=100&&context.fire.fire_lock==0) {
+        if(firing()&&input(fire,source,fire.slow_binding)==0&&signedWord(player.power)>=100&&fire.fire_lock==0) {
             const auto divisor=m.add(m.mul(m.integer(count_visible(enemies)),m.constant(.2)),m.constant(1.));
             auto amount=m.roundedInteger(m.div(m.load(options.options[0].trail.x[0]),divisor),true);
             if(player.bombTicks!=0)amount=m.roundedInteger(m.mul(m.integer(amount),m.constant(.5)),true);
@@ -121,9 +119,9 @@ inline void hit_player_shots(PlayerShotPools& pools,const OptionsPool& options,E
         }
         entity_shots(80,{{8,8,8,8}});break;
     case 21:
-        if(firing()&&context.fire.fire_lock==0)for(std::int64_t index=0,count=option_count();index<count;++index) {
+        if(firing()&&fire.fire_lock==0)for(std::int64_t index=0,count=option_count();index<count;++index) {
             const auto& option=options.options.at(static_cast<std::size_t>(index));
-            const bool alternate=context.mode_a7ea98!=0;
+            const bool alternate=bossState!=0;
             const auto divisor=m.add(m.mul(m.integer(count_visible(enemies)),m.constant(alternate?.2:.1)),m.constant(1.));
             const auto amount=m.roundedInteger(m.add(m.div(m.load(option.trail.x[alternate ? 1 : 0]),divisor),m.constant(alternate?.1:1.)),true);
             for(std::uint32_t slot=0;slot<80;++slot) {

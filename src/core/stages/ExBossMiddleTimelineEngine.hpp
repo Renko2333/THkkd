@@ -14,7 +14,7 @@
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
-#include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
+#include "simulation/projectile/BubbleContact.hpp"
 #include "core/stages/Stage6Float3Rotation.hpp"
 #include "core/stages/ExBossMiddleTimelineColoredEffect.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {

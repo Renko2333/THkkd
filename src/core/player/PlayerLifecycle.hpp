@@ -16,7 +16,7 @@ struct LifecycleServices {
     virtual void reset_speed(std::uint64_t scale) = 0;
     virtual void original_action(std::uint32_t action, std::uint32_t mode) = 0;
 };
-inline void update_player_lifecycle(PlayerState& player, StageState& context, Random& random,
+inline void update_player_lifecycle(PlayerState& player, StageState& context, std::uint64_t& bubbleRadius, Random& random,
     RandomPrecision precision, LifecycleServices& services) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
@@ -49,7 +49,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Ra
                     player.position.x = 0x4068000000000000ull;
                     player.position.y = 0x407e000000000000ull;
                     if (context.index == 5 && context.part == 3 && context.subphase == 11 && context.boss_state == 2)
-                        context.playerBubbleRadius = 0x4049000000000000ull;
+                        bubbleRadius = 0x4049000000000000ull;
                 }
             }
         }

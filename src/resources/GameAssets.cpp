@@ -1,5 +1,4 @@
 #include "game/session/GameHost.hpp"
-#include "core/entities/ProjectileCollisionRadii.hpp"
 
 namespace kaikeidou {
 void GameHost::load_assets() {
@@ -276,6 +275,5 @@ void GameHost::load_assets() {
     const U se = music_presentation_detail::volume(world_.savedata.options[2], 24);
     for (const auto handle : assets.sounds) if (handle) set_volume(se, handle);
     world_.stage.difficulty = 1;
-    world_.collision.projectile_radii = projectile_collision_radii;
 }
 }

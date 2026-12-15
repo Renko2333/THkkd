@@ -4,7 +4,7 @@
 #include "core/shared/DialogueContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/stages/Stage5BossTimelineSecondaryContact.hpp"
+#include "simulation/projectile/BubbleContact.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/math/GameMath.hpp"
 #include "core/math/Random.hpp"
@@ -128,7 +128,7 @@ inline void update(DialogueState& state, DialogueContext& context, EnemyPool& en
     show(state, line);
     if (line.cue == Cue::Bubble) {
         const auto number = f.line;
-        if (stage5_boss_secondary_contact(projectiles, player, precision) != 0) {
+        if (markBubbleContacts(projectiles, player, precision) != 0) {
             f.speaker = 3;
             f.line = 0;
         }

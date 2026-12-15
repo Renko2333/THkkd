@@ -108,11 +108,11 @@ class BattleHud {
         const auto& display = world.boss_presentation;
         const auto& panel = display.spell_panel_reals;
         const auto x = crt_sse2::real(panel[0]), y = crt_sse2::real(panel[1]);
-        if (display.field_a7eab4) {
+        if (display.portraitVisible) {
             const auto& boss = world.boss_allocation;
             auto left = crt_sse2::real(panel[2]);
             auto top = 224.0;
-            switch (boss.field_a7ea50) {
+            switch (boss.kind) {
             case 4: left -= 70; break;
             case 5: left -= 100; break;
             case 7:
@@ -121,7 +121,7 @@ class BattleHud {
                 break;
             }
             queue.set_blend(1, pixel(crt_sse2::real(panel[3])));
-            StageSprites(queue, world.shake).draw(left, top, 1, 0, boss.field_a7ea44);
+            StageSprites(queue, world.shake).draw(left, top, 1, 0, assets.bossPortraits[boss.kind][0]);
         }
         fadeNearPlayer();
         const std::string_view name(reinterpret_cast<const char*>(world.boss_stage.spell_name.data()));
@@ -151,8 +151,8 @@ class BattleHud {
     }
 
     void countdown() const {
-        const int seconds = static_cast<int>(world.protection.field_a7eaa4);
-        const int ticks = static_cast<int>(world.boss_presentation.field_a7eaa8);
+        const int seconds = static_cast<int>(world.protection.secondsRemaining);
+        const int ticks = static_cast<int>(world.boss_presentation.frameInSecond);
         const int whole = std::clamp(seconds, 0, 99);
         const int fraction = seconds < 0 ? 0 : seconds >= 100 ? 99 : (59 - ticks) * 166 / 100;
         const unsigned ink = seconds >= 10 ? 0xffffff : 0xf00000;
@@ -223,7 +223,7 @@ public:
         sidePanel();
         auto x = entranceX;
         if (!x) {
-            if (!world.boss_allocation.field_a7ea48 || !world.boss_allocation.field_a7ea58) return;
+            if (!world.boss_allocation.active || !world.boss_allocation.showMarker) return;
             const auto slot = world.boss_phase.boss_index;
             const auto& enemy = slot == UINT32_MAX ? world.boss_stage.enemy_prefix : world.enemies.enemies[slot];
             x = crt_sse2::real(enemy.position.x);

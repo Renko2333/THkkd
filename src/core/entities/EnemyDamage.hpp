@@ -5,7 +5,7 @@
 
 namespace kaikeidou {
 struct EnemyDamageContext {
-    std::uint32_t boss_state_a7ea60 = 0, field_a7eaa4 = 0, field_a7eaac = 0, field_a7eab0 = 0;
+    std::uint32_t immunity = 0, secondsRemaining = 0, duration = 0, graceSeconds = 0;
 };
 struct EnemyDamageServices {
     virtual ~EnemyDamageServices() = default;
@@ -19,10 +19,10 @@ inline void apply_enemy_damage(EnemyPool& enemies, PlayerState& player, std::arr
         return value >> 31 ? static_cast<std::int64_t>(value) - 0x100000000ll : static_cast<std::int64_t>(value);
     };
     const auto kind = enemy.kind;
-    const auto elapsed = context.field_a7eaac - context.field_a7eaa4;
+    const auto elapsed = context.duration - context.secondsRemaining;
     if (kind >= 10 && kind <= 99 &&
-        (signed_word(elapsed) <= signed_word(context.field_a7eab0) || signed_word(context.boss_state_a7ea60) >= 1)) {
-        if (context.boss_state_a7ea60 != 2) player.score = player.score + 10u;
+        (signed_word(elapsed) <= signed_word(context.graceSeconds) || signed_word(context.immunity) >= 1)) {
+        if (context.immunity != 2) player.score = player.score + 10u;
         return;
     }
     enemy.hp = enemy.hp - damage;

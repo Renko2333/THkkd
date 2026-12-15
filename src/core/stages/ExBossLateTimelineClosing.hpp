@@ -6,7 +6,7 @@ inline void Engine::phase21(){
     for(unsigned key=0;key<5;++key)if(signed_word(ex_boss_late_timeline_input(bindings[key],fire,input))>0)for(unsigned n=0;n<=key;++n)random.real_number(0x3ff0000000000000ull,precision);
 }
 inline void Engine::phase22(){
-    if(player.bombTicks){protection.boss_state_a7ea60=1;allocation.field_a7ea58=0;}else{protection.boss_state_a7ea60=0;allocation.field_a7ea58=1;}
+    if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
     if(t.frame==1){services.begin_boss_effect();presentation.entry_timer=1;}
     else if(t.frame==30){
         enemy_at(integer(3)).parameters.values[0] = m.store(m.add(m.q(enemy_at(integer(3)).parameters.values[0]),m.c(0x6b25f8)));enemy_at(integer(4)).parameters.values[0] = m.store(m.sub(m.q(enemy_at(integer(4)).parameters.values[0]),m.c(0x6b25f8)));
@@ -24,7 +24,7 @@ inline void Engine::phase22(){
 }
 inline void Engine::phase23(){
     if(t.frame==1){for(unsigned i=2;i<=4;++i)enemy_at(integer(i)).behavior = 0;clear_projectiles(pool,100);}
-    else if(t.frame==32){allocation.field_a7ea48=0;presentation.entry_state=0;set_effect_screen_shake(shake,10,8);
+    else if(t.frame==32){allocation.active=0;presentation.entry_state=0;set_effect_screen_shake(shake,10,8);
         for(unsigned i=0;i<80;++i)if(enemy_at(i).active==1){const auto y=enemy_at(i).position.y,x=enemy_at(i).position.x;const auto color=services.color(0,0,0);allocate_effect(effects,pool.sound_triggers,{1,color,x,y});enemy_at(i).active = 0;}clear_projectiles(pool,100);
     }else if(t.frame==33)clear_projectiles(pool,100);else if(t.frame==196){++t.subphase;reset();}
 }

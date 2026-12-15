@@ -54,7 +54,7 @@ inline void update_player_bombs(PlayerState& player,PlayerBombPool& pool,PlayerB
         if(key==1&&fire.fire_lock==0)initialize_player_bomb(player,pool,fire,boss,shake,math,precision);
     }
     if(player.bombTicks==0)return;
-    if(signed_word(damage.field_a7eaac-damage.field_a7eaa4)>signed_word(damage.field_a7eab0))boss.bomb_flag=1;
+    if(signed_word(damage.duration-damage.secondsRemaining)>signed_word(damage.graceSeconds))boss.bomb_flag=1;
     if(signed_word(player.bombTicks)<30)player.bombCaption.x = ease_option_value(player.bombCaption.x,crt_sse2::bits(-384.),crt_sse2::bits(20.),precision);
     else if(crt_sse2::real(player.bombCaption.y)<428.){
         if(crt_sse2::real(player.bombCaption.x)<0.)player.bombCaption.x = ease_option_value(player.bombCaption.x,crt_sse2::bits(1.),crt_sse2::bits(12.),precision);

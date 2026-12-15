@@ -152,7 +152,7 @@ inline void update(DialogueState& state, DialogueContext& context, EnemyPool& en
         auto& e = spawn(4, 73);
         e.parameters.values[2] = bits(160.0);
         e.parameters.values[3] = bits(40.0);
-        allocation.field_a7ea5c = 0;
+        allocation.opacity = 0;
     } else if (line.event == Event::Stage6) {
         spawn(6, 14);
     } else if (line.event == Event::Title && !line.music) {

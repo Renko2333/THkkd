@@ -11,10 +11,9 @@ inline std::int32_t allocate_boss(EnemyPool& pool,BossAllocationContext& allocat
     for(std::size_t index=0;index<pool.enemies.size();++index) {
         auto& enemy=pool.enemies[index];if(enemy.active!=0)continue;
         enemy.active = 1;enemy.kind = id+10u;enemy.age = 0;
-        allocation.field_a7ea48=1;phase.boss_index=static_cast<std::uint32_t>(index);
-        allocation.field_a7ea44=allocation.first_sprite_handles.at(id);
-        allocation.field_a7ea58=1;allocation.field_a7ea5c=255;death.boss_state=0;
-        damage.boss_state_a7ea60=0;allocation.field_a7ea50=id;
+        allocation.active=1;phase.boss_index=static_cast<std::uint32_t>(index);
+        allocation.showMarker=1;allocation.opacity=255;death.boss_state=0;
+        damage.immunity=0;allocation.kind=id;
         enemy.id = 1000;enemy.contactDisabled = 1;enemy.animation = 0;enemy.animationTicks = 0;enemy.animationFrame = 0;
         switch(death.stage) {
         case 0:phase.spell_remaining=death.part==1?0u:1u;break;

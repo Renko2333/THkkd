@@ -44,7 +44,7 @@ inline void drawBoss(const StageSprites& sprites, const GameState& world, const 
         if (!bank && kind != 5 && frame == 0xffffffffu) frame = 1;
     }
     const auto handle = world.assets.bosses[kind][bank * 4 + frame];
-    sprites.queue.set_blend(1, world.boss_allocation.field_a7ea5c);
+    sprites.queue.set_blend(1, world.boss_allocation.opacity);
     sprites.draw(crt_sse2::real(enemy.position.x), crt_sse2::real(enemy.position.y), scale, 0, handle, 1, flip);
     sprites.queue.set_blend(0, 255);
 }

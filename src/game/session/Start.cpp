@@ -17,8 +17,7 @@ constexpr std::array<std::string_view, 9> bombNames{
     "\xb1\xcc\xb7\xfb\xa1\xb8\xb1\xcc\xc2\xcc\xc9\xc1\xb9\xe2\xa1\xb9"};
 
 void resetBoss(GameState& world) {
-    auto& boss = world.boss_allocation;
-    boss.field_a7ea44 = boss.field_a7ea48 = boss.field_a7ea50 = boss.field_a7ea58 = boss.field_a7ea5c = 0;
+    world.boss_allocation = {};
     auto& phase = world.boss_phase;
     const auto weapon = phase.weapon;
     const auto playback = phase.replay_mode;

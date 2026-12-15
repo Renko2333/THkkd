@@ -5,7 +5,7 @@ inline void Engine::phase8(){
     random.real_number(0,precision);
     const auto who=character==0?0u:character==1?1u:2u;
     auto& s=pool.secondary[0];
-    if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(who==2?0x6d1ae8:0x6d1a60);enemy().parameters.values[1] = constant(who==1?0x6d1a90:0x6d1aa8);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);protection.boss_state_a7ea60=2;}
+    if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(who==2?0x6d1ae8:0x6d1a60);enemy().parameters.values[1] = constant(who==1?0x6d1a90:0x6d1aa8);enemy().parameters.values[2] = constant(0x6b25f8);enemy().parameters.values[3] = constant(0x6b25f8);protection.immunity=2;}
     else if(t.frame==60){
         if(who==2)real(1)=0;
         s.active = 1;pool.sound_triggers[18]=1;s.position.x = constant(who==2?0x6d23e0:0x6d1a60);s.position.y = constant(0x6d1af0);s.radius = constant(0x6d1e38);s.targetRadius = constant(0x6d1e48);

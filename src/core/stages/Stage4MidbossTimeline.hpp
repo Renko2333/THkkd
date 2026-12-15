@@ -23,18 +23,18 @@ inline void stage4_midboss_segment(StageTimeline& t,EnemyPool& enemies,Projectil
    p.integers[0]=stage4_midboss_pick_character(character,{{255,64,64}});p.integers[1]=stage4_midboss_pick_character(character,{{64,64,255}});p.integers[2]=stage4_midboss_pick_character(character,{{64,255,64}});
    extra.integers_6_to_19[4]=stage4_midboss_pick_character(character,{{64,64,255}});extra.integers_6_to_19[5]=stage4_midboss_pick_character(character,{{64,255,64}});extra.integers_6_to_19[6]=stage4_midboss_pick_character(character,{{255,64,64}});
    fourth.integers_20_to_39[0]=stage4_midboss_pick_character(character,{{64,255,64}});fourth.integers_20_to_39[1]=stage4_midboss_pick_character(character,{{255,64,64}});fourth.integers_20_to_39[2]=stage4_midboss_pick_character(character,{{64,64,255}});
-   boss=static_cast<std::uint32_t>(services.allocate_boss(4));enemy().behavior = 17;enemy().position.x = constant(0x6d1a60);enemy().position.y = constant(0x6d1c00);enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1a90);enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25b8);allocation.field_a7ea5c=0;
+   boss=static_cast<std::uint32_t>(services.allocate_boss(4));enemy().behavior = 17;enemy().position.x = constant(0x6d1a60);enemy().position.y = constant(0x6d1c00);enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = constant(0x6d1a90);enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25b8);allocation.opacity=0;
   }else if(t.frame==190)services.begin_boss_effect();else if(t.frame==230){t.subphase=1;t.frame=0;p.game_frame=0;}
-  if(signed_word(t.frame)>=2){change(enemy().parameters.values[2],0x6d18e0,true);change(enemy().parameters.values[3],0x6d18e0,true);++allocation.field_a7ea5c;}break;
+  if(signed_word(t.frame)>=2){change(enemy().parameters.values[2],0x6d18e0,true);change(enemy().parameters.values[3],0x6d18e0,true);++allocation.opacity;}break;
  case 1:
   if(t.frame==1)effect(extra.integers_6_to_19.data()+4);
   else if(t.frame==21){effect(fourth.integers_20_to_39.data());enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
   else if(t.frame==61){services.configure_phase(0,40,12000,0xfffffff6u);enemy().behavior = 68;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;enemy().parameters.counters[0] = stage4_midboss_pick_integer(p.difficulty,{{59,69,74,79,0,0}});enemy().parameters.counters[1] = stage4_midboss_pick_integer(p.difficulty,{{5,5,4,3,0,0}});enemy().parameters.counters[2] = stage4_midboss_pick_integer(p.difficulty,{{3,2,2,2,0,0}});p.integers[3]=0;}
-  if(signed_word(allocation.field_a7ea5c)<=254)++allocation.field_a7ea5c;break;
+  if(signed_word(allocation.opacity)<=254)++allocation.opacity;break;
  case 2:
-  if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25b8);allocation.field_a7ea5c=255;}
+  if(t.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = constant(0x6d1a60);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = constant(0x6b25b8);enemy().parameters.values[3] = constant(0x6b25b8);allocation.opacity=255;}
   else if(t.frame==160)services.retire_boss(2);else if(t.frame==220){++t.part;t.subphase=0;t.frame=0;p.game_frame=0;}
-  if(signed_word(t.frame)>=2){change(enemy().parameters.values[1],0x6d2620,false);change(enemy().parameters.values[2],0x6d18e0,true);change(enemy().parameters.values[3],0x6d18e0,true);--allocation.field_a7ea5c;}break;
+  if(signed_word(t.frame)>=2){change(enemy().parameters.values[1],0x6d2620,false);change(enemy().parameters.values[2],0x6d18e0,true);change(enemy().parameters.values[3],0x6d18e0,true);--allocation.opacity;}break;
  default:break;
  }
 }

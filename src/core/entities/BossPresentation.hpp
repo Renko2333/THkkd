@@ -19,13 +19,13 @@ inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& alloc
     const auto index=phase.boss_index;
     auto& enemy=enemies.enemies.at(index);
     enemy.maxHp = hp;enemy.hp = hp;enemy.age = 0;enemy.contactDisabled = 0;
-    phase.hit_flag=0;phase.bomb_flag=0;allocation.field_a7ea58=1;
-    damage.field_a7eaa4=seconds-1u;presentation.field_a7eaa8=0;
-    damage.field_a7eaac=seconds;damage.field_a7eab0=2;damage.boss_state_a7ea60=0;
+    phase.hit_flag=0;phase.bomb_flag=0;allocation.showMarker=1;
+    damage.secondsRemaining=seconds-1u;presentation.frameInSecond=0;
+    damage.duration=seconds;damage.graceSeconds=2;damage.immunity=0;
     if(spell==0)death.boss_state=1;
     else{
         services.prepare_spell_music();
-        death.boss_state=2;presentation.field_a7eab4=1;
+        death.boss_state=2;presentation.portraitVisible=1;
         presentation.spell_panel_reals[2]=0x4080000000000000ull;
         presentation.spell_panel_reals[3]=0x406fe00000000000ull;
         presentation.spell_panel_reals[0]=0x4078000000000000ull;
@@ -37,7 +37,7 @@ inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& alloc
         phase.spell_index=options_detail::signed_word(parameters.difficulty)<4?spell_index+parameters.difficulty:spell_index;
         phase.bonus=parameters.difficulty==5?8000000u:(death.stage+1u+parameters.difficulty)*2000000u;
         presentation.bonus_decrement=enemies.enemies.at(phase.boss_index).maxHp==0?0u:
-            boss_spell_bonus_decrement(phase.bonus,damage.field_a7eaac,precision);
+            boss_spell_bonus_decrement(phase.bonus,damage.duration,precision);
     }
     const auto kind=enemy.kind;
     constexpr const char* names[]{"Susanomori Konoha","Uzushima Naruko","Amazu Miyo","Minazuki Tubame",
@@ -57,7 +57,7 @@ inline void retire_boss(std::uint32_t mode,EnemyPool& enemies,ItemPool& items,Ef
     const auto index=phase.boss_index;
     if(mode==0){for(auto& item:items.items)if(item.active!=0&&item.homing==0)item.homing = 1;}
     else if(mode!=1&&mode!=2)return;
-    allocation.field_a7ea48=0;enemies.enemies.at(index).active = 0;presentation.entry_state=0;
+    allocation.active=0;enemies.enemies.at(index).active = 0;presentation.entry_state=0;
     if(mode==2)return;
     set_effect_screen_shake(shake,10,8);
     const auto kind=enemies.enemies[index].kind;

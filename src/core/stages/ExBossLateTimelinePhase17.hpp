@@ -2,7 +2,7 @@
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase17(){
-    if(player.bombTicks){protection.boss_state_a7ea60=1;allocation.field_a7ea58=0;}else{protection.boss_state_a7ea60=0;allocation.field_a7ea58=1;}
+    if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
     if(t.frame==1){enemy().position.x = constant(0x6d2540);enemy().position.y = constant(0x6d2540);enemy().behavior = 0;presentation.entry_state=2;}
     if(character==0)phase17_reimu();else if(character==1)phase17_marisa();else phase17_sanae();
 }

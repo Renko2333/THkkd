@@ -45,7 +45,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
     if(behavior==137){
         if(e.parameters.counters[1]||remainder(e.age,120)!=0)return;
         auto angle=m.store(m.mul(random.real_number(constant(0x6d1c60),precision),m.c(0x6d1950)));
-        const bool early=signed_word(protection.field_a7eaa4)>=30;
+        const bool early=signed_word(protection.secondsRemaining)>=30;
         for(unsigned j=0;j<(early?42u:72u);++j){
             const auto slot=allocate_projectile(pool,early?ProjectileAllocation{1,2,{{255,0,0}},2,255,0,41}:ProjectileAllocation{33,2,{{0,0,0}},0,255,0,41});
             if(slot!=-1){

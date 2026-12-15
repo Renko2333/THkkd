@@ -3,7 +3,7 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part3(){
  if(t().subphase==0){begin(3,6,0x6d1a88);return;}if(t().subphase!=1)return;
- if(frame()==0){name(0x6c5b68);services.configure_phase(1,60,14000,156);s.protection.field_a7eab0=6;return;}
+ if(frame()==0){name(0x6c5b68);services.configure_phase(1,60,14000,156);s.protection.graceSeconds=6;return;}
  if(frame()==60){effect(12,{{0,255,0}});return;}if(frame()==80){effect(12,{{0,0,255}});return;}if(frame()==100){effect(12,{{255,0,0}});return;}
  if(frame()==140){
   constexpr std::uint32_t speeds[6]{0x6d1ae8,0x6d2d48,0x6d1fe8,0x6d2d40,0x6d1f60,0x6d2d38};

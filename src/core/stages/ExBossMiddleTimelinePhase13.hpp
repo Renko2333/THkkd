@@ -3,7 +3,7 @@
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase13(){
     random.real_number(0,precision);const auto who=character==0?0u:character==1?1u:2u;
-    if(t.frame==1){target(who==0?0x6d1b20:0x6d1af0,0x6b25f8);protection.boss_state_a7ea60=2;}
+    if(t.frame==1){target(who==0?0x6d1b20:0x6d1af0,0x6b25f8);protection.immunity=2;}
     else if(who==0&&t.frame==60){
         auto& s=pool.secondary[1];s.active = 1;pool.sound_triggers[18]=1;s.values[0] = constant(0x6d2618);s.values[1] = constant(0x6d1f60);s.values[2] = constant(0x6d2ec0);s.values[3] = 0;
         auto value=math.cosine(s.values[0]);s.position.x = m.store(m.add(m.mul(value,m.q(s.values[1])),m.c(0x6d1a60)));value=math.sine(s.values[0]);s.position.y = m.store(m.add(m.mul(value,m.q(s.values[1])),m.c(0x6d1b38)));

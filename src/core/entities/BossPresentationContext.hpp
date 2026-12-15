@@ -5,7 +5,7 @@
 
 namespace kaikeidou {
 struct BossPresentationContext {
-    std::uint32_t field_a7eaa8 = 0, field_a7eab4 = 0;
+    std::uint32_t frameInSecond = 0, portraitVisible = 0;
     std::array<std::uint8_t, 32> boss_name{}; // A7EAF8。
     std::array<std::uint64_t, 4> spell_panel_reals{}; // A7EB18..A7EB30。
     std::uint32_t entry_state = 0, entry_timer = 0; // A7EB38、A7EB40。

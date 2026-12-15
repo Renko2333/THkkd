@@ -7,7 +7,7 @@ inline void Engine::part0(){
 }
 inline void Engine::part1(){
  if(t().subphase==0){begin(1,4,0x6d1a88);return;}if(t().subphase!=1)return;
- if(frame()==0){name(0x6c5b40);services.configure_phase(1,60,36000,154);s.protection.field_a7eab0=5;return;}
+ if(frame()==0){name(0x6c5b40);services.configure_phase(1,60,36000,154);s.protection.graceSeconds=5;return;}
  if(frame()==60){effect(12,{{255,255,255}});real(0)=constant(0x6d19c0);real(1)=constant(0x6d2878);real(2)=constant(0x6d1968);real(3)=0x3ff0000000000000ull;real(4)=constant(0x6d1cc0);integer(0)=5;integer(1)=255;integer(2)=0;integer(3)=5;integer(4)=55;return;}
  if(signed_frame()<100)return;
  if(frame()==100){enemy().behavior = 140;enemy().parameters.values[0] = 0;}

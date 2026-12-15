@@ -2,7 +2,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase14(){
-    if(player.bombTicks){protection.boss_state_a7ea60=1;allocation.field_a7ea58=0;}else{protection.boss_state_a7ea60=0;allocation.field_a7ea58=1;}
+    if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
     if(character==0)phase14_reimu();else if(character==1)phase14_marisa();else phase14_sanae();
 }
 inline void Engine::phase14_reimu(){
@@ -24,7 +24,7 @@ inline void Engine::phase14_reimu(){
     }
 }
 inline void Engine::phase14_marisa(){
-    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5e28);services.configure_phase(1,70,6000,141);protection.field_a7eab0=9;integer(1)=0;real(0)=constant(0x6d2eb0);integer(2)=0;real(1)=0;integer(3)=0;}
+    if(t.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5e28);services.configure_phase(1,70,6000,141);protection.graceSeconds=9;integer(1)=0;real(0)=constant(0x6d2eb0);integer(2)=0;real(1)=0;integer(3)=0;}
     else if(t.frame==120){effect_at(12,{{255,255,255}},constant(0x6d1a60),constant(0x6d1af0));costume(3);}
     else if(t.frame==500){effect_at(12,{{0,0,255}},constant(0x6d1a60),constant(0x6d1af0));costume(3);}
     if(frame()>=160&&remainder(t.frame,20)==0){for(unsigned i=0;i<16;++i)if(static_cast<std::int64_t>(i)==remainder(integer(0),16)){auto& s=pool.secondary[i];s.counters[0] = 100;s.color[0] = 0x3ff0000000000000ull;s.color[1] = 0x3ff0000000000000ull;s.color[2] = 0x3ff0000000000000ull;pool.sound_triggers[18]=1;}++integer(0);}

@@ -47,7 +47,7 @@ inline void stage4_boss_segment(StageTimeline& timeline,EnemyPool& enemies,Proje
  case 1:
   if(timeline.frame==1)services.begin_boss_effect();else if(timeline.frame==41)effect(10);
   else if(timeline.frame==61){effect(20);mark();}
-  else if(timeline.frame==101){allocation.field_a7ea5c=255;services.configure_phase(0,40,extra.boss_hp_multiplier*12000u,0xfffffff6u);enemy().behavior = 74;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;
+  else if(timeline.frame==101){allocation.opacity=255;services.configure_phase(0,40,extra.boss_hp_multiplier*12000u,0xfffffff6u);enemy().behavior = 74;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;
    enemy().parameters.counters[0] = pick({{90,80,70,60,0,0}});enemy().parameters.values[2] = m.store(m.i(pick({{16,12,15,13,0,0}})));integer(3)=0;}
   break;
  case 2:

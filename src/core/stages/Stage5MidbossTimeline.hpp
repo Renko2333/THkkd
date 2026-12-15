@@ -34,15 +34,15 @@ inline void stage5_midboss_segment(StageTimeline& t,EnemyPool& enemies,Projectil
  case 0:
   if(t.frame==1){
    boss=static_cast<std::uint32_t>(services.allocate_boss(5));enemy().behavior = 85;
-   enemy().position.x = background.reals[5];enemy().position.y = background.reals[6];enemy().parameters.counters[0] = 0;allocation.field_a7ea5c=0;
+   enemy().position.x = background.reals[5];enemy().position.y = background.reals[6];enemy().parameters.counters[0] = 0;allocation.opacity=0;
   }else if(t.frame==200)services.dialog(9);
-  if(signed_word(allocation.field_a7ea5c)<=254)++allocation.field_a7ea5c;
+  if(signed_word(allocation.opacity)<=254)++allocation.opacity;
   break;
  case 1:
   if(t.frame==1)services.begin_boss_effect();
   else if(t.frame==41){
    const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,255,255);
-   allocate_effect(effects,pool.sound_triggers,{12,color,x,y});allocation.field_a7ea5c=255;
+   allocate_effect(effects,pool.sound_triggers,{12,color,x,y});allocation.opacity=255;
    enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
   }else if(t.frame==81){
    services.configure_phase(0,30,extra.boss_hp_multiplier*12000u,0xfffffff6u);enemy().parameters.counters[0] = 1;
@@ -73,7 +73,7 @@ inline void stage5_midboss_segment(StageTimeline& t,EnemyPool& enemies,Projectil
   else if(t.frame==220){++t.part;t.subphase=0;t.frame=0;p.game_frame=0;}
   if(signed_word(t.frame)>=2){
    enemy().parameters.values[2] = m.store(m.sub(m.q(enemy().parameters.values[2]),m.c(0x6d18e0)));
-   enemy().parameters.values[3] = m.store(m.sub(m.q(enemy().parameters.values[3]),m.c(0x6d18e0)));allocation.field_a7ea5c-=2;
+   enemy().parameters.values[3] = m.store(m.sub(m.q(enemy().parameters.values[3]),m.c(0x6d18e0)));allocation.opacity-=2;
   }
   break;
  default:break;

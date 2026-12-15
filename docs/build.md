@@ -60,7 +60,13 @@ python3 package.py windows
 
 首次运行时可选择或拖入原版资源，也可将两个 DXA 路径或一个 ZIP 路径作为命令行参数。已安装资源后可以直接传入一个 `.rpy` 文件。
 
-桌面版在用户数据目录的 `assets/` 保存资源，在 `saves/` 保存进度、录像和设置。`controls.ini` 存放画面、触控与键位设置，`training.ini` 存放上次练习配置，`touch_layout.cfg` 存放触控布局。`saves/replay-originals/` 仅在玩家确认备份旧录像后创建。默认路径由 SDL 确定，Windows 为 `%APPDATA%\THkkd`，Linux 为 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时为 `~/.local/share/THkkd/`。可用环境变量 `THKKD_DATA_HOME` 指定独立目录。
+### 数据目录
+
+Windows 默认使用 `THkkd.exe` 旁的 `data/`，请将程序解压到可写目录。首次启动时，如果 `data/` 不存在或为空，游戏会自动复制旧版 `%APPDATA%\THkkd` 中的 `assets/` 和 `saves/`，保留原件。已有便携数据时不会合并或覆盖。更新版本时请保留整个 `data/` 文件夹。
+
+Linux 默认使用 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时使用 `~/.local/share/THkkd/`。两种桌面端都可以显式设置环境变量 `THKKD_DATA_HOME` 指定独立目录，指定后跳过自动迁移。Android 使用应用私有目录，Web 使用当前站点的浏览器存储。
+
+桌面数据目录下的 `assets/` 包含解包后的 `dat/`、`bgm/` 和资源清单。`saves/` 存放进度、成绩及设置，其中 `controls.ini` 保存画面、触控与键位，`training.ini` 保存上次练习配置，`touch_layout.cfg` 保存触控布局。`saves/replay/` 存放本地录像，`saves/replay/import/` 存放导入的录像。仅在玩家选择备份转换后创建 `saves/replay-originals/`。
 
 ## 离线构建
 

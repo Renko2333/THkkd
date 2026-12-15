@@ -91,12 +91,13 @@ int run(SDL_Window* window) {
             }
             }
             if (pending != Action::None) {
-                if (pending == Action::Assets && game.import_pressed(event,true)) g_bridge.cancel_import = true;
-            } else if (!game.running() && game.import_pressed(event)) select(Action::Assets);
-            else if (!game.running() && event.type == SDL_EVENT_KEY_DOWN &&
-                     (event.key.scancode == SDL_SCANCODE_AC_BACK || event.key.scancode == SDL_SCANCODE_ESCAPE ||
-                      event.key.scancode == SDL_SCANCODE_X)) return 0;
-            else if (!game.event(event)) return 1;
+                if (pending == Action::Assets && game.import_press(event,true) != thkkd::MenuPress::None) g_bridge.cancel_import = true;
+            } else if (!game.running()) {
+                const auto press = game.import_press(event);
+                if (press == thkkd::MenuPress::Confirm) select(Action::Assets);
+                else if (press == thkkd::MenuPress::Back) return 0;
+                else if (!game.event(event)) return 1;
+            } else if (!game.event(event)) return 1;
         }
         const bool paused = background || pending != Action::None || game.editing() || !game.running();
         if (!game.suspend(paused)) return 1;

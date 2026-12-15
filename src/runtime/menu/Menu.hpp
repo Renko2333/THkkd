@@ -11,7 +11,6 @@ public:
     MenuController(GameState&, GameHost&, CombinedGameHost&, ReplaySession&, std::string);
     RuntimeSettings options;
     DisplayOptions display;
-    InputMap mapping;
     unsigned revision = 1;
     HostAction action = HostAction::None;
     std::string file;
@@ -19,7 +18,10 @@ public:
     void completed(std::string message, std::string replay);
     void returned(bool save);
     void reset_input();
-    void pad(unsigned mask) { pad_ = mask; }
+    void map_input(std::array<std::uint8_t,256>& keys, unsigned& buttons) {
+        if (waiting) read_binding(keys,buttons);
+        mapping.apply(keys,buttons);
+    }
     bool busy() const;
     int advance(unsigned micros);
     void restored(std::vector<std::string> paths);
@@ -47,9 +49,10 @@ private:
     std::size_t converting = 0;
     bool gamepad = false, waiting = false, held = true;
     bool dirty = true;
+    InputMap mapping;
     RuntimeSettings::Keys priorBindings{};
-    int capture = -1;
-    unsigned pad_ = 0, previous = 0, repeat = 0;
+    int candidate = -1, capture = -1;
+    unsigned previous = 0, repeat = 0;
     int direction = 0;
     Page page = Page::Title;
     int cursor = 0, slot = 0;
@@ -70,6 +73,7 @@ private:
     void open_title(int index);
     void set_page(Page next, int selection);
     void change_settings(bool commit);
+    void read_binding(std::array<std::uint8_t,256>&, unsigned&);
     void volumes();
     void scan();
     void open_film(int item);

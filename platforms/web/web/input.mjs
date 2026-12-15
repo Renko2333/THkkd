@@ -58,6 +58,7 @@ export class Input {
 
   updateScene() { this.scene = this.core._thkkd_input_scene(); }
   isGameplay() { return !!(this.scene & 1); }
+  get inBattle() { return !!(this.scene & 3); }
   get replaying() { return !!(this.scene & 4); }
 
   key(event, down) {
@@ -80,9 +81,33 @@ export class Input {
     this.core?._thkkd_input_reset();
   }
 
+  readBindings() {
+    const c = this.core;
+    const k = c._thkkd_bindings(0) >>> 2;
+    const p = c._thkkd_bindings(1) >>> 2;
+    const keys = c.HEAPU32.slice(k + 4, k + 9);
+    [this.confirmKey, this.backKey, this.slowKey, this.pauseKey] = keys;
+    this.confirmPad = 1 << c.HEAPU32[p + 4];
+    this.backPad = (1 << c.HEAPU32[p + 5]) | (1 << c.HEAPU32[p + 7]);
+    this.onBindingsChanged(Array.from(keys, scan => c.UTF8ToString(c._thkkd_key_label(scan))));
+  }
+
+  menuKey(event) {
+    const key = scans[resolveKeyCode(event)];
+    if (!key) return 0;
+    if (key === this.confirmKey) return 1;
+    return key === this.backKey || key === this.pauseKey ? -1 : 0;
+  }
+
+  menuPad() {
+    const pad = gamepads();
+    if (pad & this.backPad) return -1;
+    return pad & this.confirmPad ? 1 : 0;
+  }
+
   configure(options) {
     this.options = options;
-    this.slowKey = this.core._thkkd_slow_key();
+    this.readBindings();
     this.core._thkkd_configure_touch(options.touchEnabled, options.mode, options.holdFire, options.slowToggle,
       options.doubleTapBombEnabled, options.touchSensitivity);
   }

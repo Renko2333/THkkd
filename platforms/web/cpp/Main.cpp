@@ -118,7 +118,23 @@ EMSCRIPTEN_KEEPALIVE int thkkd_start() {
     return result;
 }
 EMSCRIPTEN_KEEPALIVE const int* thkkd_settings() { return runner.settings().values.data(); }
-EMSCRIPTEN_KEEPALIVE unsigned thkkd_slow_key() { return runner.settings().keyboard[6]; }
+EMSCRIPTEN_KEEPALIVE const unsigned* thkkd_bindings(bool pad) {
+    if (runner.is_running()) {
+        const auto& settings = runner.settings();
+        return (pad ? settings.pad : settings.keyboard).data();
+    }
+    static const auto saved = [] {
+        RuntimeSettings config;
+        config.load(save_root);
+        return config;
+    }();
+    return (pad ? saved.pad : saved.keyboard).data();
+}
+EMSCRIPTEN_KEEPALIVE const char* thkkd_key_label(unsigned scan) {
+    static std::string label;
+    label = RuntimeSettings::key_name(scan);
+    return label.c_str();
+}
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_revision() { return runner.settings_revision(); }
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_action() { return unsigned(runner.take_action(action_path)); }
 EMSCRIPTEN_KEEPALIVE const char* thkkd_action_path() { return action_path.c_str(); }

@@ -64,7 +64,8 @@ void MenuController::returned(bool save) {
 
 void MenuController::reset_input() {
     held = true;
-    previous = pad_ = repeat = 0;
+    previous = repeat = 0;
+    candidate = -1;
 }
 
 bool MenuController::busy() const { return page == Page::Busy; }
@@ -233,13 +234,31 @@ void MenuController::adjust(int delta) {
     ++revision;
 }
 
+void MenuController::read_binding(std::array<std::uint8_t,256>& keys, unsigned& buttons) {
+    candidate = -1;
+    if (gamepad) {
+        for (unsigned i=0; i<15; ++i)
+            if (buttons & (1u<<i)) { candidate = i; break; }
+        buttons = 0;
+    } else {
+        const auto cancel = original.keyboard[7];
+        const auto back = keys[cancel];
+        for (unsigned i=1; i<keys.size(); ++i)
+            if (keys[i] && !RuntimeSettings::key_name(i).empty()) { candidate = i; break; }
+        keys.fill(0);
+        keys[cancel] = back;
+    }
+}
+
 void MenuController::enter_bind(int code) {
     dirty = true;
     auto& mapping = gamepad ? options.pad : options.keyboard;
     auto other = std::find(mapping.begin(),mapping.end(),unsigned(code));
     if (other != mapping.end() && int(other-mapping.begin()) != cursor) {
         if (capture != code) {
-            status = "按 Z 确认交换，X 或 Esc 取消";
+            const auto& keys = original.keyboard;
+            status = "按 " + RuntimeSettings::key_name(keys[4]) + " 确认交换，" +
+                RuntimeSettings::key_name(keys[5]) + " 或 " + RuntimeSettings::key_name(keys[7]) + " 取消";
             capture = code;
             held = true;
             waiting = false;
@@ -346,7 +365,11 @@ int MenuController::activate() {
         break;
     case Page::Bindings:
         if (last) back(true);
-        else {waiting=true;held=true;status=gamepad?"按下手柄按键，Esc 取消":"按下键盘按键，Esc 取消";}
+        else {
+            waiting = held = true;
+            status = gamepad ? "按下手柄按键，" : "按下键盘按键，";
+            status += RuntimeSettings::key_name(original.keyboard[7]) + " 取消";
+        }
         break;
     case Page::Storage:
         if (!cursor) action=HostAction::ExportSaves;
@@ -370,18 +393,10 @@ int MenuController::frame() {
     int result = 0;
     if (dirty) build();
     if (waiting) {
-        if (keys[1]) {
+        if (input & 32) {
             waiting=false;held=true;status.clear();dirty=true;
-        } else if (held) {
-            if (!pad_ && std::none_of(keys.begin(),keys.end(),[](auto bit){return bit!=0;})) held=false;
-        } else if (gamepad && keys[45]) {
-            waiting=false;held=true;status.clear();dirty=true;
-        } else if (gamepad) {
-            for (unsigned i=0;i<15;++i) if (pad_ & (1u<<i)) { enter_bind(i); break; }
-        } else {
-            for (unsigned i=2;i<keys.size();++i)
-                if (keys[i] && !options.key_name(i).empty()) {enter_bind(i);break;}
-        }
+        } else if (held) held = candidate >= 0 || !release;
+        else if (candidate >= 0) enter_bind(candidate);
     } else if (held) {
         held = !release;
     } else if (capture>=0) {

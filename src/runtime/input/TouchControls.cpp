@@ -174,7 +174,6 @@ unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time n
     auto& keys = input.keys;
     pad_ = pad;
     if ((scene_ & kaikeidou::GameRunner::Replay) && (held_ & bit(Button::Fast))) keys[29] = 1;
-    if (!gameplay() && keys[28]) keys[fire] = 1;
     const bool enabled = options_.enabled && !(scene_ & kaikeidou::GameRunner::Replay);
     input.touch_enabled = enabled;
     input.touch_mode = static_cast<std::uint8_t>(options_.mode);

@@ -11,7 +11,7 @@ constexpr const char* people[]{"Reimu","Marisa","Sanae"};
 constexpr const char* weapons[]{"A","B","C"};
 constexpr const char* modes[]{"原版限速","不限速","摇杆"};
 constexpr const char* display_modes[]{"窗口","无边框全屏","独占全屏"};
-constexpr const char* action_names[]{"左","右","上","下","射击","符卡","低速","暂停","跳过 / 快进","暂停后重试"};
+constexpr const char* action_names[]{"左","右","上","下","射击 / 确认","符卡 / 返回","低速","暂停 / 返回","跳过 / 快进","暂停后重试"};
 std::string padded(unsigned n) {
     return (n < 10 ? "0" : "") + std::to_string(n);
 }

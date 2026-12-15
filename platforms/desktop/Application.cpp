@@ -135,7 +135,7 @@ void Application::dispatch(const SDL_Event& e) {
     case SDL_EVENT_DROP_COMPLETE: drop(std::exchange(dropped_, {})); return;
     }
     if ((e.type >= SDL_EVENT_WINDOW_FIRST && e.type <= SDL_EVENT_WINDOW_LAST) ||
-        e.type == SDL_EVENT_GAMEPAD_ADDED || e.type == SDL_EVENT_GAMEPAD_REMOVED || e.type == SDL_EVENT_RENDER_DEVICE_RESET) {
+        e.type == SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED || e.type == SDL_EVENT_GAMEPAD_ADDED || e.type == SDL_EVENT_GAMEPAD_REMOVED || e.type == SDL_EVENT_RENDER_DEVICE_RESET) {
         if (!game_.event(e)) quit_ = true;
         dirty_ = true;
         return;
@@ -154,7 +154,7 @@ void Application::dispatch(const SDL_Event& e) {
         return;
     }
     if (busy_) {
-        if (cancellable_ && game_.import_pressed(e,true)) {
+        if (cancellable_ && game_.import_press(e,true) != thkkd::MenuPress::None) {
             files_.cancel();
             message_ = "正在取消";
             cancellable_ = false;
@@ -163,10 +163,9 @@ void Application::dispatch(const SDL_Event& e) {
         return;
     }
     if (!game_.running()) {
-        if (game_.import_pressed(e)) pick(Action::Assets);
-        else if ((e.type == SDL_EVENT_KEY_DOWN && (e.key.scancode == SDL_SCANCODE_ESCAPE || e.key.scancode == SDL_SCANCODE_X)) ||
-                 (e.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && e.gbutton.button == SDL_GAMEPAD_BUTTON_EAST))
-            quit_ = true;
+        const auto press = game_.import_press(e);
+        if (press == thkkd::MenuPress::Confirm) pick(Action::Assets);
+        else if (press == thkkd::MenuPress::Back) quit_ = true;
         return;
     }
     if (e.type == SDL_EVENT_MOUSE_MOTION || e.type == SDL_EVENT_MOUSE_BUTTON_DOWN || e.type == SDL_EVENT_MOUSE_BUTTON_UP) {

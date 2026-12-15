@@ -11,6 +11,8 @@
 
 namespace thkkd {
 
+enum class MenuPress { None, Confirm, Back };
+
 class TouchInput {
 public:
     TouchInput();
@@ -23,6 +25,7 @@ public:
 
     void clear_transient() noexcept;
     void handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer& input);
+    MenuPress menu_press(const SDL_Event& event) const;
     void sync_to_core(kaikeidou::GameRunner& core);
     void configure(const kaikeidou::RuntimeSettings& options) noexcept;
 
@@ -62,7 +65,9 @@ private:
     std::unordered_map<std::int64_t, Drag> drags_;
     std::array<std::uint8_t, 256> hw_keys_{};
     bool touch_enabled_ = false, replay_ = false, menu_ = true;
-    unsigned slow_key_ = 42;
+    kaikeidou::RuntimeSettings::Keys keyboard_ = kaikeidou::RuntimeSettings::keys;
+    kaikeidou::RuntimeSettings::Keys pad_ = kaikeidou::RuntimeSettings::buttons;
+    std::array<std::string,5> labels_;
     bool edit_mode_ = false;
     int screen_w_ = 1280;
     int screen_h_ = 720;

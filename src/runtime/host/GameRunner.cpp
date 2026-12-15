@@ -196,20 +196,13 @@ unsigned GameRunner::input_scene() const noexcept {
     if (!impl_->world || advancing()) return 0;
     const auto& w = *impl_->world;
     if (w.menu.outer_scene != 100) return 0;
-    const unsigned live = w.lifecycle.scene == 0 ? (w.fire.fire_lock ? Dialogue : Gameplay) : 0u;
+    const unsigned live = w.lifecycle.scene == 0 ? (w.fire.fire_lock ? Dialogue : Gameplay) :
+                          w.lifecycle.scene == 1 ? Paused : 0u;
     return live | (w.replay.mode ? Replay : 0u);
 }
 
 void GameRunner::map_input(unsigned& buttons) {
-    if (!impl_->menu) return;
-    if (impl_->world->menu.outer_scene == 100 && !advancing()) {
-        if (!impl_->world->lifecycle.scene) impl_->menu->mapping.apply(direct_input().keys, buttons);
-        else {
-            auto& keys = direct_input().keys;
-            keys[19] = keys[settings().keyboard[9]];
-            if (buttons & (1u << settings().pad[9])) keys[19] = 1;
-        }
-    } else impl_->menu->pad(buttons);
+    impl_->menu->map_input(direct_input().keys, buttons);
 }
 
 void GameRunner::reset_input() noexcept {
@@ -221,6 +214,11 @@ void GameRunner::reset_input() noexcept {
 void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned scene) {
     auto& input = direct_input();
     auto& keys = input.keys;
+    if (scene & Paused) {
+        keys[45] = 0;
+        buttons &= ~2u;
+        if (buttons & 512u) keys[19] = 1;
+    }
     if (scene & Replay) {
         fast_ = (scene & (Gameplay | Dialogue)) && (keys[29] || (buttons & 256u)) && !keys[1] && !(buttons & 8u);
         if (!fast_ && impl_->session->speeding() && !advancing()) impl_->session->speed(false);

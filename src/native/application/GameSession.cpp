@@ -49,11 +49,16 @@ void GameSession::resize() {
 }
 
 void GameSession::set_refresh() {
-    const bool synced = SDL_GL_SetSwapInterval(accelerating_ ? 0 : 1);
     const auto* mode = SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window_));
     const double hz = mode ? mode->refresh_rate : 0;
-    refresh_period_ = Uint64(SDL_NS_PER_SECOND / std::max(60., hz));
+    refresh_period_ = Uint64(SDL_NS_PER_SECOND / (hz > 0 ? hz : 60.));
+#ifdef _WIN32
+    SDL_GL_SetSwapInterval(accelerating_ ? 0 : 1);
+    frame_period_ = refresh_period_;
+#else
+    const bool synced = SDL_GL_SetSwapInterval(accelerating_ ? 0 : 1);
     frame_period_ = synced && hz > 0 ? 0 : refresh_period_;
+#endif
     next_frame_ = 0;
 }
 
@@ -71,7 +76,12 @@ void GameSession::unload() {
 }
 
 bool GameSession::start() {
-    if (!assets_.load_index()) return false;
+    if (!assets_.load_index()) {
+        kaikeidou::RuntimeSettings saved;
+        saved.load(saves_);
+        input_.configure(saved);
+        return false;
+    }
     backend_.clear_runtime_resources();
     input_.clear_transient();
     renderer_.invalidate_serial();
@@ -94,6 +104,9 @@ bool GameSession::restore() {
 
 bool GameSession::event(const SDL_Event& event) {
     switch (event.type) {
+    case SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED:
+        if (event.display.displayID == SDL_GetDisplayForWindow(window_)) set_refresh();
+        break;
     case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
     case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
     case SDL_EVENT_WINDOW_DISPLAY_CHANGED:

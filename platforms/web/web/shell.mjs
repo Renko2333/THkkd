@@ -127,6 +127,7 @@ function frame(time) {
   try {
     display.check();
     if (document.hidden || panel.open) {
+      if (!document.hidden) panel.poll();
       lastTime = null;
       accumulator = 0;
       raf = requestAnimationFrame(frame);

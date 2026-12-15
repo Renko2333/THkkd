@@ -193,6 +193,7 @@ bool ReplaySession::after_frame(bool was_paused) {
         if (playing_ || tape_.run.mode == RunMode::Training) return restore_start(true);
         host_.direct_motion.reset_recording();
         host_.reset_motion();
+        host_.reset_music_clock();
         captured_ = 0;
         if (!world_.scene.title.save_disabled) return snapshot();
         last_stage_ = world_.lifecycle.stage;

@@ -264,7 +264,7 @@ MenuScenePlatformResult GameHost::invoke(const MenuSceneRequest& r, MenuReplayFo
     switch (api) {
     case 0x4425f0:
         if (arg(1) & 2u) {
-            if (arg(2)) music_start_ = world_.replay.cursor;
+            if (arg(2)) reset_music_clock();
         } else if (silent) break;
         [[fallthrough]];
     case 0x43e010:

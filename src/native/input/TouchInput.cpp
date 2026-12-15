@@ -24,11 +24,32 @@ constexpr int kScanLeft = 203;
 constexpr int kScanRight = 205;
 constexpr int kScanDown = 208;
 constexpr int kScanR = 19;
+struct PadButton { SDL_GamepadButton button; unsigned code; };
+constexpr PadButton pad_buttons[]{
+    {SDL_GAMEPAD_BUTTON_SOUTH,0}, {SDL_GAMEPAD_BUTTON_EAST,1}, {SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,2},
+    {SDL_GAMEPAD_BUTTON_START,3}, {SDL_GAMEPAD_BUTTON_DPAD_UP,4}, {SDL_GAMEPAD_BUTTON_DPAD_DOWN,5},
+    {SDL_GAMEPAD_BUTTON_DPAD_LEFT,6}, {SDL_GAMEPAD_BUTTON_DPAD_RIGHT,7}, {SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER,8},
+    {SDL_GAMEPAD_BUTTON_NORTH,9}, {SDL_GAMEPAD_BUTTON_WEST,10}, {SDL_GAMEPAD_BUTTON_BACK,12},
+    {SDL_GAMEPAD_BUTTON_LEFT_STICK,13}, {SDL_GAMEPAD_BUTTON_RIGHT_STICK,14}
+};
+
+struct PadAxis {
+    SDL_GamepadAxis axis;
+    int threshold;
+    int low, high;
+    int code(int value) const {
+        return value > threshold ? high : value < -threshold ? low : -1;
+    }
+};
+constexpr int stick_threshold = int(0.35f * SDL_JOYSTICK_AXIS_MAX);
+constexpr PadAxis pad_axes[]{
+    {SDL_GAMEPAD_AXIS_LEFTX,stick_threshold,6,7}, {SDL_GAMEPAD_AXIS_LEFTY,stick_threshold,4,5},
+    {SDL_GAMEPAD_AXIS_LEFT_TRIGGER,16383,-1,2}, {SDL_GAMEPAD_AXIS_RIGHT_TRIGGER,16383,-1,11}
+};
 
 int sdl_scancode_to_dxlib(SDL_Scancode sc) {
     switch (sc) {
-    case SDL_SCANCODE_ESCAPE:
-    case SDL_SCANCODE_AC_BACK: return kScanEsc;
+    case SDL_SCANCODE_ESCAPE: return kScanEsc;
     case SDL_SCANCODE_1: return 2;
     case SDL_SCANCODE_2: return 3;
     case SDL_SCANCODE_3: return 4;
@@ -128,7 +149,10 @@ bool TouchInput::save_config() const {
 void TouchInput::configure(const kaikeidou::RuntimeSettings& options) noexcept {
     using S = kaikeidou::Setting;
     touch_enabled_ = options[S::Touch] != 0;
-    slow_key_ = options.keyboard[6];
+    keyboard_ = options.keyboard;
+    pad_ = options.pad;
+    for (unsigned i=0; i<labels_.size(); ++i)
+        labels_[i] = kaikeidou::RuntimeSettings::key_name(keyboard_[i+4]);
     controls_.configure({touch_enabled_, options[S::Mode], options[S::Hold] != 0,
         options[S::Toggle] != 0, options[S::DoubleTap] != 0, options[S::Gain]});
 }
@@ -175,6 +199,26 @@ void TouchInput::clear_transient() noexcept {
     controls_.clear();
 }
 
+MenuPress TouchInput::menu_press(const SDL_Event& event) const {
+    auto action = [](const auto& map, unsigned code) {
+        if (code == map[4]) return MenuPress::Confirm;
+        return (code == map[5] || code == map[7]) ? MenuPress::Back : MenuPress::None;
+    };
+    if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
+        if (event.key.scancode == SDL_SCANCODE_AC_BACK) return MenuPress::Back;
+        return action(keyboard_,sdl_scancode_to_dxlib(event.key.scancode));
+    }
+    if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN) {
+        for (auto entry : pad_buttons)
+            if (entry.button == event.gbutton.button) return action(pad_,entry.code);
+    }
+    if (event.type == SDL_EVENT_GAMEPAD_AXIS_MOTION) {
+        for (auto axis : pad_axes)
+            if (axis.axis == event.gaxis.axis) return action(pad_,axis.code(event.gaxis.value));
+    }
+    return MenuPress::None;
+}
+
 void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer& input) {
     if (ev.type == SDL_EVENT_GAMEPAD_ADDED) {
         const auto id = ev.gdevice.which;
@@ -199,13 +243,20 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
         clear_transient();
         return;
     }
-    if (ev.type == SDL_EVENT_KEY_DOWN || ev.type == SDL_EVENT_KEY_UP) {
-        const bool down = (ev.type == SDL_EVENT_KEY_DOWN);
-        const int scan = sdl_scancode_to_dxlib(ev.key.scancode);
-        if (edit_mode_ && down && (scan == kScanEsc || scan == kScanX || scan == kScanZ)) {
-            set_edit_mode(false, scan == kScanZ);
+    if (edit_mode_) {
+        const auto press = menu_press(ev);
+        if (press != MenuPress::None) {
+            set_edit_mode(false, press == MenuPress::Confirm);
             return;
         }
+    }
+    if (ev.type == SDL_EVENT_KEY_DOWN || ev.type == SDL_EVENT_KEY_UP) {
+        const bool down = (ev.type == SDL_EVENT_KEY_DOWN);
+        if (ev.key.scancode == SDL_SCANCODE_AC_BACK) {
+            hw_keys_[keyboard_[7]] = down;
+            return;
+        }
+        const int scan = sdl_scancode_to_dxlib(ev.key.scancode);
         if (scan == kScanShift) hw_keys_[scan] = (ev.key.mod & SDL_KMOD_SHIFT) != 0;
         else if (scan == kScanCtrl) hw_keys_[scan] = (ev.key.mod & SDL_KMOD_CTRL) != 0;
         else if (scan >= 0) hw_keys_[scan] = down;
@@ -248,32 +299,21 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
     const double scale = 480.0 / viewport().h;
     const auto now = SDL_GetTicks();
     if (ev.type == SDL_EVENT_FINGER_DOWN) controls_.down(fid, x * scale, y * scale, now, input);
-    else if (ev.type == SDL_EVENT_FINGER_MOTION) controls_.move(fid, x * scale, y * scale, now, input, hw_keys_[slow_key_]);
+    else if (ev.type == SDL_EVENT_FINGER_MOTION) controls_.move(fid, x * scale, y * scale, now, input, hw_keys_[keyboard_[6]]);
     else controls_.release(fid, x * scale, y * scale, now, ev.type == SDL_EVENT_FINGER_CANCELED);
 }
 
 void TouchInput::sync_to_core(kaikeidou::GameRunner& core) {
     core.direct_input().keys = hw_keys_;
     std::uint32_t pad = 0;
-    for (const auto& entry : gamepads_) {
-        auto* gp = entry.second;
-        const float lx = SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f;
-        const float ly = SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_SOUTH)) pad |= (1u << 0);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_EAST)) pad |= (1u << 1);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER) || SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) > 16383) pad |= (1u << 2);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_START)) pad |= (1u << 3);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_DPAD_UP) || ly < -0.35f) pad |= (1u << 4);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_DPAD_DOWN) || ly > 0.35f) pad |= (1u << 5);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_DPAD_LEFT) || lx < -0.35f) pad |= (1u << 6);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || lx > 0.35f) pad |= (1u << 7);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) pad |= (1u << 8);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_NORTH)) pad |= (1u << 9);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_WEST)) pad |= (1u << 10);
-        if (SDL_GetGamepadAxis(gp, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) > 16383) pad |= (1u << 11);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_BACK)) pad |= (1u << 12);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_LEFT_STICK)) pad |= (1u << 13);
-        if (SDL_GetGamepadButton(gp, SDL_GAMEPAD_BUTTON_RIGHT_STICK)) pad |= (1u << 14);
+    for (const auto& device : gamepads_) {
+        auto* gp = device.second;
+        for (auto entry : pad_buttons)
+            if (SDL_GetGamepadButton(gp, entry.button)) pad |= 1u << entry.code;
+        for (auto axis : pad_axes) {
+            const int code = axis.code(SDL_GetGamepadAxis(gp, axis.axis));
+            if (code >= 0) pad |= 1u << code;
+        }
     }
     controls_.sample(core, pad, SDL_GetTicks());
 }
@@ -293,21 +333,23 @@ const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals() {
         switch (id) {
         case BtnId::Fire:
             v.label = "开火";
-            v.key = "Z";
+            v.key = labels_[0].c_str();
             break;
         case BtnId::Bomb:
             v.label = "符卡";
-            v.key = "X";
+            v.key = labels_[1].c_str();
             break;
         case BtnId::Pause:
-            v.label = "ESC";
+            v.label = "暂停";
+            v.key = labels_[3].c_str();
             break;
         case BtnId::Slow:
             v.label = "低速";
-            v.key = "Shift";
+            v.key = labels_[2].c_str();
             break;
         case BtnId::Fast:
             v.label = "快进";
+            v.key = labels_[4].c_str();
             break;
         case BtnId::EditDone:
             v.label = "完成";

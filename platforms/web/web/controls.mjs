@@ -15,6 +15,14 @@ export function controls(input, display, actions) {
     pad.classList.toggle('editing', editing);
     display.enable(enabled || editing);
   };
+  let priorPad = 0;
+  input.onBindingsChanged = labels => {
+    ['fire','bomb','focus','pause','fast'].forEach((id, i) => {
+      const key = $(id).querySelector('small');
+      key.textContent = labels[i];
+      key.style.fontSize = labels[i].length > 6 ? '.52em' : '';
+    });
+  };
   input.onButtonsChanged = (fire, slow) => {
     $('fire').classList.toggle('engaged', fire);
     $('focus').classList.toggle('engaged', slow);
@@ -37,6 +45,7 @@ export function controls(input, display, actions) {
   function pick(id) {
     const field = $(id);
     if (ready) actions.pause();
+    priorPad = input.menuPad();
     transferring = true;
     field.value = '';
     field.click();
@@ -106,20 +115,40 @@ export function controls(input, display, actions) {
   }
   $('done').onclick = () => endEdit(true);
   $('reset').onclick = () => display.reset();
-  addEventListener('keydown', e => {
-    if (e.repeat) return;
-    if (editing && ['KeyX','Escape','KeyZ'].includes(e.code)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      endEdit(e.code === 'KeyZ');
-    } else if (!install.hidden && (e.code === 'KeyZ' || e.code === 'Enter') && !transferring) {
-      e.preventDefault();
+  function navigate(action) {
+    if (editing) endEdit(action > 0);
+    else if (transferring) {
+      if (!$('cancel').hidden) finish();
+    } else if (action > 0) {
       if (!$('again').hidden) location.reload();
       else pick('archives');
     }
+  }
+  function poll() {
+    const current = input.menuPad();
+    if (current && !priorPad) navigate(current);
+    priorPad = current;
+  }
+  function showInstall() {
+    ready = false;
+    install.hidden = false;
+    priorPad = input.menuPad();
+    requestAnimationFrame(function waitForPad() {
+      if (ready || install.hidden) return;
+      poll();
+      requestAnimationFrame(waitForPad);
+    });
+  }
+  addEventListener('keydown', e => {
+    if (e.repeat || (!editing && install.hidden)) return;
+    const action = input.menuKey(e);
+    if (!action) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    navigate(action);
   }, { capture: true });
   function pointer(e, type) {
-    if (!ready || !install.hidden || editing || transferring || (!enabled && input.scene)) return;
+    if (!ready || !install.hidden || editing || transferring || (!enabled && input.inBattle)) return;
     if (type === 'down' && e.button !== 0) return;
     if (type === 'down') canvas.setPointerCapture(e.pointerId);
     else if (!canvas.hasPointerCapture(e.pointerId)) return;
@@ -155,23 +184,23 @@ export function controls(input, display, actions) {
   });
   return {
     exited() {
-      ready = false;
-      install.hidden = false;
+      showInstall();
       pad.hidden = true;
       $('choose').hidden = true;
       install.querySelector('p').hidden = true;
       $('again').hidden = false;
       $('again').onclick = () => location.reload();
     },
+    poll,
     get open() { return transferring || editing || !install.hidden; },
     importOnly(message = '') {
-      ready = false;
-      install.hidden = false;
+      input.readBindings();
+      showInstall();
       status.textContent = message;
     },
     configure(touch) { enabled = touch; refresh(); },
     scene() {
-      const fast = input.replaying && !!(input.scene & 3);
+      const fast = input.replaying && input.inBattle;
       if (replay !== fast) { replay = fast; refresh(); }
     },
     ready() { ready = true; refresh(); },
@@ -188,6 +217,7 @@ export function controls(input, display, actions) {
       }
       if (id === 6) {
         actions.pause();
+        priorPad = input.menuPad();
         editing = true;
         display.beginEdit();
         refresh();

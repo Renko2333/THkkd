@@ -55,7 +55,8 @@ public:
     bool silent = false;
     MediaPosition position() const;
     void position(const MediaPosition&);
-    void reset_media() { movies_ = {}; music_start_ = 0; }
+    void reset_music_clock() { music_start_ = world_.replay.cursor; }
+    void reset_media() { movies_ = {}; reset_music_clock(); }
     static constexpr U initial_seed = 0x6d2b79f5u;
     U platform_seed = initial_seed;
     void reset_motion() { motion_ = {}; }

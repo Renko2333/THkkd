@@ -24,7 +24,7 @@ public:
     int frame();
     void present_still(const Overlay* overlay = nullptr);
     void present_import(const std::string& message, int progress = -1, bool cancellable = false);
-    bool import_pressed(const SDL_Event& event, bool cancel = false) const;
+    MenuPress import_press(const SDL_Event& event, bool cancel = false) const;
     bool can_import() const { return core_.can_import(); }
     bool editing() const noexcept { return input_.edit_mode(); }
 

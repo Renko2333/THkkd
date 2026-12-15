@@ -71,15 +71,9 @@ void GameSession::present_import(const std::string& message, int progress, bool 
     present_still(&overlay);
 }
 
-bool GameSession::import_pressed(const SDL_Event& event, bool cancel) const {
-    if (event.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN)
-        return event.gbutton.button == SDL_GAMEPAD_BUTTON_SOUTH ||
-               (cancel && event.gbutton.button == SDL_GAMEPAD_BUTTON_EAST);
-    if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
-        const auto key = event.key.scancode;
-        return key == SDL_SCANCODE_RETURN || key == SDL_SCANCODE_Z ||
-            (cancel && (key == SDL_SCANCODE_ESCAPE || key == SDL_SCANCODE_X || key == SDL_SCANCODE_AC_BACK));
-    }
+MenuPress GameSession::import_press(const SDL_Event& event, bool cancel) const {
+    const auto press = input_.menu_press(event);
+    if (press != MenuPress::None) return press;
     const float scale = std::min(width_ / 800.f, height_ / 500.f);
     const Rect target = cancel ? Rect{325,347,150,44} : Rect{276,285,248,52};
     float x, y;
@@ -91,7 +85,7 @@ bool GameSession::import_pressed(const SDL_Event& event, bool cancel) const {
         SDL_GetWindowSize(window_,&w,&h);
         x = event.button.x * width_ / w;
         y = event.button.y * height_ / h;
-    } else return false;
-    return target.contains((x - width_ * .5f) / scale + 400, (y - height_ * .5f) / scale + 250);
+    } else return MenuPress::None;
+    return target.contains((x - width_ * .5f) / scale + 400, (y - height_ * .5f) / scale + 250) ? MenuPress::Confirm : MenuPress::None;
 }
 }

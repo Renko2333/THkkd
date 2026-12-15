@@ -1,17 +1,62 @@
 #include "Display.hpp"
 #include <SDL3/SDL_main.h>
 #include <filesystem>
+#ifdef _WIN32
+#include <shlobj.h>
+#endif
 
 namespace desktop {
 int run(SDL_Window* window, const std::filesystem::path& root, kaikeidou::RuntimeSettings& config, int argc, char* argv[]);
 
-static std::filesystem::path user_root() {
-    if (const char* dir = SDL_getenv("THKKD_DATA_HOME")) return std::filesystem::u8path(dir);
+namespace fs = std::filesystem;
+
+#ifdef _WIN32
+static bool migrate_data(const fs::path& root) {
+    std::error_code ec;
+    const bool exists = fs::exists(root, ec);
+    if (ec) return false;
+    if (exists) {
+        if (!fs::is_directory(root, ec)) return false;
+        if (!fs::is_empty(root, ec)) return !ec;
+    }
+
+    PWSTR roaming = nullptr;
+    if (FAILED(SHGetKnownFolderPath(FOLDERID_RoamingAppData, KF_FLAG_DONT_VERIFY, nullptr, &roaming))) return false;
+    const auto old = fs::path(roaming) / "THkkd";
+    CoTaskMemFree(roaming);
+    if (!fs::exists(old, ec)) return !ec;
+
+    auto staging = root;
+    staging += ".import-" + std::to_string(SDL_GetTicksNS());
+    if (!fs::create_directory(staging, ec)) return false;
+    for (const auto* folder : {"assets", "saves"}) {
+        const auto source = old / folder;
+        if (fs::exists(source, ec))
+            fs::copy(source, staging / folder, fs::copy_options::recursive | fs::copy_options::skip_symlinks, ec);
+        if (ec) break;
+    }
+    if (!ec && exists) fs::remove(root, ec);
+    if (!ec) fs::rename(staging, root, ec);
+    if (!ec) return true;
+    fs::remove_all(staging, ec);
+    return false;
+}
+#endif
+
+static fs::path user_root() {
+    if (const char* dir = SDL_getenv("THKKD_DATA_HOME"); dir && *dir) return fs::u8path(dir);
+#ifdef _WIN32
+    const char* base = SDL_GetBasePath();
+    if (!base) return {};
+    auto root = fs::u8path(base) / "data";
+    return migrate_data(root) ? root : fs::path{};
+#else
     char* path = SDL_GetPrefPath(nullptr, "THkkd");
     if (!path) return {};
-    auto result = std::filesystem::u8path(path);
+    auto result = fs::u8path(path);
     SDL_free(path);
     return result;
+#endif
 }
 }
 
@@ -34,7 +79,7 @@ int main(int argc, char* argv[]) {
     int result = 1;
     kaikeidou::RuntimeSettings config;
     if (root.empty() || error) {
-        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建游戏数据目录", nullptr);
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建或导入游戏数据，请检查目录写入权限和可用空间", nullptr);
     } else if (!desktop::startup(config, (root / "saves").u8string())) {
         result = 0;
     } else {

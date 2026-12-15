@@ -1,3 +1,6 @@
+#include "presentation/Pilots.hpp"
+#include "presentation/audio/TrackNames.hpp"
+#include "presentation/hud/SpellTitles.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
 #include "presentation/animation/Title.hpp"
@@ -22,25 +25,21 @@ std::string padded(unsigned n) {
 }
 const char* toggle(bool value) { return value ? "ON" : "OFF"; }
 std::string pilot(const RunSpec& s) { return std::string(people[s.character]) + " " + weapons[s.weapon]; }
-std::string player_name(const ReplayInfo& info) {
-    auto end = std::find(info.name.begin(),info.name.end(),0);
-    std::string text(info.name.begin(), end);
-    return text.empty() ? "--------" : text;
-}
 std::string stage_name(unsigned stage) {
     if (stage == 6) return "Extra";
     if (stage == 7) return "Omniverse";
     return "Stage " + std::to_string(stage + 1);
 }
-Attack chosen_attack(const RunSpec& spec) {
-    auto attacks = training_attacks(spec);
-    const auto match = std::find_if(attacks.begin(),attacks.end(),[&](const Attack& a){return a.entry == spec.attack;});
-    return std::move(*match);
+std::string attackTitle(const RunSpec& spec) {
+    if (!spec.attack) return "从头开始";
+    const auto attacks = training_attacks(spec);
+    const auto& attack = *attacks.find(spec.attack);
+    if (attack.spell.number) return std::string(spellTitles[attack.spell.number]);
+    return "非符 " + std::to_string(attack.nonspell);
 }
-void label(RenderQueue& q, int x, int y, std::string_view t, unsigned color, int size,
-           bool gbk = false, unsigned font = 0xfffffffeu) {
+void label(RenderQueue& q, int x, int y, std::string_view t, unsigned color, int size, unsigned font = 0xfffffffeu) {
     q.set_default_font_size(size);
-    q.draw_string(x,y,t.data(),t.size(),color,font,0,0,!gbk);
+    q.draw_string(x, y, t.data(), t.size(), color, font, 0, 0);
 }
 }
 
@@ -49,22 +48,22 @@ void MenuController::build() {
     rows.clear();
     using A = Action;
     auto add = [&](A action, std::string key, std::string value = {}, bool enabled = true,
-                   bool gbk = false, int index = 0, Page target = Page::Title) {
-        rows.push_back({action, std::move(key), std::move(value), enabled, gbk, index, target});
+                   int index = 0, Page target = Page::Title) {
+        rows.push_back({action, std::move(key), std::move(value), enabled, index, target});
     };
     auto open = [&](Page target, const char* label) {
-        add(A::Open, label, {}, true, false, 0, target);
+        add(A::Open, label, {}, true, 0, target);
     };
     const auto& s = practice;
     const auto& v = w.savedata.options;
     switch (page) {
     case Page::Title: {
         const bool omni = omniverse_unlocked(w.savedata);
-        add(A::Start, "Game Start", {}, true, false, int(GameMode::Story));
-        add(A::Start, "Extra Start", {}, extra_unlocked(w.savedata, -1, -1), false, int(GameMode::Extra));
-        add(A::Start, omni ? "Omniverse" : "??? Start", {}, omni, false, int(GameMode::Omniverse));
-        add(A::Start, "Practice Start", {}, true, false, int(GameMode::Practice));
-        add(A::Start, "Training", {}, true, false, int(GameMode::Training));
+        add(A::Start, "Game Start", {}, true, int(GameMode::Story));
+        add(A::Start, "Extra Start", {}, extra_unlocked(w.savedata, -1, -1), int(GameMode::Extra));
+        add(A::Start, omni ? "Omniverse" : "??? Start", {}, omni, int(GameMode::Omniverse));
+        add(A::Start, "Practice Start", {}, true, int(GameMode::Practice));
+        add(A::Start, "Training", {}, true, int(GameMode::Training));
         add(A::Library, "Replay");
         add(A::Music, "Music Room");
         add(A::Options, "Option");
@@ -75,23 +74,23 @@ void MenuController::build() {
         title = "Rank Select";
         if (mode == GameMode::Extra || mode == GameMode::Omniverse) {
             const auto rank = selection().difficulty;
-            add(A::Difficulty, ranks[rank], {}, true, false, int(rank));
+            add(A::Difficulty, ranks[rank], {}, true, int(rank));
         } else {
             for (int i = 0; i < (mode == GameMode::Training ? 6 : 4); ++i)
-                add(A::Difficulty, ranks[i], {}, true, false, i);
+                add(A::Difficulty, ranks[i], {}, true, i);
         }
         break;
     }
     case Page::Player:
         title = "Player Select";
-        for (int i = 0; i < int(std::size(people)); ++i) add(A::Character, people[i], {}, true, false, i);
+        for (int i = 0; i < int(std::size(people)); ++i) add(A::Character, people[i], {}, true, i);
         break;
     case Page::Weapon:
         title = "Weapon Select";
         for (int i = 0; i < int(std::size(weapons)); ++i) {
             const auto character = selection().character;
             const bool enabled = mode != GameMode::Extra || extra_unlocked(w.savedata, character, i);
-            add(A::Weapon, std::string(pilots[character].weapons[i].name), {}, enabled, false, i);
+            add(A::Weapon, std::string(pilots[character].weapons[i].name), {}, enabled, i);
         }
         break;
     case Page::Stage:
@@ -99,20 +98,20 @@ void MenuController::build() {
         for (int i = 0; i < 6; ++i) {
             const bool unlocked = menu_unlock_detail::progress_word(w.savedata, campaign.difficulty,
                 campaign.character, campaign.weapon, i) != 0;
-            add(A::ChooseStage, unlocked ? stage_name(i) : "------", {}, unlocked, false, i);
+            add(A::ChooseStage, unlocked ? stage_name(i) : "------", {}, unlocked, i);
         }
         break;
     case Page::Opponent:
         title = "Enemy Select";
         for (int i = 0; i < int(opponents.size()); ++i)
-            add(A::ChooseOpponent, std::string(opponents[i]), {}, true, false, i);
+            add(A::ChooseOpponent, std::string(opponents[i]), {}, true, i);
         break;
     case Page::Music:
         title = "Music Room";
         for (unsigned i = 0; i < music_notes.size(); ++i) {
             auto label = "No. " + padded(i+1) + "  ";
-            label += music_presentation_detail::title(i);
-            add(A::Track, std::move(label), {}, true, true, int(i));
+            label += trackTitle(i);
+            add(A::Track, std::move(label), {}, true, int(i));
         }
         break;
     case Page::Training: {
@@ -122,8 +121,7 @@ void MenuController::build() {
             add(A::Stage, "Stage",stage_name(s.stage),s.stage < 6);
             add(A::Section, "Section",section_name(s.section));
             if (s.section == 1 || s.section == 3) {
-                auto a = chosen_attack(s);
-                add(A::Attack, "Attack",std::move(a.name),true,a.gbk);
+                add(A::Attack,"Attack",attackTitle(s));
             }
         }
         add(A::Lives, "Player",std::to_string(s.lives));
@@ -147,7 +145,6 @@ void MenuController::build() {
             auto& info = f.info;
             auto format = info.format;
             std::string desc = "--------";
-            bool gbk = false;
             if (!f.path.empty()) {
                 if (format == ReplayFormat::Invalid) desc = "无法读取";
                 else {
@@ -162,9 +159,8 @@ void MenuController::build() {
                     }
                 }
             }
-            add(page == Page::Slots ? A::SaveSlot : A::OpenReplay, "No." + padded(i) + "  " + (f.path.empty() ? "--------" : player_name(info)),desc,
-                page == Page::Slots ? f.path.empty() || format == ReplayFormat::Structured :
-                    format != ReplayFormat::Invalid, gbk, int(i));
+            add(page == Page::Slots ? A::SaveSlot : A::OpenReplay, "No." + padded(i) + "  " + (f.path.empty() ? "--------" : player_name(info)), desc, page == Page::Slots ? f.path.empty() || format == ReplayFormat::Structured :
+                    format != ReplayFormat::Invalid, int(i));
         }
         if (list.empty()) add(A::Back, "暂无录像", {}, false);
         if (!rows[cursor].enabled) navigate(1);
@@ -179,12 +175,10 @@ void MenuController::build() {
                 add(A::Watch, run.mode == GameMode::Training ? "Training" : "Omniverse",
                     std::string(opponents[run.challenge]));
             } else if (run.mode == GameMode::Training) {
-                auto a = run.attack ? chosen_attack(run) : Attack{0,section_name(run.section),false};
-                add(A::Watch, "Training  " + stage_name(run.stage),std::move(a.name),true,a.gbk);
+                add(A::Watch,"Training  " + stage_name(run.stage),run.attack ? attackTitle(run) : section_name(run.section));
             } else {
                 for (auto n=run.stage;n<=f.lastStage;++n)
-                    add(A::Watch, run.mode == GameMode::Practice ? "Practice  " + stage_name(n) : stage_name(n),
-                        {}, true, false, int(n - run.stage));
+                    add(A::Watch, run.mode == GameMode::Practice ? "Practice  " + stage_name(n) : stage_name(n), {}, true, int(n - run.stage));
             }
         }
         add(A::ExportReplay, "导出录像");
@@ -230,8 +224,8 @@ void MenuController::build() {
     case Page::Bindings:
         title = gamepad ? "Gamepad" : "Keyboard";
         for (unsigned i=0;i<std::size(action_names);++i)
-            add(A::Bind, action_names[i],waiting && cursor == int(i) ? "..." :
-                gamepad ? options.button_name(options.pad[i]) : options.key_name(options.keyboard[i]), true, false, int(i));
+            add(A::Bind, action_names[i], waiting && cursor == int(i) ? "..." :
+                gamepad ? options.button_name(options.pad[i]) : options.key_name(options.keyboard[i]), true, int(i));
         add(A::FinishBindings, "完成");break;
     case Page::Touch:
         title = "Touch";
@@ -292,7 +286,7 @@ void MenuController::render_selection() {
     const bool leaving = transition == Transition::Back;
     const auto& fonts = art.fonts;
     const auto text = [&](int x, int y, std::string_view t, unsigned color, int font) {
-        label(q, x, y, t, color, 16, false, fonts[font]);
+        label(q, x, y, t, color, 16, fonts[font]);
     };
     std::string_view subtitle;
     switch (page) {
@@ -381,18 +375,18 @@ void MenuController::render_selection() {
 void MenuController::render_music() {
     auto& q = host.render_queue;
     q.set_blend(2, 255);
-    label(q, 10, 10, title, 0xc1415c, 30, false, w.assets.fonts[1]);
+    label(q, 10, 10, title, 0xc1415c, 30, w.assets.fonts[1]);
     q.set_blend(0, 255);
     for (int i = scroll; i < scroll+10; ++i) {
         const auto& row = rows[i];
         const auto ink = cursor == i ? 0xffff80 : 0x808080;
         int& x = track_offset[i];
         x = std::clamp(x + (cursor == i ? -1 : 1), 60, 64);
-        label(q, x, 98 + (i-scroll)*20, row.key, ink, 16, row.gbk);
+        label(q, x, 98 + (i-scroll)*20, row.key, ink, 16);
     }
     const auto track = w.music.current_track;
     if (track < music_notes.size()) {
-        label(q, 68, 324, music_presentation_detail::title(track), 0xffffff, 16, true);
+        label(q, 68, 324, trackTitle(track), 0xffffff, 16);
         label(q, 68, 357, music_notes[track], 0xffffff, 16);
     }
 }
@@ -412,7 +406,7 @@ void MenuController::draw() {
     else if (page == Page::Music) render_music();
     else {
         q.set_blend(2,255);
-        label(q,10,10,title,0xc1415c,30,false,w.assets.fonts[1]);
+        label(q, 10, 10, title, 0xc1415c, 30, w.assets.fonts[1]);
         q.set_blend(0,255);
         if (page == Page::Name) render_name();
         else {
@@ -423,7 +417,7 @@ void MenuController::draw() {
             const int top = list ? 68 : page == Page::Details ? 144 : train ? 84 : 252-count*spacing/2;
             if (page == Page::Details) {
                 const auto& info = selected.info;
-                label(q,98,73,player_name(info),0xffcf00,24,true);
+                label(q, 98, 73, player_name(info), 0xffcf00, 24);
                 if (info.format != ReplayFormat::Invalid)
                     label(q,262,73,pilot(info.run)+"    "+ranks[info.run.difficulty],0x80ffff,22);
             }
@@ -452,14 +446,14 @@ void MenuController::draw() {
                     continue;
                 }
                 const bool detail = page == Page::Details && !row.value.empty();
-                label(q,list?46:train||detail?76:132,y,row.key,ink,list?19:count>9?21:24,list);
+                label(q, list?46:train||detail?76:132, y, row.key, ink, list?19:count>9?21:24);
                 if (!row.value.empty()) {
                     const int x = list ? 267 : train ? 228 : detail ? 300 : 375;
                     const int width = 614-x;
                     int units = 0;
-                    for (unsigned char b : row.value) if (row.gbk || (b&192)!=128) units += (!row.gbk && b>127) ? 2 : 1;
+                    for (unsigned char b : row.value) if ((b&192)!=128) units += b>127 ? 2 : 1;
                     int size = std::min(wide?19:22,width*10/std::max(1,units*6));
-                    label(q,x,y,row.value,!row.enabled ? 0x606075 : focus ? 0x80ffff : 0x9696b8,size,row.gbk);
+                    label(q, x, y, row.value, !row.enabled ? 0x606075 : focus ? 0x80ffff : 0x9696b8, size);
                 }
             }
         }

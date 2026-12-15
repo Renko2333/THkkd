@@ -10,7 +10,7 @@ inline void Engine::phase9(){
 }
 inline void Engine::phase9_reimu(){
     auto& s=pool.secondary[0];
-    if(stage.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d68);services.configure_phase(1,76,stage.bossHpMultiplier*25000u,134);enemy().contactDisabled = 1;}
+    if(stage.frame==1){services.beginAttack(76,stage.bossHpMultiplier*25000u,spells::Brane);enemy().contactDisabled = 1;}
     else if(stage.frame==60){effect(12,{{200,0,200}});costume(3);}
     else if(stage.frame==100){
         s.targetRadius = crt_sse2::bits(180.0);pool.sound_triggers[18]=1;
@@ -51,7 +51,7 @@ inline void Engine::phase9_reimu(){
 }
 inline void Engine::phase9_marisa(){
     auto& s=pool.secondary[0];
-    if(stage.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d80);services.configure_phase(1,76,stage.bossHpMultiplier*19000u,135);enemy().contactDisabled = 1;}
+    if(stage.frame==1){services.beginAttack(76,stage.bossHpMultiplier*19000u,spells::ChickenAndEgg);enemy().contactDisabled = 1;}
     else if(stage.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(stage.frame==100){s.targetRadius = crt_sse2::bits(120.0);pool.sound_triggers[18]=1;}
     else if(stage.frame==160){target(224.0,20.0);effect(12,{{255,0,0}});const auto a=random.real_number(crt_sse2::bits(6283.0),precision);real(0)=m.store(m.mul(a,m.c(0.001)));real(1)=crt_sse2::bits(0.001);real(2)=crt_sse2::bits(200.0);real(3)=0;integer(10)=0xffffffffu;integer(11)=60;}
@@ -72,7 +72,7 @@ inline void Engine::phase9_marisa(){
 }
 inline void Engine::phase9_sanae(){
     auto& s=pool.secondary[0];
-    if(stage.frame==1){ex_boss_middle_timeline_name(context.spell_name,0x6c5d98);services.configure_phase(1,90,stage.bossHpMultiplier*17000u,136);enemy().contactDisabled = 1;}
+    if(stage.frame==1){services.beginAttack(90,stage.bossHpMultiplier*17000u,spells::ColdEquations);enemy().contactDisabled = 1;}
     else if(stage.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(stage.frame==100){s.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;integer(2)=50;real(0)=crt_sse2::bits(1e-05);}
     if(frame()<150)return;

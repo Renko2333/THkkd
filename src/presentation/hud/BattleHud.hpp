@@ -1,4 +1,5 @@
 #pragma once
+#include "presentation/hud/SpellTitles.hpp"
 #include "game/session/GameHost.hpp"
 #include "presentation/render/StageSprites.hpp"
 #include <charconv>
@@ -124,7 +125,7 @@ class BattleHud {
             StageSprites(queue, world.shake).draw(left, top, 1, 0, assets.bossPortraits[boss.kind][0]);
         }
         fadeNearPlayer();
-        const std::string_view name(reinterpret_cast<const char*>(world.boss_stage.spell_name.data()));
+        const auto name = spellTitles[phase.spell_index];
         right(pixel(static_cast<float>(x + 1)), pixel(static_cast<float>(y + 1)), name, 11, 0);
         right(pixel(x), pixel(y), name, 11, white);
         const int baseline = pixel(static_cast<float>(y + 20));

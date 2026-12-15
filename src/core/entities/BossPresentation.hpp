@@ -1,5 +1,6 @@
 // 恢复完整Boss阶段配置6434F0、入场6437F0和退场643C60，保留服务前后读取时点。
 #pragma once
+#include "simulation/boss/SpellCard.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
@@ -14,14 +15,14 @@
 namespace kaikeidou {
 inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& allocation,BossPhaseContext& phase,
     StageState& stage,EnemyDamageContext& damage,BossPresentationContext& presentation,BossPresentationServices& services,RandomPrecision precision,
-    std::uint32_t spell,std::uint32_t seconds,std::uint32_t hp,std::uint32_t spell_index){
+    std::uint32_t seconds,std::uint32_t hp,SpellCard spell){
     const auto index=phase.boss_index;
     auto& enemy=enemies.enemies.at(index);
     enemy.maxHp = hp;enemy.hp = hp;enemy.age = 0;enemy.contactDisabled = 0;
     stage.hit_flag=0;phase.bomb_flag=0;allocation.showMarker=1;
     damage.secondsRemaining=seconds-1u;presentation.frameInSecond=0;
     damage.duration=seconds;damage.graceSeconds=2;damage.immunity=0;
-    if(spell==0)stage.boss_state=1;
+    if(!spell.number)stage.boss_state=1;
     else{
         services.prepare_spell_music();
         stage.boss_state=2;presentation.portraitVisible=1;
@@ -33,7 +34,7 @@ inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& alloc
         presentation.spell_ring_reals[0]=options_detail::stored_bits(enemy.position.x);
         presentation.spell_ring_reals[1]=options_detail::stored_bits(enemy.position.y);
         presentation.spell_ring_reals[3]=boss_spell_ring_rate(seconds,precision);
-        phase.spell_index=options_detail::signed_word(stage.difficulty)<4?spell_index+stage.difficulty:spell_index;
+        phase.spell_index=spell.number;
         phase.bonus=stage.difficulty==5?8000000u:(stage.index+1u+stage.difficulty)*2000000u;
         presentation.bonus_decrement=enemies.enemies.at(phase.boss_index).maxHp==0?0u:
             boss_spell_bonus_decrement(phase.bonus,damage.duration,precision);

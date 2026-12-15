@@ -43,8 +43,8 @@ void storyFrame(const GameState& world, RenderQueue& q) {
         const auto& row = state.captions[i];
         if (!row[0]) continue;
         const auto n = std::strlen(row.data());
-        q.draw_string(58, 375 + i * 20, row.data(), n, 0xffffff, font, 0, 0, true);
-        q.draw_string(57, 374 + i * 20, row.data(), n, state.ink[i], font, 0, 0, true);
+        q.draw_string(58, 375 + i * 20, row.data(), n, 0xffffff, font, 0, 0);
+        q.draw_string(57, 374 + i * 20, row.data(), n, state.ink[i], font, 0, 0);
     }
 }
 }

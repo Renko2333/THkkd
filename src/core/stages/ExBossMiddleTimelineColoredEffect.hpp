@@ -8,7 +8,7 @@ inline std::int32_t ex_boss_middle_timeline_colored_effect(EffectPool& effects,E
         BossStageServices& source;explicit Adapter(BossStageServices& s):source(s){}
         std::uint32_t color(std::uint32_t r,std::uint32_t g,std::uint32_t b)override{return source.color(r,g,b);}
         std::int32_t allocate_boss(std::uint32_t)override{THKKD_THROW((std::logic_error("unused colored effect service")));}
-        void configure_phase(std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t)override{THKKD_THROW((std::logic_error("unused colored effect service")));}
+        void beginAttack(std::uint32_t,std::uint32_t,SpellCard)override{THKKD_THROW((std::logic_error("unused colored effect service")));}
         void begin_boss_effect()override{THKKD_THROW((std::logic_error("unused colored effect service")));}
         void retire_boss(std::uint32_t)override{THKKD_THROW((std::logic_error("unused colored effect service")));}
         void dialog(std::uint32_t)override{THKKD_THROW((std::logic_error("unused colored effect service")));}

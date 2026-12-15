@@ -1,3 +1,4 @@
+#include "simulation/boss/SpellCard.hpp"
 #include "game/replay/Checkpoint.hpp"
 #include "game/replay/StateFields.hpp"
 #include <algorithm>
@@ -43,14 +44,16 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
     if (life.part > 7 || life.subphase > 25 || life.boss_state > 2 || w.player.power > 400 ||
         !w.player.grazePerOxygen || w.player.sprite >= 12 || w.enemies.next_id >= 1000 || c[0] > 3000 ||
         c[1] > 1000 || c[2] < 1000 || c[2] > 2000 || c[3] < 2000 || c[3] > 3000 ||
-        boss.boss_index >= w.enemies.enemies.size() || boss.spell_index > 166 || boss.result > 1 ||
-        (boss.spell_remaining != UINT32_MAX && boss.spell_remaining > 10) || w.boss_presentation.entry_state > 4 ||
+        boss.boss_index >= w.enemies.enemies.size() || boss.spell_index > spells::MoreLight.number ||
+        boss.result > 1 || (boss.spell_remaining != UINT32_MAX && boss.spell_remaining > 10) ||
+        w.boss_presentation.entry_state > 4 ||
         ((w.boss_allocation.active || w.boss_presentation.portraitVisible) && w.boss_allocation.kind >= 8) ||
-        w.music.banner.text.back() || w.boss_stage.spell_name.back() || w.boss_presentation.boss_name.back())
+        w.music.banner.track > 17 || w.boss_presentation.boss_name.back())
         return false;
     if (spec.mode != GameMode::Training && point.stage < 7 && (life.part || life.subphase)) return false;
-    if (point.stage == 7 && (life.part != spec.challenge || boss.spell_index < 153)) return false;
-    if (life.boss_state == 2 && point.stage != 7 && boss.spell_index >= 160) return false;
+    if (point.stage == 7 && (life.part != spec.challenge || boss.spell_index < spells::TanukiSlumber.number))
+        return false;
+    if (life.boss_state == 2 && point.stage != 7 && boss.spell_index >= spells::TanukiSlumber.number) return false;
     for (const auto& b : w.projectiles.bullets)
         if (b.state > 3 || (b.state && b.kind >= 40)) return false;
     for (const auto& item : w.items.items)

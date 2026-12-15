@@ -4,11 +4,11 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part0(){
  if(t().subphase==0){begin(0,2,150.0);return;}if(t().subphase!=1||frame()!=0)return;
- name(0x6c5b28);services.configure_phase(1,60,6000,153);enemy().animation = 0;enemy().behavior = 139;enemy().age = 260;integer(0)=0;
+ services.beginAttack(60,6000,spells::TanukiSlumber);enemy().animation = 0;enemy().behavior = 139;enemy().age = 260;integer(0)=0;
 }
 inline void Engine::part1(){
  if(t().subphase==0){begin(1,4,50.0);return;}if(t().subphase!=1)return;
- if(frame()==0){name(0x6c5b40);services.configure_phase(1,60,36000,154);s.protection.graceSeconds=5;return;}
+ if(frame()==0){services.beginAttack(60,36000,spells::MotherAndDaughter);s.protection.graceSeconds=5;return;}
  if(frame()==60){effect(12,{{255,255,255}});real(0)=crt_sse2::bits(0.5);real(1)=crt_sse2::bits(0.016);real(2)=crt_sse2::bits(0.03);real(3)=0x3ff0000000000000ull;real(4)=crt_sse2::bits(150.0);integer(0)=5;integer(1)=255;integer(2)=0;integer(3)=5;integer(4)=55;return;}
  if(signed_frame()<100)return;
  if(frame()==100){enemy().behavior = 140;enemy().parameters.values[0] = 0;}
@@ -31,6 +31,6 @@ inline void Engine::part1(){
 }
 inline void Engine::part2(){
  if(t().subphase==0){begin(2,5,100.0);return;}if(t().subphase!=1||frame()!=0)return;
- name(0x6c5b54);services.configure_phase(1,60,37000,155);enemy().behavior = 141;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(1.2);enemy().parameters.counters[0] = 0;
+ services.beginAttack(60,37000,spells::Flood);enemy().behavior = 141;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(1.2);enemy().parameters.counters[0] = 0;
 }
 }

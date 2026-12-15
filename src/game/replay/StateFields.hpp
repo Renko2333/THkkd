@@ -100,7 +100,6 @@ template <class IO, class State> void boss(IO& io, State& w) {
     auto& visual = w.boss_presentation;
     io(visual.frameInSecond, visual.portraitVisible, visual.boss_name, visual.spell_panel_reals, visual.entry_state,
        visual.entry_timer, visual.entry_reals, visual.spell_ring_reals, visual.bonus_decrement);
-    io(w.boss_stage.spell_name);
     auto& fallback = w.boss_stage.enemy_prefix;
     io(fallback.active, fallback.kind, fallback.behavior, fallback.age);
 }
@@ -121,7 +120,7 @@ template <class IO, class State> void stage(IO& io, State& w) {
                 io(v.x, v.y, v.z, v.red, v.green, v.blue, v.alpha, v.u, v.v);
         }
     auto& music = w.music.banner;
-    io(music.ticks, music.x, music.text);
+    io(music.ticks, music.x, music.track);
     io(w.fire.replay_buttons, w.stage.scene_phase, w.stage.scene_selection, w.menu.timer);
 }
 template <bool Training, class IO, class State> void fields(IO& io, State& w, std::uint32_t& cursor) {

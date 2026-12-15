@@ -13,7 +13,7 @@ template<class Host,class Title> struct OmniverseWorldRuntimeServices final:Omni
  std::function<void(std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t,std::uint32_t)> circle;
  OmniverseWorldRuntimeServices(Host& h,Title& t):host(h),title(t){}
  std::int32_t allocate_boss(std::uint32_t kind)override{return host.allocate_boss(kind);}
- void configure_phase(std::uint32_t spell,std::uint32_t seconds,std::uint32_t hp,std::uint32_t index)override{host.configure_phase(spell,seconds,hp,index);}
+ void beginAttack(std::uint32_t seconds,std::uint32_t hp,SpellCard spell = {})override{host.beginAttack(seconds,hp,spell);}
  void begin_boss_effect()override{host.begin_boss_effect();}
  void retire_boss(std::uint32_t mode)override{host.retire_boss(mode);}
  std::uint32_t color(std::uint32_t r,std::uint32_t g,std::uint32_t b)override{return host.color(r,g,b);}

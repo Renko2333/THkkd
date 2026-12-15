@@ -4,7 +4,7 @@
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part5_marisa(){
- if(frame()==0){name(0x6c5bac);services.configure_phase(1,60,600,159);s.protection.graceSeconds=4;return;}
+ if(frame()==0){services.beginAttack(60,600,spells::TreeOfKnowledge);s.protection.graceSeconds=4;return;}
  if(frame()==60){effect_at(10,{{0,0,255}},crt_sse2::bits(192.0),crt_sse2::bits(384.0));enemy().parameters.values[1] = crt_sse2::bits(-200.0);return;}
  const auto item_header=[&](Item& b){b.active = 1;b.reward = 3;b.age = 50;b.homing = 0;};const auto item_motion=[&](Item& b){b.drift.x = 0;b.drift.y = 0;b.fallSpeed = crt_sse2::bits(1.5);};
  if(frame()==100){secondary(0).phase = 1;for(unsigned col=0;col<5;++col)for(unsigned row=0;row<5;++row){const auto slot=find_free_item(s.items);if(slot==-1)continue;auto& b=item(static_cast<std::uint32_t>(slot));item_header(b);b.kind = col==0||col==4?3u:col==1||col==3?0u:4u;b.position.x = m.store(m.i(172+col*10));b.position.y = m.store(m.i(0u-20u-row*10));item_motion(b);}integer(0)=0;integer(1)=0;integer(2)=0;integer(3)=0;return;}

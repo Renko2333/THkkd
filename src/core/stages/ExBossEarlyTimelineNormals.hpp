@@ -7,7 +7,7 @@ inline void Engine::normals(unsigned variant){
     const std::array<std::uint32_t,3> color=variant==1?std::array<std::uint32_t,3>{{0,0,255}}:variant==3?std::array<std::uint32_t,3>{{0,255,255}}:std::array<std::uint32_t,3>{{0,255,0}};
     if(variant==1&&stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(80.0);services.begin_boss_effect();}
     else if(stage.frame==(variant==1?81u:40u)){
-        target();services.configure_phase(0,40,stage.bossHpMultiplier*(variant==1?17000u:variant==3?16000u:15000u),0xfffffff6u);
+        target();services.beginAttack(40,stage.bossHpMultiplier*(variant==1?17000u:variant==3?16000u:15000u));
         effect(12,color);integer(0)=random.integer_bits(1,precision,true)*2u-1u;if(variant==3)integer(1)=random.integer_bits(3,precision,true);costume(3);
     }
     const auto start=variant==1?120u:80u;if(frame()<start)return;

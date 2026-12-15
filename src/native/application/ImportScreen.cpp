@@ -20,7 +20,7 @@ struct Canvas {
         thkkd::FontStyle style{};
         style.antialias = true;
         style.size = std::max(11, int(std::round(size * scale)));
-        auto measure = [&](std::string_view s) { return text.measure_width(s.data(), s.size(), true, style); };
+        auto measure = [&](std::string_view s) { return text.measure_width(s.data(), s.size(), style); };
         int width = measure(value);
         std::string shortened;
         if (width > r.w * scale) {
@@ -38,7 +38,7 @@ struct Canvas {
         }
         const int x = int(std::round(left + r.x * scale + (r.w * scale - width) * align));
         const int y = int(std::round(top + (r.y + r.h * .5f) * scale - style.size * .54f));
-        text.emit_text(value.data(), value.size(), true, style, x, y, color, 0, false, 0, 0, overlay.labels);
+        text.emit_text(value.data(), value.size(), style, x, y, color, 0, false, 0, 0, overlay.labels);
     }
 };
 }

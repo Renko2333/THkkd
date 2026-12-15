@@ -42,8 +42,8 @@ public:
                                               game.protection, kind);
         return index;
     }
-    void configure_phase(U spell, U seconds, U hp, U index) override {
-        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection, game.boss_presentation, *this, precision, spell, seconds, hp, index);
+    void beginAttack(U seconds, U hp, SpellCard spell = {}) override {
+        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection, game.boss_presentation, *this, precision, seconds, hp, spell);
     }
     void begin_boss_effect() override { kaikeidou::begin_boss_effect(game.boss_presentation); }
     void retire_boss(U mode) override {
@@ -148,7 +148,7 @@ public:
     using U = std::uint32_t;
     GameplayHostLateTimeline(GameplayHostServices& h, GameplayHostTitleReturn& title) : h_(h), title_(title) {}
     std::int32_t allocate_boss(U k) override { return h_.allocate_boss(k); }
-    void configure_phase(U s, U t, U hp, U i) override { h_.configure_phase(s, t, hp, i); }
+    void beginAttack(U seconds, U hp, SpellCard spell = {}) override { h_.beginAttack(seconds, hp, spell); }
     void begin_boss_effect() override { h_.begin_boss_effect(); }
     void retire_boss(U m) override { h_.retire_boss(m); }
     U color(U r, U g, U b) override { return h_.color(r, g, b); }

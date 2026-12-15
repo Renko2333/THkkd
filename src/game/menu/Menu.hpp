@@ -47,7 +47,7 @@ private:
     struct Row {
         Action action;
         std::string key, value;
-        bool enabled, gbk;
+        bool enabled;
         int index;
         Page target;
     };

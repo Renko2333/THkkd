@@ -1,7 +1,10 @@
 #pragma once
 #include <cstdint>
 #include <string>
-namespace thkkd_host {
+#include <string_view>
+
+namespace kaikeidou {
+namespace replay_names {
 inline constexpr std::uint16_t kGbkToUtf16[126 * 191] = {
     19970,19972,19973,19974,19983,19986,19991,19999,20000,20001,20003,20006,20009,20014,20015,20017,
     20019,20021,20023,20028,20032,20033,20034,20036,20038,20042,20049,20053,20055,20058,20059,20066,
@@ -1509,29 +1512,29 @@ inline constexpr std::uint16_t kGbkToUtf16[126 * 191] = {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0
 };
-inline void decode_text(const char* data, std::size_t len, bool is_utf8, std::vector<std::uint32_t>& out) {
-    out.clear();
-    std::size_t i = 0;
-    while (i < len) {
-        const auto b = static_cast<std::uint8_t>(data[i]);
-        if (is_utf8) {
-            if (b < 0x80u) { out.push_back(b); ++i; }
-            else if ((b & 0xE0u) == 0xC0u && i + 1 < len) { out.push_back(((b & 0x1Fu) << 6) | (static_cast<std::uint8_t>(data[i+1]) & 0x3Fu)); i += 2; }
-            else if ((b & 0xF0u) == 0xE0u && i + 2 < len) { out.push_back(((b & 0x0Fu) << 12) | ((static_cast<std::uint8_t>(data[i+1]) & 0x3Fu) << 6) | (static_cast<std::uint8_t>(data[i+2]) & 0x3Fu)); i += 3; }
-            else if ((b & 0xF8u) == 0xF0u && i + 3 < len) { out.push_back(((b & 0x07u) << 18) | ((static_cast<std::uint8_t>(data[i+1]) & 0x3Fu) << 12) | ((static_cast<std::uint8_t>(data[i+2]) & 0x3Fu) << 6) | (static_cast<std::uint8_t>(data[i+3]) & 0x3Fu)); i += 4; }
-            else { out.push_back(0xFFFDu); ++i; }
-        } else {
-            if (b < 0x80u) { out.push_back(b); ++i; }
-            else if (b >= 0x81u && b <= 0xFEu && i + 1 < len) {
-                const auto b2 = static_cast<std::uint8_t>(data[i + 1]);
-                if (b2 >= 0x40u && b2 <= 0xFEu) {
-                    const auto cp = kGbkToUtf16[(b - 0x81u) * 191u + (b2 - 0x40u)];
-                    out.push_back(cp ? cp : 0xFFFDu);
-                    i += 2;
-                } else { out.push_back(0xFFFDu); ++i; }
-            } else if (b == 0x80u) { out.push_back(0x20ACu); ++i; }
-            else { out.push_back(0xFFFDu); ++i; }
+
+inline std::string decode(std::string_view bytes) {
+    std::string name;
+    for(std::size_t i=0;i<bytes.size();++i) {
+        const auto b=static_cast<unsigned char>(bytes[i]);
+        if(b<0x80){name+=char(b); continue;}
+        unsigned code=b==0x80?0x20ac:0xfffd;
+        if(b>=0x81 && b<=0xfe && i+1<bytes.size()){
+            const auto next=static_cast<unsigned char>(bytes[i+1]);
+            if(next>=0x40&&next<=0xfe){
+                const auto mapped=kGbkToUtf16[(b-0x81u)*191u+next-0x40u];
+                if(mapped)code=mapped;
+                ++i;
+            }
         }
+        if(code<0x800) name+=char(0xc0 | code>>6);
+        else {
+            name+=char(0xe0 | code>>12);
+            name+=char(0x80 | (code>>6 & 0x3f));
+        }
+        name+=char(0x80 | (code&0x3f));
     }
+    return name;
 }
-} // namespace thkkd_host
+}
+}

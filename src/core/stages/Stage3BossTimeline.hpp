@@ -44,7 +44,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         else if(stage.frame==130){stage.subphase=1;stage.frame=0;}
         break;
     case 1:
-        if(stage.frame==10){services.configure_phase(0,30,stage.bossHpMultiplier*12000u,0xfffffff6u);enemy().behavior = 56;
+        if(stage.frame==10){services.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().behavior = 56;
             enemy().parameters.counters[0] = pick({{200,170,200,180,0,0}});enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;
             enemy().parameters.values[2] = real({{c(0.009),c(0.009),c(0.018),c(0.018),0,0}});
             stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{20,16,12,10,0,0}});stage.reals[0]=real({{c(1.5),c(1.6),c(1.7),c(1.7),0,0}});
@@ -54,14 +54,14 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     case 3:
         if(stage.frame==1)move(140.0,50.0);
         else if(stage.frame==51){effect(255,255,255);
-            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c67f4);break;case 1:copy_name(context.spell_name,name_6c6818);break;case 2:copy_name(context.spell_name,name_6c683c);break;case 3:copy_name(context.spell_name,name_6c6858);break;}
-            services.configure_phase(1,40,stage.bossHpMultiplier*12000u,31);enemy().behavior = 59;enemy().age = 70;
+
+            services.beginAttack(40,stage.bossHpMultiplier*12000u,spells::SwallowForecast(stage.difficulty));enemy().behavior = 59;enemy().age = 70;
             enemy().parameters.counters[0] = pick({{300,280,250,250,0,0}});enemy().parameters.counters[1] = pick({{14,11,7,5,0,0}});stage.reals[0]=0;stage.reals[1]=c(384.0);
             stage.reals[2]=real({{c(1.1),c(1.4),c(1.5),c(1.6),0,0}});stage.integers[0]=0;
         }break;
     case 4:
         if(stage.frame==1)move(90.0,50.0);
-        else if(stage.frame==51){services.configure_phase(0,30,stage.bossHpMultiplier*12000u,0xfffffff6u);enemy().behavior = 57;enemy().age = 40;
+        else if(stage.frame==51){services.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().behavior = 57;enemy().age = 40;
             stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{60,38,14,10,0,0}});stage.reals[0]=real({{c(1.1),c(1.2),c(1.3),c(1.4),0,0}});
             effect_at(10,c(-16.0),c(150.0),128,128,128);
         }else if(stage.frame==20){effect_at(10,c(400.0),c(150.0),128,128,128);enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
@@ -73,8 +73,8 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             for(unsigned i=0;i<4;++i){const auto color=rgb();effect_at(10,i>=2?c(448.0):0,i%2?c(448.0):0,color[0],color[1],color[2]);}
             enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
         }else if(stage.frame==51){
-            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c686c);break;case 1:copy_name(context.spell_name,name_6c6884);break;case 2:copy_name(context.spell_name,name_6c689c);break;case 3:copy_name(context.spell_name,name_6c68b4);break;}
-            const auto hp=pick({{23000,23000,17000,17000,0,0}})*stage.bossHpMultiplier;services.configure_phase(1,50,hp,35);enemy().behavior = 0;const auto color=rgb();effect(color[0],color[1],color[2]);
+
+            const auto hp=pick({{23000,23000,17000,17000,0,0}})*stage.bossHpMultiplier;services.beginAttack(50,hp,spells::Storm(stage.difficulty));enemy().behavior = 0;const auto color=rgb();effect(color[0],color[1],color[2]);
         }else if(stage.frame==60){stage.reals[0]=c(angle::halfPi);stage.reals[4]=0;stage.reals[1]=0;stage.reals[5]=0;stage.reals[2]=0;stage.reals[6]=0;stage.reals[3]=0;stage.reals[7]=0;
             stage.reals[10]=0;stage.reals[11]=0;stage.reals[12]=0;stage.reals[13]=0;stage.reals[14]=c(300.0);real20=c(angle::halfPi);
         }else if(signed_word(stage.frame)>=61){
@@ -116,14 +116,14 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         }break;
     case 6:
         if(stage.frame==1)move(90.0,50.0);
-        else if(stage.frame==51){services.configure_phase(0,30,stage.bossHpMultiplier*12000u,0xfffffff6u);enemy().behavior = 58;stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{17,15,13,12,0,0}});stage.reals[0]=c(1.1);effect(128,128,128);}
+        else if(stage.frame==51){services.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().behavior = 58;stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{17,15,13,12,0,0}});stage.reals[0]=c(1.1);effect(128,128,128);}
         break;
     case 7:
         if(stage.frame==1)move(140.0,100.0);
         else if(stage.frame==90){stage.reals[1]=m.store(m.i(pick({{160,150,140,130,0,0}})));effect_at(10,m.store(m.sub(m.c(192.0),m.q(stage.reals[1]))),0,255,255,255);effect_at(10,m.store(m.add(m.c(192.0),m.q(stage.reals[1]))),0,255,255,255);enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
         else if(stage.frame==101){
-            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c68d0);break;case 1:copy_name(context.spell_name,name_6c68e8);break;case 2:copy_name(context.spell_name,name_6c6900);break;case 3:copy_name(context.spell_name,name_6c6918);break;}
-            services.configure_phase(1,50,26000,39);enemy().behavior = 0;enemy().position.x = c(192.0);enemy().position.y = c(140.0);stage.integers[0]=pick({{160,100,80,65,0,0}});stage.integers[1]=pick({{8,10,13,13,0,0}});stage.integers[3]=0;
+
+            services.beginAttack(50,26000,spells::Biwa(stage.difficulty));enemy().behavior = 0;enemy().position.x = c(192.0);enemy().position.y = c(140.0);stage.integers[0]=pick({{160,100,80,65,0,0}});stage.integers[1]=pick({{8,10,13,13,0,0}});stage.integers[3]=0;
         }else if(signed_word(stage.frame)>=130){
             if(remainder(stage.frame,5)==0)for(unsigned side=0;side<2;++side)for(unsigned position=0;position<3;++position){
                 auto x=side?m.add(m.c(192.0),m.q(stage.reals[1])):m.sub(m.c(192.0),m.q(stage.reals[1]));if(position==0)x=m.sub(x,m.c(30.0));else if(position==2)x=m.add(x,m.c(30.0));

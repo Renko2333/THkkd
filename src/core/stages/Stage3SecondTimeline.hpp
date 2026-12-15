@@ -6,13 +6,8 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
-#include "core/stages/Stage3SecondConstants.hpp"
 namespace kaikeidou {
 namespace stage3_second_detail {
-template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& target,const std::array<std::uint8_t,N>& source){
-    std::size_t i=0;for(;i+4<=N;i+=4)std::memcpy(target.data()+i,source.data()+i,4);
-    if(i+2<=N){std::memcpy(target.data()+i,source.data()+i,2);i+=2;}if(i<N)target[i]=source[i];
-}
 }
 inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
@@ -38,7 +33,7 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         else if(stage.frame==40){stage.subphase=2;stage.frame=0;effect(0,255,0);}
         break;
     case 2:
-        if(stage.frame==1){services.configure_phase(0,30,stage.bossHpMultiplier*13000u,0xfffffff6u);
+        if(stage.frame==1){services.beginAttack(30,stage.bossHpMultiplier*13000u);
             enemy().behavior = 51;enemy().parameters.counters[0] = 0;stage.integers[0]=pick({{3,4,5,6,0,0}});
             stage.integers[1]=pick({{3,3,4,5,0,0}});stage.integers[2]=pick({{160,140,120,120,0,0}});}
         break;
@@ -46,8 +41,8 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.counters[0] = 1;
             enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = crt_sse2::bits(120.0);}
         else if(stage.frame==140){effect(0,255,255);
-            switch(stage.difficulty){case 0:copy_name(context.spell_name,name_6c6930);break;case 1:copy_name(context.spell_name,name_6c6948);break;case 2:copy_name(context.spell_name,name_6c6960);break;case 3:copy_name(context.spell_name,name_6c6978);break;default:break;}
-            services.configure_phase(1,40,11000,27);enemy().position.x = integer(enemy().parameters.counters[0]*120u+192u);
+
+            services.beginAttack(40,11000,spells::BottomlessLadle(stage.difficulty));enemy().position.x = integer(enemy().parameters.counters[0]*120u+192u);
             enemy().position.y = crt_sse2::bits(120.0);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
         break;
     case 4:

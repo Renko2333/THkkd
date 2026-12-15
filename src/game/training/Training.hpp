@@ -1,7 +1,8 @@
 #pragma once
 #include "game/session/Run.hpp"
 #include <string>
-#include <vector>
+#include <array>
+#include "simulation/boss/SpellCard.hpp"
 
 namespace kaikeidou {
 enum class Section : unsigned { Opening, Midboss, SecondHalf, Boss, FirstHalf };
@@ -12,9 +13,25 @@ bool load_training(const std::string& root, RunSpec&);
 bool save_training(const std::string& root, const RunSpec&);
 
 struct Attack {
-    unsigned entry;
-    std::string name;
-    bool gbk;
+    unsigned entry = 0;
+    SpellCard spell;
+    unsigned nonspell = 0;
 };
-std::vector<Attack> training_attacks(const RunSpec&);
+
+class Attacks {
+    std::array<Attack, 19> entries{};
+    unsigned count = 1;
+    unsigned nonspells = 0;
+
+public:
+    void add(unsigned phase, SpellCard spell = {}) {
+        entries[count++] = {phase, spell, spell.number ? 0 : ++nonspells};
+    }
+    auto begin() const { return entries.begin(); }
+    auto end() const { return begin() + count; }
+    unsigned size() const { return count; }
+    const Attack& operator[](unsigned index) const { return entries[index]; }
+    const Attack* find(unsigned phase) const;
+};
+Attacks training_attacks(const RunSpec&);
 }

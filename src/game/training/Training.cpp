@@ -2,19 +2,6 @@
 #include "game/training/Training.hpp"
 #include "game/session/Session.hpp"
 #include "core/player/ItemPickup.hpp"
-#include "core/stages/ExBossEarlyTimelineConstants.hpp"
-#include "core/stages/ExBossLateTimelineConstants.hpp"
-#include "core/stages/ExBossMiddleTimelineConstants.hpp"
-#include "core/stages/ExMidbossConstants.hpp"
-#include "core/stages/Stage1BossConstants.hpp"
-#include "core/stages/Stage2BossConstants.hpp"
-#include "core/stages/Stage3BossTimelineConstants.hpp"
-#include "core/stages/Stage3SecondConstants.hpp"
-#include "core/stages/Stage4BossTimelineConstants.hpp"
-#include "core/stages/Stage5BossTimelineConstants.hpp"
-#include "core/stages/Stage5MidbossTimelineConstants.hpp"
-#include "core/stages/Stage6BossTimelineConstants.hpp"
-#include "core/stages/Stage6MidbossConstants.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -28,11 +15,6 @@ constexpr std::uint32_t RunSpec::*settings[]{&RunSpec::difficulty, &RunSpec::cha
                                              &RunSpec::stage,      &RunSpec::challenge, &RunSpec::section,
                                              &RunSpec::attack,     &RunSpec::lives,     &RunSpec::bombs,
                                              &RunSpec::power,      &RunSpec::oxygen,    &RunSpec::hydrogen};
-template <class... Names> std::string by_rank(unsigned difficulty, const Names&... names) {
-    const char* table[]{reinterpret_cast<const char*>(names.data())...};
-    return table[difficulty];
-}
-
 }
 
 const char* section_name(unsigned section) {
@@ -56,7 +38,7 @@ bool valid_training(const RunSpec& s) {
         return false;
     if (!s.attack) return true;
     const auto attacks = training_attacks(s);
-    return std::any_of(attacks.begin(), attacks.end(), [&](const auto& a) { return a.entry == s.attack; });
+    return attacks.find(s.attack) != nullptr;
 }
 
 bool load_training(const std::string& root, RunSpec& spec) {
@@ -83,147 +65,136 @@ bool save_training(const std::string& root, const RunSpec& spec) {
     return !ec;
 }
 
-std::vector<Attack> training_attacks(const RunSpec& spec) {
+const Attack* Attacks::find(unsigned phase) const {
+    for (const auto& attack : *this)
+        if (attack.entry == phase) return &attack;
+    return nullptr;
+}
+
+Attacks training_attacks(const RunSpec& spec) {
+    using namespace spells;
     const auto d = spec.difficulty, c = spec.character;
-    std::vector<Attack> result{{0, "从头开始", false}};
-    int index = 0;
-    auto normal = [&](unsigned phase) { result.push_back({phase, "非符 " + std::to_string(++index), false}); };
-    auto spell = [&](unsigned phase, std::string name) { result.push_back({phase, std::move(name), true}); };
-    auto rank = [&](unsigned phase, const auto&... names) { spell(phase, by_rank(d, names...)); };
-    if (spec.section == 1) {
+    Attacks list;
+    if (spec.section == unsigned(Section::Midboss)) {
         switch (spec.stage) {
         case 0:
-            normal(1);
-            if (d < 2)
-                normal(2);
-            else
-                result.push_back({2, d == 2 ? "赌符「奇偶豪赌」" : "危险「高风险高回报」", false});
+            list.add(1);
+            list.add(2, d < 2 ? SpellCard{} : Gamble(d));
             break;
         case 1:
-            normal(1);
-            result.push_back({2, d < 2 ? "磁符「看不见的漩涡」" : "磁怪「俄勒冈漩涡」", false});
+            list.add(1);
+            list.add(2, MagneticWhirlpool(d));
             break;
-        case 2: {
-            using namespace stage3_second_detail;
-            normal(2);
-            rank(3, name_6c6930, name_6c6948, name_6c6960, name_6c6978);
+        case 2:
+            list.add(2);
+            list.add(3, BottomlessLadle(d));
             break;
-        }
-        case 3: normal(1); break;
-        case 4: {
-            normal(1);
-            BossStageContext b;
-            stage5_midboss_timeline_detail::copy_spell_name(b, d);
-            spell(2, reinterpret_cast<const char*>(b.spell_name.data()));
+        case 3: list.add(1); break;
+        case 4:
+            list.add(1);
+            list.add(2, Chorus(d));
             break;
-        }
         case 5: {
-            constexpr unsigned first[]{0x6c62b0, 0x6c62c4, 0x6c62d8};
-            constexpr unsigned second[]{0x6c62ec, 0x6c6304, 0x6c631c, 0x6c632c};
-            if (d == 3) spell(1, stage6_midboss_detail::spell_name(first[c]));
-            spell(4, stage6_midboss_detail::spell_name(second[d]));
+            constexpr SpellCard first[]{RedAndPurple, BlueAndRed, GreenAndPurple};
+            if (d == 3) list.add(1, first[c]);
+            list.add(4, SilentSiren(d));
             break;
         }
         case 6:
-            spell(1, ex_midboss_detail::spell_name(0x6c5f8c));
-            spell(2, ex_midboss_detail::spell_name(0x6c5f9c));
-            spell(3, ex_midboss_detail::spell_name(0x6c5fac));
+            list.add(1, HighTide);
+            list.add(2, LowTide);
+            list.add(3, SaltMill);
             break;
         }
-    } else if (spec.section == 3) {
+    } else if (spec.section == unsigned(Section::Boss)) {
         switch (spec.stage) {
         case 0:
-            for (unsigned n = 0; n < 2; ++n) {
-                std::uint8_t label[64]{};
-                stage1_boss_detail::spell_name(label, n, d);
-                normal(2 * n + 1);
-                spell(2 * n + 2, reinterpret_cast<const char*>(label));
-            }
+            list.add(1);
+            list.add(2, MudBoat(d));
+            list.add(3);
+            list.add(4, TanukiWar(d));
             break;
-        case 1: {
-            using namespace stage2_boss_detail;
-            normal(1);
-            rank(2, name_6c6994, name_6c69a8, name_6c69bc, name_6c69d8);
-            normal(3);
-            rank(4, name_6c69f4, name_6c6a14, name_6c6a34, name_6c6a50);
-            rank(5, name_6c6a70, name_6c6a88, name_6c6aa0, name_6c6ab8);
+        case 1:
+            list.add(1);
+            list.add(2, Ammonite(d));
+            list.add(3);
+            list.add(4, BubbleRing(d));
+            list.add(5, NarutoWhirlpool(d));
             break;
-        }
-        case 2: {
-            using namespace stage3_boss_timeline_detail;
-            normal(1);
-            rank(3, name_6c67f4, name_6c6818, name_6c683c, name_6c6858);
-            normal(4);
-            rank(5, name_6c686c, name_6c6884, name_6c689c, name_6c68b4);
-            normal(6);
-            rank(7, name_6c68d0, name_6c68e8, name_6c6900, name_6c6918);
+        case 2:
+            list.add(1);
+            list.add(3, SwallowForecast(d));
+            list.add(4);
+            list.add(5, Storm(d));
+            list.add(6);
+            list.add(7, Biwa(d));
             break;
-        }
         case 3: {
-            using namespace stage4_boss_timeline_detail;
-            normal(1);
-            rank(2, name_6c653c, name_6c6558, name_6c6574, name_6c6588);
-            normal(3);
-            rank(4, name_6c659c, name_6c65bc, name_6c65dc, name_6c65f4);
-            normal(5);
-            rank(6, name_6c660c, name_6c6634, name_6c665c, name_6c6684);
-            if (!c)
-                rank(8, name_6c66ac, name_6c66c0, name_6c66d4, name_6c66e8);
-            else if (c == 1)
-                rank(8, name_6c66fc, name_6c6720, name_6c6744, name_6c6760);
-            else
-                rank(8, name_6c677c, name_6c67a0, name_6c67c4, name_6c67dc);
+            constexpr RankedSpell final[]{DreamSeal, AstralProjection, PhantomMirror};
+            list.add(1);
+            list.add(2, Mirage(d));
+            list.add(3);
+            list.add(4, SensoryDeprivation(d));
+            list.add(5);
+            list.add(6, Perspective(d));
+            list.add(8, final[c](d));
             break;
         }
-        case 4: {
-            using namespace stage5_boss_timeline_detail;
-            normal(1);
-            rank(2, name_6c633c, name_6c634c, name_6c635c, name_6c6374);
-            normal(4);
-            rank(5, name_6c6390, name_6c63ac, name_6c63c8, name_6c63e4);
-            normal(7);
-            rank(8, name_6c6400, name_6c641c, name_6c6438, name_6c6458);
-            rank(10, name_6c6474, name_6c6488, name_6c64a4, name_6c64c0);
+        case 4:
+            list.add(1);
+            list.add(2, WaterDance(d));
+            list.add(4);
+            list.add(5, SeasonalDance(d));
+            list.add(7);
+            list.add(8, Cider(d));
+            list.add(10, Kagura(d));
             break;
-        }
         case 5: {
-            using namespace stage6_boss_timeline_detail;
-            normal(1);
-            rank(2, name_6c5fc8, name_6c5fe4, name_6c6000, name_b410be);
-            normal(3);
-            rank(4, name_6c602c, name_6c6044, name_6c605c, name_6c6074);
-            normal(5);
-            rank(6, name_6c608c, name_6c60ac, name_6c60cc, name_6c60f0);
-            normal(7);
-            if (!c)
-                rank(9, name_6c6108, name_6c6120, name_6c6138, name_6c6154);
-            else if (c == 1)
-                rank(9, name_6c6170, name_6c6190, name_6c61b0, name_6c61cc);
-            else
-                rank(9, name_6c61e8, name_6c6208, name_6c6228, name_6c6244);
-            rank(10, name_6c6260, name_6c6278, name_6c6290, name_6c62a0);
+            constexpr RankedSpell fourth[]{Animal, Mineral, Plant};
+            list.add(1);
+            list.add(2, Birth(d));
+            list.add(3);
+            list.add(4, Evolution(d));
+            list.add(5);
+            list.add(6, OceanTrench(d));
+            list.add(7);
+            list.add(9, fourth[c](d));
+            list.add(10, MarineBenefit(d));
             break;
         }
         case 6: {
-            constexpr unsigned entry[]{2, 4, 6, 8, 11, 13, 16, 17, 20, 22};
-            constexpr unsigned labels[][3]{{0x6c5c54, 0x6c5c78, 0x6c5c94}, {0x6c5cb4, 0x6c5ccc, 0x6c5ce8},
-                                           {0x6c5d08, 0x6c5d30, 0x6c5d50}, {0x6c5d68, 0x6c5d80, 0x6c5d98},
-                                           {0x6c5db0, 0x6c5dcc, 0x6c5dec}, {0x6c5e0c, 0x6c5e28, 0x6c5e48},
-                                           {0x6c5e6c, 0x6c5e94, 0x6c5ec4}, {0x6c5ef0, 0x6c5f04, 0x6c5f18},
-                                           {0x6c5f2c, 0x6c5f40, 0x6c5f54}, {0x6c5f6c, 0x6c5f6c, 0x6c5f6c}};
-            constexpr unsigned nonspell[]{1, 3, 5, 7, 10, 12, 15, 0, 19, 0};
-            for (unsigned i = 0; i < std::size(entry); ++i) {
-                if (nonspell[i]) normal(nonspell[i]);
-                auto lookup = i < 3   ? ex_boss_early_timeline_detail::spell_name
-                              : i < 6 ? ex_boss_middle_timeline_detail::spell_name
-                                      : ex_boss_late_timeline_detail::spell_name;
-                spell(entry[i], lookup(labels[i][c]));
-            }
+            constexpr SpellCard cards[][3]{{SurpriseGarden, PandoraTurtle, ForbiddenPresent},
+                                           {HigherSelf, Projection, AscendedMaster},
+                                           {AkashicRecord, BroomStar, Rewind},
+                                           {Brane, ChickenAndEgg, ColdEquations},
+                                           {ParallelMaze, ReversibleUniverse, LayeredGravity},
+                                           {CosmicDance, DanseMacabre, RebirthDance},
+                                           {Skylark, Maelstrom, SpaceTimeWeapon},
+                                           {White, Black, Rainbow},
+                                           {Future, Past, Present}};
+            list.add(1);
+            list.add(2, cards[0][c]);
+            list.add(3);
+            list.add(4, cards[1][c]);
+            list.add(5);
+            list.add(6, cards[2][c]);
+            list.add(7);
+            list.add(8, cards[3][c]);
+            list.add(10);
+            list.add(11, cards[4][c]);
+            list.add(12);
+            list.add(13, cards[5][c]);
+            list.add(15);
+            list.add(16, cards[6][c]);
+            list.add(17, cards[7][c]);
+            list.add(19);
+            list.add(20, cards[8][c]);
+            list.add(22, SpaceTime);
             break;
         }
         }
     }
-    return result;
+    return list;
 }
 
 bool GameSession::start_section() {

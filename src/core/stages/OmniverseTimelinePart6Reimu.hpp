@@ -4,7 +4,7 @@
 #include "core/stages/OmniverseTimelinePart6GeometryEvents.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part6_reimu(){
- if(frame()==0){name(0x6c5bd0);services.configure_phase(1,90,0,161);integer(0)=15;for(std::uint32_t i=1;signed_word(i)<=signed_word(integer(0));++i)enemy_at(i).parameters.counters[0] = 0;return;}
+ if(frame()==0){services.beginAttack(90,0,spells::WhiteStar);integer(0)=15;for(std::uint32_t i=1;signed_word(i)<=signed_word(integer(0));++i)enemy_at(i).parameters.counters[0] = 0;return;}
  if(frame()==60){effect(12,{{255,255,255}});return;}if(frame()==110){enemy().parameters.values[1] = crt_sse2::bits(-200.0);return;}if(signed_frame()<160)return;
  if(frame()==200){enemy().position.x = crt_sse2::bits(-200.0);enemy().parameters.values[0] = enemy().position.x;}
  if(signed_frame()<2400)geometry_events(*this);else geometry_late_events();geometry_update();geometry_intersections();

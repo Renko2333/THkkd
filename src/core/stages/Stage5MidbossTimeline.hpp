@@ -45,7 +45,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    allocate_effect(effects,pool.sound_triggers,{12,color,x,y});allocation.opacity=255;
    enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
   }else if(stage.frame==81){
-   services.configure_phase(0,30,stage.bossHpMultiplier*12000u,0xfffffff6u);enemy().parameters.counters[0] = 1;
+   services.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().parameters.counters[0] = 1;
    enemy().parameters.counters[1] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{22,22,14,12,0,0}});
    enemy().parameters.counters[2] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{28,28,20,14,0,0}});
    enemy().parameters.values[0] = crt_sse2::bits(-angle::halfPi);enemy().parameters.values[1] = crt_sse2::bits(-angle::halfPi);
@@ -53,9 +53,9 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
   break;
  case 2:
   if(stage.frame==41){
-   copy_spell_name(context,stage.difficulty);
+
    const auto hp=stage5_midboss_timeline_pick_integer(stage.difficulty,{{16000,18000,18000,18000,0,0}});
-   services.configure_phase(1,48,hp,67);enemy().behavior = 86;
+   services.beginAttack(48,hp,spells::Chorus(stage.difficulty));enemy().behavior = 86;
    enemy().parameters.counters[0] = stage5_midboss_timeline_pick_integer(stage.difficulty,{{220,190,160,150,0,0}});
    enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);
    enemy().parameters.values[2] = stage5_midboss_timeline_pick_real(stage.difficulty,{{crt_sse2::bits(-0.016),crt_sse2::bits(-0.017),crt_sse2::bits(-0.018),crt_sse2::bits(-0.019),0,0}});

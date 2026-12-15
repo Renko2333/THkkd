@@ -21,7 +21,7 @@ inline void Engine::phase16_marisa(){
         }
     }
     if(stage.frame==1){target(150.0,20.0);real(10)=0;real(11)=0;return;}
-    if(stage.frame==110){ex_boss_late_timeline_name(context.spell_name,0x6c5e94);services.configure_phase(1,80,0,144);return;}
+    if(stage.frame==110){services.beginAttack(80,0,spells::Maelstrom);return;}
     if(stage.frame==200){effect_at(10,{{0,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(150.0));costume(3);return;}
     if(stage.frame==240){constexpr std::array<double,6> speeds{{4.8,4.6,4.3,3.9,3.4,2.8}};for(unsigned kind:{2u,1u})for(auto speed:speeds)ex_boss_late_timeline_emit(pool,{{kind,0,{{0,255,255}},2,255,1,41},crt_sse2::bits(192.0),crt_sse2::bits(150.0),11,crt_sse2::bits(0.5711986642890546),crt_sse2::bits(speed),crt_sse2::bits(-angle::halfPi),1,0},player,stage,random,precision,math);return;}
     if(stage.frame==245){enemy().behavior = 0;enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);return;}

@@ -6,7 +6,7 @@ inline void Engine::phase17_sanae(){
     constexpr std::array<std::array<std::uint32_t,3>,6> colors{{{{0,0,255}},{{0,255,255}},{{0,255,0}},{{255,255,0}},{{255,0,0}},{{255,0,255}}}};
     const auto positive=[&](unsigned i){return compare(m.i(0),m.q(real(i)))<0;};
     const auto advance_color=[&](unsigned i){++integer(i);if(integer(i)==6)integer(i)=0;};
-    if(stage.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5f18);services.configure_phase(1,62,0,148);enemy().behavior = 0;integer(1)=random.integer_bits(5,precision,true);}
+    if(stage.frame==200){services.beginAttack(62,0,spells::Rainbow);enemy().behavior = 0;integer(1)=random.integer_bits(5,precision,true);}
     else if(stage.frame==300){
         effect_at(10,{{254,254,254}},crt_sse2::bits(20.0),crt_sse2::bits(20.0));effect_at(10,{{254,254,254}},crt_sse2::bits(364.0),crt_sse2::bits(20.0));integer(0)=random.integer_bits(5,precision,true);real(0)=crt_sse2::bits(random.integer_bits(1,precision,true)?25.0:-25.0);
         const auto to_right=positive(0);const auto value=random.real_number(crt_sse2::bits(99.0),precision);real(1)=m.store(to_right?m.sub(m.c(-80.0),m.mul(value,m.c(0.1))):m.add(m.mul(value,m.c(0.1)),m.c(464.0)));

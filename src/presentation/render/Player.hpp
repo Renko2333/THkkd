@@ -1,4 +1,5 @@
 #pragma once
+#include "presentation/Pilots.hpp"
 #include "presentation/render/StageSprites.hpp"
 
 namespace kaikeidou {
@@ -23,7 +24,7 @@ inline void drawBombName(const GameState& world, RenderQueue& queue) {
     if (!player.bombTicks) return;
     const auto x = pixel(crt_sse2::real(player.bombCaption.x)) + 32;
     const auto y = pixel(crt_sse2::real(player.bombCaption.y)) + 16;
-    const std::string_view name(player.bombName.data());
+    const auto name = pilots[world.stage.character].weapons[world.options_context.weapon].bombName();
     const auto font = world.assets.fonts[11];
     queue.draw_string(x + 1, y + 1, name.data(), name.size(), 0, font, 0, 0);
     queue.draw_string(x, y, name.data(), name.size(), 0xf0f0f0, font, 0, 0);

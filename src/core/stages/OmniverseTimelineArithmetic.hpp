@@ -2,7 +2,6 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossTimelineArithmetic.hpp"
-#include "core/stages/OmniverseTimelineConstants.hpp"
 #include <cerrno>
 namespace kaikeidou::omniverse_timeline_detail {
 struct Number{

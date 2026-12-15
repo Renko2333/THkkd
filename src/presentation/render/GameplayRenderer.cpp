@@ -1,3 +1,4 @@
+#include "presentation/audio/TrackNames.hpp"
 #include "presentation/render/GameplayRenderer.hpp"
 #include "presentation/render/Background.hpp"
 #include "game/session/GameHost.hpp"
@@ -61,7 +62,7 @@ inline void drawEnemies(const GameState& world, RenderQueue& queue, MotionTracke
 inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue& q, const dialogue::Line& line) {
     const auto draw = [&](const MusicBanner& banner) {
         const auto font = world.assets.fonts[11];
-        const std::string_view label(banner.text.data());
+        const auto label = musicBanners[banner.track];
         const auto width = host.text_width(font, label);
         const auto x = static_cast<int>(crt_sse2::real(banner.x)) + 32 - static_cast<int>(width);
         q.draw_string(x + 1, 447, label.data(), label.size(), 0, font, 0, 0);

@@ -16,7 +16,7 @@ inline void Engine::phase19(){
         value=vertical?math.sine(crt_sse2::bits(-0.5235987755983)):math.cosine(crt_sse2::bits(-0.5235987755983));return m.store(m.add(m.mul(value,m.c(140.0)),m.q(first)));
     };
     if(stage.frame==40){
-        pool.cursors[0]=0;pool.cursors[1]=0;pool.cursors[2]=1000;pool.cursors[3]=2000;target(224.0,20.0);services.configure_phase(0,70,stage.bossHpMultiplier*23000u,0xfffffff6u);
+        pool.cursors[0]=0;pool.cursors[1]=0;pool.cursors[2]=1000;pool.cursors[3]=2000;target(224.0,20.0);services.beginAttack(70,stage.bossHpMultiplier*23000u);
         real(0)=crt_sse2::bits(0.0045);real(3)=crt_sse2::bits(-0.009);real(10)=crt_sse2::bits(210.0);integer(0)=18;integer(1)=6;
         real(1)=m.store(m.sub(m.q(real(3)),m.div(m.mul(m.sub(m.q(real(0)),m.q(real(3))),m.i(integer(0))),m.i(integer(1)))));
         // 原masked FIDIV零除数正常存负无穷，见divide-r3双版三精度原片段结果。

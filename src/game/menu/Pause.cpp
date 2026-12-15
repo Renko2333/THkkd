@@ -71,7 +71,7 @@ void GameSession::draw_pause() {
     }
     const auto& page = options(life.scene);
     auto text = [&](int x, int y, std::string_view value, unsigned color) {
-        q.draw_string(x, y, value.data(), value.size(), color, world_.assets.fonts[15], 0, 0, true);
+        q.draw_string(x, y, value.data(), value.size(), color, world_.assets.fonts[15], 0, 0);
     };
     text(50, 260, page.heading, 0xffffff);
     for (unsigned i = 0; i < page.count; ++i) {

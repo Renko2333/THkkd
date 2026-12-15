@@ -31,8 +31,8 @@ public:
 
     GLuint atlas_texture() const noexcept { return atlas_tex_; }
 
-    int measure_width(const char* bytes, std::size_t len, bool is_utf8, const FontStyle& style);
-    void emit_text(const char* bytes, std::size_t len, bool is_utf8,
+    int measure_width(const char* bytes, std::size_t len, const FontStyle& style);
+    void emit_text(const char* bytes, std::size_t len,
                    const FontStyle& style,
                    int x, int y,
                    std::uint32_t rgba, std::uint32_t edge_rgba,

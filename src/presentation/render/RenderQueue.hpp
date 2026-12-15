@@ -482,7 +482,7 @@ public:
     }
 
     void draw_string(int x, int y, const char* str, std::size_t len, std::uint32_t color_rgb,
-                     std::uint32_t font, std::uint32_t edge_rgb, std::uint32_t vertical, bool is_utf8 = false) {
+                     std::uint32_t font, std::uint32_t edge_rgb, std::uint32_t vertical) {
         if (!str || len == 0) return;
         if (is_fps_text(x, y, str, len)) {
             header.fps_shown = 1;
@@ -495,7 +495,7 @@ public:
         const std::uint32_t edge_rgba = current_rgba(edge_rgb);
         text_cmds.push_back({
             x, y, rgba, edge_rgba, font, off, static_cast<std::uint32_t>(len),
-            (vertical ? 1u : 0u) | (static_cast<std::uint32_t>(mode) << 1) | (is_utf8 ? 256u : 0u),
+            (vertical ? 1u : 0u) | (static_cast<std::uint32_t>(mode) << 1),
             static_cast<std::int16_t>(area_x1), static_cast<std::int16_t>(area_y1),
             static_cast<std::int16_t>(area_x2), static_cast<std::int16_t>(area_y2),
             motion_dx, motion_dy, default_font_size

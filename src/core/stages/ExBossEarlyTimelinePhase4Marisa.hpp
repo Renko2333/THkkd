@@ -4,7 +4,7 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_marisa(){
     if(stage.frame==1)target(80.0,30.0);
-    else if(stage.frame==150){ex_boss_early_timeline_name(context.spell_name,0x6c5ccc);services.configure_phase(1,60,stage.bossHpMultiplier*17000u,129);}
+    else if(stage.frame==150){services.beginAttack(60,stage.bossHpMultiplier*17000u,spells::Projection);}
     else if(stage.frame==250){const auto y=player.position.y,x=player.position.x;effect_at(13,{{0,0,255}},x,y);real(0)=crt_sse2::bits(-2.0943951023932);costume(3);}
     if(frame()<290)return;
     if(remainder(stage.frame,2)==0){

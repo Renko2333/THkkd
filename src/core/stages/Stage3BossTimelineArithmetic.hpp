@@ -2,7 +2,6 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage3BossTimelineConstants.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include <cstring>
@@ -15,10 +14,6 @@ inline std::int64_t remainder(std::uint32_t numerator,std::uint32_t denominator)
     if(!denominator)THKKD_THROW((std::domain_error("Original stage3 boss timeline IDIV zero divisor")));
     if(numerator==0x80000000u&&denominator==0xffffffffu)THKKD_THROW((std::domain_error("Original stage3 boss timeline IDIV overflow")));
     return signed_word(numerator)%signed_word(denominator);
-}
-template<std::size_t N> inline void copy_name(std::array<std::uint8_t,64>& target,const std::array<std::uint8_t,N>& source){
-    std::size_t i=0;for(;i+4<=N;i+=4)std::memcpy(target.data()+i,source.data()+i,4);
-    if(i+2<=N){std::memcpy(target.data()+i,source.data()+i,2);i+=2;}if(i<N)target[i]=source[i];
 }
 struct Arithmetic {
     using Number=binary_float::Number;unsigned precision;

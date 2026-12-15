@@ -108,9 +108,6 @@ void capture(Run& run, Entry& entry) {
     target.stage = source.stage;
     target.stage.flash = 255;
     target.stage.hit_flag = 0;
-    target.stage_patterns = source.stage_patterns;
-    target.extended_patterns = source.extended_patterns;
-    target.stage4_patterns = source.stage4_patterns;
     target.ex_vectors = source.ex_vectors;
     target.runtime.vectors = source.runtime.vectors;
     target.resources.integers = source.resources.integers;
@@ -126,15 +123,12 @@ void capture(Run& run, Entry& entry) {
         if (bubble.active == 1 && bubble.phase != UINT32_MAX) target.projectiles.secondary[i] = bubble;
     }
     target.boss_allocation = source.boss_allocation;
-    target.boss_stage.extra_reals = source.boss_stage.extra_reals;
     if (source.boss_allocation.active) {
         target.boss_phase = source.boss_phase;
         target.boss_phase.result = target.boss_phase.result_timer = target.boss_phase.bomb_flag = 0;
         target.boss_presentation = source.boss_presentation;
         target.protection = source.protection;
-        if (source.stage.boss_state == 2)
-            target.boss_stage.spell_name = source.boss_stage.spell_name;
-        else {
+        if (source.stage.boss_state != 2) {
             target.boss_presentation.portraitVisible = 0;
             target.boss_presentation.spell_panel_reals = {};
             target.boss_phase.bonus = 0;
@@ -317,12 +311,14 @@ void check(Route& route, const Bytes& bytes) {
             require(stage.scene == 5 && stage.scene_phase == 1, "expected immediate challenge defeat");
             retry();
         }
+        const auto entries = training_attacks(spec);
+        const auto expected = entries.find(spec.attack)->spell;
         const bool bubble = needsBubble(stage);
         bool entered = false;
-        const auto frames = bubble ? 1300 : 120;
+        const auto frames = expected.number || bubble ? 1300 : 120;
         for (int frame = 0; frame < frames; ++frame) {
+            if ((bubble || frame >= 120) && stage.boss_state == 2) break;
             if (bubble) {
-                if (stage.boss_state == 2) break;
                 for (const auto& circle : world.projectiles.secondary)
                     if (circle.active == 1 && !circle.phase && circle.targetRadius) {
                         world.player.position = circle.position;
@@ -338,6 +334,9 @@ void check(Route& route, const Bytes& bytes) {
             if (frame == 0) require(!world.boss_phase.result_timer, "inherited spell result");
         }
         if (bubble) require(entered && stage.boss_state == 2, "bubble did not trigger spell");
+        if (expected.number)
+            require(stage.boss_state == 2 && world.boss_phase.spell_index == expected.number,
+                    "selected spell differs from active spell");
         keys[1] = 1;
         require(session.step() && session.can_retry(), "pause failed");
         keys[1] = 0;

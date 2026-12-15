@@ -17,7 +17,7 @@ inline void Engine::phase16_reimu(){
     if(stage.frame==1){target(150.0,20.0);return;}
     if(stage.frame==150){pulse(0,80.0,true);costume(3);return;}
     if(stage.frame==210){presentation.entry_state=4;real(0)=enemy().position.x;real(1)=enemy().position.y;real(2)=crt_sse2::bits(200.0);enemy().behavior = 0;enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);return;}
-    if(stage.frame==300){ex_boss_late_timeline_name(context.spell_name,0x6c5e6c);services.configure_phase(1,100,0,143);return;}
+    if(stage.frame==300){services.beginAttack(100,0,spells::Skylark);return;}
     if(stage.frame==380){for(auto x:{60.0,324.0,192.0})effect_at(10,{{255,127,0}},crt_sse2::bits(x),0);return;}
     if(frame()>=420&&frame()<=1999){
         if(remainder(stage.frame,2)!=0){const auto slot=allocate_projectile(pool,{0,0,{{255,127,0}},0,255,0,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = 0;auto value=random.real_number(crt_sse2::bits(200.0),precision);b.velocity.x = m.store(m.add(m.mul(value,m.c(0.001)),m.c(-0.1)));value=random.real_number(crt_sse2::bits(500.0),precision);b.velocity.y = m.store(m.add(m.mul(value,m.c(0.001)),m.c(2.0)));value=random.real_number(crt_sse2::bits(4240.0),precision);b.position.x = m.store(m.add(m.mul(value,m.c(0.1)),m.c(-20.0)));b.position.y = crt_sse2::bits(-8.0);b.behavior = 167;}}

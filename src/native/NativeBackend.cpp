@@ -203,7 +203,7 @@ std::uint32_t NativeBackend::createFont(unsigned size, unsigned thickness, unsig
 }
 
 unsigned NativeBackend::textWidth(Handle font, std::string_view text) {
-    return text_.measure_width(text.data(), text.size(), false, resolve_font(font, 16));
+    return text_.measure_width(text.data(), text.size(), resolve_font(font, 16));
 }
 
 std::uint32_t NativeBackend::loadSound(std::string_view path) {

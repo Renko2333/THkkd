@@ -1,9 +1,7 @@
 #include "native/text/TextAtlas.hpp"
-#include "native/text/GbkTable.hpp"
 
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb_truetype.h"
-
 
 #include <algorithm>
 #include <cmath>
@@ -11,6 +9,34 @@
 #include <filesystem>
 #include <fstream>
 
+namespace {
+inline void decode_text(const char* data, std::size_t len, std::vector<std::uint32_t>& out) {
+    out.clear();
+    std::size_t i = 0;
+    while (i < len) {
+        const auto b = static_cast<std::uint8_t>(data[i]);
+        if (b < 0x80u) {
+            out.push_back(b);
+            ++i;
+        } else if ((b & 0xE0u) == 0xC0u && i + 1 < len) {
+            out.push_back(((b & 0x1Fu) << 6) | (static_cast<std::uint8_t>(data[i + 1]) & 0x3Fu));
+            i += 2;
+        } else if ((b & 0xF0u) == 0xE0u && i + 2 < len) {
+            out.push_back(((b & 0x0Fu) << 12) | ((static_cast<std::uint8_t>(data[i + 1]) & 0x3Fu) << 6) |
+                          (static_cast<std::uint8_t>(data[i + 2]) & 0x3Fu));
+            i += 3;
+        } else if ((b & 0xF8u) == 0xF0u && i + 3 < len) {
+            out.push_back(((b & 0x07u) << 18) | ((static_cast<std::uint8_t>(data[i + 1]) & 0x3Fu) << 12) |
+                          ((static_cast<std::uint8_t>(data[i + 2]) & 0x3Fu) << 6) |
+                          (static_cast<std::uint8_t>(data[i + 3]) & 0x3Fu));
+            i += 4;
+        } else {
+            out.push_back(0xFFFDu);
+            ++i;
+        }
+    }
+}
+}
 namespace thkkd {
 
 namespace {
@@ -51,21 +77,36 @@ struct TextAtlas::Impl {
     const stbtt_fontinfo* pick_font(std::uint32_t cp, int& out_glyph) const {
         if (has_primary) {
             int g = stbtt_FindGlyphIndex(&primary_font, static_cast<int>(cp));
-            if (g != 0) { out_glyph = g; return &primary_font; }
+            if (g != 0) {
+                out_glyph = g;
+                return &primary_font;
+            }
         }
         if (has_fallback) {
             int g = stbtt_FindGlyphIndex(&fallback_font, static_cast<int>(cp));
-            if (g != 0) { out_glyph = g; return &fallback_font; }
+            if (g != 0) {
+                out_glyph = g;
+                return &fallback_font;
+            }
         }
-        if (has_primary) { out_glyph = 0; return &primary_font; }
-        if (has_fallback) { out_glyph = 0; return &fallback_font; }
+        if (has_primary) {
+            out_glyph = 0;
+            return &primary_font;
+        }
+        if (has_fallback) {
+            out_glyph = 0;
+            return &fallback_font;
+        }
         out_glyph = 0;
         return nullptr;
     }
 };
 
-TextAtlas::TextAtlas() : impl_(std::make_unique<Impl>()) {}
-TextAtlas::~TextAtlas() { detach_gl(); }
+TextAtlas::TextAtlas() : impl_(std::make_unique<Impl>()) {
+}
+TextAtlas::~TextAtlas() {
+    detach_gl();
+}
 
 bool TextAtlas::load_fonts(const std::vector<const char*>& system_fonts, std::vector<std::uint8_t> fallback) {
     for (const char* p : system_fonts) {
@@ -131,11 +172,9 @@ void TextAtlas::reset_atlas() {
 TextAtlas::Bucket& TextAtlas::get_bucket(const FontStyle& style) {
     const int size = std::max(6, style.size);
     const int edge = std::max(0, style.edge);
-    const std::uint64_t key =
-        (static_cast<std::uint64_t>(size) & 0xFFFFull) |
-        ((static_cast<std::uint64_t>(edge) & 0xFFFFull) << 16) |
-        ((style.antialias ? 1ull : 0ull) << 32) |
-        ((style.italic ? 1ull : 0ull) << 33);
+    const std::uint64_t key = (static_cast<std::uint64_t>(size) & 0xFFFFull) |
+                              ((static_cast<std::uint64_t>(edge) & 0xFFFFull) << 16) |
+                              ((style.antialias ? 1ull : 0ull) << 32) | ((style.italic ? 1ull : 0ull) << 33);
     auto it = buckets_.find(key);
     if (it != buckets_.end()) return it->second;
     Bucket b;
@@ -283,7 +322,10 @@ const TextAtlas::GlyphEntry& TextAtlas::ensure_packed(Bucket& b, std::uint32_t c
     for (std::size_t i = 0; i < npix; ++i) {
         std::uint8_t a = impl_->scratch_alpha[i];
         if (!b.antialias) {
-            a = (a >= 112) ? 255 : (a > 16 ? static_cast<std::uint8_t>(std::min(255, static_cast<int>(std::lround(a * 2.1)))) : 0);
+            a = (a >= 112)
+                    ? 255
+                    : (a > 16 ? static_cast<std::uint8_t>(std::min(255, static_cast<int>(std::lround(a * 2.1))))
+                              : 0);
         }
         const std::size_t o = i * 4u;
         impl_->scratch_rgba[o + 0] = 255;
@@ -301,9 +343,9 @@ const TextAtlas::GlyphEntry& TextAtlas::ensure_packed(Bucket& b, std::uint32_t c
     return entry;
 }
 
-int TextAtlas::measure_width(const char* bytes, std::size_t len, bool is_utf8, const FontStyle& style) {
+int TextAtlas::measure_width(const char* bytes, std::size_t len, const FontStyle& style) {
     Bucket& b = get_bucket(style);
-    thkkd_host::decode_text(bytes, len, is_utf8, impl_->decode_buf);
+    decode_text(bytes, len, impl_->decode_buf);
     int max_w = 1;
     int cur_w = 0;
     for (std::uint32_t cp : impl_->decode_buf) {
@@ -318,15 +360,12 @@ int TextAtlas::measure_width(const char* bytes, std::size_t len, bool is_utf8, c
     return std::max(max_w, cur_w);
 }
 
-void TextAtlas::emit_text(const char* bytes, std::size_t len, bool is_utf8,
-                          const FontStyle& style,
-                          int x, int y,
-                          std::uint32_t rgba, std::uint32_t edge_rgba,
-                          bool vertical, float dx, float dy,
+void TextAtlas::emit_text(const char* bytes, std::size_t len, const FontStyle& style, int x, int y,
+                          std::uint32_t rgba, std::uint32_t edge_rgba, bool vertical, float dx, float dy,
                           std::vector<kaikeidou::RenderInstance>& out_instances) {
     if (!bytes || len == 0) return;
     Bucket& b = get_bucket(style);
-    thkkd_host::decode_text(bytes, len, is_utf8, impl_->decode_buf);
+    decode_text(bytes, len, impl_->decode_buf);
     const int pad = b.edge + 4;
     const int ox = x - pad + b.edge;
     const int oy = y - pad;
@@ -379,15 +418,14 @@ void TextAtlas::emit_text(const char* bytes, std::size_t len, bool is_utf8,
     }
 }
 
-void TextAtlas::emit_utf8_label(const char* utf8, int size, int x, int y,
-                                std::uint32_t rgba, std::uint32_t edge_rgba,
-                                std::vector<kaikeidou::RenderInstance>& out_instances) {
+void TextAtlas::emit_utf8_label(const char* utf8, int size, int x, int y, std::uint32_t rgba,
+                                std::uint32_t edge_rgba, std::vector<kaikeidou::RenderInstance>& out_instances) {
     if (!utf8 || !*utf8) return;
     FontStyle style;
     style.size = size;
     style.edge = edge_rgba != 0 ? 1 : 0;
     style.antialias = true;
-    emit_text(utf8, std::strlen(utf8), true, style, x, y, rgba, edge_rgba, false, 0.0f, 0.0f, out_instances);
+    emit_text(utf8, std::strlen(utf8), style, x, y, rgba, edge_rgba, false, 0.0f, 0.0f, out_instances);
 }
 
 } // namespace thkkd

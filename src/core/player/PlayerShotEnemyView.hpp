@@ -1,7 +1,6 @@
 #pragma once
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/EnemyPool.hpp"
-#include <cstring>
 
 namespace kaikeidou {
 struct PlayerShotEnemyView {
@@ -14,7 +13,7 @@ struct PlayerShotEnemyView {
             kind = player->stateTicks;
             id = player->continues;
             position.x = player->bombCaption.y;
-            std::memcpy(&position.y, player->bombName.data(), sizeof(position.y));
+            position.y = player->shotFallbackY;
         } else {
             const auto& enemy = index == 0xffffffffu ? *prefix : pool.enemies[index];
             active = enemy.active;

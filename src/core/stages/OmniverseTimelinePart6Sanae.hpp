@@ -4,7 +4,7 @@
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part6_sanae(){
- if(frame()==0){name(0x6c5c00);services.configure_phase(1,60,0,163);}
+ if(frame()==0){services.beginAttack(60,0,spells::SaltAndLight);}
  else if(frame()==60)effect(12,{{0,0,255}});
  else if(frame()==100){real(0)=crt_sse2::bits(192.0);real(1)=crt_sse2::bits(0.05);real(2)=0;const auto slot=allocate(18,0,{{0,0,255}},2,1);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 214;b.clearProtected = 1;b.speed = 0;const auto value=random_integer(1);b.counters[0] = value;b.values[0] = b.counters[0]!=0?crt_sse2::bits(angle::pi):0;b.values[1] = 0;}enemy().animation = 0;}
  else if(frame()==110)enemy().parameters.values[1] = crt_sse2::bits(648.0);

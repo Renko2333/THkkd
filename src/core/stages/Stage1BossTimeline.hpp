@@ -9,7 +9,6 @@
 #include "core/entities/EnemyDeathContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
-#include "core/stages/Stage1BossConstants.hpp"
 
 namespace kaikeidou {
 namespace stage1_boss_detail {
@@ -71,7 +70,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         if(frame()<34){
             if(stage.frame==1)services.begin_boss_effect();
             else if(stage.frame==12)transition(enemy.position.x,enemy.position.y);
-            else if(stage.frame==33){set_frame(pick({{229,179,79,51,0,0}}));ints[0]=0;services.configure_phase(0,30,stage.bossHpMultiplier*11000u,0xfffffff6u);enemy.behavior = 14;enemy.age = 40;enemy.animation = 0;}
+            else if(stage.frame==33){set_frame(pick({{229,179,79,51,0,0}}));ints[0]=0;services.beginAttack(30,stage.bossHpMultiplier*11000u);enemy.behavior = 14;enemy.age = 40;enemy.animation = 0;}
         }else{
             if(remainder<8||(remainder>13&&remainder<22))wave(remainder,false);
             if(remainder==signed_word(pick({{148,112,26,8,0,0}}))&&++ints[0]==2){
@@ -87,7 +86,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     }
     case 2:
         if(stage.frame==32){
-            spell_name(context.spell_name.data(),0,stage.difficulty);services.configure_phase(1,40,stage.bossHpMultiplier*9500u,3);
+            services.beginAttack(40,stage.bossHpMultiplier*9500u,spells::MudBoat(stage.difficulty));
             enemy.age = 0;enemy.parameters.counters[0] = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(90.0);enemy.behavior = 22;
             ints[4]=10;stage.integers[5]=pick({{20,20,32,32,0,0}})+1;stage.integers[6]=pick({{40,30,19,16,0,0}});stage.integers[7]=pick({{8,8,8,8,0,0}});
             stage.reals[4]=real_pick({{c(2.0),c(2.0),c(2.5),c(2.5),0,0}});for(unsigned i=10;i<20;++i)stage.integers[i]=0;
@@ -115,7 +114,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         const auto remainder=signed_word(stage.frame-40)%signed_word(pick({{195,155,87,64,0,0}}));
         if(stage.frame==1){enemy.behavior = 14;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(140.0);}
         else if(stage.frame==60)transition(c(192.0),c(140.0));
-        else if(stage.frame==100){set_frame(pick({{194,154,86,63,0,0}})+40);ints[4]=0;ints[3]=0xffffffe2u;services.configure_phase(0,30,stage.bossHpMultiplier*11000u,0xfffffff6u);enemy.age = 40;enemy.behavior = 14;enemy.parameters.values[0] = enemy.position.x;enemy.parameters.values[1] = enemy.position.y;enemy.animation = 0;}
+        else if(stage.frame==100){set_frame(pick({{194,154,86,63,0,0}})+40);ints[4]=0;ints[3]=0xffffffe2u;services.beginAttack(30,stage.bossHpMultiplier*11000u);enemy.age = 40;enemy.behavior = 14;enemy.parameters.values[0] = enemy.position.x;enemy.parameters.values[1] = enemy.position.y;enemy.animation = 0;}
         else if(frame()>100){
             if(remainder<8||(remainder>13&&remainder<22))wave(remainder,true);
             if(remainder==signed_word(pick({{118,102,26,8,0,0}}))&&++ints[4]==2){ints[4]=0;enemy.age = 0;enemy.parameters.values[0] = to_binary64(sub(add(random.real_number(c(100.0),precision),n(192.0),bits),n(50.0)));enemy.parameters.values[1] = to_binary64(sub(add(random.real_number(c(60.0),precision),n(140.0),bits),n(30.0)));}
@@ -123,7 +122,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     }
     case 4:{
         if(stage.frame==1)ints[0]=pick({{502,452,268,208,0,0}});
-        if(stage.frame==32){spell_name(context.spell_name.data(),1,stage.difficulty);services.configure_phase(1,41,pick({{25000,19500,19500,24000,0,0}}),7);enemy.age = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(60.0);enemy.behavior = stage.difficulty==3?14u:23u;ints[1]=pick({{660,660,380,380,0,0}});}
+        if(stage.frame==32){services.beginAttack(41,pick({{25000,19500,19500,24000,0,0}}),spells::TanukiWar(stage.difficulty));enemy.age = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(60.0);enemy.behavior = stage.difficulty==3?14u:23u;ints[1]=pick({{660,660,380,380,0,0}});}
         if(stage.difficulty==0){
             const auto easy=[&](std::uint32_t first,bool second){
                 const auto r=frame()%20;const bool left=r==(second?10:0),right=r==(second?0:10);

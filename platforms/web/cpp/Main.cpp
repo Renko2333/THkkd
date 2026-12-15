@@ -20,8 +20,7 @@ EM_JS(unsigned, web_createFont, (unsigned size, unsigned thickness, unsigned sty
     return Module.thkkdPlatform.createFont(size, thickness, style);
 });
 EM_JS(unsigned, web_textWidth, (unsigned font, const char* text, unsigned length), {
-    const decoder = Module.thkkdDecoder || (Module.thkkdDecoder = new TextDecoder('gbk'));
-    return Module.thkkdPlatform.textWidth(font, decoder.decode(HEAPU8.subarray(text, text + length)));
+    return Module.thkkdPlatform.textWidth(font, UTF8ToString(text, length));
 });
 EM_JS(unsigned, web_loadSound, (const char* path, unsigned length), {
     return Module.thkkdPlatform.loadSound(UTF8ToString(path, length));

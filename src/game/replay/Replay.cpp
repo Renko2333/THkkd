@@ -1,6 +1,8 @@
+#include "game/replay/PlayerName.hpp"
 #include "game/replay/Checkpoint.hpp"
 #include "game/training/Training.hpp"
 #include "storage/Binary.hpp"
+#include <algorithm>
 #include <cstring>
 #include "miniz.h"
 #include <cerrno>
@@ -197,6 +199,14 @@ bool encode(const ReplayData& data, Bytes& out) {
     append_u32(out, Word(mz_crc32(0, out.data(), out.size())));
     return out.size() <= maxReplayBytes;
 }
+}
+
+std::string player_name(const ReplayInfo& info) {
+    const auto end = std::find(info.name.begin(), info.name.end(), 0);
+    if (end == info.name.begin()) return "--------";
+    const std::string_view text(info.name.data(), std::size_t(end - info.name.begin()));
+    if (info.format == ReplayFormat::EightWay) return replay_names::decode(text);
+    return std::string(text);
 }
 
 ReplayInfo describe_replay(const std::string& path) {

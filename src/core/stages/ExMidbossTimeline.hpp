@@ -35,7 +35,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         break;
     case 1:
         if(stage.frame==1)target(90.0);
-        else if(stage.frame==100){ex_midboss_name(context.spell_name,0x6c5f8c);services.configure_phase(1,60,27000,122);}
+        else if(stage.frame==100){services.beginAttack(60,27000,spells::HighTide);}
         else if(stage.frame==160){const auto color=services.color(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(90.0)});costume(3);}
         else if(stage.frame==200){
             enemy().position.y = crt_sse2::bits(90.0);stage.reals[0]=crt_sse2::bits(328.0);
@@ -46,7 +46,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         if(signed_word(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.q(stage.reals[0]),m.c(0.06)));if(remainder(stage.frame,300)==199)move_target();}
         break;
     case 2:
-        if(stage.frame==200){target(110.0);ex_midboss_name(context.spell_name,0x6c5f9c);services.configure_phase(1,60,8000,123);}
+        if(stage.frame==200){target(110.0);services.beginAttack(60,8000,spells::LowTide);}
         else if(stage.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
         else if(stage.frame==300){
             for(auto& b:pool.bullets)if(b.kind==18&&b.behavior==25){b.behavior = 111;b.values[1] = crt_sse2::bits(0.1);break;}
@@ -58,7 +58,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         if(signed_word(stage.frame)>=300&&remainder(stage.frame,300)==299)move_target();
         break;
     case 3:
-        if(stage.frame==200){target(120.0);ex_midboss_name(context.spell_name,0x6c5fac);services.configure_phase(1,60,21000,124);costume(3);}
+        if(stage.frame==200){target(120.0);services.beginAttack(60,21000,spells::SaltMill);costume(3);}
         else if(stage.frame==260){stage.reals[0]=crt_sse2::bits(angle::halfPi);stage.reals[1]=0;stage.integers[0]=5;stage.integers[1]=255;stage.integers[2]=0;stage.integers[3]=5;enemy().animation = 0;}
         if(signed_word(stage.frame)>=260){
             switch(stage.integers[0]){

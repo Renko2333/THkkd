@@ -289,9 +289,7 @@ export class Renderer {
         const dy = HF32[t32 + 11];
         const defaultSize = HI32[t32 + 12];
         const bytes = core.HEAPU8.subarray(textArenaPtr + textOff, textArenaPtr + textOff + textLen);
-        const decoder = (flags & 256)
-          ? (this.utf8Decoder ||= new TextDecoder('utf-8'))
-          : (this.gbkDecoder ||= new TextDecoder('gbk'));
+        const decoder = this.utf8Decoder ||= new TextDecoder();
         const str = decoder.decode(bytes);
         const resolved = this.resolveFont ? this.resolveFont(fontHandle, defaultSize) : { style: null, size: defaultSize || 16 };
         const start = totalGlyphs;

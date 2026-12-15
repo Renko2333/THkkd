@@ -4,7 +4,7 @@
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part7_sanae(){
- if(frame()==0){name(0x6c5c44);services.configure_phase(1,60,0,166);}else if(frame()==100)effect(12,{{255,255,255}});if(signed_frame()<140)return;
+ if(frame()==0){services.beginAttack(60,0,spells::MoreLight);}else if(frame()==100)effect(12,{{255,255,255}});if(signed_frame()<140)return;
  const auto initialize=[&](std::uint32_t slot,std::uint64_t angle,double speed){auto& b=bullet(slot);b.behavior = 226;const bool positive=random_integer(1)!=0;auto value=rnd(100.0);value=m.add(m.mul(value,m.c(0.0001)),m.c(0.003));if(!positive)value=negated(value);b.values[0] = m.store(value);b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(224.0);value=cosine(angle);b.velocity.x = m.store(m.mul(value,m.c(speed)));value=sine(angle);b.velocity.y = m.store(m.mul(value,m.c(speed)));value=rnd(6283.0);b.angle = m.store(m.mul(value,m.c(0.001)));b.contactDisabled = 1;b.clearProtected = 1;};
  if(frame()==140){for(unsigned group=0;group<2;++group){const auto value=rnd(6283.0);enemy().parameters.values[0] = m.store(m.mul(value,m.c(0.001)));for(unsigned i=0;i<30;++i){const auto slot=allocate(37,group==0?3:2,{{0,0,0}},1,0);if(slot!=-1){const auto angle=m.store(m.add(m.mul(m.i(i),m.c(0.20943951023932)),m.q(enemy().parameters.values[0])));initialize(static_cast<std::uint32_t>(slot),angle,group==0?3.0:1.5);}}}
   enemy().behavior = 0;enemy().position.x = crt_sse2::bits(999999.0);enemy().position.y = crt_sse2::bits(-999999.0);integer(0)=10;integer(1)=10;const auto side=random_integer(1);integer(2)=side;

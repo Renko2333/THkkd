@@ -402,9 +402,8 @@ void GlRenderer::present(const kaikeidou::RenderQueue& queue,
                 const std::uint32_t start = static_cast<std::uint32_t>(text_instances_.size());
                 const char* ptr = queue.text_arena.data() + cmd.text_off;
                 const FontStyle style = resolve_font ? resolve_font(cmd.font, cmd.default_size) : FontStyle{};
-                const bool is_utf8 = (cmd.flags & 256u) != 0;
                 const bool vertical = (cmd.flags & 1u) != 0;
-                text_atlas_->emit_text(ptr, cmd.text_len, is_utf8, style,
+                text_atlas_->emit_text(ptr, cmd.text_len, style,
                                        cmd.x, cmd.y, cmd.rgba, cmd.edge_rgba,
                                        vertical, cmd.dx, cmd.dy, text_instances_);
                 text_batches_[i] = { start, static_cast<std::uint32_t>(text_instances_.size()) - start };
@@ -575,10 +574,10 @@ void GlRenderer::present(const kaikeidou::RenderQueue& queue,
                 const float size = btn.h * sh;
                 auto line = [&](const char* text, float scale, float offset, std::uint32_t color) {
                     label_style.size = std::clamp(int(std::round(size * scale)), 12, 42);
-                    const int width = text_atlas_->measure_width(text, std::strlen(text), true, label_style);
+                    const int width = text_atlas_->measure_width(text, std::strlen(text), label_style);
                     const int x = int(std::round(cx - width * .5f));
                     const int y = int(std::round(cy + size * offset - label_style.size * .54f));
-                    text_atlas_->emit_text(text, std::strlen(text), true, label_style, x, y, color, 0,
+                    text_atlas_->emit_text(text, std::strlen(text), label_style, x, y, color, 0,
                                            false, 0, 0, ui_instances_);
                 };
                 line(btn.label, .237f, btn.key ? -.122f : 0, btn.active ? 0xffbde2f3u : 0xffe9eeefu);

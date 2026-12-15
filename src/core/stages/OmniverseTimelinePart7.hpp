@@ -8,13 +8,13 @@ inline void Engine::part7(){
  if(t().subphase!=1)return;if(character()==0)part7_reimu();else if(character()==1)part7_marisa();else part7_sanae();
 }
 inline void Engine::part7_reimu(){
- if(frame()==0){name(0xb410e6);services.configure_phase(1,90,0,164);return;}if(frame()==100){effect(12,{{255,255,255}});return;}if(frame()!=140)return;
+ if(frame()==0){services.beginAttack(90,0,spells::BlackStar);return;}if(frame()==100){effect(12,{{255,255,255}});return;}if(frame()!=140)return;
  effect(14,{{255,255,255}});const auto slot=allocate(18,0,{{255,255,255}},0,1);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = enemy().position.x;b.position.y = enemy().position.y;const auto value=rnd(6283.0);b.values[0] = m.store(m.mul(value,m.c(0.001)));b.counters[0] = 0;b.behavior = 219;b.clearProtected = 1;}
  for(unsigned i=0;i<12;++i)for(unsigned arm=0;arm<5;++arm){const auto speed=m.store(m.add(m.mul(m.i(i),m.c(0.5)),m.c(3.5)));const auto y=arm==0?enemy().position.y:m.store(m.add(m.q(enemy().position.y),m.c(arm<3?8.0:20.0)));const auto x=arm==0?enemy().position.x:m.store(arm%2?m.add(m.q(enemy().position.x),m.c(arm<3?35.0:80.0)):m.sub(m.q(enemy().position.x),m.c(arm<3?35.0:80.0)));emit({{11,0,{{240,240,240}},0,255,1,41},x,y,1,0,speed,0,0,0});}
  enemy().behavior = 0;enemy().position.x = crt_sse2::bits(999999.0);enemy().position.y = crt_sse2::bits(-999999.0);
 }
 inline void Engine::part7_marisa(){
- if(frame()==0){name(0x6c5c2c);services.configure_phase(1,60,0,165);s.phase.spell_overlay=0;integer(1)=0;integer(2)=41;integer(3)=1;}
+ if(frame()==0){services.beginAttack(60,0,spells::LifeAndDeath);s.phase.spell_overlay=0;integer(1)=0;integer(2)=41;integer(3)=1;}
  else if(frame()==100)effect_at(10,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));
  else if(frame()==140){effect_at(14,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=allocate(30,0,{{255,255,255}},0,1);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(140.0);b.behavior = 224;b.clearProtected = 1;b.angle = 0x3ff0000000000000ull;}}
  else if(frame()==300)effect_at(10,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));

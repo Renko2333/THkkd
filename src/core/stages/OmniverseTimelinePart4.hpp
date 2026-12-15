@@ -4,7 +4,7 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part4(){
  if(t().subphase==0){begin(4,8,80.0);return;}if(t().subphase!=1)return;
- if(frame()==0){name(0x6c5b80);services.configure_phase(1,60,10000,157);integer(0)=0;integer(1)=65;integer(2)=1;integer(3)=120;integer(4)=1;s.allocation.opacity=0;s.protection.immunity=1;return;}
+ if(frame()==0){services.beginAttack(60,10000,spells::Samsara);integer(0)=0;integer(1)=65;integer(2)=1;integer(3)=120;integer(4)=1;s.allocation.opacity=0;s.protection.immunity=1;return;}
  if(frame()==60){effect_at(10,{{0,0,255}},crt_sse2::bits(364.0),crt_sse2::bits(112.0));effect_at(10,{{0,0,255}},crt_sse2::bits(364.0),crt_sse2::bits(336.0));return;}
  if(frame()==80){effect_at(10,{{0,255,0}},crt_sse2::bits(96.0),crt_sse2::bits(20.0));effect_at(10,{{0,255,0}},crt_sse2::bits(288.0),crt_sse2::bits(20.0));return;}
  if(frame()==100){effect_at(10,{{255,0,0}},crt_sse2::bits(20.0),crt_sse2::bits(112.0));effect_at(10,{{255,0,0}},crt_sse2::bits(20.0),crt_sse2::bits(336.0));return;}

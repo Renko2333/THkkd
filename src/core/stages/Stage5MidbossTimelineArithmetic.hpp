@@ -1,6 +1,5 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
-#include "core/stages/Stage5MidbossTimelineConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {

@@ -4,7 +4,7 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part6_marisa(){
  const auto clone=[&](std::uint32_t effect_index,std::uint64_t angle,std::uint64_t speed){const auto slot=allocate_enemy(s.enemies);if(slot==-1)return;auto& e=enemy_at(static_cast<std::uint32_t>(slot));auto& f=effect_view(effect_index);e.kind = f.enemyKind;e.maxHp = f.enemyHp;e.hp = e.maxHp;e.behavior = f.enemyBehavior;e.position.x = f.position.x;e.position.y = f.position.y;auto value=cosine(angle);e.velocity.x = m.store(m.mul(value,m.q(speed)));value=sine(angle);e.velocity.y = m.store(m.mul(value,m.q(speed)));};
- if(frame()==0){name(0x6c5be4);services.configure_phase(1,60,0,162);real(0)=crt_sse2::bits(-1.4707963267949);integer(0)=0;}
+ if(frame()==0){services.beginAttack(60,0,spells::DefyingFate);real(0)=crt_sse2::bits(-1.4707963267949);integer(0)=0;}
  else if(frame()==60)effect_at(10,{{0,0,255}},crt_sse2::bits(192.0),crt_sse2::bits(224.0));
  else if(frame()==110)enemy().parameters.values[1] = crt_sse2::bits(-200.0);
  else if(signed_frame()>=100&&signed_frame()<=320){if(frame()==200){enemy().position.x = crt_sse2::bits(-200.0);enemy().parameters.values[0] = enemy().position.x;}

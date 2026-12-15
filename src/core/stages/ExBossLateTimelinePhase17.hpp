@@ -9,7 +9,7 @@ inline void Engine::phase17(){
     if(character==0)phase17_reimu();else if(character==1)phase17_marisa();else phase17_sanae();
 }
 inline void Engine::phase17_reimu(){
-    if(stage.frame==200){ex_boss_late_timeline_name(context.spell_name,0x6c5ef0);services.configure_phase(1,62,0,146);enemy().behavior = 0;}
+    if(stage.frame==200){services.beginAttack(62,0,spells::White);enemy().behavior = 0;}
     else if(stage.frame==300){effect_at(10,{{254,254,254}},crt_sse2::bits(192.0),crt_sse2::bits(224.0));real(0)=crt_sse2::bits(0.05);integer(0)=6;}
     if(frame()<340||remainder(stage.frame,150)!=40)return;
     effect_at(14,{{254,254,254}},crt_sse2::bits(192.0),crt_sse2::bits(224.0));auto value=random.real_number(crt_sse2::bits(6283.0),precision);enemy().parameters.values[0] = m.store(m.mul(value,m.c(0.001)));value=random.real_number(crt_sse2::bits(6283.0),precision);enemy().parameters.values[1] = m.store(m.mul(value,m.c(0.001)));

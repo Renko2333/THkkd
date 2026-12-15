@@ -39,7 +39,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         }else if(stage.frame==60){stage.subphase=1;stage.frame=0;}
         break;
     case 1:
-        if(stage.frame==1){enemy().parameters.counters[0] = 1;services.configure_phase(0,30,9000,0xfffffff6u);
+        if(stage.frame==1){enemy().parameters.counters[0] = 1;services.beginAttack(30,9000);
             enemy().parameters.values[1] = 0xbff921fb54442d28ull;enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
             stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=0x4008000000000000ull;stage.reals[1]=0x3fe6666666666666ull;
             const auto numerator=real({{0x4030000000000000ull,0x402c000000000000ull,0x4010000000000000ull,0x400599999999999aull,0,0}});
@@ -48,10 +48,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         }break;
     case 2:
         if(stage.frame==32){
-            constexpr std::array<std::uint8_t,19> name{{0xb4,0xc5,0xb9,0xd6,0xa1,0xb8,0xb6,0xed,0xc0,0xd5,0xb8,0xd4,0xe4,0xf6,0xce,0xd0,0xa1,0xb9,0}};
-            if(stage.difficulty<2){constexpr std::array<std::uint8_t,21> easy{{0xb4,0xc5,0xb7,0xfb,0xa1,0xb8,0xbf,0xb4,0xb2,0xbb,0xbc,0xfb,0xb5,0xc4,0xe4,0xf6,0xce,0xd0,0xa1,0xb9,0}};context.spell_name[0]=easy[0];for(unsigned i=1;i<21;i+=4)std::memcpy(context.spell_name.data()+i,easy.data()+i,4);}
-            else if(stage.difficulty<4){for(unsigned i=0;i<16;i+=4)std::memcpy(context.spell_name.data()+i,name.data()+i,4);std::memcpy(context.spell_name.data()+16,name.data()+16,2);context.spell_name[18]=0;}
-            const auto hp=pick({{12000,12000,11500,11500,0,0}});services.configure_phase(1,40,hp,11);
+            const auto hp=pick({{12000,12000,11500,11500,0,0}});services.beginAttack(40,hp,spells::MagneticWhirlpool(stage.difficulty));
             enemy().behavior = 14;enemy().parameters.values[0] = 0x4068000000000000ull;enemy().parameters.values[1] = 0x4057000000000000ull;
             stage.integers[0]=0;stage.integers[1]=pick({{100,80,60,50,0,0}});stage.integers[2]=pick({{9,10,11,12,0,0}});
             stage.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});

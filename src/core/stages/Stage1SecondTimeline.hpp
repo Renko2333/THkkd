@@ -44,7 +44,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
         break;
     case 1:
         if(stage.frame==1) {
-            services.configure_phase(0,30,11000,0xfffffff6u);
+            services.beginAttack(30,11000);
             auto& enemy=enemy_at(boss);enemy.behavior = 15;enemy.age = 0;origin();
             stage.integers[0]=pick({{40,40,40,40,0,0}});
             stage.integers[1]=pick({{130,100,70,60,0,0}});
@@ -60,18 +60,14 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             if(stage.frame==1) { enemy_at(boss).behavior = 14;origin(); }
             else if(stage.frame==40) transition_effect(0x4054000000000000ull);
             else if(stage.frame==80) {
-                services.configure_phase(0,32,9500,0xfffffff6u);
+                services.beginAttack(32,9500);
                 auto& enemy=enemy_at(boss);enemy.behavior = 16;enemy.age = 150;
                 stage.integers[0]=pick({{4,6,8,8,0,0}});origin();stage.reals[3]=speed();enemy.animation = 0;
             }
         } else if(signed_word(stage.frame)<=32) {
             if(stage.frame==1) {auto& enemy=enemy_at(boss);enemy.behavior = 14;enemy.age = 0;stage.reals[0]=0x4068000000000000ull;stage.reals[1]=0x4051800000000000ull;}
             else if(stage.frame==8) {
-                constexpr std::array<std::uint8_t,17> hard{{0xb6,0xc4,0xb7,0xfb,0xa1,0xb8,0xc6,0xe6,0xc5,0xbc,0xba,0xc0,0xb6,0xc4,0xa1,0xb9,0}};
-                constexpr std::array<std::uint8_t,21> lunatic{{0xce,0xa3,0xcf,0xd5,0xa1,0xb8,0xb8,0xdf,0xb7,0xe7,0xcf,0xd5,0xb8,0xdf,0xbb,0xd8,0xb1,0xa8,0xa1,0xb9,0}};
-                if(stage.difficulty==2)std::copy(hard.begin(),hard.end(),context.spell_name.begin());
-                else if(stage.difficulty==3)std::copy(lunatic.begin(),lunatic.end(),context.spell_name.begin());
-                services.configure_phase(1,40,pick({{0,0,14000,9000,0,0}}),0xffffffffu);
+                services.beginAttack(40,pick({{0,0,14000,9000,0,0}}),spells::Gamble(stage.difficulty));
                 enemy_at(boss).age = 0;stage.integers[0]=0;
             } else if(stage.frame==20) transition_effect(0x4051800000000000ull);
         } else {

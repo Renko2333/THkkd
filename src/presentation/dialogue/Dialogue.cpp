@@ -96,7 +96,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     const auto print = [&](std::string_view text, int y) {
         if (text.empty()) return;
         const auto paint = [&](int x, int py, std::uint32_t color) {
-            q.draw_string(x, py, text.data(), text.size(), color, assets.fonts[13], 0, 0, true);
+            q.draw_string(x, py, text.data(), text.size(), color, assets.fonts[13], 0, 0);
         };
         paint(56, y, ink);
         paint(58, y + 2, ink);

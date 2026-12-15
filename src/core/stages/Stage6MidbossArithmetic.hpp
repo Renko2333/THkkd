@@ -1,7 +1,6 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/Stage6MidbossConstants.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/math/FiniteSqrt.hpp"
@@ -17,7 +16,6 @@ inline std::uint64_t stage6_midboss_absolute(std::uint64_t v){return v&0x7ffffff
 inline std::uint32_t stage6_midboss_pick_integer(const std::uint32_t& d,const std::array<std::uint32_t,6>& v){return v[d<6?d:3];}
 inline std::uint64_t stage6_midboss_pick_real(const std::uint32_t& d,const std::array<std::uint64_t,6>& v){return v[d<6?d:3];}
 inline std::uint64_t stage6_midboss_pick_character(const std::uint32_t& c,const std::array<std::uint64_t,3>& v){return v[c<3?c:0];}
-inline void stage6_midboss_name(std::array<std::uint8_t,64>& destination,std::uint32_t address){const auto* s=stage6_midboss_detail::spell_name(address);std::size_t i=0;do{destination[i]=static_cast<std::uint8_t>(s[i]);}while(s[i++]);}
 namespace stage6_midboss_detail {
 inline std::int64_t signed_word(std::uint32_t v){return v>>31?std::int64_t(v)-0x100000000ll:v;}
 inline std::int64_t remainder(std::uint32_t a,std::uint32_t b){if(!b)THKKD_THROW((std::domain_error("Stage6 midboss zero divisor")));if(a==0x80000000u&&b==0xffffffffu)THKKD_THROW((std::domain_error("Stage6 midboss quotient overflow")));return signed_word(a)%signed_word(b);}

@@ -27,7 +27,7 @@ inline void stage4_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  case 1:
   if(stage.frame==1)effect(stage.integers.data()+10);
   else if(stage.frame==21){effect(stage.integers.data()+20);enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
-  else if(stage.frame==61){services.configure_phase(0,40,12000,0xfffffff6u);enemy().behavior = 68;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;enemy().parameters.counters[0] = stage4_midboss_pick_integer(stage.difficulty,{{59,69,74,79,0,0}});enemy().parameters.counters[1] = stage4_midboss_pick_integer(stage.difficulty,{{5,5,4,3,0,0}});enemy().parameters.counters[2] = stage4_midboss_pick_integer(stage.difficulty,{{3,2,2,2,0,0}});stage.integers[3]=0;}
+  else if(stage.frame==61){services.beginAttack(40,12000);enemy().behavior = 68;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;enemy().parameters.counters[0] = stage4_midboss_pick_integer(stage.difficulty,{{59,69,74,79,0,0}});enemy().parameters.counters[1] = stage4_midboss_pick_integer(stage.difficulty,{{5,5,4,3,0,0}});enemy().parameters.counters[2] = stage4_midboss_pick_integer(stage.difficulty,{{3,2,2,2,0,0}});stage.integers[3]=0;}
   if(signed_word(allocation.opacity)<=254)++allocation.opacity;break;
  case 2:
   if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(100.0);allocation.opacity=255;}

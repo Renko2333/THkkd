@@ -1,20 +1,20 @@
+#include "simulation/boss/SpellCard.hpp"
 #include "game/session/Runtime.hpp"
 #include "core/shared/FloorToInt32.hpp"
 #include "core/player/PlayerOptions.hpp"
-#include <cstring>
 
 namespace kaikeidou {
 namespace {
-constexpr std::array<std::string_view, 9> bombNames{
-    "\xb3\xe0\xb7\xfb\xa1\xb8\xba\xec\xcd\xe2\xbd\xe1\xbd\xe7\xa1\xb9",
-    "\xd6\xec\xb7\xfb\xa1\xb8\xc3\xce\xcf\xeb\xc3\xee\xd6\xec\xa1\xb9",
-    "\xe7\xb3\xb7\xfb\xa1\xb8\xd2\xf5\xd1\xf4\xe7\xb3\xd3\xf1\xa1\xb9",
-    "\xc7\xe0\xb7\xfb\xa1\xb8\xcc\xec\xc0\xc7\xd0\xc7\xb5\xc4\xd4\xcb\xb6\xaf\xa1\xb9",
-    "\xc0\xb6\xb7\xfb\xa1\xb8\xd5\xbf\xc0\xb6\xbb\xf0\xbb\xa8\xa1\xb9",
-    "\xb2\xd4\xb7\xfb\xa1\xb8\xb2\xd4\xcc\xec\xc8\xd5\xd5\xd5\xa1\xb9",
-    "\xc2\xcc\xb7\xfb\xa1\xb8\xb4\xba\xd6\xae\xb6\xab\xb7\xe7\xa1\xb9",
-    "\xb4\xe4\xb7\xfb\xa1\xb8\xf4\xe4\xb4\xe4\xc9\xab\xd6\xae\xba\xa3\xa1\xb9",
-    "\xb1\xcc\xb7\xfb\xa1\xb8\xb1\xcc\xc2\xcc\xc9\xc1\xb9\xe2\xa1\xb9"};
+constexpr std::array<std::uint64_t, 9> shotFallbackY{
+    0xecbab8a1fbb7e0b3ull,
+    0xcec3b8a1fbb7ecd6ull,
+    0xf5d2b8a1fbb7b3e7ull,
+    0xecccb8a1fbb7e0c7ull,
+    0xbfd5b8a1fbb7b6c0ull,
+    0xd4b2b8a1fbb7d4b2ull,
+    0xbab4b8a1fbb7ccc2ull,
+    0xe4f4b8a1fbb7e4b4ull,
+    0xccb1b8a1fbb7ccb1ull};
 
 void resetBoss(GameState& world) {
     world.boss_allocation = {};
@@ -26,7 +26,6 @@ void resetBoss(GameState& world) {
     world.stage.hit_flag = 0;
     world.boss_presentation = {};
     world.protection = {};
-    world.boss_stage.spell_name.fill(0);
     auto& prefix = world.boss_stage.enemy_prefix;
     prefix.active = prefix.kind = prefix.behavior = prefix.age = 0;
     world.stage.boss_state = 0;
@@ -81,15 +80,14 @@ void configurePlayer(GameState& world) {
     } else if (life.difficulty == 5) {
         player.power = 400;
         const auto challenge = life.part;
-        world.boss_phase.spell_index = challenge <= 4 ? challenge + 153u : (challenge - 5u) * 3u + 158u + pilot;
+        world.boss_phase.spell_index = spells::challenge(challenge, pilot).number;
     } else {
         player.lives = player.bombs = 2;
         player.power = 200;
     }
     const auto scale = to_binary64(multiply(integer(player.power), binary64(bits(0.01)), 24));
     reset_player_options(world.options, player, world.options_context, 0, floor_to_int32(scale));
-    const auto bomb = bombNames[pilot * 3 + weapon];
-    std::memcpy(player.bombName.data(), bomb.data(), bomb.size());
+    player.shotFallbackY = shotFallbackY[pilot * 3 + weapon];
     auto& options = world.options.options;
     if (pilot == 2 && weapon == 0) {
         auto& angle = options[0].trail.angle;

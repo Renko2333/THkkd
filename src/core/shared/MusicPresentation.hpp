@@ -2,18 +2,13 @@
 #pragma once
 #include "core/shared/MusicPresentationContext.hpp"
 #include "core/shared/MusicPresentationServices.hpp"
-#include "core/shared/MusicPresentationConstants.hpp"
 #include "core/shared/MusicPresentationArithmetic.hpp"
-#include <cstring>
 #include <string>
 namespace kaikeidou {
 inline void announce_music(MusicBanner& banner, std::uint32_t track) {
     banner.ticks = 420;
     banner.x = 0x4089000000000000ull;
-    const auto title = music_presentation_detail::title(track);
-    std::memcpy(banner.text.data(), "BGM ", 4);
-    std::memcpy(banner.text.data() + 4, title.data(), title.size());
-    banner.text[4 + title.size()] = 0;
+    banner.track = track;
 }
 inline void switch_music(std::uint32_t track, std::uint32_t mode, MusicPresentationContext& context,
                          const std::uint32_t& outer_scene, const std::uint32_t& scene, const std::uint32_t& volume,

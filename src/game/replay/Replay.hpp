@@ -36,6 +36,7 @@ struct ReplayData : ReplayInfo {
 
 constexpr unsigned maxReplaySteps = 1u << 20;
 constexpr unsigned maxReplayBytes = 24u << 20;
+std::string player_name(const ReplayInfo&);
 ReplayInfo describe_replay(const std::string& path);
 bool load_replay(const std::string& path, ReplayData& data, int requested = -1);
 std::string save_replay(const std::string& path, const ReplayData& data);

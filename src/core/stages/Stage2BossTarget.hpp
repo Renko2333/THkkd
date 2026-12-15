@@ -19,7 +19,7 @@ struct Stage2BossTarget {
     static Stage2BossTarget after(std::uint32_t boss, EnemyPool& enemies, PlayerState& player) {
         const std::uint32_t slot = boss + 1;
         if (slot == enemies.enemies.size())
-            return {{player.state, player.stateTicks}, {player.power, player.reserved}};
+            return {{player.state, player.stateTicks}, {player.power, player.bossTargetYHigh}};
         auto& e = enemies.enemies[slot];
         return {{e.active, e.kind}, {e.behavior, e.age}};
     }

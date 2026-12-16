@@ -807,7 +807,6 @@ struct Boss final : BossScript {
             world.ending.fade = 1;
         else if (stage.frame == 511) {
             actions.output.pauseBackground();
-            actions.output.playMusic(15);
             actions.output.beginEnding(stage.loadout.character, world.player.continues != 0);
         }
     }

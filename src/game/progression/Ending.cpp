@@ -49,7 +49,7 @@ void GameSession::run_ending() {
     auto& state = world_.ending;
     auto& q = host_.render_queue;
     if (world_.screen == Screen::Ending) {
-        if (playing() ? world_.input.down(BattleKey::Shoot) : world_.controls.pressed(Control::Confirm)) {
+        if (world_.controls.pressed(Control::Confirm)) {
             state.frame = 0;
             ++state.page;
         }
@@ -79,8 +79,7 @@ void GameSession::run_ending() {
                                         1, 0);
             }
         }
-        if (playing() ? world_.input.down(BattleKey::Advance) : world_.controls.down(Control::Advance))
-            state.frame += 9;
+        if (world_.controls.down(Control::Advance)) state.frame += 9;
         if (state.frame++ >= 5000) {
             host_.stopMusic();
             host_.returnToTitle();

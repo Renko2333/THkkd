@@ -19,6 +19,8 @@ void GameHost::stageCleared() {
 }
 
 void GameHost::beginEnding(U character, bool continued) {
+    if (world_.replay.playing()) return;
+    playMusic(15);
     world_.screen = Screen::Ending;
     world_.ending.begin(character, continued);
 }

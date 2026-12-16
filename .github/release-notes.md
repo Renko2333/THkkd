@@ -4,14 +4,14 @@
 
 | 文件 | 使用方法 |
 | --- | --- |
-| Windows x64 ZIP | 解压到可写目录，运行 `THkkd.exe`。更新时保留同目录的 `data/` |
+| Windows x64 ZIP | 完整解压到可写目录，运行 `THkkd.exe` |
 | Linux x86_64 tar.gz | 解压后运行 `THkkd/THkkd`，需要 glibc 2.36 或更新版本 |
 | Android arm64 APK | 在支持 OpenGL ES 3.0 的 Android 7.0 及以上 arm64 设备上安装 |
 | Web ZIP | Windows 用户完整解压后双击 `启动游戏.cmd`。部署到静态服务器时，上传 `web/` 目录中的内容 |
 
 Windows 和 Linux 原生版需要 OpenGL 3.3。首次启动可直接把资源文件拖进窗口。按 F11 或 Alt+Enter 切换全屏。
 
-Windows 版也可以把两个 DXA 放在 `THkkd.exe` 旁边。启动时可选择窗口、无边框全屏或独占全屏。关闭启动询问后，可在「Option → 画面设置」中重新开启。
+Windows 版可以直接把两个 DXA 放在 `THkkd.exe` 旁边。启动时可选择分辨率和显示模式，支持窗口、无边框全屏和独占全屏。关闭启动询问后，可在「Option → 画面设置」中重新开启。
 
 Web 版需要支持 WebGL 2 的浏览器。Windows 本地启动器只监听 `127.0.0.1:38760`，关闭窗口即可停止服务。浏览器按站点保存资源和存档，清除网站数据前请先导出存档。
 
@@ -37,6 +37,8 @@ Web 版需要支持 WebGL 2 的浏览器。Windows 本地启动器只监听 `127
 
 ## 存档和全开档
 
+Windows 版将两个 DXA、存档 `scorethkkd.dat`、录像目录 `replay/` 和配置文件放在 `THkkd.exe` 旁边。移动游戏时请一起复制。要手动使用全开档，先退出游戏，再将 `全开档/scorethkkd.dat` 复制到 `THkkd.exe` 所在目录，替换同名文件。
+
 在「Option → 存档管理」中可导出包含 `scorethkkd.dat` 和录像的 ZIP。导入时会覆盖同名文件。`Training` 和录像播放不影响正式成绩和解锁进度。
 
-如需开放全部练习关卡、Extra 和 Omniverse，选择「导入存档与录像」，导入解压目录中的 `全开档/scorethkkd.dat`，也可直接导入单独下载的 `*-FullUnlock.zip`。全开档仅在手动导入后生效，会替换当前进度、成绩和游戏选项，保留已有录像和键位。
+所有平台也可以选择「导入存档与录像」，导入 `全开档/scorethkkd.dat` 或单独下载的 `*-FullUnlock.zip`。全开档开放全部练习关卡、Extra 和 Omniverse，替换当前进度、成绩和游戏选项，保留已有录像和键位。

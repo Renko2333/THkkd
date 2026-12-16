@@ -4,9 +4,19 @@
 
 基于原版 Windows 程序逆向还原游戏逻辑，使用 C++17 实现，目前支持 Web、Android、Windows 和 Linux。
 
-保留原版六面、Extra、Omniverse、九种机体和 60 Hz 游戏逻辑。支持高刷新率显示、触控操作、自定义按键、分段练习器和按关播放录像。存档和录像可在四个平台间交换，兼容原游戏rep补丁版replay。
+保留原版六面、Extra、Omniverse、九种机体和 60 Hz 游戏逻辑。支持高刷新率显示、触控操作、自定义按键、分段练习器和按关播放录像。存档和录像可在四个平台间交换，可直接播放原游戏 Replay 补丁版录制的八向 `.rpy` 录像。
 
-[安装与操作](.github/release-notes.md) · [工程结构](docs/architecture.md) · [发布流程](docs/release.md)
+[安装与操作](.github/release-notes.md) · [构建文档](docs/build.md) · [工程结构](docs/architecture.md) · [发布流程](docs/release.md)
+
+## 游戏截图
+
+<p align="center">
+  <img src="docs/screenshots/menu.png" alt="主菜单" width="49%">
+  <img src="docs/screenshots/battle.png" alt="弹幕战斗" width="49%">
+  <br>
+  <img src="docs/screenshots/training.png" alt="分段练习器" width="49%">
+  <img src="docs/screenshots/option.png" alt="游戏设置" width="49%">
+</p>
 
 ## 还原与验证
 
@@ -14,34 +24,11 @@
 
 通关录像覆盖 Easy、Normal、Hard、Lunatic 和 Extra 的全部九种机体。补丁版与 WebAssembly 版本逐帧对照，共 4,289,518 个输入步及 8,444 个状态检查点一致。
 
-## 构建
-
-### Web
-
-需要 Emscripten、CMake、Ninja、Node.js 和 Python 3。
-
-```sh
-node platforms/web/build.mjs
-```
-
-构建结果位于 `build/runtime/`，使用静态 HTTP 服务器运行。
-
-### Android
-
-需要 JDK 17、Android SDK、NDK 和 CMake。
-
-```sh
-cd platforms/android
-./gradlew assembleDebug
-```
-
-在 Windows 上构建 Android 版时使用 `gradlew.bat`。
-
-Windows 和 Linux 原生版的构建方法及各平台环境配置见 [构建文档](docs/build.md)。
-
 ## 游戏资源
 
-运行游戏需要自行提供原版的 `dat.dxa` 和 `bgm.dxa`，首次启动时可以直接导入这两个文件
+运行游戏需要自行提供原版的 `dat.dxa` 和 `bgm.dxa`，首次启动时可以直接导入这两个文件。Windows 版也可将它们放在 `THkkd.exe` 所在目录。
+
+[附带文档](附带文档/)收录了原作的背景故事、角色设定、系统说明和制作人员等资料。
 
 ## 许可
 

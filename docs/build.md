@@ -6,7 +6,11 @@
 
 安装 Node.js 24、Python 3.11 或更新版本、Emscripten SDK 6.0.9、CMake 3.31.6 和 Ninja。激活 SDK 并载入 `emsdk_env`，确认 `EMSDK` 指向 SDK 根目录，`cmake`、`ninja` 和 `emcc` 均在 PATH 中。
 
-执行 [Web 构建命令](../README.md#web)。CMake 分别生成游戏、资源导入器和视频解码器。[构建脚本](../platforms/web/build.mjs)会重新创建 `build/runtime/`，写入三个模块、网页文件、字体和练习数据。
+```sh
+node platforms/web/build.mjs
+```
+
+CMake 分别生成游戏、资源导入器和视频解码器。[构建脚本](../platforms/web/build.mjs)会重新创建 `build/runtime/`，写入三个模块、网页文件、字体和练习数据。
 
 ### 运行 Web 版
 
@@ -22,11 +26,18 @@
 
 使用命令行安装时，先安装 Android SDK Command-line Tools。包名和 Windows PowerShell 命令见 [Android 构建步骤](../.github/actions/build-android/action.yml)。Linux 和 macOS 使用 `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager`。
 
-执行 [Android 构建命令](../README.md#android)后，调试包位于 `app/build/outputs/apk/debug/app-debug.apk`。首次构建会下载 Gradle、Android 插件和 [SDL3 源码](../platforms/android/app/build.gradle)。SDL3 的 C++ 源码和 Java 绑定来自同一份经过 SHA-256 校验的官方归档。
+在仓库根目录执行以下命令构建调试版。Windows 使用 `.\gradlew.bat` 代替 `./gradlew`。
+
+```sh
+cd platforms/android
+./gradlew assembleDebug
+```
+
+调试包位于 `app/build/outputs/apk/debug/app-debug.apk`。首次构建会下载 Gradle、Android 插件和 [SDL3 源码](../platforms/android/app/build.gradle)。SDL3 的 C++ 源码和 Java 绑定来自同一份经过 SHA-256 校验的官方归档。
 
 ### 正式构建
 
-执行 `./gradlew assembleRelease`，APK 输出到 `app/build/outputs/apk/release/`。Windows 将 `./gradlew` 换为 `.\gradlew.bat`。正式签名使用 `THKKD_SIGNING_FILE` 指定的属性文件，默认读取仓库根目录下的 `platforms/android/keystore/signing.properties`。属性为 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。密钥文件的相对路径以属性文件所在目录为准。
+执行 `./gradlew assembleRelease`，APK 输出到 `app/build/outputs/apk/release/`。正式签名使用 `THKKD_SIGNING_FILE` 指定的属性文件，默认读取仓库根目录下的 `platforms/android/keystore/signing.properties`。属性为 `storeFile`、`storePassword`、`keyAlias` 和 `keyPassword`。密钥文件的相对路径以属性文件所在目录为准。
 
 ## Windows 和 Linux
 
@@ -64,24 +75,22 @@ python3 package.py windows
 
 | 平台 | 数据位置 |
 | --- | --- |
-| Windows | 默认在 `THkkd.exe` 旁的 `data/`。请解压到可写目录 |
-| Linux | `$XDG_DATA_HOME/THkkd/`，未设置时使用 `~/.local/share/THkkd/` |
-| Android | 应用私有目录。使用游戏内导入和导出功能交换文件 |
-| Web | 按站点保存。IndexedDB 存放两个原包、存档和录像，localStorage 存放触控布局 |
+| Windows | 默认与 `THkkd.exe` 同目录，请解压到可写目录 |
+| Linux | `$XDG_DATA_HOME/THkkd/`，未设置时为 `~/.local/share/THkkd/` |
+| Android | 应用私有目录 `files/`。使用游戏内的存档管理交换文件 |
+| Web | 按浏览器和站点保存。IndexedDB 存放两个原包、存档、录像和设置，localStorage 存放触控布局 |
 
-Windows 和 Linux 可用环境变量 `THKKD_DATA_HOME` 指定数据目录。Windows 优先读取 `assets/` 下的两个 DXA，读取失败时会在 `THkkd.exe` 所在目录查找这两个原包。
+Windows 和 Linux 可通过环境变量 `THKKD_DATA_HOME` 指定数据目录。以下路径均相对于各平台的数据目录。
 
-桌面版和 Android 版使用以下相对路径。
-
-| 相对路径 | 内容 |
-| --- | --- |
-| `assets/dat.dxa`、`assets/bgm.dxa` | 导入的两个原包。导入 ZIP 时只提取所需 DXA |
-| `saves/scorethkkd.dat` | 游戏进度、成绩和游戏选项 |
-| `saves/controls.ini` | 画面、触控选项及键盘和手柄绑定 |
-| `saves/training.ini` | 上次使用的练习参数 |
-| `saves/touch_layout.cfg` | 原生客户端的触控布局 |
-| `saves/replay/` | 本地录像槽位 |
-| `saves/replay/import/` | 导入的录像 |
+| 内容 | Windows | Linux 和 Android |
+| --- | --- | --- |
+| 原版资源 | `dat.dxa`、`bgm.dxa` | `assets/dat.dxa`、`assets/bgm.dxa` |
+| 进度、成绩和游戏选项 | `scorethkkd.dat` | `saves/scorethkkd.dat` |
+| 画面、触控和键位设置 | `controls.ini` | `saves/controls.ini` |
+| 上次使用的练习参数 | `training.ini` | `saves/training.ini` |
+| 自定义触控布局 | `touch_layout.cfg` | `saves/touch_layout.cfg` |
+| 本地录像 | `replay/` | `saves/replay/` |
+| 导入的录像 | `replay/import/` | `saves/replay/import/` |
 
 游戏内导出的 ZIP 包含进度文件和有效录像。改键、触控布局和练习参数单独保存在本机。全开档的导入方法见[存档和全开档](../.github/release-notes.md#存档和全开档)。
 
@@ -118,7 +127,7 @@ Android 先联网构建一次所需的构建类型，保留工具链和依赖缓
 
 ## 交付文件
 
-发布附件包括 Windows ZIP、Linux tar.gz、Web ZIP、Android arm64 APK 和 `*-FullUnlock.zip`。Windows、Linux 和 Web 包都将 [scorethkkd.dat](../全开档/scorethkkd.dat) 放在单独的 `全开档/` 文件夹中。Android 打包时会同时生成独立的全开档 ZIP。
+发布附件包括 Windows ZIP、Linux tar.gz、Web ZIP、Android arm64 APK 和 `*-FullUnlock.zip`。Windows、Linux 和 Web 压缩包将 [附带文档](../附带文档/) 和 [全开档](../全开档/scorethkkd.dat) 放在独立的 `附带文档/` 和 `全开档/` 目录中。Android 打包时会同时生成独立的全开档 ZIP。
 
 [打包脚本](../package.py) 将成品写入 `dist/`。Web 用 `python package.py web`，Android 正式包用 `python package.py android`。桌面端命令见上文。四个构建目录齐全时可执行 `python package.py all`。
 

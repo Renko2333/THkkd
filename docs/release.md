@@ -26,7 +26,7 @@ $keys = (Resolve-Path .\platforms\android\keystore).Path
 
 ## 发布前核对
 
-[打包脚本](../package.py)会读取成品并核对练习目录和全开档。[Web 启动检查](../.github/actions/build-web/test-launcher.ps1)会解压 ZIP，运行 Windows 启动器，核对网页、脚本、WebAssembly 模块和 `training.bin` 的响应类型与长度。Linux 构建会在虚拟显示器上启动程序并退出。
+[打包脚本](../package.py)会读取成品，核对练习目录、全开档及随包分发的附带文档。[Web 启动检查](../.github/actions/build-web/test-launcher.ps1)会解压 ZIP，运行 Windows 启动器，核对网页、脚本、WebAssembly 模块和 `training.bin` 的响应类型与长度。Linux 构建会在虚拟显示器上启动程序并退出。
 
 原版资源、个人存档和录像仅用于本地验收。发布前检查成品，确保包内没有这些文件、签名密钥或验证构建。改动战斗逻辑或数学运算时，参见[验证边界](architecture.md#验证边界)。改动录像播放时，检查按关播放、暂停重试，以及播放结束后选择「从头开始」能否从所选关卡正常重播。
 

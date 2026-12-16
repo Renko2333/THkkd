@@ -10,7 +10,17 @@ class ProjectilePainter {
     const GameAssets& assets;
     RenderQueue& q;
     StageSprites sprites;
+    float gridScroll;
     using Handle = std::uint32_t;
+
+    static float gridMotion(const GameState& world, const MotionTracker& motion, bool continuous) {
+        const auto& cell = world.projectiles.bullets.front();
+        const auto& previous = motion.bullets.front();
+        if (!continuous || cell.behavior != ProjectileBehavior::GridBlack || !previous.valid) return 0;
+        constexpr double rowHeight = 48.0;
+        const double dy = fp::real(cell.position.y) - previous.y;
+        return static_cast<float>(dy < 0 ? dy + rowHeight : dy);
+    }
 
     void tint(const Projectile& p) const { q.set_bright(p.color[0], p.color[1], p.color[2]); }
     void neutral() const { q.set_bright(254, 254, 254); }
@@ -117,8 +127,9 @@ class ProjectilePainter {
     }
 
 public:
-    ProjectilePainter(const GameState& w, RenderQueue& queue)
-        : world(w), assets(w.assets), q(queue), sprites(queue, w.shake) {}
+    ProjectilePainter(const GameState& w, RenderQueue& queue, const MotionTracker& motion, bool continuous)
+        : world(w), assets(w.assets), q(queue), sprites(queue, w.shake),
+          gridScroll(gridMotion(w, motion, continuous)) {}
 
     void flying(const Projectile& p) const {
         const auto angle = fp::real(p.angle);
@@ -160,7 +171,10 @@ public:
         case BulletKind::Hexagram: star(p); break;
         case BulletKind::GiantOrb: ball(p, 3, angle, 3); break;
         case BulletKind::InnerOrb:
-        case BulletKind::OuterOrb: orb(p, 1, angle, p.kind == BulletKind::InnerOrb); break;
+        case BulletKind::OuterOrb:
+            q.set_motion(0, gridScroll);
+            orb(p, 1, angle, p.kind == BulletKind::InnerOrb);
+            break;
         case BulletKind::PulseRing: ring(p); break;
         case BulletKind::HeavyOrb: ball(p, 2, angle, 2); break;
         case BulletKind::Halo:
@@ -297,7 +311,7 @@ struct HotBulletMotionSlot {
 };
 
 inline void drawProjectiles(const GameState& world, RenderQueue& q, MotionTracker& motion, bool continuous) {
-    ProjectilePainter painter(world, q);
+    ProjectilePainter painter(world, q, motion, continuous);
     HotBulletMotionSlot pass2[ProjectilePools::groupSize];
     HotBulletMotionSlot pass3[ProjectilePools::groupSize];
     for (std::uint32_t group = 0; group < ProjectilePools::groupCount; ++group) {

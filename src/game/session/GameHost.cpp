@@ -20,7 +20,7 @@ using U = std::uint32_t;
 void GameHost::present_gameplay() {
     if (skip_pixels) return;
     const auto& life = world_.stage;
-    if (life.index == 2 && !world_.boss.attack.casting() && !life.scene && world_.savedata.options.backgrounds) {
+    if (life.index == 2 && !world_.boss.attack.casting() && life.running() && world_.savedata.options.backgrounds) {
         const auto handle = world_.layers[0];
         if (!backend_.moviePlaying(handle)) {
             playMovie(MovieSlot::Stage, true);

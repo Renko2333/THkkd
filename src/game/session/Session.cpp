@@ -18,21 +18,16 @@ GameSession::GameSession(const std::string& root, IPlatformBackend& backend, Ren
 GameSession::~GameSession() = default;
 
 void GameSession::open_title(bool offer_save) {
-    world_.stage.scene_phase = 0;
-    return_and_initialize_menu_title(world_.menu, world_.scene.title, 24, host_,
-                                     offer_save);
+    world_.pause = {};
+    return_and_initialize_menu_title(world_.menu, world_.scene.title, 24, host_, offer_save);
 }
 
 SessionState GameSession::state() const noexcept {
     if (!active_) return SessionState::Finished;
-    switch (world_.stage.scene) {
-    case 0: return SessionState::Playing;
-    case 1: return SessionState::Paused;
-    case 2:
-    case 3:
-    case 5: return SessionState::Defeated;
-    default: return SessionState::Cleared;
-    }
+    const auto& stage = world_.stage;
+    if (stage.running()) return SessionState::Playing;
+    if (stage.paused()) return SessionState::Paused;
+    return stage.defeated() ? SessionState::Defeated : SessionState::Cleared;
 }
 
 bool GameSession::fail(const char* error) {
@@ -44,10 +39,8 @@ void GameSession::reset_progress() {
     world_.replay.cursor = 0;
     world_.replay.ended = false;
     world_.input = {};
-    world_.stage.scene = 0;
-    world_.stage.scene_phase = 0;
-    world_.stage.scene_selection = 0;
-    world_.menu.timer = 0;
+    world_.stage.status = BattleStatus::Playing;
+    world_.pause = {};
     world_.scene.keyboard_counts.fill(0);
     world_.scene.logical_input.fill(0);
     restart_requested_ = false;
@@ -79,10 +72,6 @@ bool GameSession::init(unsigned stage) {
     auto& life = world_.stage;
     life.difficulty = s.difficulty;
     life.loadout = s.loadout;
-
-
-
-
 
     world_.scene.title.replay_mode = playing();
     life.index = stage;
@@ -141,7 +130,8 @@ bool GameSession::play(const std::string& path, unsigned index) {
     const auto& start = tape_.run;
     const auto& prior = indexed_.run;
     if (start.mode == prior.mode && start.stage == prior.stage && start.challenge == prior.challenge &&
-        start.difficulty == prior.difficulty && start.loadout == prior.loadout && tape_.lastStage == indexed_.lastStage && tape_.inputs == indexed_.inputs) {
+        start.difficulty == prior.difficulty && start.loadout == prior.loadout &&
+        tape_.lastStage == indexed_.lastStage && tape_.inputs == indexed_.inputs) {
         tape_.checkpoints = std::move(indexed_.checkpoints);
         captured_ = unsigned(tape_.checkpoints.size());
         tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);
@@ -203,8 +193,9 @@ void GameSession::leave() {
         world_.replay.ended = false;
         world_.scene.title.replay_mode = 0;
         world_.scene.title.save_disabled = 0;
-        world_.stage.practice = world_.stage.scene = world_.stage.scene_phase = 0;
-        world_.menu.timer = 0;
+        world_.stage.practice = 0;
+        world_.stage.status = BattleStatus::Playing;
+        world_.pause = {};
         host_.isolated = false;
         host_.direct_motion.replay_entries.clear();
         host_.direct_motion.reset_recording();

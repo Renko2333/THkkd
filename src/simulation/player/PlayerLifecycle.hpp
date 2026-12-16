@@ -27,17 +27,13 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
             attack.playerHit = 1;
             context.flash = 255;
             if (context.difficulty == 5) {
-                context.scene = 5;
-                context.scene_phase = 0;
-                context.scene_selection = 0;
+                context.status = BattleStatus::ChallengeDefeated;
             } else {
                 const auto lives = player.lives;
                 player.lives = lives - 1u;
                 if (lives == 0) {
-                    context.scene = (context.practice != 0 ? 1u : 0u) + 2u;
+                    context.status = context.practice ? BattleStatus::PracticeDefeated : BattleStatus::Defeated;
                     actions.output.playMusic(17);
-                    context.scene_phase = 0;
-                    context.scene_selection = 0;
                 } else {
                     actions.dropItems();
                     const auto effect_y = player.position.y;
@@ -85,9 +81,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
     if (player.clearTicks != 0) {
         player.clearTicks = player.clearTicks - 1u;
         if (player.clearTicks == 0 && context.practice != 0) {
-            context.scene = 4;
-            context.scene_phase = 0;
-            context.scene_selection = 0;
+            context.status = BattleStatus::PracticeCleared;
         }
     }
 }

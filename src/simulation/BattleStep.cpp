@@ -139,12 +139,14 @@ inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgr
     auto& stage = world.stage;
     advanceScenery(world.background, stage, world.boss.attack.casting(), world.player, world.random,
                    battlePrecision, actions.output);
-    if (background_mesh_presentation_enabled(backgrounds, stage.index, stage.part, stage.subphase,
-                                             world.boss.attack.casting()))
-        advanceBackgroundMeshes(world.meshes, stage.scene, battleBits);
-    if (!stage.scene) update_boss_visuals(world.enemies, world.boss.attack, world.boss.animation, battleBits);
+    if (stage.running()) {
+        if (background_mesh_presentation_enabled(backgrounds, stage.index, stage.part, stage.subphase,
+                                                 world.boss.attack.casting()))
+            advanceBackgroundMeshes(world.meshes, battleBits);
+        update_boss_visuals(world.enemies, world.boss.attack, world.boss.animation, battleBits);
+    }
     actions.output.present();
-    if (stage.scene != 1 || stage.practice) {
+    if (!stage.paused() || stage.practice) {
         advanceBossAnimations(world.enemies, world.random, battleBits);
         update_projectile_presentation(world.projectiles, world.random, battlePrecision, true);
     }

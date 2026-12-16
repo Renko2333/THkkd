@@ -35,12 +35,7 @@ bool GameSession::simulate() {
     if (!playing()) tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.input.recorded);
     ++w.replay.cursor;
     ++w.stage.frame;
-    if (w.stage.scene && training() && state() == SessionState::Defeated) {
-        w.stage.scene_phase = 1;
-        w.stage.scene_selection = w.stage.scene == 5 ? 0 : 1;
-        w.menu.timer = 0;
-        draw_pause();
-    }
+    if (!w.stage.running() && training() && w.stage.defeated()) showTrainingRetry();
     return after_frame();
 }
 
@@ -49,7 +44,7 @@ bool GameSession::step() {
     sample_input();
     world_.projectiles.sounds.pending.reset();
     if (world_.menu.outer_scene == 100) {
-        if (world_.stage.scene) {
+        if (!world_.stage.running()) {
             if (!update_pause()) return false;
         } else {
             const bool pause = world_.scene.logical_input[logicalBindings[7]] == 1;

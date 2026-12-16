@@ -98,7 +98,7 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
             state.titleOpacity -= 5;
         --state.titleTicks;
     }
-    if (!context.scene && f.wait) {
+    if (context.running() && f.wait) {
         if (!--f.wait)
             ++f.line;
         else {
@@ -121,7 +121,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     auto& f = state.fields;
     if (!f.line || !animate(state, parameters, precision)) return;
     const auto character = parameters.loadout.character;
-    const auto& line = dialogue::line(f.mode, character, f.line, parameters.scene);
+    const auto& line = dialogue::line(f.mode, character, f.line, parameters.running());
     show(state, line);
     if (line.cue == Cue::Bubble) {
         const auto number = f.line;
@@ -205,7 +205,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         state.titleTicks = 400;
         state.titleOpacity = 0;
     }
-    if (!parameters.scene && !f.wait) {
+    if (parameters.running() && !f.wait) {
         if (input.record(BattleKey::Advance)) {
             ++f.line;
             f.elapsed = 0;

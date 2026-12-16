@@ -158,7 +158,8 @@ void generate(Route& route) {
             return stage.part == spec.section && stage.subphase == spec.attack;
         };
         while (!arrived()) {
-            if (stage.index != start.stage || stage.scene || world.menu.outer_scene != 100 || route.steps >= 150000)
+            if (stage.index != start.stage || !stage.running() || world.menu.outer_scene != 100 ||
+                route.steps >= 150000)
                 throw std::runtime_error("Unreachable section " + std::to_string(spec.section) + "/" +
                                          std::to_string(spec.attack) + " at " + std::to_string(stage.part) + "/" +
                                          std::to_string(stage.subphase) + " frame " + std::to_string(stage.frame));
@@ -228,8 +229,9 @@ template <class Action> void process(std::vector<Route>& routes, Action action) 
                     std::lock_guard guard(output);
                     ++failures;
                     const auto& s = route.start;
-                    std::cerr << "Stage " << s.stage + 1 << " rank " << s.difficulty << " pilot " << s.loadout.character
-                              << " weapon " << s.loadout.weapon << ": " << error.what() << std::endl;
+                    std::cerr << "Stage " << s.stage + 1 << " rank " << s.difficulty << " pilot "
+                              << s.loadout.character << " weapon " << s.loadout.weapon << ": " << error.what()
+                              << std::endl;
                 }
             }
         });
@@ -262,7 +264,7 @@ void check(Route& route, const Bytes& bytes) {
         const bool first = spec.section == unsigned(Section::FirstHalf);
         const auto part = spec.stage == 7 ? spec.challenge : first ? 0 : spec.section;
         require(stage.index == spec.stage && stage.part == part && stage.subphase == spec.attack, "wrong entry");
-        require(!world.replay.cursor && !stage.scene && world.menu.outer_scene == 100 && !p.state &&
+        require(!world.replay.cursor && stage.running() && world.menu.outer_scene == 100 && !p.state &&
                     p.lives == spec.lives && p.bombs == spec.bombs && p.power == spec.power &&
                     p.oxygen == spec.oxygen && p.hydrogen == spec.hydrogen,
                 "wrong initial resources");
@@ -279,7 +281,7 @@ void check(Route& route, const Bytes& bytes) {
         const auto retry = [&] {
             require(session.can_retry(), "did not reach pause or defeat");
             session.request_retry();
-            require(session.step() && !world.replay.cursor && stage.index == spec.stage && !stage.scene,
+            require(session.step() && !world.replay.cursor && stage.index == spec.stage && stage.running(),
                     "retry failed");
             GameCheckpoint restarted;
             checkpoint::capture(world, restarted);
@@ -287,9 +289,10 @@ void check(Route& route, const Bytes& bytes) {
                     "retry state changed");
         };
         if (spec.stage == 7 && spec.challenge == 6 && spec.loadout.character == 2) {
-            for (unsigned i = 0; i < 120 && !stage.scene; ++i)
+            for (unsigned i = 0; i < 120 && stage.running(); ++i)
                 require(session.step(), "contact test failed");
-            require(stage.scene == 5 && stage.scene_phase == 1, "expected immediate challenge defeat");
+            require(stage.status == BattleStatus::ChallengeDefeated && world.pause.phase == PausePhase::Choose,
+                    "expected immediate challenge defeat");
             retry();
         }
         const auto entries = training_attacks(spec);
@@ -309,9 +312,10 @@ void check(Route& route, const Bytes& bytes) {
             }
             keys[203] = spec.stage == 7 && frame < 24;
             const bool ok = session.step();
-            if (!ok || world.menu.outer_scene != 100 || stage.scene)
+            if (!ok || world.menu.outer_scene != 100 || !stage.running())
                 require(false, "cannot play at step " + std::to_string(world.replay.cursor) + " scene " +
-                                   std::to_string(stage.scene) + " challenge " + std::to_string(spec.challenge));
+                                   std::to_string(unsigned(stage.status)) + " challenge " +
+                                   std::to_string(spec.challenge));
             if (frame == 0) require(!world.boss.attack.resultTicks, "inherited spell result");
         }
         if (bubble) require(entered && world.boss.attack.casting(), "bubble did not trigger spell");

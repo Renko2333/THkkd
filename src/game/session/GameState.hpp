@@ -13,7 +13,16 @@ struct ReplayState {
     bool ended = false;
 };
 
+enum class PausePhase { Fade, Choose, Confirm };
+
+struct PauseState {
+    PausePhase phase = PausePhase::Fade;
+    unsigned cursor = 0;
+    unsigned ticks = 0;
+};
+
 struct GameState : BattleWorld {
+    PauseState pause;
     MusicState music;
     GameAssets assets;
     std::array<std::uint32_t, 7> layers{};

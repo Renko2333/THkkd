@@ -14,7 +14,7 @@ struct EntityPrevCoord {
 
 struct MotionTracker {
     bool has_prev_frame = false;
-    std::uint32_t prev_scene = 0;
+    bool wasPlaying = false;
     std::uint32_t prev_stage = 0;
     EntityPrevCoord player{};
     std::array<EntityPrevCoord, 3000> bullets{};

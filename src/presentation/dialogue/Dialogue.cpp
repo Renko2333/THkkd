@@ -13,7 +13,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     const auto& f = state.fields;
     const auto& assets = world.assets;
     const auto character = world.stage.loadout.character;
-    const auto scene = world.stage.scene;
+    const bool playing = world.stage.running();
     const auto speaker = f.speaker;
     const auto sprite = [&](double x, double y, double scale, std::uint32_t handle) {
         const auto shift = [precision](double x, double offset, double shake) {
@@ -92,8 +92,8 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     sprite(192, 376, 1.0, assets.dialoguePanel);
     sprite(192, 376, 1.0, assets.dialoguePanel);
     q.set_blend(0, 255);
-    if (!scene && f.wait > 1) return dialogue::empty;
-    const auto& row = dialogue::line(f.mode, character, f.line + (!scene && f.wait == 1), scene);
+    if (playing && f.wait > 1) return dialogue::empty;
+    const auto& row = dialogue::line(f.mode, character, f.line + (playing && f.wait == 1), playing);
     const auto print = [&](std::string_view text, int y) {
         if (text.empty()) return;
         const auto paint = [&](int x, int py, std::uint32_t color) {

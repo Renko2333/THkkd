@@ -49,9 +49,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                     const auto lives = player.lives;
                     player.lives = lives - 1u;
                     if (signedWord(lives) <= 0) {
-                        state.scene = 5;
-                        state.scene_phase = 0;
-                        state.scene_selection = 0;
+                        state.status = BattleStatus::ChallengeDefeated;
                     } else
                         player.oxygen = player.oxygen + 64u;
                 }

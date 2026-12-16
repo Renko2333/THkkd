@@ -61,7 +61,8 @@ void MenuController::home(int item) {
     trail.clear();
     set_page(Page::Title,item);
     w.menu.main_selected = item;
-    w.stage.scene_phase = w.menu.timer = w.stage.practice = 0;
+    w.pause = {};
+    w.stage.practice = 0;
     w.menu.outer_scene = 10;
 }
 

@@ -87,7 +87,8 @@ void configurePlayer(GameState& world) {
 
 void GameSession::start_stage() {
     auto& life = world_.stage;
-    life.scene = 0;
+    life.status = BattleStatus::Playing;
+    world_.pause = {};
     life.part = life.index == 7 ? tape_.run.challenge : 0;
     life.subphase = 0;
     resetObjects(world_);

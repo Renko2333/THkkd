@@ -36,10 +36,10 @@ inline constexpr Script scripts[][3]{
     {stage5::interlude23, stage5::interlude23, stage5::interlude23},
 };
 
-inline const Line& line(unsigned mode, unsigned character, unsigned number, unsigned scene) {
+inline const Line& line(unsigned mode, unsigned character, unsigned number, bool playing) {
     const auto& script = scripts[mode][character];
     if (number - 1u >= script.length) return empty;
     const auto& row = script.lines[number - 1];
-    return scene && row.playingOnly ? empty : row;
+    return !playing && row.playingOnly ? empty : row;
 }
 }

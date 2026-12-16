@@ -54,6 +54,7 @@ private:
     void run_ending();
     bool update_pause();
     void draw_pause();
+    void showTrainingRetry();
     void enter_pause(bool finished);
     void count_attempt();
     bool retry();

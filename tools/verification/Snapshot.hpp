@@ -13,8 +13,7 @@ inline std::uint32_t playerWord(const GameState& w, unsigned offset) {
         {0xabb6aed6u, 0xb9a1e7b7u, 0x00000000u, 0x00000000u}, {0xabc9e4b4u, 0xa3baaed6u, 0x0000b9a1u, 0x00000000u},
         {0xc1c9ccc2u, 0xb9a1e2b9u, 0x00000000u, 0x00000000u},
     };
-    if (offset >= 72 && offset < 88)
-        return endings[w.stage.loadout.index()][(offset - 72) / 4];
+    if (offset >= 72 && offset < 88) return endings[w.stage.loadout.index()][(offset - 72) / 4];
     Record<PlayerState> record;
     record.captureFrom(w.player);
     return record.words[offset / 4];
@@ -31,13 +30,21 @@ inline std::uint32_t word(const GameState& w, std::uint32_t address) {
     case 0xb3e2e8: return w.stage.frame;
     case 0xa77390: return w.stage.part;
     case 0xa733c0: return w.stage.subphase;
-    case 0xa78e2c: return w.stage.scene;
+    case 0xa78e2c: return unsigned(w.stage.status);
     case 0xa73060: return w.dialogue.fields.line;
     case 0xa78e28: return w.music.current_track;
     case 0xa8ce58: return w.menu.outer_scene;
     case 0xa87f20: return w.menu.main_selected;
-    case 0xa87f48: return w.stage.scene_phase;
-    case 0xa87f50: return w.stage.scene_selection;
+    case 0xa87f48: {
+        if (w.stage.running() || w.pause.phase == PausePhase::Fade) return 0;
+        const unsigned initial = w.stage.paused() ? 0 : 1;
+        if (w.pause.phase == PausePhase::Choose) return initial;
+        const unsigned title =
+            w.stage.status == BattleStatus::PracticeDefeated || w.stage.status == BattleStatus::PracticeCleared ? 0
+                                                                                                                : 1;
+        return initial + (w.pause.cursor == title ? 1 : 2);
+    }
+    case 0xa87f50: return w.pause.cursor;
     case 0xa7a234: return w.enemies.next_id;
     }
     if (address - 0xa8cd68 < 240) return playerWord(w, address - 0xa8cd68);

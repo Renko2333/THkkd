@@ -90,9 +90,7 @@ void Challenges::finish() {
     } else if (stage.frame == 140)
         actions.retireBoss(2);
     else if (stage.frame == 170) {
-        stage.scene = 6;
-        stage.scene_phase = 0;
-        stage.scene_selection = 0;
+        stage.status = BattleStatus::ChallengeCleared;
     }
 }
 

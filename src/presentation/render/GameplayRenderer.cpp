@@ -68,7 +68,7 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
         q.draw_string(x + 1, 447, label.data(), label.size(), 0, font, 0, 0);
         q.draw_string(x, 446, label.data(), label.size(), 0xf0f0f0, font, 0, 0);
     };
-    if (line.music && !world.dialogue.fields.elapsed && !world.stage.scene &&
+    if (line.music && !world.dialogue.fields.elapsed && world.stage.running() &&
         line.music != world.music.current_track) {
         MusicBanner banner;
         banner.announce(line.music);
@@ -79,15 +79,15 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
 
 void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, MotionTracker& motion,
                    bool high_refresh) {
-    const bool continuous = high_refresh && motion.has_prev_frame && world.stage.scene == 0u &&
-                            motion.prev_scene == 0u && motion.prev_stage == world.stage.index;
+    const bool continuous = high_refresh && motion.has_prev_frame && world.stage.running() &&
+                            motion.wasPlaying && motion.prev_stage == world.stage.index;
 
     const std::uint8_t tint = static_cast<std::uint8_t>(world.stage.flash);
     if (tint != 255u) q.set_bright(tint, tint, tint);
 
     StageBackground(world, q).paint();
 
-    if (!(world.stage.scene == 1u && world.stage.practice == 0u)) {
+    if (!(world.stage.paused() && world.stage.practice == 0u)) {
         if (tint != 255u) q.set_bright(tint, tint, tint);
         drawRearEffects(world, q);
         ShotPainter(world, q).paint();
@@ -111,7 +111,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
         if (tint != 255u) q.set_bright(254, 254, 254);
 
         if (world.input.down(BattleKey::Focus) ||
-            (host.always_hitbox && !world.stage.scene && world.player.state != 1)) {
+            (host.always_hitbox && world.stage.running() && world.player.state != 1)) {
             const double sx = fp::real(world.shake.x);
             const double sy = fp::real(world.shake.y);
             q.set_motion(pdx, pdy);
@@ -140,7 +140,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
     }
 
     motion.has_prev_frame = true;
-    motion.prev_scene = world.stage.scene;
+    motion.wasPlaying = world.stage.running();
     motion.prev_stage = world.stage.index;
 }
 

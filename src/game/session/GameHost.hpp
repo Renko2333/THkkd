@@ -100,7 +100,7 @@ public:
     void advanceMusic() override;
     void startTitle() override { world_.title.start(); }
     void playMusic(U track) override {
-        if (music.battle(track, world_.stage.scene == 0)) reset_music_clock();
+        if (music.battle(track, world_.stage.running())) reset_music_clock();
     }
     void playMenuMusic(U track) { music.menu(track); }
     void stopMusic() override { music.pause(); }

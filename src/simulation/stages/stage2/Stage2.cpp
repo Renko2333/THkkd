@@ -19,7 +19,7 @@ struct Waves final : StageScript {
         if (frame == 1) {
             actions.output.playMusic(3);
             actions.output.startTitle();
-            world.background.integers[0] = 0;
+            world.background.beginOcean();
             stage.integers[0] = 0;
         } else if (signedFrameIndex >= 180 && signedFrameIndex <= 189) {
             if (auto* e =

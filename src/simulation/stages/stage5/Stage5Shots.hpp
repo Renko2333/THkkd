@@ -22,23 +22,23 @@ inline void opening(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.values[0])));
             b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.values[1])));
             if (b.age == b.counters[0] - 1u) {
-                b.values[0] = m.store(m.sub(m.load(b.position.x), m.load(background.reals[5])));
-                b.values[1] = m.store(m.sub(m.load(b.position.y), m.load(background.reals[6])));
+                b.values[0] = m.store(m.sub(m.load(b.position.x), m.load(background.center.x)));
+                b.values[1] = m.store(m.sub(m.load(b.position.y), m.load(background.center.y)));
             }
         } else {
-            b.position.x = m.store(m.add(m.load(background.reals[5]), m.load(b.values[0])));
-            b.position.y = m.store(m.add(m.load(background.reals[6]), m.load(b.values[1])));
+            b.position.x = m.store(m.add(m.load(background.center.x), m.load(b.values[0])));
+            b.position.y = m.store(m.add(m.load(background.center.y), m.load(b.values[1])));
         }
         if (frame == b.counters[1]) projectiles.bullets[index].clear(BulletClear::All);
         return;
     }
     if (behavior == ProjectileBehavior::VortexPair) {
         if (b.age == 0) {
-            b.values[0] = m.store(m.sub(m.load(b.position.x), m.load(background.reals[5])));
-            b.values[1] = m.store(m.sub(m.load(b.position.y), m.load(background.reals[6])));
+            b.values[0] = m.store(m.sub(m.load(b.position.x), m.load(background.center.x)));
+            b.values[1] = m.store(m.sub(m.load(b.position.y), m.load(background.center.y)));
         } else {
-            b.position.x = m.store(m.add(m.load(background.reals[5]), m.load(b.values[0])));
-            b.position.y = m.store(m.add(m.load(background.reals[6]), m.load(b.values[1])));
+            b.position.x = m.store(m.add(m.load(background.center.x), m.load(b.values[0])));
+            b.position.y = m.store(m.add(m.load(background.center.y), m.load(b.values[1])));
         }
         if (frame == b.counters[1]) projectiles.bullets[index].clear(BulletClear::All);
         return;
@@ -70,11 +70,11 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
     auto& b = projectiles.bullets[index];
     if (behavior == ProjectileBehavior::ChorusSpray) {
         b.position.x =
-            m.store(m.add(m.add(m.mul(m.integer(b.age), m.load(b.values[0])), m.load(background.reals[5])),
-                          m.mul(m.sub(m.constant(192.0), m.load(background.reals[5])), m.constant(0.01))));
+            m.store(m.add(m.add(m.mul(m.integer(b.age), m.load(b.values[0])), m.load(background.center.x)),
+                          m.mul(m.sub(m.constant(192.0), m.load(background.center.x)), m.constant(0.01))));
         b.position.y =
-            m.store(m.add(m.add(m.mul(m.integer(b.age), m.load(b.values[1])), m.load(background.reals[6])),
-                          m.mul(m.sub(m.constant(224.0), m.load(background.reals[6])), m.constant(0.01))));
+            m.store(m.add(m.add(m.mul(m.integer(b.age), m.load(b.values[1])), m.load(background.center.y)),
+                          m.mul(m.sub(m.constant(224.0), m.load(background.center.y)), m.constant(0.01))));
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
         if (x < -80.0 || y < -80.0 || x > 464.0 || y > 528.0) b.state = 0;
         return;

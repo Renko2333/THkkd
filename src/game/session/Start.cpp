@@ -34,8 +34,7 @@ void resetObjects(GameState& world) {
     world.stage.reals.fill(0);
     world.stage.frame = 0;
     world.stage.bossHpMultiplier = 1;
-    world.background.integers.fill(0);
-    world.background.reals.fill(0);
+    world.background = {};
     world.boss = {};
 }
 

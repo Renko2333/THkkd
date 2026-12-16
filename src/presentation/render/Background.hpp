@@ -15,7 +15,6 @@ class StageBackground {
     const int brightness;
     const int left, top;
 
-    double real(unsigned index) const { return fp::real(images.reals[index]); }
     void tile(unsigned index, int x = 0, int y = 0, bool transparent = false) const {
         queue.draw_graph(left + x, top + y, world.layers[index], transparent);
     }
@@ -27,20 +26,24 @@ class StageBackground {
         const auto intensity = [this](double channel) { return pixel(static_cast<float>(brightness * channel)); };
         queue.set_bright(intensity(red), intensity(green), intensity(blue));
     }
+    void tint(const BackgroundState::Tint& color) const {
+        tint(fp::real(color[0]), fp::real(color[1]), fp::real(color[2]));
+    }
     void ocean() const {
-        const auto layer = images.integers[0], opacity = images.integers[1];
-        if (!layer) return tile(2);
+        const auto layer = images.oceanLayer();
+        const auto opacity = images.oceanTicks();
+        if (layer == OceanLayer::Approach) return tile(2);
         tint(0.1, 0.7, 1);
-        if (layer == 3 || layer == 4)
+        if (layer == OceanLayer::FadeToB || layer == OceanLayer::OceanB)
             tile(4);
         else
             tile(3, 0, 0, true);
-        if (layer == 1 || layer == 3 || layer == 5) {
-            if (layer == 1) restoreBrightness();
+        if (layer == OceanLayer::FadeIn || layer == OceanLayer::FadeToB || layer == OceanLayer::FadeToA) {
+            if (layer == OceanLayer::FadeIn) restoreBrightness();
             queue.set_blend(1, opacity);
-            if (layer == 1)
+            if (layer == OceanLayer::FadeIn)
                 tile(2);
-            else if (layer == 3)
+            else if (layer == OceanLayer::FadeToB)
                 tile(3, 0, 0, true);
             else
                 tile(4);
@@ -51,7 +54,7 @@ class StageBackground {
     void extra() const {
         if (static_cast<int>(part) > 1 || static_cast<int>(phase) > 3)
             return drawBackgroundMeshes(world.meshes, queue);
-        switch (images.integers[3]) {
+        switch (images.palette()) {
         case 0: tint(1, 0.2, 0.2); break;
         case 1: tint(1, 1, 0); break;
         case 2: tint(0.2, 1, 0.2); break;
@@ -59,8 +62,8 @@ class StageBackground {
         case 4: tint(0.2, 0.2, 1); break;
         case 5: tint(1, 0, 1); break;
         }
-        tile(0, images.integers[0], pixel(real(0)));
-        tile(5, images.integers[1], pixel(real(1)));
+        tile(0, images.scrollX(0), pixel(fp::real(images.scrollY(0))));
+        tile(5, images.scrollX(1), pixel(fp::real(images.scrollY(1))));
         restoreBrightness();
     }
     void scenery() const {
@@ -72,7 +75,7 @@ class StageBackground {
             tile(0);
             restoreBrightness();
             break;
-        case 3: tile(0, 0, pixel(real(0))); break;
+        case 3: tile(0, 0, pixel(fp::real(images.depth()))); break;
         case 4:
         case 5: drawBackgroundMeshes(world.meshes, queue); break;
         case 6: extra(); break;
@@ -82,7 +85,7 @@ class StageBackground {
         tint(0.02, 0.1, 0);
         tile(1, 0, 0, true);
         for (unsigned i = 0; i < 2; ++i) {
-            const auto y = real(i);
+            const auto y = fp::real(images.scrollY(i));
             const auto fraction = y > 0 ? static_cast<float>(y / 648.0) : 0.0f;
             tint(static_cast<float>(fraction * 0.55), 0.3,
                  static_cast<float>(0.1 - static_cast<float>(fraction * 0.1)));
@@ -90,14 +93,14 @@ class StageBackground {
         }
         restoreBrightness();
     }
-    void wave(unsigned first, unsigned displacement) const {
+    void wave(unsigned first, std::uint64_t displacement) const {
         queue.set_blend(2, 64);
-        sprite(first, 192 + real(displacement), 224, 1.024, 0);
-        sprite(first + 1, 192 - real(displacement), 224, 1.024, 0);
+        sprite(first, 192 + fp::real(displacement), 224, 1.024, 0);
+        sprite(first + 1, 192 - fp::real(displacement), 224, 1.024, 0);
         queue.set_blend(0, 255);
     }
     void vortex() const {
-        tint(real(7), real(8), real(9));
+        tint(images.pilotTint);
         const auto image = world.assets.projectiles[18][0];
         const auto layer = [&](double x, double y, double scale, double speed) {
             sprites.draw(x, y, scale, static_cast<float>(frame * speed), image);
@@ -123,7 +126,7 @@ class StageBackground {
             tile(0, 0, 0, true);
             restoreBrightness();
             queue.set_blend(2, 255);
-            sprite(1, 192, 224, 1.2, real(0), true);
+            sprite(1, 192, 224, 1.2, fp::real(images.oceanAngle()), true);
             queue.set_blend(0, 255);
             break;
         case 2:
@@ -141,20 +144,20 @@ class StageBackground {
                 tile(2);
                 restoreBrightness();
             } else
-                wave(1, 2);
+                wave(1, images.waveOffset());
             break;
         case 4:
             if (omni)
-                wave(1, 2);
+                wave(1, images.waveOffset());
             else {
-                tint(real(10), real(11), real(12));
+                tint(images.spellTint);
                 sprite(0, 192, 224, 1, 0);
                 restoreBrightness();
             }
             break;
         case 5:
             if (omni) {
-                tint(real(10), real(11), real(12));
+                tint(images.spellTint);
                 sprite(0, 192, 224, 1, 0);
                 restoreBrightness();
             } else if (part != 1) {
@@ -162,7 +165,7 @@ class StageBackground {
                 tile(3, -160, -80);
                 restoreBrightness();
             } else if (phase == 1)
-                wave(5, 6);
+                wave(5, images.canalWaveOffset());
             else {
                 tint(0.5, 0.5, 0.5);
                 sprite(4, 192, 224, 1, 0);
@@ -182,15 +185,15 @@ class StageBackground {
                 vortex();
             else {
                 queue.set_blend(1, 32);
-                tile(3, pixel(real(2)), pixel(real(3)));
+                tile(3, pixel(fp::real(images.orbitOffset().x)), pixel(fp::real(images.orbitOffset().y)));
                 if (phase != 16) sprites.draw(157, 174, 1, 0, world.assets.bossPortraits[7][0]);
                 queue.set_blend(0, 255);
             }
             break;
         case 7:
             queue.set_blend(2, 255);
-            tint(real(7), real(8), real(9));
-            tile(3, pixel(real(2)), pixel(real(3)));
+            tint(images.pilotTint);
+            tile(3, pixel(fp::real(images.orbitOffset().x)), pixel(fp::real(images.orbitOffset().y)));
             restoreBrightness();
             queue.set_blend(0, 255);
             break;
@@ -222,9 +225,7 @@ class StageBackground {
             const auto marker = [&](std::uint64_t x, std::uint64_t y) {
                 sprites.draw(fp::real(x), fp::real(y), scale, angle, markers[0]);
             };
-            const auto enemy = [&](std::uint32_t slot) -> const Enemy& {
-                return world.enemies.slot(slot);
-            };
+            const auto enemy = [&](std::uint32_t slot) -> const Enemy& { return world.enemies.slot(slot); };
             if (visual.entryState == 4)
                 marker(world.stage.reals[0], world.stage.reals[1]);
             else if (visual.entryTimer && (visual.entryState == 1 || visual.entryState == 2)) {
@@ -243,9 +244,9 @@ class StageBackground {
 public:
     StageBackground(const GameState& state, RenderQueue& output)
         : world(state), queue(output), sprites(output, state.shake), images(state.background),
-          stage(state.stage.index), part(state.stage.part), phase(state.stage.subphase),
-          frame(state.stage.frame), brightness(static_cast<std::uint8_t>(state.stage.flash)),
-          left(32 + pixel(sprites.horizontal)), top(16 + pixel(sprites.vertical)) {}
+          stage(state.stage.index), part(state.stage.part), phase(state.stage.subphase), frame(state.stage.frame),
+          brightness(static_cast<std::uint8_t>(state.stage.flash)), left(32 + pixel(sprites.horizontal)),
+          top(16 + pixel(sprites.vertical)) {}
     void paint() const {
         if (world.savedata.options.backgrounds) {
             queue.set_area(left, top, left + 384, top + 448);

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/background/State.hpp"
 #include <array>
 #include <cstdint>
 
@@ -9,13 +10,17 @@ constexpr unsigned movieLayer(MovieSlot slot) {
     return movieLayers[static_cast<unsigned>(slot)];
 }
 
-template <class Player> void resumeScenery(Player& player, unsigned stage, unsigned phase, bool restart) {
+template <class Player> void resumeScenery(Player& player, unsigned stage, OceanLayer phase, bool restart) {
     if (stage == 0 || stage == 2) {
         player.playMovie(MovieSlot::Stage, restart);
     } else if (stage == 1) {
-        if (phase <= 1) player.playMovie(MovieSlot::Approach, restart);
-        if (phase == 1 || phase == 2 || phase == 3 || phase == 5) player.playMovie(MovieSlot::OceanA, false);
-        if (phase >= 3) player.playMovie(MovieSlot::OceanB, false);
+        if (phase == OceanLayer::Approach || phase == OceanLayer::FadeIn)
+            player.playMovie(MovieSlot::Approach, restart);
+        if (phase == OceanLayer::FadeIn || phase == OceanLayer::OceanA || phase == OceanLayer::FadeToB ||
+            phase == OceanLayer::FadeToA)
+            player.playMovie(MovieSlot::OceanA, false);
+        if (phase == OceanLayer::FadeToB || phase == OceanLayer::OceanB || phase == OceanLayer::FadeToA)
+            player.playMovie(MovieSlot::OceanB, false);
     }
 }
 

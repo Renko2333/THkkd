@@ -27,8 +27,7 @@ struct Boss final : BossScript {
     void dialogue() {
         if (stage.frame == 1) {
             actions.startDialogue(2);
-            world.background.integers[0] = 1;
-            world.background.integers[1] = 255;
+            world.background.fadeOcean(OceanLayer::FadeIn);
             actions.output.playMovie(MovieSlot::OceanA, true);
         }
     }

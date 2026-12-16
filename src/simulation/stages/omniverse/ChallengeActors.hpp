@@ -1162,12 +1162,12 @@ inline void ChallengeActors::fadeRing() {
     }
     if (signedWord(b.age) < 60) return;
     const auto shade = 255u - (b.age * 2u - 120u);
-    world.background.reals[7] =
-        math.store(math.add(math.load(world.background.reals[7]), math.constant(0.0011811023622047244)));
-    world.background.reals[8] =
-        math.store(math.add(math.load(world.background.reals[8]), math.constant(0.00039370078740157496)));
-    world.background.reals[9] =
-        math.store(math.add(math.load(world.background.reals[9]), math.constant(0.00039370078740157496)));
+    world.background.pilotTint[0] =
+        math.store(math.add(math.load(world.background.pilotTint[0]), math.constant(0.0011811023622047244)));
+    world.background.pilotTint[1] =
+        math.store(math.add(math.load(world.background.pilotTint[1]), math.constant(0.00039370078740157496)));
+    world.background.pilotTint[2] =
+        math.store(math.add(math.load(world.background.pilotTint[2]), math.constant(0.00039370078740157496)));
     if (b.age == 187) {
         b.color[0] = 0;
         b.color[1] = 0;

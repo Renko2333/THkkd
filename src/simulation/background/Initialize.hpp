@@ -1,17 +1,12 @@
 #pragma once
-#include "simulation/math/FloatBits.hpp"
+#include "simulation/background/BackdropMotion.hpp"
 #include "simulation/background/Mesh.hpp"
-#include "simulation/background/State.hpp"
 #include "simulation/background/Video.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/background/Scenery.hpp"
-#include "simulation/math/Trigonometry.hpp"
-#include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/background/BuildMesh.hpp"
 #include "simulation/math/Random.hpp"
-#include "simulation/player/OptionsMotion.hpp"
-#include "simulation/player/PlayerOptions.hpp"
 namespace kaikeidou {
 template <class Scene>
 inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundState& c, BackgroundMeshPool& pool,
@@ -19,21 +14,14 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
     const PreciseMath m{bits};
-    const auto set = [&](unsigned i, double value) { c.reals[i] = fp::bits(value); };
     constexpr DepthRange seabed{800., 600., -500., -700.};
     constexpr DepthRange canal{800., 500., -500., -700.};
     constexpr DepthRange sky{200., 0., -200., -400.};
-    const auto sine_scaled = [&](unsigned target, unsigned argument, double scale) {
-        const auto value = trig::sine(fp::stored(c.reals[argument]));
-        c.reals[target] = m.store(m.mul(value, m.constant(scale)));
-    };
     const auto orbit = [&]() {
         const auto value = scene.platform_random(6283);
-        c.reals[4] = m.store(m.mul(m.integer(value), m.constant(.001)));
-        const auto cosine = trig::cosine(fp::stored(c.reals[4]));
-        c.reals[2] = m.store(m.sub(m.add(m.mul(cosine, m.constant(500.)), m.constant(192.)), m.constant(1075.)));
-        const auto sine = trig::sine(fp::stored(c.reals[4]));
-        c.reals[3] = m.store(m.sub(m.add(m.mul(sine, m.constant(500.)), m.constant(224.)), m.constant(1075.)));
+        auto path = c.orbit();
+        path.angle = m.store(m.mul(m.integer(value), m.constant(.001)));
+        updateOrbit(path, m);
     };
     const auto character_image = [&](bool extra) {
         double scale;
@@ -47,15 +35,13 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
             scene.bindLayer(3, Scenery::Sanae);
             scale = extra ? .15 : .5;
         }
-        set(7, scale);
-        set(8, scale);
-        set(9, scale);
+        c.pilotTint.fill(fp::bits(scale));
     };
     scene.resetScenery();
     switch (stage.index) {
     case 0:
-        set(0, -200.);
-        set(1, 224.);
+        c.scrollY(0) = fp::bits(-200.);
+        c.scrollY(1) = fp::bits(224.);
         scene.openMovie(MovieSlot::Stage, VideoClip::StageOne);
         scene.bindLayer(1, Scenery::ScrollBase);
         scene.bindLayer(2, Scenery::ScrollFirst);
@@ -77,9 +63,9 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         scene.bindLayer(0, Scenery::Descent);
         scene.bindLayer(1, Scenery::WaveLeft);
         scene.bindLayer(2, Scenery::WaveRight);
-        set(0, 0.);
-        set(1, 0.);
-        sine_scaled(2, 1, 192.);
+        c.depth() = 0;
+        c.wave().angle = 0;
+        placeWave(c.wave(), m);
         break;
     case 4: {
         pool.count = 0;
@@ -94,18 +80,15 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         addMesh(pool, handle, MeshPlane::Wall, seabed, 24., 140., bits);
         addMesh(pool, handle, MeshPlane::Wall, seabed, 624., 340., bits);
         addMesh(pool, handle, MeshPlane::Wall, seabed, 624., 140., bits);
-        set(0, 0.);
-        set(1, 0.);
-        set(2, 0.);
-        set(3, 0.);
-        sine_scaled(4, 2, 60.);
-        const auto cosine = trig::cosine(fp::stored(c.reals[0]));
-        c.reals[5] = m.store(m.add(m.mul(cosine, m.load(c.reals[4])), m.constant(192.)));
-        const auto sine = trig::sine(fp::stored(c.reals[0]));
-        c.reals[6] = m.store(m.add(m.mul(sine, m.load(c.reals[4])), m.constant(224.)));
-        set(10, 1.);
-        set(11, 1.);
-        set(12, 1.);
+        auto path = c.vortex();
+        path.angle = path.turnPhase = path.radiusPhase = path.pulsePhase = 0;
+        const auto wave = trig::sine(fp::stored(path.radiusPhase));
+        path.radius = m.store(m.mul(wave, m.constant(60.)));
+        const auto cosine = trig::cosine(fp::stored(path.angle));
+        c.center.x = m.store(m.add(m.mul(cosine, m.load(path.radius)), m.constant(192.)));
+        const auto sine = trig::sine(fp::stored(path.angle));
+        c.center.y = m.store(m.add(m.mul(sine, m.load(path.radius)), m.constant(224.)));
+        c.spellTint = {fp::bits(1.), fp::bits(1.), fp::bits(1.)};
         scene.bindLayer(0, Scenery::Vortex);
         scene.bindLayer(1, Scenery::Bubble);
         scene.bindLayer(2, Scenery::Foam);
@@ -118,32 +101,33 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         handle = scene.meshImage(Scenery::CanalSide);
         for (double x : {-476., -276., -76., 124., 524., 724., 924., 1124.})
             addMesh(pool, handle, MeshPlane::Floor, canal, x, -40., bits);
-        c.reals[0] = m.store(
+        auto camera = c.camera();
+        camera.followX = m.store(
             m.sub(m.constant(192.), m.mul(m.sub(m.load(player.position.x), m.constant(192.)), m.constant(1.2))));
-        c.reals[1] = fp::stored(c.reals[0]);
-        set(4, -150.);
-        c.reals[2] = m.store(
-            m.sub(m.load(c.reals[4]), m.mul(m.sub(m.load(player.position.y), m.constant(224.)), m.constant(.02))));
-        c.reals[3] = fp::stored(c.reals[2]);
+        camera.x = fp::stored(camera.followX);
+        camera.altitude = fp::bits(-150.);
+        camera.followY = m.store(m.sub(m.load(camera.altitude),
+                                       m.mul(m.sub(m.load(player.position.y), m.constant(224.)), m.constant(.02))));
+        camera.y = fp::stored(camera.followY);
         scene.bindLayer(1, Scenery::Bubble);
         scene.bindLayer(2, Scenery::Foam);
         scene.bindLayer(3, Scenery::Credits);
         scene.bindLayer(4, Scenery::Vortex);
         scene.bindLayer(5, Scenery::WaveLeft);
         scene.bindLayer(6, Scenery::WaveRight);
-        set(1, 0.);
-        sine_scaled(2, 1, 192.);
+        c.wave().angle = 0;
+        placeWave(c.wave(), m);
         break;
     }
     case 6: {
         scene.bindLayer(0, Scenery::Extra);
         scene.bindLayer(5, Scenery::Extra);
-        set(0, 0.);
-        set(1, -768.);
-        c.integers[0] = 0u - random.integer_bits(300, precision, true);
-        c.integers[1] = 0u - random.integer_bits(300, precision, true);
-        c.integers[2] = 60;
-        c.integers[3] = random.integer_bits(5, precision, true);
+        c.scrollY(0) = 0;
+        c.scrollY(1) = fp::bits(-768.);
+        c.scrollX(0) = 0u - random.integer_bits(300, precision, true);
+        c.scrollX(1) = 0u - random.integer_bits(300, precision, true);
+        c.colorTicks() = 60;
+        c.palette() = random.integer_bits(5, precision, true);
         scene.bindLayer(4, Scenery::Credits);
         character_image(false);
         orbit();
@@ -152,21 +136,21 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         pool.count = 0;
         const auto handle = scene.meshImage(Scenery::ExtraPlane);
         addMesh(pool, handle, MeshPlane::Billboard, sky, 324., 234., bits);
-        set(5, 0.);
-        set(6, 0.);
+        c.radiusPhase() = 0;
+        c.orbitPhase() = 0;
         break;
     }
     case 7:
         switch (stage.part) {
         case 0:
-            set(0, -200.);
-            set(1, 224.);
+            c.scrollY(0) = fp::bits(-200.);
+            c.scrollY(1) = fp::bits(224.);
             scene.bindLayer(1, Scenery::ScrollBase);
             scene.bindLayer(2, Scenery::ScrollFirst);
             scene.bindLayer(3, Scenery::ScrollSecond);
             break;
         case 1:
-            set(0, 0.);
+            c.oceanAngle() = 0;
             scene.bindLayer(0, Scenery::Ocean);
             scene.bindLayer(1, Scenery::OceanRing);
             break;
@@ -181,17 +165,11 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
             scene.bindLayer(1, Scenery::Bubble);
             scene.bindLayer(2, Scenery::Foam);
             if (stage.loadout.character == 0) {
-                set(10, .4);
-                set(11, .1);
-                set(12, .1);
+                c.spellTint = {fp::bits(.4), fp::bits(.1), fp::bits(.1)};
             } else if (stage.loadout.character == 1) {
-                set(10, .1);
-                set(11, .1);
-                set(12, .4);
+                c.spellTint = {fp::bits(.1), fp::bits(.1), fp::bits(.4)};
             } else {
-                set(10, .1);
-                set(11, .4);
-                set(12, .1);
+                c.spellTint = {fp::bits(.1), fp::bits(.4), fp::bits(.1)};
             }
             break;
         case 6: scene.bindLayer(3, Scenery::Credits); break;

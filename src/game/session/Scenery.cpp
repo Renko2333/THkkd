@@ -49,7 +49,7 @@ void GameHost::pauseMovie(MovieSlot slot) {
 
 void GameHost::restoreScenery() {
     if (world_.stage.index != 1) return;
-    if (world_.background.integers[0] >= 2)
+    if (world_.background.oceanLayer() >= OceanLayer::OceanA)
         closeMovie(MovieSlot::Approach);
     else if (!movies_[static_cast<unsigned>(MovieSlot::Approach)].loaded)
         openMovie(MovieSlot::Approach, VideoClip::Approach);
@@ -60,7 +60,7 @@ void GameHost::pauseBackground() {
 }
 
 void GameHost::controlMovies(bool restart) {
-    resumeScenery(*this, world_.stage.index, world_.background.integers[0], restart);
+    resumeScenery(*this, world_.stage.index, world_.background.oceanLayer(), restart);
 }
 
 void GameHost::changeStage() {

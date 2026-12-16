@@ -246,7 +246,7 @@ void ExtraBoss::split() {
             color = {{0, 0, 0}};
         else {
             for (unsigned i = 0; i < 3; ++i)
-                color[i] = colorInteger(math.load(world.background.reals[7u + i])) * 255u;
+                color[i] = colorInteger(math.load(world.background.pilotTint[i])) * 255u;
         }
         for (unsigned i = 0; i < 32; ++i) {
             const auto slot = allocate_projectile(projectiles, {31, 3, color, 0, 255, 1, 41});

@@ -803,11 +803,11 @@ void ExtraBoss::rainbow() {
         advanceColor(1);
         if (stage.integers[1] < 6)
             for (unsigned i = 0; i < 3; ++i)
-                world.background.reals[7u + i] = colors[stage.integers[1]][i] ? fp::bits(1.0) : 0;
+                world.background.pilotTint[i] = colors[stage.integers[1]][i] ? fp::bits(1.0) : 0;
         if (dim)
             for (unsigned i = 0; i < 3; ++i)
-                world.background.reals[7u + i] =
-                    math.store(math.mul(math.load(world.background.reals[7u + i]), math.constant(0.3)));
+                world.background.pilotTint[i] =
+                    math.store(math.mul(math.load(world.background.pilotTint[i]), math.constant(0.3)));
     };
     if (signedFrame() >= 2430) {
         if (stage.frame == 3100) {

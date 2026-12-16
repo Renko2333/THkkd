@@ -39,7 +39,7 @@ struct Boss final : BossScript {
     }
 
     void dialogue() {
-        easeInPlace(world.background.reals[4], fp::bits(150.0), fp::bits(60.0), battleBits);
+        easeInPlace(world.background.camera().altitude, fp::bits(150.0), fp::bits(60.0), battleBits);
         if (stage.frame == 300) actions.startDialogue(12);
         (void)world.random.real_number(0, battlePrecision);
     }

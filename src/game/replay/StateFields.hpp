@@ -94,7 +94,8 @@ template <class IO, class State> void stage(IO& io, State& w) {
     io(w.stage.part, w.stage.subphase, w.stage.frame, w.stage.flash);
     io(w.stage.integers, w.stage.reals, w.stage.bossHpMultiplier);
     io(w.orbits, w.ex_vectors);
-    io(w.title.active, w.title.age, w.title.opacity, w.background.integers, w.background.reals);
+    io(w.title.active, w.title.age, w.title.opacity, w.background.timeline, w.background.path, w.background.center,
+       w.background.pilotTint, w.background.spellTint);
     auto& d = w.dialogue.fields;
     io(d.mode, d.elapsed, d.line, d.wait, d.speaker, d.players, d.opponents, d.playerFaces, d.opponentFaces,
        d.activePlayer, d.left, d.leftOffset, d.right, d.rightOffset, d.rightScale, w.dialogue.titleTicks,

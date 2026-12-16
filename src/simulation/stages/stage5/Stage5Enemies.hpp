@@ -80,8 +80,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
     };
     if (behavior == EnemyBehavior::VortexTrio) {
         if (age() >= 1900) {
-            enemy.position.x = easeToward(enemy.position.x, background.reals[5], c(30.0), m.precision);
-            enemy.position.y = easeToward(enemy.position.y, background.reals[6], c(30.0), m.precision);
+            enemy.position.x = easeToward(enemy.position.x, background.center.x, c(30.0), m.precision);
+            enemy.position.y = easeToward(enemy.position.y, background.center.y, c(30.0), m.precision);
             if (enemy.age == 1990) enemy.active = 0;
         } else if (age() >= 50) {
             if (signedRemainder(enemy.age, stage.integers[3]) == 0) {
@@ -123,7 +123,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
     }
     if (behavior == EnemyBehavior::VortexPair) {
         auto sine = trig::sine(enemy.parameters.values[0]);
-        put(enemy.position.x, m.add(m.mul(sine, m.constant(32.0)), m.load(background.reals[5])));
+        put(enemy.position.x, m.add(m.mul(sine, m.constant(32.0)), m.load(background.center.x)));
         put(enemy.position.y,
             m.add(m.mul(m.integer(enemy.parameters.counters[1]), m.constant(0.8)), q(enemy.position.y)));
         put(enemy.parameters.values[0], m.add(m.mul(m.integer(enemy.parameters.counters[1]), m.constant(0.035)),
@@ -181,8 +181,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         return;
     }
     if (behavior == EnemyBehavior::VortexGuard) {
-        enemy.position.x = background.reals[5];
-        enemy.position.y = background.reals[6];
+        enemy.position.x = background.center.x;
+        enemy.position.y = background.center.y;
         if (stage.frame == 5540)
             enemy.active = 0;
         else if (signedRemainder(enemy.age, 2) == 0) {
@@ -211,8 +211,8 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     const auto q = [&](std::uint64_t o) { return m.load(o); };
     const auto put = [&](std::uint64_t& o, binary_float::Number v) { o = m.store(v); };
     if (behavior == EnemyBehavior::FollowVortex) {
-        enemy.position.x = background.reals[5];
-        enemy.position.y = background.reals[6];
+        enemy.position.x = background.center.x;
+        enemy.position.y = background.center.y;
         if (enemy.parameters.counters[0] != 1) return;
         if (!signedRemainder(enemy.age, 120))
             for (const auto& point : spray) {
@@ -357,9 +357,9 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
     }
     if (behavior == EnemyBehavior::VortexSpiral) {
         const auto cosine = trig::cosine(enemy.parameters.values[0]);
-        put(enemy.position.x, m.add(m.mul(cosine, q(enemy.parameters.values[1])), m.load(background.reals[5])));
+        put(enemy.position.x, m.add(m.mul(cosine, q(enemy.parameters.values[1])), m.load(background.center.x)));
         const auto sine = trig::sine(enemy.parameters.values[0]);
-        put(enemy.position.y, m.add(m.mul(sine, q(enemy.parameters.values[1])), m.load(background.reals[6])));
+        put(enemy.position.y, m.add(m.mul(sine, q(enemy.parameters.values[1])), m.load(background.center.y)));
         put(enemy.parameters.values[1], m.sub(q(enemy.parameters.values[1]), m.constant(1.9)));
         if (fp::real(enemy.parameters.values[1]) <= 0.) {
             enemy.active = 0;

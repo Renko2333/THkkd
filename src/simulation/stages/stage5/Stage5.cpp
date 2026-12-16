@@ -17,17 +17,18 @@ namespace {
 constexpr PreciseMath m{battleBits};
 
 void animateVortex(BackgroundState& background) {
-    auto& bg = background.reals;
-    auto sine = trig::sine(bg[1]);
-    bg[0] = m.store(m.add(m.add(m.mul(sine, m.constant(0.003)), m.constant(0.004)), m.load(bg[0])));
-    sine = trig::sine(bg[3]);
-    bg[2] = m.store(m.add(m.add(m.mul(sine, m.constant(0.003)), m.constant(0.006)), m.load(bg[2])));
-    sine = trig::sine(bg[2]);
-    bg[4] = m.store(m.mul(sine, m.constant(60.0)));
-    auto cosine = trig::cosine(bg[0]);
-    bg[5] = m.store(m.add(m.mul(cosine, m.load(bg[4])), m.constant(192.0)));
-    sine = trig::sine(bg[0]);
-    bg[6] = m.store(m.add(m.mul(sine, m.load(bg[4])), m.constant(224.0)));
+    auto orbit = background.vortex();
+    auto sine = trig::sine(orbit.turnPhase);
+    orbit.angle = m.store(m.add(m.add(m.mul(sine, m.constant(0.003)), m.constant(0.004)), m.load(orbit.angle)));
+    sine = trig::sine(orbit.pulsePhase);
+    orbit.radiusPhase =
+        m.store(m.add(m.add(m.mul(sine, m.constant(0.003)), m.constant(0.006)), m.load(orbit.radiusPhase)));
+    sine = trig::sine(orbit.radiusPhase);
+    orbit.radius = m.store(m.mul(sine, m.constant(60.0)));
+    auto cosine = trig::cosine(orbit.angle);
+    background.center.x = m.store(m.add(m.mul(cosine, m.load(orbit.radius)), m.constant(192.0)));
+    sine = trig::sine(orbit.angle);
+    background.center.y = m.store(m.add(m.mul(sine, m.load(orbit.radius)), m.constant(224.0)));
 }
 
 void openingWaves(BattleActions& actions) {
@@ -36,7 +37,7 @@ void openingWaves(BattleActions& actions) {
     auto& stage = world.stage;
     auto& enemies = world.enemies;
     auto& projectiles = world.projectiles;
-    const auto& bg = world.background.reals;
+    const auto& bg = world.background;
     const auto time = signedWord(stage.frame);
     const auto pick = [&](std::array<std::uint32_t, 6> values) { return selectRank(stage.difficulty, values); };
     if (stage.frame == 1)
@@ -44,7 +45,7 @@ void openingWaves(BattleActions& actions) {
     else if (stage.frame == 30) {
         for (unsigned i = 0; i < 3; ++i)
             if (auto* e = enemies.spawn(5, 5100, 1, EnemyBehavior::VortexTrio)) {
-                e->position = {bg[5], bg[6]};
+                e->position = {bg.center.x, bg.center.y};
                 e->parameters.values[0] = fp::bits(i == 0 ? 40.0 : i == 1 ? 344.0 : 192.0);
                 e->parameters.values[1] = fp::bits(i == 2 ? 70.0 : 150.0);
                 e->parameters.counters[0] = i == 0 ? 255u : 0u;
@@ -66,7 +67,7 @@ void openingWaves(BattleActions& actions) {
     else if (stage.frame == 2400) {
         for (unsigned side = 0; side < 2; ++side)
             if (auto* e = enemies.spawn(3, 1600, 1, EnemyBehavior::VortexPair)) {
-                e->position = {bg[5], bg[6]};
+                e->position = {bg.center.x, bg.center.y};
                 e->parameters.values[0] = 0;
                 e->parameters.counters[0] = pick({{34, 32, 30, 28, 0, 0}});
                 e->parameters.counters[1] = side ? 0xffffffffu : 1u;
@@ -76,15 +77,15 @@ void openingWaves(BattleActions& actions) {
         if (signedRemainder(stage.frame, 41) == 0)
             for (unsigned side = 0; side < 2; ++side)
                 if (auto* e = enemies.spawn(kind, 100, 1, EnemyBehavior::VortexDrift)) {
-                    e->position.x = m.store(side ? m.sub(m.load(bg[5]), m.constant(30.0))
-                                                 : m.add(m.load(bg[5]), m.constant(30.0)));
-                    e->position.y = bg[6];
+                    e->position.x = m.store(side ? m.sub(m.load(bg.center.x), m.constant(30.0))
+                                                 : m.add(m.load(bg.center.x), m.constant(30.0)));
+                    e->position.y = bg.center.y;
                     e->parameters.values[0] = fp::bits(side ? -1.2 : 1.2);
                 }
     } else if (stage.frame == 3500) {
         for (std::uint32_t i = 0; i < 10; ++i)
             if (auto* e = enemies.spawn(4, stage.difficulty * 50u + 360u, 1, EnemyBehavior::VortexRing)) {
-                e->position = {bg[5], bg[6]};
+                e->position = {bg.center.x, bg.center.y};
                 auto angle =
                     m.store(m.add(m.mul(m.integer(i), m.constant(0.6283185307179601)), m.constant(-angle::halfPi)));
                 const auto cosine = trig::cosine(angle);
@@ -98,12 +99,12 @@ void openingWaves(BattleActions& actions) {
     } else if (time >= 4500 && time <= 4800) {
         if (signedRemainder(stage.frame, 50) == 0) {
             if (stage.frame == 4500) stage.integers[0] = 0;
-            const auto dx = m.store(m.sub(m.load(player.position.x), m.load(bg[5]))),
-                       dy = m.store(m.sub(m.load(player.position.y), m.load(bg[6])));
+            const auto dx = m.store(m.sub(m.load(player.position.x), m.load(bg.center.x))),
+                       dy = m.store(m.sub(m.load(player.position.y), m.load(bg.center.y)));
             const auto base = m.store(trig::atan2(dy, dx));
             for (std::uint32_t i = 0; i < 5; ++i)
                 if (auto* e = enemies.spawn(1, stage.difficulty * 50u + 360u, 1, EnemyBehavior::VortexFan)) {
-                    e->position = {bg[5], bg[6]};
+                    e->position = {bg.center.x, bg.center.y};
                     auto angle = m.store(m.add(m.mul(m.integer(i), m.constant(1.2566370614359201)), m.load(base)));
                     const auto cosine = trig::cosine(angle);
                     e->parameters.values[0] = m.store(m.mul(cosine, m.constant(1.1)));
@@ -118,7 +119,7 @@ void openingWaves(BattleActions& actions) {
         }
     } else if (stage.frame == 5000) {
         if (auto* e = enemies.spawn(5, 4000, 1, EnemyBehavior::VortexGuard)) {
-            e->position = {bg[5], bg[6]};
+            e->position = {bg.center.x, bg.center.y};
             const auto dx = m.store(m.sub(m.load(player.position.x), m.load(e->position.x))),
                        dy = m.store(m.sub(m.load(player.position.y), m.load(e->position.y)));
             const auto angle = trig::atan2(dy, dx);
@@ -139,7 +140,7 @@ void openingWaves(BattleActions& actions) {
 void midboss(BattleActions& actions) {
     auto& world = actions.world;
     auto& stage = world.stage;
-    auto& bg = world.background.reals;
+    auto& bg = world.background;
     auto boss = world.boss.attack.enemyIndex;
     const auto enemy = [&]() -> Enemy& { return world.enemies.slot(boss); };
     switch (stage.phase<Stage5Midboss>()) {
@@ -147,8 +148,8 @@ void midboss(BattleActions& actions) {
         if (stage.frame == 1) {
             boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
             enemy().behavior = EnemyBehavior::FollowVortex;
-            enemy().position.x = bg[5];
-            enemy().position.y = bg[6];
+            enemy().position.x = bg.center.x;
+            enemy().position.y = bg.center.y;
             enemy().parameters.counters[0] = 0;
             world.boss.actor.opacity = 0;
         } else if (stage.frame == 200)
@@ -190,14 +191,12 @@ void midboss(BattleActions& actions) {
             stage.reals[0] = selectRank<std::uint64_t>(
                 stage.difficulty, {{fp::bits(0.6), fp::bits(0.8), fp::bits(1.0), fp::bits(1.0), 0, 0}});
             stage.reals[1] = turnStep(stage.integers[0], battleBits);
-            bg[10] = fp::bits(1.0);
-            bg[11] = fp::bits(0.2);
-            bg[12] = fp::bits(0.2);
+            bg.spellTint = {fp::bits(1.0), fp::bits(0.2), fp::bits(0.2)};
         }
         break;
     case Stage5Midboss::Retreat:
-        enemy().position.x = easeToward(enemy().position.x, bg[5], fp::bits(30.0), battleBits);
-        enemy().position.y = easeToward(enemy().position.y, bg[6], fp::bits(30.0), battleBits);
+        enemy().position.x = easeToward(enemy().position.x, bg.center.x, fp::bits(30.0), battleBits);
+        enemy().position.y = easeToward(enemy().position.y, bg.center.y, fp::bits(30.0), battleBits);
         if (stage.frame == 1)
             world.boss.animation.entryState = 3;
         else if (stage.frame == 160)
@@ -219,7 +218,7 @@ void secondHalf(BattleWorld& world) {
     auto& stage = world.stage;
     auto& enemies = world.enemies;
     auto& projectiles = world.projectiles;
-    const auto& bg = world.background.reals;
+    const auto& bg = world.background;
     const auto time = signedWord(stage.frame);
     if (stage.frame == 1) {
         stage.reals[0] = fp::bits(-angle::halfPi);
@@ -239,9 +238,9 @@ void secondHalf(BattleWorld& world) {
                     const auto angle =
                         m.store(m.add(m.mul(m.integer(i), m.constant(2.0943951023932)), m.load(stage.reals[0])));
                     const auto cosine = trig::cosine(angle);
-                    e->position.x = m.store(m.add(m.mul(cosine, m.constant(32.0)), m.load(bg[5])));
+                    e->position.x = m.store(m.add(m.mul(cosine, m.constant(32.0)), m.load(bg.center.x)));
                     const auto sine = trig::sine(angle);
-                    e->position.y = m.store(m.add(m.mul(sine, m.constant(32.0)), m.load(bg[6])));
+                    e->position.y = m.store(m.add(m.mul(sine, m.constant(32.0)), m.load(bg.center.y)));
                     const auto xCosine = trig::cosine(angle);
                     e->parameters.values[0] = m.store(m.mul(xCosine, m.constant(1.9)));
                     const auto ySine = trig::sine(angle);
@@ -255,9 +254,9 @@ void secondHalf(BattleWorld& world) {
                 e->parameters.values[0] = stage.reals[2];
                 e->parameters.values[1] = fp::bits(420.0);
                 const auto cosine = trig::cosine(e->parameters.values[0]);
-                e->position.x = m.store(m.add(m.mul(cosine, m.load(e->parameters.values[1])), m.load(bg[5])));
+                e->position.x = m.store(m.add(m.mul(cosine, m.load(e->parameters.values[1])), m.load(bg.center.x)));
                 const auto sine = trig::sine(e->parameters.values[0]);
-                e->position.y = m.store(m.add(m.mul(sine, m.load(e->parameters.values[1])), m.load(bg[6])));
+                e->position.y = m.store(m.add(m.mul(sine, m.load(e->parameters.values[1])), m.load(bg.center.y)));
                 e->age = stage.frame;
             }
             stage.reals[2] = m.store(m.sub(m.load(stage.reals[2]), m.constant(0.5)));

@@ -20,12 +20,12 @@ constexpr Nonspell third{{0, 0, 255}, 140, 50, 6500, {70, 50, 40, 30}, {6, 8, 9,
 
 struct Boss final : BossScript {
     using BossScript::BossScript;
-    decltype(BackgroundState::reals)& bg = world.background.reals;
+    BackgroundState& bg = world.background;
     const Stage5Attack route = stage.phase<Stage5Attack>();
 
     void trackBoss() {
-        bg[5] = enemy().position.x;
-        bg[6] = enemy().position.y;
+        bg.center.x = enemy().position.x;
+        bg.center.y = enemy().position.y;
     }
 
     void move(double x, double y, double divisor) {
@@ -114,8 +114,8 @@ struct Boss final : BossScript {
         if (stage.frame == 1) {
             boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
             enemy().behavior = EnemyBehavior::FollowVortex;
-            enemy().position.x = bg[5];
-            enemy().position.y = bg[6];
+            enemy().position.x = bg.center.x;
+            enemy().position.y = bg.center.y;
             enemy().parameters.counters[0] = 0;
             world.boss.actor.opacity = 0;
         } else if (stage.frame == 200)
@@ -206,9 +206,7 @@ struct Boss final : BossScript {
     }
 
     void tint(double red, double green, double blue) {
-        bg[10] = fp::bits(red);
-        bg[11] = fp::bits(green);
-        bg[12] = fp::bits(blue);
+        bg.spellTint = {fp::bits(red), fp::bits(green), fp::bits(blue)};
     }
 
     void waitForEntry(unsigned count, unsigned hint, unsigned hintFrame = 400) {
@@ -594,9 +592,7 @@ struct Boss final : BossScript {
                 if (state < 2 && signedWord(enemy().hp) <= (state == 0 ? 14000 : 7000)) {
                     stage.integers[0] = state + 1;
                     radiusSpeed = 0;
-                    bg[10] = state == 0 ? 0 : fp::bits(1.0);
-                    bg[11] = state == 0 ? fp::bits(1.0) : 0;
-                    bg[12] = 0;
+                    bg.spellTint = {state == 0 ? 0 : fp::bits(1.0), state == 0 ? fp::bits(1.0) : 0, 0};
                     projectiles.sounds.raise(SoundCue::Bubble);
                 }
             }
@@ -679,9 +675,7 @@ struct Boss final : BossScript {
             }
             braking = fp::bits(0.99);
             if (state == 1) {
-                bg[10] = 0;
-                bg[11] = fp::bits(1.0);
-                bg[12] = 0;
+                bg.spellTint = {0, fp::bits(1.0), 0};
                 projectiles.sounds.raise(SoundCue::Bubble);
             }
         } else if (!greater(math.sub(math.load(turnLimit), math.constant(angle::halfPi)), math.load(rotation)))
@@ -720,9 +714,7 @@ struct Boss final : BossScript {
             rotation = 0;
             rotationSpeed = 0;
             speedLimit = rankedBits({{fp::bits(0.025), fp::bits(0.025), fp::bits(0.027), fp::bits(0.031), 0, 0}});
-            bg[10] = fp::bits(1.0);
-            bg[11] = 0;
-            bg[12] = 0;
+            bg.spellTint = {fp::bits(1.0), 0, 0};
             projectiles.sounds.raise(SoundCue::Bubble);
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);

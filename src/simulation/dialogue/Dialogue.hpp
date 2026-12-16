@@ -66,7 +66,7 @@ inline void update(BattleActions& actions, BattleInput& input) {
     show(state, line);
     if (line.cue == Cue::Bubble) {
         const auto number = f.line;
-        if (markBubbleContacts(projectiles, player, precision) != 0) {
+        if (markBubbleContacts(projectiles, player, precision)) {
             f.speaker = 3;
             f.line = 0;
         }

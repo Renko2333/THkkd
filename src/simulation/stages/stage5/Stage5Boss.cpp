@@ -201,16 +201,14 @@ struct Boss final : BossScript {
         bubble.radius = fp::bits(800.0);
         bubble.targetRadius = target;
         bubble.color = {fp::bits(red), fp::bits(green), fp::bits(blue)};
-        bubble.behavior = behavior;
-        bubble.touching = 0;
-        bubble.phase = BubblePhase::Forming;
+        bubble.form(behavior);
     }
 
     void tint(double red, double green, double blue) {
         bg.spellTint = {fp::bits(red), fp::bits(green), fp::bits(blue)};
     }
 
-    void waitForEntry(unsigned count, unsigned hint, unsigned hintFrame = 400) {
+    void waitForEntry(Stage5Attack attack, unsigned count, unsigned hint, unsigned hintFrame = 400) {
         auto& circle = projectiles.bubbles[0];
         const auto margin =
             math.sub(math.add(math.load(circle.targetRadius), math.constant(1.0)), math.load(circle.radius));
@@ -219,10 +217,10 @@ struct Boss final : BossScript {
             if (stage.frame == hintFrame) actions.startDialogue(hint);
             return;
         }
-        stage.advancePhase();
-        switch (route) {
-        case Stage5Attack::WaterDanceBubble: tint(1.0, 0.4, 0.2); break;
-        case Stage5Attack::SeasonalDanceBubble:
+        stage.enter(attack);
+        switch (attack) {
+        case Stage5Attack::WaterDance: tint(1.0, 0.4, 0.2); break;
+        case Stage5Attack::SeasonalDance:
             switch (stage.difficulty) {
             case 0: tint(0.2, 0.8, 0.2); break;
             case 1: tint(0.3, 0.3, 0.0); break;
@@ -230,7 +228,7 @@ struct Boss final : BossScript {
             default: tint(0.4, 0.4, 0.8); break;
             }
             break;
-        case Stage5Attack::CiderBubbles:
+        case Stage5Attack::Cider:
             if (stage.difficulty == 0)
                 tint(0.5, 0.7, 0.0);
             else if (stage.difficulty <= 2)
@@ -242,8 +240,7 @@ struct Boss final : BossScript {
         }
         for (unsigned i = 0; i < count; ++i) {
             auto& bubble = projectiles.bubbles[i];
-            bubble.phase = BubblePhase::Active;
-            bubble.radius = circle.targetRadius;
+            bubble.activate(circle.targetRadius);
         }
     }
     void waterDanceBubble() {
@@ -256,7 +253,7 @@ struct Boss final : BossScript {
             showBubble({fp::bits(192.0), fp::bits(284.0)}, radius, BubbleBehavior::Tracking, 0.5, 1.0, 1.0);
             castPose();
         }
-        waitForEntry(1, 20);
+        waitForEntry(Stage5Attack::WaterDance, 1, 20);
     }
     void seasonalDanceBubble() {
         prepareBubble();
@@ -299,7 +296,7 @@ struct Boss final : BossScript {
             }
             castPose();
         }
-        waitForEntry(1, 21);
+        waitForEntry(Stage5Attack::SeasonalDance, 1, 21);
     }
     void ciderBubbles() {
         prepareBubble();
@@ -316,10 +313,8 @@ struct Boss final : BossScript {
                     item.position.y = math.store(math.integer(row * 82u + 64u));
                     item.radius = fp::bits(800.0);
                     item.targetRadius = math.store(math.integer(signedWord(stage.difficulty) <= 1 ? 60u : 52u));
-                    item.behavior = BubbleBehavior::Cider;
-                    item.touching = 0;
-                    item.phase = BubblePhase::Forming;
-                    item.values[0] = math.store(math.integer(row * 82u + 64u));
+                    item.form(BubbleBehavior::Cider);
+                    item.ciderTargetY() = math.store(math.integer(row * 82u + 64u));
                     item.color[0] =
                         row % 2 ? rankedBits({{fp::bits(0.7), fp::bits(1.0), fp::bits(1.0), fp::bits(0.8), 0, 0}})
                                 : fp::bits(1.0);
@@ -334,7 +329,7 @@ struct Boss final : BossScript {
             projectiles.sounds.raise(SoundCue::Bubble);
             castPose();
         }
-        waitForEntry(16, 22);
+        waitForEntry(Stage5Attack::Cider, 16, 22);
     }
     void kaguraBubbles() {
         prepareBubble();
@@ -346,18 +341,16 @@ struct Boss final : BossScript {
             for (std::uint32_t i = 0; i <= 7; ++i) {
                 auto& item = projectiles.bubbles[i];
                 item.active = 1;
-                item.values[0] = math.store(math.add(math.mul(math.integer(i), math.constant(angle::quarterPi)),
-                                                     math.constant(-angle::halfPi)));
-                auto cosine = trig::cosine(item.values[0]);
+                item.kaguraAngle() = math.store(math.add(math.mul(math.integer(i), math.constant(angle::quarterPi)),
+                                                         math.constant(-angle::halfPi)));
+                auto cosine = trig::cosine(item.kaguraAngle());
                 item.position.x =
                     math.store(math.add(math.mul(cosine, math.constant(150.0)), math.constant(192.0)));
-                auto sine = trig::sine(item.values[0]);
+                auto sine = trig::sine(item.kaguraAngle());
                 item.position.y = math.store(math.add(math.mul(sine, math.constant(150.0)), math.constant(224.0)));
                 item.radius = fp::bits(800.0);
                 item.targetRadius = fp::bits(48.0);
-                item.behavior = BubbleBehavior::Fixed;
-                item.touching = 0;
-                item.phase = BubblePhase::Forming;
+                item.form(BubbleBehavior::Fixed);
                 item.color[0] = fp::bits(1.0);
                 item.color[1] = fp::bits(1.0);
                 item.color[2] = fp::bits(1.0);
@@ -365,7 +358,7 @@ struct Boss final : BossScript {
             projectiles.sounds.raise(SoundCue::Bubble);
             castPose();
         }
-        if (signedFrame() >= 180) waitForEntry(8, 23, 500);
+        if (signedFrame() >= 180) waitForEntry(Stage5Attack::Kagura, 8, 23, 500);
     }
     void waterDance() {
         if (stage.frame == 1) {
@@ -578,10 +571,10 @@ struct Boss final : BossScript {
                 const auto radius = math.store(math.mul(cosine, math.constant(150.0)));
                 for (unsigned i = 0; i < 8; ++i) {
                     auto& item = projectiles.bubbles[i];
-                    auto a = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
+                    auto a = math.store(math.add(math.load(item.kaguraAngle()), math.load(rotation)));
                     auto co = trig::cosine(a);
                     item.position.x = math.store(math.add(math.mul(co, math.load(radius)), math.constant(192.0)));
-                    a = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
+                    a = math.store(math.add(math.load(item.kaguraAngle()), math.load(rotation)));
                     auto si = trig::sine(a);
                     item.position.y = math.store(math.add(math.mul(si, math.load(radius)), math.constant(224.0)));
                     auto absolute = magnitudeBits(radius);
@@ -683,7 +676,7 @@ struct Boss final : BossScript {
             decelerate();
         for (unsigned i = 0; i < 8; ++i) {
             auto& item = projectiles.bubbles[i];
-            const auto angle = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
+            const auto angle = math.store(math.add(math.load(item.kaguraAngle()), math.load(rotation)));
             if (state == 0) {
                 auto sine = trig::sine(angle);
                 item.position.y = math.store(math.add(math.mul(sine, math.constant(150.0)), math.constant(224.0)));
@@ -731,11 +724,11 @@ struct Boss final : BossScript {
         }
         for (unsigned i = 0; i < 8; ++i) {
             auto& item = projectiles.bubbles[i];
-            auto angle =
-                math.store(math.add(math.div(math.load(rotation), math.constant(2.0)), math.load(item.values[0])));
+            auto angle = math.store(
+                math.add(math.div(math.load(rotation), math.constant(2.0)), math.load(item.kaguraAngle())));
             auto cosine = trig::cosine(angle);
             item.position.x = math.store(math.add(math.mul(cosine, math.load(orbitRadius)), math.constant(192.0)));
-            angle = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
+            angle = math.store(math.add(math.load(item.kaguraAngle()), math.load(rotation)));
             auto sine = trig::sine(angle);
             item.position.y = math.store(math.add(math.mul(sine, math.load(orbitRadius)), math.constant(224.0)));
             item.radius = bubbleRadius;
@@ -758,10 +751,10 @@ struct Boss final : BossScript {
         }
         for (unsigned i = 0; i < 8; ++i) {
             auto& item = projectiles.bubbles[i];
-            auto angle = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
+            auto angle = math.store(math.add(math.load(item.kaguraAngle()), math.load(rotation)));
             auto cosine = trig::cosine(angle);
             item.position.x = math.store(math.add(math.mul(cosine, math.load(orbitRadius)), math.constant(192.0)));
-            angle = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
+            angle = math.store(math.add(math.load(item.kaguraAngle()), math.load(rotation)));
             auto sine = trig::sine(angle);
             item.position.y = math.store(math.add(math.mul(sine, math.load(orbitRadius)), math.constant(224.0)));
             item.radius = bubbleRadius;

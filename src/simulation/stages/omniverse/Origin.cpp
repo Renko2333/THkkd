@@ -23,9 +23,7 @@ void Challenges::origin() {
             b.color[0] = marisa ? fp::bits(0.3) : fp::bits(1.0);
             b.color[1] = fp::bits(marisa ? 0.5 : 0.3);
             b.color[2] = marisa ? fp::bits(1.0) : fp::bits(0.3);
-            b.behavior = marisa ? BubbleBehavior::Tree : BubbleBehavior::Fixed;
-            b.touching = 0;
-            b.phase = BubblePhase::Forming;
+            b.form(marisa ? BubbleBehavior::Tree : BubbleBehavior::Fixed);
             enemy().startPose(BossPose::Cast);
         } else if (stage.frame == 140)
             actions.beginBossEffect();

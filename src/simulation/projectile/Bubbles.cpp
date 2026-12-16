@@ -116,9 +116,11 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
         if (bubble.phase == BubblePhase::Forming)
             approach(bubble.targetRadius, 20.0);
         else if (bubble.phase == BubblePhase::Active)
-            bubble.position.y = easeToward(bubble.position.y, bubble.values[0], fp::bits(80.0), math.precision);
+            bubble.position.y =
+                easeToward(bubble.position.y, bubble.ciderTargetY(), fp::bits(80.0), math.precision);
         else if (bubble.phase == BubblePhase::Burst) {
-            bubble.position.y = easeToward(bubble.position.y, bubble.values[0], fp::bits(80.0), math.precision);
+            bubble.position.y =
+                easeToward(bubble.position.y, bubble.ciderTargetY(), fp::bits(80.0), math.precision);
             bubble.radius = math.store(math.mul(math.load(bubble.radius), math.constant(0.9)));
             if (fp::real(bubble.radius) <= .8) {
                 const auto count = selectRank<std::uint32_t>(stage.difficulty, {{2, 3, 3, 4, 0, 0}});
@@ -149,7 +151,7 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
                 }
                 bubble.position.y = fp::bits(698.0);
                 bubble.phase = BubblePhase::Active;
-                bubble.values[0] = fp::bits(392.0);
+                bubble.ciderTargetY() = fp::bits(392.0);
                 bubble.radius = bubble.targetRadius;
             }
         } else if (bubble.phase == BubblePhase::Clearing)
@@ -238,12 +240,13 @@ void extraBubble(Bubble& bubble, const PlayerState& player, Bubble& zero) {
         const auto dx = math.store(math.sub(math.load(player.position.x), math.load(bubble.position.x))),
                    dy = math.store(math.sub(math.load(player.position.y), math.load(bubble.position.y)));
         const auto angle = math.store(trig::atan2(dy, dx));
-        if (fp::real(bubble.values[0]) < 0.01)
-            bubble.values[0] = math.store(math.add(math.load(bubble.values[0]), math.constant(1e-06)));
+        if (fp::real(bubble.braneAttraction()) < 0.01)
+            bubble.braneAttraction() =
+                math.store(math.add(math.load(bubble.braneAttraction()), math.constant(1e-06)));
         auto distance = finite_square_root(
             math.store(math.add(math.mul(math.load(dx), math.load(dx)), math.mul(math.load(dy), math.load(dy)))),
             math.precision);
-        const auto speed = math.store(math.mul(distance, math.load(bubble.values[0])));
+        const auto speed = math.store(math.mul(distance, math.load(bubble.braneAttraction())));
         auto trig = trig::cosine(angle);
         bubble.position.x = math.store(math.add(math.mul(trig, math.load(speed)), math.load(bubble.position.x)));
         trig = trig::sine(angle);
@@ -251,12 +254,12 @@ void extraBubble(Bubble& bubble, const PlayerState& player, Bubble& zero) {
         return;
     }
     if (bubble.behavior == BubbleBehavior::Danse) {
-        if (bubble.counters[0] == 0) {
+        if (bubble.pulseTicks() == 0) {
             bubble.radius = easeToward(bubble.radius, bubble.targetRadius, fp::bits(30.0), math.precision);
             return;
         }
-        bubble.counters[0] = bubble.counters[0] - 1;
-        if (bubble.counters[0] == 0) {
+        bubble.pulseTicks() = bubble.pulseTicks() - 1;
+        if (bubble.pulseTicks() == 0) {
             bubble.color[0] = fp::bits(0.5);
             bubble.color[1] = fp::bits(0.5);
             bubble.color[2] = fp::bits(0.5);
@@ -264,24 +267,27 @@ void extraBubble(Bubble& bubble, const PlayerState& player, Bubble& zero) {
         bubble.radius = easeToward(bubble.radius, fp::bits(80.0), fp::bits(10.0), math.precision);
         return;
     }
-    auto trig = trig::cosine(bubble.values[0]);
-    bubble.position.x = math.store(math.add(math.mul(trig, math.load(bubble.values[1])), math.constant(192.0)));
-    trig = trig::sine(bubble.values[0]);
-    bubble.position.y =
-        math.store(math.add(math.mul(trig, math.load(bubble.values[1])),
-                            math.constant(bubble.behavior == BubbleBehavior::CosmicDance ? 90.0 : 224.0)));
+    const auto place = [&](auto path, double centerY) {
+        auto value = trig::cosine(path.angle);
+        bubble.position.x = math.store(math.add(math.mul(value, math.load(path.distance)), math.constant(192.0)));
+        value = trig::sine(path.angle);
+        bubble.position.y = math.store(math.add(math.mul(value, math.load(path.distance)), math.constant(centerY)));
+    };
     if (bubble.behavior == BubbleBehavior::CosmicDance) {
-        bubble.values[0] = math.store(math.add(math.mul(math.load(bubble.values[2]), math.load(zero.values[3])),
-                                               math.load(bubble.values[0])));
-        if (fp::real(zero.values[3]) < 1.)
-            zero.values[3] = math.store(math.add(math.load(zero.values[3]), math.constant(0.001)));
+        auto path = bubble.cosmic();
+        place(path, 90.0);
+        auto& gain = zero.cosmic().acceleration;
+        path.angle = math.store(math.add(math.mul(math.load(path.step), math.load(gain)), math.load(path.angle)));
+        if (fp::real(gain) < 1.) gain = math.store(math.add(math.load(gain), math.constant(0.001)));
     } else {
-        const auto divisor = bubble.values[4], target = bubble.values[2];
-        bubble.values[0] = easeToward(bubble.values[0], target, divisor, math.precision);
-        const auto radial_divisor = bubble.values[5], radius = bubble.values[3];
-        bubble.values[1] = easeToward(bubble.values[1], radius, radial_divisor, math.precision);
-        bubble.values[4] = easeToward(bubble.values[4], fp::bits(40.0), fp::bits(40.0), math.precision);
-        bubble.values[5] = easeToward(bubble.values[5], fp::bits(40.0), fp::bits(40.0), math.precision);
+        auto path = bubble.rebirth();
+        place(path, 224.0);
+        const auto divisor = path.angleDivisor, target = path.targetAngle;
+        path.angle = easeToward(path.angle, target, divisor, math.precision);
+        const auto radial_divisor = path.distanceDivisor, radius = path.targetDistance;
+        path.distance = easeToward(path.distance, radius, radial_divisor, math.precision);
+        path.angleDivisor = easeToward(path.angleDivisor, fp::bits(40.0), fp::bits(40.0), math.precision);
+        path.distanceDivisor = easeToward(path.distanceDivisor, fp::bits(40.0), fp::bits(40.0), math.precision);
     }
 }
 

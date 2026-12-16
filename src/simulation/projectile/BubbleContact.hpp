@@ -4,16 +4,15 @@
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 namespace kaikeidou {
-inline std::uint32_t markBubbleContacts(ProjectilePools& pools, const PlayerState& player, unsigned precision) {
+inline bool markBubbleContacts(ProjectilePools& pools, const PlayerState& player, unsigned precision) {
     using namespace binary_float;
-    std::uint32_t count = 0;
+    bool touched = false;
     const auto subtract = [&](std::uint64_t a, std::uint64_t b) {
         auto right = binary64(b);
         right.negative = !right.negative;
         return to_binary64(add(binary64(a), right, precision));
     };
-    for (std::size_t i = 0; i < 32; ++i) {
-        auto& circle = pools.bubbles[i];
+    for (auto& circle : pools.bubbles) {
         if (circle.active != 1) continue;
         const auto dx = subtract(player.position.x, circle.position.x);
         const auto dy = subtract(player.position.y, circle.position.y);
@@ -22,9 +21,9 @@ inline std::uint32_t markBubbleContacts(ProjectilePools& pools, const PlayerStat
         const auto distance = to_binary64(finite_square_root(square, precision));
         if (fp::real(circle.radius) > fp::real(distance)) {
             circle.touching = 1;
-            ++count;
+            touched = true;
         }
     }
-    return count;
+    return touched;
 }
 }

@@ -366,35 +366,36 @@ void ExtraBoss::rebirthDance() {
         projectiles.sounds.raise(SoundCue::Bubble);
         for (unsigned i = 0; i < 6; ++i) {
             for (unsigned j = first; j <= last; ++j)
-                projectiles.bubbles[i * 4u + j].values[3] = fp::bits(radius);
+                projectiles.bubbles[i * 4u + j].rebirth().targetDistance = fp::bits(radius);
             for (unsigned j = first; j <= last; ++j)
-                projectiles.bubbles[i * 4u + j].values[5] = fp::bits(100.0);
+                projectiles.bubbles[i * 4u + j].rebirth().distanceDivisor = fp::bits(100.0);
         }
     };
     const auto turn_one = [&](unsigned j, bool subtract, double angle, double rate) {
         projectiles.sounds.raise(SoundCue::Bubble);
         for (unsigned i = 0; i < 6; ++i) {
-            auto& s = projectiles.bubbles[i * 4u + j];
-            s.values[2] = math.store(subtract ? math.sub(math.load(s.values[2]), math.constant(angle))
-                                              : math.add(math.load(s.values[2]), math.constant(angle)));
-            s.values[4] = fp::bits(rate);
+            auto path = projectiles.bubbles[i * 4u + j].rebirth();
+            path.targetAngle = math.store(subtract ? math.sub(math.load(path.targetAngle), math.constant(angle))
+                                                   : math.add(math.load(path.targetAngle), math.constant(angle)));
+            path.angleDivisor = fp::bits(rate);
         }
     };
     const auto turn_pair = [&](unsigned j, bool subtract, double angle) {
         projectiles.sounds.raise(SoundCue::Bubble);
         for (unsigned i = 0; i < 6; ++i) {
             for (unsigned k = 0; k < 2; ++k) {
-                auto& s = projectiles.bubbles[i * 4u + j + k * 2u];
-                s.values[2] = math.store(subtract ? math.sub(math.load(s.values[2]), math.constant(angle))
-                                                  : math.add(math.load(s.values[2]), math.constant(angle)));
+                auto path = projectiles.bubbles[i * 4u + j + k * 2u].rebirth();
+                path.targetAngle =
+                    math.store(subtract ? math.sub(math.load(path.targetAngle), math.constant(angle))
+                                        : math.add(math.load(path.targetAngle), math.constant(angle)));
             }
-            projectiles.bubbles[i * 4u + j].values[4] = fp::bits(540.0);
-            projectiles.bubbles[i * 4u + j + 2u].values[4] = fp::bits(540.0);
+            projectiles.bubbles[i * 4u + j].rebirth().angleDivisor = fp::bits(540.0);
+            projectiles.bubbles[i * 4u + j + 2u].rebirth().angleDivisor = fp::bits(540.0);
         }
     };
     const auto emit = [&](unsigned i, double speed) {
         auto& s = projectiles.bubbles[i];
-        const auto angle = s.values[0], y = enemy().position.y, x = enemy().position.x;
+        const auto angle = s.rebirth().angle, y = enemy().position.y, x = enemy().position.x;
         const auto blue = colorInteger(math.mul(math.load(s.color[2]), math.constant(254.0)));
         const auto green = colorInteger(math.mul(math.load(s.color[1]), math.constant(254.0)));
         const auto red = colorInteger(math.mul(math.load(s.color[0]), math.constant(254.0)));

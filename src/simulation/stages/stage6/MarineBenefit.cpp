@@ -141,17 +141,10 @@ public:
             circle.color[0] = fp::bits(1.0);
             circle.color[1] = fp::bits(1.0);
             circle.color[2] = fp::bits(1.0);
-            circle.behavior = BubbleBehavior::MarineBenefit;
-            circle.touching = 0;
-            circle.phase = BubblePhase::Forming;
+            circle.form(BubbleBehavior::MarineBenefit);
             castPose();
         }
-        if (greater(math.add(math.load(circle.targetRadius), math.constant(1.0)), math.load(circle.radius)) &&
-            markBubbleContacts(projectiles, world.player, battleBits)) {
-            stage.advancePhase();
-            circle.phase = BubblePhase::Active;
-            circle.radius = circle.targetRadius;
-        }
+        waitForBubble(Stage6Attack::MarineBenefit);
     }
 
     void step() {

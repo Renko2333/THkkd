@@ -54,19 +54,12 @@ void ExtraBoss::physicsBubble() {
         s.color[0] = fp::bits(1.0);
         s.color[1] = who == 0 ? fp::bits(0.6) : fp::bits(1.0);
         s.color[2] = fp::bits(1.0);
-        s.behavior = who == 0   ? BubbleBehavior::BraneEntry
-                     : who == 1 ? BubbleBehavior::EggEntry
-                                : BubbleBehavior::ColdEquations;
-        s.touching = 0;
-        s.phase = BubblePhase::Forming;
+        s.form(who == 0   ? BubbleBehavior::BraneEntry
+               : who == 1 ? BubbleBehavior::EggEntry
+                          : BubbleBehavior::ColdEquations);
         castPose();
     }
-    if (compare(math.add(math.load(s.targetRadius), math.constant(1.0)), math.load(s.radius)) > 0 &&
-        markBubbleContacts(projectiles, world.player, math.precision)) {
-        stage.advancePhase();
-        s.phase = BubblePhase::Active;
-        s.radius = s.targetRadius;
-    }
+    waitForBubble(ExtraAttack::Physics);
 }
 
 void ExtraBoss::physics() {
@@ -97,22 +90,21 @@ void ExtraBoss::danceBubbles() {
         auto& s = projectiles.bubbles[1];
         s.active = 1;
         projectiles.sounds.raise(SoundCue::Bubble);
-        s.values[0] = fp::bits(1.2566370614359201);
-        s.values[1] = fp::bits(280.0);
-        s.values[2] = fp::bits(0.0062);
-        s.values[3] = 0;
-        auto value = trig::cosine(s.values[0]);
-        s.position.x = math.store(math.add(math.mul(value, math.load(s.values[1])), math.constant(192.0)));
-        value = trig::sine(s.values[0]);
-        s.position.y = math.store(math.add(math.mul(value, math.load(s.values[1])), math.constant(90.0)));
+        auto orbit = s.cosmic();
+        orbit.angle = fp::bits(1.2566370614359201);
+        orbit.distance = fp::bits(280.0);
+        orbit.step = fp::bits(0.0062);
+        orbit.acceleration = 0;
+        auto value = trig::cosine(orbit.angle);
+        s.position.x = math.store(math.add(math.mul(value, math.load(orbit.distance)), math.constant(192.0)));
+        value = trig::sine(orbit.angle);
+        s.position.y = math.store(math.add(math.mul(value, math.load(orbit.distance)), math.constant(90.0)));
         s.radius = fp::bits(800.0);
         s.targetRadius = fp::bits(80.0);
         s.color[0] = fp::bits(0.9);
         s.color[1] = fp::bits(0.2);
         s.color[2] = fp::bits(0.7);
-        s.behavior = BubbleBehavior::CosmicDance;
-        s.touching = 0;
-        s.phase = BubblePhase::Forming;
+        s.form(BubbleBehavior::CosmicDance);
         castPose();
     } else if (who == 1 && signedFrame() >= 60 && signedFrame() <= 210 && signedRemainder(stage.frame, 10) == 0) {
         const auto index = stage.frame / 10u - 6u;
@@ -130,10 +122,8 @@ void ExtraBoss::danceBubbles() {
         s.color[0] = fp::bits(0.5);
         s.color[1] = fp::bits(0.5);
         s.color[2] = fp::bits(0.5);
-        s.behavior = BubbleBehavior::Danse;
-        s.touching = 0;
-        s.phase = BubblePhase::Forming;
-        s.counters[0] = 0;
+        s.form(BubbleBehavior::Danse);
+        s.pulseTicks() = 0;
         if (stage.frame == 60) castPose();
     } else if (who == 2 && signedFrame() >= 60 && signedFrame() <= 198 && signedRemainder(stage.frame, 6) == 0) {
         const auto index = stage.frame / 6u - 10u;
@@ -142,16 +132,17 @@ void ExtraBoss::danceBubbles() {
         auto& s = projectiles.bubbles[index];
         s.active = 1;
         projectiles.sounds.raise(SoundCue::Bubble);
-        s.values[0] = angle;
-        s.values[1] = fp::bits(65.0);
-        s.values[2] = s.values[0];
-        s.values[3] = s.values[1];
-        s.values[4] = fp::bits(100.0);
-        s.values[5] = fp::bits(100.0);
-        auto value = trig::cosine(s.values[0]);
-        s.position.x = math.store(math.add(math.mul(value, math.load(s.values[1])), math.constant(192.0)));
-        value = trig::sine(s.values[0]);
-        s.position.y = math.store(math.add(math.mul(value, math.load(s.values[1])), math.constant(224.0)));
+        auto orbit = s.rebirth();
+        orbit.angle = angle;
+        orbit.distance = fp::bits(65.0);
+        orbit.targetAngle = orbit.angle;
+        orbit.targetDistance = orbit.distance;
+        orbit.angleDivisor = fp::bits(100.0);
+        orbit.distanceDivisor = fp::bits(100.0);
+        auto value = trig::cosine(orbit.angle);
+        s.position.x = math.store(math.add(math.mul(value, math.load(orbit.distance)), math.constant(192.0)));
+        value = trig::sine(orbit.angle);
+        s.position.y = math.store(math.add(math.mul(value, math.load(orbit.distance)), math.constant(224.0)));
         s.radius = fp::bits(800.0);
         s.targetRadius = fp::bits(30.0);
         const auto one = math.integer(1);
@@ -181,23 +172,18 @@ void ExtraBoss::danceBubbles() {
             s.color[1] = 0;
             s.color[2] = math.store(math.sub(one, part(20)));
         }
-        s.behavior = BubbleBehavior::Rebirth;
-        s.touching = 0;
-        s.phase = BubblePhase::Forming;
+        s.form(BubbleBehavior::Rebirth);
         if (stage.frame == 60) castPose();
     }
     auto& last = projectiles.bubbles[who == 0 ? 1u : who == 1 ? 15u : 23u];
-    if ((who == 0 || signedFrame() >= (who == 1 ? 210 : 198)) &&
-        compare(math.add(math.load(last.targetRadius), math.constant(1.0)), math.load(last.radius)) > 0 &&
-        markBubbleContacts(projectiles, world.player, math.precision)) {
-        stage.advancePhase();
+    if ((who == 0 || signedFrame() >= (who == 1 ? 210 : 198)) && enteredBubble(last)) {
+        stage.enter(ExtraAttack::Dance);
         if (who == 0)
             projectiles.bubbles[0].radius = projectiles.bubbles[0].targetRadius;
         else
             for (unsigned i = 0; i < (who == 1 ? 16u : 24u); ++i) {
                 auto& s = projectiles.bubbles[i];
-                s.phase = BubblePhase::Active;
-                s.radius = s.targetRadius;
+                s.activate();
             }
     }
 }

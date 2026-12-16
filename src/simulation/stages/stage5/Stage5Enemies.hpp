@@ -642,7 +642,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
             for (unsigned row = 0; row < 4; ++row)
                 for (unsigned column = 0; column < 4; ++column) {
                     auto& b = projectiles.bubbles[column + row * 4];
-                    b.values[0] = m.store(m.sub(m.load(b.values[0]), m.constant(82.0)));
+                    b.ciderTargetY() = m.store(m.sub(m.load(b.ciderTargetY()), m.constant(82.0)));
                 }
             if (signedWord(stage.difficulty) < 1) return;
             for (unsigned i = 0; i < 3; ++i) {
@@ -657,9 +657,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
                 b.position.y = fp::bits(418.0);
                 b.radius = 0;
                 b.targetRadius = fp::bits(48.0);
-                b.behavior = BubbleBehavior::CiderBurst;
-                b.touching = 0;
-                b.phase = BubblePhase::Forming;
+                b.form(BubbleBehavior::CiderBurst);
                 b.color[0] = fp::bits(0.9);
                 b.color[1] = fp::bits(0.9);
                 b.color[2] = fp::bits(0.9);

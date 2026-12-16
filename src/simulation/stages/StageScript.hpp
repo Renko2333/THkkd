@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/projectile/BubbleContact.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -40,6 +41,18 @@ protected:
                 for (unsigned n = 0; n < counts[key]; ++n)
                     randomReal(1.0);
     }
+    bool enteredBubble(const Bubble& gate) {
+        const auto threshold = math.add(math.load(gate.targetRadius), math.constant(1.0));
+        return binary_float::greater(threshold, math.load(gate.radius)) &&
+               markBubbleContacts(projectiles, world.player, battleBits);
+    }
+    template <class Phase> void waitForBubble(Phase attack) {
+        auto& gate = projectiles.bubbles.front();
+        if (!enteredBubble(gate)) return;
+        stage.enter(attack);
+        gate.activate();
+    }
+
     void emit(const ProjectileEmission& pattern) {
         emit_projectiles(projectiles, pattern, world.player, stage, world.random, battlePrecision);
     }

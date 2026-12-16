@@ -230,20 +230,12 @@ struct Waves final : StageScript {
                 s.color[0] = fp::bits(1.0);
                 s.color[1] = fp::bits(1.0);
                 s.color[2] = fp::bits(1.0);
-                s.behavior = BubbleBehavior::SilentSiren;
-                s.touching = 0;
-                s.phase = BubblePhase::Forming;
-                s.values[0] = fp::bits(30.0);
+                s.form(BubbleBehavior::SilentSiren);
+                s.sirenInterval() = fp::bits(30.0);
                 enemy().startPose(BossPose::Cast);
                 world.boss.clock.guard = BossGuard::IgnoreHits;
             }
-            if (binary_float::compare(math.add(math.load(s.targetRadius), math.constant(1.0)),
-                                      math.load(s.radius)) > 0 &&
-                markBubbleContacts(projectiles, world.player, math.precision)) {
-                stage.advancePhase();
-                s.phase = BubblePhase::Active;
-                s.radius = s.targetRadius;
-            }
+            waitForBubble(Stage6Midboss::SilentSiren);
             break;
         }
         case Stage6Midboss::SilentSiren:
@@ -293,9 +285,7 @@ struct Waves final : StageScript {
                         s.color[0] = stage.reals[0];
                         s.color[1] = stage.reals[1];
                         s.color[2] = stage.reals[2];
-                        s.behavior = BubbleBehavior::SirenPulse;
-                        s.touching = 0;
-                        s.phase = BubblePhase::Forming;
+                        s.form(BubbleBehavior::SirenPulse);
                         break;
                     }
             if (!signedRemainder(stage.frame, stage.integers[1])) {

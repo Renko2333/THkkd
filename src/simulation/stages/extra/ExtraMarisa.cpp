@@ -536,7 +536,7 @@ void ExtraBoss::danseMacabre() {
         for (unsigned i = 0; i < 16; ++i)
             if (static_cast<std::int64_t>(i) == signedRemainder(stage.integers[0], 16)) {
                 auto& s = projectiles.bubbles[i];
-                s.counters[0] = 100;
+                s.pulseTicks() = 100;
                 s.color[0] = fp::bits(1.0);
                 s.color[1] = fp::bits(1.0);
                 s.color[2] = fp::bits(1.0);

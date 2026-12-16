@@ -225,7 +225,7 @@ void ExtraBoss::brane() {
         target(224.0, 20.0);
     else if (stage.frame == 220) {
         s.behavior = BubbleBehavior::Brane;
-        s.values[0] = 0;
+        s.braneAttraction() = 0;
         for (unsigned i = 1; i <= 9; ++i)
             for (unsigned j = 0; j <= 9; ++j) {
                 const auto slot = allocate_projectile(
@@ -404,22 +404,21 @@ void ExtraBoss::cosmicDance() {
         const auto initialize = [&](unsigned i, bool outer) {
             auto& s = projectiles.bubbles[i];
             s.active = 1;
-            s.values[0] = math.store(math.mul(math.integer(i), math.constant(1.2566370614359201)));
-            s.values[1] = fp::bits(outer ? 145.0 : 280.0);
-            s.values[2] = fp::bits(outer ? -0.0048 : 0.0062);
-            s.values[3] = 0;
-            auto value = trig::cosine(s.values[0]);
-            s.position.x = math.store(math.add(math.mul(value, math.load(s.values[1])), math.constant(192.0)));
-            value = trig::sine(s.values[0]);
-            s.position.y = math.store(math.add(math.mul(value, math.load(s.values[1])), math.constant(90.0)));
+            auto orbit = s.cosmic();
+            orbit.angle = math.store(math.mul(math.integer(i), math.constant(1.2566370614359201)));
+            orbit.distance = fp::bits(outer ? 145.0 : 280.0);
+            orbit.step = fp::bits(outer ? -0.0048 : 0.0062);
+            orbit.acceleration = 0;
+            auto value = trig::cosine(orbit.angle);
+            s.position.x = math.store(math.add(math.mul(value, math.load(orbit.distance)), math.constant(192.0)));
+            value = trig::sine(orbit.angle);
+            s.position.y = math.store(math.add(math.mul(value, math.load(orbit.distance)), math.constant(90.0)));
             s.radius = 0;
             s.targetRadius = fp::bits(80.0);
             s.color[0] = fp::bits(0.9);
             s.color[1] = fp::bits(0.2);
             s.color[2] = fp::bits(0.7);
-            s.behavior = BubbleBehavior::CosmicDance;
-            s.touching = 0;
-            s.phase = BubblePhase::Forming;
+            s.form(BubbleBehavior::CosmicDance);
         };
         for (unsigned i = 0; i <= 4; ++i)
             if (i != 1) initialize(i, false);
@@ -433,11 +432,9 @@ void ExtraBoss::cosmicDance() {
     } else if (stage.frame == 280) {
         for (unsigned i = 0; i < 5; ++i) {
             auto& a = projectiles.bubbles[i];
-            a.phase = BubblePhase::Active;
-            a.radius = a.targetRadius;
+            a.activate();
             auto& b = projectiles.bubbles[i + 10u];
-            b.phase = BubblePhase::Active;
-            b.radius = b.targetRadius;
+            b.activate();
         }
     } else if (stage.frame == 540) {
         effect(EffectKind::BossCharge, {{200, 0, 240}});

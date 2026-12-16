@@ -27,11 +27,19 @@ struct StageState {
     std::array<std::uint32_t, 40> integers{};
     std::array<std::uint64_t, 30> reals{};
 
-    constexpr bool challenge(Challenge id) const {
-        return index == 7 && part == static_cast<std::uint32_t>(id);
-    }
+    constexpr bool challenge(Challenge id) const { return index == 7 && part == static_cast<std::uint32_t>(id); }
     constexpr bool marineBenefit() const {
         return index == 5 && section() == StagePart::Boss && phase<Stage6Attack>() == Stage6Attack::MarineBenefit;
+    }
+    constexpr bool requiresBubble() const {
+        if (index == 4) return section() == StagePart::Boss;
+        if (index == 5)
+            return (section() == StagePart::Midboss && phase<Stage6Midboss>() == Stage6Midboss::SilentSiren) ||
+                   marineBenefit();
+        if (index == 6 && section() == StagePart::Boss)
+            return phase<ExtraAttack>() == ExtraAttack::Physics || phase<ExtraAttack>() == ExtraAttack::Dance;
+        return challenge(Challenge::Origin) && phase<ChallengePhase>() == ChallengePhase::Attack &&
+               loadout.character != 2;
     }
     constexpr bool running() const { return status == BattleStatus::Playing; }
     constexpr bool paused() const { return status == BattleStatus::Paused; }

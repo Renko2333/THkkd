@@ -1,7 +1,7 @@
 #pragma once
 #include "simulation/projectile/BulletKind.hpp"
 #include "simulation/projectile/ProjectileBehavior.hpp"
-#include "simulation/projectile/BubbleBehavior.hpp"
+#include "simulation/projectile/Bubble.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/Position.hpp"
@@ -50,18 +50,6 @@ struct Projectile {
     std::uint32_t& linkedSlot() { return animationFrame; }
     std::uint32_t& beamOrigin() { return animationFrame; }
     std::uint32_t& beamLength() { return animationTicks; }
-};
-
-struct Bubble {
-    std::uint32_t active = 0;
-    BubbleBehavior behavior = BubbleBehavior::Inactive;
-    std::uint32_t age = 0, touching = 0;
-    Position position;
-    std::uint64_t radius = 0, targetRadius = 0;
-    std::array<std::uint64_t, 3> color{};
-    BubblePhase phase = BubblePhase::Forming;
-    std::array<std::uint32_t, 9> counters{};
-    std::array<std::uint64_t, 10> values{};
 };
 
 struct ProjectilePools {

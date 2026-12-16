@@ -81,15 +81,6 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
             return;
         }
     }
-    const auto stage = state.index, part = state.part;
-    const bool special = (stage == 4 && part == 3) ||
-                         (stage == 5 && part == 1 && state.phase<Stage6Midboss>() == Stage6Midboss::SilentSiren) ||
-                         state.marineBenefit() ||
-                         (stage == 6 && part == 3 &&
-                          (state.phase<ExtraAttack>() == ExtraAttack::Physics ||
-                           state.phase<ExtraAttack>() == ExtraAttack::Dance)) ||
-                         (stage == 7 && static_cast<Challenge>(part) == Challenge::Origin &&
-                          state.phase<ChallengePhase>() == ChallengePhase::Attack && state.loadout.character != 2);
-    if (special && casting && markBubbleContacts(projectiles, player, precision) == 0) hit();
+    if (casting && state.requiresBubble() && !markBubbleContacts(projectiles, player, precision)) hit();
 }
 }

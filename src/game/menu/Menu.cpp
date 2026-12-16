@@ -312,7 +312,9 @@ void MenuController::adjust(int delta) {
     ++revision;
 }
 
-void MenuController::read_binding(std::array<std::uint8_t, 256>& keys, unsigned& buttons) {
+bool MenuController::captureBinding(const KeyboardState& keys, unsigned buttons) {
+    if (!waiting) return false;
+    auto& input = session.input();
     candidate = -1;
     if (gamepad) {
         for (unsigned i = 0; i < 15; ++i)
@@ -320,18 +322,18 @@ void MenuController::read_binding(std::array<std::uint8_t, 256>& keys, unsigned&
                 candidate = i;
                 break;
             }
-        buttons = 0;
+        input.sample(keys, 0);
     } else {
-        const auto cancel = original.keyboard[unsigned(Control::Pause)];
-        const auto back = keys[cancel];
         for (unsigned i = 1; i < keys.size(); ++i)
             if (keys[i] && !RuntimeSettings::key_name(i).empty()) {
                 candidate = i;
                 break;
             }
-        keys.fill(0);
-        keys[cancel] = back;
+        static constexpr KeyboardState released{};
+        input.sample(released, buttons);
+        if (keys[original.keyboard[unsigned(Control::Pause)]]) input.press(Control::Pause);
     }
+    return true;
 }
 
 void MenuController::enter_bind(int code) {

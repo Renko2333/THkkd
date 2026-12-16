@@ -63,7 +63,7 @@ private:
     TouchLayout::Positions before_edit_{};
     TouchControls controls_;
     std::unordered_map<std::int64_t, Drag> drags_;
-    std::array<std::uint8_t, 256> hw_keys_{};
+    kaikeidou::KeyboardState hw_keys_{};
     bool touch_enabled_ = false, replay_ = false, menu_ = true;
     kaikeidou::KeyBindings keyboard_ = kaikeidou::defaultKeys;
     kaikeidou::KeyBindings pad_ = kaikeidou::defaultButtons;

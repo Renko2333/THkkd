@@ -93,6 +93,7 @@ thkkd::TouchLayout layout;
 thkkd::TouchControls controls;
 WebBackend backend;
 GameRunner runner;
+kaikeidou::KeyboardState keyboard{};
 constexpr const char* save_root = "/savesthkkd";
 char replay_path[512]{};
 std::string transfer_result;
@@ -116,7 +117,7 @@ EMSCRIPTEN_KEEPALIVE const char* thkkd_error() { return runner.last_error().c_st
 EMSCRIPTEN_KEEPALIVE void* thkkd_alloc(unsigned size) { return std::malloc(size); }
 EMSCRIPTEN_KEEPALIVE void thkkd_free(void* p) { std::free(p); }
 EMSCRIPTEN_KEEPALIVE const RenderFrameHeader* thkkd_render_header() { return &runner.render_header(); }
-EMSCRIPTEN_KEEPALIVE std::uint8_t* thkkd_input_ptr() { return runner.direct_input().keys.data(); }
+EMSCRIPTEN_KEEPALIVE std::uint8_t* thkkd_input_ptr() { return keyboard.data(); }
 EMSCRIPTEN_KEEPALIVE void thkkd_set_graph_meta(unsigned h, unsigned id, float w, float height, float u, float v, float du, float dv, int alpha, int video) {
     runner.set_graph_meta(h, id, w, height, u, v, du, dv, alpha, video);
 }
@@ -129,6 +130,7 @@ EMSCRIPTEN_KEEPALIVE unsigned thkkd_input_scene() {
     return scene;
 }
 EMSCRIPTEN_KEEPALIVE void thkkd_input_reset() {
+    keyboard.fill(0);
     controls.clear();
     runner.reset_input();
 }
@@ -148,7 +150,7 @@ EMSCRIPTEN_KEEPALIVE void thkkd_touch_release(int id, double x, double y, double
     controls.release(id, x, y, ms, cancel != 0);
 }
 EMSCRIPTEN_KEEPALIVE unsigned thkkd_sample_input(unsigned pad, double ms) {
-    return controls.sample(runner, pad, ms);
+    return controls.sample(runner, keyboard, pad, ms);
 }
 EMSCRIPTEN_KEEPALIVE void thkkd_set_high_refresh(int enabled) { runner.set_high_refresh(enabled); }
 EMSCRIPTEN_KEEPALIVE void thkkd_stop() { runner.stop(); }

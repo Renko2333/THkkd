@@ -24,7 +24,7 @@ public:
     bool can_import() const;
     bool fast_forward() const;
     void interrupt_transport();
-    void map_input(unsigned buttons, unsigned scene);
+    void map_input(const KeyboardState& keys, unsigned buttons, unsigned scene);
     RuntimeSettings& settings();
     DisplayOptions& display();
     unsigned settings_revision() const;

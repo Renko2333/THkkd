@@ -304,7 +304,6 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
 }
 
 void TouchInput::sync_to_core(kaikeidou::GameRunner& core) {
-    core.direct_input().keys = hw_keys_;
     std::uint32_t pad = 0;
     for (const auto& device : gamepads_) {
         auto* gp = device.second;
@@ -315,7 +314,7 @@ void TouchInput::sync_to_core(kaikeidou::GameRunner& core) {
             if (code >= 0) pad |= 1u << code;
         }
     }
-    controls_.sample(core, pad, SDL_GetTicks());
+    controls_.sample(core, hw_keys_, pad, SDL_GetTicks());
 }
 
 const std::vector<VirtualButtonVisual>& TouchInput::overlay_visuals() {

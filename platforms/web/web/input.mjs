@@ -47,13 +47,13 @@ function gamepads() {
 
 export class Input {
   held = new Set();
-  keys = new Uint8Array(256);
   scene = 0;
   active = 0;
 
   bindWasm(core) {
     this.core = core;
     this.inputPtr = core._thkkd_input_ptr();
+    for (const code of this.held) core.HEAPU8[this.inputPtr + scans[code]] = 1;
   }
 
   updateScene() { this.scene = this.core._thkkd_input_scene(); }
@@ -64,20 +64,20 @@ export class Input {
   key(event, down) {
     const code = resolveKeyCode(event);
     if (!Object.hasOwn(scans, code)) return false;
-    if (down) {
-      this.held.add(code);
-      this.keys[scans[code]] = 1;
-    } else {
-      this.held.delete(code);
-      this.keys[scans[code]] = 0;
-      for (const other of this.held) this.keys[scans[other]] = 1;
+    if (down) this.held.add(code);
+    else this.held.delete(code);
+    if (this.core) {
+      const scan = scans[code];
+      if (!down) {
+        for (const other of this.held) if (scans[other] === scan) return true;
+      }
+      this.core.HEAPU8[this.inputPtr + scan] = Number(down);
     }
     return true;
   }
 
   clear() {
     this.held.clear();
-    this.keys.fill(0);
     this.core?._thkkd_input_reset();
   }
 
@@ -118,12 +118,11 @@ export class Input {
   touch(type, id, x, y) {
     const now = performance.now();
     if (type === 'down') this.core._thkkd_touch_down(id, x, y, now);
-    else if (type === 'move') this.core._thkkd_touch_move(id, x, y, now, this.keys[this.slowKey]);
+    else if (type === 'move') this.core._thkkd_touch_move(id, x, y, now, this.core.HEAPU8[this.inputPtr + this.slowKey]);
     else this.core._thkkd_touch_release(id, x, y, now, 0);
   }
 
   syncToWasm() {
-    this.core.HEAPU8.set(this.keys, this.inputPtr);
     const active = this.core._thkkd_sample_input(gamepads(), performance.now());
     if (active !== this.active) {
       this.active = active;

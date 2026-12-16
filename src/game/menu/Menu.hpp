@@ -19,9 +19,7 @@ public:
     void completed(std::string message, std::string replay);
     void returned();
     void reset_input();
-    void captureBinding(std::array<std::uint8_t,256>& keys, unsigned& buttons) {
-        if (waiting) read_binding(keys,buttons);
-    }
+    bool captureBinding(const KeyboardState& keys, unsigned buttons);
     bool busy() const;
     int advance(unsigned micros);
     void wait_for_stage();
@@ -104,7 +102,6 @@ private:
     int activate();
     void set_page(Page next, int selection);
     void change_settings(bool commit);
-    void read_binding(std::array<std::uint8_t,256>&, unsigned&);
     void volumes();
     void scan();
     void open_film(int item);

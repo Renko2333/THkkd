@@ -26,7 +26,7 @@ public:
     void down(Finger id, double x, double y, Time now, const kaikeidou::DirectInputBuffer& input);
     void move(Finger id, double x, double y, Time now, kaikeidou::DirectInputBuffer& input, bool shift);
     void release(Finger id, double x, double y, Time now, bool cancel);
-    unsigned sample(kaikeidou::GameRunner& game, unsigned pad, Time now);
+    unsigned sample(kaikeidou::GameRunner& game, const kaikeidou::KeyboardState& keys, unsigned pad, Time now);
     unsigned active_buttons() const noexcept;
 
 private:

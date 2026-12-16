@@ -155,13 +155,13 @@ unsigned GameRunner::input_scene() const noexcept {
     return live | (w.replay.playing() ? Replay : 0u);
 }
 
-void GameRunner::map_input(unsigned buttons, unsigned scene) {
-    auto& input = impl_->input;
-    if (!scene) impl_->menu->captureBinding(input.keys, buttons);
-    input.sample(buttons, (scene & Replay) && (scene & (Gameplay | Dialogue)), scene & Paused);
+void GameRunner::map_input(const KeyboardState& keys, unsigned buttons, unsigned scene) {
+    if (!scene && impl_->menu->captureBinding(keys, buttons)) return;
+    impl_->input.sample(keys, buttons, (scene & Replay) && (scene & (Gameplay | Dialogue)), scene & Paused);
 }
 
 void GameRunner::reset_input() noexcept {
+    impl_->input.clear();
     confirm_held_ = dialogue_advance_ = restart_held_ = false;
     interrupt_transport();
     if (impl_->menu) impl_->menu->reset_input();

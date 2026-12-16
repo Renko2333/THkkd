@@ -5,6 +5,7 @@
 namespace kaikeidou {
 enum class Control : unsigned { Left, Right, Up, Down, Confirm, Cancel, Focus, Pause, Advance, Retry, Count };
 
+using KeyboardState = std::array<std::uint8_t, 256>;
 using KeyBindings = std::array<unsigned, unsigned(Control::Count)>;
 inline constexpr KeyBindings defaultKeys{203, 205, 200, 208, 44, 45, 42, 1, 29, 19};
 inline constexpr KeyBindings defaultButtons{6, 7, 4, 5, 0, 1, 2, 3, 8, 9};

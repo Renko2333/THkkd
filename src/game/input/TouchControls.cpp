@@ -178,8 +178,9 @@ unsigned TouchControls::active_buttons() const noexcept {
     return mask;
 }
 
-unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time now) {
-    game.map_input(pad, scene_);
+unsigned TouchControls::sample(kaikeidou::GameRunner& game, const kaikeidou::KeyboardState& keys, unsigned pad,
+                               Time now) {
+    game.map_input(keys, pad, scene_);
     auto& input = game.direct_input();
     padFocus_ = input.padDown(Control::Focus, pad);
     if ((scene_ & kaikeidou::GameRunner::Replay) && (held_ & bit(Button::Fast))) input.press(Control::Advance);

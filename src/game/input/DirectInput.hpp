@@ -6,7 +6,6 @@
 
 namespace kaikeidou {
 struct DirectInputBuffer {
-    std::array<std::uint8_t, 256> keys{};
     bool touchEnabled = false;
     AnalogMotion motion;
 
@@ -15,14 +14,14 @@ struct DirectInputBuffer {
             bindings[i] = {keyboard[i], 1u << pad[i]};
     }
     bool padDown(Control action, unsigned pad) const { return pad & bindings[unsigned(action)].pad; }
-    void sample(unsigned pad, bool replay, bool paused) {
+    void sample(const KeyboardState& keys, unsigned pad, bool replay = false, bool paused = false) {
         if (replay) {
-            held = read(Control::Pause, pad) | read(Control::Advance, pad);
+            held = read(keys, Control::Pause, pad) | read(keys, Control::Advance, pad);
             return;
         }
-        held = read(Control::Retry, paused ? pad : 0);
+        held = read(keys, Control::Retry, paused ? pad : 0);
         for (unsigned i = 0; i < unsigned(Control::Retry); ++i)
-            held |= read(Control(i), pad);
+            held |= read(keys, Control(i), pad);
     }
     void clear() { held = 0; }
     bool down(Control action) const { return held & controlBit(action); }
@@ -43,7 +42,7 @@ private:
     std::array<Binding, unsigned(Control::Count)> bindings{};
     unsigned held = 0;
 
-    unsigned read(Control action, unsigned pad) const {
+    unsigned read(const KeyboardState& keys, Control action, unsigned pad) const {
         const auto& binding = bindings[unsigned(action)];
         return (keys[binding.key] || (pad & binding.pad)) ? controlBit(action) : 0;
     }

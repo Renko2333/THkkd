@@ -69,7 +69,7 @@ void ExtraBoss::forbiddenPresent() {
                            fp::bits(2.0),
                            direction,
                            1,
-                           2});
+                           LaunchPattern::Ramp});
     };
     if (signedRemainder(stage.frame, 4) == 0)
         emit(false);
@@ -406,7 +406,15 @@ void ExtraBoss::rebirthDance() {
         const auto blue = colorInteger(math.mul(math.load(s.color[2]), math.constant(254.0)));
         const auto green = colorInteger(math.mul(math.load(s.color[1]), math.constant(254.0)));
         const auto red = colorInteger(math.mul(math.load(s.color[0]), math.constant(254.0)));
-        StageScript::emit({{10, 0, {{red, green, blue}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(speed), angle, 1, 0});
+        StageScript::emit({{10, 0, {{red, green, blue}}, 0, 255, 1, 41},
+                           x,
+                           y,
+                           1,
+                           0,
+                           fp::bits(speed),
+                           angle,
+                           1,
+                           LaunchPattern::Straight});
     };
     if (step == 0 || step == 900) {
         effectAt(12, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
@@ -767,8 +775,15 @@ void ExtraBoss::rainbow() {
     if (signedRemainder(stage.frame, stage.integers[3]) == 0) {
         const auto color = colors.at(stage.integers[0]);
         const auto angle = fp::bits(positive(0) ? 1.4707963267949 : 1.6707963267949002);
-        StageScript::emit(
-            {{14, 2, color, 0, 255, 1, 41}, stage.reals[1], fp::bits(-8.0), 1, 0, fp::bits(1.9), angle, 1, 0});
+        StageScript::emit({{14, 2, color, 0, 255, 1, 41},
+                           stage.reals[1],
+                           fp::bits(-8.0),
+                           1,
+                           0,
+                           fp::bits(1.9),
+                           angle,
+                           1,
+                           LaunchPattern::Straight});
         stage.reals[1] = math.store(math.add(math.load(stage.reals[1]), math.load(stage.reals[0])));
         if (positive(0)) {
             if (compare(math.add(math.constant(384.0), math.load(stage.reals[4])), math.load(stage.reals[1])) < 0) {
@@ -869,7 +884,7 @@ void ExtraBoss::present() {
                            speed,
                            angle,
                            absolute ? 1u : 0u,
-                           0});
+                           LaunchPattern::Straight});
     };
     const auto pair = [&](std::uint64_t speed0, std::uint64_t speed1) {
         emit(16, 0.392699081698725, speed0, 0);

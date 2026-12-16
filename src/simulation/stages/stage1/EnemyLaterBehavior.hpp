@@ -23,14 +23,14 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
     const auto difficulty = parameters.difficulty < 6 ? parameters.difficulty : 3;
     const auto emit = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t opacity,
         std::uint32_t count, double spacing, double speed, std::uint64_t angle, std::uint32_t absolute,
-        std::uint32_t configuration, std::uint32_t delayed) {
+        LaunchPattern pattern, std::uint32_t delayed) {
         ProjectileEmission e;
         e.allocation.kind = kind; e.allocation.group = 0; e.allocation.color = color;
         e.allocation.blend = behavior == EnemyBehavior::StationaryGuard ? 0 : 2; e.allocation.opacity = opacity;
         e.allocation.delayed = delayed; e.allocation.sound = 41;
         e.x = enemy.position.x; e.y = enemy.position.y; e.count = count;
         e.spacing = fp::bits(spacing); e.speed = fp::bits(speed); e.angle = angle;
-        e.absolute = absolute; e.configuration = configuration;
+        e.absolute = absolute; e.pattern = pattern;
         emit_projectiles(projectiles, e, player_x, player_y, parameters, random, precision);
     };
     if (behavior == EnemyBehavior::StationaryGuard) {
@@ -43,7 +43,7 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
             if (age % period == 0) {
                 constexpr std::array<std::uint32_t, 6> counts{{5, 7, 15, 19, 0, 0}};
                 constexpr std::array<double, 6> spacing{{.31, .25, .11, .08, 0., 0.}}, speed{{1.1, 1.4, 2., 2.2, 0., 0.}};
-                emit(10, {{0, 0, 255}}, 255, counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, 1, 1);
+                emit(10, {{0, 0, 255}}, 255, counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, LaunchPattern::Accelerating, 1);
             }
         }
         return;
@@ -61,7 +61,7 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
         for (std::uint32_t i = 0; i < 8; ++i) {
             parameters.integers[0] = 0u - i * 2u;
             emit(10, enemy.kind == 1 ? std::array<std::uint32_t, 3>{{0, 0, 255}} : std::array<std::uint32_t, 3>{{0, 255, 0}},
-                opacity(i), 1, 0., speed[difficulty], fp::bits(angle::halfPi), 1, 15, 0);
+                opacity(i), 1, 0., speed[difficulty], fp::bits(angle::halfPi), 1, LaunchPattern::CurvingShot, 0);
         }
     } else if (behavior == EnemyBehavior::CenterVolley && enemy.parameters.counters[1] == 0 && fp::real(enemy.position.x) >= 192.) {
         enemy.parameters.counters[1] = 1;
@@ -70,7 +70,7 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
         parameters.reals[0] = 0;
         for (std::uint32_t i = 0; i < 8; ++i) {
             parameters.integers[0] = 0u - i;
-            emit(10, {{255, 0, 0}}, opacity(i), counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, 15, 0);
+            emit(10, {{255, 0, 0}}, opacity(i), counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, LaunchPattern::CurvingShot, 0);
         }
     } else if (behavior == EnemyBehavior::DepartingFormation && age == 30 && ((parameters.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(parameters.difficulty) + 1) || parameters.difficulty == 3)) {
         constexpr std::array<double, 6> speed{{1.5, 1.9, 3., 3.8, 0., 0.}};
@@ -78,7 +78,7 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
         parameters.reals[0] = random.integer_bits(1, precision, true) == 0 ? fp::bits(angle::pi) : 0;
         for (std::uint32_t i = 0; i <= counts[difficulty]; ++i) {
             parameters.integers[0] = 0u - i;
-            emit(15, {{255, 32, 255}}, 255, 1, 0., speed[difficulty], 0, 0, 16, 0);
+            emit(15, {{255, 32, 255}}, 255, 1, 0., speed[difficulty], 0, 0, LaunchPattern::SineShot, 0);
         }
     }
     const auto x = fp::real(enemy.position.x);

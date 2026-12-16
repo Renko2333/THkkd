@@ -11,7 +11,7 @@ inline void Engine::normal185(){
  if(b().counters[0]!=1||signedRemainder(b().age,2)!=0)return;
  const auto slot=allocate_projectile(pool,{9,0,{{0,0,255}},2,255,1,41});if(slot!=-1){auto& c=at(static_cast<std::uint32_t>(slot));c.position.x = b().position.x;c.position.y = b().position.y;c.values[0] = m.store(m.add(m.load(b().values[0]),m.constant(angle::pi)));auto v=m.load(b().values[1]);v.negative=!v.negative;c.values[1] = m.store(v);c.behavior = ProjectileBehavior::PastShard;}
  if(b().age!=38)return;
- const auto emit=[&](std::uint32_t count,double spacing,double speed,std::uint64_t angle,std::uint32_t absolute){emit_projectiles(pool,{{16,0,{{0,0,255}},0,255,1,41},b().position.x,b().position.y,count,fp::bits(spacing),fp::bits(speed),angle,absolute,0},player,p,random,precision);};
+ const auto emit=[&](std::uint32_t count,double spacing,double speed,std::uint64_t angle,std::uint32_t absolute){emit_projectiles(pool,{{16,0,{{0,0,255}},0,255,1,41},b().position.x,b().position.y,count,fp::bits(spacing),fp::bits(speed),angle,absolute,LaunchPattern::Straight},player,p,random,precision);};
  if(b().counters[1]==2)emit(19,0.33069396353576846,1.8,0,0);
  else if(b().counters[1]==1){emit(11,0.5711986642890546,1.7,fp::bits(0.5235987755983),0);const auto angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));emit(9,0.6981317007977333,1.3,angle,1);}
  else{emit(11,0.5711986642890546,2.5,0,0);auto angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));emit(8,angle::quarterPi,2.0,angle,1);angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));emit(7,0.8975979010256572,1.5,angle,1);}b().state = 0;

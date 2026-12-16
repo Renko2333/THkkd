@@ -21,7 +21,7 @@ inline void update_stage3_third_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
                 const auto speed=pick({{fp::bits(1.3),fp::bits(1.8),fp::bits(2.0),fp::bits(2.3),0,0}});
                 const auto spacing=pick({{fp::bits(0.5),fp::bits(0.4),fp::bits(0.2),fp::bits(0.2),0,0}});
                 const auto n=count({{3,5,7,7,0,0}});
-                emit_projectiles(pool,{{11,0,{{96,64,255}},0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,0,0,0},player_x,player_y,p,random,precision);
+                emit_projectiles(pool,{{11,0,{{96,64,255}},0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,0,0,LaunchPattern::Straight},player_x,player_y,p,random,precision);
             }
         }else{
             enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[0]),bits));
@@ -35,7 +35,7 @@ inline void update_stage3_third_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
     if(age()>90){enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[1]),bits));cull();return;}
     const auto angle=fp::bits(fp::real(enemy.position.y)>fp::real(player_y)?-angle::halfPi:angle::halfPi);
     const auto fire=[&](std::uint32_t kind,std::uint32_t green,std::uint32_t blue,std::uint64_t x,std::uint64_t speed){
-        emit_projectiles(pool,{{kind,0,{{255,green,blue}},0,255,1,41},x,enemy.position.y,1,0,speed,angle,1,2},player_x,player_y,p,random,precision);
+        emit_projectiles(pool,{{kind,0,{{255,green,blue}},0,255,1,41},x,enemy.position.y,1,0,speed,angle,1,LaunchPattern::Ramp},player_x,player_y,p,random,precision);
     };
     const auto speed=[&](double multiplier){
         const auto base=pick({{fp::bits(1.4),fp::bits(1.6),fp::bits(2.0),fp::bits(2.4),0,0}});

@@ -349,7 +349,7 @@ void ExtraBoss::parallelMaze() {
                                fp::bits(1.5),
                                stage.reals[0],
                                1,
-                               0});
+                               LaunchPattern::Straight});
             auto negative = math.load(stage.reals[0]);
             negative.negative = !negative.negative;
             StageScript::emit({{12, 2, {{255, 0, 0}}, 0, 255, 1, 41},
@@ -360,7 +360,7 @@ void ExtraBoss::parallelMaze() {
                                fp::bits(1.7),
                                math.store(math.mul(negative, math.constant(1.3))),
                                1,
-                               0});
+                               LaunchPattern::Straight});
             stage.reals[0] = math.store(math.add(math.load(stage.reals[0]), math.constant(0.18)));
         }
         const auto residue = signedRemainder(stage.frame, 240);
@@ -776,7 +776,7 @@ void ExtraBoss::future() {
                            fp::bits(2.0),
                            0,
                            0,
-                           0});
+                           LaunchPattern::Straight});
         StageScript::emit({{16, 0, {{255, 0, 0}}, 0, 255, 1, 41},
                            enemy().position.x,
                            enemy().position.y,
@@ -785,7 +785,7 @@ void ExtraBoss::future() {
                            fp::bits(1.7),
                            fp::bits(0.1963495408493625),
                            0,
-                           0});
+                           LaunchPattern::Straight});
     }
     if (signedRemainder(stage.frame, 400) == 339) {
         auto value = randomReal(1600.0);

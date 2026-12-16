@@ -26,7 +26,7 @@ inline void update_eleventh_enemy(Enemy& enemy, ProjectilePools& projectiles, st
     const std::array<std::uint32_t, 6> counts{{1, 1, 5, 7, 0, 0}};
     const std::array<double, 6> spacings{{.3, .25, .2, .18, 0., 0.}};
     const std::array<double, 6> speeds{{1.1, 1.5, 2., 2., 0., 0.}};
-    const auto fire = [&](std::uint32_t configuration) {
+    const auto fire = [&](LaunchPattern pattern) {
         ProjectileEmission emission;
         emission.allocation.kind = 0; emission.allocation.group = 1;
         emission.allocation.color = {{0, 255, 255}};
@@ -34,17 +34,17 @@ inline void update_eleventh_enemy(Enemy& enemy, ProjectilePools& projectiles, st
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[index];
         emission.spacing = fp::bits(spacings[index]); emission.speed = fp::bits(speeds[index]);
-        emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
+        emission.angle = 0; emission.absolute = 0; emission.pattern = pattern;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     };
     const auto timed_fire = [&](std::uint32_t delay) {
-        parameters.integers[0] = 0; parameters.integers[1] = delay; fire(2);
+        parameters.integers[0] = 0; parameters.integers[1] = delay; fire(LaunchPattern::Ramp);
     };
     if (difficulty >= 1 && difficulty < 0x80000000u) {
         if (high) timed_fire(45);
         timed_fire(30);
     }
     timed_fire(15);
-    fire(0);
+    fire(LaunchPattern::Straight);
 }
 }

@@ -31,7 +31,7 @@ inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[index];
         // 原除法的零计数得到 +inf；原发射器仍瞄准，随后执行空分配循环。
         emission.spacing = emission.count ? to_binary64(divide(n(fp::bits(angle::twoPi)), integer(emission.count), working)) : fp::infinity;
-        emission.speed = fp::bits(speeds[index]); emission.angle = 0; emission.absolute = 0; emission.configuration = 2;
+        emission.speed = fp::bits(speeds[index]); emission.angle = 0; emission.absolute = 0; emission.pattern = LaunchPattern::Ramp;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
 }

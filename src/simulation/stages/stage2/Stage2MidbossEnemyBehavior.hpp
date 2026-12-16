@@ -19,7 +19,7 @@ inline void update_stage2_midboss_enemy(Enemy& enemy,ProjectilePools& projectile
     if(enemy.parameters.counters[0]!=1||signedRemainder(enemy.age,parameters.integers[1])!=0)return;
     constexpr std::array<std::array<std::uint32_t,3>,6> colors{{{{0,0,255}},{{255,0,255}},{{255,0,0}},{{255,255,0}},{{0,255,0}},{{0,255,255}}}};
     const auto fire=[&](unsigned color,std::uint64_t angle,std::uint64_t speed,bool first){
-        ProjectileEmission input{{first?11u:1u,first?2:1,colors[color],first?2u:0u,255,first?0u:1u,41},enemy.position.x,enemy.position.y,1,0,speed,angle,first?1u:0u,first?24u:0u};
+        ProjectileEmission input{{first?11u:1u,first?2:1,colors[color],first?2u:0u,255,first?0u:1u,41},enemy.position.x,enemy.position.y,1,0,speed,angle,first?1u:0u,first?LaunchPattern::MagneticWhirlpool:LaunchPattern::Straight};
         emit_projectiles(projectiles,input,player_x,player_y,parameters,random,precision);
     };
     for(std::uint32_t ring=0;ring<=4;++ring){

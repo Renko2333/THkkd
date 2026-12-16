@@ -195,7 +195,7 @@ struct Boss final : BossScript {
                           fp::bits(1.3),
                           rainAngle,
                           1,
-                          0});
+                          LaunchPattern::Straight});
                     rainAngle = math.store(math.sub(math.load(rainAngle), math.constant(0.3)));
                 }
             }
@@ -316,7 +316,7 @@ struct Boss final : BossScript {
                               fp::bits(5.5),
                               fp::bits(angle::halfPi),
                               1,
-                              0});
+                              LaunchPattern::Straight});
                     }
             if (signedRemainder(stage.frame, 20) == 0)
                 stage.integers[2] = world.random.integer_bits(255, battlePrecision, true);
@@ -361,7 +361,7 @@ struct Boss final : BossScript {
                           fp::bits(1.5),
                           0,
                           0,
-                          50});
+                          LaunchPattern::RandomBend});
                 }
             }
         }

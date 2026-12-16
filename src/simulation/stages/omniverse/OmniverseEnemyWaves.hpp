@@ -16,7 +16,7 @@ inline void Engine::enemy139(){
   if(group==4){b.parameters.values[0] = 0;b.parameters.counters[0] = 255;}
  }
  if(signedRemainder(b.age,300)<140||signedRemainder(b.age,300)>239||signedRemainder(b.age,3)!=0)return;
- emit({{11,0,{{255,b.parameters.counters[0],0}},0,255,1,41},b.position.x,b.position.y,3,b.parameters.values[0],fp::bits(7.0),0,0,0});
- emit({{11,0,{{255,0,0}},0,255,1,41},b.position.x,b.position.y,10,fp::bits(0.5),fp::bits(7.0),fp::bits(angle::pi),0,0});b.parameters.values[0] = m.store(m.add(m.load(b.parameters.values[0]),m.constant(0.01)));b.parameters.counters[0] = b.parameters.counters[0]-8u;
+ emit({{11,0,{{255,b.parameters.counters[0],0}},0,255,1,41},b.position.x,b.position.y,3,b.parameters.values[0],fp::bits(7.0),0,0,LaunchPattern::Straight});
+ emit({{11,0,{{255,0,0}},0,255,1,41},b.position.x,b.position.y,10,fp::bits(0.5),fp::bits(7.0),fp::bits(angle::pi),0,LaunchPattern::Straight});b.parameters.values[0] = m.store(m.add(m.load(b.parameters.values[0]),m.constant(0.01)));b.parameters.counters[0] = b.parameters.counters[0]-8u;
 }
 }

@@ -20,8 +20,8 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
     };
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,
         std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,
-        std::uint32_t absolute,std::uint32_t configuration,std::uint32_t delayed){
-        emit_projectiles(pool,{{kind,group,color,blend,255,delayed,41},x,y,count,spacing,speed,angle,absolute,configuration},px,py,p,random,precision);
+        std::uint32_t absolute,LaunchPattern pattern,std::uint32_t delayed){
+        emit_projectiles(pool,{{kind,group,color,blend,255,delayed,41},x,y,count,spacing,speed,angle,absolute,pattern},px,py,p,random,precision);
     };
     if(behavior == ProjectileBehavior::SensoryEmitter){
         if(!signedRemainder(b.age,p.integers[3])){
@@ -73,18 +73,18 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
             b.values[0] = m.store(m.add(value,m.load(base)));b.values[1] = m.store(m.add(random.real_number(fp::bits(40.0),precision),m.constant(80.0)));
         }
         if(signedRemainder(b.age,p.integers[3]))return;
-        const bool first=behavior == ProjectileBehavior::DreamSeal;const auto kind=first?23u:24u,configuration=first?60u:62u;
+        const bool first=behavior == ProjectileBehavior::DreamSeal;const auto kind=first?23u:24u;const auto pattern=first?LaunchPattern::DreamShot:LaunchPattern::DreamShotHard;
         if(b.counters[0]==0){
             const auto angle=first?0:m.store(m.add(m.mul(random.real_number(fp::bits(240.0),precision),m.constant(0.01)),m.constant(-1.2)));
             const auto speed=p.reals[1];const auto spacing=m.store(m.mul(random.real_number(fp::bits(300.0),precision),m.constant(0.01)));
-            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?2u:3u,spacing,speed,angle,0,configuration,0);
+            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?2u:3u,spacing,speed,angle,0,pattern,0);
         }else if(b.counters[0]==1){
             const auto angle=p.reals[2];const auto speed=first?m.store(m.add(m.load(p.reals[1]),m.constant(0.2))):p.reals[1];
-            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?5u:6u,fp::bits(first?1.2566370614359201:1.0471975511966),speed,angle,1,configuration,0);
+            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?5u:6u,fp::bits(first?1.2566370614359201:1.0471975511966),speed,angle,1,pattern,0);
             p.reals[2]=m.store(m.add(m.load(p.reals[2]),m.constant(0.111)));
         }else{
             const auto angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));const auto speed=p.reals[1];
-            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?4u:5u,fp::bits(first?angle::halfPi:1.2566370614359201),speed,angle,1,configuration,0);
+            const auto y=b.position.y,x=b.position.x;const auto color=colors();emit(kind,1,color,0,x,y,first?4u:5u,fp::bits(first?angle::halfPi:1.2566370614359201),speed,angle,1,pattern,0);
         }
         return;
     }
@@ -125,7 +125,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
                     const auto direction=m.store(m.add(m.load(angle),m.load(b.values[2])));const auto speed=m.store(m.add(m.load(p.reals[0]),m.load(b.values[3])));
                     const auto sine=trig::sine(angle);const auto y=m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(b.position.y)));
                     const auto cosine=trig::cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(b.position.x)));
-                    emit(9,2,{{0,255,200}},2,x,y,1,0,speed,direction,1,53,1);
+                    emit(9,2,{{0,255,200}},2,x,y,1,0,speed,direction,1,LaunchPattern::SecondaryRamp,1);
                 }
                 b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(24.0)));b.values[3] = m.store(m.add(m.load(b.values[3]),m.constant(0.2)));
             }

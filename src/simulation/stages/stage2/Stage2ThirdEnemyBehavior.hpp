@@ -17,7 +17,7 @@ inline void update_stage2_third_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
     const auto pick=[&](std::array<std::uint64_t,6> v){return selectRank<std::uint64_t>(parameters.difficulty,v);};
     const auto count=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(parameters.difficulty,v);};
     const auto fire=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t n,std::uint64_t spacing,std::uint64_t speed,std::uint32_t absolute){
-        ProjectileEmission in{{kind,0,color,0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,enemy.parameters.values[1],absolute,0};
+        ProjectileEmission in{{kind,0,color,0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,enemy.parameters.values[1],absolute,LaunchPattern::Straight};
         emit_projectiles(pool,in,player_x,player_y,parameters,random,precision);
     };
     const auto reduce_hp=[&](){const auto value=to_binary64(multiply(integer(enemy.hp),c(0.01),bits));enemy.maxHp = ceil_to_int32(value);enemy.hp = enemy.maxHp;};

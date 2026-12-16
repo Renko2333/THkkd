@@ -444,7 +444,7 @@ void ExtraBoss::reversibleUniverse() {
                      math.store(math.add(math.mul(math.integer(i), math.constant(0.4)), math.constant(1.2))),
                      fp::bits(angle::pi),
                      0,
-                     0});
+                     LaunchPattern::Straight});
                 StageScript::emit(
                     {{12, 2, {{0, 0, 255}}, 0, 255, 1, 41},
                      enemy().position.x,
@@ -454,7 +454,7 @@ void ExtraBoss::reversibleUniverse() {
                      math.store(math.add(math.mul(math.integer(i), math.constant(0.4)), math.constant(2.4))),
                      0,
                      0,
-                     0});
+                     LaunchPattern::Straight});
             }
         links[1000].values[9] = math.store(math.add(math.load(links[1000].values[9]), math.constant(0.8)));
         if (compare(math.integer(0), math.load(links[1000].values[9])) <= 0) {
@@ -666,7 +666,7 @@ void ExtraBoss::maelstrom() {
                                    fp::bits(speed),
                                    fp::bits(-angle::halfPi),
                                    1,
-                                   0});
+                                   LaunchPattern::Straight});
         return;
     }
     if (stage.frame == 245) {

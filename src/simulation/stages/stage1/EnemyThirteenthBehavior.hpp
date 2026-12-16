@@ -31,7 +31,7 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = 2;
         emission.spacing = spacing;
         emission.speed = to_binary64(add(multiply(integer(difficulty), binary64(fp::bits(.4)), working), binary64(fp::bits(1.5)), working));
-        emission.angle = angle; emission.absolute = 1; emission.configuration = 0;
+        emission.angle = angle; emission.absolute = 1; emission.pattern = LaunchPattern::Straight;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     };
     emit({{204, 204, 0}}, fp::bits(angle::halfPi), fp::bits(-angle::halfPi));

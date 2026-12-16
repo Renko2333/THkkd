@@ -184,7 +184,15 @@ struct Boss final : BossScript {
                 for (unsigned i = 0; i <= 12; ++i) {
                     stage.integers[0] = i * 6;
                     stage.integers[1] = i * 6 + 1;
-                    emit({{11, 1, {{0, 255, 0}}, 2, 255, 0, 41}, x, y, 1, 0, fp::bits(1.12), angle, 1, 2});
+                    emit({{11, 1, {{0, 255, 0}}, 2, 255, 0, 41},
+                          x,
+                          y,
+                          1,
+                          0,
+                          fp::bits(1.12),
+                          angle,
+                          1,
+                          LaunchPattern::Ramp});
                 }
             } else if (cycle == 16) {
                 const bool right = fp::real(enemy().position.x) >= 192.;
@@ -202,7 +210,7 @@ struct Boss final : BossScript {
                           fp::bits(2.1),
                           angle,
                           1,
-                          19});
+                          LaunchPattern::MudBoat});
                 }
             } else if (cycle == 48) {
                 enemy().parameters.counters[0] = 1;
@@ -379,7 +387,7 @@ struct Boss final : BossScript {
                           fp::bits(3.4),
                           0,
                           0,
-                          0});
+                          LaunchPattern::Straight});
             }
         }
     }

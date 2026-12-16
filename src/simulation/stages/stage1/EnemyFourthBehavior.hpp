@@ -38,7 +38,7 @@ inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.count = low_difficulty ? (nonpositive ? 2u : 1u) : (nonpositive ? 6u : 7u);
         emission.spacing = fp::bits(low_difficulty ? low_spacing[difficulty] : high_spacing[difficulty]);
         emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0;
-        emission.absolute = 0; emission.configuration = 1;
+        emission.absolute = 0; emission.pattern = LaunchPattern::Accelerating;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
     random.integer_bits(1, precision, true);

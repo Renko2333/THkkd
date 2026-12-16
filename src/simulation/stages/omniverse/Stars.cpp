@@ -137,7 +137,7 @@ void Challenges::defyingFate() {
                   fp::bits(2.0),
                   0,
                   0,
-                  0});
+                  LaunchPattern::Straight});
     }
 }
 

@@ -15,7 +15,7 @@ inline void update_stage5_boss_final_enemy(EnemyBehavior behavior,Enemy& e,Proje
  StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,binary_float::Number v){off = m.store(v);};const auto value=[&](std::uint64_t off){return fp::real(off);};
- const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t delayed,std::uint64_t x,std::uint64_t y){emit_projectiles(pool,{{kind,0,color,0,255,delayed,41},x,y,count,spacing,speed,angle,absolute,0},player,p,random,precision);};
+ const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t delayed,std::uint64_t x,std::uint64_t y){emit_projectiles(pool,{{kind,0,color,0,255,delayed,41},x,y,count,spacing,speed,angle,absolute,LaunchPattern::Straight},player,p,random,precision);};
  if(behavior == EnemyBehavior::SeasonalDanceEasy){
   auto sine=trig::sine(e.parameters.values[2]);put(e.position.x,m.add(m.mul(sine,m.constant(170.0)),m.constant(192.0)));
   sine=trig::sine(e.parameters.values[1]);put(e.position.y,m.add(m.mul(sine,m.constant(80.0)),m.constant(100.0)));

@@ -210,7 +210,15 @@ void Challenges::treeOfKnowledge() {
                            : stage.integers[0] == 1 ? Color{{0, 0, 255}}
                                                     : Color{{0, 255, 0}};
         const auto y = fp::bits(-20.0), x = world.player.position.x;
-        emit({{9, 2, color, 2, 255, 0, 41}, x, y, 1, 0, fp::bits(1.5), fp::bits(angle::halfPi), 1, 0});
+        emit({{9, 2, color, 2, 255, 0, 41},
+              x,
+              y,
+              1,
+              0,
+              fp::bits(1.5),
+              fp::bits(angle::halfPi),
+              1,
+              LaunchPattern::Straight});
         const auto old = stage.integers[0];
         ++stage.integers[0];
         if (old == 2) stage.integers[0] = 0;
@@ -240,26 +248,58 @@ void Challenges::treeOfKnowledge() {
                 value = extended::cosine(angle);
                 const auto x = arithmetic.store(arithmetic.add(arithmetic.mul(value, arithmetic.constant(60.0)),
                                                                arithmetic.load(b.position.x)));
-                emit({{1, 2, color, 2, 255, 0, 41}, x, y, 1, 0, fp::bits(1.5), fp::bits(angle::halfPi), 1, 0});
+                emit({{1, 2, color, 2, 255, 0, 41},
+                      x,
+                      y,
+                      1,
+                      0,
+                      fp::bits(1.5),
+                      fp::bits(angle::halfPi),
+                      1,
+                      LaunchPattern::Straight});
                 angle = arithmetic.store(
                     arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.6981317007977333)));
             }
             const auto y = b.position.y, x = b.position.x;
-            emit({{2, 2, color, 2, 255, 0, 41}, x, y, 1, 0, fp::bits(1.5), fp::bits(angle::halfPi), 1, 0});
+            emit({{2, 2, color, 2, 255, 0, 41},
+                  x,
+                  y,
+                  1,
+                  0,
+                  fp::bits(1.5),
+                  fp::bits(angle::halfPi),
+                  1,
+                  LaunchPattern::Straight});
         }
         stage.integers[2] = 1u - stage.integers[2];
     }
     auto speed = fp::bits(2.0);
     while (signedWord(stage.integers[1]) >= 1) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        emit({{10, 1, {{255, 0, 127}}, 0, 255, 0, 41}, x, y, 4, fp::bits(0.65), speed, 0, 0, 0});
+        emit({{10, 1, {{255, 0, 127}}, 0, 255, 0, 41},
+              x,
+              y,
+              4,
+              fp::bits(0.65),
+              speed,
+              0,
+              0,
+              LaunchPattern::Straight});
         --stage.integers[1];
         speed = arithmetic.store(arithmetic.add(arithmetic.load(speed), arithmetic.constant(0.3)));
     }
     speed = fp::bits(1.7);
     while (signedWord(stage.integers[3]) >= 1) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        emit({{11, 1, {{127, 0, 255}}, 0, 255, 0, 41}, x, y, 3, fp::bits(0.5), speed, 0, 0, 0});
+        emit({{11, 1, {{127, 0, 255}}, 0, 255, 0, 41},
+              x,
+              y,
+              3,
+              fp::bits(0.5),
+              speed,
+              0,
+              0,
+              LaunchPattern::Straight});
         --stage.integers[3];
         speed = arithmetic.store(arithmetic.add(arithmetic.load(speed), arithmetic.constant(0.7)));
         enemy().parameters.values[1] = arithmetic.store(

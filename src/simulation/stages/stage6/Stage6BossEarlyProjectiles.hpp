@@ -22,7 +22,7 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   const bool blue=!green&&b.counters[0]==1;const auto speed=p.reals[0];
   const auto sine=trig::sine(position_angle);const auto y=m.store(m.add(m.mul(sine,m.load(radius)),m.load(b.position.y)));
   const auto cosine=trig::cosine(position_angle);const auto x=m.store(m.add(m.mul(cosine,m.load(radius)),m.load(b.position.x)));
-  emit_projectiles(pool,{{9,0,{{green?32u:blue?32u:255u,green?255u:32u,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,direction,1,2},player,p,random,precision);
+  emit_projectiles(pool,{{9,0,{{green?32u:blue?32u:255u,green?255u:32u,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,direction,1,LaunchPattern::Ramp},player,p,random,precision);
  };
  if(behavior == ProjectileBehavior::BirthArc){
   const auto cosine=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(b.position.x)));
@@ -39,16 +39,16 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
  }
  if(behavior == ProjectileBehavior::Spiral){
   if(signedWord(b.age)<=59){b.position.x = easeToward(b.position.x,b.values[0],fp::bits(20.0),m.precision);b.position.y = easeToward(b.position.y,b.values[1],fp::bits(20.0),m.precision);return;}
-  if(signedRemainder(b.age,p.integers[2])==0||signedRemainder(b.age,p.integers[3])==0){const bool blue=b.counters[0]==0;const auto angle=b.values[2],speed=b.values[4],y=b.position.y,x=b.position.x;emit_projectiles(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,angle,1,96},player,p,random,precision);}
+  if(signedRemainder(b.age,p.integers[2])==0||signedRemainder(b.age,p.integers[3])==0){const bool blue=b.counters[0]==0;const auto angle=b.values[2],speed=b.values[4],y=b.position.y,x=b.position.x;emit_projectiles(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,angle,1,LaunchPattern::DelayRamp},player,p,random,precision);}
   b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[3])));if(b.age!=200)return;
   const auto offset=fp::bits(random.integer_bits(1,precision,true)?0.9:-0.9);
   for(std::uint32_t i=0;signedWord(i)<=signedWord(p.integers[5]);++i){
    const auto angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));const bool blue=b.counters[0]==0;
    const auto direction=m.store(m.add(m.load(angle),m.load(offset)));const auto selected=selector();const auto speed=m.store(m.mul(m.load(selected),m.load(p.reals[0])));
    const auto sine=trig::sine(angle);const auto y=m.store(m.add(m.mul(sine,m.constant(40.0)),m.load(b.position.y)));const auto cosine=trig::cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.constant(40.0)),m.load(b.position.x)));
-   emit_projectiles(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,direction,1,2},player,p,random,precision);
+   emit_projectiles(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,direction,1,LaunchPattern::Ramp},player,p,random,precision);
   }
-  if(p.difficulty==2||p.difficulty==3){const bool third=p.difficulty==3;const bool blue=b.counters[0]==0;const auto y=b.position.y,x=b.position.x;emit_projectiles(pool,{{1,0,{{blue?0u:255u,0,blue?255u:0u}},2,255,1,41},x,y,third?13u:5u,fp::bits(third?0.4833219467061231:0.6981317007977333),fp::bits(1.0),0,0,2},player,p,random,precision);}
+  if(p.difficulty==2||p.difficulty==3){const bool third=p.difficulty==3;const bool blue=b.counters[0]==0;const auto y=b.position.y,x=b.position.x;emit_projectiles(pool,{{1,0,{{blue?0u:255u,0,blue?255u:0u}},2,255,1,41},x,y,third?13u:5u,fp::bits(third?0.4833219467061231:0.6981317007977333),fp::bits(1.0),0,0,LaunchPattern::Ramp},player,p,random,precision);}
   pool.bullets[index].clear(BulletClear::All);return;
  }
  if(behavior == ProjectileBehavior::DelayRamp){

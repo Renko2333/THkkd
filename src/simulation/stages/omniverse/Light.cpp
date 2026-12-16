@@ -71,7 +71,7 @@ void Challenges::blackStar() {
                                                                      arithmetic.constant(arm < 3 ? 35.0 : 80.0))
                                                     : arithmetic.sub(arithmetic.load(enemy().position.x),
                                                                      arithmetic.constant(arm < 3 ? 35.0 : 80.0)));
-            emit({{11, 0, {{240, 240, 240}}, 0, 255, 1, 41}, x, y, 1, 0, speed, 0, 0, 0});
+            emit({{11, 0, {{240, 240, 240}}, 0, 255, 1, 41}, x, y, 1, 0, speed, 0, 0, LaunchPattern::Straight});
         }
     enemy().behavior = EnemyBehavior::Idle;
     enemy().position.x = fp::bits(999999.0);

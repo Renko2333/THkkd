@@ -27,8 +27,8 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
     const auto w = [&](std::uint64_t& off, Number value) { off = to_binary64(value); };
     const auto emit = [&](ProjectileAllocation allocation, std::uint64_t x, std::uint64_t y, std::uint32_t count,
                           std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute,
-                          std::uint32_t configuration) {
-        emit_projectiles(projectiles, {allocation, x, y, count, spacing, speed, angle, absolute, configuration},
+                          LaunchPattern pattern) {
+        emit_projectiles(projectiles, {allocation, x, y, count, spacing, speed, angle, absolute, pattern},
                          player_x, player_y, parameters, random, precision);
     };
     constexpr std::array<std::array<std::uint32_t, 3>, 12> spectrum{{{{0, 0, 255}},
@@ -78,7 +78,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                           flip ? std::array<std::uint32_t, 3>{{0, 255, 96}}
                                : std::array<std::uint32_t, 3>{{255, 96, 0}},
                           d == 1 && !flip ? 1u : 0u, 255, 1, 41},
-                         x, y, 1, 0, fp::bits(d ? 1.7 : 1.1), angle, 1, 2);
+                         x, y, 1, 0, fp::bits(d ? 1.7 : 1.1), angle, 1, LaunchPattern::Ramp);
                     parameters.reals[1] =
                         to_binary64(flip ? subtract(binary64(parameters.reals[1]), c(d ? 0.122 : 0.1586), bits)
                                          : add(binary64(parameters.reals[1]), c(d ? 0.122 : 0.1586), bits));
@@ -101,7 +101,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                                                         : std::array<std::uint32_t, 3>{{255, 255, 0}})
                                                 : (side ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                                                         : std::array<std::uint32_t, 3>{{255, 0, 0}});
-                        emit({10, 2, color, 1, 255, 1, 41}, x, y, 1, 0, fp::bits(2.0), angle, 1, 2);
+                        emit({10, 2, color, 1, 255, 1, 41}, x, y, 1, 0, fp::bits(2.0), angle, 1, LaunchPattern::Ramp);
                     }
                     parameters.reals[0] = to_binary64(add(binary64(parameters.reals[0]), c(2.45), bits));
                     parameters.reals[1] = to_binary64(add(binary64(parameters.reals[1]), c(0.122), bits));
@@ -144,7 +144,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                         : fp::infinity;
                 const auto n = enemy.parameters.counters[6];
                 emit({0, 0, color, 0, 255, 0, 41}, enemy.position.x, enemy.position.y, n, spacing, speed, angle, 1,
-                     30);
+                     LaunchPattern::SpiralPulse);
                 angle = to_binary64(
                     subtract(binary64(angle),
                              multiply(integer(parameters.integers[2]), binary64(parameters.reals[4]), bits), bits));
@@ -158,12 +158,12 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                 const auto angle =
                     to_binary64(multiply(integer(i + enemy.parameters.counters[5]), c(0.5235987755983), bits));
                 emit({1, 0, spectrum[i], 2, 255, 1, 41}, enemy.position.x, enemy.position.y, 1, 0,
-                     fp::bits(1.8), angle, 0, 0);
+                     fp::bits(1.8), angle, 0, LaunchPattern::Straight);
                 if (signedWord(parameters.difficulty) >= 2) {
                     const auto second =
                         to_binary64(multiply(integer(i + enemy.parameters.counters[5]), c(0.5235987755983), bits));
                     emit({1, 0, spectrum[i], 2, 255, 1, 41}, enemy.position.x, enemy.position.y, 1, 0,
-                         fp::bits(2.5), second, 0, 0);
+                         fp::bits(2.5), second, 0, LaunchPattern::Straight);
                 }
             }
         }
@@ -310,7 +310,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
         const auto y = to_binary64(add(multiply(trig::sine(angle), binary64(radius), bits), binary64(base), bits));
         const auto x =
             to_binary64(add(multiply(trig::cosine(angle), binary64(radius), bits), r(enemy.position.x), bits));
-        emit({4, 2, {{0, 255, 255}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(1.1), firing, 1, 0);
+        emit({4, 2, {{0, 255, 255}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(1.1), firing, 1, LaunchPattern::Straight);
         return;
     }
     if (behavior == EnemyBehavior::BubbleRingLunatic) {
@@ -359,7 +359,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                 to_binary64(multiply(random.real_number(fp::bits(314.0), precision), c(0.01), bits));
             const bool easy = parameters.difficulty == 0;
             emit({1, 0, {{0, 255, 255}}, 0, 255, 1, 41}, enemy.position.x, enemy.position.y, easy ? 6 : 8,
-                 fp::bits(easy ? 1.0471975511966 : angle::quarterPi), fp::bits(1.5), angle, 1, 34);
+                 fp::bits(easy ? 1.0471975511966 : angle::quarterPi), fp::bits(1.5), angle, 1, LaunchPattern::BubbleOrbit);
             enemy.animation = 3;
             enemy.animationTicks = 0;
             enemy.animationFrame = 0;
@@ -376,7 +376,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                             ? to_binary64(divide(c(angle::twoPi), integer(enemy.parameters.counters[0]), bits))
                             : fp::infinity;
                     emit({11, 0, {{255, 0, 0}}, 2, 255, 1, 41}, enemy.position.x, enemy.position.y,
-                         enemy.parameters.counters[0], spacing, fp::bits(3.0), angle, 1, 36);
+                         enemy.parameters.counters[0], spacing, fp::bits(3.0), angle, 1, LaunchPattern::NarutoWhirlpool);
                 }
             }
         }
@@ -414,7 +414,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                                      parameters.reals[3],
                                      angle,
                                      1,
-                                     29};
+                                     LaunchPattern::Ammonite};
             emit_projectiles(projectiles, input, player_x, player_y, parameters, random, precision);
         }
     }

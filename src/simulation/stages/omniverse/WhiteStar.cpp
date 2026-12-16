@@ -214,7 +214,7 @@ void Challenges::moveGeometry() {
                   fp::bits(2.6),
                   angle,
                   0,
-                  0});
+                  LaunchPattern::Straight});
             const auto next =
                 arithmetic.store(arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.31415926535898003)));
             y = enemy().position.y;
@@ -227,7 +227,7 @@ void Challenges::moveGeometry() {
                   fp::bits(1.7),
                   next,
                   0,
-                  0});
+                  LaunchPattern::Straight});
         }
     }
     for (std::uint32_t i = 1; signedWord(i) <= signedWord(shapeCount); ++i) {
@@ -333,7 +333,15 @@ void Challenges::intersectGeometry() {
                     ge(arithmetic.constant(384.0), arithmetic.load(xs[k])) &&
                     ge(arithmetic.load(ys[k]), arithmetic.constant(0.0)) &&
                     ge(arithmetic.constant(448.0), arithmetic.load(ys[k])))
-                    emit({{4, 0, {{255, 255, 255}}, 0, 255, 1, 41}, xs[k], ys[k], 1, 0, fp::bits(1.5), 0, 0, 0});
+                    emit({{4, 0, {{255, 255, 255}}, 0, 255, 1, 41},
+                          xs[k],
+                          ys[k],
+                          1,
+                          0,
+                          fp::bits(1.5),
+                          0,
+                          0,
+                          LaunchPattern::Straight});
         }
     }
 }

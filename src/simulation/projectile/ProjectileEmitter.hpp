@@ -1,4 +1,3 @@
-// 从 0x0060e600 恢复瞄准与绝对方向的奇偶扇形发射，保持每次分配及初始化顺序。
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -11,7 +10,8 @@ struct ProjectileEmission {
     std::uint64_t x = 0, y = 0;
     std::uint32_t count = 0;
     std::uint64_t spacing = 0, speed = 0, angle = 0;
-    std::uint32_t absolute = 0, configuration = 0;
+    std::uint32_t absolute = 0;
+    LaunchPattern pattern = LaunchPattern::Straight;
 };
 inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& input, std::uint64_t player_x,
                              std::uint64_t player_y, const StageState& parameters, Random& random,
@@ -47,8 +47,7 @@ inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& i
         bullet.speed = input.speed;
         bullet.velocity.x = to_binary64(multiply(trig::cosine(angle), encoded(input.speed), working));
         bullet.velocity.y = to_binary64(multiply(trig::sine(angle), encoded(input.speed), working));
-        initialize_projectile_pattern(pools, static_cast<std::size_t>(index), input.configuration, parameters,
-                                      random, precision);
+        initializePattern(bullet, input.pattern, parameters, random, precision);
     }
 }
 

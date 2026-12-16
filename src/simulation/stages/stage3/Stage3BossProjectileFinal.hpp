@@ -15,7 +15,7 @@ inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint3
  const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
  const auto r=[&](std::int64_t n){return p.reals[static_cast<std::size_t>(n)];};
  const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t delayed){
-  emit_projectiles(pool,{{kind,group,color,0,255,delayed,41},b.position.x,b.position.y,1,0,speed,angle,absolute,0},px,py,p,random,precision);
+  emit_projectiles(pool,{{kind,group,color,0,255,delayed,41},b.position.x,b.position.y,1,0,speed,angle,absolute,LaunchPattern::Straight},px,py,p,random,precision);
  };
  if(behavior == ProjectileBehavior::SwallowForecast||behavior == ProjectileBehavior::RandomBend){
   b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));

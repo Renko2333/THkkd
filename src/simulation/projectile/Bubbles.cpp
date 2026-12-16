@@ -65,10 +65,17 @@ void sirenBubble(Bubble& bubble, BattleWorld& world) {
                 const auto blue = colorInteger(math.mul(math.load(bubble.color[2]), math.constant(255.0)));
                 const auto green = colorInteger(math.mul(math.load(bubble.color[1]), math.constant(255.0)));
                 const auto red = colorInteger(math.mul(math.load(bubble.color[0]), math.constant(255.0)));
-                emit_projectiles(
-                    pool,
-                    {{4, 0, {{red, green, blue}}, 0, 255, 0, 40}, x, y, count, spacing, fp::bits(0.5), 0, 0, 0},
-                    player, stage, random, battlePrecision);
+                emit_projectiles(pool,
+                                 {{4, 0, {{red, green, blue}}, 0, 255, 0, 40},
+                                  x,
+                                  y,
+                                  count,
+                                  spacing,
+                                  fp::bits(0.5),
+                                  0,
+                                  0,
+                                  LaunchPattern::Straight},
+                                 player, stage, random, battlePrecision);
                 bubble.active = 0;
             }
         }
@@ -127,9 +134,17 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
                     const auto blue = colorInteger(math.mul(math.load(bubble.color[2]), math.constant(255.0)));
                     const auto green = colorInteger(math.mul(math.load(bubble.color[1]), math.constant(255.0)));
                     const auto red = colorInteger(math.mul(math.load(bubble.color[0]), math.constant(255.0)));
-                    emit_projectiles(
-                        pool, {{0, 0, {{red, green, blue}}, 0, 255, 0, 41}, x, y, bullets, spacing, speed, 0, 0, 0},
-                        player, stage, random, battlePrecision);
+                    emit_projectiles(pool,
+                                     {{0, 0, {{red, green, blue}}, 0, 255, 0, 41},
+                                      x,
+                                      y,
+                                      bullets,
+                                      spacing,
+                                      speed,
+                                      0,
+                                      0,
+                                      LaunchPattern::Straight},
+                                     player, stage, random, battlePrecision);
                     speed = math.store(math.add(math.load(speed), math.constant(0.25)));
                 }
                 bubble.position.y = fp::bits(698.0);
@@ -165,7 +180,7 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
                                       speed,
                                       0,
                                       0,
-                                      0},
+                                      LaunchPattern::Straight},
                                      player, stage, random, battlePrecision);
                     speed = math.store(math.add(math.load(speed), math.constant(0.25)));
                 }

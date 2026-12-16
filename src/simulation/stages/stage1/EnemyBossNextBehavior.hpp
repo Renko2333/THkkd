@@ -49,7 +49,7 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
     ProjectileEmission emission;emission.allocation={1,2,{{0,0,255}},0,255,1,41};
     emission.x=fp::stored(enemy.position.x);emission.y=fp::stored(enemy.position.y);
     emission.count=counts[difficulty];emission.spacing=spacing[difficulty];emission.speed=fp::bits(2.);
-    emission.angle=fp::stored(enemy.parameters.values[2]);emission.absolute=1;emission.configuration=0;
+    emission.angle=fp::stored(enemy.parameters.values[2]);emission.absolute=1;emission.pattern=LaunchPattern::Straight;
     emit_projectiles(projectiles,emission,player_x,player_y,parameters,random,precision);
 }
 }

@@ -23,7 +23,7 @@ inline void update_tenth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = 1;
         emission.spacing = 0; emission.speed = fp::bits(2.); emission.angle = fp::bits(angle::halfPi);
-        emission.absolute = 1; emission.configuration = 0;
+        emission.absolute = 1; emission.pattern = LaunchPattern::Straight;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
 }

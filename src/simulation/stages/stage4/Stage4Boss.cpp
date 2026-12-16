@@ -412,7 +412,7 @@ struct Boss final : BossScript {
                               fp::bits(alternate ? 2.1 : 1.4),
                               alternate ? fp::bits(ring ? -angle::halfPi : angle::halfPi) : 0,
                               0,
-                              53});
+                              LaunchPattern::SecondaryRamp});
                         b.counters[1] = 1u - b.counters[1];
                     }
                 }

@@ -17,15 +17,15 @@ inline void update_stage4_third_enemy(EnemyBehavior behavior,Enemy& e,Projectile
     const auto put=[&](std::uint64_t& offset,binary_float::Number value){offset = m.store(value);};
     const auto age=[&](){return signedWord(e.age);};
     const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint64_t x,std::uint64_t y,
-        std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t config){
-        emit_projectiles(pool,{{kind,0,color,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,config},px,py,p,random,precision);
+        std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,LaunchPattern pattern){
+        emit_projectiles(pool,{{kind,0,color,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,pattern},px,py,p,random,precision);
     };
     if(behavior == EnemyBehavior::RotatingVolley){
         if(!signedRemainder(e.age,e.parameters.counters[0])){
             const auto angle=e.parameters.values[0];
             const auto spacing=selectRank<std::uint64_t>(p.difficulty,{{0,fp::bits(angle::halfPi),fp::bits(angle::quarterPi),fp::bits(angle::quarterPi),0,0}});
             const auto count=selectRank<std::uint32_t>(p.difficulty,{{1,3,5,5,0,0}});
-            emit(2,{{210,16,230}},2,e.position.x,e.position.y,count,spacing,fp::bits(1.2),angle,1,0);
+            emit(2,{{210,16,230}},2,e.position.x,e.position.y,count,spacing,fp::bits(1.2),angle,1,LaunchPattern::Straight);
         }
         if(signedWord(p.frame)>=3300){
             if(fp::real(e.position.x)<192.){put(e.position.x,m.sub(q(e.position.x),m.constant(0.5)));if(fp::real(e.position.x)< -30.)e.active = 0;}
@@ -35,7 +35,7 @@ inline void update_stage4_third_enemy(EnemyBehavior behavior,Enemy& e,Projectile
     }
     if(behavior == EnemyBehavior::BurstCycle){
         const auto cycle=signedRemainder(e.age,e.parameters.counters[0]);
-        if(cycle<=30){if(cycle%10==0&&e.parameters.counters[1]==1)emit(10,{{255,255,0}},0,e.position.x,e.position.y,1,0,e.parameters.values[2],0,0,0);}
+        if(cycle<=30){if(cycle%10==0&&e.parameters.counters[1]==1)emit(10,{{255,255,0}},0,e.position.x,e.position.y,1,0,e.parameters.values[2],0,0,LaunchPattern::Straight);}
         else{put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));}
         if(fp::real(e.position.x)< -30.||fp::real(e.position.x)>414.)e.active = 0;
         return;
@@ -44,7 +44,7 @@ inline void update_stage4_third_enemy(EnemyBehavior behavior,Enemy& e,Projectile
         put(e.position.y,m.add(m.add(m.load(fp::bits(1.)),q(e.parameters.values[0])),q(e.position.y)));put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.constant(0.97)));
         if(!signedRemainder(e.age,e.parameters.counters[0])&&age()<418){
             const auto count=selectRank<std::uint32_t>(p.difficulty,{{1,2,3,3,0,0}});
-            emit(0,{{255,0,0}},0,e.position.x,e.position.y,count,fp::bits(0.32),fp::bits(2.0),fp::bits(angle::pi),0,51);
+            emit(0,{{255,0,0}},0,e.position.x,e.position.y,count,fp::bits(0.32),fp::bits(2.0),fp::bits(angle::pi),0,LaunchPattern::FourthStageWave);
         }
         if(fp::real(e.position.y)>478.)e.active = 0;
         return;
@@ -58,7 +58,7 @@ inline void update_stage4_third_enemy(EnemyBehavior behavior,Enemy& e,Projectile
                     const auto sine=trig::sine(angle());const auto y=m.store(m.add(m.mul(sine,m.constant(64.0)),q(e.position.y)));
                     const auto cosine=trig::cosine(angle());const auto x=m.store(m.add(m.mul(cosine,m.constant(64.0)),q(e.position.x)));
                     const auto blue=e.parameters.counters[1]==0xffffffffu?255u:0u;const auto red=e.parameters.counters[1]==0xffffffffu?0u:255u;
-                    emit(1,{{red,255,blue}},0,x,y,1,0,fp::bits(1.2),0,0,53);
+                    emit(1,{{red,255,blue}},0,x,y,1,0,fp::bits(1.2),0,0,LaunchPattern::SecondaryRamp);
                 }
             }
             put(e.parameters.values[0],m.add(q(e.parameters.values[0]),q(e.parameters.values[1])));

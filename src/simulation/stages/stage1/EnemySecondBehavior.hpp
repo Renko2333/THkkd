@@ -1,4 +1,3 @@
-// 从 0x006425f0 恢复一面第二批敌人，保持共享发弹参数、分支优先级及随机调用顺序。
 // 坐标加法与瞄准沿用既有有限数接口；年龄和入场阈值按原 32 位指令解释。
 #pragma once
 #include "simulation/math/FloatBits.hpp"
@@ -33,7 +32,7 @@ inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.x = enemy.position.x; emission.y = enemy.position.y;
         emission.count = counts[difficulty]; emission.spacing = fp::bits(spacings[difficulty]);
         emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0;
-        emission.absolute = 0; emission.configuration = 1;
+        emission.absolute = 0; emission.pattern = LaunchPattern::Accelerating;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     } else if (age >= 160) {
         add_to(enemy.position.x, enemy.parameters.values[0]);

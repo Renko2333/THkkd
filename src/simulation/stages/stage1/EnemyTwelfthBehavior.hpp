@@ -20,8 +20,8 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         if (fp::real(enemy.position.x) > 414.) enemy.active = 0;
     }
     if (!((enemy.age == 30 && signedWord(parameters.difficulty) >= 2) || enemy.age == 110)) return;
-    const auto emit = [&](std::uint32_t configuration, std::uint32_t timer) {
-        if (configuration == 2) { parameters.integers[0] = 0; parameters.integers[1] = timer; }
+    const auto emit = [&](LaunchPattern pattern, std::uint32_t timer) {
+        if (pattern == LaunchPattern::Ramp) { parameters.integers[0] = 0; parameters.integers[1] = timer; }
         const auto difficulty = parameters.difficulty < 6 ? parameters.difficulty : 3;
         const std::array<double, 6> speeds{{1.1, 1.5, 2., 2., 0., 0.}};
         const std::array<double, 6> spacings{{.3, .25, .2, .18, 0., 0.}};
@@ -32,14 +32,14 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
         emission.speed = fp::bits(speeds[difficulty]); emission.spacing = fp::bits(spacings[difficulty]); emission.count = counts[difficulty];
         emission.x = enemy.position.x; emission.y = enemy.position.y;
-        emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
+        emission.angle = 0; emission.absolute = 0; emission.pattern = pattern;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     };
     if (signedWord(parameters.difficulty) >= 1) {
-        if (signedWord(parameters.difficulty) >= 2) emit(2, 45);
-        emit(2, 30);
+        if (signedWord(parameters.difficulty) >= 2) emit(LaunchPattern::Ramp, 45);
+        emit(LaunchPattern::Ramp, 30);
     }
-    emit(2, 15);
-    emit(0, 0);
+    emit(LaunchPattern::Ramp, 15);
+    emit(LaunchPattern::Straight, 0);
 }
 }

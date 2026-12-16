@@ -15,7 +15,7 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
  const auto age=[&](){return signedWord(e.age);};
  const auto set_real=[&](unsigned i,std::uint64_t value){p.reals[i]=value;};
  const auto fire=[&](std::uint32_t count,double spacing,std::uint64_t angle){
-  emit_projectiles(pool,{{12,0,{{0,0,180}},0,255,1,41},p.reals[1],fp::bits(448.0),count,fp::bits(spacing),fp::bits(1.2),angle,1,0},px,py,p,random,precision);
+  emit_projectiles(pool,{{12,0,{{0,0,180}},0,255,1,41},p.reals[1],fp::bits(448.0),count,fp::bits(spacing),fp::bits(1.2),angle,1,LaunchPattern::Straight},px,py,p,random,precision);
  };
  if(age()<=69){
   e.position.x = m.store(m.add(m.load(e.position.x),m.load(e.parameters.values[0])));e.position.y = m.store(m.add(m.load(e.position.y),m.load(e.parameters.values[1])));

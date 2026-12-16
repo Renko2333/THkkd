@@ -39,10 +39,10 @@ inline void update_ex_boss_enemy(EnemyBehavior behavior,std::uint32_t index,Enem
         e.parameters.counters[0] = e.parameters.counters[0]-1u;if(e.parameters.counters[0])return;
         p.integers[0]=0;p.integers[1]=120;
         emit_projectiles(pool,{{9,0,{{0,0,255}},2,255,1,41},e.position.x,e.position.y,11,
-            fp::bits(0.5711986642890546),fp::bits(2.6),e.parameters.values[0],0,2},player,p,random,precision);
+            fp::bits(0.5711986642890546),fp::bits(2.6),e.parameters.values[0],0,LaunchPattern::Ramp},player,p,random,precision);
         p.integers[0]=0;p.integers[1]=40;
         emit_projectiles(pool,{{9,0,{{255,0,0}},2,255,1,41},e.position.x,e.position.y,8,
-            fp::bits(angle::quarterPi),fp::bits(1.5),e.parameters.values[1],0,2},player,p,random,precision);
+            fp::bits(angle::quarterPi),fp::bits(1.5),e.parameters.values[1],0,LaunchPattern::Ramp},player,p,random,precision);
         e.parameters.counters[0] = e.parameters.counters[1];if(signedWord(e.parameters.counters[1])>20)e.parameters.counters[1] = e.parameters.counters[1]-4u;
         e.parameters.values[0] = m.store(m.add(m.load(e.parameters.values[0]),m.constant(0.2855993321445273)));
         e.parameters.values[1] = m.store(m.add(m.load(e.parameters.values[1]),m.constant(0.392699081698725)));return;

@@ -31,7 +31,7 @@ inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.allocation.blend = 0; emission.allocation.opacity = 255; emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[difficulty];
         emission.spacing = fp::bits(.2); emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0;
-        emission.absolute = 0; emission.configuration = 0;
+        emission.absolute = 0; emission.pattern = LaunchPattern::Straight;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     } else if (age > 169) {
         auto horizontal = math.add(binary_float::binary64(enemy.velocity.x), math.constant(1.));

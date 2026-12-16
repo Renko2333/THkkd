@@ -20,7 +20,7 @@ inline void update_stage5_third_enemy(EnemyBehavior behavior,Enemy& e,Projectile
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t count,
         std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute){
         const auto y=e.position.y,x=e.position.x;
-        emit_projectiles(pool,{{kind,group,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,2},player,p,random,precision);
+        emit_projectiles(pool,{{kind,group,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,LaunchPattern::Ramp},player,p,random,precision);
     };
     if(behavior == EnemyBehavior::VortexCross||behavior == EnemyBehavior::VortexSpray){
         put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));

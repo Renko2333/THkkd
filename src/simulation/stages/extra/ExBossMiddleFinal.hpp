@@ -34,7 +34,7 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
     const auto direction=m.store(m.add(m.add(m.load(p.reals[0]),m.load(b.values[0])),m.constant(angle::pi)));
     auto angle=m.store(m.add(m.load(p.reals[0]),m.load(b.values[0])));auto trig=trig::sine(angle);const auto y=m.store(m.add(m.mul(trig,m.constant(120.0)),m.load(zero.position.y)));
     angle=m.store(m.add(m.load(p.reals[0]),m.load(b.values[0])));trig=trig::cosine(angle);const auto x=m.store(m.add(m.mul(trig,m.constant(120.0)),m.load(zero.position.x)));
-    emit_projectiles(pool,{{10,2,{{255,alternate?0u:255u,0}},0,255,1,41},x,y,alternate?7u:8u,fp::bits(0.4),fp::bits(alternate?1.1:1.5),direction,1,0},player,p,random,precision);
+    emit_projectiles(pool,{{10,2,{{255,alternate?0u:255u,0}},0,255,1,41},x,y,alternate?7u:8u,fp::bits(0.4),fp::bits(alternate?1.1:1.5),direction,1,LaunchPattern::Straight},player,p,random,precision);
    }
    if(alternate)b.counters[1] = 0;
   }

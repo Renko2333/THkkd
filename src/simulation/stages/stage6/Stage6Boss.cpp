@@ -296,7 +296,7 @@ struct Boss final : BossScript {
                           fp::bits(3.5),
                           0,
                           0,
-                          2});
+                          LaunchPattern::Ramp});
                 }
                 if (signedWord(stage.difficulty) >= 2) {
                     const auto angle = math.store(math.add(math.mul(randomReal(120.0), math.constant(0.001)),
@@ -307,7 +307,15 @@ struct Boss final : BossScript {
                         math.sub(math.constant(-16.0), math.mul(randomReal(400.0), math.constant(0.01))));
                     const auto origin_x = math.store(
                         math.add(math.mul(randomReal(4240.0), math.constant(0.1)), math.constant(-20.0)));
-                    emit({{4, 2, {{255, 255, 255}}, 0, 255, 0, 41}, origin_x, origin_y, 1, 0, speed, angle, 1, 0});
+                    emit({{4, 2, {{255, 255, 255}}, 0, 255, 0, 41},
+                          origin_x,
+                          origin_y,
+                          1,
+                          0,
+                          speed,
+                          angle,
+                          1,
+                          LaunchPattern::Straight});
                 }
             }
             if (signedRemainder(stage.frame, 480) == 190) {
@@ -393,7 +401,7 @@ struct Boss final : BossScript {
                               fp::bits(initialSpeed),
                               0,
                               0,
-                              0});
+                              LaunchPattern::Straight});
                     };
                     if (high) shoot({{0, 0, 255}}, -2.5, 0.15);
                     shoot({{32, 32, 255}}, 2.5, 0.3);
@@ -441,7 +449,7 @@ struct Boss final : BossScript {
                               fp::bits(2.0),
                               0,
                               0,
-                              0});
+                              LaunchPattern::Straight});
                     } else {
                         const auto dx = math.store(
                                        math.sub(math.load(world.player.position.x), math.load(enemy().position.x))),
@@ -449,7 +457,15 @@ struct Boss final : BossScript {
                                        math.sub(math.load(world.player.position.y), math.load(enemy().position.y)));
                         const auto aim = math.store(trig::atan2(dy, dx));
                         const auto y = enemy().position.y, x = enemy().position.x;
-                        emit({{11, 2, {{220, 0, 255}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(2.2), aim, 1, 0});
+                        emit({{11, 2, {{220, 0, 255}}, 0, 255, 1, 41},
+                              x,
+                              y,
+                              1,
+                              0,
+                              fp::bits(2.2),
+                              aim,
+                              1,
+                              LaunchPattern::Straight});
                         constexpr std::array<std::array<double, 2>, 3> radii{
                             {{{28.0, 32.0}}, {{56.0, 64.0}}, {{84.0, 96.0}}}};
                         for (auto radii_pair : radii)
@@ -474,14 +490,22 @@ struct Boss final : BossScript {
                                       fp::bits(2.2),
                                       aim,
                                       1,
-                                      0});
+                                      LaunchPattern::Straight});
                             }
                     }
                 }
             } else if (signedRemainder(stage.frame, mode == 2 ? 16u : 8u) == 0) {
                 const auto y = math.store(math.sub(math.load(enemy().position.y), math.constant(8.0))),
                            x = math.store(math.sub(math.load(enemy().position.x), math.constant(6.0)));
-                emit({{10, 2, {{0, 220, 0}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(1.4), 0, 0, 0});
+                emit({{10, 2, {{0, 220, 0}}, 0, 255, 1, 41},
+                      x,
+                      y,
+                      1,
+                      0,
+                      fp::bits(1.4),
+                      0,
+                      0,
+                      LaunchPattern::Straight});
             }
             if (signedRemainder(stage.frame, 60) == 0) {
                 const auto spawn_child = [&](EnemyBehavior behavior, std::uint32_t hp, double originX,
@@ -597,7 +621,15 @@ struct Boss final : BossScript {
                 const auto spacing = math.divideByInteger(math.constant(angle::twoPi), stage.integers[19]);
                 const auto count = stage.integers[19];
                 const auto y = enemy().position.y, x = enemy().position.x;
-                emit({{2, 0, {{255, 0, 0}}, 2, 255, 1, 43}, x, y, count, spacing, speed, angle, 0, 1});
+                emit({{2, 0, {{255, 0, 0}}, 2, 255, 1, 43},
+                      x,
+                      y,
+                      count,
+                      spacing,
+                      speed,
+                      angle,
+                      0,
+                      LaunchPattern::Accelerating});
             }
         }
     }
@@ -920,7 +952,15 @@ struct Boss final : BossScript {
                                            : cycle == 120 ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                                                           : std::array<std::uint32_t, 3>{{255, 0, 0}};
                         const auto y = enemy().position.y, x = enemy().position.x;
-                        emit({{11, 0, color, 0, 255, 1, 41}, x, y, 9, fp::bits(0.08), fp::bits(5.0), 0, 0, 0});
+                        emit({{11, 0, color, 0, 255, 1, 41},
+                              x,
+                              y,
+                              9,
+                              fp::bits(0.08),
+                              fp::bits(5.0),
+                              0,
+                              0,
+                              LaunchPattern::Straight});
                     }
                 }
                 const auto cycle = signedRemainder(stage.frame, 42);

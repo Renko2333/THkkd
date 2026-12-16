@@ -47,7 +47,7 @@ inline void update_stage5_midboss_enemy(EnemyBehavior behavior, Enemy& e, Projec
                                   fp::bits(1.2),
                                   e.parameters.values[0],
                                   1,
-                                  0},
+                                  LaunchPattern::Straight},
                                  player.position.x, player.position.y, p, random, precision);
             if (!signedRemainder(e.age, e.parameters.counters[2]))
                 emit_projectiles(pool,
@@ -59,7 +59,7 @@ inline void update_stage5_midboss_enemy(EnemyBehavior behavior, Enemy& e, Projec
                                   fp::bits(1.6),
                                   e.parameters.values[1],
                                   1,
-                                  0},
+                                  LaunchPattern::Straight},
                                  player.position.x, player.position.y, p, random, precision);
         }
         put(e.parameters.values[0], m.sub(q(e.parameters.values[0]), m.constant(0.015)));

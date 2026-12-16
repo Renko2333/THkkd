@@ -36,7 +36,7 @@ inline void update_ninth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
     emission.allocation.delayed = 1; emission.allocation.sound = 41;
     emission.speed = speed; emission.spacing = spacing; emission.count = count;
     emission.x = enemy.position.x; emission.y = enemy.position.y;
-    emission.angle = 0; emission.absolute = 0; emission.configuration = 2;
+    emission.angle = 0; emission.absolute = 0; emission.pattern = LaunchPattern::Ramp;
     emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
 }
 }

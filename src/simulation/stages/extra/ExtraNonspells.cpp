@@ -352,7 +352,7 @@ void ExtraBoss::seventhNonspell() {
                                    speed,
                                    angle,
                                    1,
-                                   1});
+                                   LaunchPattern::Accelerating});
             }
     }
     if (signedRemainder(stage.frame, 300) == 79) trackPlayer(180.0);
@@ -438,7 +438,7 @@ void ExtraBoss::eighthNonspell() {
                            fp::bits(1.1),
                            0,
                            0,
-                           0});
+                           LaunchPattern::Straight});
     } else if (stage.frame == 170) {
         effectAt(10, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
         costume(3);

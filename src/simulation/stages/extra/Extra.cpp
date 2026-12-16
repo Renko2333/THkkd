@@ -313,7 +313,7 @@ struct Waves final : StageScript {
                                       speed_bits,
                                       fp::bits(angle::halfPi),
                                       1,
-                                      0},
+                                      LaunchPattern::Straight},
                                      world.player, stage, world.random, battlePrecision);
                 };
                 emit(false);

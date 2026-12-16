@@ -37,7 +37,7 @@ inline void update_sixth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = low ? 2u : 5u;
         emission.spacing = fp::bits(low ? low_spacings[difficulty] : high_spacings[difficulty]);
-        emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0; emission.absolute = 0; emission.configuration = 1;
+        emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0; emission.absolute = 0; emission.pattern = LaunchPattern::Accelerating;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
 }

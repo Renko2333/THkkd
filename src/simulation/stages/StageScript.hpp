@@ -34,6 +34,12 @@ protected:
     std::uint32_t randomInteger(std::uint32_t limit) {
         return world.random.integer_bits(limit, battlePrecision, true);
     }
+    template <std::size_t N> void consumeInputRandom(const unsigned (&counts)[N]) {
+        for (std::size_t key = 0; key < N; ++key)
+            if (world.input.down(patternKeys[key]))
+                for (unsigned n = 0; n < counts[key]; ++n)
+                    randomReal(1.0);
+    }
     void emit(const ProjectileEmission& pattern) {
         emit_projectiles(projectiles, pattern, world.player, stage, world.random, battlePrecision);
     }

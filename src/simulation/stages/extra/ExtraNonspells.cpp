@@ -73,7 +73,7 @@ void ExtraBoss::openingNonspell(ExtraAttack variant) {
     if (signedFrame() < start) return;
     if (variant == ExtraAttack::FirstNonspell) {
         randomReal(1.0);
-        consumeInputRandom({{5, 4, 1, 2, 3}});
+        consumeInputRandom({5, 4, 1, 2, 3});
     }
     if (signedRemainder(stage.frame, 170) == start) {
         const auto angle = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));

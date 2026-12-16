@@ -454,7 +454,7 @@ void ExtraBoss::step() {
     switch (attack) {
     case ExtraAttack::Dialogue:
         if (stage.frame == 1) actions.startDialogue(13);
-        consumeInputRandom({{1, 2, 3, 4, 5}});
+        consumeInputRandom({1, 2, 3, 4, 5});
         break;
     case ExtraAttack::FirstNonspell:
     case ExtraAttack::SecondNonspell:

@@ -26,15 +26,6 @@ private:
         enemy().parameters.values[2] = fp::bits(rate);
         enemy().parameters.values[3] = fp::bits(rate);
     }
-    void effect(std::uint32_t kind, Color color) {
-        const auto y = enemy().position.y, x = enemy().position.x;
-        const auto packed = packedColor(color[0], color[1], color[2]);
-        allocate_effect(world.effects, projectiles.sounds, {kind, packed, x, y});
-    }
-    void effectAt(std::uint32_t kind, Color color, std::uint64_t x, std::uint64_t y) {
-        const auto packed = packedColor(color[0], color[1], color[2]);
-        allocate_effect(world.effects, projectiles.sounds, {kind, packed, x, y});
-    }
     void trackPlayer(double y_base = 70.0, double y_random = 500.0) {
         enemy().parameters.values[0] = world.player.position.x;
         const auto y = randomReal(y_random);
@@ -46,12 +37,6 @@ private:
         const auto x = randomReal(60.0);
         enemy().parameters.values[0] =
             math.store(math.add(math.add(x, math.constant(-30.0)), math.load(enemy().parameters.values[0])));
-    }
-    void consumeInputRandom(const std::array<unsigned, 5>& counts) {
-        for (unsigned key = 0; key < 5; ++key)
-            if (world.input.down(patternKeys[key]))
-                for (unsigned i = 0; i < counts[key]; ++i)
-                    randomReal(1.0);
     }
     template <class Angle, class Rotation, class RadiusX, class RadiusY, class Center>
     Number ellipse(bool vertical, Angle angle, Rotation rotation, RadiusX radius_x, RadiusY radius_y,

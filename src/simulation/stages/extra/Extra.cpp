@@ -10,12 +10,6 @@ namespace {
 struct Waves final : StageScript {
     using StageScript::StageScript;
     void openingWaves() {
-        const auto consume = [&](const std::array<unsigned, 5>& counts) {
-            for (unsigned key = 0; key < 5; ++key)
-                if (world.input.down(patternKeys[key]))
-                    for (unsigned j = 0; j < counts[key]; ++j)
-                        world.random.real_number(fp::bits(1.0), battlePrecision);
-        };
         const auto curve = [&](Enemy& e, bool right, std::uint32_t items, std::uint32_t hp, std::uint32_t period) {
             e.setup(right ? 1u : 0u, hp, items, right ? 121u : 120u);
             e.position.x = fp::bits(right ? -30.0 : 414.0);
@@ -73,7 +67,7 @@ struct Waves final : StageScript {
                 actions.defeatEnemy(stage.integers[4]);
             }
             world.random.real_number(fp::bits(1.0), battlePrecision);
-            consume({{1, 2, 3, 4, 5}});
+            consumeInputRandom({1, 2, 3, 4, 5});
         } else if (stage.frame == 2070) {
             actions.output.startTitle();
             stage.reals[0] = fp::bits(angle::halfPi);
@@ -95,7 +89,7 @@ struct Waves final : StageScript {
                     }
                 stage.reals[0] = math.store(math.add(math.load(stage.reals[0]), math.constant(0.98)));
             }
-            consume({{2, 5, 4, 3, 1}});
+            consumeInputRandom({2, 5, 4, 3, 1});
             if (stage.frame == 2700) stage.frame = 3000;
         } else if (stage.frame == 3300 || stage.frame == 3660) {
             const bool right = stage.frame == 3660;

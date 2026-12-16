@@ -2,6 +2,18 @@
 #include <cstdint>
 
 namespace kaikeidou {
+enum class Challenge : std::uint32_t {
+    TanukiSlumber,
+    MotherAndDaughter,
+    Flood,
+    Creation,
+    Samsara,
+    Origin,
+    Stars,
+    Light
+};
+enum class ChallengePhase : std::uint32_t { Entrance, Attack, Result, Retreat };
+
 enum class Stage1Midboss : std::uint32_t { Entrance, Nonspell, GambleOrNonspell, Retreat };
 enum class Stage1Attack : std::uint32_t {
     Dialogue,

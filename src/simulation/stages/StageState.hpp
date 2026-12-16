@@ -17,9 +17,9 @@ struct StageState {
 
     constexpr StagePart section() const { return static_cast<StagePart>(part); }
     template <class Phase> constexpr Phase phase() const { return static_cast<Phase>(subphase); }
-    template <class Phase> void enter(Phase target) {
+    template <class Phase> void enter(Phase target, std::uint32_t initialFrame = 0) {
         subphase = static_cast<std::uint32_t>(target);
-        frame = 0;
+        frame = initialFrame;
     }
     void advancePhase() {
         ++subphase;

@@ -17,11 +17,15 @@ protected:
         actor.animationTicks = 0;
         actor.animationFrame = 0;
     }
-    auto flash(Color color) {
-        const auto position = enemy().position;
+    auto effectAt(std::uint32_t kind, Color color, std::uint64_t x, std::uint64_t y) {
         return allocate_effect(world.effects, projectiles.sounds,
-                               {12, packedColor(color[0], color[1], color[2]), position.x, position.y});
+                               {kind, packedColor(color[0], color[1], color[2]), x, y});
     }
+    auto effect(std::uint32_t kind, Color color) {
+        const auto position = enemy().position;
+        return effectAt(kind, color, position.x, position.y);
+    }
+    auto flash(Color color) { return effect(12, color); }
     void moveToCenter(double y) {
         auto& actor = enemy();
         actor.behavior = 14;

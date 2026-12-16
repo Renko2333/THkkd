@@ -90,11 +90,14 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
             return;
         }
     }
-    const auto stage = state.index, part = state.part, phase = state.subphase;
-    const bool special = (stage == 4 && part == 3) || (stage == 5 && part == 1 && phase == 5) ||
-                         (stage == 5 && part == 3 && phase == 11) ||
-                         (stage == 6 && part == 3 && (phase == 9 || phase == 14)) ||
-                         (stage == 7 && part == 5 && phase == 1 && state.character != 2);
+    const auto stage = state.index, part = state.part;
+    const bool special = (stage == 4 && part == 3) ||
+                         (stage == 5 && part == 1 && state.phase<Stage6Midboss>() == Stage6Midboss::SilentSiren) ||
+                         (stage == 5 && part == 3 && state.phase<Stage6Attack>() == Stage6Attack::MarineBenefit) ||
+                         (stage == 6 && part == 3 &&
+                          (state.phase<ExtraAttack>() == ExtraAttack::Physics ||
+                           state.phase<ExtraAttack>() == ExtraAttack::Dance)) ||
+                         (stage == 7 && part == 5 && state.subphase == 1 && state.character != 2);
     if (special && casting && markBubbleContacts(projectiles, player, precision) == 0) hit();
 }
 }

@@ -24,8 +24,8 @@ class Attacks {
     unsigned nonspells = 0;
 
 public:
-    void add(unsigned phase, SpellCard spell = {}) {
-        entries[count++] = {phase, spell, spell.number ? 0 : ++nonspells};
+    template <class Phase> void add(Phase phase, SpellCard spell = {}) {
+        entries[count++] = {static_cast<unsigned>(phase), spell, spell.number ? 0 : ++nonspells};
     }
     auto begin() const { return entries.begin(); }
     auto end() const { return begin() + count; }

@@ -28,17 +28,17 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
     const auto pick=[&](std::array<std::uint32_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
     const auto real=[&](std::array<std::uint64_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
     const auto q=[](std::uint64_t value){return binary64(value);};
-    switch(stage.subphase){
-    case 0:
+    switch(stage.phase<Stage2Midboss>()){
+    case Stage2Midboss::Entrance:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(1));
             enemy().position.x = fp::bits(192.0);enemy().position.y = fp::bits(-30.0);
             enemy().behavior = 29;enemy().parameters.counters[0] = 0;
         }else if(stage.frame==10)actions.beginBossEffect();
         else if(stage.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
             const auto color=packedColor(0,255,255);allocate_effect(effects,projectiles.sounds,{12,color,x,y});
-        }else if(stage.frame==60){stage.subphase=1;stage.frame=0;}
+        }else if(stage.frame==60){stage.enter(Stage2Midboss::Nonspell);}
         break;
-    case 1:
+    case Stage2Midboss::Nonspell:
         if(stage.frame==1){enemy().parameters.counters[0] = 1;actions.beginAttack(30,9000);
             enemy().parameters.values[1] = fp::bits(-angle::halfPi);enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
             stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=fp::bits(3.0);stage.reals[1]=fp::bits(0.7);
@@ -46,7 +46,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             stage.reals[2]=stage2_boss_turn_rate(numerator,stage.integers[1],bits);
             stage.reals[3]=real({{fp::bits(2.1),fp::bits(2.4),fp::bits(2.7),fp::bits(3.0),0,0}});
         }break;
-    case 2:
+    case Stage2Midboss::MagneticWhirlpool:
         if(stage.frame==32){
             const auto hp=pick({{12000,12000,11500,11500,0,0}});actions.beginAttack(40,hp,spells::MagneticWhirlpool(stage.difficulty));
             enemy().behavior = 14;enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(92.0);
@@ -76,12 +76,12 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
                 enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(fp::bits(60.0),precision),m.constant(140.)),m.constant(30.)));
             }
         }break;
-    case 3:
+    case Stage2Midboss::Retreat:
         if(stage.frame==32){const auto x=fp::real(enemy().position.x);enemy().parameters.values[0] = x<192.?fp::bits(-100.0):fp::bits(484.0);
             enemy().parameters.values[1] = fp::bits(-160.0);enemy().parameters.values[2] = fp::bits(45.0);enemy().parameters.values[3] = fp::bits(35.0);
             enemy().age = 0;enemy().behavior = 17;
         }else if(stage.frame==114)actions.retireBoss(2);
-        else if(stage.frame==128){++stage.part;stage.subphase=0;stage.frame=0;}
+        else if(stage.frame==128){stage.advancePart();}
         break;
     default:break;
     }

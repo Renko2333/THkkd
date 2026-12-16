@@ -19,23 +19,23 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(r,g,b);
         allocate_effect(effects,projectiles.sounds,{12,color,x,y});
     };
-    switch(stage.subphase){
-    case 0:
+    switch(stage.phase<Stage3Midboss>()){
+    case Stage3Midboss::Entrance:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(2));enemy().behavior = 14;
             enemy().position.x = fp::bits(414.0);enemy().position.y = fp::bits(83.0);
             enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(140.0);}
         else if(stage.frame==60)actions.startDialogue(4);
         break;
-    case 1:
+    case Stage3Midboss::Prepare:
         if(stage.frame==1)actions.beginBossEffect();
-        else if(stage.frame==40){stage.subphase=2;stage.frame=0;effect(0,255,0);}
+        else if(stage.frame==40){stage.enter(Stage3Midboss::Nonspell);effect(0,255,0);}
         break;
-    case 2:
+    case Stage3Midboss::Nonspell:
         if(stage.frame==1){actions.beginAttack(30,stage.bossHpMultiplier*13000u);
             enemy().behavior = 51;enemy().parameters.counters[0] = 0;stage.integers[0]=pick({{3,4,5,6,0,0}});
             stage.integers[1]=pick({{3,3,4,5,0,0}});stage.integers[2]=pick({{160,140,120,120,0,0}});}
         break;
-    case 3:
+    case Stage3Midboss::BottomlessLadle:
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.counters[0] = 1;
             enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = fp::bits(120.0);}
         else if(stage.frame==140){effect(0,255,255);
@@ -43,9 +43,9 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             actions.beginAttack(40,11000,spells::BottomlessLadle(stage.difficulty));enemy().position.x = integer(enemy().parameters.counters[0]*120u+192u);
             enemy().position.y = fp::bits(120.0);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
         break;
-    case 4:
+    case Stage3Midboss::Retreat:
         if(stage.frame==32)actions.retireBoss(1);
-        else if(stage.frame==64){++stage.part;stage.subphase=0;stage.frame=0;}
+        else if(stage.frame==64){stage.advancePart();}
         break;
     default:break;
     }

@@ -29,6 +29,6 @@ inline void ex_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePool
  else if(stage.frame==7050){if(auto* e=spawn()){header(*e,5,stage.bossHpMultiplier*5000u,1,123);e->position.x = fp::bits(224.0);e->position.y = fp::bits(-40.0);e->parameters.values[0] = 0;e->parameters.values[1] = 0;}}
  else if(frame()>=7200&&frame()<=7800){const auto rem=signedRemainder(stage.frame,40);if(rem==0||rem==20)if(auto* e=spawn()){header(*e,rem==20?1u:0u,stage.bossHpMultiplier*100u,1,124);e->position.x = fp::bits(rem==20?-20.0:404.0);e->position.y = 0;e->parameters.values[0] = rem==20?fp::bits(1.0):fp::bits(-1.0);e->parameters.values[1] = fp::bits(rem==20?0.06:-0.06);}}
  else if(stage.frame==8000)clear_projectiles(pool,100);
- else if(stage.frame==8100){++stage.part;stage.subphase=0;set_frame(0);}
+ else if(stage.frame==8100){stage.advancePart();}
 }
 }

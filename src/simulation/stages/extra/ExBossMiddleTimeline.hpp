@@ -20,7 +20,7 @@ namespace kaikeidou {
 inline void ex_boss_middle_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,BossAttack& phase,BossActor& allocation,BossClock& protection,const std::uint32_t& character,
     Random& random,RandomPrecision precision,BattleActions& actions,ExtraPoints& ex_vectors){
     ex_boss_middle_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,character,random,precision,actions,ex_vectors,phase.enemyIndex,{static_cast<unsigned>(precision)}};
-    switch(stage.subphase){case 9:e.phase9();break;case 10:e.phase10();break;case 11:e.phase11();break;case 12:e.phase12();break;case 13:e.phase13();break;case 14:e.phase14();break;case 15:e.phase15();break;
-    default:if(stage.subphase<=25)THKKD_THROW((std::out_of_range("EX boss phase outside middle stage")));break;}
+    switch(stage.phase<ExtraAttack>()){case ExtraAttack::Physics:e.phase9();break;case ExtraAttack::FifthNonspell:e.phase10();break;case ExtraAttack::Universe:e.phase11();break;case ExtraAttack::SixthNonspell:e.phase12();break;case ExtraAttack::DanceBubbles:e.phase13();break;case ExtraAttack::Dance:e.phase14();break;case ExtraAttack::SeventhNonspell:e.phase15();break;
+    default:break;}
 }
 }

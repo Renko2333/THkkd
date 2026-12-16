@@ -49,6 +49,6 @@ inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             e->parameters.counters[0] = period;e->behavior = 45;
         }
     }else if(stage.frame==2400)clear_projectiles(projectiles,100);
-    else if(stage.frame==2440){++stage.part;stage.subphase=0;stage.frame=0;}
+    else if(stage.frame==2440){stage.advancePart();}
 }
 }

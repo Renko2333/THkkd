@@ -63,9 +63,9 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             bullet.age = static_cast<std::uint32_t>(remainder>7?remainder-14:remainder);bullet.behavior = 17;
         }
     };
-    switch(stage.subphase){
-    case 0:if(stage.frame==1)actions.startDialogue(0);break;
-    case 1:{
+    switch(stage.phase<Stage1Attack>()){
+    case Stage1Attack::Dialogue:if(stage.frame==1)actions.startDialogue(0);break;
+    case Stage1Attack::FirstNonspell:{
         const auto remainder=frame()%signedWord(pick({{250,200,100,80,0,0}}));
         if(frame()<34){
             if(stage.frame==1)actions.beginBossEffect();
@@ -84,7 +84,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             }
         }break;
     }
-    case 2:
+    case Stage1Attack::MudBoat:
         if(stage.frame==32){
             actions.beginAttack(40,stage.bossHpMultiplier*9500u,spells::MudBoat(stage.difficulty));
             enemy.age = 0;enemy.parameters.counters[0] = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(90.0);enemy.behavior = 22;
@@ -110,7 +110,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             }else if(cycle==48){enemy.parameters.counters[0] = 1;const bool right=fp::real(enemy.position.x)>=192.;enemy.position.x = c(right?360.0:24.0);enemy.parameters.values[2] = c(right?-2.1:2.1);}
             else if(cycle==208){enemy.parameters.values[2] = 0;enemy.position.x = to_binary64(integer(fp::real(enemy.position.x)>=192.?360u:24u));}
         }break;
-    case 3:{
+    case Stage1Attack::SecondNonspell:{
         const auto remainder=signedWord(stage.frame-40)%signedWord(pick({{195,155,87,64,0,0}}));
         if(stage.frame==1){enemy.behavior = 14;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(140.0);}
         else if(stage.frame==60)transition(c(192.0),c(140.0));
@@ -120,7 +120,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             if(remainder==signedWord(pick({{118,102,26,8,0,0}}))&&++ints[4]==2){ints[4]=0;enemy.age = 0;enemy.parameters.values[0] = to_binary64(sub(add(random.real_number(c(100.0),precision),n(192.0),bits),n(50.0)));enemy.parameters.values[1] = to_binary64(sub(add(random.real_number(c(60.0),precision),n(140.0),bits),n(30.0)));}
         }break;
     }
-    case 4:{
+    case Stage1Attack::TanukiWar:{
         if(stage.frame==1)ints[0]=pick({{502,452,268,208,0,0}});
         if(stage.frame==32){actions.beginAttack(41,pick({{25000,19500,19500,24000,0,0}}),spells::TanukiWar(stage.difficulty));enemy.age = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(60.0);enemy.behavior = stage.difficulty==3?14u:23u;ints[1]=pick({{660,660,380,380,0,0}});}
         if(stage.difficulty==0){
@@ -162,8 +162,8 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             if(frame()>399){if(frame()%300==100)effect(10,enemy.position.x,enemy.position.y);else if(frame()%300==140)emit({{2,1,{{0,255,0}},2,255,1,41},enemy.position.x,enemy.position.y,1,0,c(3.4),0,0,0});}
         }break;
     }
-    case 5:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(1);break;
-    case 6:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;set_frame(0);actions.output.changeStage();actions.output.controlMovies(true);}break;
+    case Stage1Attack::Defeat:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(1);break;
+    case Stage1Attack::Clear:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){stage.advanceStage();actions.output.changeStage();actions.output.controlMovies(true);}break;
     default:break;
     }
 }

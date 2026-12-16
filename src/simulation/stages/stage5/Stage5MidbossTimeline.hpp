@@ -32,15 +32,15 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  {const auto wave=trig::sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(224.0)));}
  auto boss=phase.enemyIndex;
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
- switch(stage.subphase){
- case 0:
+ switch(stage.phase<Stage5Midboss>()){
+ case Stage5Midboss::Entrance:
   if(stage.frame==1){
    boss=static_cast<std::uint32_t>(actions.spawnBoss(5));enemy().behavior = 85;
    enemy().position.x = background.reals[5];enemy().position.y = background.reals[6];enemy().parameters.counters[0] = 0;allocation.opacity=0;
   }else if(stage.frame==200)actions.startDialogue(9);
   if(signedWord(allocation.opacity)<=254)++allocation.opacity;
   break;
- case 1:
+ case Stage5Midboss::Nonspell:
   if(stage.frame==1)actions.beginBossEffect();
   else if(stage.frame==41){
    const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);
@@ -53,7 +53,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    enemy().parameters.values[0] = fp::bits(-angle::halfPi);enemy().parameters.values[1] = fp::bits(-angle::halfPi);
   }
   break;
- case 2:
+ case Stage5Midboss::Chorus:
   if(stage.frame==41){
 
    const auto hp=selectRank<std::uint32_t>(stage.difficulty,{{16000,18000,18000,18000,0,0}});
@@ -67,12 +67,12 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    background.reals[10]=fp::bits(1.0);background.reals[11]=fp::bits(0.2);background.reals[12]=fp::bits(0.2);
   }
   break;
- case 3:
+ case Stage5Midboss::Retreat:
   enemy().position.x = easeToward(enemy().position.x,background.reals[5],fp::bits(30.0),precision);
   enemy().position.y = easeToward(enemy().position.y,background.reals[6],fp::bits(30.0),precision);
   if(stage.frame==1)presentation.entryState=3;
   else if(stage.frame==160)actions.retireBoss(2);
-  else if(stage.frame==220){++stage.part;stage.subphase=0;stage.frame=0;}
+  else if(stage.frame==220){stage.advancePart();}
   if(signedWord(stage.frame)>=2){
    enemy().parameters.values[2] = m.store(m.sub(m.load(enemy().parameters.values[2]),m.constant(0.4)));
    enemy().parameters.values[3] = m.store(m.sub(m.load(enemy().parameters.values[3]),m.constant(0.4)));allocation.opacity-=2;

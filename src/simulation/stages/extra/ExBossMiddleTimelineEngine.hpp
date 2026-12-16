@@ -33,7 +33,7 @@ struct Engine{
     std::uint32_t& integer(unsigned i){return stage.integers[i];}
     std::uint64_t& real(unsigned i){return stage.reals[i];}
     std::int64_t frame(){return signedWord(stage.frame);}
-    void reset(){stage.frame=0;}
+
     void costume(std::uint32_t kind){enemy().animation = kind;enemy().animationTicks = 0;enemy().animationFrame = 0;}
     void target(double y=80.0,double rate=40.0){enemy().behavior = 17;enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(y);enemy().parameters.values[2] = fp::bits(rate);enemy().parameters.values[3] = fp::bits(rate);}
     void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sounds,{kind,packed,x,y});}

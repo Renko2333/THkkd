@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/stages/AttackPhase.hpp"
 #include <array>
 #include <cstdint>
 
@@ -11,5 +12,24 @@ struct StageState {
     std::uint32_t bossHpMultiplier = 0;
     std::array<std::uint32_t, 40> integers{};
     std::array<std::uint64_t, 30> reals{};
+
+    template <class Phase> constexpr Phase phase() const { return static_cast<Phase>(subphase); }
+    template <class Phase> void enter(Phase target) {
+        subphase = static_cast<std::uint32_t>(target);
+        frame = 0;
+    }
+    void advancePhase() {
+        ++subphase;
+        frame = 0;
+    }
+    void advancePart() {
+        ++part;
+        subphase = 0;
+        frame = 0;
+    }
+    void advanceStage() {
+        ++index;
+        part = subphase = frame = 0;
+    }
 };
 }

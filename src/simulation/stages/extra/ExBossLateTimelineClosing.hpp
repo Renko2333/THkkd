@@ -30,7 +30,7 @@ inline void Engine::phase23(){
     if(stage.frame==1){for(unsigned i=2;i<=4;++i)enemy_at(integer(i)).behavior = 0;clear_projectiles(pool,100);}
     else if(stage.frame==32){allocation.active=0;presentation.entryState=0;set_effect_screen_shake(shake,10,8);
         for(unsigned i=0;i<80;++i)if(enemy_at(i).active==1){const auto y=enemy_at(i).position.y,x=enemy_at(i).position.x;const auto color=packedColor(0,0,0);allocate_effect(effects,pool.sounds,{1,color,x,y});enemy_at(i).active = 0;}clear_projectiles(pool,100);
-    }else if(stage.frame==33)clear_projectiles(pool,100);else if(stage.frame==196){++stage.subphase;reset();}
+    }else if(stage.frame==33)clear_projectiles(pool,100);else if(stage.frame==196){stage.advancePhase();}
 }
 inline void Engine::phase24(){if(stage.frame==128)actions.startDialogue(15);}
 inline void Engine::phase25(){

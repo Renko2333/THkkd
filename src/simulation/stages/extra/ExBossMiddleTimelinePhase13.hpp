@@ -33,7 +33,7 @@ inline void Engine::phase13(){
     }
     auto& last=pool.secondary[who==0?1u:who==1?15u:23u];
     if((who==0||frame()>=(who==1?210:198))&&compare(m.add(m.load(last.targetRadius),m.constant(1.0)),m.load(last.radius))>0&&markBubbleContacts(pool,player,m.precision)){
-        ++stage.subphase;reset();if(who==0)pool.secondary[0].radius = pool.secondary[0].targetRadius;else for(unsigned i=0;i<(who==1?16u:24u);++i){auto& s=pool.secondary[i];s.phase = 1;s.radius = s.targetRadius;}
+        stage.advancePhase();if(who==0)pool.secondary[0].radius = pool.secondary[0].targetRadius;else for(unsigned i=0;i<(who==1?16u:24u);++i){auto& s=pool.secondary[i];s.phase = 1;s.radius = s.targetRadius;}
     }
 }
 }}

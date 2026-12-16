@@ -25,11 +25,11 @@ void stepExtra(BattleWorld& world, BattleActions& actions) {
         break;
     case 2: ex_third_segment(stage, world.enemies, world.projectiles, random, battlePrecision); break;
     case 3:
-        if (stage.subphase <= 8)
+        if (stage.phase<ExtraAttack>() <= ExtraAttack::PhysicsBubble)
             ex_boss_early_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
                                   world.boss.actor, world.boss.clock, stage.character, random, battlePrecision,
                                   actions, input);
-        else if (stage.subphase <= 15)
+        else if (stage.phase<ExtraAttack>() <= ExtraAttack::SeventhNonspell)
             ex_boss_middle_segment(stage, world.enemies, world.projectiles, world.effects, player,
                                    world.boss.attack, world.boss.actor, world.boss.clock, stage.character, random,
                                    battlePrecision, actions, world.ex_vectors);

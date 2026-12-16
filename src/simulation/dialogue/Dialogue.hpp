@@ -87,8 +87,7 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
         if ((f.players[0] != keep && real(f.left[0].x) < -200.0) ||
             (f.opponents[0] != keep && real(f.right[0].x) > 584.0)) {
             f.line = 0;
-            ++context.subphase;
-            context.frame = 0;
+            context.advancePhase();
         }
         return false;
     }

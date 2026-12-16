@@ -35,17 +35,17 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
     const auto degrees = [&](std::uint64_t value) {
         return to_binary64(divide(multiply(binary64(value),binary64(fp::bits(angle::pi)),bits),integer(180),bits));
     };
-    switch(stage.subphase) {
-    case 0:
+    switch(stage.phase<Stage1Midboss>()) {
+    case Stage1Midboss::Entrance:
         if(stage.frame==1) {
             boss=static_cast<std::uint32_t>(actions.spawnBoss(0));
             auto& enemy=enemy_at(boss);
             enemy.behavior = 14;enemy.position.x = fp::bits(192.0);enemy.position.y = fp::bits(-30.0);
             enemy.parameters.values[0] = fp::bits(192.0);enemy.parameters.values[1] = fp::bits(80.0);
         } else if(stage.frame==10) actions.beginBossEffect();
-        else if(stage.frame==60) { stage.subphase=1;stage.frame=0;transition_effect(fp::bits(80.0)); }
+        else if(stage.frame==60) { stage.enter(Stage1Midboss::Nonspell);transition_effect(fp::bits(80.0)); }
         break;
-    case 1:
+    case Stage1Midboss::Nonspell:
         if(stage.frame==1) {
             actions.beginAttack(30,11000);
             auto& enemy=enemy_at(boss);enemy.behavior = 15;enemy.age = 0;origin();
@@ -58,7 +58,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             stage.reals[3]=speed();
         } else if(stage.frame==40) enemy_at(boss).animation = 0;
         break;
-    case 2:
+    case Stage1Midboss::GambleOrNonspell:
         if(signedWord(stage.difficulty)<=1) {
             if(stage.frame==1) { enemy_at(boss).behavior = 14;origin(); }
             else if(stage.frame==40) transition_effect(fp::bits(80.0));
@@ -117,14 +117,14 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             }
         }
         break;
-    case 3:
+    case Stage1Midboss::Retreat:
         if(stage.frame==32) {
             auto& enemy=enemy_at(boss);const double x=fp::real(enemy.position.x);
             enemy.parameters.values[0] = x<192.?fp::bits(-100.0):fp::bits(484.0);
             enemy.parameters.values[1] = fp::bits(-160.0);enemy.parameters.values[2] = fp::bits(45.0);enemy.parameters.values[3] = fp::bits(35.0);
             enemy.age = 0;enemy.behavior = 17;
         } else if(stage.frame==114)actions.retireBoss(2);
-        else if(stage.frame==128){++stage.part;stage.subphase=0;stage.frame=0;}
+        else if(stage.frame==128){stage.advancePart();}
         break;
     default:break;
     }

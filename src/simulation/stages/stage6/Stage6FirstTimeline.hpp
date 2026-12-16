@@ -26,6 +26,6 @@ inline void stage6_first_segment(StageState& stage,EnemyPool& enemies,Projectile
   if(signedRemainder(stage.frame,2)==0)if(auto* e=spawn()){header(*e,second?0u:1u,30,1,second?103u:102u);const auto random_x=random.real_number(fp::bits(2000.0),precision);e->position.x = m.store(second?m.sub(m.constant(-20.0),m.div(random_x,m.constant(100.0))):m.add(m.div(random_x,m.constant(100.0)),m.constant(404.0)));e->position.y = m.store(m.add(m.div(random.real_number(fp::bits(18000.0),precision),m.constant(100.0)),m.constant(15.0)));e->parameters.counters[0] = selectRank<std::uint32_t>(stage.difficulty,{{22,20,18,16,0,0}});e->parameters.values[0] = m.store(m.add(m.div(random.real_number(fp::bits(500.0),precision),m.constant(100.0)),m.constant(5.0)));e->age = random.integer_bits(e->parameters.counters[0]-1u,precision,true);}
  }
  else if(stage.frame==6200)clear_projectiles(pool,100);
- else if(stage.frame==6250){++stage.part;stage.subphase=0;stage.frame=0;}
+ else if(stage.frame==6250){stage.advancePart();}
 }
 }

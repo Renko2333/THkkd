@@ -70,6 +70,6 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
   if(auto* e=spawn()){header(*e,5,9000,1,67);e->position.x = c(-30.0);e->position.y = c(50.0);e->parameters.counters[0] = pick({{35,25,15,10,0,0}});e->parameters.values[0] = 0;stage.reals[0]=real({{c(0.19),c(0.21),c(0.22),c(0.23),0,0}});stage.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}
  }else if(frame()>=6001&&frame()<=8500){if(!tracked_active()){stage.frame=8800;}}
  else if(stage.frame==9000)clear_projectiles(projectiles,100);
- else if(stage.frame==9040){++stage.part;stage.subphase=0;stage.frame=0;}
+ else if(stage.frame==9040){stage.advancePart();}
 }
 }

@@ -136,9 +136,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, BattleAc
         }
     } else if (frame == 3300) {
         actions.clearProjectiles(100);
-        ++timeline.part;
-        timeline.subphase = 0;
-        timeline.frame = 0;
+        timeline.advancePart();
     }
 }
 }

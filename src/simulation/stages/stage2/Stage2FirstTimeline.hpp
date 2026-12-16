@@ -58,7 +58,7 @@ inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
             initialize(*e,5,150000,1,28);e->parameters.values[0] = c(3.0);e->parameters.counters[0] = 0;e->position.x = c(192.0);e->position.y = c(-15.0);
         }
     }else if(frame==1300){
-        actions.clearProjectiles(100);++stage.part;stage.subphase=0;stage.frame=0;
+        actions.clearProjectiles(100);stage.advancePart();
     }
 }
 }

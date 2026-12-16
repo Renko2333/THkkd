@@ -79,7 +79,7 @@ inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
         if (enemy.active == 0) { stage.frame = 2400; }
     } else if (frame == 2560) actions.clearProjectiles(100);
     else if (frame == 2600) {
-        ++stage.part; stage.subphase = 0; stage.frame = 0;
+        stage.advancePart();
     }
 }
 }

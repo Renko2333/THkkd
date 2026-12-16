@@ -33,12 +33,12 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(r,g,b);
         allocate_effect(effects,projectiles.sounds,{12,color,x,y});
     };
-    switch(stage.subphase){
-    case 0:
+    switch(stage.phase<Stage2Attack>()){
+    case Stage2Attack::Dialogue:
         if(stage.frame==1){actions.startDialogue(2);resources.integers[0]=1;resources.integers[1]=255;
             actions.output.playMovie(MovieSlot::OceanA,true);}
         break;
-    case 1:
+    case Stage2Attack::FirstNonspell:
         if(stage.frame==1)actions.beginBossEffect();
         else if(stage.frame==10)effect(0,255,255);
         else if(stage.frame==50){
@@ -51,7 +51,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             stage.reals[3]=real({{c(3.6),c(4.1),c(4.6),c(5.1),0,0}});
         }
         break;
-    case 2:
+    case Stage2Attack::Ammonite:
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = integer(signedWord(stage.difficulty)>1?100u:160u);}
         else if(stage.frame==60){
 
@@ -62,7 +62,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             stage.reals[0]=0;stage.reals[1]=0;stage.reals[2]=0;if(signedWord(stage.difficulty)>=2)stage.reals[3]=0;
         }else if(stage.frame==100){if(signedWord(stage.difficulty)<=1)effect(255,96,0);else effect(255,0,0);}
         break;
-    case 3:
+    case Stage2Attack::SecondNonspell:
         if(stage.frame==20){enemy().behavior = 14;enemy().parameters.values[0] = c(142.0);enemy().parameters.values[1] = c(140.0);}
         else if(stage.frame==120)effect(0,255,255);
         else if(stage.frame==160){
@@ -76,7 +76,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             stage.reals[4]=real({{0,c(0.008),c(0.013),c(0.015),0,0}});
         }
         break;
-    case 4:
+    case Stage2Attack::BubbleRing:
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = integer(pick({{242,242,192,192,0,0}}));enemy().parameters.values[1] = integer(pick({{140,140,35,428,0,0}}));}
         else if(stage.frame==60){
 
@@ -87,7 +87,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             else{enemy().behavior = 41;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;}
         }
         break;
-    case 5:
+    case Stage2Attack::NarutoWhirlpool:
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(224.0);}
         else if(stage.frame==200){
             effect(0,255,255);
@@ -97,8 +97,8 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             stage.reals[1]=real({{c(4e-05),c(7e-05),c(7e-05),c(9e-05),0,0}});stage.integers[0]=pick({{80,65,55,50,0,0}});
         }
         break;
-    case 6:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(3);break;
-    case 7:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
+    case Stage2Attack::Defeat:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(3);break;
+    case Stage2Attack::Clear:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){stage.advanceStage();actions.output.changeStage();}break;
     }
 }
 }

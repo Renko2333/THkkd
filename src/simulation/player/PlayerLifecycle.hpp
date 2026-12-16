@@ -49,7 +49,8 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
                     if (signedWord(player.bombs) < 2) player.bombs = 2;
                     player.position.x = fp::bits(192.0);
                     player.position.y = fp::bits(480.0);
-                    if (context.index == 5 && context.part == 3 && context.subphase == 11 && attack.casting())
+                    if (context.index == 5 && context.part == 3 &&
+                        context.phase<Stage6Attack>() == Stage6Attack::MarineBenefit && attack.casting())
                         bubbleRadius = fp::bits(50.0);
                 }
             }

@@ -93,7 +93,7 @@ void capture(Run& run, Entry& entry) {
         if (bubble.active == 1 && bubble.phase != UINT32_MAX) target.projectiles.secondary[i] = bubble;
     }
     target.boss.actor = source.boss.actor;
-    target.boss.attack.kind=source.boss.attack.kind;
+    target.boss.attack.kind = source.boss.attack.kind;
     if (source.boss.actor.active) {
         target.boss.attack = source.boss.attack;
         target.boss.attack.playerHit = 0;
@@ -123,12 +123,22 @@ void capture(Run& run, Entry& entry) {
 }
 
 bool needsBubble(const StageState& stage) {
-    if (stage.index == 5 && stage.part == 1) return stage.subphase == 4;
+    if (stage.index == 5 && stage.part == 1)
+        return stage.phase<Stage6Midboss>() == Stage6Midboss::SilentSirenBubble;
     if (stage.part != 3) return false;
-    const auto phase = stage.subphase;
-    if (stage.index == 4) return phase == 2 || phase == 5 || phase == 8 || phase == 10;
-    if (stage.index == 5) return phase == 10;
-    return stage.index == 6 && (phase == 8 || phase == 13);
+    switch (stage.index) {
+    case 4: {
+        const auto attack = stage.phase<Stage5Attack>();
+        return attack == Stage5Attack::WaterDanceBubble || attack == Stage5Attack::SeasonalDanceBubble ||
+               attack == Stage5Attack::CiderBubbles || attack == Stage5Attack::KaguraBubbles;
+    }
+    case 5: return stage.phase<Stage6Attack>() == Stage6Attack::MarineBenefitBubble;
+    case 6: {
+        const auto attack = stage.phase<ExtraAttack>();
+        return attack == ExtraAttack::PhysicsBubble || attack == ExtraAttack::DanceBubbles;
+    }
+    default: return false;
+    }
 }
 void generate(Route& route) {
     if (route.entries.size() == 1) return;

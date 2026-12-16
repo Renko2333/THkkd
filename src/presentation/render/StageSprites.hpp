@@ -28,7 +28,8 @@ struct StageSprites {
 inline void drawBoss(const StageSprites& sprites, const GameState& world, const Enemy& enemy, unsigned kind) {
     if (kind >= 8) return;
     double scale = 1.0;
-    if (kind == 4 && world.stage.index == 3 && world.stage.part == 3 && world.stage.subphase == 6)
+    if (kind == 4 && world.stage.index == 3 && world.stage.part == 3 &&
+        world.stage.phase<Stage4Attack>() == Stage4Attack::Perspective)
         scale = fp::real(world.stage.reals[0]);
     unsigned bank = 0, frame = enemy.animationFrame;
     bool flip = false;

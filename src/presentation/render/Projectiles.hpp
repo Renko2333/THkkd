@@ -149,8 +149,8 @@ public:
             break;
         }
         case 22: {
-            const auto enlarged =
-                world.stage.index == 3 && world.stage.part == 3 && world.stage.subphase == 6;
+            const auto enlarged = world.stage.index == 3 && world.stage.part == 3 &&
+                                  world.stage.phase<Stage4Attack>() == Stage4Attack::Perspective;
             familiar(p, enlarged ? static_cast<float>(fp::real(world.stage.reals[0])) : 1.0);
             break;
         }

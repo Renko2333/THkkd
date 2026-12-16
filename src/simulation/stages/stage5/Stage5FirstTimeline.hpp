@@ -36,6 +36,6 @@ inline void stage5_first_segment(StageState& stage,EnemyPool& enemies,Projectile
  else if(stage.frame==5000){if(auto* e=spawn()){header(*e,5,4000,84);position(*e);const auto dx=m.store(m.sub(m.load(player.position.x),m.load(e->position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(e->position.y)));const auto angle=trig::atan2(dy,dx);e->parameters.values[0] = m.store(m.add(angle,m.constant(angle::pi)));stage.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
  else if(frame()>=5001&&frame()<=8999){if(!tracked_active(stage.integers[0])){stage.frame=9000;}}
  else if(stage.frame==9400)clear_projectiles(projectiles,100);
- else if(stage.frame==9500){++stage.part;stage.subphase=0;stage.frame=0;}
+ else if(stage.frame==9500){stage.advancePart();}
 }
 }

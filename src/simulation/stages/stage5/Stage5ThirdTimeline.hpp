@@ -52,6 +52,6 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             stage.reals[2]=m.store(m.sub(m.load(stage.reals[2]),m.constant(0.5)));
         }
     }else if(stage.frame==3650)clear_projectiles(projectiles,100);
-    else if(stage.frame==3750){++stage.part;stage.subphase=0;stage.frame=0;}
+    else if(stage.frame==3750){stage.advancePart();}
 }
 }

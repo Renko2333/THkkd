@@ -38,22 +38,22 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     const auto move=[&](double target_y,double divisor){enemy().behavior = 55;w(enemy().parameters.values[0],m.div(m.sub(m.constant(192.0),r(enemy().position.x)),m.constant(divisor)));w(enemy().parameters.values[1],m.div(m.sub(m.constant(target_y),r(enemy().position.y)),m.constant(divisor)));};
     const auto rgb=[&](){return std::array<std::uint32_t,3>{{stage.integers[10],stage.integers[11],stage.integers[12]}};};
     auto& real20=stage.reals[20];
-    switch(stage.subphase){
-    case 0:
+    switch(stage.phase<Stage3Attack>()){
+    case Stage3Attack::Entrance:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(3));enemy().behavior = 55;enemy().position.x = c(414.0);enemy().position.y = c(90.0);enemy().parameters.values[0] = c(-2.775);enemy().parameters.values[1] = 0;}
         else if(stage.frame==40)actions.beginBossEffect();
         else if(stage.frame==80)enemy().behavior = 0;
-        else if(stage.frame==130){stage.subphase=1;stage.frame=0;}
+        else if(stage.frame==130){stage.enter(Stage3Attack::FirstNonspell);}
         break;
-    case 1:
+    case Stage3Attack::FirstNonspell:
         if(stage.frame==10){actions.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().behavior = 56;
             enemy().parameters.counters[0] = pick({{200,170,200,180,0,0}});enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;
             enemy().parameters.values[2] = real({{c(0.009),c(0.009),c(0.018),c(0.018),0,0}});
             stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{20,16,12,10,0,0}});stage.reals[0]=real({{c(1.5),c(1.6),c(1.7),c(1.7),0,0}});
         }else if(stage.frame==26)effect(128,128,128);
         break;
-    case 2:if(stage.frame==1)actions.startDialogue(5);break;
-    case 3:
+    case Stage3Attack::Dialogue:if(stage.frame==1)actions.startDialogue(5);break;
+    case Stage3Attack::SwallowForecast:
         if(stage.frame==1)move(140.0,50.0);
         else if(stage.frame==51){effect(255,255,255);
 
@@ -61,14 +61,14 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             enemy().parameters.counters[0] = pick({{300,280,250,250,0,0}});enemy().parameters.counters[1] = pick({{14,11,7,5,0,0}});stage.reals[0]=0;stage.reals[1]=c(384.0);
             stage.reals[2]=real({{c(1.1),c(1.4),c(1.5),c(1.6),0,0}});stage.integers[0]=0;
         }break;
-    case 4:
+    case Stage3Attack::SecondNonspell:
         if(stage.frame==1)move(90.0,50.0);
         else if(stage.frame==51){actions.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().behavior = 57;enemy().age = 40;
             stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{60,38,14,10,0,0}});stage.reals[0]=real({{c(1.1),c(1.2),c(1.3),c(1.4),0,0}});
             effect_at(10,c(-16.0),c(150.0),128,128,128);
         }else if(stage.frame==20){effect_at(10,c(400.0),c(150.0),128,128,128);enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
         break;
-    case 5:
+    case Stage3Attack::Storm:
         if(stage.frame==1)move(50.0,50.0);
         else if(stage.frame==21){
             const bool normal=signedWord(stage.difficulty)<=2;stage.integers[10]=normal?20u:220u;stage.integers[11]=normal?80u:50u;stage.integers[12]=normal?200u:10u;
@@ -116,11 +116,11 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
                 }
             }
         }break;
-    case 6:
+    case Stage3Attack::ThirdNonspell:
         if(stage.frame==1)move(90.0,50.0);
         else if(stage.frame==51){actions.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().behavior = 58;stage.integers[0]=10;stage.integers[1]=60;stage.integers[2]=pick({{17,15,13,12,0,0}});stage.reals[0]=c(1.1);effect(128,128,128);}
         break;
-    case 7:
+    case Stage3Attack::Biwa:
         if(stage.frame==1)move(140.0,100.0);
         else if(stage.frame==90){stage.reals[1]=m.store(m.integer(pick({{160,150,140,130,0,0}})));effect_at(10,m.store(m.sub(m.constant(192.0),m.load(stage.reals[1]))),0,255,255,255);effect_at(10,m.store(m.add(m.constant(192.0),m.load(stage.reals[1]))),0,255,255,255);enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
         else if(stage.frame==101){
@@ -147,8 +147,8 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
                 else if(signedRemainder(stage.frame,stage.integers[0])==40){const auto spacing=turnStep(stage.integers[1],bits);emit({12,3,{{0,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,stage.integers[1],spacing,c(1.5),0,0,50);}
             }
         }break;
-    case 8:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(6);break;
-    case 9:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
+    case Stage3Attack::Defeat:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(6);break;
+    case Stage3Attack::Clear:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){stage.advanceStage();actions.output.changeStage();}break;
     }
 }
 }

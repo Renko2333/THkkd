@@ -1,3 +1,4 @@
+#include "simulation/stages/AttackPhase.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/training/Training.hpp"
 #include "game/session/Session.hpp"
@@ -78,88 +79,88 @@ Attacks training_attacks(const RunSpec& spec) {
     if (spec.section == unsigned(Section::Midboss)) {
         switch (spec.stage) {
         case 0:
-            list.add(1);
-            list.add(2, d < 2 ? SpellCard{} : Gamble(d));
+            list.add(Stage1Midboss::Nonspell);
+            list.add(Stage1Midboss::GambleOrNonspell, d < 2 ? SpellCard{} : Gamble(d));
             break;
         case 1:
-            list.add(1);
-            list.add(2, MagneticWhirlpool(d));
+            list.add(Stage2Midboss::Nonspell);
+            list.add(Stage2Midboss::MagneticWhirlpool, MagneticWhirlpool(d));
             break;
         case 2:
-            list.add(2);
-            list.add(3, BottomlessLadle(d));
+            list.add(Stage3Midboss::Nonspell);
+            list.add(Stage3Midboss::BottomlessLadle, BottomlessLadle(d));
             break;
-        case 3: list.add(1); break;
+        case 3: list.add(Stage4Midboss::Nonspell); break;
         case 4:
-            list.add(1);
-            list.add(2, Chorus(d));
+            list.add(Stage5Midboss::Nonspell);
+            list.add(Stage5Midboss::Chorus, Chorus(d));
             break;
         case 5: {
             constexpr SpellCard first[]{RedAndPurple, BlueAndRed, GreenAndPurple};
-            if (d == 3) list.add(1, first[c]);
-            list.add(4, SilentSiren(d));
+            if (d == 3) list.add(Stage6Midboss::PilotSpell, first[c]);
+            list.add(Stage6Midboss::SilentSirenBubble, SilentSiren(d));
             break;
         }
         case 6:
-            list.add(1, HighTide);
-            list.add(2, LowTide);
-            list.add(3, SaltMill);
+            list.add(ExtraMidboss::HighTide, HighTide);
+            list.add(ExtraMidboss::LowTide, LowTide);
+            list.add(ExtraMidboss::SaltMill, SaltMill);
             break;
         }
     } else if (spec.section == unsigned(Section::Boss)) {
         switch (spec.stage) {
         case 0:
-            list.add(1);
-            list.add(2, MudBoat(d));
-            list.add(3);
-            list.add(4, TanukiWar(d));
+            list.add(Stage1Attack::FirstNonspell);
+            list.add(Stage1Attack::MudBoat, MudBoat(d));
+            list.add(Stage1Attack::SecondNonspell);
+            list.add(Stage1Attack::TanukiWar, TanukiWar(d));
             break;
         case 1:
-            list.add(1);
-            list.add(2, Ammonite(d));
-            list.add(3);
-            list.add(4, BubbleRing(d));
-            list.add(5, NarutoWhirlpool(d));
+            list.add(Stage2Attack::FirstNonspell);
+            list.add(Stage2Attack::Ammonite, Ammonite(d));
+            list.add(Stage2Attack::SecondNonspell);
+            list.add(Stage2Attack::BubbleRing, BubbleRing(d));
+            list.add(Stage2Attack::NarutoWhirlpool, NarutoWhirlpool(d));
             break;
         case 2:
-            list.add(1);
-            list.add(3, SwallowForecast(d));
-            list.add(4);
-            list.add(5, Storm(d));
-            list.add(6);
-            list.add(7, Biwa(d));
+            list.add(Stage3Attack::FirstNonspell);
+            list.add(Stage3Attack::SwallowForecast, SwallowForecast(d));
+            list.add(Stage3Attack::SecondNonspell);
+            list.add(Stage3Attack::Storm, Storm(d));
+            list.add(Stage3Attack::ThirdNonspell);
+            list.add(Stage3Attack::Biwa, Biwa(d));
             break;
         case 3: {
             constexpr RankedSpell final[]{DreamSeal, AstralProjection, PhantomMirror};
-            list.add(1);
-            list.add(2, Mirage(d));
-            list.add(3);
-            list.add(4, SensoryDeprivation(d));
-            list.add(5);
-            list.add(6, Perspective(d));
-            list.add(8, final[c](d));
+            list.add(Stage4Attack::FirstNonspell);
+            list.add(Stage4Attack::Mirage, Mirage(d));
+            list.add(Stage4Attack::SecondNonspell);
+            list.add(Stage4Attack::SensoryDeprivation, SensoryDeprivation(d));
+            list.add(Stage4Attack::ThirdNonspell);
+            list.add(Stage4Attack::Perspective, Perspective(d));
+            list.add(Stage4Attack::PilotSpell, final[c](d));
             break;
         }
         case 4:
-            list.add(1);
-            list.add(2, WaterDance(d));
-            list.add(4);
-            list.add(5, SeasonalDance(d));
-            list.add(7);
-            list.add(8, Cider(d));
-            list.add(10, Kagura(d));
+            list.add(Stage5Attack::FirstNonspell);
+            list.add(Stage5Attack::WaterDanceBubble, WaterDance(d));
+            list.add(Stage5Attack::SecondNonspell);
+            list.add(Stage5Attack::SeasonalDanceBubble, SeasonalDance(d));
+            list.add(Stage5Attack::ThirdNonspell);
+            list.add(Stage5Attack::CiderBubbles, Cider(d));
+            list.add(Stage5Attack::KaguraBubbles, Kagura(d));
             break;
         case 5: {
             constexpr RankedSpell fourth[]{Animal, Mineral, Plant};
-            list.add(1);
-            list.add(2, Birth(d));
-            list.add(3);
-            list.add(4, Evolution(d));
-            list.add(5);
-            list.add(6, OceanTrench(d));
-            list.add(7);
-            list.add(9, fourth[c](d));
-            list.add(10, MarineBenefit(d));
+            list.add(Stage6Attack::FirstNonspell);
+            list.add(Stage6Attack::Birth, Birth(d));
+            list.add(Stage6Attack::SecondNonspell);
+            list.add(Stage6Attack::Evolution, Evolution(d));
+            list.add(Stage6Attack::ThirdNonspell);
+            list.add(Stage6Attack::OceanTrench, OceanTrench(d));
+            list.add(Stage6Attack::FourthNonspell);
+            list.add(Stage6Attack::PilotSpell, fourth[c](d));
+            list.add(Stage6Attack::MarineBenefitBubble, MarineBenefit(d));
             break;
         }
         case 6: {
@@ -172,24 +173,24 @@ Attacks training_attacks(const RunSpec& spec) {
                                            {Skylark, Maelstrom, SpaceTimeWeapon},
                                            {White, Black, Rainbow},
                                            {Future, Past, Present}};
-            list.add(1);
-            list.add(2, cards[0][c]);
-            list.add(3);
-            list.add(4, cards[1][c]);
-            list.add(5);
-            list.add(6, cards[2][c]);
-            list.add(7);
-            list.add(8, cards[3][c]);
-            list.add(10);
-            list.add(11, cards[4][c]);
-            list.add(12);
-            list.add(13, cards[5][c]);
-            list.add(15);
-            list.add(16, cards[6][c]);
-            list.add(17, cards[7][c]);
-            list.add(19);
-            list.add(20, cards[8][c]);
-            list.add(22, SpaceTime);
+            list.add(ExtraAttack::FirstNonspell);
+            list.add(ExtraAttack::Gift, cards[0][c]);
+            list.add(ExtraAttack::SecondNonspell);
+            list.add(ExtraAttack::Ascension, cards[1][c]);
+            list.add(ExtraAttack::ThirdNonspell);
+            list.add(ExtraAttack::Memory, cards[2][c]);
+            list.add(ExtraAttack::FourthNonspell);
+            list.add(ExtraAttack::PhysicsBubble, cards[3][c]);
+            list.add(ExtraAttack::FifthNonspell);
+            list.add(ExtraAttack::Universe, cards[4][c]);
+            list.add(ExtraAttack::SixthNonspell);
+            list.add(ExtraAttack::DanceBubbles, cards[5][c]);
+            list.add(ExtraAttack::SeventhNonspell);
+            list.add(ExtraAttack::Sky, cards[6][c]);
+            list.add(ExtraAttack::Light, cards[7][c]);
+            list.add(ExtraAttack::EighthNonspell);
+            list.add(ExtraAttack::Time, cards[8][c]);
+            list.add(ExtraAttack::SpaceTime, SpaceTime);
             break;
         }
         }

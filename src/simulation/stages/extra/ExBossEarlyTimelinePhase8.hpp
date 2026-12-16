@@ -14,7 +14,7 @@ inline void Engine::phase8(){
         s.color[0] = fp::bits(1.0);s.color[1] = who==0?fp::bits(0.6):fp::bits(1.0);s.color[2] = fp::bits(1.0);s.behavior = who==0?146u:who==1?149u:151u;s.touching = 0;s.phase = 0;costume(3);
     }
     if(compare(m.add(m.load(s.targetRadius),m.constant(1.0)),m.load(s.radius))>0&&markBubbleContacts(pool,player,m.precision)){
-        ++stage.subphase;reset();s.phase = 1;s.radius = s.targetRadius;
+        stage.advancePhase();s.phase = 1;s.radius = s.targetRadius;
     }
 }
 }}

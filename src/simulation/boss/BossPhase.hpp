@@ -13,8 +13,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
                                BossAttack& context, Random& random, RandomPrecision precision,
                                BattleActions& actions) {
     if (context.casting()) actions.output.controlMovies(false);
-    ++stage.subphase;
-    stage.frame = 0;
+    stage.advancePhase();
     enemies.enemies[context.enemyIndex].behavior = 0;
     enemies.enemies[context.enemyIndex].contactDisabled = 1;
     enemies.enemies[context.enemyIndex].animation = 0;
@@ -23,7 +22,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
         drop_enemy_items(items, enemies, context.enemyIndex, player, stage, random, precision);
     };
     const auto clear = [&]() {
-        if (stage.index == 6 && stage.part == 1 && stage.subphase == 2) {
+        if (stage.index == 6 && stage.part == 1 && stage.phase<ExtraMidboss>() == ExtraMidboss::LowTide) {
             clear_projectiles(projectiles, 0);
             for (auto& bullet : projectiles.bullets)
                 if (bullet.kind == 18) {

@@ -83,6 +83,6 @@ inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,Projectile
             header(*e,5,11000,1,50);e->position.x = c(232.0);e->position.y = c(-30.0);e->parameters.counters[0] = pick({{11,9,7,5,0,0}});e->parameters.counters[1] = 255;e->parameters.counters[2] = pick({{4,7,11,15,0,0}});
             e->parameters.values[0] = turnStep(e->parameters.counters[2],bits);e->parameters.values[1] = real({{c(1.5),c(2.0),c(2.5),c(2.8),0,0}});e->parameters.values[2] = 0;e->parameters.values[3] = c(0.1);
         }
-    }else if(stage.frame==3800){clear_projectiles(projectiles,100);++stage.part;stage.subphase=0;stage.frame=0;}
+    }else if(stage.frame==3800){clear_projectiles(projectiles,100);stage.advancePart();}
 }
 }

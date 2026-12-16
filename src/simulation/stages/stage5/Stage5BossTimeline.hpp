@@ -22,7 +22,7 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  const PlayerState& player,BossAttack& phase,BossActor& allocation,
  BossAnimation& presentation,BossClock& protection,BackgroundState& background,Random& random,
  RandomPrecision precision,BattleActions& actions){
- using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.enemyIndex;const auto route=stage.subphase;
+ using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.enemyIndex;const auto route=stage.phase<Stage5Attack>();
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  const auto c=[](double a){return fp::bits(a);};const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,Number n){off = m.store(n);};
  const auto real_slot=[&](unsigned i)->std::uint64_t&{return stage.reals[i];};
@@ -48,23 +48,23 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   if(stage.difficulty!=0){auto index=spawn(1,2,color,1);if(index!=-1){auto& b=bullet(static_cast<std::uint32_t>(index));b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 74;}}
  };
  switch(route){
- case 0:{auto sine=trig::sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));sine=trig::sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));sine=trig::sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));auto cosine=trig::cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.load(bg[4])),m.constant(192.0)));sine=trig::sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.load(bg[4])),m.constant(224.0)));
+ case Stage5Attack::Entrance:{auto sine=trig::sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));sine=trig::sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));sine=trig::sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));auto cosine=trig::cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.load(bg[4])),m.constant(192.0)));sine=trig::sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.load(bg[4])),m.constant(224.0)));
   if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(5));enemy().behavior = 85;enemy().position.x = bg[5];enemy().position.y = bg[6];enemy().parameters.counters[0] = 0;allocation.opacity=0;}else if(stage.frame==200)actions.startDialogue(10);if(signedWord(allocation.opacity)<=254)++allocation.opacity;
   break;}
- case 1:case 4:case 7:{copy_background();const auto color=route==1?std::array<std::uint32_t,3>{{255,0,0}}:route==4?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{0,0,255}};const auto start=route==1?120u:140u;
-  if(stage.frame==1){if(route==1){move(192.0,80.0,210.0);actions.beginBossEffect();}else{enemy().behavior = 90;auto cosine=trig::cosine(c(route==4?-0.07079632679490011:-angle::halfPi));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.constant(160.0)),m.constant(192.0)));auto sine=trig::sine(c(route==4?-0.07079632679490011:-angle::halfPi));put(enemy().parameters.values[1],m.add(m.mul(sine,m.constant(160.0)),m.constant(route==4?180.0:224.0)));enemy().parameters.values[2] = c(60.0);}}
-  else if(stage.frame==(route==1?81u:101u)){actions.beginAttack(route==7?50u:40u,stage.bossHpMultiplier*(route==1?13000u:route==4?8000u:6500u));effect(color);if(route==1)allocation.opacity=255;mark();}
-  else if(stage.frame==start){if(route==4){enemy().behavior = 91;enemy().parameters.values[0] = 0;}else if(route==7){enemy().behavior = 92;enemy().age = 1;enemy().parameters.values[0] = c(-angle::halfPi);enemy().parameters.values[1] = c(-angle::halfPi);}real_slot(2)=c(route==4?angle::pi:-angle::pi);auto angle=aim();real_slot(0)=m.store(m.add(angle,m.load(real_slot(2))));real_slot(1)=c(route==4?1.5:1.6);enemy().parameters.counters[0] = route==1?pick({{48,40,32,32,0,0}}):route==4?pick({{32,28,24,24,0,0}}):pick({{70,50,40,30,0,0}});enemy().parameters.counters[1] = route==1?pick({{6,7,9,11,0,0}}):route==4?pick({{6,8,10,12,0,0}}):pick({{6,8,9,10,0,0}});pattern73(color);}
+ case Stage5Attack::FirstNonspell:case Stage5Attack::SecondNonspell:case Stage5Attack::ThirdNonspell:{copy_background();const auto color=route==Stage5Attack::FirstNonspell?std::array<std::uint32_t,3>{{255,0,0}}:route==Stage5Attack::SecondNonspell?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{0,0,255}};const auto start=route==Stage5Attack::FirstNonspell?120u:140u;
+  if(stage.frame==1){if(route==Stage5Attack::FirstNonspell){move(192.0,80.0,210.0);actions.beginBossEffect();}else{enemy().behavior = 90;auto cosine=trig::cosine(c(route==Stage5Attack::SecondNonspell?-0.07079632679490011:-angle::halfPi));put(enemy().parameters.values[0],m.add(m.mul(cosine,m.constant(160.0)),m.constant(192.0)));auto sine=trig::sine(c(route==Stage5Attack::SecondNonspell?-0.07079632679490011:-angle::halfPi));put(enemy().parameters.values[1],m.add(m.mul(sine,m.constant(160.0)),m.constant(route==Stage5Attack::SecondNonspell?180.0:224.0)));enemy().parameters.values[2] = c(60.0);}}
+  else if(stage.frame==(route==Stage5Attack::FirstNonspell?81u:101u)){actions.beginAttack(route==Stage5Attack::ThirdNonspell?50u:40u,stage.bossHpMultiplier*(route==Stage5Attack::FirstNonspell?13000u:route==Stage5Attack::SecondNonspell?8000u:6500u));effect(color);if(route==Stage5Attack::FirstNonspell)allocation.opacity=255;mark();}
+  else if(stage.frame==start){if(route==Stage5Attack::SecondNonspell){enemy().behavior = 91;enemy().parameters.values[0] = 0;}else if(route==Stage5Attack::ThirdNonspell){enemy().behavior = 92;enemy().age = 1;enemy().parameters.values[0] = c(-angle::halfPi);enemy().parameters.values[1] = c(-angle::halfPi);}real_slot(2)=c(route==Stage5Attack::SecondNonspell?angle::pi:-angle::pi);auto angle=aim();real_slot(0)=m.store(m.add(angle,m.load(real_slot(2))));real_slot(1)=c(route==Stage5Attack::SecondNonspell?1.5:1.6);enemy().parameters.counters[0] = route==Stage5Attack::FirstNonspell?pick({{48,40,32,32,0,0}}):route==Stage5Attack::SecondNonspell?pick({{32,28,24,24,0,0}}):pick({{70,50,40,30,0,0}});enemy().parameters.counters[1] = route==Stage5Attack::FirstNonspell?pick({{6,7,9,11,0,0}}):route==Stage5Attack::SecondNonspell?pick({{6,8,10,12,0,0}}):pick({{6,8,9,10,0,0}});pattern73(color);}
   if(frame()>=signedWord(start)){auto angle=aim();real_slot(0)=m.store(m.add(angle,m.load(real_slot(2))));easeInPlace(real_slot(2),0,c(40.0),bits);if(signedRemainder(stage.frame,enemy().parameters.counters[0])==0)pattern74(color);
-   if(route==1&&signedRemainder(stage.frame,300)==0){auto x=rnd(280.0);put(enemy().parameters.values[0],m.add(x,m.constant(52.0)));auto y=rnd(60.0);put(enemy().parameters.values[1],m.add(y,m.constant(60.0)));enemy().parameters.values[2] = c(210.0);}}
+   if(route==Stage5Attack::FirstNonspell&&signedRemainder(stage.frame,300)==0){auto x=rnd(280.0);put(enemy().parameters.values[0],m.add(x,m.constant(52.0)));auto y=rnd(60.0);put(enemy().parameters.values[1],m.add(y,m.constant(60.0)));enemy().parameters.values[2] = c(210.0);}}
   break;}
 
- case 2:case 5:case 8:case 10:{
+ case Stage5Attack::WaterDanceBubble:case Stage5Attack::SeasonalDanceBubble:case Stage5Attack::CiderBubbles:case Stage5Attack::KaguraBubbles:{
   copy_background();(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];
-  if(route==2){
+  if(route==Stage5Attack::WaterDanceBubble){
    if(stage.frame==1){move(192.0,90.0,210.0);protection.immunity=2;}
    else if(stage.frame==60){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(284.0);circle.radius = c(800.0);circle.targetRadius = m.store(m.integer(pick({{128,128,96,96,0,0}})));circle.color[0] = c(0.5);circle.color[1] = fp::bits(1.0);circle.color[2] = fp::bits(1.0);circle.behavior = 75;circle.touching = 0;circle.phase = 0;mark();}
-  }else if(route==5){
+  }else if(route==Stage5Attack::SeasonalDanceBubble){
    if(stage.frame==1){enemy().behavior = 90;auto cosine=trig::cosine(c(-angle::halfPi));const auto x=m.store(m.add(m.mul(cosine,m.constant(56.0)),m.constant(192.0)));cosine=trig::cosine(c(-3.6651914291881007));const auto x2=m.store(m.sub(m.load(x),m.mul(cosine,m.constant(-32.0))));enemy().parameters.values[0] = real({{c(192.0),c(192.0),x2,c(192.0),0,0}});auto sine=trig::sine(c(-angle::halfPi));const auto y=m.store(m.add(m.mul(sine,m.constant(56.0)),m.constant(112.0)));sine=trig::sine(c(-3.6651914291881007));const auto y2=m.store(m.sub(m.load(y),m.mul(sine,m.constant(-32.0))));enemy().parameters.values[1] = real({{c(100.0),c(44.0),y2,c(100.0),0,0}});enemy().parameters.values[2] = c(210.0);protection.immunity=2;}
    else if(stage.frame==60){
     if(stage.difficulty==0){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(284.0);circle.radius = c(800.0);circle.targetRadius = c(128.0);circle.color[0] = c(0.6);circle.color[1] = fp::bits(1.0);circle.color[2] = c(0.6);circle.behavior = 75;circle.touching = 0;circle.phase = 0;}
@@ -72,7 +72,7 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     else if(stage.difficulty==2){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = enemy().parameters.values[0];circle.position.y = m.store(m.add(q(enemy().parameters.values[1]),m.constant(208.0)));circle.radius = c(800.0);circle.targetRadius = c(64.0);circle.color[0] = fp::bits(1.0);circle.color[1] = c(0.6);circle.color[2] = c(0.6);circle.behavior = 82;circle.touching = 0;circle.phase = 0;}
     else{circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(284.0);circle.radius = c(800.0);circle.targetRadius = c(48.0);circle.color[0] = c(0.6);circle.color[1] = c(0.6);circle.color[2] = fp::bits(1.0);circle.behavior = 75;circle.touching = 0;circle.phase = 0;}mark();
    }
-  }else if(route==8){
+  }else if(route==Stage5Attack::CiderBubbles){
    if(stage.frame==1){move(192.0,408.0,210.0);protection.immunity=2;}
    else if(stage.frame==60){for(std::uint32_t row=0;row<=3;++row){const auto limit=2u+(row%2!=0);for(std::uint32_t col=0;col<=limit;++col){auto& item=projectiles.secondary[row*4+col];item.active = 1;item.position.x = m.store(m.integer(col*96u+(row%2?48u:96u)));item.position.y = m.store(m.integer(row*82u+64u));item.radius = c(800.0);item.targetRadius = m.store(m.integer(signedWord(stage.difficulty)<=1?60u:52u));item.behavior = 83;item.touching = 0;item.phase = 0;item.values[0] = m.store(m.integer(row*82u+64u));item.color[0] = row%2?real({{c(0.7),fp::bits(1.0),fp::bits(1.0),c(0.8),0,0}}):fp::bits(1.0);item.color[1] = row%2?real({{fp::bits(1.0),c(0.7),c(0.7),c(0.6),0,0}}):fp::bits(1.0);item.color[2] = row%2?real({{c(0.5),c(0.5),c(0.5),fp::bits(1.0),0,0}}):c(0.5);}}projectiles.sounds.raise(SoundCue::Bubble);mark();}
   }else{
@@ -81,31 +81,31 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    else if(stage.frame==180){for(std::uint32_t i=0;i<=7;++i){auto& item=projectiles.secondary[i];item.active = 1;item.values[0] = m.store(m.add(m.mul(m.integer(i),m.constant(angle::quarterPi)),m.constant(-angle::halfPi)));auto cosine=trig::cosine(item.values[0]);item.position.x = m.store(m.add(m.mul(cosine,m.constant(150.0)),m.constant(192.0)));auto sine=trig::sine(item.values[0]);item.position.y = m.store(m.add(m.mul(sine,m.constant(150.0)),m.constant(224.0)));item.radius = c(800.0);item.targetRadius = c(48.0);item.behavior = 80;item.touching = 0;item.phase = 0;item.color[0] = fp::bits(1.0);item.color[1] = fp::bits(1.0);item.color[2] = fp::bits(1.0);}projectiles.sounds.raise(SoundCue::Bubble);mark();}
   }
   const auto difference=m.sub(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius));
-  if((route!=10||frame()>=180)&&!difference.negative&&difference.mantissa){
+  if((route!=Stage5Attack::KaguraBubbles||frame()>=180)&&!difference.negative&&difference.mantissa){
    if(markBubbleContacts(projectiles,player,bits)){
-    ++stage.subphase;stage.frame=0;
-    if(route==2){bg[10]=fp::bits(1.0);bg[11]=c(0.4);bg[12]=c(0.2);}
-    else if(route==5){if(stage.difficulty==0){bg[10]=c(0.2);bg[11]=c(0.8);bg[12]=c(0.2);}else if(stage.difficulty==1){bg[10]=c(0.3);bg[11]=c(0.3);bg[12]=0;}else if(stage.difficulty==2){bg[10]=fp::bits(1.0);bg[11]=c(0.5);bg[12]=c(0.5);}else{bg[10]=c(0.4);bg[11]=c(0.4);bg[12]=c(0.8);}}
-    else if(route==8){if(stage.difficulty==0){bg[10]=c(0.5);bg[11]=c(0.7);bg[12]=0;}else if(stage.difficulty==1||stage.difficulty==2){bg[10]=c(0.7);bg[11]=c(0.5);bg[12]=0;}else{bg[10]=c(0.4);bg[11]=c(0.4);bg[12]=c(0.4);}}
+    stage.advancePhase();
+    if(route==Stage5Attack::WaterDanceBubble){bg[10]=fp::bits(1.0);bg[11]=c(0.4);bg[12]=c(0.2);}
+    else if(route==Stage5Attack::SeasonalDanceBubble){if(stage.difficulty==0){bg[10]=c(0.2);bg[11]=c(0.8);bg[12]=c(0.2);}else if(stage.difficulty==1){bg[10]=c(0.3);bg[11]=c(0.3);bg[12]=0;}else if(stage.difficulty==2){bg[10]=fp::bits(1.0);bg[11]=c(0.5);bg[12]=c(0.5);}else{bg[10]=c(0.4);bg[11]=c(0.4);bg[12]=c(0.8);}}
+    else if(route==Stage5Attack::CiderBubbles){if(stage.difficulty==0){bg[10]=c(0.5);bg[11]=c(0.7);bg[12]=0;}else if(stage.difficulty==1||stage.difficulty==2){bg[10]=c(0.7);bg[11]=c(0.5);bg[12]=0;}else{bg[10]=c(0.4);bg[11]=c(0.4);bg[12]=c(0.4);}}
     else{bg[10]=0;bg[11]=0;bg[12]=fp::bits(1.0);}
-    const auto count=route==8?16u:route==10?8u:1u;for(unsigned i=0;i<count;++i){projectiles.secondary[i].phase = 1;projectiles.secondary[i].radius = circle.targetRadius;}
-   }else if(stage.frame==(route==10?500u:400u))actions.startDialogue(route==2?20u:route==5?21u:route==8?22u:23u);
+    const auto count=route==Stage5Attack::CiderBubbles?16u:route==Stage5Attack::KaguraBubbles?8u:1u;for(unsigned i=0;i<count;++i){projectiles.secondary[i].phase = 1;projectiles.secondary[i].radius = circle.targetRadius;}
+   }else if(stage.frame==(route==Stage5Attack::KaguraBubbles?500u:400u))actions.startDialogue(route==Stage5Attack::WaterDanceBubble?20u:route==Stage5Attack::SeasonalDanceBubble?21u:route==Stage5Attack::CiderBubbles?22u:23u);
   }
   break;}
- case 3:{
+ case Stage5Attack::WaterDance:{
   if(stage.frame==1){const auto hp=pick({{11000,11000,9000,7500,0,0}})*stage.bossHpMultiplier;actions.beginAttack(50,hp,spells::WaterDance(stage.difficulty));}
   else if(stage.frame==61){effect({{0,255,255}});mark();}
   else if(stage.frame==101)move(30.0,30.0,10.0);
   else if(stage.frame==151){enemy().behavior = 93;enemy().age = 0;enemy().parameters.counters[0] = 0;enemy().parameters.values[2] = c(40.0);enemy().parameters.values[3] = c(40.0);real_slot(0)=real({{c(2.7),c(2.7),c(2.0),c(1.6),0,0}});real_slot(1)=c(0.96);real_slot(2)=m.store(m.mul(rnd(6283.0),m.constant(0.001)));real_slot(3)=m.store(m.mul(rnd(6283.0),m.constant(0.001)));}break;}
- case 6:{
+ case Stage5Attack::SeasonalDance:{
   if(stage.frame==1){const auto hp=pick({{10000,7000,24000,12000,0,0}})*stage.bossHpMultiplier;const auto seconds=pick({{50,50,50,53,0,0}});actions.beginAttack(seconds,hp,spells::SeasonalDance(stage.difficulty));}
   if(stage.difficulty==0){if(stage.frame==61){effect({{0,255,0}});mark();}else if(stage.frame==101){enemy().behavior = 94;enemy().parameters.values[0] = 0;enemy().parameters.values[2] = 0;enemy().parameters.values[1] = 0;}}
   else if(stage.difficulty==1){if(stage.frame==61){effect({{255,255,0}});mark();}else if(stage.frame==101){enemy().behavior = 95;enemy().parameters.values[0] = c(-angle::halfPi);auto sine=trig::sine(enemy().parameters.values[0]);auto product=m.mul(sine,m.constant(angle::pi));const auto angle=m.store(m.add(product,product));sine=trig::sine(angle);put(enemy().position.x,m.add(m.mul(sine,m.constant(180.0)),m.constant(192.0)));auto cosine=trig::cosine(angle);put(enemy().position.y,m.sub(m.constant(224.0),m.mul(cosine,m.constant(180.0))));}}
   else if(stage.difficulty==2){if(stage.frame==61){effect({{255,128,128}});mark();}else if(stage.frame==101){enemy().behavior = 96;enemy().parameters.values[0] = c(-angle::halfPi);enemy().parameters.values[1] = c(-angle::halfPi);enemy().parameters.values[2] = 0;real_slot(0)=c(32.0);real_slot(1)=c(24.0);real_slot(2)=c(-32.0);real_slot(3)=c(-angle::halfPi);const auto index=allocate_projectile(projectiles,{2,0,{{255,255,0}},2,255,1,41});if(index!=-1){auto& b=bullet(static_cast<std::uint32_t>(index));b.behavior = 25;b.position.x = c(192.0);b.position.y = c(112.0);b.clearProtected = 1;}}}
   else{if(stage.frame==61){effect({{0,0,255}});mark();}else if(stage.frame==101){enemy().behavior = 97;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;}}break;}
- case 9:{if(stage.frame==1){actions.beginAttack(49,stage.bossHpMultiplier*8000u,spells::Cider(stage.difficulty));}else if(stage.frame==61){effect({{255,255,255}});mark();}else if(stage.frame==101){enemy().behavior = 98;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = 0;}break;}
+ case Stage5Attack::Cider:{if(stage.frame==1){actions.beginAttack(49,stage.bossHpMultiplier*8000u,spells::Cider(stage.difficulty));}else if(stage.frame==61){effect({{255,255,255}});mark();}else if(stage.frame==101){enemy().behavior = 98;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = 0;}break;}
 
- case 11:{
+ case Stage5Attack::Kagura:{
   const auto gt=[&](Number a,Number b){const auto d=m.sub(a,b);return !d.negative&&d.mantissa!=0;};
   const auto lt=[&](Number a,Number b){return gt(b,a);};
   auto& central=projectiles.secondary[10];
@@ -148,8 +148,8 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   }break;}
 
 
- case 12:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(11);break;
- case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
+ case Stage5Attack::Defeat:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(11);break;
+ case Stage5Attack::Clear:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){stage.advanceStage();actions.output.changeStage();}break;
  default:break;
  }
 }

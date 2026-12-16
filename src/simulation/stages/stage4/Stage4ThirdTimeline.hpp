@@ -47,6 +47,6 @@ inline void stage4_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             e->parameters.values[1] = m.store(m.mul(m.integer(static_cast<std::uint32_t>(side)),m.constant(0.02)));e->parameters.counters[0] = pick({{44,36,28,24,0,0}});e->parameters.counters[1] = static_cast<std::uint32_t>(side);
         }
     }else if(stage.frame==3500)clear_projectiles(projectiles,100);
-    else if(stage.frame==3540){++stage.part;stage.subphase=0;stage.frame=0;}
+    else if(stage.frame==3540){stage.advancePart();}
 }
 }

@@ -17,6 +17,6 @@ inline void Engine::phase18(){
             value=random.real_number(fp::bits(6283.0),precision);b.angle = m.store(m.mul(value,m.constant(0.001)));b.contactDisabled = 1;b.clearProtected = 1;
         }
     }else if(stage.frame==80){enemy().position.x = fp::bits(192.0);enemy().position.y = fp::bits(224.0);presentation.entryState=2;}
-    else if(stage.frame==180){++stage.subphase;reset();}
+    else if(stage.frame==180){stage.advancePhase();}
 }
 }}

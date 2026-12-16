@@ -34,6 +34,6 @@ inline void stage2_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             const std::array<std::uint32_t,6> rates{{50,30,25,20,0,0}};enemy->parameters.counters[0] = rates[stage.difficulty<6?stage.difficulty:3];enemy->parameters.counters[1] = 0;enemy->parameters.values[0] = fp::bits(12.0);
             enemy->parameters.values[1] = select({{fp::bits(1.5),fp::bits(1.7),fp::bits(1.9),fp::bits(2.1),0,0}});}
     }else if(stage.frame==2200)clear_projectiles(projectiles,100);
-    else if(stage.frame==2240){++stage.part;stage.subphase=0;stage.frame=0;}
+    else if(stage.frame==2240){stage.advancePart();}
 }
 }

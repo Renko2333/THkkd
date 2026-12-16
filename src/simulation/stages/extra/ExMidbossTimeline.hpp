@@ -18,7 +18,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto boss=phase.enemyIndex;
     const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
-    const auto reset=[&](){stage.frame=0;};
+
     const auto costume=[&](std::uint32_t value){enemy().animation = value;enemy().animationTicks = 0;enemy().animationFrame = 0;};
     const auto target=[&](double y){enemy().behavior = 17;enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(y);enemy().parameters.values[2] = fp::bits(40.0);enemy().parameters.values[3] = fp::bits(40.0);};
     const auto move_target=[&](){
@@ -30,13 +30,13 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         const auto rx=random.real_number(fp::bits(60.0),precision);
         enemy().parameters.values[0] = m.store(m.add(m.add(rx,m.constant(-30.0)),m.load(enemy().parameters.values[0])));
     };
-    switch(stage.subphase){
-    case 0:
+    switch(stage.phase<ExtraMidboss>()){
+    case ExtraMidboss::Entrance:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(6));enemy().behavior = 14;enemy().position.x = fp::bits(192.0);enemy().position.y = fp::bits(-30.0);enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(140.0);}
         else if(stage.frame==10)actions.beginBossEffect();
-        else if(stage.frame==60){stage.subphase=1;reset();}
+        else if(stage.frame==60){stage.enter(ExtraMidboss::HighTide);}
         break;
-    case 1:
+    case ExtraMidboss::HighTide:
         if(stage.frame==1)target(90.0);
         else if(stage.frame==100){actions.beginAttack(60,27000,spells::HighTide);}
         else if(stage.frame==160){const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sounds,{10,color,fp::bits(192.0),fp::bits(90.0)});costume(3);}
@@ -48,7 +48,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         }
         if(signedWord(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.load(stage.reals[0]),m.constant(0.06)));if(signedRemainder(stage.frame,300)==199)move_target();}
         break;
-    case 2:
+    case ExtraMidboss::LowTide:
         if(stage.frame==200){target(110.0);actions.beginAttack(60,8000,spells::LowTide);}
         else if(stage.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,0,0);allocate_effect(effects,pool.sounds,{12,color,x,y});costume(3);}
         else if(stage.frame==300){
@@ -60,7 +60,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         }
         if(signedWord(stage.frame)>=300&&signedRemainder(stage.frame,300)==299)move_target();
         break;
-    case 3:
+    case ExtraMidboss::SaltMill:
         if(stage.frame==200){target(120.0);actions.beginAttack(60,21000,spells::SaltMill);costume(3);}
         else if(stage.frame==260){stage.reals[0]=fp::bits(angle::halfPi);stage.reals[1]=0;stage.integers[0]=5;stage.integers[1]=255;stage.integers[2]=0;stage.integers[3]=5;enemy().animation = 0;}
         if(signedWord(stage.frame)>=260){
@@ -85,7 +85,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             stage.reals[2]=m.store(m.add(m.load(stage.reals[2]),m.constant(0.188)));
         }
         break;
-    case 4:if(stage.frame==32)actions.retireBoss(1);else if(stage.frame==64){++stage.part;stage.subphase=0;reset();}break;
+    case ExtraMidboss::Retreat:if(stage.frame==32)actions.retireBoss(1);else if(stage.frame==64){stage.advancePart();}break;
     default:break;
     }
 }

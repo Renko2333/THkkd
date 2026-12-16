@@ -24,6 +24,6 @@ inline void ex_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePool
  else if(f()>=4001&&f()<=4998){if(!enemies.slot(stage.integers[0]).active)frame(4999);}
  else if(f()>=5001&&f()<=6999){if(!enemies.slot(stage.integers[0]).active)frame(7000);}
  else if(stage.frame==7050)clear_projectiles(pool,100);
- else if(stage.frame==7300){++stage.part;stage.subphase=0;frame(0);}
+ else if(stage.frame==7300){stage.advancePart();}
 }
 }

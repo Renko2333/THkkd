@@ -16,10 +16,10 @@ namespace kaikeidou {
 inline void ex_boss_early_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,BossAttack& phase,BossActor& allocation,BossClock& protection,const std::uint32_t& character,
     Random& random,RandomPrecision precision,BattleActions& actions,const BattleInput& input){
     ex_boss_early_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,character,random,precision,actions,input,phase.enemyIndex,{static_cast<unsigned>(precision)}};
-    switch(stage.subphase){
-    case 0:e.phase0();break;case 1:e.normals(1);break;case 2:e.phase2();break;case 3:e.normals(3);break;case 4:e.phase4();break;
-    case 5:e.normals(5);break;case 6:e.phase6();break;case 7:e.phase7();break;case 8:e.phase8();break;
-    default:if(stage.subphase<=25)THKKD_THROW((std::out_of_range("EX later boss phase is outside early stage")));break;
+    switch(stage.phase<ExtraAttack>()){
+    case ExtraAttack::Dialogue:e.phase0();break;case ExtraAttack::FirstNonspell:e.normals(1);break;case ExtraAttack::Gift:e.phase2();break;case ExtraAttack::SecondNonspell:e.normals(3);break;case ExtraAttack::Ascension:e.phase4();break;
+    case ExtraAttack::ThirdNonspell:e.normals(5);break;case ExtraAttack::Memory:e.phase6();break;case ExtraAttack::FourthNonspell:e.phase7();break;case ExtraAttack::PhysicsBubble:e.phase8();break;
+    default:break;
     }
 }
 }

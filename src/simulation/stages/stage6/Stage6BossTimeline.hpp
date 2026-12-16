@@ -47,11 +47,11 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  const auto colored=[&](std::uint32_t color,std::uint32_t hp,std::uint32_t behavior,std::uint64_t x,std::uint64_t y){return spawnColoredEffect(effects,projectiles.sounds,color,hp,behavior,x,y);};
  const auto from_effect=[&](std::uint32_t index,std::uint32_t effect_index){auto& target=enemy_at(index);auto& source=effect_at(effect_index);target.kind = source.enemyKind;target.maxHp = source.enemyHp;target.hp = target.maxHp;target.behavior = source.enemyBehavior;target.position.x = source.position.x;target.position.y = source.position.y;};
  const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player,stage,random,precision);};
- switch(stage.subphase){
- case 0:easeInPlace(background.reals[4],c(150.0),c(60.0),bits);if(stage.frame==300)actions.startDialogue(12);(void)random.real_number(0,precision);break;
- case 1:if(stage.frame==1){move(80.0);actions.beginBossEffect();}else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(80.0);integer(0)=0;integer(1)=120;integer(2)=pick({{11,7,9,7,0,0}});integer(4)=pick({{13,11,11,11,0,0}});integer(3)=pick({{220,210,200,190,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.5),c(2.6),0,0}});actions.beginAttack(40,stage.bossHpMultiplier*15000u);enemy().behavior = 109u+(signedWord(stage.difficulty)>1?1u:0u);enemy().parameters.counters[0] = 1;}break;
+ switch(stage.phase<Stage6Attack>()){
+ case Stage6Attack::Dialogue:easeInPlace(background.reals[4],c(150.0),c(60.0),bits);if(stage.frame==300)actions.startDialogue(12);(void)random.real_number(0,precision);break;
+ case Stage6Attack::FirstNonspell:if(stage.frame==1){move(80.0);actions.beginBossEffect();}else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(80.0);integer(0)=0;integer(1)=120;integer(2)=pick({{11,7,9,7,0,0}});integer(4)=pick({{13,11,11,11,0,0}});integer(3)=pick({{220,210,200,190,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.5),c(2.6),0,0}});actions.beginAttack(40,stage.bossHpMultiplier*15000u);enemy().behavior = 109u+(signedWord(stage.difficulty)>1?1u:0u);enemy().parameters.counters[0] = 1;}break;
 
- case 3:{
+ case Stage6Attack::SecondNonspell:{
   const auto ribbon=[&](std::uint32_t direction,double divisor,double factor,double angle,bool red){const auto index=allocate_projectile(projectiles,{18,0,red?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},2,255,0,41});if(index==-1)return;auto& b=bullet(static_cast<std::uint32_t>(index));b.counters[0] = direction;b.values[0] = m.store(m.sub(m.constant(224.0),q(enemy().position.y)));b.values[1] = c(divisor);b.values[2] = 0;const auto value=real({{c(0.7),c(0.8),fp::bits(1.0),fp::bits(1.0),0,0}});b.values[3] = m.store(m.mul(m.load(value),m.constant(factor)));b.values[4] = c(angle);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 94;b.clearProtected = 1;};
   if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = m.store(m.integer(pick({{100,100,100,224,0,0}})));}
   else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = m.store(m.integer(pick({{100,100,100,224,0,0}})));integer(0)=0;integer(1)=120;integer(2)=pick({{15,13,7,7,0,0}});integer(3)=pick({{19,15,13,13,0,0}});real_slot(0)=real({{c(2.0),c(2.3),c(2.7),c(2.7),0,0}});actions.beginAttack(45,stage.bossHpMultiplier*15000u);}
@@ -60,14 +60,14 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   else if(stage.frame==200)enemy().parameters.values[1] = c(100.0);
   else if(stage.frame==360){effect({{255,0,0}});mark();}
   else if(stage.frame==400){ribbon(0xffffffffu,90.0,-0.033,-angle::halfPi,true);enemy().animation = 0;}break;}
- case 5:{
+ case Stage6Attack::ThirdNonspell:{
   if(stage.frame==1)move(224.0);
   else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(224.0);integer(2)=pick({{7,5,3,3,0,0}});integer(3)=pick({{8,7,5,4,0,0}});integer(4)=1;integer(5)=pick({{23,25,27,29,0,0}});real_slot(0)=c(2.8);real_slot(1)=real({{c(0.942),c(0.942),c(0.942),c(0.942),0,0}});actions.beginAttack(60,stage.bossHpMultiplier*18000u);}
   if(frame()>=90){if(signedRemainder(stage.frame,300)==90){integer(0)=340;integer(1)=integer(0)+60u;integer(4)=1u-integer(4);effect(integer(4)==0?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,0,0}});mark();}
    else if(signedRemainder(stage.frame,300)==130){const bool vertical=integer(4)!=0;for(unsigned side=0;side<2;++side){const auto index=allocate_projectile(projectiles,{18,0,vertical?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},2,255,0,41});if(index==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(index));b.counters[0] = vertical?1u:0u;b.values[0] = c(vertical?192.0:side==0?292.0:92.0);b.values[1] = c(vertical?(side==0?324.0:124.0):224.0);b.values[2] = m.store(m.mul(rnd(6283.0),m.constant(0.001)));const auto sign=rndi(1);const auto value=m.mul(rnd(100.0),m.constant(0.0005));const auto turn=m.store(sign?m.add(value,m.constant(0.111)):m.sub(m.constant(-0.111),value));b.values[3] = turn;if(vertical)b.values[4] = m.store(m.mul(m.load(real_slot(0)),m.constant(side==0?1.18:0.83)));else b.values[4] = real_slot(0);b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 95;b.clearProtected = 1;}enemy().animation = 0;}
    --integer(0);--integer(1);
   }break;}
- case 7:{
+ case Stage6Attack::FourthNonspell:{
   if(stage.frame==1)move(130.0);
   else if(stage.frame==81){enemy().position.x = c(192.0);enemy().position.y = c(130.0);integer(0)=0;integer(1)=140;integer(2)=pick({{15,15,9,7,0,0}});integer(3)=pick({{19,19,13,11,0,0}});real_slot(0)=real({{c(2.3),c(2.6),c(3.4),c(3.6),0,0}});real_slot(1)=c(4.7123889803847);real_slot(2)=0;real_slot(3)=0;actions.beginAttack(60,stage.bossHpMultiplier*13000u);}
   else if(stage.frame==90){effect({{0,0,255}});mark();}
@@ -77,7 +77,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   else if(stage.frame==390){const auto index=allocate_projectile(projectiles,{18,0,{{0,255,0}},2,255,0,41});if(index!=-1){auto& b=bullet(static_cast<std::uint32_t>(index));b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 98;b.values[0] = c(-angle::halfPi);b.clearProtected = 1;}enemy().animation = 0;}
   if(frame()>=170){auto cosine=trig::cosine(real_slot(2));const auto base=m.store(m.sub(m.constant(0.015),m.mul(cosine,m.constant(0.002))));cosine=trig::cosine(real_slot(3));real_slot(1)=m.store(m.add(m.sub(m.load(base),m.mul(cosine,m.constant(0.0015))),m.load(real_slot(1))));real_slot(2)=m.store(m.add(m.load(real_slot(2)),m.constant(0.025)));real_slot(3)=m.store(m.add(m.load(real_slot(3)),m.constant(0.009)));}break;}
 
- case 2:{
+ case Stage6Attack::Birth:{
   if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(120.0);enemy().parameters.values[2] = c(40.0);enemy().parameters.values[3] = c(40.0);}
   else if(stage.frame==100){actions.beginAttack(60,stage.bossHpMultiplier*13000u,spells::Birth(stage.difficulty));integer(0)=pick({{16,14,12,10,0,0}});integer(1)=pick({{6,8,10,12,0,0}});real_slot(0)=m.store(m.integer(pick({{260,280,300,320,0,0}})));real_slot(1)=real({{c(2.7),c(3.0),c(3.3),c(3.4),0,0}});}
   else if(stage.frame==160){effect({{255,255,255}});mark();}
@@ -90,7 +90,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    if(signedRemainder(stage.frame,480)==190){enemy().parameters.values[0] = player.position.x;const auto value=rnd(600.0);put(enemy().parameters.values[1],m.add(m.mul(value,m.constant(0.1)),m.constant(90.0)));if(greater(m.constant(120.0),q(enemy().parameters.values[0])))enemy().parameters.values[0] = c(120.0);else if(greater(q(enemy().parameters.values[0]),m.constant(264.0)))enemy().parameters.values[0] = c(264.0);const auto offset=rnd(20.0);put(enemy().parameters.values[0],m.add(m.add(offset,m.constant(-10.0)),q(enemy().parameters.values[0])));}
   }break;}
 
- case 4:{
+ case Stage6Attack::Evolution:{
   if(stage.frame==1){move(100.0);integer(9)=stage.frame;}
   else if(stage.frame==100){actions.beginAttack(60,stage.bossHpMultiplier*14000u,spells::Evolution(stage.difficulty));integer(0)=0;integer(1)=pick({{15,20,20,25,0,0}});integer(2)=pick({{9,15,10,12,0,0}});}
   if(frame()>=200){const bool high=signedWord(stage.difficulty)>1;const auto cycle=signedRemainder(integer(9),high?600u:400u);
@@ -105,7 +105,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    }}
   }++integer(9);break;}
 
- case 6:{
+ case Stage6Attack::OceanTrench:{
   if(stage.frame==1)move(60.0);
   else if(stage.frame==100){actions.beginAttack(60,stage.bossHpMultiplier*16000u,spells::OceanTrench(stage.difficulty));real_slot(0)=fp::bits(1.0);real_slot(1)=0;}
   else if(stage.frame==160){effect({{0,0,255}});mark();}
@@ -123,7 +123,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    }enemy().animation = 0;
   }break;}
 
- case 9:{
+ case Stage6Attack::PilotSpell:{
 
   if(character==0){
    if(stage.frame==70){actions.beginAttack(60,16000,spells::Animal(stage.difficulty));}
@@ -155,7 +155,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    }
   }break;}
 
- case 11:{
+ case Stage6Attack::MarineBenefit:{
   auto& circle=projectiles.secondary[0];const auto shrink=[&](double amount){circle.targetRadius = m.store(m.sub(m.load(circle.targetRadius),m.constant(amount)));if(greater({},m.load(circle.targetRadius)))circle.targetRadius = 0;};
   if(player.bombTicks==0)circle.targetRadius = m.store(m.sub(m.load(circle.targetRadius),m.constant(0.02)));real_slot(1)=real({{c(70.0),c(55.0),c(40.0),c(30.0),0,0}});if(greater({},m.load(circle.targetRadius)))circle.targetRadius = 0;
   if(stage.frame==1){actions.beginAttack(180,26000,spells::MarineBenefit(stage.difficulty));enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(60.0);integer(0)=0;integer(1)=0;integer(2)=pick({{1,1,3,3,0,0}});integer(3)=pick({{1,2,3,5,0,0}});integer(4)=pick({{1,2,2,3,0,0}});integer(5)=pick({{1,1,3,3,0,0}});real_slot(0)=real({{c(2.35),c(2.45),c(2.55),c(2.65),0,0}});}
@@ -192,11 +192,11 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
 
 
- case 8:if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = m.store(m.integer(who({{224,224,80}})));stage.subphase=9;stage.frame=0;}break;
- case 10:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(stage.frame==0)protection.immunity=2;else if(stage.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(210.0);}else if(stage.frame==160){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(330.0);circle.radius = c(800.0);circle.targetRadius = c(120.0);circle.color[0] = fp::bits(1.0);circle.color[1] = fp::bits(1.0);circle.color[2] = fp::bits(1.0);circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
-  if(greater(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius))&&markBubbleContacts(projectiles,player,bits)){++stage.subphase;stage.frame=0;circle.phase = 1;circle.radius = circle.targetRadius;}break;}
- case 12:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196){++stage.subphase;stage.frame=0;}break;
- case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)ending.fade=1;else if(stage.frame==511){actions.output.pauseBackground();actions.output.playMusic(15);actions.output.beginEnding(character,player.continues!=0);}break;
+ case Stage6Attack::Transition:if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = m.store(m.integer(who({{224,224,80}})));stage.enter(Stage6Attack::PilotSpell);}break;
+ case Stage6Attack::MarineBenefitBubble:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(stage.frame==0)protection.immunity=2;else if(stage.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(210.0);}else if(stage.frame==160){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(330.0);circle.radius = c(800.0);circle.targetRadius = c(120.0);circle.color[0] = fp::bits(1.0);circle.color[1] = fp::bits(1.0);circle.color[2] = fp::bits(1.0);circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
+  if(greater(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius))&&markBubbleContacts(projectiles,player,bits)){stage.advancePhase();circle.phase = 1;circle.radius = circle.targetRadius;}break;}
+ case Stage6Attack::Defeat:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196){stage.advancePhase();}break;
+ case Stage6Attack::Clear:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)ending.fade=1;else if(stage.frame==511){actions.output.pauseBackground();actions.output.playMusic(15);actions.output.beginEnding(character,player.continues!=0);}break;
  default:break;
  }
 }

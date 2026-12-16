@@ -1,3 +1,4 @@
+#include "simulation/math/FloatBits.hpp"
 #include "../support/Headless.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "game/session/GameHost.hpp"
@@ -45,6 +46,7 @@ struct Route {
     RunSpec start;
     std::vector<Entry> entries;
     std::uint64_t steps = 0;
+    unsigned bubbleEntries = 0;
 };
 std::vector<Route> routes() {
     std::vector<Route> result;
@@ -122,9 +124,9 @@ void capture(Run& run, Entry& entry) {
 }
 
 bool needsBubble(const StageState& stage) {
-    if (stage.index == 5 && stage.part == 1)
+    if (stage.index == 5 && stage.section() == StagePart::Midboss)
         return stage.phase<Stage6Midboss>() == Stage6Midboss::SilentSirenBubble;
-    if (stage.part != 3) return false;
+    if (stage.section() != StagePart::Boss) return false;
     switch (stage.index) {
     case 4: {
         const auto attack = stage.phase<Stage5Attack>();
@@ -139,6 +141,16 @@ bool needsBubble(const StageState& stage) {
     default: return false;
     }
 }
+
+bool enterBubble(GameState& world) {
+    for (const auto& bubble : world.projectiles.bubbles) {
+        if (bubble.active != 1 || bubble.phase != BubblePhase::Forming || !bubble.targetRadius) continue;
+        world.player.position = bubble.position;
+        return true;
+    }
+    return false;
+}
+
 void generate(Route& route) {
     if (route.entries.size() == 1) return;
     auto run = std::make_unique<Run>();
@@ -166,13 +178,7 @@ void generate(Route& route) {
             const bool enter = needsBubble(stage);
             input.set(Control::Confirm, !enter);
             input.set(Control::Advance, !enter && world.dialogue.fields.line && !(world.replay.cursor & 1));
-            if (enter) {
-                for (const auto& bubble : world.projectiles.bubbles)
-                    if (bubble.active == 1 && bubble.phase == BubblePhase::Forming && bubble.targetRadius) {
-                        world.player.position = bubble.position;
-                        break;
-                    }
-            }
+            if (enter) enterBubble(world);
             if (!session.step()) throw std::runtime_error(session.error());
             ++route.steps;
         }
@@ -298,18 +304,24 @@ void check(Route& route, const Bytes& bytes) {
         const auto entries = training_attacks(spec);
         const auto expected = entries.find(spec.attack)->spell;
         const bool bubble = needsBubble(stage);
+        if (bubble) {
+            for (int i = 0; i < 390; ++i) {
+                world.player.position = {fp::bits(8.0), fp::bits(16.0)};
+                require(session.step() && stage.running() && stage.part == part && stage.subphase == spec.attack &&
+                            !world.boss.attack.casting(),
+                        "spell launched outside bubbles");
+            }
+            input.press(Control::Pause);
+            require(session.step(), "cannot pause before bubble entry");
+            input.release(Control::Pause);
+            retry();
+            ++route.bubbleEntries;
+        }
         bool entered = false;
         const auto frames = expected.number || bubble ? 1300 : 120;
         for (int frame = 0; frame < frames; ++frame) {
             if ((bubble || frame >= 120) && world.boss.attack.casting()) break;
-            if (bubble) {
-                for (const auto& circle : world.projectiles.bubbles)
-                    if (circle.active == 1 && circle.phase == BubblePhase::Forming && circle.targetRadius) {
-                        world.player.position = circle.position;
-                        entered = true;
-                        break;
-                    }
-            }
+            if (bubble && enterBubble(world)) entered = true;
             input.set(Control::Left, spec.stage == 7 && frame < 24);
             const bool ok = session.step();
             if (!ok || world.screen != Screen::Battle || !stage.running())
@@ -331,7 +343,11 @@ void check(Route& route, const Bytes& bytes) {
 
 void verify(std::vector<Route>& all, const Bytes& bytes) {
     process(all, [&](Route& route) { check(route, bytes); });
-    std::cout << "All entries, bubble triggers and retries passed" << std::endl;
+    unsigned bubbles = 0;
+    for (const auto& route : all)
+        bubbles += route.bubbleEntries;
+    std::cout << "All entries and retries passed, " << bubbles << " bubble entries checked inside and outside"
+              << std::endl;
 }
 }
 
@@ -358,6 +374,7 @@ int main(int argc, char** argv) try {
     const auto bytes = encode(all);
     verify(all, bytes);
     std::uint64_t steps = 0;
+    unsigned bubbleEntries = 0;
     for (const auto& route : all)
         steps += route.steps;
     std::cout << steps << " steps, " << bytes.size() << " bytes" << std::endl;

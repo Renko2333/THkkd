@@ -7,7 +7,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
@@ -94,7 +93,6 @@ inline void update_stage2_first_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
             if(fp::real(enemy.position.y)<=-20.)enemy.active = 0;
         }return;
     }
-    default:THKKD_THROW((std::out_of_range("Stage2 first enemy behavior outside 24..28")));
     }
 }
 }

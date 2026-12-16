@@ -5,7 +5,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/player/OptionsMotion.hpp"
@@ -29,7 +28,6 @@ inline void update_stage3_midboss_enemy(EnemyBehavior behavior,Enemy& enemy,Proj
    enemy.parameters.values[0] = to_binary64(divide(add(binary64(player_x),q(enemy.position.x),bits),c(2.0),bits));
   return;
  }
- if(behavior != EnemyBehavior::BottomlessLadle)THKKD_THROW((std::out_of_range("Stage3 midboss enemy outside 51..52")));
  const auto age=signedWord(enemy.age);
  if(age<=39){enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(12.0),bits);return;}
  const auto ring=[&](std::uint32_t delay,double right,double left,std::int32_t group){

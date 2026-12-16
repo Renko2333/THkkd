@@ -5,7 +5,6 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/player/OptionsMotion.hpp"
@@ -98,6 +97,6 @@ inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
 inline void update_boss_enemy(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     StageState& parameters,Random& random,RandomPrecision precision){
     switch(behavior){case EnemyBehavior::Idle:return;case EnemyBehavior::ApproachCenter:update_fourteenth_enemy(enemy,precision);return;case EnemyBehavior::MidbossWander:update_fifteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;
-    case EnemyBehavior::Gamble:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;case EnemyBehavior::ApproachPoint:update_seventeenth_enemy(enemy,precision);return;default:THKKD_THROW((std::out_of_range("Boss enemy behavior outside recovered range")));}
+    case EnemyBehavior::Gamble:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;case EnemyBehavior::ApproachPoint:update_seventeenth_enemy(enemy,precision);return;}
 }
 }

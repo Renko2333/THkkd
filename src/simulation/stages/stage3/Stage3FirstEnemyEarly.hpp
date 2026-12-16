@@ -5,7 +5,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
@@ -81,6 +80,5 @@ inline void update_stage3_first_enemy_early(EnemyBehavior behavior,Enemy& enemy,
   }
   return;
  }
- THKKD_THROW((std::out_of_range("Stage3 early enemy behavior outside 43..46")));
 }
 }

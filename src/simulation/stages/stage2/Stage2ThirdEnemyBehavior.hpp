@@ -6,7 +6,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
@@ -49,7 +48,6 @@ inline void update_stage2_third_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
         }
         enemy.parameters.values[1] = to_binary64(add(binary64(enemy.parameters.values[1]),c(0.5),bits));return;
     }
-    if(behavior < EnemyBehavior::AimedEntrance||behavior > EnemyBehavior::FanEntrance)THKKD_THROW((std::out_of_range("Stage2 third enemy outside 30..35")));
     enemy.position.y = to_binary64(add(binary64(enemy.position.y),binary64(enemy.parameters.values[0]),bits));
     enemy.parameters.values[0] = to_binary64(multiply(binary64(enemy.parameters.values[0]),c(behavior == EnemyBehavior::SpiralEntrance?0.88:0.9),bits));
     const auto age=signedWord(enemy.age);if(age>=300){enemy.position.y = to_binary64(subtract(binary64(enemy.position.y),c(3.0),bits));if(fp::real(enemy.position.y)< -30.)enemy.active = 0;return;}

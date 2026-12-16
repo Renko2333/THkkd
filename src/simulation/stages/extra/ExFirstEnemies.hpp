@@ -7,7 +7,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
 
@@ -26,6 +25,5 @@ inline void update_ex_first_enemy(EnemyBehavior behavior,Enemy& e,std::uint32_t 
  if(behavior == EnemyBehavior::ExtraOrbit){auto v=trig::cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(v,q(e.parameters.values[2])),q(e.parameters.values[3])));v=trig::sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(v,q(e.parameters.values[2])),q(e.parameters.values[4])));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),q(e.parameters.values[1])));if(signedRemainder(e.age,40)==0&&value(e.position.x)>0.&&value(e.position.x)<c(384.0)&&value(e.position.y)>0.&&value(e.position.y)<c(448.0)){p.integers[0]=0;const bool type2=e.kind==2;for(unsigned j=0;j<3;++j){p.integers[1]=j*10u+1;emit(16,0,type2?std::array<std::uint32_t,3>{{j*60u,180,0}}:std::array<std::uint32_t,3>{{180,j*60u,0}},0,3,fp::bits(0.6),fp::bits(3.0),0,0,LaunchPattern::Ramp);}}if(age()>signedWord(e.parameters.counters[0]))e.active = 0;return;}
  if(behavior == EnemyBehavior::ExtraOrbitGuard){const auto v=trig::cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(v,m.constant(80.0)),m.constant(192.0)));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.032)));if(age()<=80)e.position.y = easeToward(e.position.y, fp::bits(150.0), fp::bits(80.0), m.precision);else if(age()<=720){e.position.y = easeToward(e.position.y, fp::bits(190.0), fp::bits(80.0), m.precision);if(signedRemainder(e.age,35)==0){emit(2,1,{{90,0,255}},2,3,fp::bits(1.0471975511966),fp::bits(3.6),e.parameters.values[1],1,LaunchPattern::Straight);const auto angle=m.store(m.add(q(e.parameters.values[1]),m.constant(angle::pi)));emit(2,1,{{255,0,90}},2,3,fp::bits(1.0471975511966),fp::bits(3.6),angle,1,LaunchPattern::Straight);put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.constant(0.31415926535898003)));}}else{put(e.position.y,m.add(q(e.position.y),m.constant(4.0)));if(value(e.position.y)>c(478.0))e.active = 0;}return;}
  if(behavior == EnemyBehavior::ExtraDrift){put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),q(e.parameters.values[1])));e.position.y = easeToward(e.position.y, fp::bits(230.0), fp::bits(20.0), m.precision);if(value(e.position.x)>0.&&value(e.position.x)<c(384.0)){const auto rem=signedRemainder(e.age,20);if(rem==0||rem==3||rem==6)emit(0,2,{{0,255,0}},0,1,0,fp::bits(2.8),fp::bits(value(e.position.y)<=fp::real(player.position.y)?angle::halfPi:-angle::halfPi),1,LaunchPattern::Straight);}if(value(e.position.x)<c(-30.0)||value(e.position.x)>c(414.0))e.active = 0;return;}
- THKKD_THROW((std::out_of_range("EX first enemy outside118..124")));
 }
 }

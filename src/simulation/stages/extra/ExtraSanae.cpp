@@ -250,7 +250,7 @@ void ExtraBoss::coldEquations() {
                                                    EnemyBehavior::ColdEquations, s.position.x, s.position.y);
             const auto slot = allocate_enemy(world.enemies);
             if (slot != -1) {
-                auto& b = world.enemies.enemies.at(static_cast<std::uint32_t>(slot));
+                auto& b = world.enemies.enemies[static_cast<std::uint32_t>(slot)];
                 auto& a = world.effects.slot(source);
                 b.kind = a.enemyKind;
                 b.maxHp = a.enemyHp;
@@ -773,7 +773,7 @@ void ExtraBoss::rainbow() {
     }
     if (signedFrame() < 340) return;
     if (signedRemainder(stage.frame, stage.integers[3]) == 0) {
-        const auto color = colors.at(stage.integers[0]);
+        const auto color = colors[stage.integers[0]];
         const auto angle = fp::bits(positive(0) ? 1.4707963267949 : 1.6707963267949002);
         StageScript::emit({{14, 2, color, 0, 255, 1, 41},
                            stage.reals[1],
@@ -819,7 +819,7 @@ void ExtraBoss::rainbow() {
     }
     if (signedRemainder(stage.frame, 100) == 0) backgroundColor(true);
     if (signedFrame() < 900 || signedRemainder(stage.frame, 13) != 0) return;
-    const auto color = colors.at(stage.integers[4]);
+    const auto color = colors[stage.integers[4]];
     for (unsigned i = 0; i < 3; ++i) {
         const auto slot = allocate_projectile(projectiles, {31, 1, color, 0, 255, 0, 41});
         if (slot == -1) continue;

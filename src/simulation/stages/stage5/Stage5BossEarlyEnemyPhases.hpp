@@ -1,8 +1,9 @@
 #pragma once
+#include "simulation/math/Random.hpp"
+#include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/ThrowGuard.hpp"
 namespace kaikeidou {
 namespace stage5_boss_early_detail {
 struct EnemyPhase {
@@ -33,8 +34,7 @@ inline constexpr std::array<EnemyPhase, 20> enemy_phases{{
     {140.0, 418.0, 10.0, 20.0, 10.0, 30.0, 30, 7, 40.0, 120.0, true},
     {30.0, 30.0, 10.0, 20.0, 10.0, 30.0, 140, 0, 40.0, 40.0, false},
 }};
-template <class RandomSource>
-inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& random, RandomPrecision precision,
+inline void initialize_phase_spawn(unsigned phase, Projectile& b, Random& random, RandomPrecision precision,
                                    const PreciseMath& m) {
     switch (phase) {
     case 0:
@@ -177,7 +177,6 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.counters[3] = 3u;
         b.clearProtected = 1u;
         break;
-    default: THKKD_THROW((std::out_of_range("Stage5 early phase has no spawn")));
     }
 }
 }

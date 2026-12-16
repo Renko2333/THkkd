@@ -7,11 +7,9 @@
 #include "simulation/projectile/ProjectileCollisionRadii.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/math/CircleCollision.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
-#include <stdexcept>
 
 namespace kaikeidou {
 inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
@@ -66,11 +64,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 player.graze = player.graze + 1u;
                 player.score = player.score + 10u;
                 projectiles.sounds.raise(SoundCue::Graze);
-                const auto numerator = signedWord(player.graze), denominator = signedWord(player.grazePerOxygen);
-                if (denominator == 0 || (numerator == -0x80000000ll && denominator == -1))
-                    THKKD_THROW(
-                        (std::domain_error("Collision graze division raises original x86 divide exception")));
-                if (numerator % denominator == 0) player.oxygen = player.oxygen + 1u;
+                if (signedRemainder(player.graze, player.grazePerOxygen) == 0) player.oxygen = player.oxygen + 1u;
             }
         }
         if (overlap(bullet.position.x, bullet.position.y, fp::bits(radii.hit))) {

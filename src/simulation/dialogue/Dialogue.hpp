@@ -55,9 +55,9 @@ inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState
     using namespace binary_float;
     for (unsigned source = 0; source < 2; ++source) {
         for (std::uint32_t ring = 0; ring < 2; ++ring) {
-            const auto base = to_binary64(
-                multiply(random.real_number(fp::bits(6283.0), static_cast<RandomPrecision>(precision)),
-                         binary64(fp::bits(0.001)), precision));
+            const auto base =
+                to_binary64(multiply(random.real_number(fp::bits(6283.0), static_cast<RandomPrecision>(precision)),
+                                     binary64(fp::bits(0.001)), precision));
             for (std::uint32_t element = 0; element < 20; ++element) {
 
                 const auto slot = find_free_item(items);
@@ -161,14 +161,12 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     } else if (line.event == Event::ExtraTrio) {
         const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& a = enemies.slot(left);
-        initialize_boss_pose(a, fp::bits(232.0), fp::bits(-30.0), fp::bits(272.0),
-                             fp::bits(50.0));
+        initialize_boss_pose(a, fp::bits(232.0), fp::bits(-30.0), fp::bits(272.0), fp::bits(50.0));
         a.parameters.counters[0] = (character + 1) % 3;
         parameters.integers[3] = left;
         const auto right = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& b = enemies.slot(right);
-        initialize_boss_pose(b, fp::bits(152.0), fp::bits(-30.0), fp::bits(112.0),
-                             fp::bits(50.0));
+        initialize_boss_pose(b, fp::bits(152.0), fp::bits(-30.0), fp::bits(112.0), fp::bits(50.0));
         b.parameters.counters[0] = (character + 2) % 3;
         parameters.integers[4] = right;
         const auto center = static_cast<std::uint32_t>(actions.spawnBoss(7));
@@ -187,7 +185,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         for (unsigned side = 0; side < 2; ++side) {
             const auto slot = allocate_projectile(projectiles, {32, 1, {{0, 0, 0}}, 0, 255, 0, 41});
             if (slot == -1) continue;
-            auto& bullet = projectiles.bullets.at(static_cast<std::size_t>(slot));
+            auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
             bullet.counters[0] = (character + side + 1) % 3;
             bullet.counters[1] = 0;
             bullet.position.x = bits(side ? 152.0 : 232.0);

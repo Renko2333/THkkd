@@ -2,7 +2,6 @@
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/ColoredEffect.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
 inline void Engine::projectile216(){
@@ -16,7 +15,6 @@ inline void Engine::projectile216(){
 }
 inline void Engine::projectile224(){
  if(signedWord(frame())<340||signedRemainder(frame(),300)!=40)return;auto& b=pool.bullets[index];const auto color=random_integer(4);constexpr std::array<std::array<std::uint32_t,3>,5> colors{{{{255,0,0}},{{0,0,255}},{{0,255,0}},{{0,255,255}},{{255,127,0}}}};
- if(color>=colors.size())THKKD_THROW((std::out_of_range("Omniverse random color outside original initialized domain")));
  const auto effect_index=spawnColoredEffect(s.effects,pool.sounds,color,100,EnemyBehavior::RevolvingEmitter,fp::bits(192.0),fp::bits(140.0));auto& source=effect(static_cast<std::uint32_t>(effect_index));auto value=rnd(6283.0);auto angle=m.store(m.mul(value,m.constant(0.001)));
  for(unsigned i=0;i<130;++i){
   if(i%10>=3){const auto slot=allocate(1,1,colors[color],2,0);if(slot!=-1){auto& child=bullet(static_cast<std::uint32_t>(slot));child.values[0] = b.position.x;child.values[1] = b.position.y;child.values[2] = angle;child.values[3] = fp::bits(50.0);child.counters[0] = p().integers[3];value=cosine(child.values[2]);child.position.x = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[0])));value=sine(child.values[2]);child.position.y = m.store(m.add(m.mul(m.mul(value,m.load(child.values[3])),m.constant(0.9)),m.load(child.values[1])));child.behavior = ProjectileBehavior::LifeAndDeathShard;child.clearProtected = 1;}}

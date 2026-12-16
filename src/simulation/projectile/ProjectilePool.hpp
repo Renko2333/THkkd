@@ -3,12 +3,10 @@
 #include "simulation/projectile/BubbleBehavior.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/Position.hpp"
 #include <array>
 #include <optional>
 #include <cstring>
-#include <stdexcept>
 
 namespace kaikeidou {
 enum class BulletClear { RespectProtection, All };
@@ -102,13 +100,10 @@ struct ProjectileAllocation {
 };
 
 inline std::int32_t allocate_projectile(ProjectilePools& pools, const ProjectileAllocation& input) {
-    if (input.group > 3 || input.sound >= SoundRequests::channels)
-        THKKD_THROW((std::out_of_range("Projectile allocation arguments outside recovered ranges")));
     const auto group = input.group > 0 ? static_cast<std::uint32_t>(input.group) : 0u;
     const auto start = group ? (group - 1) * 1000u : 0u;
     const auto end = group ? group * 1000u : 3000u;
     const auto begin = pools.cursors[group];
-    if (begin < start || begin > end) THKKD_THROW((std::out_of_range("Projectile cursor outside group")));
     const auto initialize = [&](std::uint32_t index) {
         auto& bullet = pools.bullets[index];
         bullet.state = input.delayed ? 2u : 1u;

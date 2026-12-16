@@ -7,7 +7,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Random.hpp"
 namespace kaikeidou {
@@ -63,6 +62,5 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
         }
         return;
     }
-    THKKD_THROW((std::out_of_range("EX boss control projectile outside189/191")));
 }
 }

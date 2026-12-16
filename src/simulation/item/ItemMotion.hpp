@@ -3,15 +3,14 @@
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/item/ItemPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Random.hpp"
 
 namespace kaikeidou {
 inline constexpr std::array<std::uint64_t, 8> item_absorption_radius_bits{
-    {fp::bits(6.0), fp::bits(8.0), fp::bits(8.0), fp::bits(6.0),
-     fp::bits(6.0), fp::bits(12.0), fp::bits(10.0), fp::bits(22.0)}};
+    {fp::bits(6.0), fp::bits(8.0), fp::bits(8.0), fp::bits(6.0), fp::bits(6.0), fp::bits(12.0), fp::bits(10.0),
+     fp::bits(22.0)}};
 namespace item_motion_detail {
 
 inline bool nonnegative_at_least(binary_float::Number left, binary_float::Number right) {
@@ -67,8 +66,6 @@ inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool f
                 const auto dy =
                     binary64(item_motion_detail::difference(player.position.y, item.position.y, working));
                 const auto kind = item.kind;
-                if (kind >= item_absorption_radius_bits.size())
-                    THKKD_THROW((std::out_of_range("Item absorption kind outside recovered radius table")));
                 const auto radius = binary64(to_binary64(
                     add(binary64(player.attractionRadius), binary64(item_absorption_radius_bits[kind]), working)));
                 const auto distance_squared = add(multiply(dx, dx, working), multiply(dy, dy, working), working);

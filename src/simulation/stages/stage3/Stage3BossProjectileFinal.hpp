@@ -6,7 +6,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 namespace kaikeidou {
@@ -28,7 +27,7 @@ inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint3
   const auto lower=m.add(m.sub(m.constant(192.0),m.load(r(1))),m.integer(b.counters[0]));const auto upper=m.add(m.add(m.constant(192.0),m.load(r(1))),m.integer(b.counters[0]));
   if(compare(lower,m.load(b.position.x))>0||compare(upper,m.load(b.position.x))<0){
    constexpr std::array<std::array<std::uint32_t,3>,12> colors{{{{0,0,255}},{{128,0,255}},{{255,0,255}},{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}}}};
-   const auto color=colors.at(random.integer_bits(11,precision,true));const auto speed=m.store(m.add(m.mul(random.real_number(fp::bits(300.0),precision),m.constant(0.001)),m.integer(1)));
+   const auto color=colors[random.integer_bits(11,precision,true)];const auto speed=m.store(m.add(m.mul(random.real_number(fp::bits(300.0),precision),m.constant(0.001)),m.integer(1)));
    emit(20,3,color,speed,0,0,1);b.state = 0;
   }return;
  }
@@ -55,6 +54,5 @@ inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint3
   const auto second=trig::sine(b.values[2]);b.position.y = m.store(m.add(m.add(m.mul(second,m.load(b.values[5])),m.load(first)),m.load(r(0))));
   b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[1])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[3])));return;
  }
- THKKD_THROW((std::out_of_range("Stage3 final projectile outside 45..50")));
 }
 }

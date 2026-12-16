@@ -12,7 +12,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
 
@@ -72,6 +71,5 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
   }
   pool.bullets[index].clear(BulletClear::All);return;
  }
- THKKD_THROW((std::out_of_range("EX early final projectile closure")));
 }
 }

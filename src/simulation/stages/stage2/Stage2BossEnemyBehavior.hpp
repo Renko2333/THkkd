@@ -8,7 +8,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/stages/stage2/Stage2BossTarget.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/effects/EffectPool.hpp"
 #include "simulation/projectile/PatternTools.hpp"
@@ -383,7 +382,6 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
         parameters.reals[0] = to_binary64(add(binary64(parameters.reals[0]), c(0.0001), bits));
         return;
     }
-    if (behavior != EnemyBehavior::SecondBossEntrance) THKKD_THROW((std::out_of_range("Stage2 boss enemy not implemented")));
     enemy.position.x =
         to_binary64(add(multiply(trig::cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
     enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]), c(0.017), bits));

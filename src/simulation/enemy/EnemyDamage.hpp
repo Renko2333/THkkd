@@ -12,7 +12,7 @@ inline void apply_enemy_damage(EnemyPool& enemies, PlayerState& player, SoundReq
                                const BossClock& context, std::uint32_t slot, std::uint32_t damage,
                                BattleActions& actions) {
     sounds.raise(SoundCue::EnemyHit);
-    auto& enemy = enemies.enemies.at(slot);
+    auto& enemy = enemies.enemies[slot];
     const auto kind = enemy.kind;
     const auto elapsed = context.duration - context.secondsRemaining;
     if (kind >= 10 && kind <= 99 &&

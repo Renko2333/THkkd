@@ -3,14 +3,10 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 
 namespace kaikeidou {
-struct EnemyThirteenthDivisionByZero : std::domain_error {
-    EnemyThirteenthDivisionByZero() : std::domain_error("Enemy 13 firing period is zero") {}
-};
 inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
     StageState& parameters, Random& random, RandomPrecision precision) {
     using namespace binary_float;
@@ -21,8 +17,7 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
     const auto difficulty = parameters.difficulty;
     const std::array<std::uint32_t, 6> periods{{29, 25, 13, 8, 0, 0}};
     const auto period = periods[difficulty < 6 ? difficulty : 3];
-    if (!period) THKKD_THROW((EnemyThirteenthDivisionByZero()));
-    if (signedWord(enemy.age) % period != 0 || y >= 454.) return;
+    if (signedRemainder(enemy.age,period) != 0 || y >= 454.) return;
     const auto emit = [&](std::array<std::uint32_t, 3> color, std::uint64_t spacing, std::uint64_t angle) {
         ProjectileEmission emission;
         emission.allocation.kind = 0; emission.allocation.group = 0; emission.allocation.color = color;

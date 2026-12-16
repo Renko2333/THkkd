@@ -7,7 +7,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/effects/EffectPool.hpp"
 namespace kaikeidou {
@@ -35,6 +34,5 @@ inline void update_stage6_boss_early_enemy(EnemyBehavior behavior,Enemy& e,Proje
   if(e.kind==105&&signedRemainder(e.age,e.parameters.counters[0])==0){const auto speed=fp::bits(signedWord(p.difficulty)<=1?2.5:2.7);const auto y=e.position.y,x=e.position.x;emit_projectiles(pool,{{12,0,{{230,20,255}},0,255,1,41},x,y,3,fp::bits(2.0943951023932),speed,0,0,LaunchPattern::Straight},player,p,random,precision);}return;
  }
  if(behavior == EnemyBehavior::TrenchVertical){put(e.position.y,m.add(q(e.position.y),m.constant(2.0)));if(signedRemainder(e.age,e.parameters.counters[0])==0){const auto slot=allocate_projectile(pool,{0,1,{{0,64,255}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[static_cast<std::size_t>(slot)];const auto x=m.store(m.add(q(e.position.x),m.constant(16.0)));const auto x_random=random.real_number(fp::bits(32.0),precision);b.position.x = m.store(m.sub(m.load(x),x_random));const auto y=m.store(m.add(q(e.position.y),m.constant(16.0)));const auto y_random=random.real_number(fp::bits(32.0),precision);b.position.y = m.store(m.sub(m.load(y),y_random));b.values[0] = e.parameters.values[0];b.values[1] = e.parameters.values[1];b.values[2] = e.parameters.values[2];b.behavior = ProjectileBehavior::BirthTarget;}}if(value(e.position.y)>478.)e.active = 0;return;}
- THKKD_THROW((std::out_of_range("Stage6 boss early enemy outside109..113")));
 }
 }

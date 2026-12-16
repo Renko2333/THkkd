@@ -1,7 +1,6 @@
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
 inline void Engine::simple_projectile(){
@@ -20,6 +19,5 @@ inline void Engine::simple_projectile(){
  if(behavior == ProjectileBehavior::BlackStarOrbit){auto value=cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.speed)),m.load(b.position.x)));value=sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.speed)),m.load(b.position.y)));if(signedWord(b.age)<=19)b.values[0] = m.store(m.add(m.mul(m.integer(b.counters[0]),m.load(b.values[1])),m.load(b.values[0])));else if(signedWord(b.age)<=49){b.speed = m.store(m.mul(m.load(b.speed),m.constant(0.985)));b.values[0] = m.store(m.add(m.mul(m.integer(b.counters[0]),m.constant(0.05)),m.load(b.values[0])));}else if(signedWord(b.age)<=69){b.speed = m.store(m.add(m.load(b.speed),m.load(b.values[2])));b.values[0] = m.store(m.add(m.mul(m.integer(b.counters[0]),m.constant(0.02)),m.load(b.values[0])));}else b.speed = m.store(m.add(m.mul(m.load(b.values[2]),m.constant(1.2)),m.load(b.speed)));clip(b,-20.0,404.0,-20.0,468.0);return;}
  if(behavior == ProjectileBehavior::BlackStarShard||behavior == ProjectileBehavior::LifeAndDeathShard){auto value=cosine(b.values[2]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[3])),m.load(b.values[0])));value=sine(b.values[2]);auto dy=m.mul(value,m.load(b.values[3]));if(behavior == ProjectileBehavior::LifeAndDeathShard)dy=m.mul(dy,m.constant(0.9));b.position.y = m.store(m.add(dy,m.load(b.values[1])));if(behavior == ProjectileBehavior::BlackStarShard){b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[4])));b.values[3] = m.store(m.sub(m.load(b.values[3]),m.load(b.values[5])));if(ge(m.constant(2.0),m.load(b.values[3])))b.state = 0;}else{b.values[2] = m.store(m.add(m.mul(m.integer(b.counters[0]),m.constant(0.004)),m.load(b.values[2])));b.values[3] = m.store(m.add(m.load(b.values[3]),m.constant(0.7)));if(le(m.constant(420.0),m.load(b.values[3])))b.state = 0;}return;}
  if(behavior == ProjectileBehavior::MoreLight){move(b,b.velocity.x,b.velocity.y);b.angle = m.store(m.add(m.load(b.angle),m.load(b.values[0])));clip(b,-64.0,448.0,-64.0,512.0);return;}
- THKKD_THROW((std::out_of_range("Omniverse simple projectile behavior")));
 }
 }

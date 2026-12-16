@@ -8,7 +8,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/effects/EffectPool.hpp"
 
@@ -43,6 +42,5 @@ inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t
   else outside=fp::real(b.position.x)>c(416.0)||fp::real(b.position.y)>c(480.0);
   if(outside)b.state = 0;return;
  }
- THKKD_THROW((std::out_of_range("EX middle projectile outside128..139")));
 }
 }

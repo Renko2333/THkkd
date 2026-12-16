@@ -5,7 +5,6 @@
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
@@ -80,6 +79,5 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
         }
         return;
     }
-    THKKD_THROW((std::out_of_range("EX midboss projectile behavior")));
 }
 }

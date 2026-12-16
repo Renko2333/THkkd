@@ -4,7 +4,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_final_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,RandomPrecision precision){
@@ -17,6 +16,5 @@ inline void update_stage5_boss_final_projectile(ProjectilePools& pool,std::uint3
   else if(signedWord(b.age)>=signedWord(b.counters[0])){const auto factor=m.store(m.div(m.integer(b.age-b.counters[0]),m.integer(b.counters[1]-b.counters[0])));b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.load(factor)),m.load(b.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.load(factor)),m.load(b.position.y)));}return;
  }
  if(behavior == ProjectileBehavior::RisingRain){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));b.velocity.x = m.store(m.mul(m.load(b.velocity.x),m.constant(0.99)));if(fp::real(b.position.y)< -8.||fp::real(b.position.y)>456.)b.state = 0;return;}
- THKKD_THROW((std::out_of_range("Stage5 final projectile outside79/81/86")));
 }
 }

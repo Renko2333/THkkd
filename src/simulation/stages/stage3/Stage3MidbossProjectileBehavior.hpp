@@ -4,7 +4,6 @@
 #include "simulation/effects/Sound.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
@@ -64,6 +63,5 @@ inline void update_stage3_midboss_projectile(ProjectilePools& pools,std::uint32_
   b.position.x = to_binary64(add(multiply(add(integer(1),binary64(b.values[0]),bits),binary64(b.velocity.x),bits),binary64(b.position.x),bits));b.position.y = to_binary64(add(multiply(add(integer(1),binary64(b.values[0]),bits),binary64(b.velocity.y),bits),binary64(b.position.y),bits));b.values[0] = to_binary64(multiply(binary64(b.values[0]),binary64(b.values[1]),bits));
   const auto x=fp::real(b.position.x),y=fp::real(b.position.y);if(y>480.||x< -32.||x>416.||y< -32.)b.state = 0;return;
  }
- THKKD_THROW((std::out_of_range("Stage3 midboss projectile outside 37..41")));
 }
 }

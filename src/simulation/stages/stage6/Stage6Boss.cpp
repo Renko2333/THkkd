@@ -829,7 +829,7 @@ struct Boss final : BossScript {
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(160.0);
             const auto item_begin = [&](std::uint32_t index, bool special) -> Item& {
-                auto& item = world.items.items.at(index);
+                auto& item = world.items.items[index];
                 item.active = 1;
                 item.reward = 2;
                 item.kind = special ? 1u : 0u;

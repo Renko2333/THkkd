@@ -1,6 +1,5 @@
 #pragma once
 #include "simulation/math/FloatBits.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteDivide.hpp"
 #include "simulation/math/FiniteSqrt.hpp"

@@ -5,7 +5,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/projectile/PatternTools.hpp"
@@ -27,7 +26,6 @@ inline void update_stage3_boss_enemy_early(EnemyBehavior behavior,Enemy& enemy,P
  const auto spawn=[&](){return allocate_projectile(pools,{2,1,{{64,64,64}},2,255,1,41});};
  const auto velocity=[&](Projectile& b,std::uint64_t angle){b.velocity.x = to_binary64(multiply(trig::cosine(angle),c(2.5),bits));b.velocity.y = to_binary64(multiply(trig::sine(angle),c(2.5),bits));b.values[0] = 0;b.values[1] = enemy.parameters.values[2];b.values[2] = angle;b.clearProtected = 1;};
  if(behavior == EnemyBehavior::SwallowEntrance){move();return;}
- if(behavior < EnemyBehavior::SwallowFirstNonspell||behavior > EnemyBehavior::SwallowThirdNonspell)THKKD_THROW((std::out_of_range("Stage3 early boss enemy outside 55..58")));
  if(behavior == EnemyBehavior::SwallowThirdNonspell&&enemy.age==10)pose();
  if(signedWord(enemy.age)<=39)move();
  if(behavior == EnemyBehavior::SwallowFirstNonspell){

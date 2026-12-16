@@ -11,7 +11,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,EnemyPool& enemies,PlayerState& player,const StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
@@ -60,6 +59,5 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
   if(fp::real(b.velocity.y)>=0.){if(fp::real(b.position.y)>c(480.0))b.state = 0;}else if(fp::real(b.position.y)<c(-32.0))b.state = 0;
   if(fp::real(b.velocity.x)>=0.){if(fp::real(b.position.x)>c(416.0))b.state = 0;}else if(fp::real(b.position.x)<c(-32.0))b.state = 0;return;
  }
- THKKD_THROW((std::out_of_range("EX middle final behavior outside verified closure")));
 }
 }

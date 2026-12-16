@@ -7,14 +7,14 @@
 
 namespace kaikeidou {
 inline void initialize_player_option(PlayerOption& option, std::uint64_t field_28, std::uint64_t field_30,
-    std::uint64_t field_18, std::uint64_t field_20) {
+                                     std::uint64_t field_18, std::uint64_t field_20) {
     option.focused.x = fp::stored(field_28);
     option.focused.y = fp::stored(field_30);
     option.normal.x = fp::stored(field_18);
     option.normal.y = fp::stored(field_20);
 }
 inline void reset_player_options(OptionsPool& pool, const PlayerState& player, const OptionsContext& context,
-    std::uint32_t first, std::uint32_t last) {
+                                 std::uint32_t first, std::uint32_t last) {
     const auto selector = context.character * 10u + context.weapon;
     const auto end = signedWord(last);
     const bool clear_both = selector == 0 || selector == 1 || selector == 2 || selector == 11 || selector == 12;
@@ -23,7 +23,7 @@ inline void reset_player_options(OptionsPool& pool, const PlayerState& player, c
     const bool clear_38_and_positions = selector == 22;
     if (clear_both || positions_only || clear_40_only || clear_38_and_positions) {
         for (auto index = first; signedWord(index) < end; ++index) {
-            auto& option = pool.options.at(static_cast<std::size_t>(index));
+            auto& option = pool.options[static_cast<std::size_t>(index)];
             if (clear_both || clear_38_and_positions) option.offset.x = 0;
             if (clear_both || clear_40_only) option.offset.y = 0;
             if (clear_both || positions_only || clear_38_and_positions) {
@@ -33,35 +33,52 @@ inline void reset_player_options(OptionsPool& pool, const PlayerState& player, c
         }
     }
     const auto set = [&](unsigned index, double a, double b, double c, double d) {
-        initialize_player_option(pool.options.at(index), fp::bits(a), fp::bits(b), fp::bits(c), fp::bits(d));
+        initialize_player_option(pool.options[index], fp::bits(a), fp::bits(b), fp::bits(c), fp::bits(d));
     };
     if (selector == 0 || selector == 1 || selector == 11) {
         const double top_y = selector == 0 ? -20. : (selector == 1 ? 20. : 0.);
         const double bottom_y = selector == 1 ? 32. : -32.;
         if (end >= 4) {
-            set(0, -16., top_y, -32., 0.); set(1, 16., top_y, 32., 0.);
+            set(0, -16., top_y, -32., 0.);
+            set(1, 16., top_y, 32., 0.);
             set(2, -8., bottom_y, selector == 11 ? -8. : -16., bottom_y);
             set(3, 8., bottom_y, selector == 11 ? 8. : 16., bottom_y);
         } else if (end >= 3) {
             set(0, -16., top_y, -32., 0.);
-            if (selector == 1) { set(1, 0., bottom_y, 0., bottom_y); set(2, 16., top_y, 32., 0.); }
-            else { set(1, 16., top_y, 32., 0.); set(2, 0., bottom_y, 0., bottom_y); }
+            if (selector == 1) {
+                set(1, 0., bottom_y, 0., bottom_y);
+                set(2, 16., top_y, 32., 0.);
+            } else {
+                set(1, 16., top_y, 32., 0.);
+                set(2, 0., bottom_y, 0., bottom_y);
+            }
         } else if (end >= 2) {
-            set(0, -16., top_y, -32., 0.); set(1, 16., top_y, 32., 0.);
-        } else set(0, 0., bottom_y, 0., bottom_y);
+            set(0, -16., top_y, -32., 0.);
+            set(1, 16., top_y, 32., 0.);
+        } else
+            set(0, 0., bottom_y, 0., bottom_y);
     } else if (selector == 2) {
-        if (end >= 4) pool.options[0].normal.x = fp::bits(0.5);
-        else if (end >= 3) pool.options[0].normal.x = fp::bits(0.6666666666666666);
-        else if (end >= 2) pool.options[0].normal.x = fp::bits(1.0);
+        if (end >= 4)
+            pool.options[0].normal.x = fp::bits(0.5);
+        else if (end >= 3)
+            pool.options[0].normal.x = fp::bits(0.6666666666666666);
+        else if (end >= 2)
+            pool.options[0].normal.x = fp::bits(1.0);
     } else if (selector == 12) {
         if (end >= 4) {
-            set(0, -.08, 64., -.39, 64.); set(1, .08, 64., .39, 64.);
-            set(2, -.24, 64., -1.17, 64.); set(3, .24, 64., 1.17, 64.);
+            set(0, -.08, 64., -.39, 64.);
+            set(1, .08, 64., .39, 64.);
+            set(2, -.24, 64., -1.17, 64.);
+            set(3, .24, 64., 1.17, 64.);
         } else if (end >= 3) {
-            set(0, 0., 64., 0., 64.); set(1, -.16, 64., -.78, 64.); set(2, .16, 64., .78, 64.);
+            set(0, 0., 64., 0., 64.);
+            set(1, -.16, 64., -.78, 64.);
+            set(2, .16, 64., .78, 64.);
         } else if (end >= 2) {
-            set(0, -.08, 64., -.39, 64.); set(1, .08, 64., .39, 64.);
-        } else set(0, 0., 64., 0., 64.);
+            set(0, -.08, 64., -.39, 64.);
+            set(1, .08, 64., .39, 64.);
+        } else
+            set(0, 0., 64., 0., 64.);
     } else if (selector == 20) {
         pool.options[0].trail.x[0] = fp::bits(end >= 4 ? 32. : (end >= 3 ? 24. : (end >= 2 ? 16. : 8.)));
     } else if (selector == 21) {
@@ -69,14 +86,22 @@ inline void reset_player_options(OptionsPool& pool, const PlayerState& player, c
         for (unsigned index = 0; index < count; ++index)
             pool.options[index].trail.x[0] = fp::bits(index < 2 ? 2. : (index == 2 ? 3. : 4.));
         const std::array<double, 4> field_58{{4., 5., 6., 7.}};
-        for (unsigned index = 0; index < count; ++index) pool.options[index].trail.x[1] = fp::bits(field_58[index]);
+        for (unsigned index = 0; index < count; ++index)
+            pool.options[index].trail.x[1] = fp::bits(field_58[index]);
         if (count == 4) {
-            set(0, 0., 112., 0., 208.); set(1, 0., 96., 0., 160.); set(2, 0., 80., 0., 112.); set(3, 0., 64., 0., 64.);
+            set(0, 0., 112., 0., 208.);
+            set(1, 0., 96., 0., 160.);
+            set(2, 0., 80., 0., 112.);
+            set(3, 0., 64., 0., 64.);
         } else if (count == 3) {
-            set(0, 0., 96., 0., 160.); set(1, 0., 80., 0., 112.); set(2, 0., 64., 0., 64.);
+            set(0, 0., 96., 0., 160.);
+            set(1, 0., 80., 0., 112.);
+            set(2, 0., 64., 0., 64.);
         } else if (count == 2) {
-            set(0, 0., 80., 0., 112.); set(1, 0., 64., 0., 64.);
-        } else set(0, 0., 64., 0., 64.);
+            set(0, 0., 80., 0., 112.);
+            set(1, 0., 64., 0., 64.);
+        } else
+            set(0, 0., 64., 0., 64.);
     }
 }
 }

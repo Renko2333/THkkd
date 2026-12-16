@@ -1,6 +1,5 @@
 #include "game/session/GameHost.hpp"
 #include "presentation/render/GameplayRenderer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstdio>

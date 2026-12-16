@@ -4,7 +4,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/stages/extra/ExBossLateOtherInterpolation.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/enemy/EnemyPool.hpp"

@@ -25,14 +25,13 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
         option.position.y = m.store(m.add(m.load(player.position.y), m.load(option.offset.y)));
     };
     const auto polar = [&](PlayerOption& option, std::uint64_t angle, std::uint64_t radius) {
-        option.position.x =
-            m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(player.position.x)));
+        option.position.x = m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(player.position.x)));
         option.position.y = m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(player.position.y)));
     };
     if (selector == 0 || selector == 1 || selector == 11) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
-            auto& option = pool.options.at(static_cast<std::size_t>(index));
+            auto& option = pool.options[static_cast<std::size_t>(index)];
             ease(option.offset.x, option.formation(slow).x, 5.);
             ease(option.offset.y, option.formation(slow).y, 5.);
             add_position(option);
@@ -40,11 +39,10 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
     } else if (selector == 2) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
-            auto& option = pool.options.at(static_cast<std::size_t>(index));
+            auto& option = pool.options[static_cast<std::size_t>(index)];
             const auto frame = m.mul(m.integer(player.animationTicks), m.constant(.02));
-            const auto phase =
-                m.mul(m.mul(m.integer(static_cast<std::uint32_t>(index)), m.constant(angle::pi)),
-                      m.load(pool.options[0].normal.x));
+            const auto phase = m.mul(m.mul(m.integer(static_cast<std::uint32_t>(index)), m.constant(angle::pi)),
+                                     m.load(pool.options[0].normal.x));
             const auto angle = m.store(m.add(frame, phase));
             const auto horizontal = fp::real(option.offset.x);
             if (slow ? horizontal > 48. : horizontal < 192.)
@@ -61,12 +59,12 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
     } else if (selector == 10) {
         if (!input.down(BattleKey::Focus))
             for (std::int64_t index = 0; index < count; ++index) {
-                auto& option = pool.options.at(static_cast<std::size_t>(index));
-                const auto x = index == 0 ? player.position.x
-                                          : pool.options.at(static_cast<std::size_t>(index - 1)).position.x;
+                auto& option = pool.options[static_cast<std::size_t>(index)];
+                const auto x =
+                    index == 0 ? player.position.x : pool.options[static_cast<std::size_t>(index - 1)].position.x;
                 ease(option.position.x, x, 40.);
-                const auto y = index == 0 ? player.position.y
-                                          : pool.options.at(static_cast<std::size_t>(index - 1)).position.y;
+                const auto y =
+                    index == 0 ? player.position.y : pool.options[static_cast<std::size_t>(index - 1)].position.y;
                 const auto target = m.store(m.add(m.load(y), m.constant(index == 0 ? 32. : 16.)));
                 ease(option.position.y, target, 40.);
             }
@@ -86,12 +84,11 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
                 ease(pool.options[0].trail.angle[0], fp::bits(-1.2), 35.);
         }
         for (std::int64_t index = 0; index < count; ++index) {
-            auto& option = pool.options.at(static_cast<std::size_t>(index));
+            auto& option = pool.options[static_cast<std::size_t>(index)];
             ease(option.offset.x, option.formation(slow).x, 5.);
             ease(option.offset.y, option.formation(slow).y, 5.);
-            const auto angle =
-                m.store(m.add(m.add(m.constant(angle::halfPi), m.load(pool.options[0].trail.angle[0])),
-                              m.load(option.offset.x)));
+            const auto angle = m.store(m.add(
+                m.add(m.constant(angle::halfPi), m.load(pool.options[0].trail.angle[0])), m.load(option.offset.x)));
             polar(option, angle, option.offset.y);
         }
     } else if (selector == 20) {
@@ -108,22 +105,20 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
             const auto angle =
                 m.store(m.add(m.div(m.add(phase, phase), m.constant(3.)), m.load(special.trail.angle[0])));
             const auto x = m.store(m.add(m.constant(32.), m.load(player.position.x)));
-            pool.options[index].position.x =
-                m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(x)));
+            pool.options[index].position.x = m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(x)));
             const auto y = m.store(m.add(m.constant(16.), m.load(player.position.y)));
-            pool.options[index].position.y =
-                m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(y)));
+            pool.options[index].position.y = m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(y)));
         }
     } else if (selector == 21) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
-            auto& option = pool.options.at(static_cast<std::size_t>(index));
+            auto& option = pool.options[static_cast<std::size_t>(index)];
             ease(option.offset.y, option.formation(slow).y, 5.);
         }
     } else if (selector == 22) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
-            auto& option = pool.options.at(static_cast<std::size_t>(index));
+            auto& option = pool.options[static_cast<std::size_t>(index)];
             const auto angle = m.store(m.add(m.mul(m.integer(player.animationTicks), m.load(option.focused.x)),
                                              m.constant(angle::halfPi)));
             ease(option.offset.x, slow ? 0 : option.normal.x, 5.);

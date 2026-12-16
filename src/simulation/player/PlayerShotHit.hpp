@@ -7,7 +7,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/BattleInput.hpp"
 #include "simulation/player/PlayerShotPools.hpp"
 #include "simulation/player/PlayerShotUpdate.hpp"
@@ -114,7 +113,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
     case 11:
         if (firing)
             for (std::int64_t index = 0, count = option_count(); index < count; ++index) {
-                const auto& option = options.options.at(static_cast<std::size_t>(index));
+                const auto& option = options.options[static_cast<std::size_t>(index)];
                 for (std::uint32_t slot = 0; slot < 80; ++slot) {
                     const auto& enemy = enemies.enemies[slot];
                     if (!eligible(enemy)) continue;
@@ -149,7 +148,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
     case 21:
         if (firing)
             for (std::int64_t index = 0, count = option_count(); index < count; ++index) {
-                const auto& option = options.options.at(static_cast<std::size_t>(index));
+                const auto& option = options.options[static_cast<std::size_t>(index)];
                 const bool alternate = attack.active();
                 const auto divisor = m.add(
                     m.mul(m.integer(count_visible(enemies)), m.constant(alternate ? .2 : .1)), m.constant(1.));

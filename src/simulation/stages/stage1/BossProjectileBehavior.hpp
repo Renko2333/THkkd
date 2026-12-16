@@ -4,7 +4,6 @@
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -33,7 +32,6 @@ inline void update_boss_projectile_motion(Projectile& projectile,ProjectileBehav
         }
         return;
     }
-    if(behavior != ProjectileBehavior::GambleSelector&&behavior != ProjectileBehavior::GambleRelease)THKKD_THROW((std::out_of_range("Boss projectile behavior outside12..14")));
     if(age<=180){
         add_to(projectile.position.x,projectile.velocity.x);add_to(projectile.position.y,projectile.velocity.y);
         const auto x=fp::real(projectile.position.x);
@@ -46,7 +44,7 @@ inline void update_boss_projectile_motion(Projectile& projectile,ProjectileBehav
         if(behavior == ProjectileBehavior::GambleSelector&&age==182){
             parameters.integers[0]=x<192.?0u:1u;
             if(parameters.difficulty==3){
-                auto& enemy=enemies.enemies.at(phase.enemyIndex);enemy.age = 0;
+                auto& enemy=enemies.enemies[phase.enemyIndex];enemy.age = 0;
                 enemy.parameters.values[0] = to_binary64(integer(parameters.integers[0]*200u+92u));
                 enemy.parameters.values[1] = fp::bits(70.0);
             }

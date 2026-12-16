@@ -6,7 +6,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
@@ -44,6 +43,5 @@ inline void update_stage4_first_enemy(EnemyBehavior behavior,Enemy& e,Projectile
   else if(age()<=1200){e.position.x = easeToward(e.position.x,px,fp::bits(40.0),m.precision);if(age()>=100&&!signedRemainder(e.age,e.parameters.counters[0])){emit(3,0,{{128,0,0}},0,5,fp::bits(1.2566370614359201),fp::bits(1.5),e.parameters.values[0],0,LaunchPattern::FourthStageWave);put(e.parameters.values[0],m.sub(q(e.parameters.values[0]),m.constant(0.3)));}}
   else if(age()>=1350){e.position.x = easeToward(e.position.x,fp::bits(434.0),fp::bits(50.0),m.precision);e.position.y = easeToward(e.position.y,fp::bits(10.0),fp::bits(20.0),m.precision);put(e.position.x,m.add(q(e.position.x),m.constant(0.2)));if(fp::real(e.position.x)>414.)e.active = 0;}return;
  }
- THKKD_THROW((std::out_of_range("Stage4 first enemy outside 60..67")));
 }
 }

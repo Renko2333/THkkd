@@ -4,15 +4,11 @@
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 
 namespace kaikeidou {
-struct EnemyLaterDivisionByZero : std::domain_error {
-    EnemyLaterDivisionByZero() : std::domain_error("Enemy 21 firing period is zero") {}
-};
 inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectilePools& projectiles,
     std::uint64_t player_x, std::uint64_t player_y, StageState& parameters,
     Random& random, RandomPrecision precision) {
@@ -38,9 +34,7 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
             enemy.position.y = easeToward(enemy.position.y, fp::bits(age <= 30 ? 120. : -40.), fp::bits(20.), working);
             if (age >= 900 && fp::real(enemy.position.y) < -30.) enemy.active = 0;
         } else {
-            const auto period = signedWord(parameters.integers[0]);
-            if (!period) THKKD_THROW((EnemyLaterDivisionByZero()));
-            if (age % period == 0) {
+            if (signedRemainder(enemy.age,parameters.integers[0]) == 0) {
                 constexpr std::array<std::uint32_t, 6> counts{{5, 7, 15, 19, 0, 0}};
                 constexpr std::array<double, 6> spacing{{.31, .25, .11, .08, 0., 0.}}, speed{{1.1, 1.4, 2., 2.2, 0., 0.}};
                 emit(10, {{0, 0, 255}}, 255, counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, LaunchPattern::Accelerating, 1);
@@ -48,7 +42,6 @@ inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectileP
         }
         return;
     }
-    if (behavior < EnemyBehavior::CrossingFormation || behavior > EnemyBehavior::DepartingFormation) THKKD_THROW((std::out_of_range("Enemy behavior outside 18..21")));
     enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(enemy.velocity.x), working));
     if (age < (behavior == EnemyBehavior::CrossingFormation ? 8 : 20)) return;
     const auto opacity = [&](std::uint32_t i) {

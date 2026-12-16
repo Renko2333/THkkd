@@ -7,7 +7,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/background/State.hpp"
 namespace kaikeidou {
@@ -30,6 +29,5 @@ inline void update_stage5_first_enemy(EnemyBehavior behavior,Enemy& e,Projectile
  }
  if(behavior == EnemyBehavior::VortexRing||behavior == EnemyBehavior::VortexFan){put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));if(behavior == EnemyBehavior::VortexRing){put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.constant(1.005)));put(e.parameters.values[1],m.mul(q(e.parameters.values[1]),m.constant(1.005)));}const auto x=fp::real(e.position.x),y=fp::real(e.position.y);if(x< -80.||x>464.||y< -80.||y>528.)e.active = 0;else{const auto rem=signedRemainder(e.age,e.parameters.counters[0]);if(behavior == EnemyBehavior::VortexRing?rem==0:static_cast<std::uint32_t>(rem)==e.parameters.counters[1])spawn69(behavior == EnemyBehavior::VortexRing?1u:0u,behavior == EnemyBehavior::VortexRing?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,0,255}},behavior == EnemyBehavior::VortexRing?4300u:9000u);}return;}
  if(behavior == EnemyBehavior::VortexGuard){e.position.x = background.reals[5];e.position.y = background.reals[6];if(p.frame==5540)e.active = 0;else if(signedRemainder(e.age,2)==0){emit(9,{{255,16,16}},2,1,0,c(3.5),m.store(m.sub(q(e.parameters.values[0]),m.constant(2.0943951023932))),1,LaunchPattern::Straight,0);emit(9,{{16,255,16}},2,1,0,c(3.5),e.parameters.values[0],1,LaunchPattern::Straight,0);emit(9,{{16,16,255}},2,1,0,c(3.5),m.store(m.add(q(e.parameters.values[0]),m.constant(2.0943951023932))),1,LaunchPattern::Straight,0);put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.032)));}return;}
- THKKD_THROW((std::out_of_range("Stage5 first enemy outside 79..84")));
 }
 }

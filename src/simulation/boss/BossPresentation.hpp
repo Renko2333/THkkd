@@ -21,7 +21,7 @@ inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, Boss
                                  RandomPrecision precision, std::uint32_t seconds, std::uint32_t hp,
                                  SpellCard spell) {
     const auto index = phase.enemyIndex;
-    auto& enemy = enemies.enemies.at(index);
+    auto& enemy = enemies.enemies[index];
     enemy.maxHp = hp;
     enemy.hp = hp;
     enemy.age = 0;
@@ -51,7 +51,7 @@ inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, Boss
         presentation.ring.decay = boss_spell_ring_rate(seconds, precision);
         phase.spell = spell.number;
         phase.bonus = stage.difficulty == 5 ? 8000000u : (stage.index + 1u + stage.difficulty) * 2000000u;
-        phase.bonusLoss = enemies.enemies.at(phase.enemyIndex).maxHp == 0
+        phase.bonusLoss = enemies.enemies[phase.enemyIndex].maxHp == 0
                               ? 0u
                               : boss_spell_bonus_decrement(phase.bonus, damage.duration, precision);
     }
@@ -82,7 +82,7 @@ inline void retire_boss(std::uint32_t mode, EnemyPool& enemies, ItemPool& items,
     } else if (mode != 1 && mode != 2)
         return;
     allocation.active = 0;
-    enemies.enemies.at(index).active = 0;
+    enemies.enemies[index].active = 0;
     presentation.entryState = 0;
     if (mode == 2) return;
     set_effect_screen_shake(shake, 10, 8);

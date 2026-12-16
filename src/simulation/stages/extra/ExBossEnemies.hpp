@@ -12,7 +12,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/enemy/EnemyDamage.hpp"
 namespace kaikeidou {
@@ -65,7 +64,6 @@ inline void update_ex_boss_enemy(EnemyBehavior behavior,std::uint32_t index,Enem
         }
         e.parameters.counters[2] = 0u-e.parameters.counters[2];return;
     }
-    THKKD_THROW((std::out_of_range("EX boss enemy outside136..137")));
 }
 inline void update_ex_boss_enemy_projectile(ProjectilePools& pool,std::uint32_t index,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};

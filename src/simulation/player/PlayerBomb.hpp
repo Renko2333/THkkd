@@ -21,10 +21,8 @@ inline void reset_player_bomb_speed(PlayerState& player, std::uint32_t character
     const PreciseMath m{precision};
     player.fastSpeed = m.store(m.mul(m.constant(character == 1 ? 5. : 4.5), m.load(multiplier)));
     player.slowSpeed = m.store(m.mul(m.constant(2.), m.load(multiplier)));
-    player.fastDiagonal =
-        m.store(m.div(m.load(player.fastSpeed), finite_square_root(fp::bits(2.), precision)));
-    player.slowDiagonal =
-        m.store(m.div(m.load(player.slowSpeed), finite_square_root(fp::bits(2.), precision)));
+    player.fastDiagonal = m.store(m.div(m.load(player.fastSpeed), finite_square_root(fp::bits(2.), precision)));
+    player.slowDiagonal = m.store(m.div(m.load(player.slowSpeed), finite_square_root(fp::bits(2.), precision)));
 }
 inline bool player_bomb_enemy_visible(const Enemy& enemy) {
     const auto x = fp::real(enemy.position.x), y = fp::real(enemy.position.y);
@@ -36,7 +34,7 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     auto& b = pool.bombs[0];
     player.bombs = player.bombs - 1u;
     player.state = 0;
-    player.bombTicks = player_bomb_durations.at(loadout.character * 3u + loadout.weapon);
+    player.bombTicks = player_bomb_durations[loadout.character * 3u + loadout.weapon];
     player.bombCaption.x = fp::bits(-384.);
     player.bombCaption.y = fp::bits(128.);
     boss.usedBomb = 1;
@@ -93,9 +91,9 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     }
 }
 inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool locked, std::uint8_t& tint,
-                                const OptionsContext& loadout, BossAttack& boss,
-                                const BossClock& damage, const EnemyPool& enemies, EffectShake& shake,
-                                Random& random, BattleInput& input, unsigned precision) {
+                                const OptionsContext& loadout, BossAttack& boss, const BossClock& damage,
+                                const EnemyPool& enemies, EffectShake& shake, Random& random, BattleInput& input,
+                                unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
     if (player.bombs != 0 &&
@@ -107,17 +105,14 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
     if (player.bombTicks == 0) return;
     if (signedWord(damage.duration - damage.secondsRemaining) > signedWord(damage.graceSeconds)) boss.usedBomb = 1;
     if (signedWord(player.bombTicks) < 30)
-        player.bombCaption.x =
-            easeToward(player.bombCaption.x, fp::bits(-384.), fp::bits(20.), precision);
+        player.bombCaption.x = easeToward(player.bombCaption.x, fp::bits(-384.), fp::bits(20.), precision);
     else if (fp::real(player.bombCaption.y) < 428.) {
         if (fp::real(player.bombCaption.x) < 0.)
-            player.bombCaption.x =
-                easeToward(player.bombCaption.x, fp::bits(1.), fp::bits(12.), precision);
+            player.bombCaption.x = easeToward(player.bombCaption.x, fp::bits(1.), fp::bits(12.), precision);
         else
-            player.bombCaption.y =
-                easeToward(player.bombCaption.y, fp::bits(429.), fp::bits(12.), precision);
+            player.bombCaption.y = easeToward(player.bombCaption.y, fp::bits(429.), fp::bits(12.), precision);
     }
-    const auto duration = player_bomb_durations.at(loadout.character * 3u + loadout.weapon);
+    const auto duration = player_bomb_durations[loadout.character * 3u + loadout.weapon];
     if (signedWord(player.bombTicks) > signedWord(duration - 32u))
         tint = static_cast<std::uint8_t>((player.bombTicks - (duration - 32u)) * 6u + 63u);
     else if (signedWord(player.bombTicks) < 32)
@@ -156,8 +151,8 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                 break;
             }
         for (std::uint32_t i = 0; i < 8; ++i) {
-            const auto angle = m.store(
-                m.add(m.div(m.mul(m.integer(i), m.constant(angle::pi)), m.constant(4.)), m.load(b.scale)));
+            const auto angle =
+                m.store(m.add(m.div(m.mul(m.integer(i), m.constant(angle::pi)), m.constant(4.)), m.load(b.scale)));
             const auto radius = m.store(m.mul(trig::sine(b.rotation), m.load(b.radius)));
             pool.bombs[i].position.x =
                 m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(b.center.x)));
@@ -220,17 +215,16 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                 if (v.active == 0) {
                     v.active = 1;
                     v.position.x = fp::bits(416.);
-                    const auto offset = m.store(
-                        m.sub(random.real_number(fp::bits(128.), static_cast<RandomPrecision>(precision)),
-                              m.constant(64.)));
+                    const auto offset =
+                        m.store(m.sub(random.real_number(fp::bits(128.), static_cast<RandomPrecision>(precision)),
+                                      m.constant(64.)));
                     v.position.y = m.store(m.add(m.load(player.position.y), m.load(offset)));
                     const auto angle = m.store(m.mul(m.integer(player.bombTicks), m.constant(.1)));
-                    v.scale =
-                        m.store(m.add(m.mul(trig::sine(angle), m.constant(.2)), m.constant(angle::pi)));
+                    v.scale = m.store(m.add(m.mul(trig::sine(angle), m.constant(.2)), m.constant(angle::pi)));
                     v.radius = m.store(m.mul(trig::cosine(v.scale), m.constant(16.)));
                     v.phase = m.store(m.mul(trig::sine(v.scale), m.constant(16.)));
-                    v.rotation = m.store(
-                        m.sub(m.constant(255.), m.mul(m.load(offset & fp::magnitudeMask), m.constant(3.))));
+                    v.rotation =
+                        m.store(m.sub(m.constant(255.), m.mul(m.load(offset & fp::magnitudeMask), m.constant(3.))));
                     return;
                 }
     } else if (selector == 21) {
@@ -243,9 +237,9 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             for (auto& v : pool.bombs)
                 if (v.active == 0) {
                     v.active = 1;
-                    v.position.x = m.store(
-                        m.add(random.real_number(fp::bits(400.), static_cast<RandomPrecision>(precision)),
-                              m.constant(-8.)));
+                    v.position.x =
+                        m.store(m.add(random.real_number(fp::bits(400.), static_cast<RandomPrecision>(precision)),
+                                      m.constant(-8.)));
                     v.position.y = fp::bits(538.);
                     v.scale = m.store(
                         m.sub(m.mul(m.integer(player.bombTicks - player_bomb_durations[7]), m.constant(.07)),

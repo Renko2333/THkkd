@@ -6,7 +6,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -100,7 +99,6 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
             if(fp::real(p.velocity.x)>=0.?fp::real(p.position.x)>404.:fp::real(p.position.x)<-20.)p.state = 0;
         }else if(age()>=120)p.values[1] = to_binary64(multiply(binary64(p.values[1]),n(0.96),bits));
         break;
-    default:THKKD_THROW((std::out_of_range("Final boss projectile behavior outside recovered set")));
     }
 }
 }

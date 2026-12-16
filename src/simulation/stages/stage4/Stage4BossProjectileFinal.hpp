@@ -7,7 +7,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,
@@ -133,6 +132,5 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         }
         return;
     }
-    THKKD_THROW((std::out_of_range("Stage4 final projectile outside57..64")));
 }
 }

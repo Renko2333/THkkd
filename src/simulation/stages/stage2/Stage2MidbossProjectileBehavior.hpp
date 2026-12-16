@@ -4,7 +4,6 @@
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
@@ -30,7 +29,6 @@ inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t
         if(fp::real(forward)>=(behavior == ProjectileBehavior::WhirlpoolVertical?393.0:457.0))bullet.state = 0;
         return;
     }
-    if(behavior != ProjectileBehavior::MagneticWhirlpool)THKKD_THROW((std::out_of_range("Stage2 midboss projectile outside 22..24")));
     const auto age=signedWord(bullet.age);
     if(age>=0){
         bullet.angle = to_binary64(add(divide(multiply(binary64(bullet.values[1]),binary64(bullet.speed),bits),c(3.5),bits),binary64(bullet.values[0]),bits));

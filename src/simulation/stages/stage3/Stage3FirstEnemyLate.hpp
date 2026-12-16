@@ -5,7 +5,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
@@ -82,6 +81,5 @@ inline void update_stage3_first_enemy_late(EnemyBehavior behavior,Enemy& enemy,P
         if(age>=700){w(enemy.position.x,subtract(r(enemy.position.x),c(2.0),bits));w(enemy.position.y,subtract(r(enemy.position.y),c(1.3),bits));if(fp::real(enemy.position.y)<-30.0)enemy.active = 0;}
         return;
     }
-    THKKD_THROW((std::out_of_range("Stage3 late enemy behavior outside 47..50")));
 }
 }

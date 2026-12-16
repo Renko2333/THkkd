@@ -8,7 +8,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_final_enemy(EnemyBehavior behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
@@ -65,6 +64,5 @@ inline void update_stage5_boss_final_enemy(EnemyBehavior behavior,Enemy& e,Proje
   if(phase==16){approach(fp::bits(192.0),20.0);if(value(e.position.x)>191.){e.parameters.counters[0] = 0;e.parameters.counters[1] = e.parameters.counters[1]+1u;if(e.parameters.counters[1]==4)e.parameters.counters[1] = 0;}return;}
   return;
  }
- THKKD_THROW((std::out_of_range("Stage5 final enemy outside94..98")));
 }
 }

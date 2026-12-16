@@ -4,7 +4,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
@@ -30,7 +29,6 @@ inline void update_stage3_third_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
         }
         return;
     }
-    if(behavior != EnemyBehavior::PausedStream)THKKD_THROW((std::out_of_range("Stage3 third enemy outside 53..54")));
     if(age()<=50){enemy.position.y = to_binary64(add(binary64(enemy.position.y),binary64(enemy.parameters.values[0]),bits));return;}
     if(age()>90){enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[1]),bits));cull();return;}
     const auto angle=fp::bits(fp::real(enemy.position.y)>fp::real(player_y)?-angle::halfPi:angle::halfPi);

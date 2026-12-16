@@ -16,10 +16,8 @@ inline void update_boss_visuals(const EnemyPool& enemies, BossAttack& phase, Bos
         field = to_binary64(add(binary64(field), binary64(value), precision));
     };
     if (phase.ringPhase == 2 || phase.ringPhase == 1) {
-        ring.x =
-            easeToward(ring.x, enemies.enemies.at(phase.enemyIndex).position.x, fp::bits(20.0), precision);
-        ring.y =
-            easeToward(ring.y, enemies.enemies.at(phase.enemyIndex).position.y, fp::bits(20.0), precision);
+        ring.x = easeToward(ring.x, enemies.enemies[phase.enemyIndex].position.x, fp::bits(20.0), precision);
+        ring.y = easeToward(ring.y, enemies.enemies[phase.enemyIndex].position.y, fp::bits(20.0), precision);
         if (phase.ringPhase == 2) {
             auto speed = binary64(ring.decay);
             speed.negative = !speed.negative;

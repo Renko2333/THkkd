@@ -6,7 +6,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage6_first_enemy(EnemyBehavior behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
@@ -31,6 +30,5 @@ inline void update_stage6_first_enemy(EnemyBehavior behavior,Enemy& e,Projectile
    auto a=m.div(random.real_number(fp::bits(450.0),precision),m.constant(1000.0));auto angle=m.store(right?m.sub(m.constant(1.7207963267949),a):m.add(a,m.constant(1.4207963267949002)));emit(0,color,1,0,p.reals[0],angle,1,LaunchPattern::Straight);
    a=m.div(random.real_number(fp::bits(450.0),precision),m.constant(1000.0));angle=m.store(right?m.add(a,m.constant(-1.7207963267949)):m.sub(m.constant(-1.4207963267949002),a));emit(0,color,1,0,p.reals[0],angle,1,LaunchPattern::Straight);
   }if(right?value(e.position.x)>404.:value(e.position.x)< -20.)e.active = 0;return;}
- THKKD_THROW((std::out_of_range("Stage6 first enemy outside99..103")));
 }
 }

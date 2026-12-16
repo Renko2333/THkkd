@@ -8,7 +8,6 @@
 #include "simulation/stages/stage4/Palette.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_enemy_early(EnemyBehavior behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
@@ -32,7 +31,7 @@ inline void update_stage4_boss_enemy_early(EnemyBehavior behavior,Enemy& e,Proje
  }else if(behavior == EnemyBehavior::MirageThirdNonspell){
   const auto first=signedRemainder(e.age,e.parameters.counters[0]);const bool second=first!=0&&signedRemainder(e.age,e.parameters.counters[0])==6;
   if(!first||second){std::uint64_t angle=0;for(std::uint32_t i=0;signedWord(i)<=signedWord(e.parameters.counters[1]);++i){const auto index=make(second?1u:0u);if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.position.x = fp::bits(192.0);b.position.y = fp::bits(224.0);b.behavior = ProjectileBehavior::MirageVolley;b.values[0] = m.store(second?m.sub(q(e.parameters.values[1]),m.load(angle)):m.add(q(e.parameters.values[0]),m.load(angle)));b.values[1] = p.reals[second?1:0];b.values[2] = 0;b.values[3] = p.reals[2];b.counters[0] = second?1u:0u;}angle=m.store(m.add(m.load(angle),q(e.parameters.values[2])));}auto& angleOrigin = e.parameters.values[second ? 1 : 0]; angleOrigin = m.store(m.add(m.load(angleOrigin), m.load(e.parameters.values[second ? 4 : 3])));}
- }else THKKD_THROW((std::out_of_range("Stage4 early enemy outside73..76")));
+ }
  if(!signedRemainder(p.frame,100)){p.integers[3]=1-p.integers[3];pool.sounds.raise(SoundCue::Switch);}
 }
 }

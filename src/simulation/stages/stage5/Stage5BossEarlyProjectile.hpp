@@ -9,7 +9,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -29,8 +28,7 @@ inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint3
   }
   if((behavior == ProjectileBehavior::WaterDanceStream||p.difficulty==1)&&!signedRemainder(p.frame,behavior == ProjectileBehavior::WaterDanceHorizontal?10u:b.counters[2])){emit(4,3,{{255,190,64}},b.position.x,0,b.values[1],fp::bits(angle::halfPi));b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(0.037)));}
   const auto x=fp::real(b.position.x);if(x<=-25.||x>=409.)b.state = 0;return;
- }
- if(behavior != ProjectileBehavior::WaterDanceVertical)THKKD_THROW((std::out_of_range("Stage5 early projectile outside73..78")));const auto raw_side=b.counters[3];const auto side=raw_side<3?raw_side:3u;const bool horizontal=(side&1u)==0;auto& coordinate=horizontal?b.position.x:b.position.y;
+ }const auto raw_side=b.counters[3];const auto side=raw_side<3?raw_side:3u;const bool horizontal=(side&1u)==0;auto& coordinate=horizontal?b.position.x:b.position.y;
  coordinate = m.store(side<2?m.add(m.load(coordinate),m.constant(horizontal?2.2:2.7)):m.sub(m.load(coordinate),m.constant(horizontal?2.2:2.7)));
  const auto angle=side==0?fp::bits(angle::halfPi):side==1?fp::bits(angle::pi):side==2?fp::bits(-angle::halfPi):0;
  const auto x=[&](){return horizontal?b.position.x:side==1?fp::bits(384.0):0;};const auto y=[&](){return horizontal?(side==2?fp::bits(448.0):0):b.position.y;};

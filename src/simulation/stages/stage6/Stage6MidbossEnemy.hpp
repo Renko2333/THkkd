@@ -8,7 +8,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/BattleInput.hpp"
 #include "simulation/math/CircleCollision.hpp"
@@ -22,12 +21,11 @@ inline void update_stage6_midboss_enemy(EnemyBehavior behavior,Enemy& e,Projecti
    if(p.integers[3]==1){std::uint32_t safe=1;for(const auto& b:pool.bullets){if(b.state==1&&b.counters[0]==1&&circles_overlap(b.position.x,b.position.y,player.position.x,player.position.y,fp::bits(28.0),fp::bits(1.0),m.precision)){safe=0;break;}}allocation.opacity=safe?0:255;damage.immunity=safe;}return;
   }
   p.reals[0]=m.store(m.mul(m.div(m.sub(q(e.position.x),m.load(player.position.x)),m.constant(384.0)),m.constant(50.0)));p.reals[1]=m.store(m.add(m.load(p.reals[1]),m.constant(1.0)));if(real(p.reals[1])==real(fp::bits(6.0)))p.reals[1]=fp::bits(-6.0);
-  if(!signedRemainder(e.age,140)){p.integers[0]=1-p.integers[0];const auto line=[&](bool reverse){const auto r=random.real_number(fp::bits(1600.0),precision);auto x=m.store(reverse?m.sub(m.constant(400.0),m.div(r,m.constant(100.0))):m.add(m.div(r,m.constant(100.0)),m.constant(-16.0)));for(unsigned guard=0;reverse?real(x)>=real(fp::bits(-16.0)):real(x)<=real(fp::bits(400.0));++guard){if(guard>4096)THKKD_THROW((std::out_of_range("Stage6 midboss finite line iteration")));const auto slot=allocate_projectile(pool,{21,0,reverse?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,0,0}},0,255,0,41});if(slot!=-1){auto& b=pool.bullets[slot];b.counters[1] = reverse?0xffffffffu:1;b.values[1] = fp::bits(-58.0);b.values[2] = x;b.position.x = m.store(m.add(m.mul(m.integer(b.counters[1]),m.load(p.reals[1])),m.load(b.values[2])));b.position.y = m.store(m.add(m.mul(m.integer(b.counters[1]),m.load(p.reals[0])),m.load(b.values[1])));b.values[0] = fp::bits(0.9);b.behavior = ProjectileBehavior::SirenLine;b.counters[0] = reverse?1:0;}x=m.store(reverse?m.sub(m.load(x),m.constant(12.0)):m.add(m.load(x),m.constant(12.0)));}};
+  if(!signedRemainder(e.age,140)){p.integers[0]=1-p.integers[0];const auto line=[&](bool reverse){const auto r=random.real_number(fp::bits(1600.0),precision);auto x=m.store(reverse?m.sub(m.constant(400.0),m.div(r,m.constant(100.0))):m.add(m.div(r,m.constant(100.0)),m.constant(-16.0)));while (reverse ? real(x)>=-16.0 : real(x)<=400.0){const auto slot=allocate_projectile(pool,{21,0,reverse?std::array<std::uint32_t,3>{{0,0,255}}:std::array<std::uint32_t,3>{{255,0,0}},0,255,0,41});if(slot!=-1){auto& b=pool.bullets[slot];b.counters[1] = reverse?0xffffffffu:1;b.values[1] = fp::bits(-58.0);b.values[2] = x;b.position.x = m.store(m.add(m.mul(m.integer(b.counters[1]),m.load(p.reals[1])),m.load(b.values[2])));b.position.y = m.store(m.add(m.mul(m.integer(b.counters[1]),m.load(p.reals[0])),m.load(b.values[1])));b.values[0] = fp::bits(0.9);b.behavior = ProjectileBehavior::SirenLine;b.counters[0] = reverse?1:0;}x=m.store(reverse?m.sub(m.load(x),m.constant(12.0)):m.add(m.load(x),m.constant(12.0)));}};
    if(!p.integers[0])line(false);line(true);if(p.integers[0]==1)line(false);
   }
   if(!signedRemainder(p.frame,50)){p.integers[3]=1-p.integers[3];pool.sounds.raise(SoundCue::Switch);}bool vulnerable=false;if(signedWord(e.age)>=240)vulnerable=real(magnitudeBits(p.reals[0]))<=real(fp::bits(4.0));allocation.opacity=vulnerable?255:0;damage.immunity=vulnerable?0:1;return;
  }
- if(behavior != EnemyBehavior::GreenAndPurple)THKKD_THROW((std::out_of_range("Stage6 midboss enemy behavior")));
  const auto cosine=trig::cosine(p.reals[0]);put(e.position.x,m.add(m.mul(cosine,m.load(p.reals[1])),m.constant(192.0)));const auto sine=trig::sine(p.reals[0]);put(e.position.y,m.add(m.mul(sine,m.load(p.reals[1])),m.constant(224.0)));
  if(focused){if(real(p.reals[3])<real(fp::bits(0.02)))p.reals[3]=m.store(m.add(m.load(p.reals[3]),m.constant(5e-05)));p.reals[0]=m.store(m.sub(m.load(p.reals[0]),m.load(p.reals[3])));}else{if(real(p.reals[3])>real(fp::bits(0.0035)))p.reals[3]=m.store(m.sub(m.load(p.reals[3]),m.constant(5e-05)));p.reals[0]=m.store(m.sub(m.load(p.reals[0]),m.load(p.reals[3])));}
  p.reals[1]=m.store(m.add(m.load(p.reals[1]),m.load(p.reals[2])));p.reals[2]=m.store(m.mul(m.load(p.reals[2]),m.constant(0.97)));

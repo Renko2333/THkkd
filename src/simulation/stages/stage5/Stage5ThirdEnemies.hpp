@@ -8,7 +8,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/background/State.hpp"
 namespace kaikeidou {
@@ -63,6 +62,5 @@ inline void update_stage5_third_enemy(EnemyBehavior behavior,Enemy& e,Projectile
         }
         return;
     }
-    THKKD_THROW((std::out_of_range("Stage5 third enemy outside87..89")));
 }
 }

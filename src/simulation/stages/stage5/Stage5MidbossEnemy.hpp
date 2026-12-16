@@ -7,7 +7,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/effects/EffectPool.hpp"
 #include "simulation/background/State.hpp"
@@ -66,7 +65,6 @@ inline void update_stage5_midboss_enemy(EnemyBehavior behavior, Enemy& e, Projec
         put(e.parameters.values[1], m.add(q(e.parameters.values[1]), m.constant(0.016)));
         return;
     }
-    if (behavior != EnemyBehavior::Chorus) THKKD_THROW((std::out_of_range("Stage5 midboss enemy outside85..86")));
     e.position.x = easeToward(e.position.x, e.parameters.values[0], fp::bits(20.0), m.precision);
     e.position.y = easeToward(e.position.y, e.parameters.values[1], fp::bits(20.0), m.precision);
     if (e.age == 40) {

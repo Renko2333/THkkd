@@ -7,7 +7,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,const PlayerState& player,
@@ -71,6 +70,5 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   if(p.difficulty==0)return;if(signedRemainder(b.age,p.integers[2])==0)random_shot(true);if(signedRemainder(b.age,p.integers[3])==0)random_shot(true);return;
  }
  if(behavior == ProjectileBehavior::BirthTarget){b.position.x = easeToward(b.position.x,b.values[0],b.values[1],m.precision);if(compare(m.integer(b.age),m.load(b.values[2]))==0)pool.bullets[index].clear(BulletClear::All);const auto absolute=magnitudeBits(m.store(m.sub(m.load(b.position.x),m.load(b.values[0]))));if(fp::real(absolute)<=30.)b.color = {255,0,0};return;}
- THKKD_THROW((std::out_of_range("Stage6 boss early projectile outside93..99")));
 }
 }

@@ -2,13 +2,11 @@
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void update_stage2_third_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];const auto c=[](double a){return binary64(fp::bits(a));};const auto age=signedWord(bullet.age);
-    if(behavior < ProjectileBehavior::AimedTurn||behavior > ProjectileBehavior::WideTurn)THKKD_THROW((std::out_of_range("Stage2 third projectile outside 26..28")));
     const bool first=behavior == ProjectileBehavior::AimedTurn&&age<=30;const auto angle=bullet.values[behavior == ProjectileBehavior::AimedTurn&&!first?2:0],speed=bullet.values[behavior == ProjectileBehavior::AimedTurn&&!first?3:1];
     const bool scaled=(behavior == ProjectileBehavior::AimedTurn&&!first&&age<=150)||(behavior == ProjectileBehavior::SpiralTurn&&age<=120);
     for(unsigned axis=0;axis<2;++axis){

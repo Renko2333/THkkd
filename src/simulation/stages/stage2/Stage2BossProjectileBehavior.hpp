@@ -2,7 +2,6 @@
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -88,7 +87,6 @@ inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t in
         }else{bend();p.values[1] = to_binary64(add(binary64(p.values[1]),binary64(p.values[2]),bits));const auto now=signedWord(p.age);if(now>=20&&now<60)p.values[2] = to_binary64(multiply(binary64(p.values[2]),c(0.972),bits));move(now>=20?1.4:1.7);}
         cull();return;
     }
-    default:THKKD_THROW((std::out_of_range("Stage2 boss projectile outside 29..36")));
     }
 }
 }

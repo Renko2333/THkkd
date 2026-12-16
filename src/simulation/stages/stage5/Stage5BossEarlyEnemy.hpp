@@ -6,7 +6,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "simulation/ThrowGuard.hpp"
 #include "simulation/stages/stage5/Stage5BossEarlyEnemyPhases.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 namespace kaikeidou {
@@ -48,7 +47,6 @@ inline void update_stage5_boss_early_enemy(EnemyBehavior behavior, Enemy& e, Pro
             put(e.parameters.values[1], m.sub(q(e.parameters.values[1]), m.constant(0.6283185307179601)));
         return;
     }
-    if (behavior != EnemyBehavior::WaterDance) THKKD_THROW((std::out_of_range("Stage5 early enemy outside90..93")));
     const bool low = signedWord(p.difficulty) <= 1;
     const auto state = e.parameters.counters[0];
     if (state >= (low ? 4u : 8u)) return;

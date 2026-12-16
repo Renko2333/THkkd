@@ -80,6 +80,7 @@ public:
             if (st.m_is_directory) continue;
             std::string name(st.m_filename);
             std::replace(name.begin(), name.end(), '\\', '/');
+            if (count == 1 && name == std::string("全开档/") + progressName) name = progressName;
             fs::path out;
             if (!prepare(name, st.m_uncomp_size, out) ||
                 !mz_zip_reader_extract_to_file(zip, i, out.u8string().c_str(), 0)) return false;

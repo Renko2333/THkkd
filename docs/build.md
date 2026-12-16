@@ -68,7 +68,7 @@ Windows 默认使用 `THkkd.exe` 旁的 `data/`，请将程序解压到可写目
 
 Linux 默认使用 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时使用 `~/.local/share/THkkd/`。两种桌面端都可以显式设置环境变量 `THKKD_DATA_HOME` 指定独立目录。Android 使用应用私有目录，Web 使用当前站点的浏览器存储。
 
-数据目录下的 `assets/` 只存放 `dat.dxa` 和 `bgm.dxa`。`saves/` 存放进度、成绩及设置，其中 `controls.ini` 保存画面、触控与键位，`training.ini` 保存上次练习配置，`touch_layout.cfg` 保存触控布局。`saves/replay/` 存放本地录像，`saves/replay/import/` 存放导入的录像。
+数据目录下的 `assets/` 只存放 `dat.dxa` 和 `bgm.dxa`。`saves/scorethkkd.dat` 存放进度、成绩和游戏选项。该目录下的 `controls.ini` 保存画面、触控与键位，`training.ini` 保存上次练习配置，`touch_layout.cfg` 保存触控布局。`saves/replay/` 存放本地录像，`saves/replay/import/` 存放导入的录像。
 
 ## 离线构建
 

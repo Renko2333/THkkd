@@ -1,5 +1,6 @@
 from pathlib import Path
 import argparse
+import hashlib
 import re
 import shutil
 import sys
@@ -10,6 +11,8 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 VERSION = dict(line.split("=", 1) for line in (ROOT / "version.properties").read_text().splitlines() if line)
 PREFIX = "THkkd-v" + VERSION["version"]
+UNLOCK = "全开档/scorethkkd.dat"
+UNLOCK_SHA256 = "003dd599cfac169c921573745b73cf541055fc39d8720cda2efc28fc12caf88f"
 FORBIDDEN = re.compile(r"(\.(dxa|rpy|thkkdmpr|thkkdr|jks|keystore|p12|pfx|pem|key|bundle|data|dat|pdb|log|map)|signing.properties|local.properties)$", re.I)
 HOME_PATH = re.compile(rb"[\\/](?:Users|home)[\\/][^\x00-\x1f\\/:\"'<>|]{1,128}[\\/]", re.I)
 
@@ -19,12 +22,26 @@ def check_paths(name, data):
         raise ValueError(f"Personal directory in {name}")
 
 
-def inspect(path):
+def unlock_file():
+    source = ROOT / UNLOCK
+    if source.is_symlink() or hashlib.sha256(source.read_bytes()).hexdigest() != UNLOCK_SHA256:
+        raise ValueError("Unexpected unlock save")
+    return source
+
+
+def inspect(path, *, with_unlock=False):
     with zipfile.ZipFile(path) as z:
-        for name in z.namelist():
+        if with_unlock and z.namelist().count(UNLOCK) != 1:
+            raise ValueError("Expected exactly one unlock save")
+        for entry in z.infolist():
+            name = entry.filename
+            if with_unlock and name == UNLOCK:
+                if hashlib.sha256(z.read(entry)).hexdigest() != UNLOCK_SHA256:
+                    raise ValueError("Unexpected packaged save")
+                continue
             if FORBIDDEN.search(name) or ".." in Path(name).parts:
                 raise ValueError(f"Unexpected package entry {name}")
-            check_paths(name, z.read(name))
+            check_paths(name, z.read(entry))
 
 
 def web():
@@ -46,9 +63,10 @@ def web():
     archive = OUT / (PREFIX + "-Web.zip")
     with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         z.write(ROOT / "platforms/web/launch.cmd", "启动游戏.cmd")
+        z.write(unlock_file(), UNLOCK)
         for p in files:
             z.write(p, "web/" + p.relative_to(folder).as_posix())
-    inspect(archive)
+    inspect(archive, with_unlock=True)
 
 
 def android(unsigned):
@@ -70,6 +88,10 @@ def android(unsigned):
             raise ValueError(f"Missing APK entries: {sorted(missing)}")
     target = OUT / (PREFIX + "-Android-arm64" + ("-unsigned" if unsigned else "") + ".apk")
     shutil.copyfile(source, target)
+    unlock = OUT / (PREFIX + "-FullUnlock.zip")
+    with zipfile.ZipFile(unlock, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        z.write(unlock_file(), UNLOCK)
+    inspect(unlock, with_unlock=True)
 
 
 def desktop(windows):
@@ -80,6 +102,7 @@ def desktop(windows):
     executable = "THkkd.exe" if windows else "THkkd"
     content = {
         executable: folder / executable,
+        UNLOCK: unlock_file(),
         "resources/icon.png": folder / "resources/icon.png",
         "resources/training.bin": folder / "resources/training.bin",
         "resources/unifont.otf": folder / "resources/unifont.otf",
@@ -103,9 +126,11 @@ def desktop(windows):
         raise ValueError(f"Expected x86-64 executable: {executable}")
     check_paths(executable, binary)
     if windows:
-        with zipfile.ZipFile(OUT / (PREFIX + "-Windows-x64.zip"), "w", compression=zipfile.ZIP_DEFLATED) as z:
+        archive = OUT / (PREFIX + "-Windows-x64.zip")
+        with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as z:
             for name, path in content.items():
                 z.write(path, name)
+        inspect(archive, with_unlock=True)
     else:
         with tarfile.open(OUT / (PREFIX + "-Linux-x86_64.tar.gz"), "w:gz", compresslevel=6) as tar:
             for name, path in content.items():

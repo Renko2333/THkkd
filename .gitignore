@@ -33,6 +33,7 @@ signing.properties
 *.log
 *.dxa
 *.dat
+!/全开档/scorethkkd.dat
 *.rpy
 *.thkkdr
 *.thkkdmpr

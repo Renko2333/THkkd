@@ -47,7 +47,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: android
-          path: dist/*-Android-arm64.apk
+          path: |
+            dist/*-Android-arm64.apk
+            dist/*-FullUnlock.zip
           if-no-files-found: error
           compression-level: 0
           retention-days: 1
@@ -71,4 +73,5 @@ jobs:
           gh release create "$tag" --draft --target "$GITHUB_SHA" \
             --title "東方海恵堂 $tag" --notes-file .github/release-notes.md \
             "dist/THkkd-$tag-Android-arm64.apk" "dist/THkkd-$tag-Web.zip" \
-            "dist/THkkd-$tag-Windows-x64.zip" "dist/THkkd-$tag-Linux-x86_64.tar.gz"
+            "dist/THkkd-$tag-Windows-x64.zip" "dist/THkkd-$tag-Linux-x86_64.tar.gz" \
+            "dist/THkkd-$tag-FullUnlock.zip"

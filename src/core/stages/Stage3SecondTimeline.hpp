@@ -1,17 +1,18 @@
 // 三面中Boss完整679360..679750，缓存入口Boss槽并保留服务后的字段重读。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
 inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,BossPhaseContext& phase,BattleActions& actions){
-    auto boss=phase.boss_index;
+    EffectPool& effects,BossAttack& phase,BattleActions& actions){
+    auto boss=phase.enemyIndex;
     const auto enemy=[&]() -> Enemy& {return enemies.slot(boss);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     const auto integer=[](std::uint32_t value){return binary_float::to_binary64(binary_float::integer(value));};

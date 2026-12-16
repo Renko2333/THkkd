@@ -14,8 +14,8 @@
 #include "core/player/OptionsMotion.hpp"
 #include "core/player/PlayerOptions.hpp"
 namespace kaikeidou {
-inline void advanceScenery(BackgroundState& c, const StageState& life, const PlayerState& player, Random& random,
-                           RandomPrecision precision, BattleEvents& output) {
+inline void advanceScenery(BackgroundState& c, const StageState& life, bool casting, const PlayerState& player,
+                           Random& random, RandomPrecision precision, BattleEvents& output) {
     const auto& frame = life.frame;
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
@@ -78,7 +78,7 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, const Pla
         break;
     }
     case 3:
-        if (life.boss_state == 2)
+        if (casting)
             sine(1, 2);
         else if (life.part == 0 && signedWord(frame) >= 450 && signedWord(frame) <= 949) {
             c.reals[0] = m.store(m.sub(q(0), divide(integer(frame - 450u), m.constant(2500.), bits)));
@@ -87,7 +87,7 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, const Pla
         break;
     case 4: viewport(5, 6); break;
     case 5:
-        if (life.boss_state == 2) {
+        if (casting) {
             if (life.subphase == 1) sine(5, 6);
         } else {
             const auto tx = m.store(m.sub(
@@ -102,7 +102,7 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, const Pla
         }
         break;
     case 6:
-        if (life.boss_state == 2)
+        if (casting)
             orbit();
         else if (signedWord(life.part) <= 1 && signedWord(life.subphase) <= 3) {
             for (unsigned i = 0; i < 2; ++i) {

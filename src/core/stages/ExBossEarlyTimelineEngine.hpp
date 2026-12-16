@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -13,15 +14,13 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
-#include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 using Number=binary_float::Number;
 struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const PlayerState& player;
-    BossAllocationContext& allocation;EnemyDamageContext& protection;const std::uint32_t& character;
+    BossActor& allocation;BossClock& protection;const std::uint32_t& character;
     Random& random;RandomPrecision precision;BattleActions& actions;
     const BattleInput& input;
     std::uint32_t boss;PreciseMath m;

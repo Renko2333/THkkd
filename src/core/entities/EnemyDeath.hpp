@@ -1,5 +1,6 @@
 // 恢复完整 0x6596c0 掉落和 0x65a950 死亡；阶段推进与像素颜色由调用方服务提供。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/stages/StageState.hpp"
@@ -112,7 +113,7 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
     scatter(items, enemy.drops, item_kind, special_five(stage) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, precision);
 }
 inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPool& items, EffectPool& effects,
-    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, RandomPrecision precision, BattleActions& actions) {
+    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, const BossAttack& attack, Random& random, RandomPrecision precision, BattleActions& actions) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
     if (signedWord(enemy.hp) >= 1) return;
@@ -191,6 +192,6 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
         }
         ++stage.integers[1]; stage.integers[2] = 90;
         set_effect_screen_shake(shake, 10, 8); effect(1, 0, 0, 0); enemy.active = 0;
-    } else if (stage.boss_state && enemy.maxHp) actions.advancePhase(0);
+    } else if (attack.active() && enemy.maxHp) actions.advancePhase(0);
 }
 }

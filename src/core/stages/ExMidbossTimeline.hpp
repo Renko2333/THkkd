@@ -1,5 +1,7 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -11,12 +13,11 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExMidbossEmission.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,Random& random,RandomPrecision precision,BattleActions& actions){
+inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossAttack& phase,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};
-    auto boss=phase.boss_index;
+    auto boss=phase.enemyIndex;
     const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
     const auto reset=[&](){stage.frame=0;};
     const auto costume=[&](std::uint32_t value){enemy().animation = value;enemy().animationTicks = 0;enemy().animationFrame = 0;};

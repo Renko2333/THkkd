@@ -1,5 +1,6 @@
 // 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -45,8 +46,8 @@ inline std::uint64_t distance(const PreciseMath& m, std::uint64_t ax, std::uint6
 }
 inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options, EnemyPool& enemies,
                              const PlayerState& player, const OptionsContext& loadout, bool locked,
-                             const std::uint32_t& bossState, const BattleInput& input,
-                             BattleActions& actions, RandomPrecision precision) {
+                             const BossAttack& attack, const BattleInput& input, BattleActions& actions,
+                             RandomPrecision precision) {
     using namespace player_shot_hit_detail;
     const auto working = static_cast<unsigned>(precision);
     const PreciseMath m{working};
@@ -147,7 +148,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
         if (firing)
             for (std::int64_t index = 0, count = option_count(); index < count; ++index) {
                 const auto& option = options.options.at(static_cast<std::size_t>(index));
-                const bool alternate = bossState != 0;
+                const bool alternate = attack.active();
                 const auto divisor = m.add(
                     m.mul(m.integer(count_visible(enemies)), m.constant(alternate ? .2 : .1)), m.constant(1.));
                 const auto amount =

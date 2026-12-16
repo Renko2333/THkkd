@@ -32,7 +32,11 @@ template <class Stream> struct Fields {
     Stream stream;
     template <class T> void one(T& value) {
         using V = std::remove_const_t<T>;
-        if constexpr (std::is_integral_v<V>)
+        if constexpr (std::is_enum_v<V>) {
+            auto number = static_cast<std::underlying_type_t<V>>(value);
+            stream.number(number);
+            if constexpr (!std::is_const_v<T>) value = static_cast<V>(number);
+        } else if constexpr (std::is_integral_v<V>)
             stream.number(value);
         else if constexpr (std::is_same_v<V, Position>)
             (*this)(value.x, value.y);
@@ -90,16 +94,19 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
 }
 
 template <class IO, class State> void boss(IO& io, State& w) {
-    auto& boss = w.boss_allocation;
+    auto& boss = w.boss.actor;
     io(boss.active, boss.kind, boss.showMarker, boss.opacity);
-    auto& phase = w.boss_phase;
-    io(w.stage.boss_state, phase.boss_index, w.stage.hit_flag, phase.bomb_flag, phase.spell_remaining,
-       phase.spell_index, phase.result, phase.result_timer, phase.bonus, phase.spell_overlay);
-    auto& timer = w.protection;
+    auto& phase = w.boss.attack;
+    io(phase.kind, phase.enemyIndex, phase.playerHit, phase.usedBomb, phase.remainingSpells, phase.spell,
+       phase.result, phase.resultTicks, phase.bonus, phase.ringPhase);
+    auto& timer = w.boss.clock;
     io(timer.immunity, timer.secondsRemaining, timer.duration, timer.graceSeconds);
-    auto& visual = w.boss_presentation;
-    io(visual.frameInSecond, visual.portraitVisible, visual.boss_name, visual.spell_panel_reals, visual.entry_state,
-       visual.entry_timer, visual.entry_reals, visual.spell_ring_reals, visual.bonus_decrement);
+    auto& visual = w.boss.animation;
+    io(timer.frameInSecond, visual.portraitVisible, visual.name, visual.panel.textX, visual.panel.textY,
+       visual.panel.portraitX, visual.panel.portraitOpacity, visual.entryState, visual.entryTimer,
+       visual.entrance.size, visual.entrance.angle, visual.entrance.pulse, visual.entrance.speed,
+       visual.entrance.damping, visual.ring.x, visual.ring.y, visual.ring.scale, visual.ring.decay,
+       phase.bonusLoss);
     auto& fallback = w.enemies.overflow;
     io(fallback.active, fallback.kind, fallback.behavior, fallback.age);
 }

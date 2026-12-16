@@ -1,5 +1,7 @@
 // 原675630..675C43；背景计算先于Boss槽缓存，阶段服务之后按原位置重读字段。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -9,16 +11,13 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossAllocationContext.hpp"
-#include "core/entities/BossPresentationContext.hpp"
 #include "simulation/background/State.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossAllocationContext& allocation,
- BossPresentationContext& presentation,BackgroundState& background,
+inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossAttack& phase,BossActor& allocation,
+ BossAnimation& presentation,BackgroundState& background,
  BattleActions& actions,unsigned precision){
  const PreciseMath m{precision};
  {
@@ -32,7 +31,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  {const auto wave=trig::sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.constant(60.0)));}
  {const auto wave=trig::cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(192.0)));}
  {const auto wave=trig::sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(224.0)));}
- auto boss=phase.boss_index;
+ auto boss=phase.enemyIndex;
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  switch(stage.subphase){
  case 0:
@@ -72,7 +71,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  case 3:
   enemy().position.x = easeToward(enemy().position.x,background.reals[5],crt_sse2::bits(30.0),precision);
   enemy().position.y = easeToward(enemy().position.y,background.reals[6],crt_sse2::bits(30.0),precision);
-  if(stage.frame==1)presentation.entry_state=3;
+  if(stage.frame==1)presentation.entryState=3;
   else if(stage.frame==160)actions.retireBoss(2);
   else if(stage.frame==220){++stage.part;stage.subphase=0;stage.frame=0;}
   if(signedWord(stage.frame)>=2){

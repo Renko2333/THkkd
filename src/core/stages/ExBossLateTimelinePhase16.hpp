@@ -19,7 +19,7 @@ inline void Engine::phase16_reimu(){
     };
     if(stage.frame==1){target(150.0,20.0);return;}
     if(stage.frame==150){pulse(0,80.0,true);costume(3);return;}
-    if(stage.frame==210){presentation.entry_state=4;real(0)=enemy().position.x;real(1)=enemy().position.y;real(2)=crt_sse2::bits(200.0);enemy().behavior = 0;enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);return;}
+    if(stage.frame==210){presentation.entryState=4;real(0)=enemy().position.x;real(1)=enemy().position.y;real(2)=crt_sse2::bits(200.0);enemy().behavior = 0;enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);return;}
     if(stage.frame==300){actions.beginAttack(100,0,spells::Skylark);return;}
     if(stage.frame==380){for(auto x:{60.0,324.0,192.0})effect_at(10,{{255,127,0}},crt_sse2::bits(x),0);return;}
     if(frame()>=420&&frame()<=1999){

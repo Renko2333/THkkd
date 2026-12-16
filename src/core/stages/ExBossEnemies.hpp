@@ -1,5 +1,7 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -15,7 +17,7 @@
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
-    ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,BattleActions& actions){
+    ProjectilePools& pool,PlayerState& player,StageState& p,const BossClock& protection,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];
     if(behavior==136){

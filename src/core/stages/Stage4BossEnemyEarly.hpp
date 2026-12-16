@@ -1,5 +1,7 @@
 // 原敌73..76；保留随机取得位置、分配失败、逐次除法与阶段公共尾部。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/stage4/Palette.hpp"
@@ -8,10 +10,9 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
-#include "core/entities/BossAllocationContext.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_enemy_early(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
- StageState& p,BossAllocationContext& allocation,Random& random,RandomPrecision precision){
+ StageState& p,BossActor& allocation,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  const auto make=[&](std::uint32_t group){return allocate_projectile(pool,{21,0,stage4::patternColor(p,group),0,255,1,41});};
  const auto vertical=[&](std::uint64_t speed){return crt_sse2::real(e.position.y)<=crt_sse2::real(py)?speed:speed^0x8000000000000000ull;};

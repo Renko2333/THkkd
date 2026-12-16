@@ -6,7 +6,7 @@
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase16_sanae(){
     if(stage.frame==1)target(150.0,20.0);
-    else if(stage.frame==60){presentation.entry_state=4;real(0)=crt_sse2::bits(192.0);real(1)=crt_sse2::bits(150.0);real(2)=0x3ff0000000000000ull;real(3)=0x3ff0000000000000ull;real(4)=crt_sse2::bits(400.0);integer(0)=1;integer(1)=20;integer(2)=integer(1);}
+    else if(stage.frame==60){presentation.entryState=4;real(0)=crt_sse2::bits(192.0);real(1)=crt_sse2::bits(150.0);real(2)=0x3ff0000000000000ull;real(3)=0x3ff0000000000000ull;real(4)=crt_sse2::bits(400.0);integer(0)=1;integer(1)=20;integer(2)=integer(1);}
     else if(frame()>=61&&frame()<=299){enemy().position.x = m.store(m.add(m.mul(m.integer(integer(0)),m.load(real(2))),m.constant(192.0)));if(--integer(2)==0){real(2)=m.store(m.add(m.load(real(2)),m.load(real(3))));real(3)=m.store(m.add(m.load(real(3)),m.constant(0.15)));integer(0)=0u-integer(0);if(signedWord(integer(1))>=2){--integer(1);integer(2)=integer(1);}else integer(2)=1;}costume(3);easeInPlace(real(0),crt_sse2::bits(192.0),real(4),m.precision);easeInPlace(real(1),crt_sse2::bits(-250.0),real(4),m.precision);easeInPlace(real(4),crt_sse2::bits(160.0),crt_sse2::bits(50.0),m.precision);}
     else if(stage.frame==300){enemy().behavior = 0;enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);}
     else if(stage.frame==350){actions.beginAttack(100,0,spells::SpaceTimeWeapon);integer(0)=0xffffffffu;integer(1)=0;auto value=random.real_number(crt_sse2::bits(6283.0),precision);integer(3)=colorInteger(m.mul(value,m.constant(0.001)));value=random.real_number(crt_sse2::bits(6283.0),precision);integer(4)=colorInteger(m.mul(value,m.constant(0.001)));

@@ -220,7 +220,7 @@ inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case 75:
         case 76:
             update_stage4_boss_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                           player.position.y, stage, world.boss_allocation, random,
+                                           player.position.y, stage, world.boss.actor, random,
                                            battlePrecision);
             break;
         case 77:
@@ -275,7 +275,7 @@ inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case 107:
         case 108:
             update_stage6_midboss_enemy(enemy.behavior, enemy, world.projectiles, player, stage,
-                                        world.boss_allocation, world.protection, input.down(BattleKey::Focus),
+                                        world.boss.actor, world.boss.clock, input.down(BattleKey::Focus),
                                         random, battlePrecision);
             break;
         case 109:
@@ -320,7 +320,7 @@ inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case 136:
         case 137:
             update_ex_boss_enemy(enemy.behavior, slot, world.enemies, world.projectiles, player, stage,
-                                 world.protection, random, battlePrecision, actions);
+                                 world.boss.clock, random, battlePrecision, actions);
             break;
         case 139:
         case 140:

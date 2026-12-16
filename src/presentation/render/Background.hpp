@@ -196,25 +196,25 @@ class StageBackground {
     }
 
     void circles() const {
-        const auto& visual = world.boss_presentation;
+        const auto& visual = world.boss.animation;
         const auto& markers = world.assets.bossMarkers;
         queue.set_blend(2, 255);
-        if (world.boss_phase.spell_overlay) {
-            const auto& ring = visual.spell_ring_reals;
+        if (world.boss.attack.ringPhase) {
+            const auto& ring = visual.ring;
             for (int i = 0; i < 2; ++i)
-                sprites.draw(crt_sse2::real(ring[0]), crt_sse2::real(ring[1]), crt_sse2::real(ring[2]),
+                sprites.draw(crt_sse2::real(ring.x), crt_sse2::real(ring.y), crt_sse2::real(ring.scale),
                              static_cast<float>(frame * 0.5), markers[1]);
         }
-        if (visual.entry_state) {
-            const auto& entry = visual.entry_reals;
+        if (visual.entryState) {
+            const auto& entry = visual.entrance;
             const auto angle =
-                static_cast<float>(static_cast<float>(crt_sse2::real(entry[1]) * 3.1415926535898) / 180.0);
+                static_cast<float>(static_cast<float>(crt_sse2::real(entry.angle) * 3.1415926535898) / 180.0);
             const auto scale = [&] {
-                if (visual.entry_state == 2 || visual.entry_state == 4) {
-                    const auto sine = crt_sse2::real(crt_sse2::sine_bits(entry[2]));
+                if (visual.entryState == 2 || visual.entryState == 4) {
+                    const auto sine = crt_sse2::real(crt_sse2::sine_bits(entry.pulse));
                     return static_cast<float>(sine * 0.14) + 1.0f;
                 }
-                const auto amount = crt_sse2::real(entry[0]);
+                const auto amount = crt_sse2::real(entry.size);
                 return static_cast<float>(amount * 0.01) + static_cast<float>(amount * 0.0014);
             }();
             const auto marker = [&](std::uint64_t x, std::uint64_t y) {
@@ -223,15 +223,15 @@ class StageBackground {
             const auto enemy = [&](std::uint32_t slot) -> const Enemy& {
                 return world.enemies.slot(slot);
             };
-            if (visual.entry_state == 4)
+            if (visual.entryState == 4)
                 marker(world.stage.reals[0], world.stage.reals[1]);
-            else if (visual.entry_timer && (visual.entry_state == 1 || visual.entry_state == 2)) {
+            else if (visual.entryTimer && (visual.entryState == 1 || visual.entryState == 2)) {
                 for (unsigned i = 2; i <= 4; ++i) {
                     const auto& target = enemy(world.stage.integers[i]);
-                    if (visual.entry_state == 1 || target.active == 1) marker(target.position.x, target.position.y);
+                    if (visual.entryState == 1 || target.active == 1) marker(target.position.x, target.position.y);
                 }
             } else {
-                const auto& target = enemy(world.boss_phase.boss_index);
+                const auto& target = enemy(world.boss.attack.enemyIndex);
                 marker(target.position.x, target.position.y);
             }
         }
@@ -247,7 +247,7 @@ public:
     void paint() const {
         if (world.savedata.options.backgrounds) {
             queue.set_area(left, top, left + 384, top + 448);
-            if (world.stage.boss_state == 2 || stage == 7)
+            if (world.boss.attack.casting() || stage == 7)
                 spellBackground();
             else
                 scenery();

@@ -11,7 +11,7 @@ inline void Engine::phase21(){
 }
 inline void Engine::phase22(){
     if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
-    if(stage.frame==1){actions.beginBossEffect();presentation.entry_timer=1;}
+    if(stage.frame==1){actions.beginBossEffect();presentation.entryTimer=1;}
     else if(stage.frame==30){
         enemy_at(integer(3)).parameters.values[0] = m.store(m.add(m.load(enemy_at(integer(3)).parameters.values[0]),m.constant(30.0)));enemy_at(integer(4)).parameters.values[0] = m.store(m.sub(m.load(enemy_at(integer(4)).parameters.values[0]),m.constant(30.0)));
         enemy_at(integer(2)).parameters.values[1] = m.store(m.add(m.load(enemy_at(integer(2)).parameters.values[1]),m.constant(40.0)));enemy_at(integer(3)).parameters.values[1] = m.store(m.add(m.load(enemy_at(integer(3)).parameters.values[1]),m.constant(50.0)));enemy_at(integer(4)).parameters.values[1] = m.store(m.add(m.load(enemy_at(integer(4)).parameters.values[1]),m.constant(50.0)));
@@ -28,7 +28,7 @@ inline void Engine::phase22(){
 }
 inline void Engine::phase23(){
     if(stage.frame==1){for(unsigned i=2;i<=4;++i)enemy_at(integer(i)).behavior = 0;clear_projectiles(pool,100);}
-    else if(stage.frame==32){allocation.active=0;presentation.entry_state=0;set_effect_screen_shake(shake,10,8);
+    else if(stage.frame==32){allocation.active=0;presentation.entryState=0;set_effect_screen_shake(shake,10,8);
         for(unsigned i=0;i<80;++i)if(enemy_at(i).active==1){const auto y=enemy_at(i).position.y,x=enemy_at(i).position.x;const auto color=packedColor(0,0,0);allocate_effect(effects,pool.sounds,{1,color,x,y});enemy_at(i).active = 0;}clear_projectiles(pool,100);
     }else if(stage.frame==33)clear_projectiles(pool,100);else if(stage.frame==196){++stage.subphase;reset();}
 }

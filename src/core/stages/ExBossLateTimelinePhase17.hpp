@@ -7,7 +7,7 @@
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase17(){
     if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
-    if(stage.frame==1){enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);enemy().behavior = 0;presentation.entry_state=2;}
+    if(stage.frame==1){enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);enemy().behavior = 0;presentation.entryState=2;}
     if(character==0)phase17_reimu();else if(character==1)phase17_marisa();else phase17_sanae();
 }
 inline void Engine::phase17_reimu(){

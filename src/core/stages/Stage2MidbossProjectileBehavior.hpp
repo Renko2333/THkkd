@@ -1,21 +1,22 @@
 // 原二面中Boss弹行为22、23、24；Boss槽-1使用既有敌池前置记录。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 #include "core/entities/EnemyPool.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
-    const BossPhaseContext& phase,const StageState& parameters,RandomPrecision precision){
+    const BossAttack& phase,const StageState& parameters,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
     const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     if(behavior==22||behavior==23){
-        const auto& boss=enemies.slot(phase.boss_index);
+        const auto& boss=enemies.slot(phase.enemyIndex);
         const auto dx=to_binary64(subtract(binary64(boss.position.x),binary64(bullet.position.x),bits));
         const auto dy=to_binary64(subtract(binary64(boss.position.y),binary64(bullet.position.y),bits));
         const auto angle=to_binary64(trig::atan2(dy,dx));

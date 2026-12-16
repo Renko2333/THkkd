@@ -1,5 +1,7 @@
 // EX关底9..15的17个普通/次弹行为；保留固定槽读取及缓存敌索引。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
@@ -11,9 +13,8 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossMiddleFinalEmitter.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 namespace kaikeidou {
-inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const StageState& p,const BossPhaseContext& phase,Random& random,RandomPrecision precision){
+inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==147||behavior==158||behavior==163||behavior==166;
 
@@ -72,9 +73,9 @@ inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::ui
  if(behavior==154||behavior==155){const bool ordinary=behavior==154?b.gridCell()==0xffffffffu:pool.bullets[index-200u].gridCell()==1;b.position.x = m.store(m.integer(b.counters[0]*48u+(ordinary?24u:0u-2976u)));const auto& anchor=pool.bullets[1000];b.position.y = m.store(m.add(m.add(m.load(anchor.values[9]),m.constant(24.0)),m.integer(b.counters[1]*48u)));return;}
  if(behavior==156||behavior==159||behavior==165){
   if(behavior==156)b.angle = m.store(m.add(m.load(p.reals[0]),m.load(b.values[2])));
-  auto enemy_index=phase.boss_index;auto angle=behavior==156?m.store(m.add(m.add(m.load(p.reals[0]),m.load(b.values[2])),m.load(b.values[1]))):b.values[0];auto trig=trig::cosine(angle);
+  auto enemy_index=phase.enemyIndex;auto angle=behavior==156?m.store(m.add(m.add(m.load(p.reals[0]),m.load(b.values[2])),m.load(b.values[1]))):b.values[0];auto trig=trig::cosine(angle);
   b.position.x = m.store(m.add(m.mul(trig,m.load(b.values[behavior==156?0:1])),m.load(enemies.slot(enemy_index).position.x)));
-  enemy_index=phase.boss_index;angle=behavior==156?m.store(m.add(m.add(m.load(p.reals[0]),m.load(b.values[2])),m.load(b.values[1]))):b.values[0];trig=trig::sine(angle);
+  enemy_index=phase.enemyIndex;angle=behavior==156?m.store(m.add(m.add(m.load(p.reals[0]),m.load(b.values[2])),m.load(b.values[1]))):b.values[0];trig=trig::sine(angle);
   b.position.y = m.store(m.add(m.mul(trig,m.load(b.values[behavior==156?0:1])),m.load(enemies.slot(enemy_index).position.y)));
   if(behavior==159){b.values[0] = m.store(m.add(m.load(b.values[0]),m.constant(0.0038)));b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(1.4)));if(crt_sse2::real(b.values[1])>c(420.0))b.state = 0;}
   else if(behavior==165){b.values[0] = m.store(m.sub(m.load(b.values[0]),m.constant(0.006)));b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(0.75)));if(crt_sse2::real(b.values[1])>c(300.0))b.state = 0;}return;

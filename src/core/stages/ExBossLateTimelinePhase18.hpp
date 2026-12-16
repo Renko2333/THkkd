@@ -16,7 +16,7 @@ inline void Engine::phase18(){
             value=trig::cosine(angle);b.velocity.x = m.store(m.mul(value,m.load(speed)));value=trig::sine(angle);b.velocity.y = m.store(m.mul(value,m.load(speed)));b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.constant(4.0)),m.constant(192.0)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.constant(4.0)),m.constant(224.0)));
             value=random.real_number(crt_sse2::bits(6283.0),precision);b.angle = m.store(m.mul(value,m.constant(0.001)));b.contactDisabled = 1;b.clearProtected = 1;
         }
-    }else if(stage.frame==80){enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(224.0);presentation.entry_state=2;}
+    }else if(stage.frame==80){enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(224.0);presentation.entryState=2;}
     else if(stage.frame==180){++stage.subphase;reset();}
 }
 }}

@@ -28,7 +28,7 @@ inline void drawRearEffects(const GameState& world, RenderQueue& queue) {
 inline const Position& rippleCenter(const GameState& world, const Effect& effect) {
     switch (effect.kind) {
     case 12: {
-        const auto slot = world.boss_phase.boss_index;
+        const auto slot = world.boss.attack.enemyIndex;
         return world.enemies.slot(slot).position;
     }
     case 13: return world.player.position;

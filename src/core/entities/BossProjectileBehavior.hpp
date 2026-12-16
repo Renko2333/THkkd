@@ -1,16 +1,17 @@
 // 恢复完整弹行为12..14，保留停顿帧、反弹顺序及共享方向对Boss槽的即时写入。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/player/PlayerOptions.hpp"
 
 namespace kaikeidou {
 inline void update_boss_projectile_motion(Projectile& projectile,std::uint32_t behavior,EnemyPool& enemies,
-    const BossPhaseContext& phase,StageState& parameters,unsigned precision){
+    const BossAttack& phase,StageState& parameters,unsigned precision){
     using namespace binary_float;
     const auto add_to=[&](std::uint64_t& field,std::uint64_t value){field = to_binary64(add(binary64(field),binary64(value),precision));};
     const auto multiply_by=[&](std::uint64_t& field,std::uint64_t value){field = to_binary64(multiply(binary64(field),binary64(value),precision));};
@@ -44,7 +45,7 @@ inline void update_boss_projectile_motion(Projectile& projectile,std::uint32_t b
         if(behavior==13&&age==182){
             parameters.integers[0]=x<192.?0u:1u;
             if(parameters.difficulty==3){
-                auto& enemy=enemies.enemies.at(phase.boss_index);enemy.age = 0;
+                auto& enemy=enemies.enemies.at(phase.enemyIndex);enemy.age = 0;
                 enemy.parameters.values[0] = to_binary64(integer(parameters.integers[0]*200u+92u));
                 enemy.parameters.values[1] = 0x4051800000000000ull;
             }

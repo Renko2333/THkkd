@@ -1,5 +1,6 @@
 // 恢复 0x00660860..0x00660b10 的完整角色状态机；外部作用按原顺序交给服务接口。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
@@ -8,8 +9,9 @@
 #include "core/math/Random.hpp"
 
 namespace kaikeidou {
-inline void update_player_lifecycle(PlayerState& player, StageState& context, std::uint64_t& bubbleRadius, Random& random,
-    RandomPrecision precision, BattleActions& actions) {
+inline void update_player_lifecycle(PlayerState& player, StageState& context, BossAttack& attack,
+                                    std::uint64_t& bubbleRadius, Random& random, RandomPrecision precision,
+                                    BattleActions& actions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
 
@@ -18,17 +20,23 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
         random.integer_bits(1, precision, true);
         const auto threshold = context.character == 1 || context.character == 2 ? 8 : 16;
         if (signedWord(player.stateTicks) > threshold) {
-            player.state = 2; player.stateTicks = 0; player.invincibility = 310;
-            context.hit_flag = 1; context.flash = 255;
+            player.state = 2;
+            player.stateTicks = 0;
+            player.invincibility = 310;
+            attack.playerHit = 1;
+            context.flash = 255;
             if (context.difficulty == 5) {
-                context.scene = 5; context.scene_phase = 0; context.scene_selection = 0;
+                context.scene = 5;
+                context.scene_phase = 0;
+                context.scene_selection = 0;
             } else {
                 const auto lives = player.lives;
                 player.lives = lives - 1u;
                 if (lives == 0) {
                     context.scene = (context.practice != 0 ? 1u : 0u) + 2u;
                     actions.output.playMusic(17);
-                    context.scene_phase = 0; context.scene_selection = 0;
+                    context.scene_phase = 0;
+                    context.scene_selection = 0;
                 } else {
                     actions.dropItems();
                     const auto effect_y = player.position.y;
@@ -40,7 +48,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
                     if (signedWord(player.bombs) < 2) player.bombs = 2;
                     player.position.x = 0x4068000000000000ull;
                     player.position.y = 0x407e000000000000ull;
-                    if (context.index == 5 && context.part == 3 && context.subphase == 11 && context.boss_state == 2)
+                    if (context.index == 5 && context.part == 3 && context.subphase == 11 && attack.casting())
                         bubbleRadius = 0x4049000000000000ull;
                 }
             }
@@ -53,7 +61,8 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
             decrease.negative = true;
             player.position.y = to_binary64(add(binary64(player.position.y), decrease, working));
         } else if (signedWord(player.stateTicks) >= 280) {
-            player.state = 0; player.stateTicks = 0;
+            player.state = 0;
+            player.stateTicks = 0;
         }
     }
     if (signedWord(player.invincibility) > 0) {
@@ -74,7 +83,9 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
     if (player.clearTicks != 0) {
         player.clearTicks = player.clearTicks - 1u;
         if (player.clearTicks == 0 && context.practice != 0) {
-            context.scene = 4; context.scene_phase = 0; context.scene_selection = 0;
+            context.scene = 4;
+            context.scene_phase = 0;
+            context.scene_selection = 0;
         }
     }
 }

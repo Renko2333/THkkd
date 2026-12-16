@@ -21,7 +21,8 @@ inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
     return 16;
 }
 inline void update_player_collision(PlayerState& player, EnemyPool& enemies, ProjectilePools& projectiles,
-                                    StageState& state, bool practiceInvincibility, unsigned precision) {
+                                    StageState& state, bool casting, bool practiceInvincibility,
+                                    unsigned precision) {
     if (practiceInvincibility && state.practice != 0) return;
     const auto hit = [&]() {
         player.state = 1;
@@ -93,6 +94,6 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                          (stage == 5 && part == 3 && phase == 11) ||
                          (stage == 6 && part == 3 && (phase == 9 || phase == 14)) ||
                          (stage == 7 && part == 5 && phase == 1 && state.character != 2);
-    if (special && state.boss_state == 2 && markBubbleContacts(projectiles, player, precision) == 0) hit();
+    if (special && casting && markBubbleContacts(projectiles, player, precision) == 0) hit();
 }
 }

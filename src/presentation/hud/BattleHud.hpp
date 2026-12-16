@@ -32,7 +32,7 @@ class BattleHud {
     unsigned highScore() const {
         const auto difficulty = world.stage.difficulty;
         const auto loadout = world.stage.character * 3 + world.options_context.weapon;
-        return world.savedata.score(difficulty,loadout,world.boss_phase.spell_index);
+        return world.savedata.score(difficulty,loadout,world.boss.attack.spell);
     }
 
     void rank() const {
@@ -76,8 +76,8 @@ class BattleHud {
         text(x + 32 - width, y + 16, value, font, color);
     }
     void spellResult() const {
-        const auto& phase = world.boss_phase;
-        const auto remaining = phase.result_timer;
+        const auto& phase = world.boss.attack;
+        const auto remaining = phase.resultTicks;
         if (!remaining) return;
         const auto height = remaining <= 24 ? static_cast<float>(remaining / 3.0) : 8.0f;
         const StageSprites sprites(queue, world.shake);
@@ -103,13 +103,13 @@ class BattleHud {
             queue.set_blend(0, 255);
     }
     void spell() const {
-        const auto& phase = world.boss_phase;
-        const auto& display = world.boss_presentation;
-        const auto& panel = display.spell_panel_reals;
-        const auto x = crt_sse2::real(panel[0]), y = crt_sse2::real(panel[1]);
+        const auto& phase = world.boss.attack;
+        const auto& display = world.boss.animation;
+        const auto& panel = display.panel;
+        const auto x = crt_sse2::real(panel.textX), y = crt_sse2::real(panel.textY);
         if (display.portraitVisible) {
-            const auto& boss = world.boss_allocation;
-            auto left = crt_sse2::real(panel[2]);
+            const auto& boss = world.boss.actor;
+            auto left = crt_sse2::real(panel.portraitX);
             auto top = 224.0;
             switch (boss.kind) {
             case 4: left -= 70; break;
@@ -119,17 +119,17 @@ class BattleHud {
                 top = 174;
                 break;
             }
-            queue.set_blend(1, pixel(crt_sse2::real(panel[3])));
+            queue.set_blend(1, pixel(crt_sse2::real(panel.portraitOpacity)));
             StageSprites(queue, world.shake).draw(left, top, 1, 0, assets.bossPortraits[boss.kind][0]);
         }
         fadeNearPlayer();
-        const auto name = spellTitles[phase.spell_index];
+        const auto name = spellTitles[phase.spell];
         right(pixel(static_cast<float>(x + 1)), pixel(static_cast<float>(y + 1)), name, 11, 0);
         right(pixel(x), pixel(y), name, 11, white);
         const int baseline = pixel(static_cast<float>(y + 20));
         constexpr unsigned gold = 0xffdca0;
         right(pixel(static_cast<float>(x - 42)), baseline, "History", 12, gold);
-        const auto& stats = world.savedata.spellHistory[world.stage.character*3 + world.options_context.weapon][phase.spell_index-1];
+        const auto& stats = world.savedata.spellHistory[world.stage.character*3 + world.options_context.weapon][phase.spell-1];
         char history[12];
         auto end = std::to_chars(history, history + sizeof history, std::min(999u, stats.captures)).ptr;
         *end++ = '/';
@@ -138,7 +138,7 @@ class BattleHud {
               white);
         right(pixel(static_cast<float>(x - 126)), baseline, "Bonus", 12, gold);
         const auto bonusX = pixel(static_cast<float>(x - 84));
-        if (world.stage.hit_flag || phase.bomb_flag)
+        if (world.boss.attack.playerHit || phase.usedBomb)
             right(bonusX, baseline, "Failed ", 12, white);
         else {
             char value[12];
@@ -148,8 +148,8 @@ class BattleHud {
     }
 
     void countdown() const {
-        const int seconds = static_cast<int>(world.protection.secondsRemaining);
-        const int ticks = static_cast<int>(world.boss_presentation.frameInSecond);
+        const int seconds = static_cast<int>(world.boss.clock.secondsRemaining);
+        const int ticks = static_cast<int>(world.boss.clock.frameInSecond);
         const int whole = std::clamp(seconds, 0, 99);
         const int fraction = seconds < 0 ? 0 : seconds >= 100 ? 99 : (59 - ticks) * 166 / 100;
         const unsigned ink = seconds >= 10 ? 0xffffff : 0xf00000;
@@ -162,10 +162,10 @@ class BattleHud {
 public:
     void boss() const {
         spellResult();
-        if (!world.stage.boss_state) return;
-        if (world.stage.boss_state == 2) spell();
+        if (!world.boss.attack.active()) return;
+        if (world.boss.attack.casting()) spell();
         fadeNearPlayer();
-        const auto slot = world.boss_phase.boss_index;
+        const auto slot = world.boss.attack.enemyIndex;
         const auto& enemy = world.enemies.slot(slot);
         const auto width = enemy.maxHp ? pixel(static_cast<float>(static_cast<double>(static_cast<int>(enemy.hp)) /
                                                                   static_cast<int>(enemy.maxHp)) *
@@ -173,10 +173,10 @@ public:
                                        : 2;
         queue.draw_box(40, 23, 40u + width, 25, 0xfff0f0, 1);
         queue.draw_box(40, 25, 40u + width, 26, 0, 1);
-        const std::string_view name(reinterpret_cast<const char*>(world.boss_presentation.boss_name.data()));
+        const std::string_view name(world.boss.animation.name.data());
         text(41, 27, name, 12, 0);
         text(40, 26, name, 12, 0xffff20);
-        for (int i = 1; i <= static_cast<int>(world.boss_phase.spell_remaining); ++i)
+        for (int i = 1; i <= static_cast<int>(world.boss.attack.remainingSpells); ++i)
             queue.draw_rota_graph(32 + 10 * (i > 5 ? i - 5 : i), i > 5 ? 49 : 41, 0.7, 0, assets.bombStar, 1, 0);
         countdown();
         queue.set_blend(0, 255);
@@ -222,8 +222,8 @@ public:
         sidePanel();
         auto x = entranceX;
         if (!x) {
-            if (!world.boss_allocation.active || !world.boss_allocation.showMarker) return;
-            const auto slot = world.boss_phase.boss_index;
+            if (!world.boss.actor.active || !world.boss.actor.showMarker) return;
+            const auto slot = world.boss.attack.enemyIndex;
             const auto& enemy = world.enemies.slot(slot);
             x = crt_sse2::real(enemy.position.x);
         }

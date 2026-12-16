@@ -1,5 +1,7 @@
 // EX关底阶段0..8余下普通弹140..145与副弹146/149/151。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -13,15 +15,14 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossEarlyFinalEmitter.hpp"
 #include "core/shared/EffectUpdate.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossPhaseContext& phase,Random& random,RandomPrecision precision){
+inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==146||behavior==149||behavior==151;
 
  const auto c=[](double a){return a;};
- const auto enemy=[&]()->Enemy&{return enemies.slot(phase.boss_index);};
+ const auto enemy=[&]()->Enemy&{return enemies.slot(phase.enemyIndex);};
  if(secondary){
   auto& b = pool.secondary[index];
   if(b.phase==0){b.radius = easeToward(b.radius,b.targetRadius,crt_sse2::bits(20.0),m.precision);return;}

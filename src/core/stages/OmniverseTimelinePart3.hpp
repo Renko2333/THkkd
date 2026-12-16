@@ -7,7 +7,7 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part3(){
  if(t().subphase==0){begin(3,6,50.0);return;}if(t().subphase!=1)return;
- if(frame()==0){actions.beginAttack(60,14000,spells::Creation);s.protection.graceSeconds=6;return;}
+ if(frame()==0){actions.beginAttack(60,14000,spells::Creation);s.boss.clock.graceSeconds=6;return;}
  if(frame()==60){effect(12,{{0,255,0}});return;}if(frame()==80){effect(12,{{0,0,255}});return;}if(frame()==100){effect(12,{{255,0,0}});return;}
  if(frame()==140){
   constexpr double speeds[6]{40.0,115.0,190.0,265.0,280.0,355.0};

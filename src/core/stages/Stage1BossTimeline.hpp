@@ -1,5 +1,6 @@
 // 一面关底完整6941C0..6967D1；场景服务保留原调用边界，弹池失败写入映射副弹池末尾。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -10,7 +11,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
@@ -20,10 +20,10 @@ namespace stage1_boss_detail {
 inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
 }
 inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,
+    EffectPool& effects,const PlayerState& player,BossAttack& phase,
     Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;using namespace stage1_boss_detail;
-    const auto bits=static_cast<unsigned>(precision);const auto boss=phase.boss_index;
+    const auto bits=static_cast<unsigned>(precision);const auto boss=phase.enemyIndex;
     const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return enemies.slot(slot);};
     auto& enemy=enemy_at(boss);auto& ints=stage.integers;
     const auto pick=[&](std::array<std::uint32_t,6> a){return a[stage.difficulty<6?stage.difficulty:3];};
@@ -94,7 +94,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             enemy.age = 0;enemy.parameters.counters[0] = 0;enemy.parameters.values[0] = c(192.0);enemy.parameters.values[1] = c(90.0);enemy.behavior = 22;
             ints[4]=10;stage.integers[5]=pick({{20,20,32,32,0,0}})+1;stage.integers[6]=pick({{40,30,19,16,0,0}});stage.integers[7]=pick({{8,8,8,8,0,0}});
             stage.reals[4]=real_pick({{c(2.0),c(2.0),c(2.5),c(2.5),0,0}});for(unsigned i=10;i<20;++i)stage.integers[i]=0;
-        }else if(stage.frame==80){enemy_at(phase.boss_index).parameters.values[0] = c(24.0);enemy.parameters.values[1] = c(60.0);}
+        }else if(stage.frame==80){enemy_at(phase.enemyIndex).parameters.values[0] = c(24.0);enemy.parameters.values[1] = c(60.0);}
         else if(frame()>137){
             if(frame()%signedWord(stage.integers[6])==0){stage.integers[ints[4]]=stage.integers[5];stage.reals[ints[4]]=to_binary64(multiply(random.real_number(c(3840.0),precision),n(0.1),bits));if(++ints[4]==20)ints[4]=10;}
             for(unsigned i=10;i<20;++i){auto& count=stage.integers[i];if(count&&signedWord(--count)%signedWord(stage.integers[7])==0){

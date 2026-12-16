@@ -1,5 +1,6 @@
 // 原692200..69414A完整十阶段，保留入口Boss槽缓存及时间轴直接发弹。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -12,16 +13,15 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 namespace kaikeidou {
 inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PlayerState& player,BossPhaseContext& phase,Random& random,RandomPrecision precision,BattleActions& actions){
+    EffectPool& effects,PlayerState& player,BossAttack& phase,Random& random,RandomPrecision precision,BattleActions& actions){
 
     using Number=binary_float::Number;
-    const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.boss_index;
+    const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.enemyIndex;
     const auto enemy=[&]() -> Enemy& {return enemies.slot(boss);};
     const auto c=[](double value){return crt_sse2::bits(value);};
     const auto r=[&](std::uint64_t offset){return m.load(offset);};

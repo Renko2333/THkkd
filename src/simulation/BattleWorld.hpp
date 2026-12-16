@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "simulation/BattleInput.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -10,9 +11,6 @@
 #include "simulation/background/State.hpp"
 #include "simulation/background/Mesh.hpp"
 #include "simulation/EndingState.hpp"
-#include "simulation/Float3.hpp"
-#include "core/entities/BossAllocationContext.hpp"
-#include "core/entities/BossPresentationContext.hpp"
 #include "simulation/Float3.hpp"
 
 namespace kaikeidou {
@@ -30,10 +28,7 @@ struct BattleWorld {
     BattleInput input;
     DialogueState dialogue;
     StageState stage;
-    BossAllocationContext boss_allocation;
-    BossPhaseContext boss_phase;
-    BossPresentationContext boss_presentation;
-    EnemyDamageContext protection;
+    BossState boss;
     OrbitalPoints orbits;
     EndingState ending;
     BackgroundState background;

@@ -1,5 +1,6 @@
 // 原68D980..692121完整十一阶段，保留Boss入口槽缓存及角色选择。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -12,16 +13,14 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossAllocationContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou {
 inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
- EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,const std::uint32_t& character,Random& random,RandomPrecision precision,BattleActions& actions){
+ EffectPool& effects,PlayerState& player,BossAttack& phase,BossActor& allocation,const std::uint32_t& character,Random& random,RandomPrecision precision,BattleActions& actions){
  using Number=binary_float::Number;
- const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};const auto boss=phase.boss_index;
+ const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};const auto boss=phase.enemyIndex;
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  const auto c=[](double a){return crt_sse2::bits(a);};
  const auto integer=[&](unsigned i)->std::uint32_t&{return stage.integers[i];};

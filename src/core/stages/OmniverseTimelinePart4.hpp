@@ -6,13 +6,13 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part4(){
  if(t().subphase==0){begin(4,8,80.0);return;}if(t().subphase!=1)return;
- if(frame()==0){actions.beginAttack(60,10000,spells::Samsara);integer(0)=0;integer(1)=65;integer(2)=1;integer(3)=120;integer(4)=1;s.boss_allocation.opacity=0;s.protection.immunity=1;return;}
+ if(frame()==0){actions.beginAttack(60,10000,spells::Samsara);integer(0)=0;integer(1)=65;integer(2)=1;integer(3)=120;integer(4)=1;s.boss.actor.opacity=0;s.boss.clock.immunity=1;return;}
  if(frame()==60){effect_at(10,{{0,0,255}},crt_sse2::bits(364.0),crt_sse2::bits(112.0));effect_at(10,{{0,0,255}},crt_sse2::bits(364.0),crt_sse2::bits(336.0));return;}
  if(frame()==80){effect_at(10,{{0,255,0}},crt_sse2::bits(96.0),crt_sse2::bits(20.0));effect_at(10,{{0,255,0}},crt_sse2::bits(288.0),crt_sse2::bits(20.0));return;}
  if(frame()==100){effect_at(10,{{255,0,0}},crt_sse2::bits(20.0),crt_sse2::bits(112.0));effect_at(10,{{255,0,0}},crt_sse2::bits(20.0),crt_sse2::bits(336.0));return;}
  if(frame()==120){effect_at(10,{{255,0,255}},crt_sse2::bits(96.0),crt_sse2::bits(428.0));effect_at(10,{{255,0,255}},crt_sse2::bits(288.0),crt_sse2::bits(428.0));return;}
  if(signed_frame()<160)return;
- if(signedRemainder(frame(),120)==0){s.projectiles.sounds.raise(SoundCue::Switch);++integer(0);if(integer(0)==4){integer(0)=0;integer(1)-=2;integer(3)-=2;s.boss_allocation.opacity=0;s.protection.immunity=1;}else if(integer(0)==3){s.boss_allocation.opacity=255;s.protection.immunity=0;}}
+ if(signedRemainder(frame(),120)==0){s.projectiles.sounds.raise(SoundCue::Switch);++integer(0);if(integer(0)==4){integer(0)=0;integer(1)-=2;integer(3)-=2;s.boss.actor.opacity=0;s.boss.clock.immunity=1;}else if(integer(0)==3){s.boss.actor.opacity=255;s.boss.clock.immunity=0;}}
  --integer(2);if(integer(2)==0){integer(2)=integer(1);
   for(unsigned lane=0;lane<3;++lane){auto value=rnd(1200.0);auto position=m.store(m.add(m.mul(value,m.constant(0.01)),m.constant(-8.0)));while(ge(m.constant(lane==1?392.0:456.0),m.load(position))){
    const auto slot=allocate(21,0,lane==0?std::array<std::uint32_t,3>{{0,0,255}}:lane==1?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}});

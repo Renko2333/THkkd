@@ -78,8 +78,8 @@ inline void move(BackgroundMesh& mesh, unsigned precision) {
 }
 
 inline bool background_mesh_presentation_enabled(std::uint32_t enabled, std::uint32_t stage, std::uint32_t part,
-                                                 std::uint32_t subphase, std::uint32_t boss_state) {
-    return enabled != 0 && boss_state != 2 &&
+                                                 std::uint32_t subphase, bool casting) {
+    return enabled != 0 && !casting &&
            (stage == 4 || stage == 5 || (stage == 6 && (signedWord(part) > 1 || signedWord(subphase) > 3)));
 }
 inline void advanceBackgroundMeshes(BackgroundMeshPool& pool, std::uint32_t scene, unsigned precision) {

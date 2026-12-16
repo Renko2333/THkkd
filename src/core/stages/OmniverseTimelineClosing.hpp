@@ -4,7 +4,7 @@
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::closing(){
  if(t().subphase==2){
-  if(frame()==1){if(s.boss_phase.result==0)t().subphase=3;s.boss_allocation.opacity=255;s.protection.immunity=0;
+  if(frame()==1){if(s.boss.attack.result==0)t().subphase=3;s.boss.actor.opacity=255;s.boss.clock.immunity=0;
    if(enemy().kind-10u==7&&character()==1){enemy_at(integer(0)).behavior = 0;enemy_at(integer(0)).contactDisabled = 1;enemy_at(integer(0)).animation = 0;}}
   else if(frame()==32){if(enemy().kind-10u==7){if(character()==0)effect_at(1,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(80.0));else if(character()==1&&enemy_at(integer(0)).active==1){enemy_at(integer(0)).hp = 0;enemy_at(integer(0)).drops = 0;enemy_at(integer(0)).active = 0;const auto y=enemy_at(integer(0)).position.y,x=enemy_at(integer(0)).position.x;effect_at(1,{{0,0,0}},x,y);}}actions.retireBoss(0);}
   else if(frame()==256)s.ending.fade=1;

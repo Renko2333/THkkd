@@ -9,7 +9,7 @@ inline void Engine::part0(){
 }
 inline void Engine::part1(){
  if(t().subphase==0){begin(1,4,50.0);return;}if(t().subphase!=1)return;
- if(frame()==0){actions.beginAttack(60,36000,spells::MotherAndDaughter);s.protection.graceSeconds=5;return;}
+ if(frame()==0){actions.beginAttack(60,36000,spells::MotherAndDaughter);s.boss.clock.graceSeconds=5;return;}
  if(frame()==60){effect(12,{{255,255,255}});real(0)=crt_sse2::bits(0.5);real(1)=crt_sse2::bits(0.016);real(2)=crt_sse2::bits(0.03);real(3)=0x3ff0000000000000ull;real(4)=crt_sse2::bits(150.0);integer(0)=5;integer(1)=255;integer(2)=0;integer(3)=5;integer(4)=55;return;}
  if(signed_frame()<100)return;
  if(frame()==100){enemy().behavior = 140;enemy().parameters.values[0] = 0;}

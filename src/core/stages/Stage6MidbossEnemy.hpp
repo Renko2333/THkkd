@@ -1,5 +1,7 @@
 // 原敌106..108；对象读写与随机调用依原顺序执行。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
@@ -8,11 +10,10 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyDamage.hpp"
-#include "core/entities/BossAllocationContext.hpp"
 #include "simulation/BattleInput.hpp"
 #include "core/shared/CircleCollision.hpp"
 namespace kaikeidou {
-inline void update_stage6_midboss_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,StageState& p,BossAllocationContext& allocation,EnemyDamageContext& damage,bool focused,Random& random,RandomPrecision precision){
+inline void update_stage6_midboss_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,StageState& p,BossActor& allocation,BossClock& damage,bool focused,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};const auto real=[](std::uint64_t v){return crt_sse2::real(v);};
  static constexpr std::array<std::array<std::uint32_t,3>,12> colors{{{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}},{{0,0,255}},{{128,0,255}},{{255,0,255}}}};
  if(behavior==106||behavior==107){const auto sine=trig::sine(e.parameters.values[0]);const auto first=m.store(m.add(m.mul(sine,m.constant(behavior==106?130.0:150.0)),m.constant(192.0)));if(behavior==107)e.position.x = first;const auto second=trig::sine(e.parameters.values[2]);if(behavior==106)put(e.position.x,m.add(m.mul(second,m.constant(50.0)),m.load(first)));else put(e.position.y,m.add(m.mul(second,m.constant(40.0)),m.constant(70.0)));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),q(e.parameters.values[1])));put(e.parameters.values[2],m.add(q(e.parameters.values[2]),q(e.parameters.values[3])));if(real(e.parameters.values[1])<real(crt_sse2::bits(behavior==106?0.0112:0.009)))put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(2e-05)));if(real(e.parameters.values[3])<real(crt_sse2::bits(behavior==106?0.007:0.005)))put(e.parameters.values[3],m.add(q(e.parameters.values[3]),m.constant(2e-05)));

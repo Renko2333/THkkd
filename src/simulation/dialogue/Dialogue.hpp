@@ -1,9 +1,10 @@
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleInput.hpp"
 #include "simulation/dialogue/Animation.hpp"
 #include "simulation/dialogue/Scenes.hpp"
-#include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 #include "core/player/ItemPool.hpp"
@@ -113,7 +114,7 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
     return true;
 }
 
-inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, BossAllocationContext& allocation,
+inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, BossActor& allocation,
                    ProjectilePools& projectiles, const PlayerState& player, BattleActions& actions,
                    unsigned precision, StageState& parameters, ItemPool& items, Random& random) {
     using crt_sse2::bits;

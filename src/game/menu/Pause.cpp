@@ -83,10 +83,10 @@ void GameSession::draw_pause() {
 }
 
 void GameSession::count_attempt() {
-    if (host_.isolated || world_.stage.boss_state != 2) return;
+    if (host_.isolated || !world_.boss.attack.casting()) return;
     const auto& run = tape_.run;
     const unsigned pilot = run.character * 3 + run.weapon;
-    const auto spell = world_.boss_phase.spell_index;
+    const auto spell = world_.boss.attack.spell;
     ++world_.savedata.spellHistory[pilot][spell-1].attempts;
     host_.saveProgress();
 }

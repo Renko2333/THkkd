@@ -1,3 +1,4 @@
+#include "simulation/stages/StageState.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/session/Session.hpp"
 #include "game/training/Training.hpp"
@@ -103,7 +104,6 @@ void capture(Run& run, Entry& entry) {
     auto& target = *clean;
     target.stage = source.stage;
     target.stage.flash = 255;
-    target.stage.hit_flag = 0;
     target.ex_vectors = source.ex_vectors;
     target.orbits = source.orbits;
     target.background = source.background;
@@ -117,16 +117,18 @@ void capture(Run& run, Entry& entry) {
         const auto& bubble = source.projectiles.secondary[i];
         if (bubble.active == 1 && bubble.phase != UINT32_MAX) target.projectiles.secondary[i] = bubble;
     }
-    target.boss_allocation = source.boss_allocation;
-    if (source.boss_allocation.active) {
-        target.boss_phase = source.boss_phase;
-        target.boss_phase.result = target.boss_phase.result_timer = target.boss_phase.bomb_flag = 0;
-        target.boss_presentation = source.boss_presentation;
-        target.protection = source.protection;
-        if (source.stage.boss_state != 2) {
-            target.boss_presentation.portraitVisible = 0;
-            target.boss_presentation.spell_panel_reals = {};
-            target.boss_phase.bonus = 0;
+    target.boss.actor = source.boss.actor;
+    target.boss.attack.kind=source.boss.attack.kind;
+    if (source.boss.actor.active) {
+        target.boss.attack = source.boss.attack;
+        target.boss.attack.playerHit = 0;
+        target.boss.attack.result = target.boss.attack.resultTicks = target.boss.attack.usedBomb = 0;
+        target.boss.animation = source.boss.animation;
+        target.boss.clock = source.boss.clock;
+        if (!source.boss.attack.casting()) {
+            target.boss.animation.portraitVisible = 0;
+            target.boss.animation.panel = {};
+            target.boss.attack.bonus = 0;
         }
     }
     entry.media = run.session.host().position();
@@ -280,7 +282,7 @@ void check(Route& route, const Bytes& bytes) {
                     p.lives == spec.lives && p.bombs == spec.bombs && p.power == spec.power &&
                     p.oxygen == spec.oxygen && p.hydrogen == spec.hydrogen,
                 "wrong initial resources");
-        require(!world.shake.active && !world.boss_phase.result_timer && !p.clearTicks && !p.clearBonus && !p.score,
+        require(!world.shake.active && !world.boss.attack.resultTicks && !p.clearTicks && !p.clearBonus && !p.score,
                 "previous reward");
         for (const auto& item : world.items.items)
             if (item.active) require(false, "previous drop");
@@ -312,7 +314,7 @@ void check(Route& route, const Bytes& bytes) {
         bool entered = false;
         const auto frames = expected.number || bubble ? 1300 : 120;
         for (int frame = 0; frame < frames; ++frame) {
-            if ((bubble || frame >= 120) && stage.boss_state == 2) break;
+            if ((bubble || frame >= 120) && world.boss.attack.casting()) break;
             if (bubble) {
                 for (const auto& circle : world.projectiles.secondary)
                     if (circle.active == 1 && !circle.phase && circle.targetRadius) {
@@ -326,11 +328,11 @@ void check(Route& route, const Bytes& bytes) {
             if (!ok || world.menu.outer_scene != 100 || stage.scene)
                 require(false, "cannot play at step " + std::to_string(world.replay.cursor) + " scene " +
                                    std::to_string(stage.scene) + " challenge " + std::to_string(spec.challenge));
-            if (frame == 0) require(!world.boss_phase.result_timer, "inherited spell result");
+            if (frame == 0) require(!world.boss.attack.resultTicks, "inherited spell result");
         }
-        if (bubble) require(entered && stage.boss_state == 2, "bubble did not trigger spell");
+        if (bubble) require(entered && world.boss.attack.casting(), "bubble did not trigger spell");
         if (expected.number)
-            require(stage.boss_state == 2 && world.boss_phase.spell_index == expected.number,
+            require(world.boss.attack.casting() && world.boss.attack.spell == expected.number,
                     "selected spell differs from active spell");
         keys[1] = 1;
         require(session.step() && session.can_retry(), "pause failed");

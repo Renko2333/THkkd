@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/OmniverseTimelineEngine.hpp"
@@ -15,10 +16,10 @@ inline void Engine::part7_reimu(){
  enemy().behavior = 0;enemy().position.x = crt_sse2::bits(999999.0);enemy().position.y = crt_sse2::bits(-999999.0);
 }
 inline void Engine::part7_marisa(){
- if(frame()==0){actions.beginAttack(60,0,spells::LifeAndDeath);s.boss_phase.spell_overlay=0;integer(1)=0;integer(2)=41;integer(3)=1;}
+ if(frame()==0){actions.beginAttack(60,0,spells::LifeAndDeath);s.boss.attack.ringPhase=0;integer(1)=0;integer(2)=41;integer(3)=1;}
  else if(frame()==100)effect_at(10,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));
  else if(frame()==140){effect_at(14,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=allocate(30,0,{{255,255,255}},0,1);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(140.0);b.behavior = 224;b.clearProtected = 1;b.angle = 0x3ff0000000000000ull;}}
  else if(frame()==300)effect_at(10,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));
- if(signed_frame()<200||signedWord(integer(2))<1)return;--integer(2);if(integer(2)==40)effect_at(10,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));else if(integer(2)==0){effect_at(14,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=static_cast<std::uint32_t>(actions.spawnBoss(7));auto& e=enemy_at(slot);e.behavior = 144;e.position.x = crt_sse2::bits(192.0);e.position.y = crt_sse2::bits(140.0);e.maxHp = 50;e.hp = 50;e.parameters.counters[0] = 38;e.parameters.counters[1] = 0;integer(0)=slot;s.stage.boss_state=2;s.boss_phase.boss_index=0;}
+ if(signed_frame()<200||signedWord(integer(2))<1)return;--integer(2);if(integer(2)==40)effect_at(10,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));else if(integer(2)==0){effect_at(14,{{0,0,0}},crt_sse2::bits(192.0),crt_sse2::bits(140.0));const auto slot=static_cast<std::uint32_t>(actions.spawnBoss(7));auto& e=enemy_at(slot);e.behavior = 144;e.position.x = crt_sse2::bits(192.0);e.position.y = crt_sse2::bits(140.0);e.maxHp = 50;e.hp = 50;e.parameters.counters[0] = 38;e.parameters.counters[1] = 0;integer(0)=slot;s.boss.attack.kind=AttackKind::Spell;s.boss.attack.enemyIndex=0;}
 }
 }

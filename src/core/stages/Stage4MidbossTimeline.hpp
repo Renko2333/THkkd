@@ -1,5 +1,7 @@
 // 原6772F0..677863，入口缓存Boss槽，服务后按原地址重新读取阶段字段。
 #pragma once
+#include "simulation/stages/StageState.hpp"
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -8,13 +10,11 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossAllocationContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void stage4_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossAllocationContext& allocation,
+inline void stage4_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossAttack& phase,BossActor& allocation,
  const std::uint32_t& character,BattleActions& actions,unsigned precision){
- const PreciseMath m{precision};auto boss=phase.boss_index;
+ const PreciseMath m{precision};auto boss=phase.enemyIndex;
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  const auto put=[&](std::uint64_t& o,binary_float::Number value){o = m.store(value);};
  const auto change=[&](std::uint64_t& o,double c,bool subtract){const auto a=m.load(o);put(o,subtract?m.sub(a,m.constant(c)):m.add(a,m.constant(c)));};

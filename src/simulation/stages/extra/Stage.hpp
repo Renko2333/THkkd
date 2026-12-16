@@ -20,23 +20,23 @@ inline void stepExtra(BattleWorld& world, BattleActions& actions) {
         ex_first_segment(stage, world.enemies, world.projectiles, random, battlePrecision, actions, input);
         break;
     case 1:
-        ex_midboss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase, random,
+        ex_midboss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack, random,
                            battlePrecision, actions);
         break;
     case 2: ex_third_segment(stage, world.enemies, world.projectiles, random, battlePrecision); break;
     case 3:
         if (stage.subphase <= 8)
-            ex_boss_early_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase,
-                                  world.boss_allocation, world.protection, stage.character, random, battlePrecision,
+            ex_boss_early_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
+                                  world.boss.actor, world.boss.clock, stage.character, random, battlePrecision,
                                   actions, input);
         else if (stage.subphase <= 15)
-            ex_boss_middle_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase,
-                                   world.boss_allocation, world.protection, stage.character, random,
+            ex_boss_middle_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
+                                   world.boss.actor, world.boss.clock, stage.character, random,
                                    battlePrecision, actions, world.ex_vectors);
         else
-            ex_boss_late_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase,
-                                 world.boss_allocation, world.protection, stage.character, random, battlePrecision,
-                                 actions, world.items, world.boss_presentation, world.background, world.shake,
+            ex_boss_late_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
+                                 world.boss.actor, world.boss.clock, stage.character, random, battlePrecision,
+                                 actions, world.items, world.boss.animation, world.background, world.shake,
                                  world.ending, input);
         break;
     }

@@ -15,12 +15,12 @@ inline void stepStage1(BattleWorld& world, BattleActions& actions) {
     switch (stage.part) {
     case 0: stage1_first_segment(stage, world.enemies, actions, battleBits); break;
     case 1:
-        stage1_second_segment(stage, world.enemies, world.projectiles, world.effects, world.boss_phase, random,
+        stage1_second_segment(stage, world.enemies, world.projectiles, world.effects, world.boss.attack, random,
                               battlePrecision, actions);
         break;
     case 2: stage1_third_segment(stage, world.enemies, actions, battleBits); break;
     case 3:
-        stage1_boss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase,
+        stage1_boss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
                             random, battlePrecision, actions);
         break;
     }

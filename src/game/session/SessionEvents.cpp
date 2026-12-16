@@ -14,7 +14,7 @@ void GameHost::advanceMusic() {
 }
 void GameHost::recordSpell(bool timeout, bool captured) {
     world_.savedata.finishSpell(world_.stage.character * 3 + world_.options_context.weapon,
-                                world_.boss_phase.spell_index, captured, timeout, world_.replay.mode != 0);
+                                world_.boss.attack.spell, captured, timeout, world_.replay.mode != 0);
     saveProgress();
 }
 

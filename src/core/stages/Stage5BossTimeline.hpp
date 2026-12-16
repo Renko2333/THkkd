@@ -1,5 +1,6 @@
 // 原66F640..674F14十四阶段；保留入口Boss槽、区域接触与原副弹落点。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/BattleActions.hpp"
@@ -13,19 +14,16 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "simulation/background/State.hpp"
-#include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossAllocationContext.hpp"
-#include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 namespace kaikeidou {
 inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
- const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,
- BossPresentationContext& presentation,EnemyDamageContext& protection,BackgroundState& background,Random& random,
+ const PlayerState& player,BossAttack& phase,BossActor& allocation,
+ BossAnimation& presentation,BossClock& protection,BackgroundState& background,Random& random,
  RandomPrecision precision,BattleActions& actions){
- using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.boss_index;const auto route=stage.subphase;
+ using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.enemyIndex;const auto route=stage.subphase;
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,Number n){off = m.store(n);};
  const auto real_slot=[&](unsigned i)->std::uint64_t&{return stage.reals[i];};
@@ -141,7 +139,7 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
      else if(!gt(m.sub(m.load(real_slot(2)),m.constant(angle::halfPi)),m.load(real_slot(0))))slow();
      for(unsigned i=0;i<8;++i){auto& item=projectiles.secondary[i];const auto angle=m.store(m.add(m.load(item.values[0]),m.load(real_slot(0))));if(state==0){auto sine=trig::sine(angle);item.position.y = m.store(m.add(m.mul(sine,m.constant(150.0)),m.constant(224.0)));}else{auto cosine=trig::cosine(angle);item.position.x = m.store(m.add(m.mul(cosine,m.constant(150.0)),m.constant(192.0)));}}
     }else if(state==2){real_slot(0)=m.store(m.sub(m.load(real_slot(0)),m.load(real_slot(1))));if(gt(m.load(real_slot(3)),m.load(real_slot(1))))real_slot(1)=m.store(m.add(m.load(real_slot(1)),m.constant(0.0003)));real_slot(4)=m.store(m.sub(m.load(real_slot(4)),m.load(real_slot(7))));real_slot(5)=m.store(m.sub(m.load(real_slot(5)),m.load(real_slot(6))));auto negative=m.load(real_slot(2));negative.negative=!negative.negative;
-     if(!lt(negative,m.load(real_slot(0)))){stage.integers[0]=3;real_slot(0)=0;real_slot(1)=0;real_slot(3)=real({{c(0.025),c(0.025),c(0.027),c(0.031),0,0}});bg[10]=0x3ff0000000000000ull;bg[11]=0;bg[12]=0;projectiles.sounds.raise(SoundCue::Bubble);enemy().position.x = c(192.0);enemy().position.y = c(224.0);enemy().animation = 4;enemy().animationTicks = 0;enemy().animationFrame = 0;presentation.spell_ring_reals[0]=c(192.0);presentation.spell_ring_reals[1]=c(-70.0);allocation.opacity=0;central_init(false);}
+     if(!lt(negative,m.load(real_slot(0)))){stage.integers[0]=3;real_slot(0)=0;real_slot(1)=0;real_slot(3)=real({{c(0.025),c(0.025),c(0.027),c(0.031),0,0}});bg[10]=0x3ff0000000000000ull;bg[11]=0;bg[12]=0;projectiles.sounds.raise(SoundCue::Bubble);enemy().position.x = c(192.0);enemy().position.y = c(224.0);enemy().animation = 4;enemy().animationTicks = 0;enemy().animationFrame = 0;presentation.ring.x=c(192.0);presentation.ring.y=c(-70.0);allocation.opacity=0;central_init(false);}
      else if(!lt(m.add(negative,m.constant(angle::halfPi)),m.load(real_slot(0))))slow();
      for(unsigned i=0;i<8;++i){auto& item=projectiles.secondary[i];auto angle=m.store(m.add(m.div(m.load(real_slot(0)),m.constant(2.0)),m.load(item.values[0])));auto cosine=trig::cosine(angle);item.position.x = m.store(m.add(m.mul(cosine,m.load(real_slot(4))),m.constant(192.0)));angle=m.store(m.add(m.load(item.values[0]),m.load(real_slot(0))));auto sine=trig::sine(angle);item.position.y = m.store(m.add(m.mul(sine,m.load(real_slot(4))),m.constant(224.0)));item.radius = real_slot(5);}
     }else if(state==3){real_slot(0)=m.store(m.add(m.load(real_slot(0)),m.load(real_slot(1))));if(gt(m.load(real_slot(3)),m.load(real_slot(1))))real_slot(1)=m.store(m.add(m.load(real_slot(1)),m.constant(0.0003)));else{if(gt(m.constant(150.0),m.load(real_slot(4))))real_slot(4)=m.store(m.add(m.load(real_slot(4)),m.constant(0.11)));if(gt(m.constant(48.0),m.load(real_slot(5))))real_slot(5)=m.store(m.add(m.load(real_slot(5)),m.constant(0.025)));}

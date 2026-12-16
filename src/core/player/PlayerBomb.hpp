@@ -1,12 +1,12 @@
 // 完整65e330/65d7b0炸弹更新和65d470初始化，原屏震、速度及屏内筛选依赖同序执行。
 #pragma once
+#include "simulation/boss/BossState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerBombPool.hpp"
 #include "simulation/BattleInput.hpp"
-#include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/shared/EffectUpdate.hpp"
 #include "core/player/OptionsMotion.hpp"
@@ -29,7 +29,7 @@ inline bool player_bomb_enemy_visible(const Enemy& enemy) {
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
 inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, const OptionsContext& loadout,
-                                   BossPhaseContext& boss, EffectShake& shake, unsigned precision) {
+                                   BossAttack& boss, EffectShake& shake, unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
     player.bombs = player.bombs - 1u;
@@ -37,7 +37,7 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     player.bombTicks = player_bomb_durations.at(loadout.character * 3u + loadout.weapon);
     player.bombCaption.x = crt_sse2::bits(-384.);
     player.bombCaption.y = crt_sse2::bits(128.);
-    boss.bomb_flag = 1;
+    boss.usedBomb = 1;
     const auto selector = loadout.character * 10u + loadout.weapon;
     const auto at_player = [&]() {
         b.position.x = options_detail::stored_bits(player.position.x);
@@ -91,8 +91,8 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     }
 }
 inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool locked, std::uint8_t& tint,
-                                const OptionsContext& loadout, BossPhaseContext& boss,
-                                const EnemyDamageContext& damage, const EnemyPool& enemies, EffectShake& shake,
+                                const OptionsContext& loadout, BossAttack& boss,
+                                const BossClock& damage, const EnemyPool& enemies, EffectShake& shake,
                                 Random& random, BattleInput& input, unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
@@ -103,7 +103,7 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             initialize_player_bomb(player, pool, loadout, boss, shake, precision);
     }
     if (player.bombTicks == 0) return;
-    if (signedWord(damage.duration - damage.secondsRemaining) > signedWord(damage.graceSeconds)) boss.bomb_flag = 1;
+    if (signedWord(damage.duration - damage.secondsRemaining) > signedWord(damage.graceSeconds)) boss.usedBomb = 1;
     if (signedWord(player.bombTicks) < 30)
         player.bombCaption.x =
             easeToward(player.bombCaption.x, crt_sse2::bits(-384.), crt_sse2::bits(20.), precision);

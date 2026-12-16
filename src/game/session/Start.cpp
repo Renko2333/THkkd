@@ -16,16 +16,6 @@ constexpr std::array<std::uint64_t, 9> shotFallbackY{
     0xe4f4b8a1fbb7e4b4ull,
     0xccb1b8a1fbb7ccb1ull};
 
-void resetBoss(GameState& world) {
-    world.boss_allocation = {};
-    auto& phase = world.boss_phase;
-    phase = {};
-    world.stage.hit_flag = 0;
-    world.boss_presentation = {};
-    world.protection = {};
-    world.stage.boss_state = 0;
-}
-
 void resetObjects(GameState& world) {
     world.random = Random(0);
     world.enemies.reset();
@@ -50,7 +40,7 @@ void resetObjects(GameState& world) {
     world.stage.bossHpMultiplier = 1;
     world.background.integers.fill(0);
     world.background.reals.fill(0);
-    resetBoss(world);
+    world.boss = {};
 }
 
 void configurePlayer(GameState& world) {
@@ -75,7 +65,7 @@ void configurePlayer(GameState& world) {
     } else if (life.difficulty == 5) {
         player.power = 400;
         const auto challenge = life.part;
-        world.boss_phase.spell_index = spells::challenge(challenge, pilot).number;
+        world.boss.attack.spell = spells::challenge(challenge, pilot).number;
     } else {
         player.lives = player.bombs = 2;
         player.power = 200;

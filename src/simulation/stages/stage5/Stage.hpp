@@ -18,16 +18,16 @@ inline void stepStage5(BattleWorld& world, BattleActions& actions) {
                              battlePrecision, actions);
         break;
     case 1:
-        stage5_midboss_segment(stage, world.enemies, world.projectiles, world.effects, world.boss_phase,
-                               world.boss_allocation, world.boss_presentation, world.background, actions,
+        stage5_midboss_segment(stage, world.enemies, world.projectiles, world.effects, world.boss.attack,
+                               world.boss.actor, world.boss.animation, world.background, actions,
                                battleBits);
         break;
     case 2:
         stage5_third_segment(stage, world.enemies, world.projectiles, world.background, random, battlePrecision);
         break;
     case 3:
-        stage5_boss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase,
-                            world.boss_allocation, world.boss_presentation, world.protection, world.background,
+        stage5_boss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
+                            world.boss.actor, world.boss.animation, world.boss.clock, world.background,
                             random, battlePrecision, actions);
         break;
     }

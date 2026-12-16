@@ -397,12 +397,6 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     const auto approach = [&](std::uint64_t& o, std::uint64_t target, std::uint64_t divisor) {
         o = easeAllowZero(o, target, divisor, m.precision);
     };
-    if (behavior == EnemyBehavior::ApproachWithDamping) {
-        approach(enemy.position.x, enemy.parameters.values[0], enemy.parameters.values[2]);
-        approach(enemy.position.y, enemy.parameters.values[1], enemy.parameters.values[2]);
-        approach(enemy.parameters.values[2], fp::bits(20.0), fp::bits(30.0));
-        return;
-    }
     if (behavior == EnemyBehavior::SwingAroundCenter) {
         const auto first = trig::cosine(enemy.parameters.values[0]);
         const auto x_angle = m.store(m.add(m.mul(first, m.constant(1.5)), m.constant(-angle::halfPi)));

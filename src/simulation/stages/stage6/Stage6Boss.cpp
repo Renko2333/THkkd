@@ -85,9 +85,7 @@ struct Boss final : BossScript {
             b.clearProtected = 1;
         };
         if (stage.frame == 1) {
-            enemy().behavior = EnemyBehavior::ApproachCenter;
-            enemy().parameters.values[0] = fp::bits(192.0);
-            enemy().parameters.values[1] = math.store(math.integer(pick({{100, 100, 100, 224, 0, 0}})));
+            enemy().approach({fp::bits(192.0), math.store(math.integer(pick({{100, 100, 100, 224, 0, 0}})))});
         } else if (stage.frame == 81) {
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = math.store(math.integer(pick({{100, 100, 100, 224, 0, 0}})));
@@ -243,11 +241,7 @@ struct Boss final : BossScript {
 
     void birth() {
         if (stage.frame == 1) {
-            enemy().behavior = EnemyBehavior::ApproachPoint;
-            enemy().parameters.values[0] = fp::bits(192.0);
-            enemy().parameters.values[1] = fp::bits(120.0);
-            enemy().parameters.values[2] = fp::bits(40.0);
-            enemy().parameters.values[3] = fp::bits(40.0);
+            enemy().approach({fp::bits(192.0), fp::bits(120.0)}, {fp::bits(40.0), fp::bits(40.0)});
         } else if (stage.frame == 100) {
             actions.beginAttack(60, stage.bossHpMultiplier * 13000u, spells::Birth(stage.difficulty));
             stage.integers[0] = pick({{16, 14, 12, 10, 0, 0}});
@@ -1023,9 +1017,7 @@ struct Boss final : BossScript {
 
     void transition() {
         if (stage.frame == 1) {
-            enemy().behavior = EnemyBehavior::ApproachCenter;
-            enemy().parameters.values[0] = fp::bits(192.0);
-            enemy().parameters.values[1] = math.store(math.integer(byPilot({{224, 224, 80}})));
+            enemy().approach({fp::bits(192.0), math.store(math.integer(byPilot({{224, 224, 80}})))});
             stage.enter(Stage6Attack::PilotSpell);
         }
     }
@@ -1036,10 +1028,7 @@ struct Boss final : BossScript {
         if (stage.frame == 0)
             world.boss.clock.immunity = 2;
         else if (stage.frame == 60) {
-            enemy().behavior = EnemyBehavior::ApproachWithDamping;
-            enemy().parameters.values[0] = fp::bits(192.0);
-            enemy().parameters.values[1] = fp::bits(160.0);
-            enemy().parameters.values[2] = fp::bits(210.0);
+            enemy().approachDamped({fp::bits(192.0), fp::bits(160.0)}, fp::bits(210.0));
         } else if (stage.frame == 160) {
             circle.active = 1;
             projectiles.sounds.raise(SoundCue::Bubble);

@@ -29,10 +29,7 @@ struct Boss final : BossScript {
     }
 
     void move(double x, double y, double divisor) {
-        enemy().behavior = EnemyBehavior::ApproachWithDamping;
-        enemy().parameters.values[0] = fp::bits(x);
-        enemy().parameters.values[1] = fp::bits(y);
-        enemy().parameters.values[2] = fp::bits(divisor);
+        enemy().approachDamped({fp::bits(x), fp::bits(y)}, fp::bits(divisor));
     }
 
     Number aim() {
@@ -142,14 +139,14 @@ struct Boss final : BossScript {
                 move(192.0, 80.0, 210.0);
                 actions.beginBossEffect();
             } else {
-                enemy().behavior = EnemyBehavior::ApproachWithDamping;
+                enemy().behavior = EnemyBehavior::DampedApproach;
                 auto cosine = trig::cosine(fp::bits(swing ? -0.07079632679490011 : -angle::halfPi));
-                enemy().parameters.values[0] =
+                enemy().motion().targetX =
                     math.store(math.add(math.mul(cosine, math.constant(160.0)), math.constant(192.0)));
                 auto sine = trig::sine(fp::bits(swing ? -0.07079632679490011 : -angle::halfPi));
-                enemy().parameters.values[1] = math.store(
+                enemy().motion().targetY = math.store(
                     math.add(math.mul(sine, math.constant(160.0)), math.constant(swing ? 180.0 : 224.0)));
-                enemy().parameters.values[2] = fp::bits(60.0);
+                enemy().motion().divisorX = fp::bits(60.0);
             }
         } else if (stage.frame == pattern.start - 39u) {
             actions.beginAttack(pattern.duration, stage.bossHpMultiplier * pattern.hp);
@@ -265,20 +262,18 @@ struct Boss final : BossScript {
     void seasonalDanceBubble() {
         prepareBubble();
         if (stage.frame == 1) {
-            enemy().behavior = EnemyBehavior::ApproachWithDamping;
+            enemy().behavior = EnemyBehavior::DampedApproach;
             auto cosine = trig::cosine(fp::bits(-angle::halfPi));
             const auto x = math.store(math.add(math.mul(cosine, math.constant(56.0)), math.constant(192.0)));
             cosine = trig::cosine(fp::bits(-3.6651914291881007));
             const auto x2 = math.store(math.sub(math.load(x), math.mul(cosine, math.constant(-32.0))));
-            enemy().parameters.values[0] =
-                rankedBits({{fp::bits(192.0), fp::bits(192.0), x2, fp::bits(192.0), 0, 0}});
+            enemy().motion().targetX = rankedBits({{fp::bits(192.0), fp::bits(192.0), x2, fp::bits(192.0), 0, 0}});
             auto sine = trig::sine(fp::bits(-angle::halfPi));
             const auto y = math.store(math.add(math.mul(sine, math.constant(56.0)), math.constant(112.0)));
             sine = trig::sine(fp::bits(-3.6651914291881007));
             const auto y2 = math.store(math.sub(math.load(y), math.mul(sine, math.constant(-32.0))));
-            enemy().parameters.values[1] =
-                rankedBits({{fp::bits(100.0), fp::bits(44.0), y2, fp::bits(100.0), 0, 0}});
-            enemy().parameters.values[2] = fp::bits(210.0);
+            enemy().motion().targetY = rankedBits({{fp::bits(100.0), fp::bits(44.0), y2, fp::bits(100.0), 0, 0}});
+            enemy().motion().divisorX = fp::bits(210.0);
             world.boss.clock.immunity = 2;
         }
 
@@ -293,9 +288,9 @@ struct Boss final : BossScript {
                            0.3);
                 break;
             case 2: {
-                const auto& target = enemy().parameters.values;
-                const auto y = math.store(math.add(math.load(target[1]), math.constant(208.0)));
-                showBubble({target[0], y}, fp::bits(64.0), BubbleBehavior::Boss, 1.0, 0.6, 0.6);
+                const auto target = enemy().motion();
+                const auto y = math.store(math.add(math.load(target.targetY), math.constant(208.0)));
+                showBubble({target.targetX, y}, fp::bits(64.0), BubbleBehavior::Boss, 1.0, 0.6, 0.6);
                 break;
             }
             default:

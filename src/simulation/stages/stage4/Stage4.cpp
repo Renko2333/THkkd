@@ -201,13 +201,8 @@ struct Waves final : StageScript {
                 stage.integers[21] = selectPilot<std::uint32_t>(stage.loadout.character, {{255, 64, 64}});
                 stage.integers[22] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 64, 255}});
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(4));
-                enemy().behavior = EnemyBehavior::ApproachPoint;
-                enemy().position.x = fp::bits(192.0);
-                enemy().position.y = fp::bits(488.0);
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = fp::bits(80.0);
-                enemy().parameters.values[2] = fp::bits(100.0);
-                enemy().parameters.values[3] = fp::bits(100.0);
+                enemy().position = {fp::bits(192.0), fp::bits(488.0)};
+                enemy().approach({fp::bits(192.0), fp::bits(80.0)}, {fp::bits(100.0), fp::bits(100.0)});
                 world.boss.actor.opacity = 0;
             } else if (stage.frame == 190)
                 actions.beginBossEffect();
@@ -243,11 +238,7 @@ struct Waves final : StageScript {
             break;
         case Stage4Midboss::Retreat:
             if (stage.frame == 1) {
-                enemy().behavior = EnemyBehavior::ApproachPoint;
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = 0;
-                enemy().parameters.values[2] = fp::bits(100.0);
-                enemy().parameters.values[3] = fp::bits(100.0);
+                enemy().approach({fp::bits(192.0), 0}, {fp::bits(100.0), fp::bits(100.0)});
                 world.boss.actor.opacity = 255;
             } else if (stage.frame == 160)
                 actions.retireBoss(2);

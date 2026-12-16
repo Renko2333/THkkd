@@ -11,11 +11,7 @@
 namespace kaikeidou::stages {
 void ExtraBoss::surpriseGarden() {
     if (stage.frame == 1) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
-        enemy().parameters.values[0] = fp::bits(192.0);
-        enemy().parameters.values[1] = fp::bits(90.0);
-        enemy().parameters.values[2] = fp::bits(30.0);
-        enemy().parameters.values[3] = fp::bits(30.0);
+        enemy().approach({fp::bits(192.0), fp::bits(90.0)}, {fp::bits(30.0), fp::bits(30.0)});
     } else if (stage.frame == 150) {
         actions.beginAttack(57, stage.bossHpMultiplier * 20000u, spells::SurpriseGarden);
         stage.integers[1] = 3;
@@ -183,11 +179,7 @@ void ExtraBoss::higherSelf() {
 
 void ExtraBoss::akashicRecord() {
     if (stage.frame == 1) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
-        enemy().parameters.values[0] = fp::bits(344.0);
-        enemy().parameters.values[1] = fp::bits(80.0);
-        enemy().parameters.values[2] = fp::bits(30.0);
-        enemy().parameters.values[3] = fp::bits(30.0);
+        enemy().approach({fp::bits(344.0), fp::bits(80.0)}, {fp::bits(30.0), fp::bits(30.0)});
     } else if (stage.frame == 150) {
         actions.beginAttack(60, stage.bossHpMultiplier * 20000u, spells::AkashicRecord);
     } else if (stage.frame == 210) {

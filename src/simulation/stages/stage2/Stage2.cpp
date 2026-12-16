@@ -125,9 +125,7 @@ struct Waves final : StageScript {
             if (stage.frame == 32) {
                 const auto hp = pick({{12000, 12000, 11500, 11500, 0, 0}});
                 actions.beginAttack(40, hp, spells::MagneticWhirlpool(stage.difficulty));
-                enemy().behavior = EnemyBehavior::ApproachCenter;
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = fp::bits(92.0);
+                enemy().approach({fp::bits(192.0), fp::bits(92.0)});
                 stage.integers[0] = 0;
                 stage.integers[1] = pick({{100, 80, 60, 50, 0, 0}});
                 stage.integers[2] = pick({{9, 10, 11, 12, 0, 0}});
@@ -192,12 +190,9 @@ struct Waves final : StageScript {
         case Stage2Midboss::Retreat:
             if (stage.frame == 32) {
                 const auto x = fp::real(enemy().position.x);
-                enemy().parameters.values[0] = x < 192. ? fp::bits(-100.0) : fp::bits(484.0);
-                enemy().parameters.values[1] = fp::bits(-160.0);
-                enemy().parameters.values[2] = fp::bits(45.0);
-                enemy().parameters.values[3] = fp::bits(35.0);
+                enemy().approach({x < 192. ? fp::bits(-100.0) : fp::bits(484.0), fp::bits(-160.0)},
+                                 {fp::bits(45.0), fp::bits(35.0)});
                 enemy().age = 0;
-                enemy().behavior = EnemyBehavior::ApproachPoint;
             } else if (stage.frame == 114)
                 actions.retireBoss(2);
             else if (stage.frame == 128) {

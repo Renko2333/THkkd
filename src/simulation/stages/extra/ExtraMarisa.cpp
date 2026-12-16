@@ -66,11 +66,7 @@ void claimGridLines(ProjectilePools& pool, std::uint32_t column, std::uint32_t r
 
 void ExtraBoss::pandoraTurtle() {
     if (stage.frame == 1) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
-        enemy().parameters.values[0] = fp::bits(192.0);
-        enemy().parameters.values[1] = fp::bits(150.0);
-        enemy().parameters.values[2] = fp::bits(30.0);
-        enemy().parameters.values[3] = fp::bits(30.0);
+        enemy().approach({fp::bits(192.0), fp::bits(150.0)}, {fp::bits(30.0), fp::bits(30.0)});
     } else if (stage.frame == 150) {
         actions.beginAttack(61, 27000, spells::PandoraTurtle);
         stage.reals[0] = fp::bits(192.0);

@@ -698,16 +698,6 @@ inline void fire(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t playe
     }
 }
 }
-inline void approachCenter(Enemy& enemy) {
-
-    midbossMotion::ease(enemy.position.x, enemy.parameters.values[0], fp::bits(20.), battlePrecision);
-    midbossMotion::ease(enemy.position.y, enemy.parameters.values[1], fp::bits(20.), battlePrecision);
-}
-inline void approachPoint(Enemy& enemy) {
-
-    midbossMotion::ease(enemy.position.x, enemy.parameters.values[0], enemy.parameters.values[2], battlePrecision);
-    midbossMotion::ease(enemy.position.y, enemy.parameters.values[1], enemy.parameters.values[3], battlePrecision);
-}
 inline void midbossWander(BattleWorld& world, Enemy& enemy) {
     auto& projectiles = world.projectiles;
     const auto playerX = world.player.position.x;

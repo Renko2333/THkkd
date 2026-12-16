@@ -199,11 +199,8 @@ struct Waves final : StageScript {
         case Stage3Midboss::Entrance:
             if (stage.frame == 1) {
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(2));
-                enemy().behavior = EnemyBehavior::ApproachCenter;
-                enemy().position.x = fp::bits(414.0);
-                enemy().position.y = fp::bits(83.0);
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = fp::bits(140.0);
+                enemy().position = {fp::bits(414.0), fp::bits(83.0)};
+                enemy().approach({fp::bits(192.0), fp::bits(140.0)});
             } else if (stage.frame == 60)
                 actions.startDialogue(4);
             break;
@@ -227,10 +224,10 @@ struct Waves final : StageScript {
             break;
         case Stage3Midboss::BottomlessLadle:
             if (stage.frame == 1) {
-                enemy().behavior = EnemyBehavior::ApproachCenter;
+                enemy().behavior = EnemyBehavior::Approach;
                 enemy().parameters.counters[0] = 1;
-                enemy().parameters.values[0] = integer(enemy().parameters.counters[0] * 120u + 192u);
-                enemy().parameters.values[1] = fp::bits(120.0);
+                enemy().motion().targetX = integer(enemy().parameters.counters[0] * 120u + 192u);
+                enemy().motion().targetY = fp::bits(120.0);
             } else if (stage.frame == 140) {
                 effect(0, 255, 255);
 

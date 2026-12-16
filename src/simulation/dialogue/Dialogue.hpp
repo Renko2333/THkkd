@@ -22,11 +22,8 @@ inline const Position& projectile_position(const ProjectilePools& pool, std::uin
 }
 inline void initialize_boss_pose(Enemy& enemy, std::uint64_t x, std::uint64_t y, std::uint64_t target_x,
                                  std::uint64_t target_y) {
-    enemy.behavior = EnemyBehavior::ApproachCenter;
-    enemy.position.x = x;
-    enemy.position.y = y;
-    enemy.parameters.values[0] = target_x;
-    enemy.parameters.values[1] = target_y;
+    enemy.position = {x, y};
+    enemy.approach({target_x, target_y});
 }
 inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, StageState& parameters,
                                std::int32_t slot, unsigned source, std::uint32_t kind, std::uint64_t angle,
@@ -137,27 +134,25 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         const auto pose = entrance(line.event);
         e.behavior = behavior;
         e.position = {bits(pose.x), bits(pose.y)};
-        e.parameters.values[0] = bits(pose.targetX);
-        e.parameters.values[1] = bits(pose.targetY);
+        e.motion().target({bits(pose.targetX), bits(pose.targetY)});
         return e;
     };
     if (line.event == Event::Stage1) {
-        spawn(0, EnemyBehavior::ApproachCenter);
+        spawn(0, EnemyBehavior::Approach);
     } else if (line.event == Event::Stage2) {
         spawn(1, EnemyBehavior::SecondBossEntrance).parameters.counters[0] = 0;
     } else if (line.event == Event::Stage4) {
         auto& e = spawn(4, EnemyBehavior::FourthBossEntrance);
-        e.parameters.values[2] = bits(160.0);
-        e.parameters.values[3] = bits(40.0);
+        e.motion().easeBy({bits(160.0), bits(40.0)});
         allocation.opacity = 0;
     } else if (line.event == Event::Stage6) {
-        spawn(6, EnemyBehavior::ApproachCenter);
+        spawn(6, EnemyBehavior::Approach);
     } else if (line.event == Event::Title && !line.music) {
         state.titleTicks = 400;
         state.titleOpacity = 0;
     }
     if (line.event == Event::Extra) {
-        spawn(7, EnemyBehavior::ApproachCenter);
+        spawn(7, EnemyBehavior::Approach);
     } else if (line.event == Event::ExtraTrio) {
         const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& a = enemies.slot(left);

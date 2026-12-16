@@ -26,12 +26,7 @@ protected:
         return effectAt(kind, color, position.x, position.y);
     }
     auto flash(Color color) { return effect(12, color); }
-    void moveToCenter(double y) {
-        auto& actor = enemy();
-        actor.behavior = EnemyBehavior::ApproachCenter;
-        actor.parameters.values[0] = fp::bits(192.0);
-        actor.parameters.values[1] = fp::bits(y);
-    }
+    void moveToCenter(double y) { enemy().approach({fp::bits(192.0), fp::bits(y)}); }
     void defeat(unsigned dialogue) {
         if (stage.frame == 32)
             actions.retireBoss(0);

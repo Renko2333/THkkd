@@ -15,10 +15,10 @@ void Challenges::light() {
             if (stage.loadout.character == 1)
                 enemy().behavior = EnemyBehavior::Idle;
             else {
-                enemy().behavior = EnemyBehavior::ApproachCenter;
-                enemy().parameters.values[0] = fp::bits(192.0);
+                enemy().behavior = EnemyBehavior::Approach;
+                enemy().motion().targetX = fp::bits(192.0);
                 const auto target = extended::byPilot(stage.loadout.character, {{80, 80, 224}});
-                enemy().parameters.values[1] = arithmetic.store(arithmetic.integer(target));
+                enemy().motion().targetY = arithmetic.store(arithmetic.integer(target));
             }
         } else if (stage.frame == 10) {
             if (stage.loadout.character != 1) actions.beginBossEffect();

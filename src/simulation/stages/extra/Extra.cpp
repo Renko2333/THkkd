@@ -153,11 +153,7 @@ struct Waves final : StageScript {
             enemy().animationFrame = 0;
         };
         const auto target = [&](double y) {
-            enemy().behavior = EnemyBehavior::ApproachPoint;
-            enemy().parameters.values[0] = fp::bits(192.0);
-            enemy().parameters.values[1] = fp::bits(y);
-            enemy().parameters.values[2] = fp::bits(40.0);
-            enemy().parameters.values[3] = fp::bits(40.0);
+            enemy().approach({fp::bits(192.0), fp::bits(y)}, {fp::bits(40.0), fp::bits(40.0)});
         };
         const auto moveTarget = [&]() {
             enemy().parameters.values[0] = world.player.position.x;
@@ -176,11 +172,8 @@ struct Waves final : StageScript {
         case ExtraMidboss::Entrance:
             if (stage.frame == 1) {
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
-                enemy().behavior = EnemyBehavior::ApproachCenter;
-                enemy().position.x = fp::bits(192.0);
-                enemy().position.y = fp::bits(-30.0);
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = fp::bits(140.0);
+                enemy().position = {fp::bits(192.0), fp::bits(-30.0)};
+                enemy().approach({fp::bits(192.0), fp::bits(140.0)});
             } else if (stage.frame == 10)
                 actions.beginBossEffect();
             else if (stage.frame == 60) {

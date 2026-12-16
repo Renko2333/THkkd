@@ -4,6 +4,25 @@
 #include <array>
 
 namespace kaikeidou {
+struct AxisDivisors {
+    std::uint64_t x, y;
+};
+
+struct EnemyMotion {
+    std::uint64_t& targetX;
+    std::uint64_t& targetY;
+    std::uint64_t& divisorX;
+    std::uint64_t& divisorY;
+    void target(Position p) const {
+        targetX = p.x;
+        targetY = p.y;
+    }
+    void easeBy(AxisDivisors divisors) const {
+        divisorX = divisors.x;
+        divisorY = divisors.y;
+    }
+};
+
 struct EnemyParameters {
     std::array<std::uint32_t, 10> counters{};
     std::array<std::uint64_t, 10> values{};
@@ -20,6 +39,26 @@ struct Enemy {
     std::uint64_t bossPreviousX = 0, previousX = 0;
     EnemyParameters parameters;
 
+    EnemyMotion motion() {
+        auto& values = parameters.values;
+        return {values[0], values[1], values[2], values[3]};
+    }
+    void approach(Position destination) {
+        behavior = EnemyBehavior::Approach;
+        motion().target(destination);
+    }
+    void approach(Position destination, AxisDivisors divisors) {
+        behavior = EnemyBehavior::ApproachByAxis;
+        auto path = motion();
+        path.target(destination);
+        path.easeBy(divisors);
+    }
+    void approachDamped(Position destination, std::uint64_t divisor) {
+        behavior = EnemyBehavior::DampedApproach;
+        auto path = motion();
+        path.target(destination);
+        path.divisorX = divisor;
+    }
     void setup(std::uint32_t type, std::uint32_t health, std::uint32_t items, EnemyBehavior pattern) {
         kind = type;
         maxHp = health;

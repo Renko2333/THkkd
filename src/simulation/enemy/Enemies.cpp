@@ -1,4 +1,6 @@
 #include "simulation/math/Integer.hpp"
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
@@ -17,6 +19,18 @@
 
 namespace kaikeidou {
 namespace {
+void approach(Enemy& enemy, std::uint64_t horizontal, std::uint64_t vertical) {
+    const auto target = enemy.motion();
+    easeInPlace(enemy.position.x, target.targetX, horizontal, battleBits);
+    easeInPlace(enemy.position.y, target.targetY, vertical, battleBits);
+}
+void dampedApproach(Enemy& enemy) {
+    auto path = enemy.motion();
+    auto& divisor = path.divisorX;
+    enemy.position.x = easeAllowZero(enemy.position.x, path.targetX, divisor, battleBits);
+    enemy.position.y = easeAllowZero(enemy.position.y, path.targetY, divisor, battleBits);
+    divisor = easeAllowZero(divisor, fp::bits(20.0), fp::bits(30.0), battleBits);
+}
 void animateEnemy(Enemy& enemy) {
 
     enemy.age = enemy.age + 1u;
@@ -59,10 +73,15 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::CornerRight: stages::stage1::enemies::cornerRight(world, enemy); break;
         case EnemyBehavior::CornerLeft: stages::stage1::enemies::cornerLeft(world, enemy); break;
         case EnemyBehavior::FallingVolley: stages::stage1::enemies::fallingVolley(world, enemy); break;
-        case EnemyBehavior::ApproachCenter: stages::stage1::enemies::approachCenter(enemy); break;
+        case EnemyBehavior::Approach: approach(enemy, fp::bits(20.0), fp::bits(20.0)); break;
+        case EnemyBehavior::ApproachByAxis: {
+            const auto path = enemy.motion();
+            approach(enemy, path.divisorX, path.divisorY);
+            break;
+        }
+        case EnemyBehavior::DampedApproach: dampedApproach(enemy); break;
         case EnemyBehavior::MidbossWander: stages::stage1::enemies::midbossWander(world, enemy); break;
         case EnemyBehavior::Gamble: stages::stage1::enemies::gamble(world, enemy); break;
-        case EnemyBehavior::ApproachPoint: stages::stage1::enemies::approachPoint(enemy); break;
         case EnemyBehavior::CrossingFormation:
         case EnemyBehavior::CenterVolley:
         case EnemyBehavior::DepartingFormation:
@@ -137,7 +156,6 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::VortexCross:
         case EnemyBehavior::VortexSpray:
         case EnemyBehavior::VortexSpiral: stages::stage5::enemies::secondHalf(world, enemy); break;
-        case EnemyBehavior::ApproachWithDamping:
         case EnemyBehavior::SwingAroundCenter:
         case EnemyBehavior::StepAroundCenter:
         case EnemyBehavior::WaterDance: stages::stage5::enemies::earlyBoss(world, enemy); break;

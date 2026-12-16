@@ -9,13 +9,13 @@ void Challenges::stars() {
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(12);
             boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
-            enemy().behavior = EnemyBehavior::ApproachCenter;
+            enemy().behavior = EnemyBehavior::Approach;
             enemy().position.x = fp::bits(192.0);
             const auto y = extended::byPilot(stage.loadout.character, {{0u - 30u, 0u - 30u, 478}});
             enemy().position.y = arithmetic.store(arithmetic.integer(y));
-            enemy().parameters.values[0] = fp::bits(192.0);
+            enemy().motion().targetX = fp::bits(192.0);
             const auto target = extended::byPilot(stage.loadout.character, {{80, 80, 368}});
-            enemy().parameters.values[1] = arithmetic.store(arithmetic.integer(target));
+            enemy().motion().targetY = arithmetic.store(arithmetic.integer(target));
         } else if (stage.frame == 10)
             actions.beginBossEffect();
         else if (stage.frame == 60) {

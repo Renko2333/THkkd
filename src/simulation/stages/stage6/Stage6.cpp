@@ -120,11 +120,8 @@ struct Waves final : StageScript {
                     return;
                 }
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(4));
-                enemy().behavior = EnemyBehavior::ApproachCenter;
-                enemy().position.x = fp::bits(192.0);
-                enemy().position.y = fp::bits(-20.0);
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = fp::bits(150.0);
+                enemy().position = {fp::bits(192.0), fp::bits(-20.0)};
+                enemy().approach({fp::bits(192.0), fp::bits(150.0)});
                 world.boss.actor.opacity = 0;
                 actions.beginBossEffect();
             } else if (stage.frame == 80) {
@@ -206,31 +203,26 @@ struct Waves final : StageScript {
         case Stage6Midboss::Entrance:
             if (stage.frame == 1) {
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
-                enemy().behavior = EnemyBehavior::ApproachPoint;
-                enemy().position.x = fp::bits(40.0);
-                enemy().position.y = fp::bits(-20.0);
-                enemy().parameters.values[0] = fp::bits(344.0);
-                enemy().parameters.values[1] = fp::bits(60.0);
-                enemy().parameters.values[2] = fp::bits(40.0);
-                enemy().parameters.values[3] = fp::bits(40.0);
+                enemy().position = {fp::bits(40.0), fp::bits(-20.0)};
+                enemy().approach({fp::bits(344.0), fp::bits(60.0)}, {fp::bits(40.0), fp::bits(40.0)});
             } else if (stage.frame == 40) {
-                enemy().parameters.values[0] = fp::bits(90.0);
-                enemy().parameters.values[1] = fp::bits(130.0);
-                enemy().parameters.values[2] = fp::bits(20.0);
-                enemy().parameters.values[3] = fp::bits(40.0);
+                enemy().motion().targetX = fp::bits(90.0);
+                enemy().motion().targetY = fp::bits(130.0);
+                enemy().motion().divisorX = fp::bits(20.0);
+                enemy().motion().divisorY = fp::bits(40.0);
                 actions.beginBossEffect();
             } else if (stage.frame == 80) {
-                enemy().parameters.values[0] = fp::bits(192.0);
-                enemy().parameters.values[1] = fp::bits(180.0);
-                enemy().parameters.values[2] = fp::bits(20.0);
-                enemy().parameters.values[3] = fp::bits(40.0);
+                enemy().motion().targetX = fp::bits(192.0);
+                enemy().motion().targetY = fp::bits(180.0);
+                enemy().motion().divisorX = fp::bits(20.0);
+                enemy().motion().divisorY = fp::bits(40.0);
             } else if (stage.frame == 180) {
                 stage.advancePhase();
             }
-            enemy().parameters.values[2] =
-                easeAllowZero(enemy().parameters.values[2], fp::bits(20.0), fp::bits(16.0), math.precision);
-            enemy().parameters.values[3] =
-                easeAllowZero(enemy().parameters.values[3], fp::bits(15.0), fp::bits(14.0), math.precision);
+            enemy().motion().divisorX =
+                easeAllowZero(enemy().motion().divisorX, fp::bits(20.0), fp::bits(16.0), math.precision);
+            enemy().motion().divisorY =
+                easeAllowZero(enemy().motion().divisorY, fp::bits(15.0), fp::bits(14.0), math.precision);
             break;
         case Stage6Midboss::SilentSirenBubble: {
             auto& s = projectiles.bubbles[0];
@@ -273,12 +265,12 @@ struct Waves final : StageScript {
                 enemy().contactDisabled = 1;
                 stage.integers[0] = selectRank<std::uint32_t>(stage.difficulty, {{0, 0, 0, 5, 0, 0}});
                 stage.integers[1] = selectRank<std::uint32_t>(stage.difficulty, {{22, 16, 16, 15, 0, 0}});
-                stage.reals[0] =
-                    selectPilot<std::uint64_t>(stage.loadout.character, {{fp::bits(1.0), fp::bits(0.5), fp::bits(0.5)}});
-                stage.reals[1] =
-                    selectPilot<std::uint64_t>(stage.loadout.character, {{fp::bits(0.5), fp::bits(0.5), fp::bits(1.0)}});
-                stage.reals[2] =
-                    selectPilot<std::uint64_t>(stage.loadout.character, {{fp::bits(0.5), fp::bits(1.0), fp::bits(0.5)}});
+                stage.reals[0] = selectPilot<std::uint64_t>(stage.loadout.character,
+                                                            {{fp::bits(1.0), fp::bits(0.5), fp::bits(0.5)}});
+                stage.reals[1] = selectPilot<std::uint64_t>(stage.loadout.character,
+                                                            {{fp::bits(0.5), fp::bits(0.5), fp::bits(1.0)}});
+                stage.reals[2] = selectPilot<std::uint64_t>(stage.loadout.character,
+                                                            {{fp::bits(0.5), fp::bits(1.0), fp::bits(0.5)}});
                 costume(4);
             }
             enemy().parameters.values[0] = math.store(

@@ -163,11 +163,8 @@ struct Waves final : StageScript {
             if (stage.frame == 1) {
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(0));
                 auto& enemy = enemyAt(boss);
-                enemy.behavior = EnemyBehavior::ApproachCenter;
-                enemy.position.x = fp::bits(192.0);
-                enemy.position.y = fp::bits(-30.0);
-                enemy.parameters.values[0] = fp::bits(192.0);
-                enemy.parameters.values[1] = fp::bits(80.0);
+                enemy.position = {fp::bits(192.0), fp::bits(-30.0)};
+                enemy.approach({fp::bits(192.0), fp::bits(80.0)});
             } else if (stage.frame == 10)
                 actions.beginBossEffect();
             else if (stage.frame == 60) {
@@ -196,7 +193,7 @@ struct Waves final : StageScript {
         case Stage1Midboss::GambleOrNonspell:
             if (signedWord(stage.difficulty) <= 1) {
                 if (stage.frame == 1) {
-                    enemyAt(boss).behavior = EnemyBehavior::ApproachCenter;
+                    enemyAt(boss).behavior = EnemyBehavior::Approach;
                     origin();
                 } else if (stage.frame == 40)
                     transitionEffect(fp::bits(80.0));
@@ -213,7 +210,7 @@ struct Waves final : StageScript {
             } else if (signedWord(stage.frame) <= 32) {
                 if (stage.frame == 1) {
                     auto& enemy = enemyAt(boss);
-                    enemy.behavior = EnemyBehavior::ApproachCenter;
+                    enemy.behavior = EnemyBehavior::Approach;
                     enemy.age = 0;
                     stage.reals[0] = fp::bits(192.0);
                     stage.reals[1] = fp::bits(70.0);
@@ -292,12 +289,9 @@ struct Waves final : StageScript {
             if (stage.frame == 32) {
                 auto& enemy = enemyAt(boss);
                 const double x = fp::real(enemy.position.x);
-                enemy.parameters.values[0] = x < 192. ? fp::bits(-100.0) : fp::bits(484.0);
-                enemy.parameters.values[1] = fp::bits(-160.0);
-                enemy.parameters.values[2] = fp::bits(45.0);
-                enemy.parameters.values[3] = fp::bits(35.0);
+                enemy.approach({x < 192. ? fp::bits(-100.0) : fp::bits(484.0), fp::bits(-160.0)},
+                               {fp::bits(45.0), fp::bits(35.0)});
                 enemy.age = 0;
-                enemy.behavior = EnemyBehavior::ApproachPoint;
             } else if (stage.frame == 114)
                 actions.retireBoss(2);
             else if (stage.frame == 128) {

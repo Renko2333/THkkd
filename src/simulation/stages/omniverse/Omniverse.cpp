@@ -40,33 +40,33 @@ void Challenges::finish() {
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Retreat) return;
     if (stage.frame == 32) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
+        enemy().behavior = EnemyBehavior::ApproachByAxis;
         if (lt(arithmetic.constant(214.0), arithmetic.load(enemy().position.y)) &&
             gt(arithmetic.constant(234.0), arithmetic.load(enemy().position.y)) &&
             lt(arithmetic.constant(182.0), arithmetic.load(enemy().position.x)) &&
             gt(arithmetic.constant(202.0), arithmetic.load(enemy().position.x))) {
-            enemy().parameters.values[0] = arithmetic.store(arithmetic.integer(
+            enemy().motion().targetX = arithmetic.store(arithmetic.integer(
                 lt(arithmetic.load(world.player.position.x), arithmetic.load(enemy().position.x)) ? 544u
                                                                                                   : 0u - 160u));
             const auto base =
                 arithmetic.store(arithmetic.sub(arithmetic.load(enemy().position.y), arithmetic.constant(60.0)));
             const auto value = randomExtended(1200.0);
-            enemy().parameters.values[1] = arithmetic.store(
+            enemy().motion().targetY = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)), arithmetic.load(base)));
         } else if (ge(arithmetic.constant(96.0), arithmetic.load(enemy().position.x))) {
-            enemy().parameters.values[0] = fp::bits(-160.0);
+            enemy().motion().targetX = fp::bits(-160.0);
             const bool subtract = ge(arithmetic.constant(324.0), arithmetic.load(enemy().position.y));
             const auto value = randomExtended(500.0);
-            enemy().parameters.values[1] =
+            enemy().motion().targetY =
                 arithmetic.store(subtract ? arithmetic.sub(arithmetic.load(enemy().position.y),
                                                            arithmetic.mul(value, arithmetic.constant(0.1)))
                                           : arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)),
                                                            arithmetic.load(enemy().position.y)));
         } else if (lt(arithmetic.constant(288.0), arithmetic.load(enemy().position.x))) {
-            enemy().parameters.values[0] = fp::bits(544.0);
+            enemy().motion().targetX = fp::bits(544.0);
             const bool subtract = ge(arithmetic.constant(324.0), arithmetic.load(enemy().position.y));
             const auto value = randomExtended(500.0);
-            enemy().parameters.values[1] =
+            enemy().motion().targetY =
                 arithmetic.store(subtract ? arithmetic.sub(arithmetic.load(enemy().position.y),
                                                            arithmetic.mul(value, arithmetic.constant(0.1)))
                                           : arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)),
@@ -75,17 +75,17 @@ void Challenges::finish() {
             const auto base =
                 arithmetic.store(arithmetic.sub(arithmetic.load(enemy().position.x), arithmetic.constant(60.0)));
             const auto value = randomExtended(1200.0);
-            enemy().parameters.values[0] = arithmetic.store(
+            enemy().motion().targetX = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)), arithmetic.load(base)));
-            enemy().parameters.values[1] = gt(arithmetic.constant(324.0), arithmetic.load(enemy().position.y))
-                                               ? fp::bits(-160.0)
-                                               : fp::bits(608.0);
+            enemy().motion().targetY = gt(arithmetic.constant(324.0), arithmetic.load(enemy().position.y))
+                                           ? fp::bits(-160.0)
+                                           : fp::bits(608.0);
         }
         auto value = randomExtended(100.0);
-        enemy().parameters.values[2] = arithmetic.store(
+        enemy().motion().divisorX = arithmetic.store(
             arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)), arithmetic.constant(30.0)));
         value = randomExtended(100.0);
-        enemy().parameters.values[3] = arithmetic.store(
+        enemy().motion().divisorY = arithmetic.store(
             arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)), arithmetic.constant(30.0)));
     } else if (stage.frame == 140)
         actions.retireBoss(2);

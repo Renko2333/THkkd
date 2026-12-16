@@ -41,11 +41,8 @@ void ExtraBoss::physicsBubble() {
     const auto who = stage.loadout.character;
     auto& s = projectiles.bubbles[0];
     if (stage.frame == 1) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
-        enemy().parameters.values[0] = fp::bits(who == 2 ? 40.0 : 192.0);
-        enemy().parameters.values[1] = fp::bits(who == 1 ? 80.0 : 60.0);
-        enemy().parameters.values[2] = fp::bits(30.0);
-        enemy().parameters.values[3] = fp::bits(30.0);
+        enemy().approach({fp::bits(who == 2 ? 40.0 : 192.0), fp::bits(who == 1 ? 80.0 : 60.0)},
+                         {fp::bits(30.0), fp::bits(30.0)});
         world.boss.clock.immunity = 2;
     } else if (stage.frame == 60) {
         if (who == 2) stage.reals[1] = 0;
@@ -337,14 +334,14 @@ void ExtraBoss::time() {
             item.fallSpeed = fp::bits(-3.0);
         }
     } else if (stage.frame == 130) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
+        enemy().behavior = EnemyBehavior::ApproachByAxis;
         const auto side = randomInteger(1) ? 20u : 364u;
         const auto x = selectPilot<std::uint32_t>(stage.loadout.character, {{192, side, 192}});
-        enemy().parameters.values[0] = math.store(math.integer(x));
+        enemy().motion().targetX = math.store(math.integer(x));
         const auto y = selectPilot<std::uint32_t>(stage.loadout.character, {{90, 120, 140}});
-        enemy().parameters.values[1] = math.store(math.integer(y));
-        enemy().parameters.values[2] = fp::bits(16.0);
-        enemy().parameters.values[3] = fp::bits(16.0);
+        enemy().motion().targetY = math.store(math.integer(y));
+        enemy().motion().divisorX = fp::bits(16.0);
+        enemy().motion().divisorY = fp::bits(16.0);
     }
     switch (stage.loadout.character) {
     case 0: future(); break;

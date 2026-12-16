@@ -20,23 +20,19 @@ private:
         enemy().animationFrame = 0;
     }
     void target(double y = 80.0, double rate = 40.0) {
-        enemy().behavior = EnemyBehavior::ApproachPoint;
-        enemy().parameters.values[0] = fp::bits(192.0);
-        enemy().parameters.values[1] = fp::bits(y);
-        enemy().parameters.values[2] = fp::bits(rate);
-        enemy().parameters.values[3] = fp::bits(rate);
+        enemy().approach({fp::bits(192.0), fp::bits(y)}, {fp::bits(rate), fp::bits(rate)});
     }
     void trackPlayer(double y_base = 70.0, double y_random = 500.0) {
-        enemy().parameters.values[0] = world.player.position.x;
+        enemy().motion().targetX = world.player.position.x;
         const auto y = randomReal(y_random);
-        enemy().parameters.values[1] = math.store(math.add(math.mul(y, math.constant(0.1)), math.constant(y_base)));
-        if (compare(math.constant(130.0), math.load(enemy().parameters.values[0])) > 0)
-            enemy().parameters.values[0] = fp::bits(130.0);
-        else if (compare(math.constant(254.0), math.load(enemy().parameters.values[0])) < 0)
-            enemy().parameters.values[0] = fp::bits(254.0);
+        enemy().motion().targetY = math.store(math.add(math.mul(y, math.constant(0.1)), math.constant(y_base)));
+        if (compare(math.constant(130.0), math.load(enemy().motion().targetX)) > 0)
+            enemy().motion().targetX = fp::bits(130.0);
+        else if (compare(math.constant(254.0), math.load(enemy().motion().targetX)) < 0)
+            enemy().motion().targetX = fp::bits(254.0);
         const auto x = randomReal(60.0);
-        enemy().parameters.values[0] =
-            math.store(math.add(math.add(x, math.constant(-30.0)), math.load(enemy().parameters.values[0])));
+        enemy().motion().targetX =
+            math.store(math.add(math.add(x, math.constant(-30.0)), math.load(enemy().motion().targetX)));
     }
     template <class Angle, class Rotation, class RadiusX, class RadiusY, class Center>
     Number ellipse(bool vertical, Angle angle, Rotation rotation, RadiusX radius_x, RadiusY radius_y,

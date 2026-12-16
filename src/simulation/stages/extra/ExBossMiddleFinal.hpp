@@ -16,35 +16,10 @@
 namespace kaikeidou {
 inline void update_ex_boss_middle_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,PlayerState& player,const StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
- const bool secondary=behavior==147||behavior==158||behavior==163||behavior==166;
+
 
  const auto c=[](double a){return a;};
- auto& zero=pool.secondary[0];
- if(secondary){
-  auto& b = pool.secondary[index];
-  if(b.phase==0){b.radius = easeToward(b.radius,b.targetRadius,fp::bits(20.0),m.precision);return;}
-  if(b.phase==0xffffffffu){b.radius = easeToward(b.radius,0,fp::bits(20.0),m.precision);if(fp::real(b.radius)<=1.)b.active = 0;return;}
-  if(b.phase!=1)return;
-  if(behavior==147){
-   const auto dx=m.store(m.sub(m.load(player.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(b.position.y)));const auto angle=m.store(trig::atan2(dy,dx));
-   if(fp::real(b.values[0])<c(0.01))b.values[0] = m.store(m.add(m.load(b.values[0]),m.constant(1e-06)));
-   auto distance=finite_square_root(m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy)))),m.precision);const auto speed=m.store(m.mul(distance,m.load(b.values[0])));
-   auto trig=trig::cosine(angle);b.position.x = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.x)));trig=trig::sine(angle);b.position.y = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.y)));return;
-  }
-  if(behavior==163){
-   if(b.counters[0]==0){b.radius = easeToward(b.radius,b.targetRadius,fp::bits(30.0),m.precision);return;}
-   b.counters[0] = b.counters[0]-1;if(b.counters[0]==0){b.color[0] = fp::bits(0.5);b.color[1] = fp::bits(0.5);b.color[2] = fp::bits(0.5);}
-   b.radius = easeToward(b.radius,fp::bits(80.0),fp::bits(10.0),m.precision);return;
-  }
-  auto trig=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(trig,m.load(b.values[1])),m.constant(192.0)));
-  trig=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(trig,m.load(b.values[1])),m.constant(behavior==158?90.0:224.0)));
-  if(behavior==158){b.values[0] = m.store(m.add(m.mul(m.load(b.values[2]),m.load(zero.values[3])),m.load(b.values[0])));if(fp::real(zero.values[3])<1.)zero.values[3] = m.store(m.add(m.load(zero.values[3]),m.constant(0.001)));}
-  else{
-   const auto divisor=b.values[4],target=b.values[2];b.values[0] = easeToward(b.values[0],target,divisor,m.precision);
-   const auto radial_divisor=b.values[5],radius=b.values[3];b.values[1] = easeToward(b.values[1],radius,radial_divisor,m.precision);
-   b.values[4] = easeToward(b.values[4],fp::bits(40.0),fp::bits(40.0),m.precision);b.values[5] = easeToward(b.values[5],fp::bits(40.0),fp::bits(40.0),m.precision);
-  }return;
- }
+ auto& zero=pool.bubbles[0];
  auto& b=pool.bullets[index];
  if(behavior==121){b.angle = m.store(m.add(m.mul(m.integer(b.counters[0]),m.load(p.reals[0])),m.constant(0.1963495408493625)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));if(fp::real(b.position.y)>fp::real(b.values[9]))b.state = 0;return;}
  if(behavior==122){b.angle = m.store(m.add(m.mul(m.load(b.values[0]),m.load(b.values[2])),m.load(b.angle)));if(fp::real(b.values[2])<1.)b.values[2] = m.store(m.add(m.load(b.values[2]),m.constant(0.01)));const auto target=m.store(m.add(m.load(player.position.x),m.load(b.values[1])));b.position.x = easeToward(b.position.x,target,fp::bits(30.0),m.precision);return;}

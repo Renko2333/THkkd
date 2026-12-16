@@ -13,7 +13,7 @@ inline std::uint32_t markBubbleContacts(ProjectilePools& pools, const PlayerStat
         return to_binary64(add(binary64(a), right, precision));
     };
     for (std::size_t i = 0; i < 32; ++i) {
-        auto& circle = pools.secondary[i];
+        auto& circle = pools.bubbles[i];
         if (circle.active != 1) continue;
         const auto dx = subtract(player.position.x, circle.position.x);
         const auto dy = subtract(player.position.y, circle.position.y);

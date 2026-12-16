@@ -21,7 +21,7 @@ inline void update_ex_boss_enemy(EnemyBehavior behavior,std::uint32_t index,Enem
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];
     if(behavior == EnemyBehavior::ColdEquations){
-        auto& center=pool.secondary[0];
+        auto& center=pool.bubbles[0];
         const auto dx=m.store(m.sub(m.load(center.position.x),m.load(e.position.x)));
         const auto dy=m.store(m.sub(m.load(center.position.y),m.load(e.position.y)));
         const auto angle=m.store(trig::atan2(dy,dx));

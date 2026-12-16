@@ -233,7 +233,7 @@ struct Waves final : StageScript {
                 easeAllowZero(enemy().parameters.values[3], fp::bits(15.0), fp::bits(14.0), math.precision);
             break;
         case Stage6Midboss::SilentSirenBubble: {
-            auto& s = projectiles.secondary[0];
+            auto& s = projectiles.bubbles[0];
             if (stage.frame == 1) {
                 s.active = 1;
                 s.position.x = fp::bits(192.0);
@@ -243,9 +243,9 @@ struct Waves final : StageScript {
                 s.color[0] = fp::bits(1.0);
                 s.color[1] = fp::bits(1.0);
                 s.color[2] = fp::bits(1.0);
-                s.behavior = 87;
+                s.behavior = BubbleBehavior::SilentSiren;
                 s.touching = 0;
-                s.phase = 0;
+                s.phase = BubblePhase::Forming;
                 s.values[0] = fp::bits(30.0);
                 costume(3);
                 world.boss.clock.immunity = 2;
@@ -254,7 +254,7 @@ struct Waves final : StageScript {
                                       math.load(s.radius)) > 0 &&
                 markBubbleContacts(projectiles, world.player, math.precision)) {
                 stage.advancePhase();
-                s.phase = 1;
+                s.phase = BubblePhase::Active;
                 s.radius = s.targetRadius;
             }
             break;
@@ -296,7 +296,7 @@ struct Waves final : StageScript {
             else if (fp::real(enemy().parameters.values[1]) > fp::real(fp::bits(428.0)))
                 enemy().parameters.values[3] = fp::bits(-1.4);
             if (signedRemainder(stage.frame, 30) == 1)
-                for (auto& s : projectiles.secondary)
+                for (auto& s : projectiles.bubbles)
                     if (!s.active) {
                         s.active = 1;
                         s.position.x = enemy().parameters.values[0];
@@ -306,9 +306,9 @@ struct Waves final : StageScript {
                         s.color[0] = stage.reals[0];
                         s.color[1] = stage.reals[1];
                         s.color[2] = stage.reals[2];
-                        s.behavior = 88;
+                        s.behavior = BubbleBehavior::SirenPulse;
                         s.touching = 0;
-                        s.phase = 0;
+                        s.phase = BubblePhase::Forming;
                         break;
                     }
             if (!signedRemainder(stage.frame, stage.integers[1])) {

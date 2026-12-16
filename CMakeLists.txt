@@ -17,6 +17,7 @@ endif()
 add_library(thkkd_simulation OBJECT
     src/simulation/BattleStep.cpp
     src/simulation/enemy/Enemies.cpp
+    src/simulation/projectile/Bubbles.cpp
     src/simulation/projectile/Projectiles.cpp
     src/simulation/stages/extra/Extra.cpp
     src/simulation/stages/extra/ExtraBoss.cpp

@@ -35,7 +35,7 @@ struct Engine {
  void clip(Projectile& b,double left,double right,double top,double bottom) {
      if(gt(m.load(b.position.y),m.constant(bottom))||lt(m.load(b.position.y),m.constant(top))||gt(m.load(b.position.x),m.constant(right))||lt(m.load(b.position.x),m.constant(left))) b.state=0;
  }
- void bubble();
+
  void simple_enemy();void enemy139();void enemy141();void enemy142();void enemy143();void enemy144();void enemy146_150();
  void simple_projectile();void projectile194();void projectile195();void projectile197();void projectile199_201();void projectile207();void projectile209();void projectile212();void projectile213();void projectile214();void projectile216();void projectile219();void projectile224();void projectile225();
  void ring_initial();void ring_waves();void ring_fade();void ring_groups(std::uint32_t phase);void ring_final();

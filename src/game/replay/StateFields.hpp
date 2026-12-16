@@ -74,7 +74,7 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
            e.transition.timer, e.transition.selection, e.bossPreviousX, e.previousX, e.parameters.counters,
            e.parameters.values);
     io(w.projectiles.cursors);
-    for (auto& b : w.projectiles.secondary)
+    for (auto& b : w.projectiles.bubbles)
         io(b.active, b.behavior, b.age, b.touching, b.position, b.radius, b.targetRadius, b.color, b.phase,
            b.counters, b.values);
     if constexpr (Training) return;

@@ -19,27 +19,10 @@
 namespace kaikeidou {
 inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
- const bool secondary=behavior==146||behavior==149||behavior==151;
+
 
  const auto c=[](double a){return a;};
  const auto enemy=[&]()->Enemy&{return enemies.slot(phase.enemyIndex);};
- if(secondary){
-  auto& b = pool.secondary[index];
-  if(b.phase==0){b.radius = easeToward(b.radius,b.targetRadius,fp::bits(20.0),m.precision);return;}
-  if(b.phase==1){
-   b.radius = easeToward(b.radius,b.targetRadius,fp::bits(behavior==146?10.0:20.0),m.precision);
-   if(behavior==146)return;
-   const auto dx=m.store(m.sub(m.load(player.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(b.position.y)));
-   const auto angle=m.store(trig::atan2(dy,dx));
-   const auto squared=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
-   auto distance=finite_square_root(squared,m.precision);const auto speed=m.store(m.mul(distance,behavior==149?m.constant(0.006):m.load(p.reals[1])));
-   auto trig=trig::cosine(angle);b.position.x = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.x)));
-   trig=trig::sine(angle);b.position.y = m.store(m.add(m.mul(trig,m.load(speed)),m.load(b.position.y)));
-   if(behavior==151&&fp::real(p.reals[1])<c(0.015))p.reals[1]=m.store(m.add(m.load(p.reals[1]),m.constant(1e-05)));
-   return;
-  }
-  if(b.phase==0xffffffffu){b.radius = easeToward(b.radius,0,fp::bits(20.0),m.precision);if(fp::real(b.radius)<=1.)b.active = 0;}return;
- }
  auto& b=pool.bullets[index];
  if(behavior==140){
   if(signedWord(b.age)<=120){b.position.x = easeToward(b.position.x,fp::bits(-20.0),fp::bits(40.0),m.precision);b.position.y = easeToward(b.position.y,fp::bits(50.0),fp::bits(40.0),m.precision);return;}

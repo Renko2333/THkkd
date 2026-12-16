@@ -49,11 +49,11 @@ inline void update_stage5_boss_final_enemy(EnemyBehavior behavior,Enemy& e,Proje
  if(behavior == EnemyBehavior::Cider){
   const auto phase=e.parameters.counters[0];
   const auto approach=[&](std::uint64_t target,double divisor){e.position.x = easeToward(e.position.x, target, fp::bits(divisor), m.precision);};
-  const auto signal=[&](std::uint32_t column){auto& target=pool.secondary[e.parameters.counters[1]*4u+column];target.phase = 2;};
+  const auto signal=[&](std::uint32_t column){auto& target=pool.bubbles[e.parameters.counters[1]*4u+column];target.phase = BubblePhase::Burst;};
   const auto create_secondaries=[&](bool reverse){
-   for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column){auto& b=pool.secondary[column+row*4];b.values[0] = m.store(m.sub(m.load(b.values[0]),m.constant(82.0)));}
+   for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column){auto& b=pool.bubbles[column+row*4];b.values[0] = m.store(m.sub(m.load(b.values[0]),m.constant(82.0)));}
    if(signedWord(p.difficulty)<1)return;
-   for(unsigned i=0;i<3;++i){if(i==1&&signedWord(p.difficulty)<2)break;if(i==2&&p.difficulty!=3)break;auto& b=pool.secondary[20+i];b.active = 1;if(i==0)pool.sounds.raise(SoundCue::Bubble);b.position.x = fp::bits(i==0?192.0:i==1?(reverse?128.0:256.0):(reverse?64.0:320.0));b.position.y = fp::bits(418.0);b.radius = 0;b.targetRadius = fp::bits(48.0);b.behavior = 84;b.touching = 0;b.phase = 0;b.color[0] = fp::bits(0.9);b.color[1] = fp::bits(0.9);b.color[2] = fp::bits(0.9);}
+   for(unsigned i=0;i<3;++i){if(i==1&&signedWord(p.difficulty)<2)break;if(i==2&&p.difficulty!=3)break;auto& b=pool.bubbles[20+i];b.active = 1;if(i==0)pool.sounds.raise(SoundCue::Bubble);b.position.x = fp::bits(i==0?192.0:i==1?(reverse?128.0:256.0):(reverse?64.0:320.0));b.position.y = fp::bits(418.0);b.radius = 0;b.targetRadius = fp::bits(48.0);b.behavior = BubbleBehavior::CiderBurst;b.touching = 0;b.phase = BubblePhase::Forming;b.color[0] = fp::bits(0.9);b.color[1] = fp::bits(0.9);b.color[2] = fp::bits(0.9);}
   };
   if(phase==0){approach(fp::bits(-160.0),10.0);if(value(e.position.x)<= -150.){e.parameters.counters[0] = 1;e.position.y = fp::bits(64.0);e.parameters.values[0] = fp::bits(96.0);signal(0);}return;}
   if(phase>=1&&phase<=3){approach(e.parameters.values[0],10.0);if(compare(q(e.position.x),m.sub(q(e.parameters.values[0]),m.constant(0.1)))>0){e.parameters.counters[0] = phase+1;if(phase<3){e.parameters.values[0] = fp::bits(phase==1?192.0:288.0);signal(phase);}}return;}

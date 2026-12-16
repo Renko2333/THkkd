@@ -226,7 +226,7 @@ void ExtraBoss::rewind() {
 }
 
 void ExtraBoss::coldEquations() {
-    auto& s = projectiles.secondary[0];
+    auto& s = projectiles.bubbles[0];
     if (stage.frame == 1) {
         actions.beginAttack(90, stage.bossHpMultiplier * 17000u, spells::ColdEquations);
         enemy().contactDisabled = 1;
@@ -373,15 +373,15 @@ void ExtraBoss::rebirthDance() {
         projectiles.sounds.raise(SoundCue::Bubble);
         for (unsigned i = 0; i < 6; ++i) {
             for (unsigned j = first; j <= last; ++j)
-                projectiles.secondary[i * 4u + j].values[3] = fp::bits(radius);
+                projectiles.bubbles[i * 4u + j].values[3] = fp::bits(radius);
             for (unsigned j = first; j <= last; ++j)
-                projectiles.secondary[i * 4u + j].values[5] = fp::bits(100.0);
+                projectiles.bubbles[i * 4u + j].values[5] = fp::bits(100.0);
         }
     };
     const auto turn_one = [&](unsigned j, bool subtract, double angle, double rate) {
         projectiles.sounds.raise(SoundCue::Bubble);
         for (unsigned i = 0; i < 6; ++i) {
-            auto& s = projectiles.secondary[i * 4u + j];
+            auto& s = projectiles.bubbles[i * 4u + j];
             s.values[2] = math.store(subtract ? math.sub(math.load(s.values[2]), math.constant(angle))
                                               : math.add(math.load(s.values[2]), math.constant(angle)));
             s.values[4] = fp::bits(rate);
@@ -391,16 +391,16 @@ void ExtraBoss::rebirthDance() {
         projectiles.sounds.raise(SoundCue::Bubble);
         for (unsigned i = 0; i < 6; ++i) {
             for (unsigned k = 0; k < 2; ++k) {
-                auto& s = projectiles.secondary[i * 4u + j + k * 2u];
+                auto& s = projectiles.bubbles[i * 4u + j + k * 2u];
                 s.values[2] = math.store(subtract ? math.sub(math.load(s.values[2]), math.constant(angle))
                                                   : math.add(math.load(s.values[2]), math.constant(angle)));
             }
-            projectiles.secondary[i * 4u + j].values[4] = fp::bits(540.0);
-            projectiles.secondary[i * 4u + j + 2u].values[4] = fp::bits(540.0);
+            projectiles.bubbles[i * 4u + j].values[4] = fp::bits(540.0);
+            projectiles.bubbles[i * 4u + j + 2u].values[4] = fp::bits(540.0);
         }
     };
     const auto emit = [&](unsigned i, double speed) {
-        auto& s = projectiles.secondary[i];
+        auto& s = projectiles.bubbles[i];
         const auto angle = s.values[0], y = enemy().position.y, x = enemy().position.x;
         const auto blue = colorInteger(math.mul(math.load(s.color[2]), math.constant(254.0)));
         const auto green = colorInteger(math.mul(math.load(s.color[1]), math.constant(254.0)));

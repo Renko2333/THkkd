@@ -310,7 +310,7 @@ void ExtraBoss::broomStar() {
 }
 
 void ExtraBoss::chickenAndEgg() {
-    auto& s = projectiles.secondary[0];
+    auto& s = projectiles.bubbles[0];
     if (stage.frame == 1) {
         actions.beginAttack(76, stage.bossHpMultiplier * 19000u, spells::ChickenAndEgg);
         enemy().contactDisabled = 1;
@@ -538,7 +538,7 @@ void ExtraBoss::danseMacabre() {
     if (signedFrame() >= 160 && signedRemainder(stage.frame, 20) == 0) {
         for (unsigned i = 0; i < 16; ++i)
             if (static_cast<std::int64_t>(i) == signedRemainder(stage.integers[0], 16)) {
-                auto& s = projectiles.secondary[i];
+                auto& s = projectiles.bubbles[i];
                 s.counters[0] = 100;
                 s.color[0] = fp::bits(1.0);
                 s.color[1] = fp::bits(1.0);

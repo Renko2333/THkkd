@@ -16,7 +16,7 @@ inline void drawRearEffects(const GameState& world, RenderQueue& queue) {
         drawRipple(queue, effect.position, effect.age * growth[effect.kind], effect.color);
     }
     const StageSprites sprites(queue, world.shake);
-    for (const auto& bubble : world.projectiles.secondary) {
+    for (const auto& bubble : world.projectiles.bubbles) {
         if (bubble.active != 1) continue;
         queue.set_blend(2, 255);
         sprites.draw(fp::real(bubble.position.x), fp::real(bubble.position.y),
@@ -33,7 +33,7 @@ inline const Position& rippleCenter(const GameState& world, const Effect& effect
         return world.enemies.slot(slot).position;
     }
     case 13: return world.player.position;
-    case 15: return world.projectiles.secondary.front().position;
+    case 15: return world.projectiles.bubbles.front().position;
     default: return effect.position;
     }
 }
@@ -58,7 +58,7 @@ inline void drawFrontEffects(const GameState& world, RenderQueue& queue) {
     const auto channel = [tint = static_cast<std::uint8_t>(world.stage.flash)](std::uint64_t color) {
         return pixel(static_cast<float>(fp::real(color) * tint));
     };
-    for (const auto& bubble : world.projectiles.secondary) {
+    for (const auto& bubble : world.projectiles.bubbles) {
         if (bubble.active != 1) continue;
         queue.set_bright(channel(bubble.color[0]), channel(bubble.color[1]), channel(bubble.color[2]));
         sprites.draw(fp::real(bubble.position.x), fp::real(bubble.position.y),

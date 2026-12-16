@@ -194,9 +194,9 @@ struct Boss final : BossScript {
         world.random.real_number(0, battlePrecision);
     }
 
-    void showBubble(Position position, std::uint64_t target, unsigned behavior, double red, double green,
+    void showBubble(Position position, std::uint64_t target, BubbleBehavior behavior, double red, double green,
                     double blue) {
-        auto& bubble = projectiles.secondary[0];
+        auto& bubble = projectiles.bubbles[0];
         bubble.active = 1;
         projectiles.sounds.raise(SoundCue::Bubble);
         bubble.position = position;
@@ -205,7 +205,7 @@ struct Boss final : BossScript {
         bubble.color = {fp::bits(red), fp::bits(green), fp::bits(blue)};
         bubble.behavior = behavior;
         bubble.touching = 0;
-        bubble.phase = 0;
+        bubble.phase = BubblePhase::Forming;
     }
 
     void tint(double red, double green, double blue) {
@@ -215,7 +215,7 @@ struct Boss final : BossScript {
     }
 
     void waitForEntry(unsigned count, unsigned hint, unsigned hintFrame = 400) {
-        auto& circle = projectiles.secondary[0];
+        auto& circle = projectiles.bubbles[0];
         const auto margin =
             math.sub(math.add(math.load(circle.targetRadius), math.constant(1.0)), math.load(circle.radius));
         if (margin.negative || !margin.mantissa) return;
@@ -245,8 +245,8 @@ struct Boss final : BossScript {
         default: tint(0.0, 0.0, 1.0); break;
         }
         for (unsigned i = 0; i < count; ++i) {
-            auto& bubble = projectiles.secondary[i];
-            bubble.phase = 1;
+            auto& bubble = projectiles.bubbles[i];
+            bubble.phase = BubblePhase::Active;
             bubble.radius = circle.targetRadius;
         }
     }
@@ -257,7 +257,7 @@ struct Boss final : BossScript {
             world.boss.clock.immunity = 2;
         } else if (stage.frame == 60) {
             auto radius = math.store(math.integer(pick({128, 128, 96, 96, 0, 0})));
-            showBubble({fp::bits(192.0), fp::bits(284.0)}, radius, 75, 0.5, 1.0, 1.0);
+            showBubble({fp::bits(192.0), fp::bits(284.0)}, radius, BubbleBehavior::Tracking, 0.5, 1.0, 1.0);
             castPose();
         }
         waitForEntry(1, 20);
@@ -284,15 +284,24 @@ struct Boss final : BossScript {
 
         else if (stage.frame == 60) {
             switch (stage.difficulty) {
-            case 0: showBubble({fp::bits(192.0), fp::bits(284.0)}, fp::bits(128.0), 75, 0.6, 1.0, 0.6); break;
-            case 1: showBubble({fp::bits(192.0), fp::bits(224.0)}, fp::bits(176.0), 80, 1.0, 1.0, 0.3); break;
+            case 0:
+                showBubble({fp::bits(192.0), fp::bits(284.0)}, fp::bits(128.0), BubbleBehavior::Tracking, 0.6, 1.0,
+                           0.6);
+                break;
+            case 1:
+                showBubble({fp::bits(192.0), fp::bits(224.0)}, fp::bits(176.0), BubbleBehavior::Fixed, 1.0, 1.0,
+                           0.3);
+                break;
             case 2: {
                 const auto& target = enemy().parameters.values;
                 const auto y = math.store(math.add(math.load(target[1]), math.constant(208.0)));
-                showBubble({target[0], y}, fp::bits(64.0), 82, 1.0, 0.6, 0.6);
+                showBubble({target[0], y}, fp::bits(64.0), BubbleBehavior::Boss, 1.0, 0.6, 0.6);
                 break;
             }
-            default: showBubble({fp::bits(192.0), fp::bits(284.0)}, fp::bits(48.0), 75, 0.6, 0.6, 1.0); break;
+            default:
+                showBubble({fp::bits(192.0), fp::bits(284.0)}, fp::bits(48.0), BubbleBehavior::Tracking, 0.6, 0.6,
+                           1.0);
+                break;
             }
             castPose();
         }
@@ -307,15 +316,15 @@ struct Boss final : BossScript {
             for (std::uint32_t row = 0; row <= 3; ++row) {
                 const auto limit = 2u + (row % 2 != 0);
                 for (std::uint32_t col = 0; col <= limit; ++col) {
-                    auto& item = projectiles.secondary[row * 4 + col];
+                    auto& item = projectiles.bubbles[row * 4 + col];
                     item.active = 1;
                     item.position.x = math.store(math.integer(col * 96u + (row % 2 ? 48u : 96u)));
                     item.position.y = math.store(math.integer(row * 82u + 64u));
                     item.radius = fp::bits(800.0);
                     item.targetRadius = math.store(math.integer(signedWord(stage.difficulty) <= 1 ? 60u : 52u));
-                    item.behavior = 83;
+                    item.behavior = BubbleBehavior::Cider;
                     item.touching = 0;
-                    item.phase = 0;
+                    item.phase = BubblePhase::Forming;
                     item.values[0] = math.store(math.integer(row * 82u + 64u));
                     item.color[0] =
                         row % 2 ? rankedBits({{fp::bits(0.7), fp::bits(1.0), fp::bits(1.0), fp::bits(0.8), 0, 0}})
@@ -341,7 +350,7 @@ struct Boss final : BossScript {
             move(192.0, 224.0, 280.0);
         else if (stage.frame == 180) {
             for (std::uint32_t i = 0; i <= 7; ++i) {
-                auto& item = projectiles.secondary[i];
+                auto& item = projectiles.bubbles[i];
                 item.active = 1;
                 item.values[0] = math.store(math.add(math.mul(math.integer(i), math.constant(angle::quarterPi)),
                                                      math.constant(-angle::halfPi)));
@@ -352,9 +361,9 @@ struct Boss final : BossScript {
                 item.position.y = math.store(math.add(math.mul(sine, math.constant(150.0)), math.constant(224.0)));
                 item.radius = fp::bits(800.0);
                 item.targetRadius = fp::bits(48.0);
-                item.behavior = 80;
+                item.behavior = BubbleBehavior::Fixed;
                 item.touching = 0;
-                item.phase = 0;
+                item.phase = BubblePhase::Forming;
                 item.color[0] = fp::bits(1.0);
                 item.color[1] = fp::bits(1.0);
                 item.color[2] = fp::bits(1.0);
@@ -475,7 +484,7 @@ struct Boss final : BossScript {
     static bool less(Number a, Number b) { return greater(b, a); }
 
     void updateCenterRadius() {
-        auto& central = projectiles.secondary[10];
+        auto& central = projectiles.bubbles[10];
         const auto dx = math.store(math.sub(math.constant(192.0), math.load(world.player.position.x))),
                    dy = math.store(math.sub(math.constant(224.0), math.load(world.player.position.y)));
         const auto sum =
@@ -519,19 +528,19 @@ struct Boss final : BossScript {
     }
 
     void centralBubble(bool playSound, bool easy) {
-        auto& central = projectiles.secondary[10];
+        auto& central = projectiles.bubbles[10];
         central.active = 1;
         if (playSound) projectiles.sounds.raise(SoundCue::Bubble);
         central.position = enemy().position;
         central.radius = 0;
         central.targetRadius = fp::bits(64.0);
-        central.behavior = 80;
+        central.behavior = BubbleBehavior::Fixed;
         if (easy) {
-            central.phase = 0;
+            central.phase = BubblePhase::Forming;
             central.touching = 0;
         } else {
             central.touching = 0;
-            central.phase = 0;
+            central.phase = BubblePhase::Forming;
         }
         central.color = {fp::bits(1.0), fp::bits(1.0), fp::bits(1.0)};
     }
@@ -574,7 +583,7 @@ struct Boss final : BossScript {
                 const auto cosine = trig::cosine(radiusPhase);
                 const auto radius = math.store(math.mul(cosine, math.constant(150.0)));
                 for (unsigned i = 0; i < 8; ++i) {
-                    auto& item = projectiles.secondary[i];
+                    auto& item = projectiles.bubbles[i];
                     auto a = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
                     auto co = trig::cosine(a);
                     item.position.x = math.store(math.add(math.mul(co, math.load(radius)), math.constant(192.0)));
@@ -599,7 +608,7 @@ struct Boss final : BossScript {
         }
     }
     void orbitBubbles() {
-        auto& central = projectiles.secondary[10];
+        auto& central = projectiles.bubbles[10];
         auto& rotation = stage.reals[0];
         auto& rotationSpeed = stage.reals[1];
         auto& speedLimit = stage.reals[3];
@@ -683,7 +692,7 @@ struct Boss final : BossScript {
         } else if (!greater(math.sub(math.load(turnLimit), math.constant(angle::halfPi)), math.load(rotation)))
             decelerate();
         for (unsigned i = 0; i < 8; ++i) {
-            auto& item = projectiles.secondary[i];
+            auto& item = projectiles.bubbles[i];
             const auto angle = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
             if (state == 0) {
                 auto sine = trig::sine(angle);
@@ -735,7 +744,7 @@ struct Boss final : BossScript {
             if (!less(brakeAt, math.load(rotation))) decelerate();
         }
         for (unsigned i = 0; i < 8; ++i) {
-            auto& item = projectiles.secondary[i];
+            auto& item = projectiles.bubbles[i];
             auto angle =
                 math.store(math.add(math.div(math.load(rotation), math.constant(2.0)), math.load(item.values[0])));
             auto cosine = trig::cosine(angle);
@@ -762,7 +771,7 @@ struct Boss final : BossScript {
                 bubbleRadius = math.store(math.add(math.load(bubbleRadius), math.constant(0.025)));
         }
         for (unsigned i = 0; i < 8; ++i) {
-            auto& item = projectiles.secondary[i];
+            auto& item = projectiles.bubbles[i];
             auto angle = math.store(math.add(math.load(item.values[0]), math.load(rotation)));
             auto cosine = trig::cosine(angle);
             item.position.x = math.store(math.add(math.mul(cosine, math.load(orbitRadius)), math.constant(192.0)));

@@ -95,7 +95,7 @@ inline std::uint32_t word(const GameState& w, std::uint32_t address) {
     if (address - 0xa87be0 <= sizeof(w.shots.common) - 4) return at(w.shots.common, 0xa87be0);
     if (address - 0xa79090 <= sizeof(w.shots.weapon) - 4) return at(w.shots.weapon, 0xa79090);
     if (address - 0xa758b0 <= sizeof(w.items.items) - 4) return at(w.items.items, 0xa758b0);
-    if (address - 0xa8ce60 <= sizeof(w.projectiles.secondary) - 4) return at(w.projectiles.secondary, 0xa8ce60);
+    if (address - 0xa8ce60 <= sizeof(w.projectiles.bubbles) - 4) return at(w.projectiles.bubbles, 0xa8ce60);
     return 0;
 }
 }

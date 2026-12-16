@@ -13,7 +13,7 @@ void Challenges::origin() {
         if (stage.frame == 1) {
             begin(5, 10, marisa ? 120.0 : 224.0);
         } else if (stage.frame == 60) {
-            auto& b = projectiles.secondary[0];
+            auto& b = projectiles.bubbles[0];
             b.active = 1;
             projectiles.sounds.raise(SoundCue::Bubble);
             b.position.x = fp::bits(192.0);
@@ -23,17 +23,17 @@ void Challenges::origin() {
             b.color[0] = marisa ? fp::bits(0.3) : fp::bits(1.0);
             b.color[1] = fp::bits(marisa ? 0.5 : 0.3);
             b.color[2] = marisa ? fp::bits(1.0) : fp::bits(0.3);
-            b.behavior = marisa ? 208u : 80u;
+            b.behavior = marisa ? BubbleBehavior::Tree : BubbleBehavior::Fixed;
             b.touching = 0;
-            b.phase = 0;
+            b.phase = BubblePhase::Forming;
             enemy().animation = 3;
             enemy().animationTicks = 0;
             enemy().animationFrame = 0;
         } else if (stage.frame == 140)
             actions.beginBossEffect();
         else if (stage.frame == 190) {
-            if (!marisa) projectiles.secondary[0].phase = 1;
-            projectiles.secondary[0].radius = projectiles.secondary[0].targetRadius;
+            if (!marisa) projectiles.bubbles[0].phase = BubblePhase::Active;
+            projectiles.bubbles[0].radius = projectiles.bubbles[0].targetRadius;
             stage.enter(ChallengePhase::Attack, UINT32_MAX);
         }
         return;
@@ -141,7 +141,7 @@ void Challenges::treeOfKnowledge() {
         b.fallSpeed = fp::bits(1.5);
     };
     if (stage.frame == 100) {
-        projectiles.secondary[0].phase = 1;
+        projectiles.bubbles[0].phase = BubblePhase::Active;
         for (unsigned col = 0; col < 5; ++col)
             for (unsigned row = 0; row < 5; ++row) {
                 const auto slot = find_free_item(world.items);

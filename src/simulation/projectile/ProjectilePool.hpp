@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/projectile/BubbleBehavior.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/ThrowGuard.hpp"
@@ -38,20 +39,22 @@ struct Projectile {
 };
 static_assert(sizeof(Projectile) == 240);
 
-struct SecondaryProjectile {
-    std::uint32_t active = 0, behavior = 0, age = 0, touching = 0;
+struct Bubble {
+    std::uint32_t active = 0;
+    BubbleBehavior behavior = BubbleBehavior::Inactive;
+    std::uint32_t age = 0, touching = 0;
     Position position;
     std::uint64_t radius = 0, targetRadius = 0;
     std::array<std::uint64_t, 3> color{};
-    std::uint32_t phase = 0;
+    BubblePhase phase = BubblePhase::Forming;
     std::array<std::uint32_t, 9> counters{};
     std::array<std::uint64_t, 10> values{};
 };
-static_assert(sizeof(SecondaryProjectile) == 192);
+static_assert(sizeof(Bubble) == 192);
 
 struct ProjectilePools {
     std::array<Projectile, 3000> bullets{};
-    std::array<SecondaryProjectile, 32> secondary{};
+    std::array<Bubble, 32> bubbles{};
     std::array<std::uint32_t, 4> cursors{};
     SoundRequests sounds{};
 
@@ -60,8 +63,8 @@ struct ProjectilePools {
             bullet.clear(mode);
     }
     void clearBubbles() {
-        for (auto& bubble : secondary)
-            bubble.phase = UINT32_MAX;
+        for (auto& bubble : bubbles)
+            bubble.phase = BubblePhase::Clearing;
     }
 };
 class ProjectileLinks {
@@ -69,7 +72,7 @@ class ProjectileLinks {
     std::optional<Projectile> overflow;
 
     std::uint8_t* tail() const {
-        return reinterpret_cast<std::uint8_t*>(&pools.secondary) + sizeof(pools.secondary) - sizeof(Projectile);
+        return reinterpret_cast<std::uint8_t*>(&pools.bubbles) + sizeof(pools.bubbles) - sizeof(Projectile);
     }
 
 public:
@@ -148,13 +151,6 @@ template <class Dispatch> void update_projectiles(ProjectilePools& pools, Dispat
                 if (time == boundary) bullet.state = 1;
             } else if (time == (kind == 22 ? 90u : 10u))
                 bullet.state = 0;
-        }
-    }
-    for (std::size_t i = 0; i < pools.secondary.size(); ++i) {
-        auto& item = pools.secondary[i];
-        if (item.active == 1) {
-            dispatch(item.behavior, static_cast<std::uint32_t>(i));
-            item.age = item.age + 1u;
         }
     }
 }

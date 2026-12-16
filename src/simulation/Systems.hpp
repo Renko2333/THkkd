@@ -5,6 +5,7 @@ struct BattleWorld;
 struct BattleActions;
 void updateEnemies(BattleWorld& world, BattleActions& actions);
 void updateProjectiles(BattleWorld& world, BattleActions& actions);
+void updateBubbles(BattleWorld& world);
 
 namespace stages {
 void stepExtra(BattleActions& actions);

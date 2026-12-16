@@ -18,7 +18,7 @@ inline std::uint64_t quiet(std::uint64_t bits) {
     return bits;
 }
 inline const Position& projectile_position(const ProjectilePools& pool, std::uint32_t slot) {
-    return slot == 0xffffffffu ? pool.secondary.back().position : pool.bullets[slot].position;
+    return slot == 0xffffffffu ? pool.bubbles.back().position : pool.bullets[slot].position;
 }
 inline void initialize_boss_pose(Enemy& enemy, std::uint64_t x, std::uint64_t y, std::uint64_t target_x,
                                  std::uint64_t target_y) {

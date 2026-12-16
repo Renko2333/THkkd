@@ -4,16 +4,6 @@
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
-inline void Engine::bubble() {
-    auto& bubble=pool.secondary[index];
-    if(!bubble.phase || bubble.phase==1){
-        if(bubble.phase==1) bubble.position.y=m.store(m.sub(m.load(bubble.position.y),m.constant(0.1)));
-        ease(bubble.radius,bubble.targetRadius,fp::bits(20.0));
-    }else if(bubble.phase==0xffffffffu){
-        ease(bubble.radius,0,fp::bits(20.0));
-        if(ge(m.constant(1.0),m.load(bubble.radius))) bubble.active=0;
-    }
-}
 inline void Engine::simple_projectile(){
  auto& b=pool.bullets[index];
  if(behavior==196){auto value=sine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.constant(192.0)),m.constant(192.0)));b.position.y = m.store(m.add(m.mul(m.integer(b.counters[0]),m.load(s.stage.reals[3])),m.load(b.position.y)));b.values[0] = m.store(m.add(m.mul(m.integer(b.counters[0]),m.load(s.stage.reals[2])),m.load(b.values[0])));if(gt(m.load(b.position.y),m.constant(480.0))||lt(m.load(b.position.y),m.constant(-32.0)))b.state = 0;else if(compare(m.load(b.values[1]),m.load(0))!=0&&ge(m.integer(b.age),m.load(b.values[1])))b.state = 0;return;}

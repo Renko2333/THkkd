@@ -770,7 +770,7 @@ struct Boss final : BossScript {
     }
 
     void marineBenefit() {
-        auto& circle = projectiles.secondary[0];
+        auto& circle = projectiles.bubbles[0];
         const auto shrink = [&](double amount) {
             circle.targetRadius = math.store(math.sub(math.load(circle.targetRadius), math.constant(amount)));
             if (greater({}, math.load(circle.targetRadius))) circle.targetRadius = 0;
@@ -992,7 +992,7 @@ struct Boss final : BossScript {
 
     void marineBenefitBubble() {
         (void)world.random.real_number(0, battlePrecision);
-        auto& circle = projectiles.secondary[0];
+        auto& circle = projectiles.bubbles[0];
         if (stage.frame == 0)
             world.boss.clock.immunity = 2;
         else if (stage.frame == 60) {
@@ -1010,15 +1010,15 @@ struct Boss final : BossScript {
             circle.color[0] = fp::bits(1.0);
             circle.color[1] = fp::bits(1.0);
             circle.color[2] = fp::bits(1.0);
-            circle.behavior = 106;
+            circle.behavior = BubbleBehavior::MarineBenefit;
             circle.touching = 0;
-            circle.phase = 0;
+            circle.phase = BubblePhase::Forming;
             castPose();
         }
         if (greater(math.add(math.load(circle.targetRadius), math.constant(1.0)), math.load(circle.radius)) &&
             markBubbleContacts(projectiles, world.player, battleBits)) {
             stage.advancePhase();
-            circle.phase = 1;
+            circle.phase = BubblePhase::Active;
             circle.radius = circle.targetRadius;
         }
     }

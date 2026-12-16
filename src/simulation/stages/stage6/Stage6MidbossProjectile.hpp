@@ -12,12 +12,6 @@
 namespace kaikeidou {
 inline void update_stage6_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto real=[](std::uint64_t v){return fp::real(v);};
- if(behavior==87||behavior==88){auto& s=pool.secondary.at(index);
-  if(s.phase==0){s.radius = easeAllowZero(s.radius,s.targetRadius,fp::bits(20.0),m.precision);if(behavior==88&&binary_float::compare(m.sub(m.load(s.targetRadius),m.constant(0.1)),m.load(s.radius))<=0)s.phase = 1;}
-  else if(s.phase==1){if(behavior==87){if(signedWord(p.frame)>=200){s.radius = m.store(m.mul(m.load(s.radius),m.constant(0.99)));if(real(s.radius)<=1.)s.active = 0;}}
-   else{s.radius = m.store(m.mul(m.load(s.radius),m.constant(0.95)));if(real(s.radius)<=real(fp::bits(1.2))){const auto spacing=turnStep(p.integers[0],m.precision);const auto count=p.integers[0];const auto y=s.position.y,x=s.position.x;const auto blue=colorInteger(m.mul(m.load(s.color[2]),m.constant(255.0)));const auto green=colorInteger(m.mul(m.load(s.color[1]),m.constant(255.0)));const auto red=colorInteger(m.mul(m.load(s.color[0]),m.constant(255.0)));emit_projectiles(pool,{{4,0,{{red,green,blue}},0,255,0,40},x,y,count,spacing,fp::bits(0.5),0,0,0},player,p,random,precision);s.active = 0;}}
-  }else if(s.phase==0xffffffffu){s.radius = easeAllowZero(s.radius,0,fp::bits(20.0),m.precision);if(real(s.radius)<=1.)s.active = 0;}return;
- }
  auto& b=pool.bullets[index];
  if(behavior==90){b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.values[0])));if(real(b.position.y)>real(fp::bits(456.0)))b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];}
  else if(behavior==91){b.position.x = m.store(m.add(m.mul(m.integer(b.counters[1]),m.load(p.reals[1])),m.load(b.values[2])));b.values[1] = m.store(m.add(m.load(b.values[1]),m.load(b.values[0])));b.position.y = m.store(m.add(m.mul(m.integer(b.counters[1]),m.load(p.reals[0])),m.load(b.values[1])));if(real(b.values[1])>real(fp::bits(506.0)))b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];}

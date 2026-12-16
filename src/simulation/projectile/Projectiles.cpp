@@ -31,7 +31,6 @@
 #include "simulation/stages/stage4/Stage4MidbossProjectile.hpp"
 #include "simulation/stages/stage5/Stage5BossEarlyProjectile.hpp"
 #include "simulation/stages/stage5/Stage5BossFinalProjectiles.hpp"
-#include "simulation/stages/stage5/Stage5BossFinalSecondary.hpp"
 #include "simulation/stages/stage5/Stage5FirstProjectiles.hpp"
 #include "simulation/stages/stage5/Stage5MidbossProjectile.hpp"
 #include "simulation/stages/stage6/Stage6BossEarlyProjectiles.hpp"
@@ -141,7 +140,6 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
             break;
         case 73:
         case 74:
-        case 75:
         case 76:
         case 77:
         case 78:
@@ -151,16 +149,7 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 79:
         case 81:
         case 86: update_stage5_boss_final_projectile(world.projectiles, index, behavior, battlePrecision); break;
-        case 80:
-        case 82:
-        case 83:
-        case 84:
-            update_stage5_boss_final_secondary(world.projectiles, index, behavior, world.enemies, world.boss.attack,
-                                               player, stage, random, battlePrecision, true);
-            break;
         case 85: update_stage6_first_projectile(world.projectiles, index, behavior, battlePrecision); break;
-        case 87:
-        case 88:
         case 90:
         case 91:
         case 92:
@@ -182,7 +171,6 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 103:
         case 104:
         case 105:
-        case 106:
             update_stage6_boss_final_projectile(world.projectiles, index, behavior, player, stage, random,
                                                 battlePrecision);
             break;
@@ -228,16 +216,12 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 143:
         case 144:
         case 145:
-        case 146:
-        case 149:
-        case 151:
             update_ex_boss_early_final_projectile(world.projectiles, index, behavior, world.enemies, world.effects,
                                                   world.shake, player, stage, world.boss.attack, random,
                                                   battlePrecision);
             break;
         case 121:
         case 122:
-        case 147:
         case 148:
         case 150:
         case 152:
@@ -246,12 +230,9 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 155:
         case 156:
         case 157:
-        case 158:
         case 159:
-        case 163:
         case 164:
         case 165:
-        case 166:
             update_ex_boss_middle_final_projectile(world.projectiles, index, behavior, world.enemies, player, stage,
                                                    world.boss.attack, random, battlePrecision);
             break;
@@ -310,7 +291,6 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 205:
         case 206:
         case 207:
-        case 208:
         case 209:
         case 210:
         case 211:
@@ -338,5 +318,6 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
             break;
         }
     });
+    updateBubbles(world);
 }
 }

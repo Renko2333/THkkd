@@ -88,9 +88,9 @@ void capture(Run& run, Entry& entry) {
     for (unsigned i = 0; i < source.enemies.enemies.size(); ++i)
         if (source.enemies.enemies[i].active == 1) target.enemies.enemies[i] = source.enemies.enemies[i];
     target.projectiles.cursors = source.projectiles.cursors;
-    for (unsigned i = 0; i < source.projectiles.secondary.size(); ++i) {
-        const auto& bubble = source.projectiles.secondary[i];
-        if (bubble.active == 1 && bubble.phase != UINT32_MAX) target.projectiles.secondary[i] = bubble;
+    for (unsigned i = 0; i < source.projectiles.bubbles.size(); ++i) {
+        const auto& bubble = source.projectiles.bubbles[i];
+        if (bubble.active == 1 && bubble.phase != BubblePhase::Clearing) target.projectiles.bubbles[i] = bubble;
     }
     target.boss.actor = source.boss.actor;
     target.boss.attack.kind = source.boss.attack.kind;
@@ -167,8 +167,8 @@ void generate(Route& route) {
             keys[44] = !enter;
             keys[29] = !enter && world.dialogue.fields.line && !(world.replay.cursor & 1);
             if (enter) {
-                for (const auto& bubble : world.projectiles.secondary)
-                    if (bubble.active == 1 && !bubble.phase && bubble.targetRadius) {
+                for (const auto& bubble : world.projectiles.bubbles)
+                    if (bubble.active == 1 && bubble.phase == BubblePhase::Forming && bubble.targetRadius) {
                         world.player.position = bubble.position;
                         break;
                     }
@@ -301,8 +301,8 @@ void check(Route& route, const Bytes& bytes) {
         for (int frame = 0; frame < frames; ++frame) {
             if ((bubble || frame >= 120) && world.boss.attack.casting()) break;
             if (bubble) {
-                for (const auto& circle : world.projectiles.secondary)
-                    if (circle.active == 1 && !circle.phase && circle.targetRadius) {
+                for (const auto& circle : world.projectiles.bubbles)
+                    if (circle.active == 1 && circle.phase == BubblePhase::Forming && circle.targetRadius) {
                         world.player.position = circle.position;
                         entered = true;
                         break;

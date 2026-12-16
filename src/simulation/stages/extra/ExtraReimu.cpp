@@ -208,7 +208,7 @@ void ExtraBoss::akashicRecord() {
 }
 
 void ExtraBoss::brane() {
-    auto& s = projectiles.secondary[0];
+    auto& s = projectiles.bubbles[0];
     if (stage.frame == 1) {
         actions.beginAttack(76, stage.bossHpMultiplier * 25000u, spells::Brane);
         enemy().contactDisabled = 1;
@@ -232,7 +232,7 @@ void ExtraBoss::brane() {
     } else if (stage.frame == 160)
         target(224.0, 20.0);
     else if (stage.frame == 220) {
-        s.behavior = 147;
+        s.behavior = BubbleBehavior::Brane;
         s.values[0] = 0;
         for (unsigned i = 1; i <= 9; ++i)
             for (unsigned j = 0; j <= 9; ++j) {
@@ -409,7 +409,7 @@ void ExtraBoss::cosmicDance() {
         stage.reals[0] = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
     } else if (stage.frame == 120) {
         const auto initialize = [&](unsigned i, bool outer) {
-            auto& s = projectiles.secondary[i];
+            auto& s = projectiles.bubbles[i];
             s.active = 1;
             s.values[0] = math.store(math.mul(math.integer(i), math.constant(1.2566370614359201)));
             s.values[1] = fp::bits(outer ? 145.0 : 280.0);
@@ -424,9 +424,9 @@ void ExtraBoss::cosmicDance() {
             s.color[0] = fp::bits(0.9);
             s.color[1] = fp::bits(0.2);
             s.color[2] = fp::bits(0.7);
-            s.behavior = 158;
+            s.behavior = BubbleBehavior::CosmicDance;
             s.touching = 0;
-            s.phase = 0;
+            s.phase = BubblePhase::Forming;
         };
         for (unsigned i = 0; i <= 4; ++i)
             if (i != 1) initialize(i, false);
@@ -439,11 +439,11 @@ void ExtraBoss::cosmicDance() {
         costume(3);
     } else if (stage.frame == 280) {
         for (unsigned i = 0; i < 5; ++i) {
-            auto& a = projectiles.secondary[i];
-            a.phase = 1;
+            auto& a = projectiles.bubbles[i];
+            a.phase = BubblePhase::Active;
             a.radius = a.targetRadius;
-            auto& b = projectiles.secondary[i + 10u];
-            b.phase = 1;
+            auto& b = projectiles.bubbles[i + 10u];
+            b.phase = BubblePhase::Active;
             b.radius = b.targetRadius;
         }
     } else if (stage.frame == 540) {

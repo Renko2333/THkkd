@@ -8,15 +8,9 @@
 namespace kaikeidou {
 namespace {
 constexpr std::array<std::uint64_t, 9> shotFallbackY{
-    0xecbab8a1fbb7e0b3ull,
-    0xcec3b8a1fbb7ecd6ull,
-    0xf5d2b8a1fbb7b3e7ull,
-    0xecccb8a1fbb7e0c7ull,
-    0xbfd5b8a1fbb7b6c0ull,
-    0xd4b2b8a1fbb7d4b2ull,
-    0xbab4b8a1fbb7ccc2ull,
-    0xe4f4b8a1fbb7e4b4ull,
-    0xccb1b8a1fbb7ccb1ull};
+    0xecbab8a1fbb7e0b3ull, 0xcec3b8a1fbb7ecd6ull, 0xf5d2b8a1fbb7b3e7ull,
+    0xecccb8a1fbb7e0c7ull, 0xbfd5b8a1fbb7b6c0ull, 0xd4b2b8a1fbb7d4b2ull,
+    0xbab4b8a1fbb7ccc2ull, 0xe4f4b8a1fbb7e4b4ull, 0xccb1b8a1fbb7ccb1ull};
 
 void resetObjects(GameState& world) {
     world.random = Random(0);
@@ -24,7 +18,7 @@ void resetObjects(GameState& world) {
     auto& projectiles = world.projectiles;
     projectiles.cursors = {0, 0, 1000, 2000};
     projectiles.bullets.fill({});
-    projectiles.secondary.fill({});
+    projectiles.bubbles.fill({});
     world.shots = {};
     world.options = {};
     world.effects.effects.fill({});

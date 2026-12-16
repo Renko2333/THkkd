@@ -108,7 +108,7 @@ inline void updatePlayer(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& input = world.input;
     const auto& loadout = world.options_context;
-    update_player_lifecycle(player, stage, world.boss.attack, world.projectiles.secondary[0].targetRadius,
+    update_player_lifecycle(player, stage, world.boss.attack, world.projectiles.bubbles[0].targetRadius,
                             world.random, battlePrecision, actions);
     actions.output.movePlayer();
     const bool locked = world.dialogue.fields.line != 0;
@@ -129,7 +129,7 @@ inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchle
     update_player_collision(player, world.enemies, world.projectiles, world.stage, world.boss.attack.casting(),
                             matchless, battleBits);
     update_item_pickup(world.items, player, world.options, world.stage, loadout.weapon,
-                       world.projectiles.secondary[0].targetRadius, world.projectiles.sounds, battlePrecision);
+                       world.projectiles.bubbles[0].targetRadius, world.projectiles.sounds, battlePrecision);
     update_effect_frame(world.effects, world.shake, world.random, battlePrecision);
     update_boss_timer(world.boss.attack, world.boss.clock, world.boss.animation, actions, battleBits);
     update_item_motion(world.items, player, world.input.down(BattleKey::Focus), battlePrecision);

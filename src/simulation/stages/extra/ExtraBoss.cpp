@@ -39,7 +39,7 @@ void ExtraBoss::memory() {
 void ExtraBoss::physicsBubble() {
     world.random.real_number(0, battlePrecision);
     const auto who = stage.character;
-    auto& s = projectiles.secondary[0];
+    auto& s = projectiles.bubbles[0];
     if (stage.frame == 1) {
         enemy().behavior = EnemyBehavior::ApproachPoint;
         enemy().parameters.values[0] = fp::bits(who == 2 ? 40.0 : 192.0);
@@ -58,15 +58,17 @@ void ExtraBoss::physicsBubble() {
         s.color[0] = fp::bits(1.0);
         s.color[1] = who == 0 ? fp::bits(0.6) : fp::bits(1.0);
         s.color[2] = fp::bits(1.0);
-        s.behavior = who == 0 ? 146u : who == 1 ? 149u : 151u;
+        s.behavior = who == 0   ? BubbleBehavior::BraneEntry
+                     : who == 1 ? BubbleBehavior::EggEntry
+                                : BubbleBehavior::ColdEquations;
         s.touching = 0;
-        s.phase = 0;
+        s.phase = BubblePhase::Forming;
         costume(3);
     }
     if (compare(math.add(math.load(s.targetRadius), math.constant(1.0)), math.load(s.radius)) > 0 &&
         markBubbleContacts(projectiles, world.player, math.precision)) {
         stage.advancePhase();
-        s.phase = 1;
+        s.phase = BubblePhase::Active;
         s.radius = s.targetRadius;
     }
 }
@@ -96,7 +98,7 @@ void ExtraBoss::danceBubbles() {
         target(who == 0 ? 76.0 : 224.0, 30.0);
         world.boss.clock.immunity = 2;
     } else if (who == 0 && stage.frame == 60) {
-        auto& s = projectiles.secondary[1];
+        auto& s = projectiles.bubbles[1];
         s.active = 1;
         projectiles.sounds.raise(SoundCue::Bubble);
         s.values[0] = fp::bits(1.2566370614359201);
@@ -112,15 +114,15 @@ void ExtraBoss::danceBubbles() {
         s.color[0] = fp::bits(0.9);
         s.color[1] = fp::bits(0.2);
         s.color[2] = fp::bits(0.7);
-        s.behavior = 158;
+        s.behavior = BubbleBehavior::CosmicDance;
         s.touching = 0;
-        s.phase = 0;
+        s.phase = BubblePhase::Forming;
         costume(3);
     } else if (who == 1 && signedFrame() >= 60 && signedFrame() <= 210 && signedRemainder(stage.frame, 10) == 0) {
         const auto index = stage.frame / 10u - 6u;
         const auto angle = math.store(math.add(math.mul(math.integer(index), math.constant(0.392699081698725)),
                                                math.constant(angle::halfPi)));
-        auto& s = projectiles.secondary[index];
+        auto& s = projectiles.bubbles[index];
         s.active = 1;
         projectiles.sounds.raise(SoundCue::Bubble);
         auto value = trig::cosine(angle);
@@ -132,16 +134,16 @@ void ExtraBoss::danceBubbles() {
         s.color[0] = fp::bits(0.5);
         s.color[1] = fp::bits(0.5);
         s.color[2] = fp::bits(0.5);
-        s.behavior = 163;
+        s.behavior = BubbleBehavior::Danse;
         s.touching = 0;
-        s.phase = 0;
+        s.phase = BubblePhase::Forming;
         s.counters[0] = 0;
         if (stage.frame == 60) costume(3);
     } else if (who == 2 && signedFrame() >= 60 && signedFrame() <= 198 && signedRemainder(stage.frame, 6) == 0) {
         const auto index = stage.frame / 6u - 10u;
         const auto angle = math.store(math.sub(math.mul(math.integer(index), math.constant(0.26179938779915)),
                                                math.constant(0.5235987755983)));
-        auto& s = projectiles.secondary[index];
+        auto& s = projectiles.bubbles[index];
         s.active = 1;
         projectiles.sounds.raise(SoundCue::Bubble);
         s.values[0] = angle;
@@ -183,22 +185,22 @@ void ExtraBoss::danceBubbles() {
             s.color[1] = 0;
             s.color[2] = math.store(math.sub(one, part(20)));
         }
-        s.behavior = 166;
+        s.behavior = BubbleBehavior::Rebirth;
         s.touching = 0;
-        s.phase = 0;
+        s.phase = BubblePhase::Forming;
         if (stage.frame == 60) costume(3);
     }
-    auto& last = projectiles.secondary[who == 0 ? 1u : who == 1 ? 15u : 23u];
+    auto& last = projectiles.bubbles[who == 0 ? 1u : who == 1 ? 15u : 23u];
     if ((who == 0 || signedFrame() >= (who == 1 ? 210 : 198)) &&
         compare(math.add(math.load(last.targetRadius), math.constant(1.0)), math.load(last.radius)) > 0 &&
         markBubbleContacts(projectiles, world.player, math.precision)) {
         stage.advancePhase();
         if (who == 0)
-            projectiles.secondary[0].radius = projectiles.secondary[0].targetRadius;
+            projectiles.bubbles[0].radius = projectiles.bubbles[0].targetRadius;
         else
             for (unsigned i = 0; i < (who == 1 ? 16u : 24u); ++i) {
-                auto& s = projectiles.secondary[i];
-                s.phase = 1;
+                auto& s = projectiles.bubbles[i];
+                s.phase = BubblePhase::Active;
                 s.radius = s.targetRadius;
             }
     }

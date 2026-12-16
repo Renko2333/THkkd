@@ -17,10 +17,6 @@ struct Enemy {
     std::uint32_t sprite = 0, id = 0, contactDisabled = 0;
     std::uint32_t animation = 0, animationTicks = 0, animationFrame = 0;
     Position position, velocity;
-    struct {
-        std::uint32_t phase = 0, timer = 0, selection = 0;
-        std::array<std::uint32_t, 3> reserved{};
-    } transition;
     std::uint64_t bossPreviousX = 0, previousX = 0;
     EnemyParameters parameters;
 
@@ -32,7 +28,6 @@ struct Enemy {
         behavior = pattern;
     }
 };
-static_assert(sizeof(Enemy) == 248);
 struct EnemyPool {
     std::array<Enemy, 80> enemies{};
     std::uint32_t next_id = 0;

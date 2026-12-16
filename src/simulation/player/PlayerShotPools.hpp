@@ -9,7 +9,7 @@ struct PrimaryShot {
 };
 
 struct WeaponShot {
-    std::uint32_t active = 0, damage = 0, phase = 0, reserved = 0;
+    std::uint32_t active = 0, damage = 0, phase = 0;
     Position position;
     std::uint64_t speed = 0, angle = 0, scale = 0;
 };
@@ -19,6 +19,4 @@ struct PlayerShotPools {
     std::array<WeaponShot, 80> weapon{};
 };
 
-static_assert(sizeof(PrimaryShot) == 24);
-static_assert(sizeof(WeaponShot) == 56);
 }

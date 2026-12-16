@@ -44,15 +44,14 @@ template <class IO, class State> void player(IO& io, State& w) {
         io(shot.active, shot.damage, shot.phase, shot.position, shot.speed, shot.angle, shot.scale);
     for (auto& bomb : w.bombs.bombs)
         io(bomb.active, bomb.strength, bomb.row, bomb.position, bomb.scale, bomb.radius, bomb.phase, bomb.rotation,
-           bomb.intensity, bomb.spin, bomb.orbScale, bomb.center, bomb.tail);
+           bomb.intensity, bomb.spin, bomb.orbScale, bomb.center);
 }
 template <bool Training, class IO, class State> void objects(IO& io, State& w) {
     io(w.enemies.next_id);
     for (auto& e : w.enemies.enemies)
         io(e.active, e.kind, e.behavior, e.age, e.facing, e.hp, e.maxHp, e.drops, e.sprite, e.id, e.contactDisabled,
-           e.animation, e.animationTicks, e.animationFrame, e.position, e.velocity, e.transition.phase,
-           e.transition.timer, e.transition.selection, e.bossPreviousX, e.previousX, e.parameters.counters,
-           e.parameters.values);
+           e.animation, e.animationTicks, e.animationFrame, e.position, e.velocity, e.bossPreviousX, e.previousX,
+           e.parameters.counters, e.parameters.values);
     io(w.projectiles.cursors);
     for (auto& b : w.projectiles.bubbles)
         io(b.active, b.behavior, b.age, b.touching, b.position, b.radius, b.targetRadius, b.color, b.phase,

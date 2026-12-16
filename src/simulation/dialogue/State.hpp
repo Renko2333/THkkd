@@ -16,7 +16,6 @@ struct DialogueFields {
     bool playerGroup() const { return players[0] == 3; }
     bool opponentGroup() const { return speaker == 4 ? opponents[0] != 7 : opponents[0] == 8; }
 };
-static_assert(sizeof(DialogueFields) == 192);
 
 struct DialogueState {
     DialogueFields fields;

@@ -23,31 +23,40 @@ template <class Stream, class T> constexpr void fields(Stream& stream, T& v) {
     } else if constexpr (std::is_same_v<V, Enemy>) {
         io(v.active, v.kind, v.behavior, v.age, v.facing, v.hp, v.maxHp, v.drops, v.sprite, v.id, v.contactDisabled,
            v.animation, v.animationTicks, v.animationFrame, v.position, v.velocity);
-        io(v.transition.phase, v.transition.timer, v.transition.selection, v.transition.reserved);
+        stream.skip(6);
         io(v.bossPreviousX, v.previousX, v.parameters.counters, v.parameters.values);
     } else if constexpr (std::is_same_v<V, Projectile>) {
-        io(v.state, v.kind, v.behavior, v.age, v.transitionTicks, v.grazeCooldown, v.color, v.reserved);
+        io(v.state, v.kind, v.behavior, v.age, v.transitionTicks, v.grazeCooldown, v.color);
+        stream.skip(2);
         io(v.blend, v.opacity, v.clearProtected, v.slot, v.contactDisabled, v.position, v.velocity, v.angle,
            v.speed, v.scale, v.counters, v.animationTicks, v.animationFrame, v.values);
     } else if constexpr (std::is_same_v<V, Bubble>) {
         io(v.active, v.behavior, v.age, v.touching, v.position, v.radius, v.targetRadius, v.color, v.phase,
            v.counters, v.values);
     } else if constexpr (std::is_same_v<V, Item>) {
-        io(v.active, v.age, v.kind, v.homing, v.reward, v.reserved, v.position, v.drift, v.fallSpeed);
+        io(v.active, v.age, v.kind, v.homing, v.reward);
+        stream.skip(1);
+        io(v.position, v.drift, v.fallSpeed);
     } else if constexpr (std::is_same_v<V, Effect>) {
         io(v.active, v.age, v.color, v.kind, v.enemyKind, v.enemyHp, v.enemyBehavior, v.parameters, v.position);
     } else if constexpr (std::is_same_v<V, EffectShake>) {
-        io(v.active, v.ticks, v.reserved, v.magnitude, v.y, v.x);
+        io(v.active, v.ticks);
+        stream.skip(1);
+        io(v.magnitude, v.y, v.x);
     } else if constexpr (std::is_same_v<V, PlayerOption>) {
-        io(v.reserved, v.position, v.normal, v.focused, v.offset, v.target, v.targetId, v.trail.x, v.trail.y,
-           v.trail.angle);
+        stream.skip(2);
+        io(v.position, v.normal, v.focused, v.offset, v.target, v.targetId, v.trail.x, v.trail.y, v.trail.angle);
     } else if constexpr (std::is_same_v<V, PrimaryShot>) {
         io(v.active, v.damage, v.position);
     } else if constexpr (std::is_same_v<V, WeaponShot>) {
-        io(v.active, v.damage, v.phase, v.reserved, v.position, v.speed, v.angle, v.scale);
+        io(v.active, v.damage, v.phase);
+        stream.skip(1);
+        io(v.position, v.speed, v.angle, v.scale);
     } else if constexpr (std::is_same_v<V, PlayerBomb>) {
-        io(v.active, v.strength, v.row, v.reserved, v.position, v.scale, v.radius, v.phase, v.rotation, v.intensity,
-           v.spin, v.orbScale, v.center, v.tail);
+        io(v.active, v.strength, v.row);
+        stream.skip(1);
+        io(v.position, v.scale, v.radius, v.phase, v.rotation, v.intensity, v.spin, v.orbScale, v.center);
+        stream.skip(2);
     } else if constexpr (std::is_same_v<V, DialogueFields>) {
         io(v.mode, v.elapsed, v.line, v.wait, v.speaker, v.players, v.opponents, v.playerFaces, v.opponentFaces,
            v.activePlayer, v.left, v.leftOffset, v.right, v.rightOffset, v.rightScale);

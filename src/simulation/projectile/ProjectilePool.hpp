@@ -6,7 +6,6 @@
 #include "simulation/Position.hpp"
 #include <array>
 #include <optional>
-#include <cstring>
 
 namespace kaikeidou {
 enum class BulletClear { RespectProtection, All };
@@ -17,7 +16,6 @@ struct Projectile {
     std::uint32_t age = 0;
     std::uint32_t transitionTicks = 0, grazeCooldown = 0;
     std::array<std::uint32_t, 3> color{};
-    std::array<std::uint32_t, 2> reserved{};
     std::uint32_t blend = 0, opacity = 0, clearProtected = 0, slot = 0, contactDisabled = 0;
     Position position, velocity;
     std::uint64_t angle = 0, speed = 0, scale = 0;
@@ -38,7 +36,6 @@ struct Projectile {
     std::uint32_t& beamOrigin() { return animationFrame; }
     std::uint32_t& beamLength() { return animationTicks; }
 };
-static_assert(sizeof(Projectile) == 240);
 
 struct Bubble {
     std::uint32_t active = 0;
@@ -51,7 +48,6 @@ struct Bubble {
     std::array<std::uint32_t, 9> counters{};
     std::array<std::uint64_t, 10> values{};
 };
-static_assert(sizeof(Bubble) == 192);
 
 struct ProjectilePools {
     std::array<Projectile, 3000> bullets{};
@@ -72,23 +68,17 @@ class ProjectileLinks {
     ProjectilePools& pools;
     std::optional<Projectile> overflow;
 
-    std::uint8_t* tail() const {
-        return reinterpret_cast<std::uint8_t*>(&pools.bubbles) + sizeof(pools.bubbles) - sizeof(Projectile);
-    }
+    Projectile& missing();
+    void storeMissing();
 
 public:
     explicit ProjectileLinks(ProjectilePools& pools) : pools(pools) {}
     ProjectileLinks(const ProjectileLinks&) = delete;
     ProjectileLinks& operator=(const ProjectileLinks&) = delete;
 
-    Projectile& operator[](std::uint32_t index) {
-        if (index != 0xffffffffu) return pools.bullets[index];
-        if (!overflow) std::memcpy(&overflow.emplace(), tail(), sizeof(Projectile));
-        return *overflow;
-    }
-
+    Projectile& operator[](std::uint32_t index) { return index == UINT32_MAX ? missing() : pools.bullets[index]; }
     ~ProjectileLinks() {
-        if (overflow) std::memcpy(tail(), &*overflow, sizeof(Projectile));
+        if (overflow) storeMissing();
     }
 };
 

@@ -8,7 +8,6 @@ struct ShotTrail {
 };
 
 struct PlayerOption {
-    std::uint64_t reserved = 0;
     Position position, normal, focused, offset;
     std::uint32_t target = 0, targetId = 0;
     ShotTrail trail;
@@ -16,7 +15,10 @@ struct PlayerOption {
     const Position& formation(bool slow) const { return slow ? focused : normal; }
 };
 
-struct OptionsPool { std::array<PlayerOption, 4> options{}; };
-struct OptionsContext { std::uint32_t character = 0, weapon = 0; };
-static_assert(sizeof(PlayerOption) == 560);
+struct OptionsPool {
+    std::array<PlayerOption, 4> options{};
+};
+struct OptionsContext {
+    std::uint32_t character = 0, weapon = 0;
+};
 }

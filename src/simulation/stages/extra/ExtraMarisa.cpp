@@ -20,8 +20,8 @@ std::uint64_t trailSample(const ProjectilePools& projectiles, std::uint32_t sequ
     case 1: return pair(static_cast<unsigned>(source.behavior), source.age);
     case 2: return pair(source.transitionTicks, source.grazeCooldown);
     case 3: return pair(source.color[0], source.color[1]);
-    case 4: return pair(source.color[2], source.reserved[0]);
-    case 5: return pair(source.reserved[1], source.blend);
+    case 4: return source.color[2];
+    case 5: return std::uint64_t(source.blend) << 32;
     case 6: return pair(source.opacity, source.clearProtected);
     case 7: return pair(source.slot, source.contactDisabled);
     case 8: return source.position.x;

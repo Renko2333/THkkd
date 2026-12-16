@@ -27,7 +27,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
         std::array<std::uint64_t,6>{{0x3ff199999999999aull,0x3ff6666666666666ull,0x3ffe666666666666ull,0x4000000000000000ull,0,0}}); };
     const auto transition_effect = [&](std::uint64_t y) {
         const auto color = packedColor(0,255,0);
-        allocate_effect(effects,projectiles.sound_triggers,{12,color,0x4068000000000000ull,y});
+        allocate_effect(effects,projectiles.sounds,{12,color,0x4068000000000000ull,y});
         auto& enemy=enemy_at(boss); enemy.animation = 3; enemy.animationTicks = 0; enemy.animationFrame = 0;
     };
     const auto origin = [&]() { stage.reals[0]=0x4068000000000000ull; stage.reals[1]=0x4054000000000000ull; };

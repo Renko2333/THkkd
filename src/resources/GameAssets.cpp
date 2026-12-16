@@ -1,3 +1,4 @@
+#include "resources/SoundEffects.hpp"
 #include "resources/Backgrounds.hpp"
 #include "resources/StageTitles.hpp"
 #include "game/session/GameHost.hpp"
@@ -239,21 +240,8 @@ void GameHost::load_assets() {
     assets.difficulties[4] = backend_.loadGraph("dat/img/menu/level4.png");
     assets.difficulties[5] = backend_.loadGraph("dat/img/menu/level5.png");
 
-    assets.sounds[0] = load_sound("dat/se/ok.wav", 3, ~0u);
-    assets.sounds[1] = load_sound("dat/se/back.wav", 3, ~0u);
-    assets.sounds[2] = load_sound("dat/se/select.wav", 3, ~0u);
-    assets.sounds[11] = load_sound("dat/se/pDeath.wav", 3, ~0u);
-    assets.sounds[14] = load_sound("dat/se/graze.wav", 3, ~0u);
-    assets.sounds[15] = load_sound("dat/se/powerUp.wav", 3, ~0u);
-    assets.sounds[16] = load_sound("dat/se/oUp.wav", 3, ~0u);
-    assets.sounds[17] = load_sound("dat/se/hUp.wav", 3, ~0u);
-    assets.sounds[18] = load_sound("dat/se/awa00.wav", 3, ~0u);
-    assets.sounds[21] = load_sound("dat/se/qDeath.wav", 3, ~0u);
-    assets.sounds[22] = load_sound("dat/se/qHit.wav", 3, ~0u);
-    assets.sounds[23] = load_sound("dat/se/tame.wav", 3, ~0u);
-    assets.sounds[30] = load_sound("dat/se/bDeath.wav", 3, ~0u);
-    assets.sounds[43] = load_sound("dat/se/qShot02.wav", 3, ~0u);
-    assets.sounds[44] = load_sound("dat/se/maborosiKirikae.wav", 3, ~0u);
+    for (const auto& effect : effectSounds)
+        assets.sounds[static_cast<unsigned>(effect.cue)] = backend_.loadSound(effect.path);
 
     assets.fonts[0] = font(26, 3, 3);
     assets.fonts[1] = font(40, 6, 2);

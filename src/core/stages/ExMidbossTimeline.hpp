@@ -39,7 +39,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
     case 1:
         if(stage.frame==1)target(90.0);
         else if(stage.frame==100){actions.beginAttack(60,27000,spells::HighTide);}
-        else if(stage.frame==160){const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(90.0)});costume(3);}
+        else if(stage.frame==160){const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sounds,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(90.0)});costume(3);}
         else if(stage.frame==200){
             enemy().position.y = crt_sse2::bits(90.0);stage.reals[0]=crt_sse2::bits(328.0);
             const auto slot=allocate_projectile(pool,{18,0,{{0,0,255}},2,255,1,41});
@@ -50,7 +50,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         break;
     case 2:
         if(stage.frame==200){target(110.0);actions.beginAttack(60,8000,spells::LowTide);}
-        else if(stage.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
+        else if(stage.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,0,0);allocate_effect(effects,pool.sounds,{12,color,x,y});costume(3);}
         else if(stage.frame==300){
             for(auto& b:pool.bullets)if(b.kind==18&&b.behavior==25){b.behavior = 111;b.values[1] = crt_sse2::bits(0.1);break;}
             stage.reals[0]=crt_sse2::bits(140.0);

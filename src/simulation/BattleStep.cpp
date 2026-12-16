@@ -35,7 +35,7 @@
 
 namespace kaikeidou {
 void BattleActions::damage(U slot, U amount) {
-    apply_enemy_damage(world.enemies, world.player, world.projectiles.sound_triggers, world.protection, slot,
+    apply_enemy_damage(world.enemies, world.player, world.projectiles.sounds, world.protection, slot,
                        amount, *this);
 }
 
@@ -64,7 +64,7 @@ void BattleActions::beginBossEffect() {
 }
 
 void BattleActions::retireBoss(U mode) {
-    retire_boss(mode, world.enemies, world.items, world.effects, world.shake, world.projectiles.sound_triggers,
+    retire_boss(mode, world.enemies, world.items, world.effects, world.shake, world.projectiles.sounds,
                 world.boss_allocation, world.boss_phase, world.boss_presentation);
 }
 
@@ -85,7 +85,7 @@ void BattleActions::dropItems() {
 }
 
 void BattleActions::effect(U kind, U ink, std::uint64_t x, std::uint64_t y) {
-    allocate_effect(world.effects, world.projectiles.sound_triggers, {kind, ink, x, y});
+    allocate_effect(world.effects, world.projectiles.sounds, {kind, ink, x, y});
 }
 
 void BattleActions::resetOptions(U first, U last) {
@@ -109,7 +109,7 @@ inline void updatePlayer(BattleWorld& world, BattleActions& actions) {
     update_player_shots(world.shots, world.options, world.enemies, loadout, battlePrecision,
                         &world.boss_stage.enemy_prefix, &player);
     fire_player_shots(world.shots, player, world.options, world.enemies, loadout, locked, input,
-                      world.projectiles.sound_triggers, battlePrecision);
+                      world.projectiles.sounds, battlePrecision);
     update_player_bombs(player, world.bombs, locked, stage.flash, loadout, world.boss_phase, world.protection,
                         world.enemies, world.shake, world.random, input, battleBits);
 }
@@ -122,7 +122,7 @@ inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchle
                      world.stage.boss_state, world.input, actions, battlePrecision, &world.boss_stage.enemy_prefix);
     update_player_collision(player, world.enemies, world.projectiles, world.stage, matchless, battleBits);
     update_item_pickup(world.items, player, world.options, world.stage, loadout.weapon,
-                       world.projectiles.secondary[0].targetRadius, world.projectiles.sound_triggers,
+                       world.projectiles.secondary[0].targetRadius, world.projectiles.sounds,
                        battlePrecision);
     update_effect_frame(world.effects, world.shake, world.random, battlePrecision);
     update_boss_timer(world.boss_phase, world.stage, world.protection, world.boss_presentation, actions,

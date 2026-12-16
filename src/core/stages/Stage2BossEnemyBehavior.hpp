@@ -173,7 +173,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
     const auto effect = [&](std::uint32_t red, std::uint32_t green, std::uint32_t blue) {
         const auto y = enemy.position.y, x = enemy.position.x;
         const auto color = packedColor(red, green, blue);
-        allocate_effect(effects, projectiles.sound_triggers, {12, color, x, y});
+        allocate_effect(effects, projectiles.sounds, {12, color, x, y});
     };
     if (behavior == 39) {
         if (enemy.parameters.counters[0] == 0) {

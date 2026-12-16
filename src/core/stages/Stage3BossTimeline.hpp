@@ -30,7 +30,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     const auto pick=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(stage.difficulty,values);};
     const auto real=[&](std::array<std::uint64_t,6> values){return selectRank<std::uint64_t>(stage.difficulty,values);};
     const auto effect_at=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,std::uint32_t red,std::uint32_t green,std::uint32_t blue){
-        const auto color=packedColor(red,green,blue);allocate_effect(effects,projectiles.sound_triggers,{kind,color,x,y});
+        const auto color=packedColor(red,green,blue);allocate_effect(effects,projectiles.sounds,{kind,color,x,y});
     };
     const auto effect=[&](std::uint32_t red,std::uint32_t green,std::uint32_t blue){const auto y=enemy().position.y,x=enemy().position.x;effect_at(12,x,y,red,green,blue);};
     const auto emit=[&](ProjectileAllocation allocation,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){

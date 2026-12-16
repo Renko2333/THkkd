@@ -18,7 +18,7 @@ inline void stage4_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
  const auto put=[&](std::uint64_t& o,binary_float::Number value){o = m.store(value);};
  const auto change=[&](std::uint64_t& o,double c,bool subtract){const auto a=m.load(o);put(o,subtract?m.sub(a,m.constant(c)):m.add(a,m.constant(c)));};
- const auto effect=[&](const std::uint32_t* color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{12,packed,x,y});};
+ const auto effect=[&](const std::uint32_t* color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sounds,{12,packed,x,y});};
  switch(stage.subphase){
  case 0:
   if(stage.frame==1){

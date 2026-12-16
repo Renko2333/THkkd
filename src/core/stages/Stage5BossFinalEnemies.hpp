@@ -1,5 +1,6 @@
 // 五面关底敌94..98；字段与随机服务顺序按原指令保留。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -52,7 +53,7 @@ inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,Proje
   const auto create_secondaries=[&](bool reverse){
    for(unsigned row=0;row<4;++row)for(unsigned column=0;column<4;++column){auto& b=pool.secondary[column+row*4];b.values[0] = m.store(m.sub(m.load(b.values[0]),m.constant(82.0)));}
    if(signedWord(p.difficulty)<1)return;
-   for(unsigned i=0;i<3;++i){if(i==1&&signedWord(p.difficulty)<2)break;if(i==2&&p.difficulty!=3)break;auto& b=pool.secondary[20+i];b.active = 1;if(i==0)pool.sound_triggers[18]=1;b.position.x = crt_sse2::bits(i==0?192.0:i==1?(reverse?128.0:256.0):(reverse?64.0:320.0));b.position.y = crt_sse2::bits(418.0);b.radius = 0;b.targetRadius = crt_sse2::bits(48.0);b.behavior = 84;b.touching = 0;b.phase = 0;b.color[0] = crt_sse2::bits(0.9);b.color[1] = crt_sse2::bits(0.9);b.color[2] = crt_sse2::bits(0.9);}
+   for(unsigned i=0;i<3;++i){if(i==1&&signedWord(p.difficulty)<2)break;if(i==2&&p.difficulty!=3)break;auto& b=pool.secondary[20+i];b.active = 1;if(i==0)pool.sounds.raise(SoundCue::Bubble);b.position.x = crt_sse2::bits(i==0?192.0:i==1?(reverse?128.0:256.0):(reverse?64.0:320.0));b.position.y = crt_sse2::bits(418.0);b.radius = 0;b.targetRadius = crt_sse2::bits(48.0);b.behavior = 84;b.touching = 0;b.phase = 0;b.color[0] = crt_sse2::bits(0.9);b.color[1] = crt_sse2::bits(0.9);b.color[2] = crt_sse2::bits(0.9);}
   };
   if(phase==0){approach(crt_sse2::bits(-160.0),10.0);if(value(e.position.x)<= -150.){e.parameters.counters[0] = 1;e.position.y = crt_sse2::bits(64.0);e.parameters.values[0] = crt_sse2::bits(96.0);signal(0);}return;}
   if(phase>=1&&phase<=3){approach(e.parameters.values[0],10.0);if(compare(q(e.position.x),m.sub(q(e.parameters.values[0]),m.constant(0.1)))>0){e.parameters.counters[0] = phase+1;if(phase<3){e.parameters.values[0] = crt_sse2::bits(phase==1?192.0:288.0);signal(phase);}}return;}

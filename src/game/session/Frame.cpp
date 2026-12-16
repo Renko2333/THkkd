@@ -1,3 +1,4 @@
+#include "resources/SoundEffects.hpp"
 #include "simulation/BattleStep.hpp"
 #include "game/input/Bindings.hpp"
 #include "game/session/Runtime.hpp"
@@ -21,14 +22,10 @@ void GameSession::sample_input() {
 }
 
 void GameSession::play_effects() {
-    if (host_.silent) return;
-    const auto& flags = world_.projectiles.sound_triggers;
-    for (unsigned i = 0; i < flags.size(); ++i) {
-        if (flags[i] != 1) continue;
-        auto handle = world_.assets.sounds[i];
-        if (host_.sound_playing(handle)) host_.stop_sound(handle);
-        host_.play_sound(handle, 1, 1);
-    }
+    const auto& requests = world_.projectiles.sounds;
+    if (host_.silent || requests.pending.none()) return;
+    for (const auto& effect : effectSounds)
+        if (requests.contains(effect.cue)) host_.playEffect(effect.cue);
 }
 
 bool GameSession::simulate() {
@@ -50,7 +47,7 @@ bool GameSession::simulate() {
 bool GameSession::step() {
     if (!host_.skip_pixels) host_.render_queue.begin_frame();
     sample_input();
-    world_.projectiles.sound_triggers.fill(0);
+    world_.projectiles.sounds.pending.reset();
     if (world_.menu.outer_scene == 100) {
         if (world_.stage.scene) {
             if (!update_pause()) return false;

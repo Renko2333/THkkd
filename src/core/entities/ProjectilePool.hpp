@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "simulation/Position.hpp"
 #include <array>
@@ -41,7 +42,7 @@ struct ProjectilePools {
     std::array<Projectile, 3000> bullets{};
     std::array<SecondaryProjectile, 32> secondary{};
     std::array<std::uint32_t, 4> cursors{};
-    std::array<std::uint32_t, 100> sound_triggers{};
+    SoundRequests sounds{};
 };
 class ProjectileLinks {
     ProjectilePools& pools;
@@ -75,7 +76,7 @@ struct ProjectileAllocation {
 };
 
 inline std::int32_t allocate_projectile(ProjectilePools& pools, const ProjectileAllocation& input) {
-    if (input.group > 3 || input.sound >= pools.sound_triggers.size())
+    if (input.group > 3 || input.sound >= SoundRequests::channels)
         THKKD_THROW((std::out_of_range("Projectile allocation arguments outside recovered ranges")));
     const auto group = input.group > 0 ? static_cast<std::uint32_t>(input.group) : 0u;
     const auto start = group ? (group - 1) * 1000u : 0u;
@@ -97,7 +98,7 @@ inline std::int32_t allocate_projectile(ProjectilePools& pools, const Projectile
             pools.cursors[0] = group ? start : 0u;
         }
         bullet.color = input.color;
-        pools.sound_triggers[input.sound] = 1;
+        pools.sounds.raise(input.sound);
         return static_cast<std::int32_t>(index);
     };
     for (auto i = begin; i < end; ++i) if (!pools.bullets[i].state) return initialize(i);

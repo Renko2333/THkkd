@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/background/Scenery.hpp"
 #include <array>
 #include <cstdint>
@@ -36,7 +37,7 @@ struct GameAssets {
     std::array<std::array<Handle, 5>, 3> endings{};
     std::array<Handle, 5> menuObjects{};
     std::array<Handle, 6> difficulties{};
-    std::array<Handle, 100> sounds{};
+    std::array<Handle, SoundRequests::channels> sounds{};
     std::array<Handle, 17> fonts{};
 };
 }

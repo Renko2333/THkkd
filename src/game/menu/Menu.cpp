@@ -1,3 +1,5 @@
+#include "simulation/effects/Sound.hpp"
+#include <optional>
 #include "game/input/Bindings.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
@@ -475,7 +477,7 @@ int MenuController::frame() {
     const unsigned down=input & ~previous;
     previous=input;
     const bool release = !(input & 48);
-    int sound = -1;
+    std::optional<SoundCue> sound;
     int result = 0;
     if (dirty) build();
     if (transition != Transition::None) {
@@ -508,14 +510,14 @@ int MenuController::frame() {
             const auto quit = std::find_if(rows.begin(), rows.end(), [](const Row& r) { return r.action == Action::Quit; });
             w.menu.main_selected = cursor = int(quit - rows.begin());
         } else if (!close_page(Transition::Back)) back();
-        sound=1;
+        sound=SoundCue::Cancel;
     } else if (down & 16) {
         status.clear();
         dirty = true;
         if (page==Page::Name || (cursor<int(rows.size()) && rows[cursor].enabled)) {
             if (!close_page(Transition::Confirm)) result = activate();
-            sound=0;
-        } else sound=1;
+            sound=SoundCue::Confirm;
+        } else sound=SoundCue::Cancel;
     } else {
         const int dir=input&15;
         if (direction!=dir) {direction=dir;repeat=0;}
@@ -526,15 +528,11 @@ int MenuController::frame() {
             else if ((dir & 12) || page==Page::Player || page==Page::Weapon || page==Page::Difficulty ||
                      page==Page::Confirm || page==Page::Overwrite || page==Page::SavePrompt) navigate(sign);
             else if (!rows.empty() && rows[cursor].enabled) adjust(sign);
-            sound=2;
+            sound=SoundCue::Select;
         }
         if (dir) ++repeat;
     }
-    if (sound>=0 && !session.speeding()) {
-        const auto h=w.assets.sounds[sound];
-        host.stop_sound(h);
-        host.play_sound(h,1,1);
-    }
+    if (sound && !session.speeding()) host.playEffect(*sound);
     if (w.menu.outer_scene==10 || busy()) {
         if (dirty) build();
         draw();

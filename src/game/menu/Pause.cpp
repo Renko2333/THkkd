@@ -1,3 +1,4 @@
+#include "simulation/effects/Sound.hpp"
 #include "game/input/Bindings.hpp"
 #include "game/session/Runtime.hpp"
 
@@ -155,11 +156,11 @@ bool GameSession::update_pause() {
         const unsigned first = world_.replay.ended ? 1u : 0u;
         if (pressed(2)) {
             cursor = cursor == first ? page.count - 1 : cursor - 1;
-            w.projectiles.sound_triggers[2] = 1;
+            w.projectiles.sounds.raise(SoundCue::Select);
         }
         if (pressed(3)) {
             cursor = cursor + 1 == page.count ? first : cursor + 1;
-            w.projectiles.sound_triggers[2] = 1;
+            w.projectiles.sounds.raise(SoundCue::Select);
         }
         if (pausing && !first && (pressed(7) || (pressed(4) && page.choices[cursor] == Choice::Resume))) {
             host_.controlMovies(false);

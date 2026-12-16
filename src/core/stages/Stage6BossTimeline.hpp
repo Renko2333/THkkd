@@ -1,5 +1,6 @@
 // 原660CD0..669CD3完整关底时间轴，结局跨场景显示由外层原顺序调用。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/effects/ColoredEffect.hpp"
 #include "simulation/Color.hpp"
@@ -42,8 +43,8 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  const auto effect_at=[&](std::uint32_t index)->Effect&{return index==0xffffffffu?runtime.effect_prefix:effects.effects.at(index);};
  const auto mark=[&](){enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;};
  const auto move=[&](double y){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(y);};
- const auto effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);return allocate_effect(effects,projectiles.sound_triggers,{12,packed,x,y});};
- const auto colored=[&](std::uint32_t color,std::uint32_t hp,std::uint32_t behavior,std::uint64_t x,std::uint64_t y){return spawnColoredEffect(effects,runtime.effect_prefix,projectiles.sound_triggers,color,hp,behavior,x,y);};
+ const auto effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);return allocate_effect(effects,projectiles.sounds,{12,packed,x,y});};
+ const auto colored=[&](std::uint32_t color,std::uint32_t hp,std::uint32_t behavior,std::uint64_t x,std::uint64_t y){return spawnColoredEffect(effects,runtime.effect_prefix,projectiles.sounds,color,hp,behavior,x,y);};
  const auto from_effect=[&](std::uint32_t index,std::uint32_t effect_index){auto& target=enemy_at(index);auto& source=effect_at(effect_index);target.kind = source.enemyKind;target.maxHp = source.enemyHp;target.hp = target.maxHp;target.behavior = source.enemyBehavior;target.position.x = source.position.x;target.position.y = source.position.y;};
  const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){stage6_boss_timeline_emit(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player,stage,random,precision);};
  switch(stage.subphase){
@@ -169,7 +170,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   const auto create_enemy=[&](std::uint32_t color,std::uint32_t hp,std::uint32_t behavior,double originX,double originY)->std::uint32_t{const auto source_index=static_cast<std::uint32_t>(colored(color,hp,behavior,c(originX),c(originY)));const auto index=static_cast<std::uint32_t>(allocate_enemy(enemies));if(index==0xffffffffu)return index;auto& target=enemy_at(index);auto& source=effect_at(source_index);target.kind = source.enemyKind-100u;target.maxHp = source.enemyHp;target.hp = target.maxHp;target.behavior = source.enemyBehavior;target.position.x = source.position.x;target.position.y = source.position.y;return index;};
   if(signedWord(stage.difficulty)>=1){const auto dx=m.store(m.sub(m.load(enemy_at(phase.boss_index).position.x),m.load(player.position.x))),dy=m.store(m.sub(m.load(enemy_at(phase.boss_index).position.y),m.load(player.position.y)));const auto squared=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));const auto distance=finite_square_root(squared,bits);if(!greater(distance,m.constant(70.0))){if(signedRemainder(stage.frame,50)==0){const auto index=create_enemy(5,1,138,40.0,20.0);if(index!=0xffffffffu)enemy_at(index).parameters.values[0] = c(2.0);}else if(signedRemainder(stage.frame,50)==25){const auto index=create_enemy(5,1,138,344.0,20.0);if(index!=0xffffffffu)enemy_at(index).parameters.values[0] = c(2.0);}}}
   const auto clear_enemies=[&](){for(std::uint32_t i=0;i<80;++i){auto& child=enemy_at(i);if(child.active!=1)continue;const auto kind=signedWord(child.kind);if(kind>9&&kind<100)continue;child.hp = 0;child.drops = 0;actions.defeatEnemy(i);}};
-  const auto global_effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy_at(phase.boss_index).position.y,x=enemy_at(phase.boss_index).position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,projectiles.sound_triggers,{12,packed,x,y});};
+  const auto global_effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy_at(phase.boss_index).position.y,x=enemy_at(phase.boss_index).position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,projectiles.sounds,{12,packed,x,y});};
   const auto state=integer(0);
   if(state<=4){constexpr std::array<double,5> decrements{{0.006,0.032,0.11,0.18,0.2}};shrink(decrements[state]);
    bool spawn=true;if(state==4&&integer(1)!=0){--integer(1);spawn=false;}
@@ -192,7 +193,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
 
  case 8:if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = m.store(m.integer(who({{224,224,80}})));stage.subphase=9;stage.frame=0;}break;
- case 10:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(stage.frame==0)protection.immunity=2;else if(stage.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(210.0);}else if(stage.frame==160){circle.active = 1;projectiles.sound_triggers[18]=1;circle.position.x = c(192.0);circle.position.y = c(330.0);circle.radius = c(800.0);circle.targetRadius = c(120.0);circle.color[0] = 0x3ff0000000000000ull;circle.color[1] = 0x3ff0000000000000ull;circle.color[2] = 0x3ff0000000000000ull;circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
+ case 10:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(stage.frame==0)protection.immunity=2;else if(stage.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(210.0);}else if(stage.frame==160){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(330.0);circle.radius = c(800.0);circle.targetRadius = c(120.0);circle.color[0] = 0x3ff0000000000000ull;circle.color[1] = 0x3ff0000000000000ull;circle.color[2] = 0x3ff0000000000000ull;circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
   if(greater(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius))&&markBubbleContacts(projectiles,player,bits)){++stage.subphase;stage.frame=0;circle.phase = 1;circle.radius = circle.targetRadius;}break;}
  case 12:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196){++stage.subphase;stage.frame=0;}break;
  case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)runtime.ending.fade=1;else if(stage.frame==511){actions.output.pauseBackground();actions.output.playMusic(15,1);actions.output.beginEnding(character,player.continues!=0);}break;

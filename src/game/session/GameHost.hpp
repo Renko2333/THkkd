@@ -96,7 +96,7 @@ public:
         return 0;
     }
     int play_sound(U handle, U type, U restart) override;
-    bool sound_playing(U handle) { return backend_.soundPlaying(handle); }
+    void playEffect(SoundCue cue) { backend_.playSound(world_.assets.sounds[static_cast<unsigned>(cue)],1,true); }
     void drawLine(U x1, U y1, U x2, U y2, U color, U width) override;
     void drawCircle(U x, U y, U radius, U color, U fill) override;
     void drawPixel(U x, U y, U color) override {

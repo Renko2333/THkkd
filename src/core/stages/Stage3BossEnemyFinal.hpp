@@ -19,7 +19,7 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
  };
  if(age()<=69){
   e.position.x = m.store(m.add(m.load(e.position.x),m.load(e.parameters.values[0])));e.position.y = m.store(m.add(m.load(e.position.y),m.load(e.parameters.values[1])));
-  if(e.age==62){p.reals[1]=m.store(m.integer(!(crt_sse2::real(p.reals[1])<=192.)?0u:384u));const auto x=p.reals[1];const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,x,crt_sse2::bits(448.0)});}
+  if(e.age==62){p.reals[1]=m.store(m.integer(!(crt_sse2::real(p.reals[1])<=192.)?0u:384u));const auto x=p.reals[1];const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sounds,{10,color,x,crt_sse2::bits(448.0)});}
  }else if(e.age==100){
   const auto dx=m.store(m.sub(m.load(px),m.load(p.reals[1]))),dy=m.store(m.sub(m.load(py),m.constant(448.0)));e.parameters.values[2] = m.store(trig::atan2(dy,dx));fire(1,0.05,e.parameters.values[2]);
  }else if(e.age==110)fire(2,0.05,e.parameters.values[2]);

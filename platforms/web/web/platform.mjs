@@ -287,10 +287,6 @@ export class Platform {
     const sound = this.sounds.get(handle);
     if (sound) this.stopSound(sound);
   }
-  soundPlaying(handle) {
-    const sound = this.sounds.get(handle);
-    return sound?.audio && this.music ? !sound.audio.paused && !sound.audio.ended : !!sound?.playing;
-  }
   playAudio(handle, mode, restart) { this.playSound(this.sounds.get(handle), mode, restart); }
   seekMovie(handle, ms) { this.movies.seek(handle, ms); }
   playMovie(handle, mode) { this.movies.setPlaying(handle, true, !!(mode & 2)); }

@@ -1,5 +1,6 @@
 // 恢复完整Boss阶段配置6434F0、入场6437F0和退场643C60，保留服务前后读取时点。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/boss/SpellCard.hpp"
@@ -54,7 +55,7 @@ inline void begin_boss_effect(BossPresentationContext& presentation){
     presentation.entry_timer=0;
 }
 inline void retire_boss(std::uint32_t mode,EnemyPool& enemies,ItemPool& items,EffectPool& effects,EffectShake& shake,
-    std::array<std::uint32_t,100>& sounds,BossAllocationContext& allocation,const BossPhaseContext& phase,
+    SoundRequests& sounds,BossAllocationContext& allocation,const BossPhaseContext& phase,
     BossPresentationContext& presentation){
     const auto index=phase.boss_index;
     if(mode==0){for(auto& item:items.items)if(item.active!=0&&item.homing==0)item.homing = 1;}

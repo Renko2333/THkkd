@@ -1,5 +1,6 @@
 // 原弹37..41完整依赖链；子弹分配可别名当前槽，所有源字段在原位置重读。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -59,7 +60,7 @@ inline void update_stage3_midboss_projectile(ProjectilePools& pools,std::uint32_
  }
  if(behavior==41){
   if(age<0)return;
-  if(age==0){const auto dx=to_binary64(subtract(binary64(player_x),binary64(b.position.x),bits)),dy=to_binary64(subtract(binary64(player_y),binary64(b.position.y),bits));const auto angle=to_binary64(trig::atan2(dy,dx));b.velocity.x = to_binary64(multiply(trig::cosine(angle),binary64(b.values[2]),bits));b.velocity.y = to_binary64(multiply(trig::sine(angle),binary64(b.values[2]),bits));pools.sound_triggers[43]=1;}
+  if(age==0){const auto dx=to_binary64(subtract(binary64(player_x),binary64(b.position.x),bits)),dy=to_binary64(subtract(binary64(player_y),binary64(b.position.y),bits));const auto angle=to_binary64(trig::atan2(dy,dx));b.velocity.x = to_binary64(multiply(trig::cosine(angle),binary64(b.values[2]),bits));b.velocity.y = to_binary64(multiply(trig::sine(angle),binary64(b.values[2]),bits));pools.sounds.raise(SoundCue::Shot);}
   b.position.x = to_binary64(add(multiply(add(integer(1),binary64(b.values[0]),bits),binary64(b.velocity.x),bits),binary64(b.position.x),bits));b.position.y = to_binary64(add(multiply(add(integer(1),binary64(b.values[0]),bits),binary64(b.velocity.y),bits),binary64(b.position.y),bits));b.values[0] = to_binary64(multiply(binary64(b.values[0]),binary64(b.values[1]),bits));
   const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);if(y>480.||x< -32.||x>416.||y< -32.)b.state = 0;return;
  }

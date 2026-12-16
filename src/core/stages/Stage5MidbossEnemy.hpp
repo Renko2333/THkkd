@@ -27,7 +27,7 @@ inline void update_stage5_midboss_enemy(std::uint32_t behavior,Enemy& e,Projecti
  }
  if(behavior!=86)THKKD_THROW((std::out_of_range("Stage5 midboss enemy outside85..86")));
  e.position.x = easeToward(e.position.x,e.parameters.values[0],crt_sse2::bits(20.0),m.precision);e.position.y = easeToward(e.position.y,e.parameters.values[1],crt_sse2::bits(20.0),m.precision);
- if(e.age==40){const auto y=player.position.y,x=player.position.x;const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sound_triggers,{13,color,x,y});e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;return;}
+ if(e.age==40){const auto y=player.position.y,x=player.position.x;const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sounds,{13,color,x,y});e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;return;}
  if(e.age==80){const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
   for(std::uint32_t i=0;i<=8;++i){std::array<std::uint32_t,3> color{};color[i%3]=255;const auto direction=m.store(m.add(m.mul(m.integer(i),m.constant(0.6981317007977333)),m.load(angle)));const auto index=allocate_projectile(pool,{2,1,color,2,255,1,41});if(index<0)continue;auto& b=pool.bullets[static_cast<std::size_t>(index)];
    b.values[0] = player.position.x;b.values[1] = player.position.y;b.values[2] = direction;b.values[3] = crt_sse2::bits(224.0);b.values[4] = e.parameters.values[2];b.values[5] = direction;b.counters[0] = i*100;b.counters[1] = color[0];b.counters[2] = color[1];b.counters[3] = color[2];

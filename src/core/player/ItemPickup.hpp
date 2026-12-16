@@ -1,5 +1,6 @@
 // 恢复完整 0x0065a180..0x0065a928 道具拾取，按槽序奖励后清空，再统一结算资源。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -32,7 +33,7 @@ inline std::uint32_t select(std::uint32_t character, std::uint32_t first, std::u
 }
 inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool& options, StageState& stage,
                                std::uint32_t weapon, std::uint64_t& bubbleRadius,
-                               std::array<std::uint32_t, 100>& sounds, RandomPrecision precision) {
+                               SoundRequests& sounds, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
 
@@ -161,20 +162,20 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
     const auto after = item_pickup_detail::power_level(player.power, working);
     if (signedWord(after - before) > 0) {
         reset_player_options(options, player, {stage.character, weapon}, before, after);
-        sounds[15] = 1;
+        sounds.raise(SoundCue::PowerUp);
     }
     if (signedWord(player.hydrogen) >= 384) {
         player.hydrogen = player.hydrogen - (384u - player.startingHydrogen);
         if (signedWord(player.bombs) < 8) {
             player.bombs = player.bombs + 1u;
-            sounds[17] = 1;
+            sounds.raise(SoundCue::Hydrogen);
         }
     }
     if (signedWord(player.oxygen) >= 64) {
         player.oxygen = player.oxygen - 64u;
         if (signedWord(player.lives) < 8) {
             player.lives = player.lives + 1u;
-            sounds[16] = 1;
+            sounds.raise(SoundCue::Oxygen);
         }
     }
     if (signedWord(player.score) > 999999999 || signedWord(player.score) < 0) player.score = 999999999;

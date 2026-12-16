@@ -28,7 +28,6 @@ public:
     void set_volume(std::uint32_t handle, std::uint32_t vol_0_255);
     void play_sound(std::uint32_t handle, std::uint32_t mode, std::uint32_t top_pos);
     void stop_sound(std::uint32_t handle);
-    bool is_playing(std::uint32_t handle);
 
     void mix(float* out_stereo, int frame_count);
 

@@ -167,13 +167,6 @@ void AudioEngine::stop_sound(std::uint32_t handle) {
     it->second->playing = false;
 }
 
-bool AudioEngine::is_playing(std::uint32_t handle) {
-    std::lock_guard<std::mutex> lk(mu_);
-    auto it = sounds_.find(handle);
-    if (it == sounds_.end()) return false;
-    return it->second->playing;
-}
-
 void AudioEngine::mix(float* out_stereo, int frame_count) {
     const std::size_t sample_count = static_cast<std::size_t>(frame_count) * kChannels;
     std::memset(out_stereo, 0, sample_count * sizeof(float));

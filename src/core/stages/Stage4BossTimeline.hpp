@@ -31,7 +31,7 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  const auto real=[&](std::array<std::uint64_t,6> v){return selectRank<std::uint64_t>(stage.difficulty,v);};
  const auto who=[&](std::array<std::uint32_t,3> v){return selectPilot<std::uint32_t>(character,v);};
  const auto colors=[&](unsigned start){return std::array<std::uint32_t,3>{{integer(start),integer(start+1),integer(start+2)}};};
- const auto effect_at=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,unsigned rgb){auto color=colors(rgb);auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,projectiles.sound_triggers,{kind,packed,x,y});};
+ const auto effect_at=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,unsigned rgb){auto color=colors(rgb);auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,projectiles.sounds,{kind,packed,x,y});};
  const auto effect=[&](unsigned rgb){const auto y=enemy().position.y,x=enemy().position.x;effect_at(12,x,y,rgb);};
  const auto mark=[&](){enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;};
  const auto move=[&](double y){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(y);};

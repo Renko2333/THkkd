@@ -27,7 +27,7 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
         if(age==parameters.integers[1]){
             const auto y=options_detail::stored_bits(enemy.position.y),x=options_detail::stored_bits(enemy.position.x);
             const auto color=packedColor(0,0,255);
-            allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
+            allocate_effect(effects,projectiles.sounds,{12,color,x,y});
             enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;
         }else{
             enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);

@@ -16,7 +16,7 @@ inline std::uint64_t trailSample(const ProjectilePools& pool, std::uint32_t sequ
 }
 
 inline void Engine::phase16_marisa(){
-    const auto initialize=[&](std::uint32_t slot,unsigned state,unsigned kind,unsigned blend,std::array<std::uint32_t,3> color){auto& b=bullet(slot);b.state = state;b.age = 0;b.transitionTicks = 0;b.grazeCooldown = 0;b.kind = kind;b.blend = blend;b.opacity = 255;b.clearProtected = 1;b.contactDisabled = 0;b.scale = 0x3ff0000000000000ull;b.slot = slot;ex_boss_late_timeline_color(pool,slot,color[0],color[1],color[2]);pool.sound_triggers[41]=1;};
+    const auto initialize=[&](std::uint32_t slot,unsigned state,unsigned kind,unsigned blend,std::array<std::uint32_t,3> color){auto& b=bullet(slot);b.state = state;b.age = 0;b.transitionTicks = 0;b.grazeCooldown = 0;b.kind = kind;b.blend = blend;b.opacity = 255;b.clearProtected = 1;b.contactDisabled = 0;b.scale = 0x3ff0000000000000ull;b.slot = slot;ex_boss_late_timeline_color(pool,slot,color[0],color[1],color[2]);pool.sounds.raise(41);};
     const auto tracked=[&](std::uint32_t slot){auto& b=bullet(slot);b.counters[0] = 0xffffffffu;b.counters[1] = 0;b.counters[2] = 1;b.counters[3] = 1;b.counters[4] = 0;b.values[0] = trailSample(pool, integer(0));};
     if(frame()>=60&&frame()<=339){
         if(frame()<=109)real(11)=m.store(m.add(m.load(real(11)),m.constant(7.0)));else if(frame()>=290)real(10)=m.store(m.add(m.load(real(10)),m.constant(7.0)));

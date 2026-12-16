@@ -33,7 +33,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     const auto integer=[](std::uint32_t value){return binary_float::to_binary64(binary_float::integer(value));};
     const auto effect=[&](std::uint32_t r,std::uint32_t g,std::uint32_t b){
         const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(r,g,b);
-        allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
+        allocate_effect(effects,projectiles.sounds,{12,color,x,y});
     };
     switch(stage.subphase){
     case 0:

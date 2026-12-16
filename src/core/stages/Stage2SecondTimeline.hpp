@@ -34,7 +34,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
             enemy().behavior = 29;enemy().parameters.counters[0] = 0;
         }else if(stage.frame==10)actions.beginBossEffect();
         else if(stage.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
-            const auto color=packedColor(0,255,255);allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
+            const auto color=packedColor(0,255,255);allocate_effect(effects,projectiles.sounds,{12,color,x,y});
         }else if(stage.frame==60){stage.subphase=1;stage.frame=0;}
         break;
     case 1:

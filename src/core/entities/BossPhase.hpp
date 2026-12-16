@@ -47,7 +47,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
         const auto y = enemies.enemies[context.boss_index].position.y;
         const auto x = enemies.enemies[context.boss_index].position.x;
         const auto color = packedColor(255, 255, 255);
-        allocate_effect(effects, projectiles.sound_triggers, {2, color, x, y});
+        allocate_effect(effects, projectiles.sounds, {2, color, x, y});
         clear();
     } else if (mode == 1) {
         if (stage.boss_state == 2) {

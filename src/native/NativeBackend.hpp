@@ -30,7 +30,6 @@ public:
     void releaseSound(Handle sound) override;
     void setVolume(Handle sound, unsigned volume) override;
     void stopSound(Handle sound) override;
-    bool soundPlaying(Handle sound) override;
     void playSound(Handle sound, unsigned type, bool restart) override;
     void seekMovie(Handle movie, unsigned milliseconds) override;
     void playMovie(Handle movie, unsigned mode) override;

@@ -1,5 +1,6 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
@@ -30,7 +31,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         if(compare(m.add(m.load(center.radius),m.constant(4.0)),m.load(distance))<0){
             e.hp = 0;player.score = player.score+10u;actions.defeatEnemy(index);
             p.integers[2]=140;p.reals[0]=crt_sse2::bits(0.005);p.reals[1]=0;
-            center.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;return;
+            center.targetRadius = crt_sse2::bits(160.0);pool.sounds.raise(SoundCue::Bubble);return;
         }
         if(signedWord(e.age)<30)return;
         e.parameters.counters[0] = e.parameters.counters[0]-1u;if(e.parameters.counters[0])return;

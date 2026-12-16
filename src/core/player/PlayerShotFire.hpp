@@ -1,5 +1,6 @@
 // 恢复 0x005c4a90 发射入口、公共弹、七种机体弹及原 Replay 输入钩子。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerShotPools.hpp"
@@ -83,7 +84,7 @@ inline std::uint32_t count_targets(const EnemyPool& enemies) {
     return count;
 }
 inline void common_shots(PlayerShotPools& pool, PlayerState& player, const OptionsContext& loadout,
-                         std::array<std::uint32_t, 100>& sounds, unsigned precision) {
+                         SoundRequests& sounds, unsigned precision) {
     player.shotTicks = player.shotTicks + 1u;
     if (signedWord(player.shotTicks) % 3) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
@@ -98,10 +99,10 @@ inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Optio
         shot.position.y = subtract(player.position.y, 0x4042000000000000ull, precision);
         shot.damage = loadout.character == 2 ? 36u - 4u * level : 30u - 3u * level;
     }
-    sounds[10] = 1;
+    sounds.raise(SoundCue::PlayerShot);
 }
 inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options,
-                         std::uint32_t selector, std::array<std::uint32_t, 100>& sounds, unsigned precision) {
+                         std::uint32_t selector, SoundRequests& sounds, unsigned precision) {
     const auto divisor = selector == 2 ? 5 : 3;
     if (signedWord(player.shotTicks) % divisor != 1) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
@@ -131,10 +132,10 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
         }
         shot.damage = selector == 2 ? 10 : 6;
     }
-    sounds[10] = 1;
+    sounds.raise(SoundCue::PlayerShot);
 }
 inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPool& options,
-                    const EnemyPool& enemies, std::array<std::uint32_t, 100>& sounds, unsigned precision) {
+                    const EnemyPool& enemies, SoundRequests& sounds, unsigned precision) {
     if (signedWord(player.animationTicks) % 20) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     const auto group = phase(player.animationTicks, 80, 20, precision);
@@ -182,10 +183,10 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
             shot.angle = option.trail.angle[0];
         }
     }
-    sounds[10] = 1;
+    sounds.raise(SoundCue::PlayerShot);
 }
 inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focused,
-                    std::array<std::uint32_t, 100>& sounds, unsigned precision) {
+                    SoundRequests& sounds, unsigned precision) {
     if (!focused || signedWord(player.shotTicks) % 3 != 1) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     auto spread = level >= 4 ? 0xbfd70a3d70a3d70aull
@@ -203,10 +204,10 @@ inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focus
         shot.damage = 5;
         shot.phase = phase(player.shotTicks, 180, 60, precision);
     }
-    sounds[10] = 1;
+    sounds.raise(SoundCue::PlayerShot);
 }
 inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options, bool focused,
-                    std::array<std::uint32_t, 100>& sounds, unsigned precision) {
+                    SoundRequests& sounds, unsigned precision) {
     if (!focused) {
         if (signedWord(player.shotTicks) % 12) return;
         const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
@@ -239,12 +240,12 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
             shot.phase = 0;
         }
     }
-    sounds[10] = 1;
+    sounds.raise(SoundCue::PlayerShot);
 }
 }
 inline void fire_player_shots(PlayerShotPools& pool, PlayerState& player, OptionsPool& options,
                               const EnemyPool& enemies, const OptionsContext& loadout, bool locked,
-                              BattleInput& input, std::array<std::uint32_t, 100>& sounds, RandomPrecision precision) {
+                              BattleInput& input, SoundRequests& sounds, RandomPrecision precision) {
     if (locked || !input.record(BattleKey::Shoot)) {
         player.shotTicks = 0;
         return;

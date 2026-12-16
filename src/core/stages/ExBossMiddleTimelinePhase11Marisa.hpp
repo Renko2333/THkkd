@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -35,7 +36,7 @@ inline void Engine::phase11_marisa(){
         if(signedRemainder(stage.frame,180)==40){
             auto x=colorInteger(m.div(m.load(player.position.x),m.constant(48.0)));if(signedWord(x)<0)x=0;if(signedWord(x)>7)x=7;
             auto y=colorInteger(m.div(m.sub(m.load(player.position.y),m.load(bullet(1000).values[9])),m.constant(48.0)));if(signedWord(y)<0)y=0;if(signedWord(y)>11)y=11;
-            ex_boss_middle_timeline_grid(pool,x,y);pool.sound_triggers[44]=1;
+            ex_boss_middle_timeline_grid(pool,x,y);pool.sounds.raise(SoundCue::Switch);
         }
     }
     for(unsigned i=1;i<=8;++i){const auto y2=integer(0)+16u;actions.output.drawLine(i*48u+32u,16,i*48u+32u,y2,0xffffff,1);}

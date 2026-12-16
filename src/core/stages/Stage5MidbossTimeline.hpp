@@ -46,7 +46,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
   if(stage.frame==1)actions.beginBossEffect();
   else if(stage.frame==41){
    const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);
-   allocate_effect(effects,pool.sound_triggers,{12,color,x,y});allocation.opacity=255;
+   allocate_effect(effects,pool.sounds,{12,color,x,y});allocation.opacity=255;
    enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
   }else if(stage.frame==81){
    actions.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().parameters.counters[0] = 1;

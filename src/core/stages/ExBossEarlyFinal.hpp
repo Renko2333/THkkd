@@ -43,7 +43,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
  if(behavior==140){
   if(signedWord(b.age)<=120){b.position.x = easeToward(b.position.x,crt_sse2::bits(-20.0),crt_sse2::bits(40.0),m.precision);b.position.y = easeToward(b.position.y,crt_sse2::bits(50.0),crt_sse2::bits(40.0),m.precision);return;}
   if(signedWord(b.age)<=200){b.position.x = easeToward(b.position.x,crt_sse2::bits(-20.0),crt_sse2::bits(20.0),m.precision);b.position.y = easeToward(b.position.y,crt_sse2::bits(224.0),crt_sse2::bits(20.0),m.precision);
-   if(b.age==160){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});}
+   if(b.age==160){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sounds,{12,color,x,y});}
    else if(b.age==200){b.position.x = crt_sse2::bits(-20.0);b.position.y = crt_sse2::bits(224.0);}return;
   }
   enemy().position.x = m.store(m.sub(m.load(enemy().position.x),m.constant(0.0578)));enemy().position.y = m.store(m.add(m.load(enemy().position.y),m.constant(0.0228)));

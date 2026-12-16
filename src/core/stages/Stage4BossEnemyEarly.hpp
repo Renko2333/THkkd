@@ -1,5 +1,6 @@
 // 原敌73..76；保留随机取得位置、分配失败、逐次除法与阶段公共尾部。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/stage4/Palette.hpp"
 #include "simulation/math/Integer.hpp"
@@ -31,6 +32,6 @@ inline void update_stage4_boss_enemy_early(std::uint32_t behavior,Enemy& e,Proje
   const auto first=signedRemainder(e.age,e.parameters.counters[0]);const bool second=first!=0&&signedRemainder(e.age,e.parameters.counters[0])==6;
   if(!first||second){std::uint64_t angle=0;for(std::uint32_t i=0;signedWord(i)<=signedWord(e.parameters.counters[1]);++i){const auto index=make(second?1u:0u);if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(224.0);b.behavior = 54;b.values[0] = m.store(second?m.sub(q(e.parameters.values[1]),m.load(angle)):m.add(q(e.parameters.values[0]),m.load(angle)));b.values[1] = p.reals[second?1:0];b.values[2] = 0;b.values[3] = p.reals[2];b.counters[0] = second?1u:0u;}angle=m.store(m.add(m.load(angle),q(e.parameters.values[2])));}auto& angleOrigin = e.parameters.values[second ? 1 : 0]; angleOrigin = m.store(m.add(m.load(angleOrigin), m.load(e.parameters.values[second ? 4 : 3])));}
  }else THKKD_THROW((std::out_of_range("Stage4 early enemy outside73..76")));
- if(!signedRemainder(p.frame,100)){p.integers[3]=1-p.integers[3];pool.sound_triggers[44]=1;}
+ if(!signedRemainder(p.frame,100)){p.integers[3]=1-p.integers[3];pool.sounds.raise(SoundCue::Switch);}
 }
 }

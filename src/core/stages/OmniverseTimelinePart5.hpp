@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -10,7 +11,7 @@ inline void Engine::part5(){
   if(character()!=0&&character()!=1){begin(5,10,54.0);return;}
   const bool marisa=character()==1;
   if(frame()==1){begin(5,10,marisa?120.0:224.0);}
-  else if(frame()==60){auto& b=secondary(0);b.active = 1;s.projectiles.sound_triggers[18]=1;b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(marisa?384.0:224.0);b.radius = crt_sse2::bits(800.0);b.targetRadius = crt_sse2::bits(marisa?32.0:176.0);b.color[0] = marisa?crt_sse2::bits(0.3):0x3ff0000000000000ull;b.color[1] = crt_sse2::bits(marisa?0.5:0.3);b.color[2] = marisa?0x3ff0000000000000ull:crt_sse2::bits(0.3);b.behavior = marisa?208u:80u;b.touching = 0;b.phase = 0;enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
+  else if(frame()==60){auto& b=secondary(0);b.active = 1;s.projectiles.sounds.raise(SoundCue::Bubble);b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(marisa?384.0:224.0);b.radius = crt_sse2::bits(800.0);b.targetRadius = crt_sse2::bits(marisa?32.0:176.0);b.color[0] = marisa?crt_sse2::bits(0.3):0x3ff0000000000000ull;b.color[1] = crt_sse2::bits(marisa?0.5:0.3);b.color[2] = marisa?0x3ff0000000000000ull:crt_sse2::bits(0.3);b.behavior = marisa?208u:80u;b.touching = 0;b.phase = 0;enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;}
   else if(frame()==140)actions.beginBossEffect();else if(frame()==190){if(!marisa)secondary(0).phase = 1;secondary(0).radius = secondary(0).targetRadius;t().subphase=1;reset(0xffffffffu);}return;
  }
  if(t().subphase!=1)return;if(character()==0)part5_reimu();else if(character()==1)part5_marisa();else part5_sanae();

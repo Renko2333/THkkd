@@ -37,7 +37,6 @@ public:
     void releaseSound(Handle) override {}
     void setVolume(Handle, unsigned) override {}
     void stopSound(Handle) override {}
-    bool soundPlaying(Handle) override { return false; }
     void playSound(Handle, unsigned, bool) override {}
     void seekMovie(Handle, unsigned) override {}
     void playMovie(Handle, unsigned) override {}
@@ -108,8 +107,7 @@ void capture(Run& run, Entry& entry) {
     target.stage.hit_flag = 0;
     target.ex_vectors = source.ex_vectors;
     target.runtime.vectors = source.runtime.vectors;
-    target.resources.integers = source.resources.integers;
-    target.resources.reals = source.resources.reals;
+    target.background = source.background;
     for (unsigned i = 0; i < source.meshes.count; ++i)
         target.meshes.meshes[i].rows = source.meshes.meshes[i].rows;
     target.enemies.next_id = source.enemies.next_id;

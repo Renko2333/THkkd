@@ -233,10 +233,6 @@ void NativeBackend::stopSound(Handle sound) {
     auto it = sound_map_.find(sound);
     if (it != sound_map_.end()) audio_.stop_sound(it->second);
 }
-bool NativeBackend::soundPlaying(Handle sound) {
-    auto it = sound_map_.find(sound);
-    return it != sound_map_.end() && audio_.is_playing(it->second);
-}
 void NativeBackend::playSound(Handle sound, unsigned type, bool restart) {
     auto it = sound_map_.find(sound);
     if (it != sound_map_.end()) audio_.play_sound(it->second, type, restart);

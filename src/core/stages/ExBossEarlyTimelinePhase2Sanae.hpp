@@ -9,7 +9,7 @@ namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_sanae(){
     if(stage.frame==1)target(224.0);
     else if(stage.frame==150){actions.beginAttack(70,stage.bossHpMultiplier*7000u,spells::ForbiddenPresent);}
-    else if(stage.frame==250){const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(224.0)});integer(0)=60;real(2)=crt_sse2::bits(192.0);real(3)=crt_sse2::bits(224.0);real(0)=real(2);real(1)=real(3);costume(3);}
+    else if(stage.frame==250){const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sounds,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(224.0)});integer(0)=60;real(2)=crt_sse2::bits(192.0);real(3)=crt_sse2::bits(224.0);real(0)=real(2);real(1)=real(3);costume(3);}
     if(frame()<290)return;
     if(stage.frame==290)effect(14,{{255,255,255}});
     easeInPlace(real(2),player.position.x,crt_sse2::bits(20.0),m.precision);easeInPlace(real(3),player.position.y,crt_sse2::bits(20.0),m.precision);

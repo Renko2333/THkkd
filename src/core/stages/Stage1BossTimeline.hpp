@@ -35,7 +35,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     const auto rad=[&](std::uint64_t value){return divide(multiply(binary64(value),integer(180),bits),n(angle::pi),bits);};
     const auto frame=[&](){return signedWord(stage.frame);};
     const auto set_frame=[&](std::uint32_t value){stage.frame=value;};
-    const auto effect=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,bool red=false){const auto color=packedColor(red?255u:0u,red?0u:255u,0);allocate_effect(effects,projectiles.sound_triggers,{kind,color,x,y});};
+    const auto effect=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,bool red=false){const auto color=packedColor(red?255u:0u,red?0u:255u,0);allocate_effect(effects,projectiles.sounds,{kind,color,x,y});};
     const auto transition=[&](std::uint64_t x,std::uint64_t y){effect(12,x,y);enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;};
     const auto emit=[&](const ProjectileEmission& input){emit_projectiles(projectiles,input,player.position.x,player.position.y,stage,random,precision);};
     const auto wave=[&](std::int64_t remainder,bool second){

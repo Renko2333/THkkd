@@ -1,5 +1,6 @@
 // 恢复 0x00658f10 的擦弹与受击，以及 0x00657e90 的敌人接触半径选择。
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 #include "core/entities/ProjectileCollisionRadii.hpp"
@@ -25,7 +26,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
     const auto hit = [&]() {
         player.state = 1;
         player.stateTicks = 0;
-        projectiles.sound_triggers[11] = 1;
+        projectiles.sounds.raise(SoundCue::PlayerDeath);
     };
     const auto overlap = [&](std::uint64_t x, std::uint64_t y, std::uint64_t radius) {
         return circles_overlap(x, y, player.position.x, player.position.y, radius, player.hitRadius, precision);
@@ -41,7 +42,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 bullet.animationFrame = 1;
                 player.graze = player.graze + 1u;
                 player.score = player.score + 10u;
-                projectiles.sound_triggers[14] = 1;
+                projectiles.sounds.raise(SoundCue::Graze);
                 const auto resource = player.oxygen;
                 player.oxygen = resource - 1u;
                 if (signedWord(resource) <= 0) {
@@ -62,7 +63,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 bullet.grazeCooldown = 60;
                 player.graze = player.graze + 1u;
                 player.score = player.score + 10u;
-                projectiles.sound_triggers[14] = 1;
+                projectiles.sounds.raise(SoundCue::Graze);
                 const auto numerator = signedWord(player.graze), denominator = signedWord(player.grazePerOxygen);
                 if (denominator == 0 || (numerator == -0x80000000ll && denominator == -1))
                     THKKD_THROW(

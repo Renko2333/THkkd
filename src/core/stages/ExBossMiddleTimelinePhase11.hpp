@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/Sound.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -31,7 +32,7 @@ inline void Engine::phase11_reimu(){
             };
             for(unsigned i=0;i<=24;++i){spawn(i,crt_sse2::bits(-8.0));if(i==top)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.integer(j*16u-8u)));if(i==bottom)for(unsigned j=1;j<=2;++j)spawn(i,m.store(m.integer(0xfffffff8u-j*16u)));}
         }
-        if(signedRemainder(stage.frame,100)==0){integer(3)=1u-integer(3);pool.sound_triggers[44]=1;}
+        if(signedRemainder(stage.frame,100)==0){integer(3)=1u-integer(3);pool.sounds.raise(SoundCue::Switch);}
     }
 }
 }}

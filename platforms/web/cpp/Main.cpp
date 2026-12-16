@@ -34,9 +34,6 @@ EM_JS(void, web_setVolume, (unsigned sound, unsigned volume), {
 EM_JS(void, web_stopSound, (unsigned sound), {
     Module.thkkdPlatform.stopAudio(sound);
 });
-EM_JS(unsigned, web_soundPlaying, (unsigned sound), {
-    return Module.thkkdPlatform.soundPlaying(sound);
-});
 EM_JS(void, web_playSound, (unsigned sound, unsigned type, unsigned restart), {
     Module.thkkdPlatform.playAudio(sound, type, restart);
 });
@@ -87,7 +84,6 @@ public:
     void releaseSound(Handle sound) override { web_releaseSound(sound); }
     void setVolume(Handle sound, unsigned volume) override { web_setVolume(sound, volume); }
     void stopSound(Handle sound) override { web_stopSound(sound); }
-    bool soundPlaying(Handle sound) override { return web_soundPlaying(sound); }
     void playSound(Handle sound, unsigned type, bool restart) override { web_playSound(sound, type, restart); }
     void seekMovie(Handle movie, unsigned milliseconds) override { web_seekMovie(movie, milliseconds); }
     void playMovie(Handle movie, unsigned mode) override { web_playMovie(movie, mode); }

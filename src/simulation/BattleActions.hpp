@@ -52,8 +52,6 @@ struct BattleActions {
     void dropRings(Position origin, U count, ItemKind outer, ItemKind center,
                    ItemReward reward = ItemReward::Normal);
     void effect(EffectKind kind, U ink, std::uint64_t x, std::uint64_t y);
-    void resetOptions(U first, U last);
-    void resetSpeed(std::uint64_t scale);
 
 private:
     void dropEnemyItems(U slot);

@@ -42,10 +42,11 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
     const auto& c = w.projectiles.cursors;
     const auto& life = w.stage;
     const auto& boss = w.boss.attack;
-    if (life.part > 7 || life.subphase > 25 || boss.kind > AttackKind::Spell || w.player.power > 400 ||
-        !w.player.grazePerOxygen || w.player.sprite >= 12 || w.enemies.next_id >= 1000 || c[0] > 3000 ||
-        c[1] > 1000 || c[2] < 1000 || c[2] > 2000 || c[3] < 2000 || c[3] > 3000 ||
-        boss.enemyIndex >= w.enemies.enemies.size() || boss.spell > spells::MoreLight.number || boss.result > 1 ||
+    if (life.part > 7 || life.subphase > 25 || boss.kind > AttackKind::Spell ||
+        w.player.life > PlayerLife::Respawning || w.player.power > 400 || !w.player.grazePerOxygen ||
+        w.player.sprite >= 12 || w.enemies.next_id >= 1000 || c[0] > 3000 || c[1] > 1000 || c[2] < 1000 ||
+        c[2] > 2000 || c[3] < 2000 || c[3] > 3000 || boss.enemyIndex >= w.enemies.enemies.size() ||
+        boss.spell > spells::MoreLight.number || boss.result > 1 ||
         (boss.remainingSpells != UINT32_MAX && boss.remainingSpells > 10) || w.boss.animation.entryState > 4 ||
         ((w.boss.actor.active || w.boss.animation.portraitVisible || boss.active()) &&
          w.boss.actor.id >= BossId::Count) ||

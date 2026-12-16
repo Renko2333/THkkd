@@ -3,6 +3,8 @@
 namespace kaikeidou {
 struct BattleWorld;
 struct BattleActions;
+struct AnalogMotion;
+void updatePlayer(BattleActions& actions, AnalogMotion* motion);
 void updateEnemies(BattleWorld& world, BattleActions& actions);
 void updateProjectiles(BattleWorld& world, BattleActions& actions);
 void updateBubbles(BattleWorld& world);

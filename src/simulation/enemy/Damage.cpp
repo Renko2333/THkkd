@@ -127,8 +127,7 @@ void BattleActions::damage(U slot, U amount) {
     world.projectiles.sounds.raise(SoundCue::EnemyHit);
     auto& enemy = world.enemies.enemies[slot];
     const auto& clock = world.boss.clock;
-    if (enemy.isBoss() && (signedWord(clock.duration - clock.secondsRemaining) <= signedWord(clock.graceSeconds) ||
-                           clock.guard != BossGuard::Off)) {
+    if (enemy.isBoss() && (clock.inGracePeriod() || clock.guard != BossGuard::Off)) {
         if (clock.guard != BossGuard::IgnoreHits) world.player.score += 10u;
         return;
     }

@@ -9,7 +9,7 @@ struct PlayerShotEnemyView {
 
     PlayerShotEnemyView(const EnemyPool& pool, std::uint32_t index, const PlayerState& player) {
         if (index == pool.enemies.size()) {
-            active = player.state;
+            active = unsigned(player.life);
             kind = player.stateTicks;
             id = player.continues;
             position.x = player.bombCaption.y;

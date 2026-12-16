@@ -1,25 +1,16 @@
-#include "simulation/player/Power.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleStep.hpp"
-#include "simulation/player/PlayerMovement.hpp"
-#include "simulation/player/AnalogMotion.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/player/PlayerLifecycle.hpp"
 #include "simulation/player/PlayerCollision.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
-#include "simulation/player/PlayerOptions.hpp"
 #include "simulation/item/ItemMotion.hpp"
 #include "simulation/item/ItemPickup.hpp"
-#include "simulation/player/OptionsMotion.hpp"
-#include "simulation/player/PlayerShotUpdate.hpp"
-#include "simulation/player/PlayerShotFire.hpp"
 #include "simulation/player/PlayerShotHit.hpp"
 #include "simulation/boss/BossTimer.hpp"
 #include "simulation/boss/BossSprite.hpp"
 #include "simulation/boss/BossVisualUpdate.hpp"
-#include "simulation/player/PlayerBomb.hpp"
 #include "simulation/player/PlayerBombHit.hpp"
 #include "simulation/stages/StageClear.hpp"
 #include "simulation/stages/StageClearPresentation.hpp"
@@ -42,14 +33,6 @@ void BattleActions::effect(EffectKind kind, U ink, std::uint64_t x, std::uint64_
     allocate_effect(world.effects, world.projectiles.sounds, {kind, ink, x, y});
 }
 
-void BattleActions::resetOptions(U first, U last) {
-    reset_player_options(world.options, world.player, world.stage.loadout, first, last);
-}
-
-void BattleActions::resetSpeed(std::uint64_t scale) {
-    reset_player_bomb_speed(world.player, world.stage.loadout.character, scale, battleBits);
-}
-
 inline void updateStage(BattleWorld& world, BattleActions& actions) {
     switch (world.stage.index) {
     case 0: stages::stepStage1(actions); break;
@@ -61,26 +44,6 @@ inline void updateStage(BattleWorld& world, BattleActions& actions) {
     case 6: stages::stepExtra(actions); break;
     case 7: stages::stepOmniverse(actions); break;
     }
-}
-
-inline void updatePlayer(BattleWorld& world, BattleActions& actions, AnalogMotion* motion) {
-    auto& player = world.player;
-    auto& stage = world.stage;
-    auto& input = world.input;
-    const auto& loadout = world.stage.loadout;
-    update_player_lifecycle(player, stage, world.boss.attack, world.projectiles.bubbles[0].targetRadius,
-                            world.random, battlePrecision, actions);
-    const auto previous = player.position;
-    movePlayer(player, input);
-    if (motion) motion->apply(player, input, previous);
-    const bool locked = world.dialogue.fields.line != 0;
-    const auto level = powerLevel(player.power, battleBits);
-    update_player_options(world.options, player, loadout, input, level, battleBits);
-    update_player_shots(world.shots, world.options, world.enemies, loadout, battlePrecision, player);
-    fire_player_shots(world.shots, player, world.options, world.enemies, loadout, locked, input,
-                      world.projectiles.sounds, level, battleBits);
-    update_player_bombs(player, world.bombs, locked, stage.flash, loadout, world.boss.attack, world.boss.clock,
-                        world.enemies, world.shake, world.random, input, battleBits);
 }
 
 inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchless) {
@@ -120,7 +83,7 @@ inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgr
 
 std::uint32_t stepBattle(BattleWorld& world, BattleEvents& events, BattleRules rules, AnalogMotion* motion) {
     BattleActions actions{world, events};
-    updatePlayer(world, actions, motion);
+    updatePlayer(actions, motion);
     updateStage(world, actions);
     updateEnemies(world, actions);
     updateProjectiles(world, actions);

@@ -32,7 +32,7 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
     player.bombs = player.bombs - 1u;
-    player.state = 0;
+    player.life = PlayerLife::Active;
     player.bombTicks = player_bomb_durations[loadout.index()];
     player.bombCaption.x = fp::bits(-384.);
     player.bombCaption.y = fp::bits(128.);
@@ -96,14 +96,12 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                                 unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
-    if (player.bombs != 0 &&
-        (player.state == 0 || player.state == 1 || (player.state == 2 && signedWord(player.stateTicks) >= 40)) &&
-        player.bombTicks == 0) {
+    if (player.canBomb()) {
         if (input.record(BattleKey::Bomb) && !locked)
             initialize_player_bomb(player, pool, loadout, boss, shake, precision);
     }
     if (player.bombTicks == 0) return;
-    if (signedWord(damage.duration - damage.secondsRemaining) > signedWord(damage.graceSeconds)) boss.usedBomb = 1;
+    if (!damage.inGracePeriod()) boss.usedBomb = 1;
     if (signedWord(player.bombTicks) < 30)
         player.bombCaption.x = easeToward(player.bombCaption.x, fp::bits(-384.), fp::bits(20.), precision);
     else if (fp::real(player.bombCaption.y) < 428.) {

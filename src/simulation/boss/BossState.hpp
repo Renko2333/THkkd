@@ -1,5 +1,6 @@
 #pragma once
 #include "simulation/boss/BossId.hpp"
+#include "simulation/math/Integer.hpp"
 #include <cstdint>
 namespace kaikeidou {
 struct BossActor {
@@ -24,6 +25,7 @@ struct BossClock {
     BossGuard guard = BossGuard::Off;
     std::uint32_t secondsRemaining = 0, duration = 0, graceSeconds = 0;
     std::uint32_t frameInSecond = 0;
+    bool inGracePeriod() const { return signedWord(duration - secondsRemaining) <= signedWord(graceSeconds); }
 };
 
 struct SpellPanel {

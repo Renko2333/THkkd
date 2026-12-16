@@ -15,7 +15,7 @@ public:
         return {slot == enemies.enemies.size() ? nullptr : &enemies.enemies[slot], player};
     }
     std::uint64_t x() const {
-        return next ? pair(next->active, next->kind) : pair(player.state, player.stateTicks);
+        return next ? pair(next->active, next->kind) : pair(unsigned(player.life), player.stateTicks);
     }
     std::uint64_t y() const {
         return next ? pair(static_cast<std::uint32_t>(next->behavior), next->age)
@@ -26,7 +26,7 @@ public:
             next->active = std::uint32_t(value);
             next->kind = std::uint32_t(value >> 32);
         } else {
-            player.state = std::uint32_t(value);
+            player.life = static_cast<PlayerLife>(std::uint32_t(value));
             player.stateTicks = std::uint32_t(value >> 32);
         }
     }

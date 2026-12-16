@@ -20,6 +20,7 @@ add_library(thkkd_simulation OBJECT
     src/simulation/enemy/Damage.cpp
     src/simulation/item/Drops.cpp
     src/simulation/player/AnalogMotion.cpp
+    src/simulation/player/Player.cpp
     src/simulation/enemy/Enemies.cpp
     src/simulation/projectile/Bubbles.cpp
     src/simulation/projectile/ProjectileLinks.cpp

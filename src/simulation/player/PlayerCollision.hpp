@@ -1,4 +1,3 @@
-// 恢复 0x00658f10 的擦弹与受击，以及 0x00657e90 的敌人接触半径选择。
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
@@ -24,7 +23,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                                     unsigned precision) {
     if (practiceInvincibility && state.practice != 0) return;
     const auto hit = [&]() {
-        player.state = 1;
+        player.life = PlayerLife::Hit;
         player.stateTicks = 0;
         projectiles.sounds.raise(SoundCue::PlayerDeath);
     };
@@ -67,13 +66,13 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
         }
         if (overlap(bullet.position.x, bullet.position.y, fp::bits(radii.hit))) {
             projectiles.bullets[index].clear(BulletClear::RespectProtection);
-            if (player.state == 0 && player.invincibility == 0) {
+            if (player.vulnerable()) {
                 hit();
                 return;
             }
         }
     }
-    if (player.state != 0 || player.invincibility != 0) return;
+    if (!player.vulnerable()) return;
     for (const auto& enemy : enemies.enemies) {
         if (enemy.active != 1 || enemy.contactDisabled != 0) continue;
         const auto radius = binary_float::to_binary64(binary_float::integer(enemy_contact_radius(enemy.kind) - 8u));
@@ -85,7 +84,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
     const auto stage = state.index, part = state.part;
     const bool special = (stage == 4 && part == 3) ||
                          (stage == 5 && part == 1 && state.phase<Stage6Midboss>() == Stage6Midboss::SilentSiren) ||
-                         (stage == 5 && part == 3 && state.phase<Stage6Attack>() == Stage6Attack::MarineBenefit) ||
+                         state.marineBenefit() ||
                          (stage == 6 && part == 3 &&
                           (state.phase<ExtraAttack>() == ExtraAttack::Physics ||
                            state.phase<ExtraAttack>() == ExtraAttack::Dance)) ||

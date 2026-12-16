@@ -15,7 +15,7 @@ inline void faceMovement(PlayerState& player, bool left, bool right) {
 }
 
 inline void movePlayer(PlayerState& player, const BattleInput& input) {
-    if (player.state == 1) return;
+    if (player.life == PlayerLife::Hit) return;
     const int horizontal = int(input.down(BattleKey::Right)) - int(input.down(BattleKey::Left));
     const int vertical = int(input.down(BattleKey::Down)) - int(input.down(BattleKey::Up));
     faceMovement(player, horizontal < 0, horizontal > 0);
@@ -36,8 +36,7 @@ inline void movePlayer(PlayerState& player, const BattleInput& input) {
         player.position.x = fp::bits(376.0);
     if (real(player.position.y) < 16.)
         player.position.y = fp::bits(16.0);
-    else if (real(player.position.y) > 432. &&
-             (player.state != 2 || (!(player.stateTicks >> 31) && player.stateTicks > 39)))
+    else if (real(player.position.y) > 432. && !player.entering())
         player.position.y = fp::bits(432.0);
 }
 }

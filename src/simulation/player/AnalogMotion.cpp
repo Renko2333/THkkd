@@ -105,7 +105,7 @@ void AnalogMotion::apply(PlayerState& player, BattleInput& input, Position previ
     if (std::isfinite(slow) && slow > 0.0) slowSpeed = slow;
     const auto speed = input.down(BattleKey::Focus) ? slow : fast;
     moved = aim(fp::real(player.position.x), fp::real(player.position.y), fp::real(previous.x),
-                fp::real(previous.y), speed, player.state == 1);
+                fp::real(previous.y), speed, player.life == PlayerLife::Hit);
     if (!moved) return;
     player.position = applied;
     const auto direction =

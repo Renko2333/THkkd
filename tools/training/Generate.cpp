@@ -264,9 +264,9 @@ void check(Route& route, const Bytes& bytes) {
         const bool first = spec.section == unsigned(Section::FirstHalf);
         const auto part = spec.stage == 7 ? spec.challenge : first ? 0 : spec.section;
         require(stage.index == spec.stage && stage.part == part && stage.subphase == spec.attack, "wrong entry");
-        require(!world.replay.cursor && stage.running() && world.screen == Screen::Battle && !p.state &&
-                    p.lives == spec.lives && p.bombs == spec.bombs && p.power == spec.power &&
-                    p.oxygen == spec.oxygen && p.hydrogen == spec.hydrogen,
+        require(!world.replay.cursor && stage.running() && world.screen == Screen::Battle &&
+                    p.life == PlayerLife::Active && p.lives == spec.lives && p.bombs == spec.bombs &&
+                    p.power == spec.power && p.oxygen == spec.oxygen && p.hydrogen == spec.hydrogen,
                 "wrong initial resources");
         require(!world.shake.active && !world.boss.attack.resultTicks && !p.clearTicks && !p.clearBonus && !p.score,
                 "previous reward");

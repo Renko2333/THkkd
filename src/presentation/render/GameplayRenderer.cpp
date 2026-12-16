@@ -111,7 +111,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
         if (tint != 255u) q.set_bright(254, 254, 254);
 
         if (world.input.down(BattleKey::Focus) ||
-            (host.always_hitbox && world.stage.running() && world.player.state != 1)) {
+            (host.always_hitbox && world.stage.running() && world.player.life != PlayerLife::Hit)) {
             const double sx = fp::real(world.shake.x);
             const double sy = fp::real(world.shake.y);
             q.set_motion(pdx, pdy);

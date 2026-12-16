@@ -31,9 +31,9 @@ struct Reader {
 
 template <class IO, class State> void player(IO& io, State& w) {
     auto& p = w.player;
-    io(p.state, p.stateTicks, p.power, p.score, p.lives, p.bombs, p.oxygen, p.hydrogen, p.continues,
-       p.invincibility, p.bombTicks, p.bombCaption, p.sprite, p.position, p.shotTicks, p.animationTicks, p.graze,
-       p.fastSpeed, p.fastDiagonal, p.slowSpeed, p.slowDiagonal, p.attractionRadius, p.hitRadius, p.grazePerOxygen,
+    io(p.life, p.stateTicks, p.power, p.score, p.lives, p.bombs, p.oxygen, p.hydrogen, p.continues, p.invincibility,
+       p.bombTicks, p.bombCaption, p.sprite, p.position, p.shotTicks, p.animationTicks, p.graze, p.fastSpeed,
+       p.fastDiagonal, p.slowSpeed, p.slowDiagonal, p.attractionRadius, p.hitRadius, p.grazePerOxygen,
        p.startingHydrogen, p.clearTicks, p.clearBonus);
     for (auto& option : w.options.options)
         io(option.position, option.normal, option.focused, option.offset, option.target, option.targetId,

@@ -11,7 +11,7 @@ template <class Stream, class T> constexpr void fields(Stream& stream, T& v) {
     using V = std::remove_const_t<T>;
     checkpoint::detail::Fields<Stream&> io{stream};
     if constexpr (std::is_same_v<V, PlayerState>) {
-        io(v.state, v.stateTicks, v.power, v.bossTargetYHigh, v.score, v.lives, v.bombs, v.oxygen, v.hydrogen,
+        io(v.life, v.stateTicks, v.power, v.bossTargetYHigh, v.score, v.lives, v.bombs, v.oxygen, v.hydrogen,
            v.continues, v.invincibility, v.bombTicks, v.bombCaption, v.shotFallbackY);
         stream.skip(16);
         io(v.sprite);

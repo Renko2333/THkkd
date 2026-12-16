@@ -54,7 +54,7 @@ inline void free_motion(Item& item, unsigned precision) {
 inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool focused, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const bool respawn = player.state == 2 && signedWord(player.stateTicks) < 40;
+    const bool respawn = player.entering();
     for (auto& item : pool.items) {
         if (item.active == 0) continue;
         if (!respawn && item.homing == Attraction::Drifting) {

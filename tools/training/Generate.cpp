@@ -374,7 +374,6 @@ int main(int argc, char** argv) try {
     const auto bytes = encode(all);
     verify(all, bytes);
     std::uint64_t steps = 0;
-    unsigned bubbleEntries = 0;
     for (const auto& route : all)
         steps += route.steps;
     std::cout << steps << " steps, " << bytes.size() << " bytes" << std::endl;

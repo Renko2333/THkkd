@@ -29,19 +29,43 @@ def unlock_file():
     return source
 
 
-def inspect(path, *, with_unlock=False):
-    with zipfile.ZipFile(path) as z:
-        if with_unlock and z.namelist().count(UNLOCK) != 1:
-            raise ValueError("Expected exactly one unlock save")
-        for entry in z.infolist():
-            name = entry.filename
-            if with_unlock and name == UNLOCK:
-                if hashlib.sha256(z.read(entry)).hexdigest() != UNLOCK_SHA256:
-                    raise ValueError("Unexpected packaged save")
-                continue
-            if FORBIDDEN.search(name) or ".." in Path(name).parts:
-                raise ValueError(f"Unexpected package entry {name}")
-            check_paths(name, z.read(entry))
+def inspect(path, *, training=None, with_unlock=False):
+    expected = {}
+    if training:
+        expected[training] = (ROOT / "resources/training.bin").read_bytes()
+    if with_unlock:
+        expected[UNLOCK] = unlock_file().read_bytes()
+    seen = set()
+
+    def check(name, data):
+        if name in seen:
+            raise ValueError(f"Duplicate package entry: {name}")
+        seen.add(name)
+        if name in expected:
+            if data != expected[name]:
+                raise ValueError(f"Packaged file differs from repository: {name}")
+        elif FORBIDDEN.search(name) or ".." in Path(name).parts:
+            raise ValueError(f"Unexpected package entry {name}")
+        check_paths(name, data)
+
+    if path.name.endswith(".tar.gz"):
+        with tarfile.open(path, "r:gz") as archive:
+            for entry in archive:
+                if not entry.isfile() or not entry.name.startswith("THkkd/"):
+                    raise ValueError(f"Unexpected Linux archive entry: {entry.name}")
+                name = entry.name.removeprefix("THkkd/")
+                if name == "THkkd" and not entry.mode & 0o111:
+                    raise ValueError("Linux program is not executable")
+                with archive.extractfile(entry) as stream:
+                    check(name, stream.read())
+    else:
+        with zipfile.ZipFile(path) as archive:
+            for entry in archive.infolist():
+                check(entry.filename, archive.read(entry))
+
+    missing = expected.keys() - seen
+    if missing:
+        raise ValueError(f"Missing package entries: {sorted(missing)}")
 
 
 def web():
@@ -66,7 +90,7 @@ def web():
         z.write(unlock_file(), UNLOCK)
         for p in files:
             z.write(p, "web/" + p.relative_to(folder).as_posix())
-    inspect(archive, with_unlock=True)
+    inspect(archive, training="web/training.bin", with_unlock=True)
 
 
 def android(unsigned):
@@ -74,14 +98,14 @@ def android(unsigned):
         check_paths(archive.name, archive.read_bytes())
     base = ROOT / "platforms/android/app/build/outputs/apk/release"
     source = base / ("app-release-unsigned.apk" if unsigned else "app-release.apk")
-    inspect(source)
+    inspect(source, training="assets/resources/training.bin")
     with zipfile.ZipFile(source) as z:
         required = {
             "lib/arm64-v8a/libmain.so", "lib/arm64-v8a/libSDL3.so",
             "assets/FFmpeg-LGPL-2.1.txt", "assets/SDL3-LICENSE.txt",
             "assets/OFL-Unifont.txt", "assets/GARbro-LICENSE.txt",
             "assets/x87/X87-LICENSE.txt", "assets/single_headers/LICENSE", "assets/LICENSE",
-            "assets/fonts/unifont.otf", "assets/resources/training.bin"
+            "assets/fonts/unifont.otf"
         }
         missing = required.difference(z.namelist())
         if missing:
@@ -124,15 +148,14 @@ def desktop(windows):
         valid = binary.startswith(b"\x7fELF\x02\x01") and binary[18:20] == b"\x3e\x00"
     if not valid:
         raise ValueError(f"Expected x86-64 executable: {executable}")
-    check_paths(executable, binary)
     if windows:
         archive = OUT / (PREFIX + "-Windows-x64.zip")
         with zipfile.ZipFile(archive, "w", compression=zipfile.ZIP_DEFLATED) as z:
             for name, path in content.items():
                 z.write(path, name)
-        inspect(archive, with_unlock=True)
     else:
-        with tarfile.open(OUT / (PREFIX + "-Linux-x86_64.tar.gz"), "w:gz", compresslevel=6) as tar:
+        archive = OUT / (PREFIX + "-Linux-x86_64.tar.gz")
+        with tarfile.open(archive, "w:gz", compresslevel=6) as tar:
             for name, path in content.items():
                 entry = tarfile.TarInfo("THkkd/" + name)
                 stat = path.stat()
@@ -141,6 +164,7 @@ def desktop(windows):
                 entry.mode = 0o755 if name == executable else 0o644
                 with path.open("rb") as data:
                     tar.addfile(entry, data)
+    inspect(archive, training="resources/training.bin", with_unlock=True)
 
 
 if __name__ == "__main__":

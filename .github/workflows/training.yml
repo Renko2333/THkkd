@@ -1,0 +1,23 @@
+name: Training catalog
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build headless training tool
+        run: |
+          cmake -S . -B build/training -DCMAKE_BUILD_TYPE=Release -DTHKKD_TRAINING_TOOLS=ON
+          cmake --build build/training --target training-catalog --parallel 3
+      - name: Check entry state, bubble triggers and retries
+        run: ./build/training/tools/training/training-catalog --verify resources/training.bin
+      - name: Regenerate and compare the catalog
+        run: |
+          ./build/training/tools/training/training-catalog build/training/training.bin
+          cmake -E compare_files resources/training.bin build/training/training.bin

@@ -7,6 +7,10 @@ permissions:
   contents: read
 
 jobs:
+  training:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/training.yml
+
   desktop:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/desktop.yml
@@ -55,7 +59,7 @@ jobs:
           retention-days: 1
 
   draft:
-    needs: [desktop, web, android]
+    needs: [training, desktop, web, android]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

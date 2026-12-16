@@ -9,6 +9,9 @@ permissions:
   contents: read
 
 jobs:
+  training:
+    uses: ./.github/workflows/training.yml
+
   desktop:
     uses: ./.github/workflows/desktop.yml
 

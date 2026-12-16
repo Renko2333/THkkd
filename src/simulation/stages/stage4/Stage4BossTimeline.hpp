@@ -1,5 +1,6 @@
 // 原68D980..692121完整十一阶段，保留Boss入口槽缓存及角色选择。
 #pragma once
+#include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"

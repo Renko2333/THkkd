@@ -1,5 +1,6 @@
 // 一面关底完整6941C0..6967D1；场景服务保留原调用边界，弹池失败写入映射副弹池末尾。
 #pragma once
+#include "simulation/math/FiniteDivide.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"

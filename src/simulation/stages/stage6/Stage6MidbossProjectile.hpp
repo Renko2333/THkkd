@@ -6,7 +6,7 @@
 #include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/ThrowGuard.hpp"
-#include "simulation/stages/stage3/Stage3InitialMath.hpp"
+#include "simulation/math/TurnRate.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 namespace kaikeidou {
@@ -15,7 +15,7 @@ inline void update_stage6_midboss_projectile(ProjectilePools& pool,std::uint32_t
  if(behavior==87||behavior==88){auto& s=pool.secondary.at(index);
   if(s.phase==0){s.radius = easeAllowZero(s.radius,s.targetRadius,crt_sse2::bits(20.0),m.precision);if(behavior==88&&binary_float::compare(m.sub(m.load(s.targetRadius),m.constant(0.1)),m.load(s.radius))<=0)s.phase = 1;}
   else if(s.phase==1){if(behavior==87){if(signedWord(p.frame)>=200){s.radius = m.store(m.mul(m.load(s.radius),m.constant(0.99)));if(real(s.radius)<=1.)s.active = 0;}}
-   else{s.radius = m.store(m.mul(m.load(s.radius),m.constant(0.95)));if(real(s.radius)<=real(crt_sse2::bits(1.2))){const auto spacing=stage3_initial_turn_rate(p.integers[0],m.precision);const auto count=p.integers[0];const auto y=s.position.y,x=s.position.x;const auto blue=colorInteger(m.mul(m.load(s.color[2]),m.constant(255.0)));const auto green=colorInteger(m.mul(m.load(s.color[1]),m.constant(255.0)));const auto red=colorInteger(m.mul(m.load(s.color[0]),m.constant(255.0)));emit_projectiles(pool,{{4,0,{{red,green,blue}},0,255,0,40},x,y,count,spacing,crt_sse2::bits(0.5),0,0,0},player,p,random,precision);s.active = 0;}}
+   else{s.radius = m.store(m.mul(m.load(s.radius),m.constant(0.95)));if(real(s.radius)<=real(crt_sse2::bits(1.2))){const auto spacing=turnStep(p.integers[0],m.precision);const auto count=p.integers[0];const auto y=s.position.y,x=s.position.x;const auto blue=colorInteger(m.mul(m.load(s.color[2]),m.constant(255.0)));const auto green=colorInteger(m.mul(m.load(s.color[1]),m.constant(255.0)));const auto red=colorInteger(m.mul(m.load(s.color[0]),m.constant(255.0)));emit_projectiles(pool,{{4,0,{{red,green,blue}},0,255,0,40},x,y,count,spacing,crt_sse2::bits(0.5),0,0,0},player,p,random,precision);s.active = 0;}}
   }else if(s.phase==0xffffffffu){s.radius = easeAllowZero(s.radius,0,crt_sse2::bits(20.0),m.precision);if(real(s.radius)<=1.)s.active = 0;}return;
  }
  auto& b=pool.bullets[index];

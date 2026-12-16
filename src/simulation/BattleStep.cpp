@@ -30,9 +30,7 @@
 #include "simulation/projectile/ProjectilePresentation.hpp"
 #include "simulation/background/AnimateMesh.hpp"
 #include "simulation/dialogue/Dialogue.hpp"
-#include "simulation/stages/StageUpdate.hpp"
-#include "simulation/enemy/Update.hpp"
-#include "simulation/projectile/Update.hpp"
+#include "simulation/Systems.hpp"
 
 namespace kaikeidou {
 void BattleActions::damage(U slot, U amount) {
@@ -94,6 +92,19 @@ void BattleActions::resetOptions(U first, U last) {
 
 void BattleActions::resetSpeed(std::uint64_t scale) {
     reset_player_bomb_speed(world.player, world.stage.character, scale, battleBits);
+}
+
+inline void updateStage(BattleWorld& world, BattleActions& actions) {
+    switch (world.stage.index) {
+    case 0: stages::stepStage1(world, actions); break;
+    case 1: stages::stepStage2(world, actions); break;
+    case 2: stages::stepStage3(world, actions); break;
+    case 3: stages::stepStage4(world, actions); break;
+    case 4: stages::stepStage5(world, actions); break;
+    case 5: stages::stepStage6(world, actions); break;
+    case 6: stages::stepExtra(world, actions); break;
+    case 7: stages::stepOmniverse(world, actions); break;
+    }
 }
 
 inline void updatePlayer(BattleWorld& world, BattleActions& actions) {

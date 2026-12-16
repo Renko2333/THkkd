@@ -1,4 +1,4 @@
-#pragma once
+#include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -10,7 +10,7 @@
 #include "simulation/stages/extra/ExThirdTimeline.hpp"
 
 namespace kaikeidou::stages {
-inline void stepExtra(BattleWorld& world, BattleActions& actions) {
+void stepExtra(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;
@@ -20,8 +20,8 @@ inline void stepExtra(BattleWorld& world, BattleActions& actions) {
         ex_first_segment(stage, world.enemies, world.projectiles, random, battlePrecision, actions, input);
         break;
     case 1:
-        ex_midboss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack, random,
-                           battlePrecision, actions);
+        ex_midboss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
+                           random, battlePrecision, actions);
         break;
     case 2: ex_third_segment(stage, world.enemies, world.projectiles, random, battlePrecision); break;
     case 3:
@@ -30,8 +30,8 @@ inline void stepExtra(BattleWorld& world, BattleActions& actions) {
                                   world.boss.actor, world.boss.clock, stage.character, random, battlePrecision,
                                   actions, input);
         else if (stage.subphase <= 15)
-            ex_boss_middle_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
-                                   world.boss.actor, world.boss.clock, stage.character, random,
+            ex_boss_middle_segment(stage, world.enemies, world.projectiles, world.effects, player,
+                                   world.boss.attack, world.boss.actor, world.boss.clock, stage.character, random,
                                    battlePrecision, actions, world.ex_vectors);
         else
             ex_boss_late_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,

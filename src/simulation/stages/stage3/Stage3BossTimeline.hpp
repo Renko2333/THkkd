@@ -1,5 +1,6 @@
 // 原692200..69414A完整十阶段，保留入口Boss槽缓存及时间轴直接发弹。
 #pragma once
+#include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
@@ -14,7 +15,7 @@
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/effects/EffectPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
-#include "simulation/stages/stage3/Stage3InitialMath.hpp"
+#include "simulation/math/TurnRate.hpp"
 namespace kaikeidou {
 inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,PlayerState& player,BossAttack& phase,Random& random,RandomPrecision precision,BattleActions& actions){
@@ -143,7 +144,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             stage.reals[0]=m.store(m.mul(m.load(stage.reals[0]),m.constant(0.995)));
             if(signedWord(stage.frame)>signedWord(stage.integers[0]+40u)){
                 if(stage.integers[3]==0&&signedRemainder(stage.frame,stage.integers[0])==0){stage.integers[3]=1;effect(255,255,255);}
-                else if(signedRemainder(stage.frame,stage.integers[0])==40){const auto spacing=stage3_initial_turn_rate(stage.integers[1],bits);emit({12,3,{{0,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,stage.integers[1],spacing,c(1.5),0,0,50);}
+                else if(signedRemainder(stage.frame,stage.integers[0])==40){const auto spacing=turnStep(stage.integers[1],bits);emit({12,3,{{0,0,0}},0,255,1,41},enemy().position.x,enemy().position.y,stage.integers[1],spacing,c(1.5),0,0,50);}
             }
         }break;
     case 8:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(6);break;

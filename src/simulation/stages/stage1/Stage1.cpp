@@ -1,4 +1,4 @@
-#pragma once
+#include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -8,7 +8,7 @@
 #include "simulation/stages/stage1/Stage1ThirdTimeline.hpp"
 
 namespace kaikeidou::stages {
-inline void stepStage1(BattleWorld& world, BattleActions& actions) {
+void stepStage1(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;

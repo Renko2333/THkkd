@@ -14,8 +14,22 @@ if(ANDROID)
     add_compile_options("$<$<CONFIG:Debug>:-fmacro-prefix-map=${PROJECT_SOURCE_DIR}/=>")
 endif()
 
-add_library(thkkd_core STATIC
+add_library(thkkd_simulation OBJECT
     src/simulation/BattleStep.cpp
+    src/simulation/enemy/Enemies.cpp
+    src/simulation/projectile/Projectiles.cpp
+    src/simulation/stages/extra/Extra.cpp
+    src/simulation/stages/omniverse/Omniverse.cpp
+    src/simulation/stages/stage1/Stage1.cpp
+    src/simulation/stages/stage2/Stage2.cpp
+    src/simulation/stages/stage3/Stage3.cpp
+    src/simulation/stages/stage4/Stage4.cpp
+    src/simulation/stages/stage5/Stage5.cpp
+    src/simulation/stages/stage6/Stage6.cpp
+)
+target_include_directories(thkkd_simulation PUBLIC src)
+
+add_library(thkkd_core STATIC
     src/game/session/SessionEvents.cpp
     src/game/session/Scenery.cpp
     src/game/session/GameHost.cpp
@@ -41,10 +55,12 @@ add_library(thkkd_core STATIC
 )
 target_include_directories(thkkd_core PUBLIC src PRIVATE third_party/single_headers)
 if(NOT MSVC)
-    target_compile_options(thkkd_core PRIVATE
+    set(THKKD_GAME_FLAGS
         -O3 -fno-exceptions -fno-rtti -fno-fast-math -ffp-contract=off -fsigned-char
         -Wno-narrowing -Wno-switch
     )
+    target_compile_options(thkkd_simulation PRIVATE ${THKKD_GAME_FLAGS})
+    target_compile_options(thkkd_core PRIVATE ${THKKD_GAME_FLAGS})
 endif()
 
 add_library(thkkd_resources STATIC
@@ -58,7 +74,7 @@ target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single
 add_library(thkkd_storage OBJECT src/storage/ProgressStore.cpp src/storage/UserData.cpp src/game/replay/Replay.cpp src/game/replay/Checkpoint.cpp)
 target_include_directories(thkkd_storage PUBLIC src PRIVATE third_party/single_headers)
 target_link_libraries(thkkd_storage PUBLIC thkkd_resources)
-target_link_libraries(thkkd_core PUBLIC thkkd_storage)
+target_link_libraries(thkkd_core PUBLIC thkkd_simulation thkkd_storage)
 
 if(THKKD_TRAINING_TOOLS)
     add_subdirectory(tools/training)

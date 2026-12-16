@@ -1,4 +1,4 @@
-#pragma once
+#include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -40,7 +40,7 @@
 #include "simulation/stages/stage6/Stage6MidbossProjectile.hpp"
 
 namespace kaikeidou {
-inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
+void updateProjectiles(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;
@@ -145,8 +145,8 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 76:
         case 77:
         case 78:
-            update_stage5_boss_early_projectile(world.projectiles, index, behavior, world.enemies, world.boss.attack,
-                                                player, stage, random, battlePrecision);
+            update_stage5_boss_early_projectile(world.projectiles, index, behavior, world.enemies,
+                                                world.boss.attack, player, stage, random, battlePrecision);
             break;
         case 79:
         case 81:

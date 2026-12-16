@@ -1,4 +1,4 @@
-#pragma once
+#include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -48,7 +48,7 @@
 #include "simulation/stages/stage1/EnemyBossNextBehavior.hpp"
 
 namespace kaikeidou {
-inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
+void updateEnemies(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;
@@ -220,8 +220,7 @@ inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case 75:
         case 76:
             update_stage4_boss_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                           player.position.y, stage, world.boss.actor, random,
-                                           battlePrecision);
+                                           player.position.y, stage, world.boss.actor, random, battlePrecision);
             break;
         case 77:
         case 78:
@@ -274,9 +273,8 @@ inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case 106:
         case 107:
         case 108:
-            update_stage6_midboss_enemy(enemy.behavior, enemy, world.projectiles, player, stage,
-                                        world.boss.actor, world.boss.clock, input.down(BattleKey::Focus),
-                                        random, battlePrecision);
+            update_stage6_midboss_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.boss.actor,
+                                        world.boss.clock, input.down(BattleKey::Focus), random, battlePrecision);
             break;
         case 109:
         case 110:

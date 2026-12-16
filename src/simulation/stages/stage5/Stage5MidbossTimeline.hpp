@@ -11,7 +11,7 @@
 #include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/background/State.hpp"
-#include "simulation/stages/stage3/Stage3InitialMath.hpp"
+#include "simulation/math/TurnRate.hpp"
 #include "simulation/effects/EffectPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
@@ -63,7 +63,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    enemy().parameters.values[2] = selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(-0.016),crt_sse2::bits(-0.017),crt_sse2::bits(-0.018),crt_sse2::bits(-0.019),0,0}});
    stage.integers[0]=selectRank<std::uint32_t>(stage.difficulty,{{1,1,1,3,0,0}});
    stage.reals[0]=selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(0.6),crt_sse2::bits(0.8),0x3ff0000000000000ull,0x3ff0000000000000ull,0,0}});
-   stage.reals[1]=stage3_initial_turn_rate(stage.integers[0],precision);
+   stage.reals[1]=turnStep(stage.integers[0],precision);
    background.reals[10]=0x3ff0000000000000ull;background.reals[11]=crt_sse2::bits(0.2);background.reals[12]=crt_sse2::bits(0.2);
   }
   break;

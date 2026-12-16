@@ -16,7 +16,7 @@
 namespace kaikeidou {
 inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
  const BossAttack& phase,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision){
- using namespace stage5_boss_early_detail;const PreciseMath m{static_cast<unsigned>(precision)};
+ const PreciseMath m{static_cast<unsigned>(precision)};
  if(behavior==75){auto& s=pool.secondary.at(index);
   if(s.phase==0)s.radius = easeAllowZero(s.radius,s.targetRadius,crt_sse2::bits(20.0),m.precision);
   else if(s.phase==1){const auto dx=m.store(m.sub(m.load(player.position.x),m.load(s.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(s.position.y)));const auto angle=m.store(trig::atan2(dy,dx));const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));const auto distance=m.store(m.mul(finite_square_root(square,m.precision),m.constant(0.01)));const auto cosine=trig::cosine(angle);s.position.x = m.store(m.add(m.mul(cosine,m.load(distance)),m.load(s.position.x)));const auto sine=trig::sine(angle);s.position.y = m.store(m.add(m.mul(sine,m.load(distance)),m.load(s.position.y)));}

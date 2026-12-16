@@ -1,5 +1,6 @@
 // 原敌87..89；保留重复难度分支、两次独立选择器及每个服务后的坐标重读。
 #pragma once
+#include "simulation/math/TurnRate.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
@@ -32,7 +33,7 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
             const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
             const auto speed=p.reals[1];
             const auto denominator=selectRank<std::uint32_t>(p.difficulty,{{8,9,10,11,0,0}});
-            const auto spacing=stage3_initial_turn_rate(denominator,m.precision);
+            const auto spacing=turnStep(denominator,m.precision);
             const auto count=selectRank<std::uint32_t>(p.difficulty,{{8,9,10,11,0,0}});
             emit(10,0,{{0,255,0}},count,spacing,speed,angle,1);
         }

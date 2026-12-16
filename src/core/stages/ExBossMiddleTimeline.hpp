@@ -15,8 +15,8 @@
 namespace kaikeidou {
 inline void ex_boss_middle_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,BossStageContext& context,
     const std::uint32_t& character,
-    Random& random,RandomPrecision precision,GameMath& math,ExBossMiddleTimelineServices& services,ExtraPoints& ex_vectors,Effect& effect_prefix){
-    ex_boss_middle_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,context,character,random,precision,math,services,ex_vectors,effect_prefix,phase.boss_index,{static_cast<unsigned>(precision)}};
+    Random& random,RandomPrecision precision,ExBossMiddleTimelineServices& services,ExtraPoints& ex_vectors,Effect& effect_prefix){
+    ex_boss_middle_timeline_detail::Engine e{stage,enemies,projectiles,effects,player,allocation,protection,context,character,random,precision,services,ex_vectors,effect_prefix,phase.boss_index,{static_cast<unsigned>(precision)}};
     switch(stage.subphase){case 9:e.phase9();break;case 10:e.phase10();break;case 11:e.phase11();break;case 12:e.phase12();break;case 13:e.phase13();break;case 14:e.phase14();break;case 15:e.phase15();break;
     default:if(stage.subphase<=25)THKKD_THROW((std::out_of_range("EX boss phase outside middle stage")));break;}
 }

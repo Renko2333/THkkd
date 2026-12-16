@@ -1,5 +1,6 @@
 // 原63B750、63B490、63AE20、63ABC0；保留分支、写序与发射前随机调用。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -9,7 +10,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
- std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
  using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(crt_sse2::bits(a));};
  const auto q=[&](std::uint64_t a){return binary64(a);};
@@ -18,7 +19,7 @@ inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,
  const auto count=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(parameters.difficulty,v);};
  const auto fire=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t n,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle){
   ProjectileEmission in{{kind,0,color,0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,1,0};
-  emit_projectiles(pools,in,player_x,player_y,parameters,random,precision,math);
+  emit_projectiles(pools,in,player_x,player_y,parameters,random,precision);
  };
  const auto age=signedWord(enemy.age);
  if(behavior==43||behavior==44){
@@ -46,8 +47,8 @@ inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,
   return;
  }
  if(behavior==45){
-  put(enemy.position.x,add(multiply(math.cosine(enemy.parameters.values[2]),c(100.0),bits),q(enemy.parameters.values[0]),bits));
-  put(enemy.position.y,add(multiply(math.sine(enemy.parameters.values[2]),c(100.0),bits),q(enemy.parameters.values[1]),bits));
+  put(enemy.position.x,add(multiply(trig::cosine(enemy.parameters.values[2]),c(100.0),bits),q(enemy.parameters.values[0]),bits));
+  put(enemy.position.y,add(multiply(trig::sine(enemy.parameters.values[2]),c(100.0),bits),q(enemy.parameters.values[1]),bits));
   if(signedWord(enemy.kind)>=3){
    put(enemy.parameters.values[0],add(q(enemy.parameters.values[0]),q(enemy.parameters.values[3]),bits));put(enemy.parameters.values[2],add(q(enemy.parameters.values[2]),c(0.034),bits));
    if(age>=290&&age<=334)put(enemy.parameters.values[3],subtract(q(enemy.parameters.values[3]),c(0.08),bits));

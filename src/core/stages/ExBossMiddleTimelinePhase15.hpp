@@ -25,7 +25,7 @@ inline void Engine::phase15(){
             const auto ybase=m.store(m.sub(m.load(bullet(integer(0)).position.y),m.constant(8.0)));value=random.real_number(crt_sse2::bits(160.0),precision);const auto y=m.store(m.add(m.mul(value,m.constant(0.1)),m.load(ybase)));
             const auto x=m.store(m.div(m.add(m.load(bullet(integer(0)).position.x),m.load(bullet(integer(1)).position.x)),m.constant(2.0)));
             const auto blue=random.integer_bits(255,precision,true),green=random.integer_bits(255,precision,true),red=random.integer_bits(255,precision,true);
-            ex_boss_middle_timeline_emit(pool,{{k==2?4u:0u,k==2?3:2,{{red,green,blue}},0,255,0,41},x,y,2,crt_sse2::bits(angle::pi),speed,angle,1,1},player,stage,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{k==2?4u:0u,k==2?3:2,{{red,green,blue}},0,255,0,41},x,y,2,crt_sse2::bits(angle::pi),speed,angle,1,1},player,stage,random,precision);
         }
     }
     if(signedRemainder(stage.frame,300)==79)move_target(180.0);

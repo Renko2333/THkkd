@@ -4,7 +4,7 @@
 #include "game/replay/Replay.hpp"
 #include "game/input/DirectMovement.hpp"
 #include "GameState.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/stages/StageBackgroundServices.hpp"
 #include "presentation/audio/MusicController.hpp"
 #include "game/input/DirectInput.hpp"
@@ -30,7 +30,6 @@ class GameHost final : public StageBackgroundServices, public MusicPresentationS
 
 
 public:
-    RecoveredGameMath math;
     unsigned frames = 0;
     bool exiting = false;
     bool high_refresh = false;

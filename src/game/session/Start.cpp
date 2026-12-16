@@ -113,7 +113,7 @@ void GameSession::start_stage() {
     world_.resources.character = life.character;
     world_.resources.part = life.part;
     change_stage_resources(life.index, world_.resources, world_.meshes, world_.player, world_.random,
-                           RandomPrecision::bits24, host_.math, host_);
+                           RandomPrecision::bits24, host_);
     control_stage_movies(1, world_.resources, host_);
     life.flash = 255;
 }

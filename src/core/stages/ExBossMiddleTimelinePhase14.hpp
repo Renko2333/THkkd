@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -13,7 +14,7 @@ inline void Engine::phase14_reimu(){
     if(stage.frame==1){services.beginAttack(70,20000,spells::CosmicDance);real(0)=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));}
     else if(stage.frame==120){
         const auto initialize=[&](unsigned i,bool outer){auto& s=pool.secondary[i];s.active = 1;s.values[0] = m.store(m.mul(m.integer(i),m.constant(1.2566370614359201)));s.values[1] = crt_sse2::bits(outer?145.0:280.0);s.values[2] = crt_sse2::bits(outer?-0.0048:0.0062);s.values[3] = 0;
-            auto value=math.cosine(s.values[0]);s.position.x = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(192.0)));value=math.sine(s.values[0]);s.position.y = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(90.0)));
+            auto value=trig::cosine(s.values[0]);s.position.x = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(192.0)));value=trig::sine(s.values[0]);s.position.y = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(90.0)));
             s.radius = 0;s.targetRadius = crt_sse2::bits(80.0);s.color[0] = crt_sse2::bits(0.9);s.color[1] = crt_sse2::bits(0.2);s.color[2] = crt_sse2::bits(0.7);s.behavior = 158;s.touching = 0;s.phase = 0;
         };
         for(unsigned i=0;i<=4;++i)if(i!=1)initialize(i,false);for(unsigned i=10;i<=14;++i)initialize(i,true);pool.sound_triggers[18]=1;costume(3);
@@ -22,7 +23,7 @@ inline void Engine::phase14_reimu(){
     else if(stage.frame==540){effect(12,{{200,0,240}});costume(3);}
     if(frame()>=580&&signedRemainder(stage.frame,20)==0){
         for(unsigned i=0;i<12;++i){const auto slot=allocate_projectile(pool,{0,0,{{200,0,240}},0,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.values[0] = m.store(m.add(m.mul(m.integer(i),m.constant(0.5235987755983)),m.load(real(0))));b.values[1] = crt_sse2::bits(40.0);
-            auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.x)));value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.y)));b.behavior = 159;
+            auto value=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.x)));value=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.y)));b.behavior = 159;
         }
         const auto value=random.real_number(crt_sse2::bits(180.0),precision);real(0)=m.store(m.sub(m.load(real(0)),m.add(m.mul(value,m.constant(0.001)),m.constant(0.11))));
     }
@@ -34,12 +35,12 @@ inline void Engine::phase14_marisa(){
     if(frame()>=160&&signedRemainder(stage.frame,20)==0){for(unsigned i=0;i<16;++i)if(static_cast<std::int64_t>(i)==signedRemainder(integer(0),16)){auto& s=pool.secondary[i];s.counters[0] = 100;s.color[0] = 0x3ff0000000000000ull;s.color[1] = 0x3ff0000000000000ull;s.color[2] = 0x3ff0000000000000ull;pool.sound_triggers[18]=1;}++integer(0);}
     if(frame()<540||signedRemainder(stage.frame,10)!=0)return;
     if(integer(3))--integer(3);++integer(2);
-    if(signedRemainder(integer(2),8)<=5&&integer(3)==0){const auto slot=allocate_projectile(pool,{2,1,{{0,0,255}},2,255,1,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=math.cosine(real(0));b.velocity.x = m.store(m.mul(value,m.constant(3.2)));value=math.sine(real(0));b.velocity.y = m.store(m.mul(value,m.constant(3.2)));b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 164;}}
+    if(signedRemainder(integer(2),8)<=5&&integer(3)==0){const auto slot=allocate_projectile(pool,{2,1,{{0,0,255}},2,255,1,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto value=trig::cosine(real(0));b.velocity.x = m.store(m.mul(value,m.constant(3.2)));value=trig::sine(real(0));b.velocity.y = m.store(m.mul(value,m.constant(3.2)));b.position.x = enemy().position.x;b.position.y = enemy().position.y;b.behavior = 164;}}
     if(integer(1)==0){real(0)=m.store(m.sub(m.load(real(0)),m.constant(0.22)));if(compare(m.constant(angle::halfPi),m.load(real(0)))>0){integer(1)=1;integer(3)=6;}}
     else{real(0)=m.store(m.add(m.load(real(0)),m.constant(0.22)));if(compare(m.constant(20.4203522483337),m.load(real(0)))<0){integer(1)=0;integer(3)=6;}}
     if(signedRemainder(stage.frame,20)==0)for(unsigned i=0;i<3;++i){const auto slot=allocate_projectile(pool,{3,2,{{255,127,255}},0,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
-        const auto dx=m.store(m.sub(m.load(player.position.x),q(enemy().position.x))),dy=m.store(m.sub(m.load(player.position.y),q(enemy().position.y)));auto value=math.atan2(dy,dx);b.values[0] = m.store(m.add(m.add(value,m.constant(0.65)),m.mul(m.integer(i),m.constant(0.15))));b.values[1] = crt_sse2::bits(40.0);
-        value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.x)));value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.y)));b.behavior = 165;
+        const auto dx=m.store(m.sub(m.load(player.position.x),q(enemy().position.x))),dy=m.store(m.sub(m.load(player.position.y),q(enemy().position.y)));auto value=trig::atan2(dy,dx);b.values[0] = m.store(m.add(m.add(value,m.constant(0.65)),m.mul(m.integer(i),m.constant(0.15))));b.values[1] = crt_sse2::bits(40.0);
+        value=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.x)));value=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),q(enemy().position.y)));b.behavior = 165;
     }
 }
 inline void Engine::phase14_sanae(){
@@ -50,7 +51,7 @@ inline void Engine::phase14_sanae(){
     const auto turn_pair=[&](unsigned j,bool subtract,double angle){pool.sound_triggers[18]=1;for(unsigned i=0;i<6;++i){for(unsigned k=0;k<2;++k){auto& s=pool.secondary[i*4u+j+k*2u];s.values[2] = m.store(subtract?m.sub(m.load(s.values[2]),m.constant(angle)):m.add(m.load(s.values[2]),m.constant(angle)));}pool.secondary[i*4u+j].values[4] = crt_sse2::bits(540.0);pool.secondary[i*4u+j+2u].values[4] = crt_sse2::bits(540.0);}};
     const auto emit=[&](unsigned i,double speed){auto& s=pool.secondary[i];const auto angle=s.values[0],y=enemy().position.y,x=enemy().position.x;
         const auto blue=colorInteger(m.mul(m.load(s.color[2]),m.constant(254.0)));const auto green=colorInteger(m.mul(m.load(s.color[1]),m.constant(254.0)));const auto red=colorInteger(m.mul(m.load(s.color[0]),m.constant(254.0)));
-        ex_boss_middle_timeline_emit(pool,{{10,0,{{red,green,blue}},0,255,1,41},x,y,1,0,crt_sse2::bits(speed),angle,1,0},player,stage,random,precision,math);
+        ex_boss_middle_timeline_emit(pool,{{10,0,{{red,green,blue}},0,255,1,41},x,y,1,0,crt_sse2::bits(speed),angle,1,0},player,stage,random,precision);
     };
     if(step==0||step==900){effect_at(12,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(224.0));costume(3);}
     else if(step==40||step==940){radial(step==40?1u:0u,step==40?3u:2u,127.0);for(unsigned i=0;i<24;++i){if((i&1u)==(step==40?0u:1u))emit(i,0.24);emit(i,0.46);emit(i,0.68);}}

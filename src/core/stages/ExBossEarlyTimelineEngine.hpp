@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -20,7 +21,7 @@ struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const PlayerState& player;
     BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
     const std::uint32_t& character;
-    Random& random;RandomPrecision precision;GameMath& math;ExBossEarlyTimelineServices& services;
+    Random& random;RandomPrecision precision;ExBossEarlyTimelineServices& services;
     const BattleInput& input;
     std::uint32_t boss;PreciseMath m;
     Enemy& enemy(){return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);}
@@ -43,8 +44,8 @@ struct Engine{
         auto& b=bullet(slot);b.counters[0] = parent;b.counters[1] = i;b.values[0] = m.store(m.mul(m.integer(b.counters[1]),m.constant(angle::quarterPi)));
         const auto radius=variant==5?crt_sse2::bits((integer(0)==1)!=second?50.0:90.0):crt_sse2::bits(50.0);b.values[1] = radius;
         b.angle = m.store(m.add(m.load(bullet(b.counters[0]).angle),m.load(b.values[0])));
-        const auto& xparent=bullet(b.counters[0]);const auto cosine=math.cosine(b.angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(xparent.position.x)));
-        const auto& yparent=bullet(b.counters[0]);const auto sine=math.sine(b.angle);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(yparent.position.y)));
+        const auto& xparent=bullet(b.counters[0]);const auto cosine=trig::cosine(b.angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(xparent.position.x)));
+        const auto& yparent=bullet(b.counters[0]);const auto sine=trig::sine(b.angle);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(yparent.position.y)));
         b.behavior = 118;b.clearProtected = 1;return slot;
     }
     void link(std::uint32_t first,std::uint32_t second,unsigned numerator,double divisor,std::array<std::uint32_t,3> color,unsigned delayed=1){
@@ -56,10 +57,10 @@ struct Engine{
     void phase2();void phase2_reimu();void phase2_marisa();void phase2_sanae();
     template<class Angle,class Rotation,class RadiusX,class RadiusY,class Center>
     Number ellipse(bool vertical,Angle angle,Rotation rotation,RadiusX radius_x,RadiusY radius_y,Center center){
-        auto value=math.cosine(angle());const auto a=m.store(m.mul(value,radius_x()));
-        value=vertical?math.sine(rotation()):math.cosine(rotation());const auto first=m.store(m.mul(value,m.load(a)));
-        value=math.sine(angle());const auto b=m.store(m.mul(value,radius_y()));
-        value=vertical?math.cosine(rotation()):math.sine(rotation());value=m.mul(value,m.load(b));
+        auto value=trig::cosine(angle());const auto a=m.store(m.mul(value,radius_x()));
+        value=vertical?trig::sine(rotation()):trig::cosine(rotation());const auto first=m.store(m.mul(value,m.load(a)));
+        value=trig::sine(angle());const auto b=m.store(m.mul(value,radius_y()));
+        value=vertical?trig::cosine(rotation()):trig::sine(rotation());value=m.mul(value,m.load(b));
         return m.add(vertical?m.add(value,m.load(first)):m.sub(m.load(first),value),center());
     }
     void phase4();void phase4_reimu();void phase4_marisa();void phase4_sanae();

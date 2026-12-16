@@ -1,5 +1,6 @@
 // 一面首段 0x0067e2f0 的完整出敌时间轴，包含转入下一段的帧处理。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "core/entities/EnemyPool.hpp"
@@ -12,7 +13,6 @@ struct StageServices {
     virtual void music(std::uint32_t track, std::uint32_t mode) = 0;
     virtual void title() = 0;
     virtual void clear(std::int32_t mode) = 0;
-    virtual binary_float::Number cosine(std::uint64_t argument) = 0;
 };
 namespace stage_detail {
 inline std::uint64_t bits(double value) { std::uint64_t result; std::memcpy(&result, &value, 8); return result; }
@@ -92,7 +92,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
     } else if (signed_frame >= 2250 && signed_frame <= 2700) {
         if (signed_frame % 19 == 12) if (auto* enemy = spawn(1, 50, 10)) {
             const auto argument = math.store(math.mul(math.integer(frame), math.constant(3.)));
-            const auto cosine = services.cosine(argument);
+            const auto cosine = trig::cosine(argument);
             enemy->position.x = math.store(math.add(math.mul(cosine, math.constant(160.)), math.constant(192.)));
             enemy->position.y = bits(-20.);
         }

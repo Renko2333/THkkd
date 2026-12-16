@@ -1,5 +1,6 @@
 // 原敌69..72；按原顺序保留signed除法、移动前缀、环上双点发射及原配置53。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -10,14 +11,14 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
-    StageState& p,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& p,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
     const auto q=[&](std::uint64_t offset){return m.load(offset);};
     const auto put=[&](std::uint64_t& offset,binary_float::Number value){offset = m.store(value);};
     const auto age=[&](){return signedWord(e.age);};
     const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint64_t x,std::uint64_t y,
         std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t config){
-        emit_projectiles(pool,{{kind,0,color,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,config},px,py,p,random,precision,math);
+        emit_projectiles(pool,{{kind,0,color,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,config},px,py,p,random,precision);
     };
     if(behavior==69){
         if(!signedRemainder(e.age,e.parameters.counters[0])){
@@ -54,8 +55,8 @@ inline void update_stage4_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
             if(!signedRemainder(e.age,e.parameters.counters[0])){
                 for(unsigned side=0;side<2;++side){
                     const auto angle=[&](){return side?m.store(m.add(q(e.parameters.values[0]),m.constant(angle::pi))):e.parameters.values[0];};
-                    const auto sine=math.sine(angle());const auto y=m.store(m.add(m.mul(sine,m.constant(64.0)),q(e.position.y)));
-                    const auto cosine=math.cosine(angle());const auto x=m.store(m.add(m.mul(cosine,m.constant(64.0)),q(e.position.x)));
+                    const auto sine=trig::sine(angle());const auto y=m.store(m.add(m.mul(sine,m.constant(64.0)),q(e.position.y)));
+                    const auto cosine=trig::cosine(angle());const auto x=m.store(m.add(m.mul(cosine,m.constant(64.0)),q(e.position.x)));
                     const auto blue=e.parameters.counters[1]==0xffffffffu?255u:0u;const auto red=e.parameters.counters[1]==0xffffffffu?0u:255u;
                     emit(1,{{red,255,blue}},0,x,y,1,0,crt_sse2::bits(1.2),0,0,53);
                 }

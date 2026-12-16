@@ -26,7 +26,7 @@ struct GameplayHostContext {
     const std::uint32_t& cursor;
     Random& random;
     RandomPrecision precision;
-    GameMath& math;
+
     GameHost& platform;
     GameplayHostServices death_services;
     GameplayHostServices& player_services;
@@ -54,8 +54,8 @@ struct GameplayHostContext {
                         const std::vector<std::uint8_t>& inputs)
         : state(&refs), counters(refs.scene.logical_input),
           current_line(refs.dialogue.fields.line), controls(refs.input), motion(direct), samples(inputs),
-          cursor(refs.replay.cursor), random(refs.random), precision(RandomPrecision::bits24), math(api.math),
-          platform(api), death_services(refs, platform, math, precision, refs.scene),
+          cursor(refs.replay.cursor), random(refs.random), precision(RandomPrecision::bits24),
+          platform(api), death_services(refs, platform, precision, refs.scene),
           player_services(death_services), services(death_services), title_return(death_services),
           ex_late_services(death_services, title_return), ex_boss_services(death_services),
           ex_middle_services(death_services), ex_heavy_services(death_services),

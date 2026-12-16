@@ -7,23 +7,23 @@
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
-    const BossPhaseContext& phase,const Enemy& enemy_prefix,const StageState& parameters,GameMath& math,RandomPrecision precision){
+    const BossPhaseContext& phase,const Enemy& enemy_prefix,const StageState& parameters,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
     const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     if(behavior==22||behavior==23){
         const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies.at(phase.boss_index);
         const auto dx=to_binary64(subtract(binary64(boss.position.x),binary64(bullet.position.x),bits));
         const auto dy=to_binary64(subtract(binary64(boss.position.y),binary64(bullet.position.y),bits));
-        const auto angle=to_binary64(math.atan2(dy,dx));
+        const auto angle=to_binary64(trig::atan2(dy,dx));
         const auto square=to_binary64(add(multiply(binary64(dx),binary64(dx),bits),multiply(binary64(dy),binary64(dy),bits),bits));
         const auto distance=to_binary64(finite_square_root(square,bits));
         auto& forward=behavior==22?bullet.position.x:bullet.position.y;auto& transverse=behavior==22?bullet.position.y:bullet.position.x;
         forward = to_binary64(add(binary64(forward),binary64(parameters.reals[1]),bits));
-        const auto direction=behavior==22?math.sine(angle):math.cosine(angle);
+        const auto direction=behavior==22?trig::sine(angle):trig::cosine(angle);
         const auto shift=multiply(multiply(direction,binary64(distance),bits),binary64(bullet.values[0]),bits);
         transverse = to_binary64(crt_sse2::real(behavior==22?dx:dy)>=0.?add(shift,binary64(transverse),bits):subtract(binary64(transverse),shift,bits));
         if(crt_sse2::real(forward)>=(behavior==22?393.0:457.0))bullet.state = 0;
@@ -43,8 +43,8 @@ inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t
             bullet.values[1] = to_binary64(subtract(binary64(bullet.values[1]),binary64(bullet.values[2]),bits));
             bullet.values[2] = to_binary64(add(binary64(bullet.values[2]),c(0.0001),bits));
         }
-        const auto cosine=math.cosine(bullet.angle);bullet.position.x = to_binary64(add(multiply(cosine,binary64(bullet.speed),bits),binary64(bullet.position.x),bits));
-        const auto sine=math.sine(bullet.angle);bullet.position.y = to_binary64(add(multiply(sine,binary64(bullet.speed),bits),binary64(bullet.position.y),bits));
+        const auto cosine=trig::cosine(bullet.angle);bullet.position.x = to_binary64(add(multiply(cosine,binary64(bullet.speed),bits),binary64(bullet.position.x),bits));
+        const auto sine=trig::sine(bullet.angle);bullet.position.y = to_binary64(add(multiply(sine,binary64(bullet.speed),bits),binary64(bullet.position.y),bits));
     }
     const auto x=crt_sse2::real(bullet.position.x),y=crt_sse2::real(bullet.position.y);if(x< -32.||y< -32.||x>416.||y>480.)bullet.state = 0;
 }

@@ -1,5 +1,6 @@
 // 一面关底完整6941C0..6967D1；场景服务保留原调用边界，弹池失败写入映射副弹池末尾。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -18,7 +19,7 @@ inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
 }
 inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,
-    BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageBossServices& services){
+    BossStageContext& context,Random& random,RandomPrecision precision,StageBossServices& services){
     using namespace binary_float;using namespace stage1_boss_detail;
     const auto bits=static_cast<unsigned>(precision);const auto boss=phase.boss_index;
     const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return slot==0xffffffffu?context.enemy_prefix:enemies.enemies[slot];};
@@ -34,7 +35,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     const auto set_frame=[&](std::uint32_t value){stage.frame=value;};
     const auto effect=[&](std::uint32_t kind,std::uint64_t x,std::uint64_t y,bool red=false){const auto color=services.color(red?255u:0u,red?0u:255u,0);allocate_effect(effects,projectiles.sound_triggers,{kind,color,x,y});};
     const auto transition=[&](std::uint64_t x,std::uint64_t y){effect(12,x,y);enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;};
-    const auto emit=[&](const ProjectileEmission& input){emit_projectiles(projectiles,input,player.position.x,player.position.y,stage,random,precision,math);};
+    const auto emit=[&](const ProjectileEmission& input){emit_projectiles(projectiles,input,player.position.x,player.position.y,stage,random,precision);};
     const auto wave=[&](std::int64_t remainder,bool second){
         constexpr std::array<std::uint32_t,8> widths{{0,1,2,3,3,2,1,0}};
         if(remainder>=0&&remainder<8)ints[2]=widths[static_cast<std::size_t>(remainder)];
@@ -43,7 +44,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         else if(remainder==0){
             const auto dx=to_binary64(sub(binary64(player.position.x),binary64(enemy.position.x)));
             const auto dy=to_binary64(sub(binary64(player.position.y),binary64(enemy.position.y)));
-            const auto aim=to_binary64(add(rad(to_binary64(math.atan2(dy,dx))),n(180.0),bits));
+            const auto aim=to_binary64(add(rad(to_binary64(trig::atan2(dy,dx))),n(180.0),bits));
             const auto factor=real_pick({{c(1.0),c(0.7),c(1.1),c(1.0),0,0}});
             stage.reals[0]=to_binary64(add(multiply(binary64(factor),integer(ints[3]),bits),binary64(aim),bits));
             ints[3]+=signedWord(stage.difficulty)>1?30u:60u;if(signedWord(ints[3])>=60)ints[3]=0xffffffe2u;
@@ -55,11 +56,11 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             const auto slot=allocate_projectile(projectiles,{10,0,{{0,255,10}},0,255,1,41});if(slot==-1)continue;
             auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
             const auto offset=to_binary64(multiply(sub(multiply(integer(ints[2]),n(0.5),bits),integer(i)),n(50.0),bits));
-            bullet.position.x = to_binary64(add(multiply(math.cosine(across),binary64(offset),bits),binary64(enemy.position.x),bits));
-            bullet.position.y = to_binary64(add(multiply(math.sine(across),binary64(offset),bits),binary64(enemy.position.y),bits));
+            bullet.position.x = to_binary64(add(multiply(trig::cosine(across),binary64(offset),bits),binary64(enemy.position.x),bits));
+            bullet.position.y = to_binary64(add(multiply(trig::sine(across),binary64(offset),bits),binary64(enemy.position.y),bits));
             bullet.angle = deg(second?stage.reals[0]:to_binary64(integer(ints[1])));
-            bullet.velocity.x = to_binary64(multiply(math.cosine(bullet.angle),binary64(speed),bits));
-            bullet.velocity.y = to_binary64(multiply(math.sine(bullet.angle),binary64(speed),bits));
+            bullet.velocity.x = to_binary64(multiply(trig::cosine(bullet.angle),binary64(speed),bits));
+            bullet.velocity.y = to_binary64(multiply(trig::sine(bullet.angle),binary64(speed),bits));
             bullet.counters[0] = group;if(second&&group==2)bullet.values[2] = stage.reals[0];
             bullet.age = static_cast<std::uint32_t>(remainder>7?remainder-14:remainder);bullet.behavior = 17;
         }
@@ -131,7 +132,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
                 if(frame()>=first+40&&frame()<first+171&&(left||right)){
                     const auto slot=allocate_projectile(projectiles,{2,1,left?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}},2,255,0,41});ProjectileLinks links(projectiles);auto& bullet=links[slot];
                     bullet.values[0] = left?c(angle::pi):0;bullet.values[1] = c(left?92.0:292.0);bullet.values[2] = c(0.0130899693899575);
-                    bullet.position.x = to_binary64(add(multiply(math.cosine(bullet.values[0]),n(92.0),bits),binary64(bullet.values[1]),bits));
+                    bullet.position.x = to_binary64(add(multiply(trig::cosine(bullet.values[0]),n(92.0),bits),binary64(bullet.values[1]),bits));
                     bullet.position.y = to_binary64(multiply(integer(stage.frame-first-40),n(3.4),bits));bullet.clearProtected = 1;bullet.behavior = 160;
                 }
             };easy(130,false);easy(370,true);
@@ -150,11 +151,11 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
             const auto orbit=[&](bool second){
                 const auto slot=allocate_projectile(projectiles,{10,2,second?std::array<std::uint32_t,3>{{200,0,0}}:std::array<std::uint32_t,3>{{0,200,0}},0,255,1,41});ProjectileLinks links(projectiles);auto& b=links[slot];
                 b.values[0] = to_binary64(multiply(random.real_number(c(6283.0),precision),n(0.001),bits));b.values[1] = c(1.0);
-                b.position.x = to_binary64(add(multiply(math.cosine(b.values[0]),n(second?64.0:16.0),bits),binary64(second?player.position.x:enemy.position.x),bits));
-                b.position.y = to_binary64(add(multiply(math.sine(b.values[0]),n(second?64.0:16.0),bits),binary64(second?player.position.y:enemy.position.y),bits));
-                b.velocity.x = to_binary64(multiply(math.cosine(b.values[0]),n(1.0),bits));
-                const auto sine=to_binary64(multiply(math.sine(b.values[0]),n(1.0),bits));const auto scale=add(random.real_number(c(60.0),precision),n(0.1),bits);
-                b.velocity.y = to_binary64(multiply(multiply(scale,binary64(sine),bits),n(0.01),bits));b.angle = to_binary64(math.atan2(b.velocity.y,b.velocity.x));b.behavior = second?162u:161u;
+                b.position.x = to_binary64(add(multiply(trig::cosine(b.values[0]),n(second?64.0:16.0),bits),binary64(second?player.position.x:enemy.position.x),bits));
+                b.position.y = to_binary64(add(multiply(trig::sine(b.values[0]),n(second?64.0:16.0),bits),binary64(second?player.position.y:enemy.position.y),bits));
+                b.velocity.x = to_binary64(multiply(trig::cosine(b.values[0]),n(1.0),bits));
+                const auto sine=to_binary64(multiply(trig::sine(b.values[0]),n(1.0),bits));const auto scale=add(random.real_number(c(60.0),precision),n(0.1),bits);
+                b.velocity.y = to_binary64(multiply(multiply(scale,binary64(sine),bits),n(0.01),bits));b.angle = to_binary64(trig::atan2(b.velocity.y,b.velocity.x));b.behavior = second?162u:161u;
             };
             if(stage.frame==130)effect(10,enemy.position.x,enemy.position.y);
             if(frame()>169&&frame()%4==0)orbit(false);

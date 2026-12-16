@@ -1,5 +1,6 @@
 // 原弹54..56；55的完整线性尾界6061E6及跳表，保留子弹与源槽别名后的字段重读。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/stage4/Palette.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -9,9 +10,9 @@
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_projectile_early(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,std::uint64_t px,std::uint64_t py,
- StageState& p,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
- if(behavior==54){const auto cx=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cx,m.load(b.values[2])),m.constant(192.0)));const auto sy=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sy,m.load(b.values[2])),m.constant(224.0)));b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[1])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[3])));if(crt_sse2::real(b.values[2])>330.)b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];return;}
+ if(behavior==54){const auto cx=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cx,m.load(b.values[2])),m.constant(192.0)));const auto sy=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sy,m.load(b.values[2])),m.constant(224.0)));b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[1])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[3])));if(crt_sse2::real(b.values[2])>330.)b.state = 0;b.contactDisabled = p.integers[3]!=b.counters[0];return;}
  if(behavior==55){
   const auto reset=[&](std::uint32_t state){b.counters[2] = state;b.age = 0;b.values[1] = 0;};
   switch(b.counters[2]){
@@ -25,14 +26,14 @@ inline void update_stage4_boss_projectile_early(ProjectilePools& pool,std::uint3
   }
   b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[3])));if(signedRemainder(b.age,p.integers[3]))return;const bool easy=signedWord(p.difficulty)<=1;
   const auto child=allocate_projectile(pool,{21,2,stage4::patternColor(p,b.counters[1]),0,255,1,41});if(child<0)return;auto& c=pool.bullets[static_cast<std::size_t>(child)];
-  const auto cosine=math.cosine(b.values[0]);c.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),easy?m.load(b.position.x):m.constant(192.0)));const auto sine=math.sine(b.values[0]);c.position.y = m.store(m.add(m.mul(m.mul(sine,m.load(b.values[1])),m.constant(easy?0.2:0.3)),m.load(b.position.y)));c.behavior = 56;c.contactDisabled = 1;c.counters[0] = b.counters[0];c.counters[1] = b.counters[1];c.values[0] = easy?b.position.x:crt_sse2::bits(192.0);c.values[1] = b.position.y;return;
+  const auto cosine=trig::cosine(b.values[0]);c.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),easy?m.load(b.position.x):m.constant(192.0)));const auto sine=trig::sine(b.values[0]);c.position.y = m.store(m.add(m.mul(m.mul(sine,m.load(b.values[1])),m.constant(easy?0.2:0.3)),m.load(b.position.y)));c.behavior = 56;c.contactDisabled = 1;c.counters[0] = b.counters[0];c.counters[1] = b.counters[1];c.values[0] = easy?b.position.x:crt_sse2::bits(192.0);c.values[1] = b.position.y;return;
  }
  if(behavior!=56)THKKD_THROW((std::out_of_range("Stage4 early projectile outside54..56")));const auto age=signedWord(b.age);if(age<=179)return;
  if(age<=239){if(b.age==180){b.contactDisabled = 0;std::uint64_t angle=0;bool angled=false;
-   if(b.counters[0]==0){const auto dx=m.store(m.sub(m.load(px),m.load(b.values[0]))),dy=m.store(m.sub(m.load(py),m.load(b.values[1])));angle=m.store(m.add(math.atan2(dy,dx),m.load(p.reals[1])));p.reals[1]=m.store(m.add(m.load(p.reals[1]),m.constant(angle::halfPi)));angled=true;}
+   if(b.counters[0]==0){const auto dx=m.store(m.sub(m.load(px),m.load(b.values[0]))),dy=m.store(m.sub(m.load(py),m.load(b.values[1])));angle=m.store(m.add(trig::atan2(dy,dx),m.load(p.reals[1])));p.reals[1]=m.store(m.add(m.load(p.reals[1]),m.constant(angle::halfPi)));angled=true;}
    else if(b.counters[0]==2){angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));angled=true;}
-   if(angled){const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.load(p.reals[2])));const auto sine=math.sine(angle);b.velocity.y = m.store(m.mul(sine,m.load(p.reals[2])));}
-   else if(b.counters[0]==1){const auto cosine=math.cosine(p.reals[0]);b.velocity.x = m.store(m.mul(cosine,m.add(m.load(p.reals[2]),m.constant(0.4))));const auto sine=math.sine(p.reals[0]);b.velocity.y = m.store(m.mul(sine,m.add(m.load(p.reals[2]),m.constant(0.4))));p.reals[0]=m.store(m.sub(m.load(p.reals[0]),m.constant(3.2415926535898003)));}
+   if(angled){const auto cosine=trig::cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.load(p.reals[2])));const auto sine=trig::sine(angle);b.velocity.y = m.store(m.mul(sine,m.load(p.reals[2])));}
+   else if(b.counters[0]==1){const auto cosine=trig::cosine(p.reals[0]);b.velocity.x = m.store(m.mul(cosine,m.add(m.load(p.reals[2]),m.constant(0.4))));const auto sine=trig::sine(p.reals[0]);b.velocity.y = m.store(m.mul(sine,m.add(m.load(p.reals[2]),m.constant(0.4))));p.reals[0]=m.store(m.sub(m.load(p.reals[0]),m.constant(3.2415926535898003)));}
   }
   b.position.x = m.store(m.add(m.div(m.mul(m.integer(b.age-180u),m.load(b.velocity.x)),m.constant(60.0)),m.load(b.position.x)));b.position.y = m.store(m.add(m.div(m.mul(m.integer(b.age-180u),m.load(b.velocity.y)),m.constant(60.0)),m.load(b.position.y)));return;
  }

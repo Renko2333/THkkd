@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -17,8 +18,8 @@ inline void Engine::phase2_marisa(){
         for(unsigned i=0;i<6;++i){
             const auto slot=allocate_projectile(pool,{1,3,{{0,127,255}},2,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.counters[0] = i;b.values[0] = m.store(m.mul(m.integer(b.counters[0]),m.constant(1.0471975511966)));b.values[1] = real(4);
-            auto value=math.cosine(m.store(m.add(m.load(real(2)),m.load(b.values[0]))));b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(real(0))));
-            value=math.sine(m.store(m.add(m.load(real(2)),m.load(b.values[0]))));b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(real(1))));
+            auto value=trig::cosine(m.store(m.add(m.load(real(2)),m.load(b.values[0]))));b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(real(0))));
+            value=trig::sine(m.store(m.add(m.load(real(2)),m.load(b.values[0]))));b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(real(1))));
             b.behavior = 130;b.clearProtected = 1;integer(i)=static_cast<std::uint32_t>(slot);
         }
         for(unsigned i=0;i<6;++i)for(unsigned j=1;j<=4;++j){
@@ -32,7 +33,7 @@ inline void Engine::phase2_marisa(){
         }
         const auto slot=allocate_projectile(pool,{9,3,{{64,255,64}},2,255,1,41});
         if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.values[0] = m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));b.values[1] = 0;b.values[2] = 0;
-            auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.constant(0.0)),m.load(real(0))));value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.constant(0.0)),m.load(real(1))));b.behavior = 133;b.clearProtected = 1;}
+            auto value=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.constant(0.0)),m.load(real(0))));value=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.constant(0.0)),m.load(real(1))));b.behavior = 133;b.clearProtected = 1;}
         effect(14,{{64,64,255}});
     }
     if(frame()<320)return;
@@ -43,8 +44,8 @@ inline void Engine::phase2_marisa(){
             const auto vertex=static_cast<std::uint32_t>(signedWord(integer(6)-320u)/40);
             const auto slot=allocate_projectile(pool,{9,0,{{255,0,0}},2,255,0,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.position.x = bullet(integer(vertex)).position.x;b.position.y = bullet(integer(vertex)).position.y;
-            auto value=math.cosine(m.store(m.add(m.mul(m.integer(vertex),m.constant(1.0471975511966)),m.load(real(2)))));b.values[0] = m.store(m.mul(value,m.constant(4.0)));
-            value=math.sine(m.store(m.add(m.mul(m.integer(vertex),m.constant(1.0471975511966)),m.load(real(2)))));b.values[1] = m.store(m.mul(value,m.constant(4.0)));b.counters[0] = 9;b.behavior = 132;
+            auto value=trig::cosine(m.store(m.add(m.mul(m.integer(vertex),m.constant(1.0471975511966)),m.load(real(2)))));b.values[0] = m.store(m.mul(value,m.constant(4.0)));
+            value=trig::sine(m.store(m.add(m.mul(m.integer(vertex),m.constant(1.0471975511966)),m.load(real(2)))));b.values[1] = m.store(m.mul(value,m.constant(4.0)));b.counters[0] = 9;b.behavior = 132;
         }
     }else if((signedWord(integer(6))>=620&&signedWord(integer(6))<=860)||(signedWord(integer(6))>=861&&signedWord(integer(6))<=920)){
         const bool speeding=signedWord(integer(6))<=860;
@@ -53,7 +54,7 @@ inline void Engine::phase2_marisa(){
         if(signedRemainder(integer(6),40)<20&&signedRemainder(integer(6),3)==0){
             const auto slot=allocate_projectile(pool,{9,1,{{200,0,250}},2,255,0,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.position.x = bullet(integer(0)).position.x;b.position.y = bullet(integer(0)).position.y;
-            auto value=math.cosine(real(2));b.values[0] = m.store(m.add(value,value));value=math.sine(real(2));b.values[1] = m.store(m.add(value,value));b.counters[0] = 4;b.behavior = 132;
+            auto value=trig::cosine(real(2));b.values[0] = m.store(m.add(value,value));value=trig::sine(real(2));b.values[1] = m.store(m.add(value,value));b.counters[0] = 4;b.behavior = 132;
         }
     }else if(integer(6)==100){real(5)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(1600.0),precision),m.constant(0.1)),m.constant(112.0)));real(6)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(800.0),precision),m.constant(0.1)),m.constant(110.0)));}
     else if(integer(6)==200){auto value=random.real_number(crt_sse2::bits(1200.0),precision);put(enemy().parameters.values[0],m.add(m.mul(value,m.constant(0.1)),m.constant(132.0)));value=random.real_number(crt_sse2::bits(400.0),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.constant(0.1)),m.constant(130.0)));}

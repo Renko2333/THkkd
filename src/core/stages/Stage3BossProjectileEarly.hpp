@@ -8,7 +8,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_projectile_early(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
- std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,RandomPrecision precision){
  using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& b=pools.bullets[index];
  const auto c=[](double a){return binary64(crt_sse2::bits(a));};
  if(behavior==42){
@@ -19,7 +19,7 @@ inline void update_stage3_boss_projectile_early(ProjectilePools& pools,std::uint
  else THKKD_THROW((std::out_of_range("Stage3 early boss projectile outside 42..44")));
  if(!signedRemainder(b.age,parameters.integers[2])){
   ProjectileEmission in{{12,2,{{128,128,128}},0,255,1,41},b.position.x,b.position.y,2,crt_sse2::bits(angle::pi),parameters.reals[0],behavior==44?crt_sse2::bits(angle::halfPi):b.values[2],1,2};
-  emit_projectiles(pools,in,player_x,player_y,parameters,random,precision,math);
+  emit_projectiles(pools,in,player_x,player_y,parameters,random,precision);
  }
  const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);
  if(behavior==42){if(y>704.||x< -256.||x>640.||y< -256.)b.state = 0;}

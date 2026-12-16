@@ -7,8 +7,7 @@
 namespace kaikeidou {
 inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerState& player, ItemPool& items,
                                EffectPool& effects, EffectShake& shake, ProjectilePools& projectiles,
-                               StageState& stage, BossPhaseContext& context, Random& random, GameMath& math,
-                               RandomPrecision precision, BossPhaseServices& services) {
+                               StageState& stage, BossPhaseContext& context, Random& random, RandomPrecision precision, BossPhaseServices& services) {
     if (stage.boss_state == 2) services.restore_stage_music(0);
     ++stage.subphase;
     stage.frame = 0;
@@ -17,7 +16,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     enemies.enemies[context.boss_index].animation = 0;
     if (stage.boss_state == 2) --context.spell_remaining;
     const auto drop = [&]() {
-        drop_enemy_items(items, enemies, context.boss_index, player, stage, random, math, precision);
+        drop_enemy_items(items, enemies, context.boss_index, player, stage, random, precision);
     };
     const auto clear = [&]() {
         if (stage.index == 6 && stage.part == 1 && stage.subphase == 2) {
@@ -75,7 +74,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
         if (kind >= 10 && kind < 100) continue;
         enemy.hp = 0;
         enemy.drops = 0;
-        resolve_enemy_death(enemies, index, items, effects, shake, projectiles, player, stage, random, math,
+        resolve_enemy_death(enemies, index, items, effects, shake, projectiles, player, stage, random,
                             precision, services);
     }
 }

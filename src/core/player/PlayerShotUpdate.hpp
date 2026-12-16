@@ -7,7 +7,7 @@
 #include "core/entities/EnemyPool.hpp"
 #include "core/player/PlayerShotEnemyView.hpp"
 #include "core/math/Random.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 
 namespace kaikeidou {
 template<class Target> inline bool player_shot_target_in_view(const Target& enemy) {
@@ -39,13 +39,13 @@ inline void update_straight(PlayerShotPools& pools, double threshold, RandomPrec
         if (crt_sse2::real(shot.position.y) < threshold) shot.active = 0;
     }
 }
-inline void update_angled_shots(PlayerShotPools& pools, RandomPrecision precision, GameMath& functions) {
+inline void update_angled_shots(PlayerShotPools& pools, RandomPrecision precision) {
     const PreciseMath m{static_cast<unsigned>(precision)};
     for (std::size_t index = 0; index < 40; ++index) {
         auto& shot = pools.weapon[index];
         if (shot.active != 1) continue;
-        shot.position.x = m.store(m.add(m.mul(functions.cosine(shot.angle), m.constant(24.)), m.load(shot.position.x)));
-        shot.position.y = m.store(m.add(m.mul(functions.sine(shot.angle), m.constant(24.)), m.load(shot.position.y)));
+        shot.position.x = m.store(m.add(m.mul(trig::cosine(shot.angle), m.constant(24.)), m.load(shot.position.x)));
+        shot.position.y = m.store(m.add(m.mul(trig::sine(shot.angle), m.constant(24.)), m.load(shot.position.y)));
         const auto x = crt_sse2::real(shot.position.x), y = crt_sse2::real(shot.position.y);
         if (y < -48. || x < -48. || x > 432.) shot.active = 0;
     }
@@ -71,7 +71,7 @@ inline void update_sanae_c_shots(PlayerShotPools& pools, RandomPrecision precisi
     }
 }
 inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
-    RandomPrecision precision, GameMath& functions, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
+    RandomPrecision precision, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
     const PreciseMath m{static_cast<unsigned>(precision)};
     for (std::size_t group = 0; group < 4; ++group) {
         auto& option = options.options[group];
@@ -98,10 +98,10 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
             if (target.active != 0 && target.id == option.targetId && player_shot_target_in_view(target)) {
                 const auto dx = m.store(m.sub(m.load(target.position.x), m.load(shot.position.x)));
                 const auto dy = m.store(m.sub(m.load(target.position.y), m.load(shot.position.y)));
-                shot.angle = m.store(functions.atan2(dy, dx));
+                shot.angle = m.store(trig::atan2(dy, dx));
             }
-            shot.position.x = m.store(m.add(m.mul(functions.cosine(shot.angle), m.load(shot.speed)), m.load(shot.position.x)));
-            shot.position.y = m.store(m.add(m.mul(functions.sine(shot.angle), m.load(shot.speed)), m.load(shot.position.y)));
+            shot.position.x = m.store(m.add(m.mul(trig::cosine(shot.angle), m.load(shot.speed)), m.load(shot.position.x)));
+            shot.position.y = m.store(m.add(m.mul(trig::sine(shot.angle), m.load(shot.speed)), m.load(shot.position.y)));
             option.trail.x[0] = copied_bits(shot.position.x);
             option.trail.y[0] = copied_bits(shot.position.y);
             option.trail.angle[0] = copied_bits(shot.angle);
@@ -112,15 +112,15 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
 }
 }
 inline void update_player_shots(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
-    const OptionsContext& context, RandomPrecision precision, GameMath& functions, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
+    const OptionsContext& context, RandomPrecision precision, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
     using namespace player_shot_detail;
     update_common(pools, precision);
     switch (context.character * 10u + context.weapon) {
     case 0: update_straight(pools, -56., precision); break;
-    case 1: update_homing_shots(pools, options, enemies, precision, functions, enemy_prefix, enemy_suffix); break;
+    case 1: update_homing_shots(pools, options, enemies, precision, enemy_prefix, enemy_suffix); break;
     case 2: update_straight(pools, -40., precision); break;
     case 10: update_straight(pools, -32., precision); break;
-    case 12: update_angled_shots(pools, precision, functions); break;
+    case 12: update_angled_shots(pools, precision); break;
     case 20: update_sanae_a_shots(pools, precision); break;
     case 22: update_sanae_c_shots(pools, precision); break;
     default: break;

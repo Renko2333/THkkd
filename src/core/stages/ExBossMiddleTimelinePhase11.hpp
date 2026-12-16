@@ -17,9 +17,9 @@ inline void Engine::phase11_reimu(){
         if(stage.frame==900){enemy().parameters.values[0] = crt_sse2::bits(212.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
         else if(stage.frame==1160){effect(12,{{255,0,0}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}
         else if(frame()>=1200&&signedRemainder(stage.frame,6)==0){
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.5),real(0),1,0},player,stage,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.5),real(0),1,0},player,stage,random,precision);
             auto negative=m.load(real(0));negative.negative=!negative.negative;
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.7),m.store(m.mul(negative,m.constant(1.3))),1,0},player,stage,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{255,0,0}},0,255,1,41},enemy().position.x,m.store(m.sub(q(enemy().position.y),m.constant(50.0))),2,crt_sse2::bits(angle::pi),crt_sse2::bits(1.7),m.store(m.mul(negative,m.constant(1.3))),1,0},player,stage,random,precision);
             real(0)=m.store(m.add(m.load(real(0)),m.constant(0.18)));
         }
         const auto residue=signedRemainder(stage.frame,240);

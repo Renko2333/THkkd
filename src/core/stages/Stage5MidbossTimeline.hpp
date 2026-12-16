@@ -13,23 +13,23 @@
 #include "core/stages/StageResourceContext.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 #include "core/shared/EffectPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
  BossPresentationContext& presentation,StageResourceContext& background,
- GameMath& math,StageBossServices& services,unsigned precision){
+ StageBossServices& services,unsigned precision){
  const PreciseMath m{precision};
  {
-  const auto wave=math.sine(background.reals[1]);
+  const auto wave=trig::sine(background.reals[1]);
   background.reals[0]=m.store(m.add(m.add(m.mul(wave,m.constant(0.003)),m.constant(0.004)),m.load(background.reals[0])));
  }
  {
-  const auto wave=math.sine(background.reals[3]);
+  const auto wave=trig::sine(background.reals[3]);
   background.reals[2]=m.store(m.add(m.add(m.mul(wave,m.constant(0.003)),m.constant(0.006)),m.load(background.reals[2])));
  }
- {const auto wave=math.sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.constant(60.0)));}
- {const auto wave=math.cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(192.0)));}
- {const auto wave=math.sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(224.0)));}
+ {const auto wave=trig::sine(background.reals[2]);background.reals[4]=m.store(m.mul(wave,m.constant(60.0)));}
+ {const auto wave=trig::cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(192.0)));}
+ {const auto wave=trig::sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(224.0)));}
  auto boss=phase.boss_index;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
  switch(stage.subphase){

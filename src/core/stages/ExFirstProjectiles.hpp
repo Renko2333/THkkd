@@ -4,11 +4,11 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void update_ex_first_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,GameMath& math,RandomPrecision precision){
+inline void update_ex_first_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,RandomPrecision precision){
  if(behavior!=108)THKKD_THROW((std::out_of_range("EX first projectile outside108")));const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
- auto v=math.cosine(b.angle);b.position.x = m.store(m.add(m.mul(v,m.load(b.speed)),m.load(b.position.x)));v=math.sine(b.angle);b.position.y = m.store(m.add(m.mul(v,m.load(b.speed)),m.load(b.position.y)));b.speed = easeToward(b.speed,b.values[0],crt_sse2::bits(30.0),m.precision);
+ auto v=trig::cosine(b.angle);b.position.x = m.store(m.add(m.mul(v,m.load(b.speed)),m.load(b.position.x)));v=trig::sine(b.angle);b.position.y = m.store(m.add(m.mul(v,m.load(b.speed)),m.load(b.position.y)));b.speed = easeToward(b.speed,b.values[0],crt_sse2::bits(30.0),m.precision);
  const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);if(x<-8.0||y<-8.0||x>392.0||y>456.0)b.state = 0;
 }
 }

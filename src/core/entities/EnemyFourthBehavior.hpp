@@ -1,15 +1,16 @@
 // 恢复完整 0x00641b50..0x006420cb 一面敌人行为4；移除后仍继续发射判断和随机推进。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
 namespace kaikeidou {
 inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
-    const auto horizontal = multiply(functions.sine(enemy.parameters.values[1]), binary64(crt_sse2::bits(20.)), working);
+    const auto horizontal = multiply(trig::sine(enemy.parameters.values[1]), binary64(crt_sse2::bits(20.)), working);
     enemy.position.x = to_binary64(add(horizontal, binary64(enemy.parameters.values[0]), working));
     auto drift = multiply(binary64(enemy.parameters.values[2]), binary64(crt_sse2::bits(30.)), working);
     drift.negative = !drift.negative;
@@ -37,7 +38,7 @@ inline void update_fourth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.spacing = crt_sse2::bits(low_difficulty ? low_spacing[difficulty] : high_spacing[difficulty]);
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 1;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
     random.integer_bits(1, precision, true);
 }

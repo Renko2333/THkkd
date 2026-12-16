@@ -1,7 +1,7 @@
 // 从 0x0060e600 恢复瞄准与绝对方向的奇偶扇形发射，保持每次分配及初始化顺序。
 #pragma once
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 
 namespace kaikeidou {
 struct ProjectileEmission {
@@ -13,7 +13,7 @@ struct ProjectileEmission {
 };
 inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& input,
     std::uint64_t player_x, std::uint64_t player_y, const StageState& parameters,
-    Random& random, RandomPrecision precision, GameMath& math) {
+    Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto encoded = [](std::uint64_t value) { return binary64(value); };
@@ -22,7 +22,7 @@ inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& i
     if (!input.absolute) {
         const auto dy = to_binary64(subtract(encoded(player_y), encoded(input.y)));
         const auto dx = to_binary64(subtract(encoded(player_x), encoded(input.x)));
-        base_angle = to_binary64(add(math.atan2(dy, dx), encoded(input.angle), working));
+        base_angle = to_binary64(add(trig::atan2(dy, dx), encoded(input.angle), working));
     }
     const auto signed_count = input.count >> 31 ? static_cast<std::int64_t>(input.count) - 0x100000000ll : static_cast<std::int64_t>(input.count);
     const auto half = signed_count / 2;
@@ -36,8 +36,8 @@ inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& i
         if (even) position = subtract(position, encoded(crt_sse2::bits(.5)));
         const auto angle = to_binary64(add(multiply(position, encoded(input.spacing), working), encoded(base_angle), working));
         bullet.angle = angle; bullet.speed = input.speed;
-        bullet.velocity.x = to_binary64(multiply(math.cosine(angle), encoded(input.speed), working));
-        bullet.velocity.y = to_binary64(multiply(math.sine(angle), encoded(input.speed), working));
+        bullet.velocity.x = to_binary64(multiply(trig::cosine(angle), encoded(input.speed), working));
+        bullet.velocity.y = to_binary64(multiply(trig::sine(angle), encoded(input.speed), working));
         initialize_projectile_pattern(pools, static_cast<std::size_t>(index), input.configuration, parameters, random, precision);
     }
 }

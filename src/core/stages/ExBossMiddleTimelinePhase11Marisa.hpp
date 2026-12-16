@@ -21,8 +21,8 @@ inline void Engine::phase11_marisa(){
         if(stage.frame==700){enemy().parameters.values[0] = crt_sse2::bits(172.0);enemy().parameters.values[1] = crt_sse2::bits(72.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
         else if(stage.frame==960){effect(12,{{0,0,255}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}
         else if(frame()>=1000&&signedRemainder(stage.frame,60)==0)for(unsigned i=0;i<2;++i){
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(1.2))),crt_sse2::bits(angle::pi),0,0},player,stage,random,precision,math);
-            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(2.4))),0,0,0},player,stage,random,precision,math);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(1.2))),crt_sse2::bits(angle::pi),0,0},player,stage,random,precision);
+            ex_boss_middle_timeline_emit(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(2.4))),0,0,0},player,stage,random,precision);
         }
         bullet(1000).values[9] = m.store(m.add(m.load(bullet(1000).values[9]),m.constant(0.8)));
         if(compare(m.integer(0),m.load(bullet(1000).values[9]))<=0){

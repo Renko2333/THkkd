@@ -5,7 +5,7 @@
 #include "core/player/PlayerShotPools.hpp"
 #include "simulation/BattleInput.hpp"
 #include "core/entities/EnemyPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/math/Random.hpp"
 #include <cstring>
@@ -134,8 +134,7 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
     sounds[10] = 1;
 }
 inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPool& options,
-                    const EnemyPool& enemies, std::array<std::uint32_t, 100>& sounds, GameMath& math,
-                    unsigned precision) {
+                    const EnemyPool& enemies, std::array<std::uint32_t, 100>& sounds, unsigned precision) {
     if (signedWord(player.animationTicks) % 20) return;
     const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
     const auto group = phase(player.animationTicks, 80, 20, precision);
@@ -170,7 +169,7 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
                 const auto& enemy = enemies.enemies[static_cast<std::size_t>(target)];
                 const auto y = subtract(enemy.position.y, shot.position.y, precision);
                 const auto x = subtract(enemy.position.x, shot.position.x, precision);
-                shot.angle = binary_float::to_binary64(math.atan2(y, x));
+                shot.angle = binary_float::to_binary64(trig::atan2(y, x));
                 option.targetId = enemy.id;
             }
             option.target = static_cast<std::uint32_t>(target);
@@ -245,8 +244,7 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
 }
 inline void fire_player_shots(PlayerShotPools& pool, PlayerState& player, OptionsPool& options,
                               const EnemyPool& enemies, const OptionsContext& loadout, bool locked,
-                              BattleInput& input, std::array<std::uint32_t, 100>& sounds, GameMath& math,
-                              RandomPrecision precision) {
+                              BattleInput& input, std::array<std::uint32_t, 100>& sounds, RandomPrecision precision) {
     if (locked || !input.record(BattleKey::Shoot)) {
         player.shotTicks = 0;
         return;
@@ -261,7 +259,7 @@ inline void fire_player_shots(PlayerShotPools& pool, PlayerState& player, Option
         player_fire_detail::option_shots(pool, player, options, loadout.character * 10u + loadout.weapon, sounds,
                                          working);
         break;
-    case 1: player_fire_detail::reimu_b(pool, player, options, enemies, sounds, math, working); break;
+    case 1: player_fire_detail::reimu_b(pool, player, options, enemies, sounds, working); break;
     case 20: player_fire_detail::sanae_a(pool, player, input.down(BattleKey::Focus), sounds, working); break;
     case 22:
         player_fire_detail::sanae_c(pool, player, options, input.down(BattleKey::Focus), sounds, working);

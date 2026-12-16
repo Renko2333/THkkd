@@ -1,5 +1,6 @@
 // 原637400..638E2A：终符敌59，保留共用计时器、20次轨迹随机与两组分配顺序。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -8,18 +9,18 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,EffectPool& effects,
-    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,BossStageServices& services){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const auto age=[&](){return signedWord(e.age);};
  const auto set_real=[&](unsigned i,std::uint64_t value){p.reals[i]=value;};
  const auto fire=[&](std::uint32_t count,double spacing,std::uint64_t angle){
-  emit_projectiles(pool,{{12,0,{{0,0,180}},0,255,1,41},p.reals[1],crt_sse2::bits(448.0),count,crt_sse2::bits(spacing),crt_sse2::bits(1.2),angle,1,0},px,py,p,random,precision,math);
+  emit_projectiles(pool,{{12,0,{{0,0,180}},0,255,1,41},p.reals[1],crt_sse2::bits(448.0),count,crt_sse2::bits(spacing),crt_sse2::bits(1.2),angle,1,0},px,py,p,random,precision);
  };
  if(age()<=69){
   e.position.x = m.store(m.add(m.load(e.position.x),m.load(e.parameters.values[0])));e.position.y = m.store(m.add(m.load(e.position.y),m.load(e.parameters.values[1])));
   if(e.age==62){p.reals[1]=m.store(m.integer(!(crt_sse2::real(p.reals[1])<=192.)?0u:384u));const auto x=p.reals[1];const auto color=services.color(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,x,crt_sse2::bits(448.0)});}
  }else if(e.age==100){
-  const auto dx=m.store(m.sub(m.load(px),m.load(p.reals[1]))),dy=m.store(m.sub(m.load(py),m.constant(448.0)));e.parameters.values[2] = m.store(math.atan2(dy,dx));fire(1,0.05,e.parameters.values[2]);
+  const auto dx=m.store(m.sub(m.load(px),m.load(p.reals[1]))),dy=m.store(m.sub(m.load(py),m.constant(448.0)));e.parameters.values[2] = m.store(trig::atan2(dy,dx));fire(1,0.05,e.parameters.values[2]);
  }else if(e.age==110)fire(2,0.05,e.parameters.values[2]);
  else if(e.age==120)fire(2,0.04,e.parameters.values[2]);
  else if(e.age==130)fire(1,0.03,e.parameters.values[2]);
@@ -55,7 +56,7 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
    const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = 45;
    const auto offset=m.store(m.sub(m.load(e.position.x),m.constant(side?40.0:80.0)));const auto x=random.real_number(crt_sse2::bits(side?80.0:160.0),precision);b.position.x = m.store(m.add(x,m.load(offset)));b.position.y = height;
    const auto degrees=m.store(random.real_number(crt_sse2::bits(359.0),precision));const auto angle=radians(degrees,m.precision);
-   const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.constant(side?0.3:0.5)));const auto sine=math.sine(angle);b.velocity.y = m.store(m.mul(sine,m.constant(side?0.1:0.14)));
+   const auto cosine=trig::cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.constant(side?0.3:0.5)));const auto sine=trig::sine(angle);b.velocity.y = m.store(m.mul(sine,m.constant(side?0.1:0.14)));
   }
  }
  p.reals[0]=m.store(m.add(m.load(p.reals[0]),m.constant(0.051)));if(signedWord(p.difficulty)<2)return;

@@ -1,5 +1,6 @@
 // 原敌87..89；保留重复难度分支、两次独立选择器及每个服务后的坐标重读。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -11,14 +12,14 @@
 #include "core/stages/StageResourceContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
-    StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
     const auto q=[&](std::uint64_t at){return m.load(at);};const auto put=[&](std::uint64_t& at,binary_float::Number value){at = m.store(value);};
     const auto age=[&](){return signedWord(e.age);};
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t count,
         std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute){
         const auto y=e.position.y,x=e.position.x;
-        stage5_third_emit(pool,{{kind,group,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,2},player,p,random,precision,math);
+        stage5_third_emit(pool,{{kind,group,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,2},player,p,random,precision);
     };
     if(behavior==87||behavior==88){
         put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));
@@ -38,8 +39,8 @@ inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,Projectile
         return;
     }
     if(behavior==89){
-        const auto cosine=math.cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,q(e.parameters.values[1])),m.load(background.reals[5])));
-        const auto sine=math.sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,q(e.parameters.values[1])),m.load(background.reals[6])));
+        const auto cosine=trig::cosine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(cosine,q(e.parameters.values[1])),m.load(background.reals[5])));
+        const auto sine=trig::sine(e.parameters.values[0]);put(e.position.y,m.add(m.mul(sine,q(e.parameters.values[1])),m.load(background.reals[6])));
         put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.constant(1.9)));
         if(crt_sse2::real(e.parameters.values[1])<=0.){e.active = 0;return;}
         if(signedRemainder(e.age,p.integers[2]+20u)!=0)return;

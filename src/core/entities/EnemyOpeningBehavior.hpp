@@ -8,7 +8,7 @@
 
 namespace kaikeidou {
 inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    const StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    const StageState& parameters, Random& random, RandomPrecision precision) {
     const PreciseMath math{static_cast<unsigned>(precision)};
     const auto age_bits = enemy.age;
     const auto age = age_bits >> 31 ? static_cast<std::int64_t>(age_bits) - 0x100000000ll : static_cast<std::int64_t>(age_bits);
@@ -31,7 +31,7 @@ inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[difficulty];
         emission.spacing = crt_sse2::bits(.2); emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 0;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     } else if (age > 169) {
         auto horizontal = math.add(binary_float::binary64(enemy.velocity.x), math.constant(1.));
         if (!left_side) horizontal.negative = !horizontal.negative;

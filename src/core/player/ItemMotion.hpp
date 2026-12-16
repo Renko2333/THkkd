@@ -4,7 +4,7 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/player/ItemPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/Random.hpp"
 
 namespace kaikeidou {
@@ -23,15 +23,14 @@ inline std::uint64_t difference(std::uint64_t left, std::uint64_t right, unsigne
     second.negative = !second.negative;
     return binary_float::to_binary64(binary_float::add(binary_float::binary64(left), second, precision));
 }
-inline void homing(Item& item, const PlayerState& player, std::uint64_t speed, GameMath& functions,
-                   unsigned precision) {
+inline void homing(Item& item, const PlayerState& player, std::uint64_t speed, unsigned precision) {
     using namespace binary_float;
     const auto dx = difference(player.position.x, item.position.x, precision);
     const auto dy = difference(player.position.y, item.position.y, precision);
-    const auto angle = to_binary64(functions.atan2(dy, dx));
-    const auto horizontal = multiply(functions.cosine(angle), binary64(speed), precision);
+    const auto angle = to_binary64(trig::atan2(dy, dx));
+    const auto horizontal = multiply(trig::cosine(angle), binary64(speed), precision);
     item.position.x = to_binary64(add(horizontal, binary64(item.position.x), precision));
-    const auto vertical = multiply(functions.sine(angle), binary64(speed), precision);
+    const auto vertical = multiply(trig::sine(angle), binary64(speed), precision);
     item.position.y = to_binary64(add(vertical, binary64(item.position.y), precision));
 }
 inline void free_motion(Item& item, unsigned precision) {
@@ -53,8 +52,7 @@ inline void free_motion(Item& item, unsigned precision) {
     if (crt_sse2::real(item.position.y) > 480.) item.active = 0;
 }
 }
-inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool focused, GameMath& functions,
-                               RandomPrecision precision) {
+inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool focused, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const bool respawn = player.state == 2 && signedWord(player.stateTicks) < 40;
@@ -80,9 +78,9 @@ inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool f
                 item.homing = 1;
         }
         if (item.homing == 2)
-            item_motion_detail::homing(item, player, 0x4014666666666666ull, functions, working);
+            item_motion_detail::homing(item, player, 0x4014666666666666ull, working);
         else if (item.homing == 1)
-            item_motion_detail::homing(item, player, 0x4020000000000000ull, functions, working);
+            item_motion_detail::homing(item, player, 0x4020000000000000ull, working);
         else
             item_motion_detail::free_motion(item, working);
     }

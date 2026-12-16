@@ -238,7 +238,7 @@ void MenuController::build() {
 
 void MenuController::render_title() {
     auto& q = host.render_queue;
-    drawTitleLetters(w.scene.title,w.assets,host.math,q);
+    drawTitleLetters(w.scene.title,w.assets,q);
     q.set_blend(2,255);
     q.draw_rota_graph_f(160,320,1,0,w.assets.playerPortraits[0][0],1,0);
     q.set_blend(0,255);

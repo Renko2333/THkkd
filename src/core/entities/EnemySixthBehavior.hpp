@@ -1,19 +1,20 @@
 // 恢复 0x006415e0..0x00641b45，保留移动、退场、曲线推进和发射的原顺序。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
 namespace kaikeidou {
 inline void update_sixth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto n = [](std::uint64_t bits) { return binary64(bits); };
     auto displacement = multiply(n(enemy.parameters.values[2]), n(crt_sse2::bits(50.)), working);
     displacement.negative = !displacement.negative;
     enemy.position.x = to_binary64(add(n(enemy.position.x), displacement, working));
-    enemy.position.y = to_binary64(add(multiply(functions.sine(enemy.parameters.values[1]), n(crt_sse2::bits(20.)), working),
+    enemy.position.y = to_binary64(add(multiply(trig::sine(enemy.parameters.values[1]), n(crt_sse2::bits(20.)), working),
         n(enemy.parameters.values[0]), working));
     if (signedWord(enemy.age) > 100) {
         const auto x = crt_sse2::real(enemy.position.x);
@@ -36,7 +37,7 @@ inline void update_sixth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = low ? 2u : 5u;
         emission.spacing = crt_sse2::bits(low ? low_spacings[difficulty] : high_spacings[difficulty]);
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0; emission.absolute = 0; emission.configuration = 1;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
 }
 }

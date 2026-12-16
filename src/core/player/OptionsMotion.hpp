@@ -4,13 +4,13 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/OptionsPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include <cmath>
 
 namespace kaikeidou {
 inline void update_player_options(OptionsPool& pool, const PlayerState& player, const OptionsContext& context,
-                                  const BattleInput& input, unsigned precision, GameMath& functions) {
+                                  const BattleInput& input, unsigned precision) {
     const PreciseMath m{precision};
     const auto power = m.store(m.mul(m.integer(player.power), m.load(0x3f847ae147ae147bull)));
     const auto count = static_cast<std::int64_t>(std::floor(crt_sse2::real(power)));
@@ -24,8 +24,8 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
     };
     const auto polar = [&](PlayerOption& option, std::uint64_t angle, std::uint64_t radius) {
         option.position.x =
-            m.store(m.add(m.mul(functions.cosine(angle), m.load(radius)), m.load(player.position.x)));
-        option.position.y = m.store(m.add(m.mul(functions.sine(angle), m.load(radius)), m.load(player.position.y)));
+            m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(player.position.x)));
+        option.position.y = m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(player.position.y)));
     };
     if (selector == 0 || selector == 1 || selector == 11) {
         const bool slow = input.down(BattleKey::Focus);
@@ -51,8 +51,8 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
             if (crt_sse2::real(option.offset.y) < 32.)
                 option.offset.y = m.store(m.add(m.load(option.offset.y), m.constant(1.)));
             option.position.x =
-                m.store(m.add(m.mul(functions.cosine(angle), m.load(option.offset.x)), m.load(player.position.x)));
-            const auto absolute_sine = m.store(functions.sine(angle)) & 0x7fffffffffffffffull;
+                m.store(m.add(m.mul(trig::cosine(angle), m.load(option.offset.x)), m.load(player.position.x)));
+            const auto absolute_sine = m.store(trig::sine(angle)) & 0x7fffffffffffffffull;
             option.position.y =
                 m.store(m.sub(m.load(player.position.y), m.mul(m.load(absolute_sine), m.load(option.offset.y))));
         }
@@ -96,21 +96,21 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
         auto& special = pool.options[0];
         special.trail.angle[0] = m.store(m.add(m.load(special.trail.angle[0]), m.constant(.018)));
         const auto advance =
-            m.add(m.add(m.mul(functions.sine(special.trail.angle[2]), m.constant(.015)), m.constant(.025)),
+            m.add(m.add(m.mul(trig::sine(special.trail.angle[2]), m.constant(.015)), m.constant(.025)),
                   m.load(special.trail.angle[1]));
         special.trail.angle[1] = m.store(advance);
         special.trail.angle[2] = m.store(m.add(m.load(special.trail.angle[2]), m.constant(.01)));
-        const auto radius = m.store(m.mul(functions.sine(special.trail.angle[1]), m.constant(256.)));
+        const auto radius = m.store(m.mul(trig::sine(special.trail.angle[1]), m.constant(256.)));
         for (unsigned index = 0; index < 3; ++index) {
             const auto phase = m.mul(m.integer(index), m.load(0x400921fb54442d28ull));
             const auto angle =
                 m.store(m.add(m.div(m.add(phase, phase), m.constant(3.)), m.load(special.trail.angle[0])));
             const auto x = m.store(m.add(m.constant(32.), m.load(player.position.x)));
             pool.options[index].position.x =
-                m.store(m.add(m.mul(functions.cosine(angle), m.load(radius)), m.load(x)));
+                m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(x)));
             const auto y = m.store(m.add(m.constant(16.), m.load(player.position.y)));
             pool.options[index].position.y =
-                m.store(m.add(m.mul(functions.sine(angle), m.load(radius)), m.load(y)));
+                m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(y)));
         }
     } else if (selector == 21) {
         const bool slow = input.down(BattleKey::Focus);

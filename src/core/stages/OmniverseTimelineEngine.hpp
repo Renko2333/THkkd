@@ -9,7 +9,7 @@
 namespace kaikeidou::omniverse_timeline_detail {
 using namespace extended;
 struct Engine{
- OmniverseTimelineState& s;Random& random;RandomPrecision precision;GameMath& math;OmniverseTimelineServices& services;
+ OmniverseTimelineState& s;Random& random;RandomPrecision precision;OmniverseTimelineServices& services;
  const BattleInput& input;std::uint32_t boss;ExtendedMath m;
  StageState& t(){return s.stage;}std::uint32_t frame(){return t().frame;}std::int64_t signed_frame(){return signedWord(frame());}
  std::uint32_t& integer(unsigned i){return s.stage.integers[i];}std::uint64_t& real(unsigned i){return s.stage.reals[i];}
@@ -21,7 +21,7 @@ struct Engine{
  SecondaryProjectile& secondary(std::uint32_t i){return s.projectiles.secondary[i];}
  Item& item(std::uint32_t i){return s.items.items[i];}
  Effect& effect_view(std::uint32_t i){return i==0xffffffffu?s.runtime.effect_prefix:s.effects.effects[i];}
- Number cosine(std::uint64_t a){return extended::cosine(math,a);}Number sine(std::uint64_t a){return extended::sine(math,a);}
+ Number cosine(std::uint64_t a){return extended::cosine(a);}Number sine(std::uint64_t a){return extended::sine(a);}
  Number rnd(double a){return random.real_number(crt_sse2::bits(a),precision);}std::uint32_t random_integer(std::uint32_t n){return random.integer_bits(n,precision,true);}
 
  void reset(std::uint32_t n){t().frame=n;}
@@ -29,7 +29,7 @@ struct Engine{
  void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
  void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
  std::int32_t allocate(std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend=0,std::uint32_t delayed=0){return allocate_projectile(s.projectiles,{kind,group,color,blend,255,delayed,41});}
- void emit(const ProjectileEmission& e){omniverse_timeline_emit(s.projectiles,e,s.player,s.stage,random,precision,math);}
+ void emit(const ProjectileEmission& e){omniverse_timeline_emit(s.projectiles,e,s.player,s.stage,random,precision);}
  void part0();void part1();void part2();void part3();void part4();void part5();void part5_reimu();void part5_marisa();void part5_sanae();void part6();void part6_reimu();void geometry_late_events();void geometry_update();void geometry_intersections();void part6_marisa();void part6_sanae();void part7();void part7_reimu();void part7_marisa();void part7_sanae();void part7_opacity();void closing();
 };
 }

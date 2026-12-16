@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossHeavyEngine.hpp"
@@ -7,5 +8,5 @@ inline void Engine::normal172(){if(b().counters[1]!=1)return;b().position.x = m.
 inline void Engine::normal174(){if(b().counters[1]!=1)return;b().position.y = m.store(m.add(m.mul(m.integer(b().counters[0]),m.load(b().velocity.y)),m.load(b().position.y)));b().velocity.y = easeToward(b().velocity.y,crt_sse2::bits(1.5),crt_sse2::bits(100.0),m.precision);if(compare(m.constant(-16.0),m.load(b().position.y))>0||compare(m.constant(464.0),m.load(b().position.y))<0)b().state = 0;}
 inline void Engine::normal173(){if(age()<0)return;if(b().age==0){b().counters[0] = compare(m.load(player.position.y),m.load(b().position.y))>=0?1u:0xffffffffu;at(b().counters[1]).counters[1] = 1;at(b().counters[2]).counters[1] = 1;}b().position.y = m.store(m.add(m.mul(m.integer(b().counters[0]),m.load(b().velocity.y)),m.load(b().position.y)));b().velocity.y = easeToward(b().velocity.y,crt_sse2::bits(3.0),crt_sse2::bits(100.0),m.precision);if(compare(m.constant(-16.0),m.load(b().position.y))>0||compare(m.constant(464.0),m.load(b().position.y))<0)b().state = 0;}
 inline void Engine::normal175(){if(age()<0)return;if(b().age==0)at(b().counters[1]).counters[1] = 1;b().position.y = m.store(m.add(m.mul(m.integer(b().counters[0]),m.load(b().velocity.y)),m.load(b().position.y)));b().velocity.y = easeToward(b().velocity.y,crt_sse2::bits(6.0),crt_sse2::bits(200.0),m.precision);if(compare(m.constant(-16.0),m.load(b().position.y))>0||compare(m.constant(464.0),m.load(b().position.y))<0)b().state = 0;}
-inline void Engine::normal176(){const auto value=math.cosine(b().values[0]);b().position.x = m.store(m.add(m.mul(value,m.load(b().values[1])),m.load(b().values[2])));b().values[0] = m.store(m.add(m.load(b().values[0]),m.load(b().values[4])));b().values[1] = easeToward(b().values[1],crt_sse2::bits(210.0),b().values[3],m.precision);b().values[3] = easeToward(b().values[3],crt_sse2::bits(200.0),crt_sse2::bits(200.0),m.precision);}
+inline void Engine::normal176(){const auto value=trig::cosine(b().values[0]);b().position.x = m.store(m.add(m.mul(value,m.load(b().values[1])),m.load(b().values[2])));b().values[0] = m.store(m.add(m.load(b().values[0]),m.load(b().values[4])));b().values[1] = easeToward(b().values[1],crt_sse2::bits(210.0),b().values[3],m.precision);b().values[3] = easeToward(b().values[3],crt_sse2::bits(200.0),crt_sse2::bits(200.0),m.precision);}
 }}

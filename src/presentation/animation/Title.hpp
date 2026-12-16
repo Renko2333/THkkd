@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/TitleState.hpp"
@@ -8,8 +9,7 @@ namespace kaikeidou {
 inline float titleCoordinate(std::uint64_t bits) {
     return static_cast<float>(crt_sse2::real(bits));
 }
-inline void drawTitleLetters(MenuTitleReturnContext& title, const GameAssets& assets, GameMath& math,
-                             RenderQueue& q) {
+inline void drawTitleLetters(MenuTitleReturnContext& title, const GameAssets& assets, RenderQueue& q) {
     const PreciseMath m{24};
     q.set_blend(2, 255);
     for (unsigned i = 0; i < 5; ++i) {
@@ -25,7 +25,7 @@ inline void drawTitleLetters(MenuTitleReturnContext& title, const GameAssets& as
             }
         }
         const auto graph = assets.menuObjects[i];
-        const auto angle = m.store(m.div(math.sine(r.angle), m.load(crt_sse2::bits(8.0))));
+        const auto angle = m.store(m.div(trig::sine(r.angle), m.load(crt_sse2::bits(8.0))));
         const auto y = titleCoordinate(r.position.y);
         const auto x = titleCoordinate(r.position.x);
         q.draw_rota_graph_f(x, y, 1.0, crt_sse2::real(angle), graph, 0, 0);

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -17,7 +18,7 @@ inline void Engine::phase16_sanae_final(){
         const auto first=static_cast<std::uint32_t>(allocate_projectile(pool,{0,0,{{255,0,0}},0,255,0,41}));if(first!=0xffffffffu){auto& b=bullet(first);b.counters[0] = 0;b.position.y = crt_sse2::bits(-20.0);b.behavior = 192;b.clearProtected = 1;}
         const auto second=static_cast<std::uint32_t>(allocate_projectile(pool,{0,0,{{0,0,255}},0,255,0,41}));if(second!=0xffffffffu){auto& b=bullet(second);b.counters[0] = 0;b.position.y = crt_sse2::bits(-20.0);b.behavior = 192;b.clearProtected = 1;}
         const auto slot=allocate_projectile(pool,{9,0,{{255,0,255}},2,255,0,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = crt_sse2::bits(-999999.0);b.position.y = crt_sse2::bits(-20.0);b.behavior = 193;b.clearProtected = 1;b.counters[0] = first;b.counters[1] = second;}
-        auto value=math.sine(real(3));bullet(first).position.x = m.store(m.add(m.mul(value,m.load(real(7))),m.load(real(8))));value=math.sine(real(4));bullet(second).position.x = m.store(m.add(m.mul(value,m.load(real(7))),m.load(real(9))));
+        auto value=trig::sine(real(3));bullet(first).position.x = m.store(m.add(m.mul(value,m.load(real(7))),m.load(real(8))));value=trig::sine(real(4));bullet(second).position.x = m.store(m.add(m.mul(value,m.load(real(7))),m.load(real(9))));
     }
     real(8)=m.store(m.add(m.load(real(8)),m.constant(0.02)));real(9)=m.store(m.sub(m.load(real(9)),m.constant(0.02)));real(3)=m.store(m.add(m.load(real(3)),m.load(real(5))));real(4)=m.store(m.add(m.load(real(4)),m.load(real(6))));real(5)=m.store(m.add(m.load(real(5)),m.constant(5e-06)));real(7)=m.store(m.add(m.load(real(7)),m.constant(0.005)));real(10)=m.store(m.add(m.load(real(10)),m.constant(0.0011)));
     if(frame()>=5200){real(5)=m.store(m.add(m.load(real(5)),m.constant(3.4e-05)));if(frame()>=5500)real(6)=m.store(m.add(m.load(real(6)),m.constant(3.5e-05)));}

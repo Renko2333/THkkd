@@ -5,13 +5,13 @@
 #include "core/stages/ExBossHeavyServices.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou { namespace ex_boss_heavy_detail {
 using Number=binary_float::Number;
 inline void recolor(ProjectilePools& pool,std::uint32_t slot,std::uint32_t red,std::uint32_t green,std::uint32_t blue){ProjectileLinks links(pool);auto& b=links[slot];b.color[0] = red;b.color[1] = green;b.color[2] = blue;}
 struct Engine{
     ProjectilePools& pool;std::uint32_t index;const PlayerState& player;const StageState& p;EffectPool& effects;
-    Random& random;RandomPrecision precision;GameMath& math;ExBossHeavyServices& services;PreciseMath m;
+    Random& random;RandomPrecision precision;ExBossHeavyServices& services;PreciseMath m;
     ProjectileLinks links{pool};
     Projectile& at(std::uint32_t slot){return links[slot];}
     Projectile& b(){return pool.bullets[index];}

@@ -5,10 +5,10 @@
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteDivide.hpp"
 namespace kaikeidou {
-inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,GameMath& math,RandomPrecision precision){
+inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     const auto n=[](double a){return binary64(crt_sse2::bits(a));};
     const auto frame=[&](){return stage.frame>>31?std::int64_t(stage.frame)-0x100000000ll:std::int64_t(stage.frame);};
@@ -18,7 +18,7 @@ inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     if(frame()>=60&&frame()<=250){
         if(frame()%30==0)if(auto* e=spawn()){
             header(*e,1,80,2);e->behavior = 53;
-            const auto cosine=math.cosine(m.store(m.mul(m.integer(stage.frame),n(1.2))));
+            const auto cosine=trig::cosine(m.store(m.mul(m.integer(stage.frame),n(1.2))));
             e->position.x = m.store(m.add(m.mul(cosine,n(170.0)),n(192.0)));e->position.y = crt_sse2::bits(-20.0);
             e->parameters.values[0] = crt_sse2::bits(!(crt_sse2::real(e->position.x)<=192.)?1.3:-1.3);
             e->parameters.values[1] = crt_sse2::bits(!(crt_sse2::real(e->position.x)<=192.)?-0.08:0.08);
@@ -29,10 +29,10 @@ inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             if(auto* e=spawn()){
                 header(*e,stage.integers[2],120,1);e->behavior = 54;
                 const auto angle=[&](){return m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),n(0.001)));};
-                const auto x=m.store(m.add(m.mul(math.sine(angle()),n(100.0)),n(192.0)));
-                const auto xcos=math.cosine(angle());e->position.x = m.store(m.add(m.mul(xcos,n(60.0)),binary64(x)));e->position.y = crt_sse2::bits(-20.0);
-                const auto speed=m.store(m.add(m.mul(math.sine(angle()),n(1.1)),n(3.0)));
-                const auto speed_sine=math.sine(angle());e->parameters.values[0] = m.store(m.add(m.mul(speed_sine,n(1.0)),binary64(speed)));
+                const auto x=m.store(m.add(m.mul(trig::sine(angle()),n(100.0)),n(192.0)));
+                const auto xcos=trig::cosine(angle());e->position.x = m.store(m.add(m.mul(xcos,n(60.0)),binary64(x)));e->position.y = crt_sse2::bits(-20.0);
+                const auto speed=m.store(m.add(m.mul(trig::sine(angle()),n(1.1)),n(3.0)));
+                const auto speed_sine=trig::sine(angle());e->parameters.values[0] = m.store(m.add(m.mul(speed_sine,n(1.0)),binary64(speed)));
                 e->parameters.values[1] = crt_sse2::bits(stage.integers[2]?2.8:-2.8);
             }
             stage.integers[2]=1u-stage.integers[2];
@@ -44,8 +44,8 @@ inline void stage3_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             header(*e,first?(i%4?3u:4u):(i%3?1u:0u),first?500u:130u,first?1u:2u);
             e->parameters.values[0] = crt_sse2::bits(-256.0);e->parameters.values[1] = crt_sse2::bits(128.0);
             e->parameters.values[2] = m.store(divide(m.mul(m.integer(i),n(angle::twoPi)),m.integer(count),bits));e->parameters.values[3] = crt_sse2::bits(1.8);
-            const auto cosine=math.cosine(e->parameters.values[2]);e->position.x = m.store(m.add(m.mul(cosine,n(100.0)),binary64(e->parameters.values[0])));
-            const auto sine=math.sine(e->parameters.values[2]);e->position.y = m.store(m.add(m.mul(sine,n(100.0)),binary64(e->parameters.values[1])));
+            const auto cosine=trig::cosine(e->parameters.values[2]);e->position.x = m.store(m.add(m.mul(cosine,n(100.0)),binary64(e->parameters.values[0])));
+            const auto sine=trig::sine(e->parameters.values[2]);e->position.y = m.store(m.add(m.mul(sine,n(100.0)),binary64(e->parameters.values[1])));
             e->parameters.counters[0] = period;e->behavior = 45;
         }
     }else if(stage.frame==2400)clear_projectiles(projectiles,100);

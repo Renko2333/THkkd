@@ -1,15 +1,16 @@
 // 恢复 0x006420d0..0x006425f0：先移动及退场判定，再发弹，最后推进随机游标。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 
 namespace kaikeidou {
 inline void update_third_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto number = [](std::uint64_t value) { return binary64(value); };
-    enemy.position.x = to_binary64(add(multiply(functions.sine(enemy.parameters.values[1]), number(crt_sse2::bits(20.)), working),
+    enemy.position.x = to_binary64(add(multiply(trig::sine(enemy.parameters.values[1]), number(crt_sse2::bits(20.)), working),
         number(enemy.parameters.values[0]), working));
     enemy.position.y = to_binary64(add(number(enemy.position.y), number(crt_sse2::bits(.9)), working));
     enemy.parameters.values[1] = to_binary64(add(number(enemy.parameters.values[1]), number(enemy.parameters.values[2]), working));
@@ -36,7 +37,7 @@ inline void update_third_enemy(Enemy& enemy, ProjectilePools& projectiles, std::
         emission.spacing = crt_sse2::bits(low_difficulty ? low_spacings[difficulty] : high_spacings[difficulty]);
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 1;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
     random.integer_bits(1, precision, true);
 }

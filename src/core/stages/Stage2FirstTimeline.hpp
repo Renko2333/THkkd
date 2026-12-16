@@ -5,10 +5,10 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StageResourceContext.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
-    StageResourceContext& resources,StageServices& services,GameMath& math,unsigned precision){
+    StageResourceContext& resources,StageServices& services,unsigned precision){
     using namespace binary_float;const auto c=[](double a){return crt_sse2::bits(a);};
     const auto n=[&](double a){return binary64(c(a));};
     const auto add=[&](Number a,Number b){return binary_float::add(a,b,precision);};
@@ -48,9 +48,9 @@ inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
             e->parameters.values[1] = to_binary64(earlier?add(mul(integer(side),n(2.5)),n(-1.25)):sub(integer(1),add(integer(side),integer(side))));
             e->parameters.values[2] = to_binary64(integer(earlier?side*300u+42u:side*240u+72u));
             const auto angle=radians(e->parameters.values[0],precision);
-            const auto cosine=math.cosine(angle);
+            const auto cosine=trig::cosine(angle);
             e->position.x = to_binary64(add(mul(cosine,n(128.0)),binary64(e->parameters.values[2])));
-            e->position.y = to_binary64(add(mul(math.sine(angle),n(128.0)),n(-10.0)));
+            e->position.y = to_binary64(add(mul(trig::sine(angle),n(128.0)),n(-10.0)));
         }
     }else if(frame==780){
         if(auto* e=spawn()){

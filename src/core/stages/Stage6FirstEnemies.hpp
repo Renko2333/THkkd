@@ -1,5 +1,6 @@
 // 原六面首段敌99..103；两路发射保留独立随机、参数与玩家坐标重读。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -9,16 +10,16 @@
 #include "core/stages/Stage6FirstEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage6_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
- StageState& p,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,binary_float::Number v){off = m.store(v);};const auto value=[&](std::uint64_t off){return crt_sse2::real(off);};
- const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){const auto y=e.position.y,x=e.position.x;stage6_first_emit(pool,{{kind,0,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,configuration},player,p,random,precision,math);};
+ const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){const auto y=e.position.y,x=e.position.x;stage6_first_emit(pool,{{kind,0,color,0,255,1,41},x,y,count,spacing,speed,angle,absolute,configuration},player,p,random,precision);};
  if(behavior==99){
   if(signedWord(e.age)<=119){e.position.x = easeToward(e.position.x, crt_sse2::bits(192.0), crt_sse2::bits(20.0), m.precision);const auto divisor=m.store(m.integer(120u-e.age));e.position.y = easeToward(e.position.y, crt_sse2::bits(224.0), divisor, m.precision);return;}
   if(signedWord(e.age)>=1600){put(e.position.x,m.sub(q(e.position.x),m.constant(3.5)));const auto target=m.store(m.add(q(e.position.y),m.constant(10.0)));e.position.y = easeToward(e.position.y, target, crt_sse2::bits(60.0), m.precision);if(value(e.position.x)< -20.)e.active = 0;return;}
   if(signedRemainder(e.age,120)==0||signedRemainder(e.age,120)==10||signedRemainder(e.age,120)==20||signedRemainder(e.age,120)==30){
    if(signedRemainder(e.age,120)==0){put(e.parameters.values[0],m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));put(e.parameters.values[1],m.mul(q(e.parameters.values[1]),m.constant(-1.8)));}
    put(e.parameters.values[0],m.add(q(e.parameters.values[0]),q(e.parameters.values[1])));
-   for(std::uint32_t i=0;signedWord(i)<signedWord(e.parameters.counters[0]);++i){const auto slot=allocate_projectile(pool,{1,0,{{64,64,255}},0,255,1,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.values[0] = e.position.x;b.values[1] = e.position.y;b.counters[0] = 60;b.counters[1] = 40;b.values[2] = m.store(m.add(m.mul(m.div(m.constant(angle::twoPi),m.integer(e.parameters.counters[0])),m.integer(i)),q(e.parameters.values[0])));b.values[3] = crt_sse2::bits(48.0);b.values[4] = crt_sse2::bits(-2.6);b.values[5] = 0;b.behavior = 85;const auto cosine=math.cosine(b.values[2]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[3])),m.load(b.values[0])));const auto sine=math.sine(b.values[2]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[3])),m.load(b.values[1])));}
+   for(std::uint32_t i=0;signedWord(i)<signedWord(e.parameters.counters[0]);++i){const auto slot=allocate_projectile(pool,{1,0,{{64,64,255}},0,255,1,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.values[0] = e.position.x;b.values[1] = e.position.y;b.counters[0] = 60;b.counters[1] = 40;b.values[2] = m.store(m.add(m.mul(m.div(m.constant(angle::twoPi),m.integer(e.parameters.counters[0])),m.integer(i)),q(e.parameters.values[0])));b.values[3] = crt_sse2::bits(48.0);b.values[4] = crt_sse2::bits(-2.6);b.values[5] = 0;b.behavior = 85;const auto cosine=trig::cosine(b.values[2]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[3])),m.load(b.values[0])));const auto sine=trig::sine(b.values[2]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[3])),m.load(b.values[1])));}
   }return;
  }
  if(behavior==100){put(e.position.x,m.add(q(e.position.x),q(e.parameters.values[0])));if(signedWord(e.age)<=20)put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.constant(0.96)));if(e.age==30){emit(10,{{96,96,255}},p.integers[2],p.reals[2],p.reals[1],0,0,2);const auto speed=m.store(m.sub(m.load(p.reals[1]),m.constant(0.2)));const auto spacing=p.reals[2]^0x8000000000000000ull;emit(10,{{96,96,255}},p.integers[3],spacing,speed,0,0,2);}if(value(e.position.x)< -20.||value(e.position.x)>404.)e.active = 0;return;}

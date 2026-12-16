@@ -1,5 +1,6 @@
 // 原敌51/52；按原分配顺序写入弹37、40、41，保留失败分配及阶段回绕。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -10,7 +11,7 @@
 #include "core/player/OptionsMotion.hpp"
 namespace kaikeidou {
 inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
- std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
+ std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
  using namespace binary_float;(void)player_y;(void)random;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(crt_sse2::bits(a));};
  const auto q=[&](std::uint64_t o){return binary64(o);};
@@ -34,10 +35,10 @@ inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,Proj
  const auto ring=[&](std::uint32_t delay,double right,double left,std::int32_t group){
   const auto slot=spawn(1,group,{{200,100,0}},0,0);if(slot==-1)return;auto& b=pools.bullets[slot];
   b.behavior = 40;b.position.x = enemy.position.x;b.position.y = enemy.position.y;b.counters[0] = delay-enemy.age;b.values[4] = enemy.parameters.counters[0]==1?crt_sse2::bits(right):crt_sse2::bits(left);
-  b.values[0] = to_binary64(multiply(math.cosine(b.values[4]),c(12.0),bits));
-  b.values[1] = to_binary64(multiply(math.sine(b.values[4]),c(12.0),bits));
-  b.values[2] = to_binary64(add(multiply(math.cosine(b.values[4]),c(184.0),bits),q(enemy.position.x),bits));
-  b.values[3] = to_binary64(add(multiply(math.sine(b.values[4]),c(184.0),bits),q(enemy.position.y),bits));
+  b.values[0] = to_binary64(multiply(trig::cosine(b.values[4]),c(12.0),bits));
+  b.values[1] = to_binary64(multiply(trig::sine(b.values[4]),c(12.0),bits));
+  b.values[2] = to_binary64(add(multiply(trig::cosine(b.values[4]),c(184.0),bits),q(enemy.position.x),bits));
+  b.values[3] = to_binary64(add(multiply(trig::sine(b.values[4]),c(184.0),bits),q(enemy.position.y),bits));
   b.values[4] = to_binary64(add(binary64(b.values[4]),c(angle::pi),bits));
  };
  const auto aimed=[&](bool circle){
@@ -47,9 +48,9 @@ inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,Proj
    const bool right=enemy.parameters.counters[0]==1;
    const auto base=to_binary64(right?subtract(q(enemy.position.x),c(184.0),bits):add(q(enemy.position.x),c(184.0),bits));
    auto angle=multiply(integer(enemy.age-40u),c(angle::quarterPi),bits);if(!right)angle=add(angle,c(angle::pi),bits);
-   b.position.x = to_binary64(add(multiply(math.cosine(to_binary64(angle)),c(32.0),bits),binary64(base),bits));
+   b.position.x = to_binary64(add(multiply(trig::cosine(to_binary64(angle)),c(32.0),bits),binary64(base),bits));
    angle=multiply(integer(enemy.age-40u),c(angle::quarterPi),bits);if(!right)angle=add(angle,c(angle::pi),bits);
-   b.position.y = to_binary64(add(multiply(math.sine(to_binary64(angle)),c(32.0),bits),q(enemy.position.y),bits));
+   b.position.y = to_binary64(add(multiply(trig::sine(to_binary64(angle)),c(32.0),bits),q(enemy.position.y),bits));
   }
   b.values[0] = crt_sse2::bits(7.3);b.values[1] = crt_sse2::bits(0.93);b.values[2] = crt_sse2::bits(2.0);b.age = circle?(47u-enemy.age)*4u-90u:0xffffff92u;
  };

@@ -1,5 +1,6 @@
 // 原普通弹73/74/76/77/78与副弹75；73分别在两次三角调用前缓存Boss槽。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -14,18 +15,18 @@
 #include "core/entities/BossStageContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
- const BossPhaseContext& phase,BossStageContext& boss,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
+ const BossPhaseContext& phase,BossStageContext& boss,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision){
  using namespace stage5_boss_early_detail;const PreciseMath m{static_cast<unsigned>(precision)};
  if(behavior==75){auto& s=pool.secondary.at(index);
   if(s.phase==0)s.radius = easeAllowZero(s.radius,s.targetRadius,crt_sse2::bits(20.0),m.precision);
-  else if(s.phase==1){const auto dx=m.store(m.sub(m.load(player.position.x),m.load(s.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(s.position.y)));const auto angle=m.store(math.atan2(dy,dx));const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));const auto distance=m.store(m.mul(finite_square_root(square,m.precision),m.constant(0.01)));const auto cosine=math.cosine(angle);s.position.x = m.store(m.add(m.mul(cosine,m.load(distance)),m.load(s.position.x)));const auto sine=math.sine(angle);s.position.y = m.store(m.add(m.mul(sine,m.load(distance)),m.load(s.position.y)));}
+  else if(s.phase==1){const auto dx=m.store(m.sub(m.load(player.position.x),m.load(s.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(s.position.y)));const auto angle=m.store(trig::atan2(dy,dx));const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));const auto distance=m.store(m.mul(finite_square_root(square,m.precision),m.constant(0.01)));const auto cosine=trig::cosine(angle);s.position.x = m.store(m.add(m.mul(cosine,m.load(distance)),m.load(s.position.x)));const auto sine=trig::sine(angle);s.position.y = m.store(m.add(m.mul(sine,m.load(distance)),m.load(s.position.y)));}
   else if(s.phase==0xffffffffu){s.radius = easeAllowZero(s.radius,0,crt_sse2::bits(20.0),m.precision);if(crt_sse2::real(s.radius)<=1.)s.active = 0;}return;
  }
  auto& b=pool.bullets[index];
- if(behavior==73){const auto enemy=[&](std::uint32_t at)->const Enemy&{return at==0xffffffffu?boss.enemy_prefix:enemies.enemies.at(at);};b.angle = p.reals[0];const auto x_boss=phase.boss_index;const auto x_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto cosine=math.cosine(x_argument);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[0])),m.load(enemy(x_boss).position.x)));const auto y_boss=phase.boss_index;const auto y_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto sine=math.sine(y_argument);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[0])),m.load(enemy(y_boss).position.y)));return;}
- if(behavior==74){const auto cosine=math.cosine(p.reals[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(p.reals[1])),m.load(b.position.x)));const auto sine=math.sine(p.reals[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(p.reals[1])),m.load(b.position.y)));if(b.age==420)b.state = 0;return;}
- const auto speed=[&](double scale,double base,double second_scale){const auto first_sine=math.sine(p.reals[2]);const auto first=m.store(m.add(m.mul(first_sine,m.constant(scale)),m.constant(base)));const auto second_sine=math.sine(p.reals[3]);return m.store(m.add(m.mul(second_sine,m.constant(second_scale)),m.load(first)));};
- const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y,std::uint64_t velocity,std::uint64_t angle){emit_projectiles(pool,{{kind,group,color,0,255,1,41},x,y,1,0,velocity,angle,1,1},player.position.x,player.position.y,p,random,precision,math);};
+ if(behavior==73){const auto enemy=[&](std::uint32_t at)->const Enemy&{return at==0xffffffffu?boss.enemy_prefix:enemies.enemies.at(at);};b.angle = p.reals[0];const auto x_boss=phase.boss_index;const auto x_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto cosine=trig::cosine(x_argument);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[0])),m.load(enemy(x_boss).position.x)));const auto y_boss=phase.boss_index;const auto y_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto sine=trig::sine(y_argument);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[0])),m.load(enemy(y_boss).position.y)));return;}
+ if(behavior==74){const auto cosine=trig::cosine(p.reals[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(p.reals[1])),m.load(b.position.x)));const auto sine=trig::sine(p.reals[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(p.reals[1])),m.load(b.position.y)));if(b.age==420)b.state = 0;return;}
+ const auto speed=[&](double scale,double base,double second_scale){const auto first_sine=trig::sine(p.reals[2]);const auto first=m.store(m.add(m.mul(first_sine,m.constant(scale)),m.constant(base)));const auto second_sine=trig::sine(p.reals[3]);return m.store(m.add(m.mul(second_sine,m.constant(second_scale)),m.load(first)));};
+ const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y,std::uint64_t velocity,std::uint64_t angle){emit_projectiles(pool,{{kind,group,color,0,255,1,41},x,y,1,0,velocity,angle,1,1},player.position.x,player.position.y,p,random,precision);};
  const auto phase_step=[&](double first,double second){p.reals[2]=m.store(m.add(m.load(p.reals[2]),m.constant(first)));p.reals[3]=m.store(m.add(m.load(p.reals[3]),m.constant(second)));};
  if(behavior==76||behavior==77){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.values[0])));const auto first_period=behavior==76?8u:b.counters[0];if(!signedRemainder(p.frame,first_period)){
    const auto velocity=speed(behavior==76?0.6:0.7,behavior==76?1.1:1.18,behavior==76?0.4:0.45);bool odd=false;if(behavior==77){odd=(b.counters[1]&1u)!=0;b.counters[1] = b.counters[1]+1;}

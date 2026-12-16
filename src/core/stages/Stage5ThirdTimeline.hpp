@@ -8,17 +8,17 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/stages/StageResourceContext.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    StageResourceContext& background,Random&,GameMath& math,RandomPrecision precision){
+    StageResourceContext& background,Random&,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& bg=background.reals;
     const auto frame=[&](){return signedWord(stage.frame);};
-    auto sine=math.sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));
-    sine=math.sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));
-    sine=math.sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));
-    auto cosine=math.cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.load(bg[4])),m.constant(192.0)));
-    sine=math.sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.load(bg[4])),m.constant(224.0)));
+    auto sine=trig::sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));
+    sine=trig::sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));
+    sine=trig::sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));
+    auto cosine=trig::cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.load(bg[4])),m.constant(192.0)));
+    sine=trig::sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.load(bg[4])),m.constant(224.0)));
     const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
     const auto header=[&](Enemy& e,std::uint32_t kind,std::uint32_t hp_base,std::uint32_t items,std::uint32_t behavior){
         e.kind = kind;e.maxHp = stage.difficulty*20u+hp_base;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;
@@ -34,10 +34,10 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
                 header(*e,first?1u:2u,100,1,first?87u:88u);
                 const auto angle=m.store(m.add(m.mul(m.integer(i),m.constant(2.0943951023932)),m.load(stage.reals[0])));
-                cosine=math.cosine(angle);e->position.x = m.store(m.add(m.mul(cosine,m.constant(32.0)),m.load(bg[5])));
-                sine=math.sine(angle);e->position.y = m.store(m.add(m.mul(sine,m.constant(32.0)),m.load(bg[6])));
-                cosine=math.cosine(angle);e->parameters.values[0] = m.store(m.mul(cosine,m.constant(1.9)));
-                sine=math.sine(angle);e->parameters.values[1] = m.store(m.mul(sine,m.constant(1.9)));
+                cosine=trig::cosine(angle);e->position.x = m.store(m.add(m.mul(cosine,m.constant(32.0)),m.load(bg[5])));
+                sine=trig::sine(angle);e->position.y = m.store(m.add(m.mul(sine,m.constant(32.0)),m.load(bg[6])));
+                cosine=trig::cosine(angle);e->parameters.values[0] = m.store(m.mul(cosine,m.constant(1.9)));
+                sine=trig::sine(angle);e->parameters.values[1] = m.store(m.mul(sine,m.constant(1.9)));
             }
             stage.reals[0]=m.store(m.add(m.load(stage.reals[0]),m.constant(0.5)));
         }
@@ -45,8 +45,8 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
         if(signedRemainder(stage.frame,20)==0){
             if(auto* e=spawn()){
                 header(*e,0,80,2,89);e->parameters.values[0] = stage.reals[2];e->parameters.values[1] = crt_sse2::bits(420.0);
-                cosine=math.cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.load(e->parameters.values[1])),m.load(bg[5])));
-                sine=math.sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(sine,m.load(e->parameters.values[1])),m.load(bg[6])));
+                cosine=trig::cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.load(e->parameters.values[1])),m.load(bg[5])));
+                sine=trig::sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(sine,m.load(e->parameters.values[1])),m.load(bg[6])));
                 e->age = stage.frame;
             }
             stage.reals[2]=m.store(m.sub(m.load(stage.reals[2]),m.constant(0.5)));

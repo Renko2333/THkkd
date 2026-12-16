@@ -5,7 +5,7 @@
 #include "core/shared/EffectUpdate.hpp"
 #include "core/stages/StageResourceContext.hpp"
 #include "core/stages/StageBossServices.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 struct OmniverseBehaviorContext {
  EffectPool& effects;Effect& effect_prefix;EffectShake& shake;PlayerState& player;

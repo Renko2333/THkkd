@@ -7,7 +7,7 @@
 #include "core/entities/ProjectilePattern.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 #include "core/player/ItemPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/Random.hpp"
 
 namespace kaikeidou::dialogue {
@@ -31,7 +31,7 @@ inline void initialize_boss_pose(Enemy& enemy, std::uint64_t x, std::uint64_t y,
 }
 inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, StageState& parameters,
                                std::int32_t slot, unsigned source, std::uint32_t kind, std::uint64_t angle,
-                               std::uint64_t speed, GameMath& math, unsigned precision) {
+                               std::uint64_t speed, unsigned precision) {
     auto& item = items.items[static_cast<std::size_t>(slot)];
     item.active = 1;
     item.reward = 0;
@@ -46,13 +46,13 @@ inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, St
         item.position.x = crt_sse2::bits(384.0);
     item.position.y = quiet(projectile_position(projectiles, parameters.integers[source]).y);
     item.drift.x = binary_float::to_binary64(
-        binary_float::multiply(math.cosine(angle), binary_float::binary64(speed), precision));
+        binary_float::multiply(trig::cosine(angle), binary_float::binary64(speed), precision));
     item.drift.y = binary_float::to_binary64(
-        binary_float::multiply(math.sine(angle), binary_float::binary64(speed), precision));
+        binary_float::multiply(trig::sine(angle), binary_float::binary64(speed), precision));
     item.fallSpeed = crt_sse2::bits(-3.0);
 }
 inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState& parameters, Random& random,
-                       GameMath& math, unsigned precision) {
+                       unsigned precision) {
     using namespace binary_float;
     for (unsigned source = 0; source < 2; ++source) {
         for (std::uint32_t ring = 0; ring < 2; ++ring) {
@@ -69,13 +69,12 @@ inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState
                                     binary64(base), precision));
                 const auto speed =
                     to_binary64(divide(integer(ring * 12u + 48u), binary64(crt_sse2::bits(20.0)), precision));
-                item_at_projectile(items, projectiles, parameters, slot, source, source ? 4u : 0u, angle, speed,
-                                   math, precision);
+                item_at_projectile(items, projectiles, parameters, slot, source, source ? 4u : 0u, angle, speed, precision);
             }
         }
         const auto slot = find_free_item(items);
         if (slot != -1)
-            item_at_projectile(items, projectiles, parameters, slot, source, source ? 7u : 2u, 0, 0, math,
+            item_at_projectile(items, projectiles, parameters, slot, source, source ? 7u : 2u, 0, 0,
                                precision);
     }
 }
@@ -120,7 +119,7 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
 inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, Enemy& prefix,
                    BossAllocationContext& allocation, ProjectilePools& projectiles, const PlayerState& player,
                    DialogueServices& services, unsigned precision, StageState& parameters, ItemPool& items,
-                   Random& random, GameMath& math) {
+                   Random& random) {
     using crt_sse2::bits;
     auto& f = state.fields;
     if (!f.line || !animate(state, parameters, precision)) return;
@@ -204,7 +203,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
             parameters.integers[side] = static_cast<std::uint32_t>(slot);
         }
     } else if (line.event == Event::ExtraRewards)
-        drop_items(items, projectiles, parameters, random, math, precision);
+        drop_items(items, projectiles, parameters, random, precision);
 
     if (line.music && !f.elapsed) services.music(line.music, 1);
     if (line.event == Event::Title && line.music) {

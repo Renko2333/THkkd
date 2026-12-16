@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
@@ -11,9 +12,9 @@ inline void Engine::phase4_marisa(){
     if(signedRemainder(stage.frame,2)==0){
         const auto slot=allocate_projectile(pool,{12,1,{{0,0,255}},0,255,1,41});
         if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.behavior = 135;
-            auto value=math.cosine(real(0));b.velocity.x = m.store(m.mul(value,m.constant(5.0)));value=math.sine(real(0));b.velocity.y = m.store(m.mul(value,m.constant(5.0)));
+            auto value=trig::cosine(real(0));b.velocity.x = m.store(m.mul(value,m.constant(5.0)));value=trig::sine(real(0));b.velocity.y = m.store(m.mul(value,m.constant(5.0)));
             b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.constant(16.0)),m.load(player.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.constant(16.0)),m.load(player.position.y)));
-            const auto dx=m.store(m.sub(m.load(b.position.x),m.load(player.position.x)));const auto dy=m.store(m.sub(m.load(b.position.y),m.load(player.position.y)));b.angle = m.store(math.atan2(dy,dx));
+            const auto dx=m.store(m.sub(m.load(b.position.x),m.load(player.position.x)));const auto dy=m.store(m.sub(m.load(b.position.y),m.load(player.position.y)));b.angle = m.store(trig::atan2(dy,dx));
             value=m.load(b.velocity.x);value.negative=!value.negative;b.values[0] = m.store(m.mul(value,m.constant(4.0)));value=m.load(b.velocity.y);value.negative=!value.negative;b.values[1] = m.store(m.mul(value,m.constant(4.0)));
             b.counters[0] = 30;b.counters[1] = 0;b.counters[2] = signedRemainder(stage.frame,8)==0?1u:0u;
         }

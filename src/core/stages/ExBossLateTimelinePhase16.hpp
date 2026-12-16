@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -14,7 +15,7 @@ inline void Engine::phase16_reimu(){
     const auto follow=[&](bool player_y,double rate){easeInPlace(real(0),player.position.x,real(2),m.precision);easeInPlace(real(1),player_y?player.position.y:crt_sse2::bits(100.0),real(2),m.precision);easeInPlace(real(2),0x3ff0000000000000ull,crt_sse2::bits(rate),m.precision);};
     const auto corners=[&](std::array<std::uint32_t,3> color){effect_at(10,color,0,0);effect_at(10,color,0,crt_sse2::bits(448.0));effect_at(10,color,crt_sse2::bits(384.0),0);effect_at(10,color,crt_sse2::bits(384.0),crt_sse2::bits(448.0));};
     const auto radial=[&](std::uint64_t angle,double speed,Number radius,std::array<std::uint32_t,3> color){const auto slot=allocate_projectile(pool,{12,0,color,0,255,0,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = 0;
-        auto value=math.cosine(angle);b.velocity.x = m.store(m.mul(value,m.constant(speed)));value=math.sine(angle);b.velocity.y = m.store(m.mul(value,m.constant(speed)));value=math.cosine(m.store(m.add(m.load(angle),m.constant(angle::pi))));b.position.x = m.store(m.add(m.mul(value,radius),m.constant(192.0)));value=math.sine(m.store(m.add(m.load(angle),m.constant(angle::pi))));b.position.y = m.store(m.add(m.mul(value,radius),m.constant(224.0)));b.behavior = 169;b.angle = angle;
+        auto value=trig::cosine(angle);b.velocity.x = m.store(m.mul(value,m.constant(speed)));value=trig::sine(angle);b.velocity.y = m.store(m.mul(value,m.constant(speed)));value=trig::cosine(m.store(m.add(m.load(angle),m.constant(angle::pi))));b.position.x = m.store(m.add(m.mul(value,radius),m.constant(192.0)));value=trig::sine(m.store(m.add(m.load(angle),m.constant(angle::pi))));b.position.y = m.store(m.add(m.mul(value,radius),m.constant(224.0)));b.behavior = 169;b.angle = angle;
     };
     if(stage.frame==1){target(150.0,20.0);return;}
     if(stage.frame==150){pulse(0,80.0,true);costume(3);return;}

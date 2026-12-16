@@ -6,7 +6,7 @@
 
 namespace kaikeidou {
 inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto n = [](std::uint64_t bits) { return binary64(bits); };
@@ -30,7 +30,7 @@ inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         // 原除法的零计数得到 +inf；原发射器仍瞄准，随后执行空分配循环。
         emission.spacing = emission.count ? to_binary64(divide(n(0x401921fb54442d28ull), integer(emission.count), working)) : 0x7ff0000000000000ull;
         emission.speed = crt_sse2::bits(speeds[index]); emission.angle = 0; emission.absolute = 0; emission.configuration = 2;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
 }
 }

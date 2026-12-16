@@ -1,5 +1,6 @@
 // 原敌73..76；保留随机取得位置、分配失败、逐次除法与阶段公共尾部。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/stage4/Palette.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -9,14 +10,14 @@
 #include "core/entities/BossAllocationContext.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_enemy_early(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,std::uint64_t px,std::uint64_t py,
- StageState& p,BossAllocationContext& allocation,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,BossAllocationContext& allocation,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  const auto make=[&](std::uint32_t group){return allocate_projectile(pool,{21,0,stage4::patternColor(p,group),0,255,1,41});};
  const auto vertical=[&](std::uint64_t speed){return crt_sse2::real(e.position.y)<=crt_sse2::real(py)?speed:speed^0x8000000000000000ull;};
- if(behavior==73){const auto sine=math.sine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(sine,q(e.parameters.values[2])),m.constant(192.0)));e.position.y = easeAllowZero(e.position.y,e.parameters.values[1],e.parameters.values[3],m.precision);put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.06)));put(e.parameters.values[2],m.mul(q(e.parameters.values[2]),m.constant(0.98)));if(signedWord(allocation.opacity)<=254){allocation.opacity+=2;if(signedWord(allocation.opacity)>=256)allocation.opacity=255;}return;}
+ if(behavior==73){const auto sine=trig::sine(e.parameters.values[0]);put(e.position.x,m.add(m.mul(sine,q(e.parameters.values[2])),m.constant(192.0)));e.position.y = easeAllowZero(e.position.y,e.parameters.values[1],e.parameters.values[3],m.precision);put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.06)));put(e.parameters.values[2],m.mul(q(e.parameters.values[2]),m.constant(0.98)));if(signedWord(allocation.opacity)<=254){allocation.opacity+=2;if(signedWord(allocation.opacity)>=256)allocation.opacity=255;}return;}
  if(behavior==74||behavior==75){
-  const auto sx=math.sine(e.parameters.values[0]);const auto scale=m.mul(sx,m.constant(behavior==74?90.0:60.0));const auto first_x=m.store(behavior==74?m.add(scale,m.constant(192.0)):m.sub(m.constant(192.0),scale));const auto tx=math.sine(m.store(m.mul(q(e.parameters.values[1]),m.constant(0.3))));const auto x=m.store(m.add(m.mul(tx,m.constant(30.0)),m.load(first_x)));e.position.x = easeAllowZero(e.position.x,x,crt_sse2::bits(50.0),m.precision);
-  const auto sy=math.sine(m.store(m.mul(q(e.parameters.values[0]),m.constant(0.2))));const auto yscale=m.mul(sy,m.constant(20.0));const auto first_y=m.store(behavior==74?m.sub(m.constant(100.0),yscale):m.add(yscale,m.constant(100.0)));const auto ty=math.sine(e.parameters.values[1]);const auto y=m.store(m.add(m.mul(ty,m.constant(20.0)),m.load(first_y)));e.position.y = easeAllowZero(e.position.y,y,crt_sse2::bits(20.0),m.precision);put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.01)));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.006)));
+  const auto sx=trig::sine(e.parameters.values[0]);const auto scale=m.mul(sx,m.constant(behavior==74?90.0:60.0));const auto first_x=m.store(behavior==74?m.add(scale,m.constant(192.0)):m.sub(m.constant(192.0),scale));const auto tx=trig::sine(m.store(m.mul(q(e.parameters.values[1]),m.constant(0.3))));const auto x=m.store(m.add(m.mul(tx,m.constant(30.0)),m.load(first_x)));e.position.x = easeAllowZero(e.position.x,x,crt_sse2::bits(50.0),m.precision);
+  const auto sy=trig::sine(m.store(m.mul(q(e.parameters.values[0]),m.constant(0.2))));const auto yscale=m.mul(sy,m.constant(20.0));const auto first_y=m.store(behavior==74?m.sub(m.constant(100.0),yscale):m.add(yscale,m.constant(100.0)));const auto ty=trig::sine(e.parameters.values[1]);const auto y=m.store(m.add(m.mul(ty,m.constant(20.0)),m.load(first_y)));e.position.y = easeAllowZero(e.position.y,y,crt_sse2::bits(20.0),m.precision);put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.01)));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.006)));
  }
  if(behavior==74){
   if(!signedRemainder(e.age,e.parameters.counters[0])){auto group=random.integer_bits(1,precision,true);auto start=m.mul(random.real_number(crt_sse2::bits(160.0),precision),m.constant(0.1));start.negative=!start.negative;auto x=m.store(start);

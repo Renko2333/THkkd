@@ -1,5 +1,6 @@
 // 恢复完整 0x6596c0 掉落和 0x65a950 死亡；阶段推进与像素颜色由调用方服务提供。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/EnemyDeathContext.hpp"
@@ -56,7 +57,7 @@ inline std::uint64_t clamped_x(std::uint64_t x) {
     return real(x) > 384. ? 0x4078000000000000ull : x;
 }
 inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, std::uint32_t reward,
-    std::uint64_t x, std::uint64_t y, bool boss, Random& random, GameMath& math, RandomPrecision precision) {
+    std::uint64_t x, std::uint64_t y, bool boss, Random& random, RandomPrecision precision) {
     using namespace binary_float; const auto working = static_cast<unsigned>(precision);
     for (std::uint32_t element = 0; signedWord(element) < signedWord(count); ++element) {
         const auto slot = find_free_item(items); if (slot == -1) continue;
@@ -72,15 +73,15 @@ inline void scatter(ItemPool& items, std::uint32_t count, std::uint32_t kind, st
             if (boss) velocity = add(velocity, integer(48), working);
             speed = to_binary64(divide(velocity, integer(20), working));
         }
-        item.drift.x = to_binary64(multiply(math.cosine(angle), binary64(speed), working));
-        item.drift.y = to_binary64(multiply(math.sine(angle), binary64(speed), working));
+        item.drift.x = to_binary64(multiply(trig::cosine(angle), binary64(speed), working));
+        item.drift.y = to_binary64(multiply(trig::sine(angle), binary64(speed), working));
         item.fallSpeed = 0xc008000000000000ull;
     }
 }
 }
 inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uint32_t index,
     const PlayerState& player, const StageState& stage,
-    Random& random, GameMath& math, RandomPrecision precision) {
+    Random& random, RandomPrecision precision) {
     using namespace enemy_death_detail;
     const auto& enemy = enemies.enemies[index]; const auto kind = enemy.kind;
     const auto working = static_cast<unsigned>(precision);
@@ -93,8 +94,8 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
             else { x = 0x4068000000000000ull; y = stage.character == 0 ? 0x4054000000000000ull : 0x406c000000000000ull; }
         }
         fixed_three(items, x, y, 0, working);
-        scatter(items, 20, 3, 0, x, y, true, random, math, precision);
-        scatter(items, 10, 0, 0, x, y, true, random, math, precision);
+        scatter(items, 20, 3, 0, x, y, true, random, precision);
+        scatter(items, 10, 0, 0, x, y, true, random, precision);
     }
     if (kind == 5) {
         if (signedWord(enemy.drops) > 0) fixed_three(items, enemy.position.x, enemy.position.y, special_five(stage) ? 1 : 0, working);
@@ -106,10 +107,10 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
     case 1: item_kind = 3; break; case 2: item_kind = 4; break; case 3: item_kind = 5; break; case 4: item_kind = 7; break;
     default: return;
     }
-    scatter(items, enemy.drops, item_kind, special_five(stage) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, math, precision);
+    scatter(items, enemy.drops, item_kind, special_five(stage) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, precision);
 }
 inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPool& items, EffectPool& effects,
-    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, GameMath& math, RandomPrecision precision, EnemyDeathServices& services) {
+    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, RandomPrecision precision, EnemyDeathServices& services) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
     if (signedWord(enemy.hp) >= 1) return;
@@ -135,10 +136,10 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                 emission.x = enemy.position.x; emission.y = enemy.position.y;
                 emission.count = kind < 3 ? stage.integers[2] : (kind == 3 ? stage.integers[3] : (kind == 4 ? stage.integers[4] : stage.integers[5]));
                 emission.spacing = spacing[kind]; emission.speed = stage.reals[0];
-                emit_projectiles(projectiles, emission, player.position.x, player.position.y, stage, random, precision, math);
+                emit_projectiles(projectiles, emission, player.position.x, player.position.y, stage, random, precision);
             }
-            if (!player.bombTicks) drop_enemy_items(items, enemies, index, player, stage, random, math, precision);
-        } else drop_enemy_items(items, enemies, index, player, stage, random, math, precision);
+            if (!player.bombTicks) drop_enemy_items(items, enemies, index, player, stage, random, precision);
+        } else drop_enemy_items(items, enemies, index, player, stage, random, precision);
         return;
     }
     if (stage.index == 6 && stage.part == 3 && stage.subphase == 22) {
@@ -170,8 +171,8 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             const auto slot = allocate_projectile(projectiles, {iteration < 5 ? 35u : 36u,3,{{255,255,255}},0,255,0,41});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-            bullet.position.x = to_binary64(add(multiply(math.cosine(angle), distance, working), binary64(enemy.position.x), working));
-            bullet.position.y = to_binary64(add(multiply(math.sine(angle), distance, working), binary64(enemy.position.y), working));
+            bullet.position.x = to_binary64(add(multiply(trig::cosine(angle), distance, working), binary64(enemy.position.x), working));
+            bullet.position.y = to_binary64(add(multiply(trig::sine(angle), distance, working), binary64(enemy.position.y), working));
             for (unsigned i = 0; i < 2; ++i) bullet.values[i] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));
             bullet.values[2] = to_binary64(add(multiply(random.real_number(0x4059000000000000ull, precision), binary64(0x3ee4f8b588e368f1ull), working), binary64(0x3f826e978d4fdf3bull), working));
             bullet.values[3] = to_binary64(multiply(random.real_number(0x40b88b0000000000ull, precision), binary64(0x3f50624dd2f1a9fcull), working));

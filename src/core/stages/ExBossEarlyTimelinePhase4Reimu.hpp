@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -19,17 +20,17 @@ inline void Engine::phase4_reimu(){
         for(unsigned i=0;i<32;++i){
             const auto slot=allocate_projectile(pool,{1,period>=490?3:2,{{255,0,0}},0,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.behavior = 134;b.position.x = real(0);b.position.y = real(1);const auto direction=m.store(m.add(m.mul(m.mul(m.integer(i),m.constant(0.1963495408493625)),m.integer(integer(1))),m.load(start)));
-            auto value=math.cosine(direction);b.velocity.x = m.store(m.mul(value,m.constant(20.0)));value=math.sine(direction);b.velocity.y = m.store(m.mul(value,m.constant(20.0)));b.counters[0] = 32;b.counters[1] = i;
+            auto value=trig::cosine(direction);b.velocity.x = m.store(m.mul(value,m.constant(20.0)));value=trig::sine(direction);b.velocity.y = m.store(m.mul(value,m.constant(20.0)));b.counters[0] = 32;b.counters[1] = i;
         }
     }else if(period==50){effect(12,{{255,0,255}});costume(3);}
     else if(period==90){
         // 原横向差也减Boss纵坐标，保留这个坐标混用。
         const auto dx=m.store(m.sub(m.load(player.position.x),q(enemy().position.y)));const auto dy=m.store(m.sub(m.load(player.position.y),q(enemy().position.y)));
-        const auto start=m.store(m.sub(math.atan2(dy,dx),m.constant(angle::pi)));
+        const auto start=m.store(m.sub(trig::atan2(dy,dx),m.constant(angle::pi)));
         for(unsigned i=0;i<48;++i){
             const auto slot=allocate_projectile(pool,{2,1,{{255,0,255}},2,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
             b.behavior = 134;b.position.x = enemy().position.x;b.position.y = enemy().position.y;const auto direction=m.store(m.sub(m.load(start),m.mul(m.mul(m.integer(i),m.constant(0.130899693899575)),m.integer(integer(1)))));
-            auto value=math.cosine(direction);b.velocity.x = m.store(m.mul(value,m.constant(65.0)));value=math.sine(direction);b.velocity.y = m.store(m.mul(value,m.constant(65.0)));b.counters[0] = 96;b.counters[1] = i*2u;
+            auto value=trig::cosine(direction);b.velocity.x = m.store(m.mul(value,m.constant(65.0)));value=trig::sine(direction);b.velocity.y = m.store(m.mul(value,m.constant(65.0)));b.counters[0] = 96;b.counters[1] = i*2u;
         }
     }else if(period==150){auto value=random.real_number(crt_sse2::bits(260.0),precision);put(enemy().parameters.values[0],m.add(value,m.constant(62.0)));value=random.real_number(crt_sse2::bits(400.0),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.constant(0.1)),m.constant(120.0)));}
 }

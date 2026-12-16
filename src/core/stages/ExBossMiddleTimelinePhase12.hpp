@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
@@ -13,8 +14,8 @@ inline void Engine::phase12(){
         }
         for(unsigned i=0;i<8;++i)for(unsigned j=0;j<3;++j){
             const auto slot=allocate_projectile(pool,{1,2,{{255,0,255}},0,255,0,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = parent;b.counters[1] = i;b.values[0] = m.store(m.add(m.mul(m.integer(b.counters[1]),m.constant(angle::quarterPi)),m.constant(angle::halfPi)));b.values[1] = m.store(m.add(m.mul(m.integer(j),m.constant(20.0)),m.constant(90.0)));b.angle = m.store(m.add(m.load(bullet(b.counters[0]).angle),m.load(b.values[0])));
-            const auto& px=bullet(b.counters[0]);auto value=math.cosine(b.angle);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(px.position.x)));
-            const auto& py=bullet(b.counters[0]);value=math.sine(b.angle);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(py.position.y)));b.behavior = 118;b.clearProtected = 1;
+            const auto& px=bullet(b.counters[0]);auto value=trig::cosine(b.angle);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(px.position.x)));
+            const auto& py=bullet(b.counters[0]);value=trig::sine(b.angle);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(py.position.y)));b.behavior = 118;b.clearProtected = 1;
         }
         integer(0)=0u-integer(0);
     }

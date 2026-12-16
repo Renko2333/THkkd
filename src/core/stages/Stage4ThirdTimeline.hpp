@@ -6,9 +6,9 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void stage4_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random&,GameMath&,RandomPrecision precision){
+inline void stage4_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random&,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
     const auto pick=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(stage.difficulty,values);};
     const auto spawn=[&]()->Enemy*{const auto index=allocate_enemy(enemies);return index<0?nullptr:&enemies.enemies[static_cast<std::size_t>(index)];};

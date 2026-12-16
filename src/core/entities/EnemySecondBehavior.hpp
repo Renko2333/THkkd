@@ -7,7 +7,7 @@
 
 namespace kaikeidou {
 inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision) {
     const auto add_to = [&](std::uint64_t& destination, std::uint64_t operand) {
         destination = binary_float::to_binary64(binary_float::add(
             binary_float::binary64(destination), binary_float::binary64(operand), static_cast<unsigned>(precision)));
@@ -33,7 +33,7 @@ inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.count = counts[difficulty]; emission.spacing = crt_sse2::bits(spacings[difficulty]);
         emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 1;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     } else if (age >= 160) {
         add_to(enemy.position.x, enemy.parameters.values[0]);
         add_to(enemy.position.y, crt_sse2::bits(1.));

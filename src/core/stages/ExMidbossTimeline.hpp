@@ -1,5 +1,6 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -11,7 +12,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,GameMath& math,BossStageServices& services){
+inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,BossStageServices& services){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto boss=phase.boss_index;
     const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -71,10 +72,10 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             default:break;
             }
             const auto emit=[&](bool second){
-                auto speed=m.add(m.mul(math.sine(stage.reals[1]),m.constant(0.5)),m.constant(2.5));if(second)speed=m.add(speed,speed);
+                auto speed=m.add(m.mul(trig::sine(stage.reals[1]),m.constant(0.5)),m.constant(2.5));if(second)speed=m.add(speed,speed);
                 const auto speed_bits=m.store(speed);
-                const auto x=m.store(m.add(m.mul(math.cosine(stage.reals[0]),m.constant(192.0)),m.constant(192.0)));
-                ex_midboss_emit(pool,{{second?2u:4u,second?1:2,{{stage.integers[1],stage.integers[2],stage.integers[3]}},second?2u:0u,255,0,41},x,crt_sse2::bits(second?-35.0:-8.0),1,0,speed_bits,crt_sse2::bits(angle::halfPi),1,0},player,stage,random,precision,math);
+                const auto x=m.store(m.add(m.mul(trig::cosine(stage.reals[0]),m.constant(192.0)),m.constant(192.0)));
+                ex_midboss_emit(pool,{{second?2u:4u,second?1:2,{{stage.integers[1],stage.integers[2],stage.integers[3]}},second?2u:0u,255,0,41},x,crt_sse2::bits(second?-35.0:-8.0),1,0,speed_bits,crt_sse2::bits(angle::halfPi),1,0},player,stage,random,precision);
             };
             emit(false);if(signedRemainder(stage.frame,68)==0)emit(true);
             stage.reals[0]=m.store(m.add(m.load(stage.reals[0]),m.constant(0.12)));

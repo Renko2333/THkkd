@@ -12,7 +12,7 @@ namespace kaikeidou { namespace ex_boss_late_other_detail {
 using Number=binary_float::Number;
 struct Engine{
     ProjectilePools& pool;std::uint32_t index;const PlayerState& player;const StageState& p;const EnemyPool& enemies;
-    const BossPhaseContext& phase;const BossStageContext& context;Random& random;RandomPrecision precision;GameMath& math;PreciseMath m;
+    const BossPhaseContext& phase;const BossStageContext& context;Random& random;RandomPrecision precision;PreciseMath m;
     ProjectileLinks links{pool};
     Projectile& at(std::uint32_t slot){return links[slot];}
     Projectile& b(){return pool.bullets[index];}

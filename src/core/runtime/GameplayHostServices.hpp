@@ -19,12 +19,12 @@ public:
     using Q = std::uint64_t;
     GameState& game;
     GameHost& platform;
-    GameMath& math;
+
     RandomPrecision precision;
     MenuSceneRuntimeContext& menu;
-    GameplayHostServices(GameState& r, GameHost& api, GameMath& functions, RandomPrecision bits,
+    GameplayHostServices(GameState& r, GameHost& api, RandomPrecision bits,
                          MenuSceneRuntimeContext& scene)
-        : game(r), platform(api), math(functions), precision(bits), menu(scene) {}
+        : game(r), platform(api), precision(bits), menu(scene) {}
     U color(U r, U g, U b) override { return (r << 16) | (g << 8) | b; }
     void beginEnding(U character, bool continued) override {
         game.menu.outer_scene = 101;
@@ -32,11 +32,11 @@ public:
     }
     void resolve_enemy_death(U index) override {
         kaikeidou::resolve_enemy_death(game.enemies, index, game.items, game.effects, game.shake, game.projectiles,
-                                       game.player, game.stage, game.random, math, precision, *this);
+                                       game.player, game.stage, game.random, precision, *this);
     }
     void advance_phase(U mode) override {
         advance_boss_phase(mode, game.enemies, game.player, game.items, game.effects, game.shake, game.projectiles,
-                           game.stage, game.boss_phase, game.random, math, precision, *this);
+                           game.stage, game.boss_phase, game.random, precision, *this);
     }
     std::int32_t allocate_boss(U kind) override {
         auto index = kaikeidou::allocate_boss(game.enemies, game.boss_allocation, game.boss_phase, game.stage,
@@ -83,8 +83,7 @@ public:
     }
     void change_stage_resources(U stage) override {
         sync_background();
-        kaikeidou::change_stage_resources(stage, game.resources, game.meshes, game.player, game.random, precision,
-                                          math, *this);
+        kaikeidou::change_stage_resources(stage, game.resources, game.meshes, game.player, game.random, precision, *this);
     }
     std::int32_t delete_graph(U graph, U flag) override { return platform.delete_graph(graph, flag); }
     U load_graph(std::string_view path, U flag) override { return platform.load_graph(path, flag); }
@@ -105,7 +104,7 @@ public:
     std::int32_t play_sound(U handle, U type, U top) override { return platform.play_sound(handle, type, top); }
     void music(U track, U mode) override { platform.play_track(track, mode); }
 
-    void drop_items() override { drop_death_items(game.items, game.player, game.stage.character, math, precision); }
+    void drop_items() override { drop_death_items(game.items, game.player, game.stage.character, precision); }
     void effect(U kind, U ink, Q x, Q y) override {
         allocate_effect(game.effects, game.projectiles.sound_triggers, {kind, ink, x, y});
     }
@@ -174,7 +173,7 @@ public:
     }
     void check_enemy_death(std::uint32_t slot) override {
         kaikeidou::resolve_enemy_death(h_.game.enemies, slot, h_.game.items, h_.game.effects, h_.game.shake,
-                                       h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.random, h_.math,
+                                       h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.random,
                                        h_.precision, h_);
     }
 };
@@ -187,6 +186,6 @@ public:
     void music(std::uint32_t track, std::uint32_t mode) override { h_.music(track, mode); }
     void title() override { start_stage_title(h_.game.title, h_.game.stage.index, h_); }
     void clear(std::int32_t mode) override { clear_projectiles(h_.game.projectiles, mode); }
-    binary_float::Number cosine(std::uint64_t value) override { return h_.math.cosine(value); }
+
 };
 }

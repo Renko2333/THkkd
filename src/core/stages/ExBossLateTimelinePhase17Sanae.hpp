@@ -16,7 +16,7 @@ inline void Engine::phase17_sanae(){
     if(frame()<340)return;
     if(signedRemainder(stage.frame,integer(3))==0){
         const auto color=colors.at(integer(0));const auto angle=crt_sse2::bits(positive(0)?1.4707963267949:1.6707963267949002);
-        ex_boss_late_timeline_emit(pool,{{14,2,color,0,255,1,41},real(1),crt_sse2::bits(-8.0),1,0,crt_sse2::bits(1.9),angle,1,0},player,stage,random,precision,math);
+        ex_boss_late_timeline_emit(pool,{{14,2,color,0,255,1,41},real(1),crt_sse2::bits(-8.0),1,0,crt_sse2::bits(1.9),angle,1,0},player,stage,random,precision);
         real(1)=m.store(m.add(m.load(real(1)),m.load(real(0))));
         if(positive(0)){
             if(compare(m.add(m.constant(384.0),m.load(real(4))),m.load(real(1)))<0){real(0)=m.store(m.mul(m.load(real(0)),m.constant(-1.0)));const auto value=random.real_number(crt_sse2::bits(249.0),precision);real(1)=m.store(m.add(m.mul(value,m.constant(0.1)),m.constant(464.0)));advance_color(0);}

@@ -1,5 +1,6 @@
 // 原68D980..692121完整十一阶段，保留Boss入口槽缓存及角色选择。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -19,7 +20,7 @@ namespace kaikeidou {
 inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
  EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,BossStageContext& context,
  StageResourceContext& resources,
- const std::uint32_t& character,Random& random,RandomPrecision precision,GameMath& math,StageBossServices& services,StageResourceServices& platform){
+ const std::uint32_t& character,Random& random,RandomPrecision precision,StageBossServices& services,StageResourceServices& platform){
  (void)resources;(void)platform;using Number=binary_float::Number;
  const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};const auto boss=phase.boss_index;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -38,7 +39,7 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  ProjectileLinks links(projectiles);
     const auto bullet=[&](std::uint32_t slot) -> Projectile& {return links[slot];};
  const auto r=[&](std::uint64_t offset){return m.load(offset);};const auto w=[&](std::uint64_t& offset,Number v){offset = m.store(v);};
- const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player.position.x,player.position.y,stage,random,precision,math);};
+ const auto emit=[&](ProjectileAllocation request,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){emit_projectiles(projectiles,{request,x,y,count,spacing,speed,angle,absolute,configuration},player.position.x,player.position.y,stage,random,precision);};
  switch(stage.subphase){
  case 0:
   if(stage.frame==1){integer(0)=who({{255,64,64}});integer(1)=who({{64,64,255}});integer(2)=who({{64,255,64}});
@@ -74,13 +75,13 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    }}
    integer(3)=pick({{18,15,10,9,0,0}});real_slot(2)=0;real_slot(3)=c(angle::pi);
    real_slot(4)=real({{c(-0.0038),c(-0.0055),c(0.004),c(0.0045),0,0}});real_slot(5)=real({{c(-0.0038),c(-0.0055),c(-0.004),c(-0.0045),0,0}});real_slot(6)=real({{c(1.2),c(1.4),c(2.3),c(2.5),0,0}});
-   auto sine=math.sine(real_slot(2));real_slot(0)=m.store(m.add(m.mul(sine,m.load(real_slot(4))),m.load(real_slot(4))));sine=math.sine(real_slot(3));real_slot(1)=m.store(m.add(m.mul(sine,m.load(real_slot(5))),m.load(real_slot(5))));
+   auto sine=trig::sine(real_slot(2));real_slot(0)=m.store(m.add(m.mul(sine,m.load(real_slot(4))),m.load(real_slot(4))));sine=trig::sine(real_slot(3));real_slot(1)=m.store(m.add(m.mul(sine,m.load(real_slot(5))),m.load(real_slot(5))));
   }else if(stage.frame==121){services.beginAttack(50,stage.bossHpMultiplier*24000u,spells::SensoryDeprivation(stage.difficulty));
-   for(std::uint32_t i=0;i<=7;++i){auto slot=spawn(10+10*(i%2),2,41,1,2,2);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto a=m.store(m.mul(m.integer(i),m.constant(angle::quarterPi)));auto cosine=math.cosine(a);b.position.x = m.store(m.add(m.mul(cosine,m.constant(48.0)),m.constant(192.0)));a=m.store(m.mul(m.integer(i),m.constant(angle::quarterPi)));auto sine=math.sine(a);b.position.y = m.store(m.add(m.mul(sine,m.constant(48.0)),m.constant(224.0)));b.behavior = 58;
-    auto dx=m.store(m.sub(m.load(b.position.x),m.constant(192.0))),dy=m.store(m.sub(m.load(b.position.y),m.constant(224.0)));b.values[0] = m.store(math.atan2(dy,dx));auto sq=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));b.values[1] = m.store(finite_square_root(sq,bits));b.values[2] = c(angle::pi);b.counters[1] = 0u-(i%2)-1u;b.clearProtected = 1;b.age = 0xfffe7961u;
+   for(std::uint32_t i=0;i<=7;++i){auto slot=spawn(10+10*(i%2),2,41,1,2,2);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));auto a=m.store(m.mul(m.integer(i),m.constant(angle::quarterPi)));auto cosine=trig::cosine(a);b.position.x = m.store(m.add(m.mul(cosine,m.constant(48.0)),m.constant(192.0)));a=m.store(m.mul(m.integer(i),m.constant(angle::quarterPi)));auto sine=trig::sine(a);b.position.y = m.store(m.add(m.mul(sine,m.constant(48.0)),m.constant(224.0)));b.behavior = 58;
+    auto dx=m.store(m.sub(m.load(b.position.x),m.constant(192.0))),dy=m.store(m.sub(m.load(b.position.y),m.constant(224.0)));b.values[0] = m.store(trig::atan2(dy,dx));auto sq=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));b.values[1] = m.store(finite_square_root(sq,bits));b.values[2] = c(angle::pi);b.counters[1] = 0u-(i%2)-1u;b.clearProtected = 1;b.age = 0xfffe7961u;
    }}
   }else if(stage.frame==130){effect_at(10,c(282.0),c(224.0),10);effect_at(10,c(102.0),c(224.0),20);}
-  if(signedWord(stage.frame)>=81){auto saved=m.store(m.mul(m.load(real_slot(4)),m.load(real_slot(6))));auto sine=math.sine(real_slot(2));real_slot(0)=m.store(m.add(m.mul(sine,m.load(real_slot(4))),m.load(saved)));saved=m.store(m.mul(m.load(real_slot(5)),m.load(real_slot(6))));sine=math.sine(real_slot(3));real_slot(1)=m.store(m.add(m.mul(sine,m.load(real_slot(5))),m.load(saved)));real_slot(2)=m.store(m.add(m.load(real_slot(2)),m.constant(0.011)));real_slot(3)=m.store(m.add(m.load(real_slot(3)),m.constant(0.011)));}
+  if(signedWord(stage.frame)>=81){auto saved=m.store(m.mul(m.load(real_slot(4)),m.load(real_slot(6))));auto sine=trig::sine(real_slot(2));real_slot(0)=m.store(m.add(m.mul(sine,m.load(real_slot(4))),m.load(saved)));saved=m.store(m.mul(m.load(real_slot(5)),m.load(real_slot(6))));sine=trig::sine(real_slot(3));real_slot(1)=m.store(m.add(m.mul(sine,m.load(real_slot(5))),m.load(saved)));real_slot(2)=m.store(m.add(m.load(real_slot(2)),m.constant(0.011)));real_slot(3)=m.store(m.add(m.load(real_slot(3)),m.constant(0.011)));}
   break;
  case 5:
   if(stage.frame==1)move(224.0);else if(stage.frame==41)effect(10);else if(stage.frame==61){effect(20);mark();}
@@ -104,13 +105,13 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
    else if(stage.frame==121){integer(3)=60;integer(4)=120;integer(5)=pick({{1,2,2,7,0,0}});integer(8)=pick({{1,1,2,7,0,0}});integer(6)=pick({{16,12,12,33,0,0}});integer(7)=pick({{17,17,21,41,0,0}});
     for(unsigned ring=0;ring<2;++ring){if(ring&&signedWord(stage.difficulty)<2)break;const auto count_slot=ring?8u:5u;
      for(std::uint32_t i=0;signedWord(i)<=signedWord(integer(count_slot));++i){auto slot=spawn(0);if(slot!=-1){integer((ring?30u:20u)+i)=static_cast<std::uint32_t>(slot);auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = 0;b.counters[1] = 0;b.values[0] = m.store(m.add(m.mul(m.div(m.constant(angle::twoPi),m.integer(integer(count_slot)+1u)),m.integer(i)),m.constant(-angle::halfPi)));b.values[1] = c(ring?192.0:128.0);b.values[2] = c(ring?angle::halfPi:-angle::halfPi);
-      auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(player.position.x)));auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(player.position.y)));b.behavior = 25;b.clearProtected = 1;b.age = signedQuotient(integer(ring?7:6),integer(count_slot)+1u)*i;b.animationTicks = 0;b.animationFrame = 0;
+      auto cosine=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(player.position.x)));auto sine=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(player.position.y)));b.behavior = 25;b.clearProtected = 1;b.age = signedQuotient(integer(ring?7:6),integer(count_slot)+1u)*i;b.animationTicks = 0;b.animationFrame = 0;
      }}
     }
    }
    if(signedWord(stage.frame)>=121){for(unsigned ring=0;ring<2;++ring){if(ring&&signedWord(stage.difficulty)<2)break;
     // 原外环更新也读取integer5，保留创建时使用integer8的差异。
-    for(std::uint32_t i=0;signedWord(i)<=signedWord(integer(5));++i){auto& b=bullet(integer((ring?30u:20u)+i));auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(player.position.x)));auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(player.position.y)));sine=math.sine(b.values[2]);auto turn=m.add(m.mul(sine,m.constant(0.035)),m.constant(0.04));b.values[0] = m.store(ring?m.sub(m.load(b.values[0]),turn):m.add(turn,m.load(b.values[0])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.constant(ring?0.0131:0.008)));
+    for(std::uint32_t i=0;signedWord(i)<=signedWord(integer(5));++i){auto& b=bullet(integer((ring?30u:20u)+i));auto cosine=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(player.position.x)));auto sine=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(player.position.y)));sine=trig::sine(b.values[2]);auto turn=m.add(m.mul(sine,m.constant(0.035)),m.constant(0.04));b.values[0] = m.store(ring?m.sub(m.load(b.values[0]),turn):m.add(turn,m.load(b.values[0])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.constant(ring?0.0131:0.008)));
      if(signedWord(stage.frame)>=300&&signedRemainder(b.age,integer(ring?7:6))==0){const bool alternate=b.counters[1]!=0;const auto rgb=ring?(alternate?std::array<std::uint32_t,3>{{0,128,255}}:std::array<std::uint32_t,3>{{255,128,0}}):(alternate?std::array<std::uint32_t,3>{{220,0,220}}:std::array<std::uint32_t,3>{{255,0,0}});const auto y=b.position.y,x=b.position.x;emit({16,2,rgb,0,255,1,41},x,y,1,0,c(alternate?2.1:1.4),alternate?c(ring?-angle::halfPi:angle::halfPi):0,0,53);b.counters[1] = 1u-b.counters[1];}
     }
    }}
@@ -126,11 +127,11 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     const std::array<double,4> target_x=easy?std::array<double,4>{{132.0,32.0,252.0,352.0}}:std::array<double,4>{{344.0,40.0,344.0,40.0}};
     const std::array<double,4> target_y=easy?std::array<double,4>{{60.0,120.0,60.0,120.0}}:std::array<double,4>{{40.0,40.0,408.0,408.0}};
     center.values[0] = easeToward(center.values[0],c(target_x[state]),c(easy?40.0:60.0),bits);center.values[1] = easeToward(center.values[1],c(target_y[state]),c(easy?60.0:state%2?60.0:50.0),bits);
-    auto sine=math.sine(center.values[4]);auto turn=m.add(m.mul(sine,m.constant(0.028)),m.constant(0.07));center.values[2] = m.store(m.sub(m.load(center.values[2]),turn));center.values[4] = m.store(m.add(m.load(center.values[4]),m.constant(0.016)));center.values[3] = m.store(m.add(m.load(center.values[3]),m.constant(0.0125)));center.position.x = easeToward(center.position.x,center.values[0],c(60.0),bits);center.position.y = easeToward(center.position.y,center.values[1],c(easy?40.0:60.0),bits);
-    sine=math.sine(center.values[3]);const auto radius=m.store(m.mul(sine,m.constant(128.0)));
-    for(unsigned i=0;i<6;++i){auto& b=bullet(integer(5+i));const auto angle=m.store(m.add(m.mul(m.integer(i),m.constant(1.0471975511966)),m.load(center.values[2])));auto cosine=math.cosine(angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(radius)),m.load(center.position.x)));sine=math.sine(angle);b.position.y = m.store(m.add(m.mul(sine,m.load(radius)),m.load(center.position.y)));}
-    if(signedWord(stage.frame)>=(easy?180:260)&&signedRemainder(stage.frame,integer(4))==0){const auto dx=m.store(m.sub(m.load(player.position.x),m.load(center.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(center.position.y)));const auto angle=m.store(math.atan2(dy,dx));const std::array<std::array<std::uint32_t,3>,6> palette{{{{255,0,255}},{{255,0,0}},{{255,255,0}},{{0,255,0}},{{0,255,255}},{{0,0,255}}}};
-     for(unsigned i=0;i<6;++i){auto slot=allocate_projectile(projectiles,{25,2,palette[i],1,128,1,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = bullet(integer(5+i)).position.x;b.position.y = bullet(integer(5+i)).position.y;auto cosine=math.cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.constant(1.4)));sine=math.sine(angle);b.velocity.y = m.store(m.mul(sine,m.constant(1.4)));b.behavior = 63;}}
+    auto sine=trig::sine(center.values[4]);auto turn=m.add(m.mul(sine,m.constant(0.028)),m.constant(0.07));center.values[2] = m.store(m.sub(m.load(center.values[2]),turn));center.values[4] = m.store(m.add(m.load(center.values[4]),m.constant(0.016)));center.values[3] = m.store(m.add(m.load(center.values[3]),m.constant(0.0125)));center.position.x = easeToward(center.position.x,center.values[0],c(60.0),bits);center.position.y = easeToward(center.position.y,center.values[1],c(easy?40.0:60.0),bits);
+    sine=trig::sine(center.values[3]);const auto radius=m.store(m.mul(sine,m.constant(128.0)));
+    for(unsigned i=0;i<6;++i){auto& b=bullet(integer(5+i));const auto angle=m.store(m.add(m.mul(m.integer(i),m.constant(1.0471975511966)),m.load(center.values[2])));auto cosine=trig::cosine(angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(radius)),m.load(center.position.x)));sine=trig::sine(angle);b.position.y = m.store(m.add(m.mul(sine,m.load(radius)),m.load(center.position.y)));}
+    if(signedWord(stage.frame)>=(easy?180:260)&&signedRemainder(stage.frame,integer(4))==0){const auto dx=m.store(m.sub(m.load(player.position.x),m.load(center.position.x))),dy=m.store(m.sub(m.load(player.position.y),m.load(center.position.y)));const auto angle=m.store(trig::atan2(dy,dx));const std::array<std::array<std::uint32_t,3>,6> palette{{{{255,0,255}},{{255,0,0}},{{255,255,0}},{{0,255,0}},{{0,255,255}},{{0,0,255}}}};
+     for(unsigned i=0;i<6;++i){auto slot=allocate_projectile(projectiles,{25,2,palette[i],1,128,1,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = bullet(integer(5+i)).position.x;b.position.y = bullet(integer(5+i)).position.y;auto cosine=trig::cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.constant(1.4)));sine=trig::sine(angle);b.velocity.y = m.store(m.mul(sine,m.constant(1.4)));b.behavior = 63;}}
     }
     if(signedRemainder(stage.frame,200)==0){center.counters[1] = center.counters[1]+1u;if(center.counters[1]==4)center.counters[1] = 0;}
    }

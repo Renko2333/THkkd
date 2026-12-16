@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -23,18 +24,18 @@ inline void Engine::phase9_reimu(){
         s.behavior = 147;s.values[0] = 0;
         for(unsigned i=1;i<=9;++i)for(unsigned j=0;j<=9;++j){
             const auto slot=allocate_projectile(pool,{9,0,{{255u-i*25u,0,i*25u}},2,255,1,41});if(slot==-1)continue;
-            auto value=math.cosine(m.store(m.mul(m.integer(j),m.constant(0.6283185307179601))));const auto cx=m.store(value);
-            value=math.sine(m.store(m.mul(m.integer(i),m.constant(0.31415926535898003))));ex_vectors[i*10u+j].x = binary_float::to_binary32(m.mul(value,m.load(cx)));
-            value=math.sine(m.store(m.mul(m.integer(j),m.constant(0.6283185307179601))));const auto sy=m.store(value);
-            value=math.sine(m.store(m.mul(m.integer(i),m.constant(0.31415926535898003))));ex_vectors[i*10u+j].y = binary_float::to_binary32(m.mul(value,m.load(sy)));
-            value=math.cosine(m.store(m.mul(m.integer(i),m.constant(0.31415926535898003))));ex_vectors[i*10u+j].z = binary_float::to_binary32(value);
+            auto value=trig::cosine(m.store(m.mul(m.integer(j),m.constant(0.6283185307179601))));const auto cx=m.store(value);
+            value=trig::sine(m.store(m.mul(m.integer(i),m.constant(0.31415926535898003))));ex_vectors[i*10u+j].x = binary_float::to_binary32(m.mul(value,m.load(cx)));
+            value=trig::sine(m.store(m.mul(m.integer(j),m.constant(0.6283185307179601))));const auto sy=m.store(value);
+            value=trig::sine(m.store(m.mul(m.integer(i),m.constant(0.31415926535898003))));ex_vectors[i*10u+j].y = binary_float::to_binary32(m.mul(value,m.load(sy)));
+            value=trig::cosine(m.store(m.mul(m.integer(i),m.constant(0.31415926535898003))));ex_vectors[i*10u+j].z = binary_float::to_binary32(value);
             // 原5CC6A0从j读取初位置，随后仍以i*10+j保存弹槽索引。
             auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[j].x),m.load(real(5))),m.load(s.position.x)));
             b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[j].y),m.load(real(5))),m.load(s.position.y)));b.behavior = 25;b.clearProtected = 1;bullet(i*10u+j).linkedSlot() = static_cast<std::uint32_t>(slot);
         }
         for(unsigned i=0;i<2;++i){
             const auto slot=allocate_projectile(pool,{1,0,{{255u-i*255u,0,i*255u}},2,255,1,41});if(slot==-1)continue;
-            ex_vectors[i].x = 0;ex_vectors[i].y = 0;const auto value=math.cosine(m.store(m.mul(m.integer(i),m.constant(angle::pi))));ex_vectors[i].z = binary_float::to_binary32(value);
+            ex_vectors[i].x = 0;ex_vectors[i].y = 0;const auto value=trig::cosine(m.store(m.mul(m.integer(i),m.constant(angle::pi))));ex_vectors[i].z = binary_float::to_binary32(value);
             auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[i].x),m.load(real(5))),m.load(s.position.x)));
             b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[i].y),m.load(real(5))),m.load(s.position.y)));b.behavior = 25;b.clearProtected = 1;bullet(i).linkedSlot() = static_cast<std::uint32_t>(slot);
         }
@@ -44,7 +45,7 @@ inline void Engine::phase9_reimu(){
     for(unsigned i=0;i<4;++i)real(i)=m.store(m.add(m.load(real(i)),m.constant(increments[i])));
     easeInPlace(real(5),real(6),crt_sse2::bits(150.0),m.precision);easeInPlace(real(6),crt_sse2::bits(180.0),crt_sse2::bits(150.0),m.precision);
     const auto rotate=[&](unsigned index){
-        for(unsigned axis=0;axis<3;++axis){const auto sine=math.sine(real(axis));const auto angle=m.store(m.add(m.mul(sine,m.constant(0.0025)),m.load(real(10u+axis))));stage6_rotate_float3(axis,ex_vectors[index],angle,m.precision);}
+        for(unsigned axis=0;axis<3;++axis){const auto sine=trig::sine(real(axis));const auto angle=m.store(m.add(m.mul(sine,m.constant(0.0025)),m.load(real(10u+axis))));stage6_rotate_float3(axis,ex_vectors[index],angle,m.precision);}
         const auto slot=bullet(index).linkedSlot();auto& b=bullet(slot);b.position.x = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[index].x),m.load(real(5))),m.load(s.position.x)));
         b.position.y = m.store(m.add(m.mul(binary_float::finite_binary32(ex_vectors[index].y),m.load(real(5))),m.load(s.position.y)));
         const auto z=binary_float::finite_binary32(ex_vectors[index].z);b.opacity = index<2?colorInteger(m.add(m.mul(z,m.constant(100.0)),m.constant(145.0))):colorInteger(m.div(m.mul(z,m.constant(86.5)),m.constant(1.732)))+168u;
@@ -60,14 +61,14 @@ inline void Engine::phase9_marisa(){
     else if(stage.frame==200){
         for(unsigned i=0;i<5;++i){const auto slot=allocate_projectile(pool,{2,1,{{255,0,0}},2,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));
             const auto angle=m.mul(m.integer(i),m.constant(angle::pi));b.values[0] = m.store(m.div(m.add(angle,angle),m.constant(5.0)));b.values[2] = real(2);
-            auto value=math.cosine(m.store(m.add(m.load(real(0)),m.load(b.values[0]))));b.position.x = m.store(m.add(m.mul(value,m.load(b.values[2])),m.load(s.position.x)));
-            value=math.sine(m.store(m.add(m.load(real(0)),m.load(b.values[0]))));b.position.y = m.store(m.add(m.mul(value,m.load(b.values[2])),m.load(s.position.y)));b.behavior = 148;b.clearProtected = 1;b.counters[0] = 0;b.counters[1] = 0;integer(i)=static_cast<std::uint32_t>(slot);
+            auto value=trig::cosine(m.store(m.add(m.load(real(0)),m.load(b.values[0]))));b.position.x = m.store(m.add(m.mul(value,m.load(b.values[2])),m.load(s.position.x)));
+            value=trig::sine(m.store(m.add(m.load(real(0)),m.load(b.values[0]))));b.position.y = m.store(m.add(m.mul(value,m.load(b.values[2])),m.load(s.position.y)));b.behavior = 148;b.clearProtected = 1;b.counters[0] = 0;b.counters[1] = 0;integer(i)=static_cast<std::uint32_t>(slot);
         }
         const auto slot=allocate_projectile(pool,{18,1,{{255,240,0}},0,255,1,41});if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.position.x = crt_sse2::bits(192.0);b.position.y = crt_sse2::bits(224.0);b.behavior = 150;b.clearProtected = 1;}enemy().parameters.values[1] = crt_sse2::bits(60.0);
     }
     if(frame()>=211&&frame()<=270)real(1)=m.store(m.add(m.load(real(1)),m.constant(0.00023)));
     if(frame()<211)return;
-    const auto sine=math.sine(real(3));real(0)=m.store(m.add(m.add(m.mul(sine,m.constant(0.006)),m.load(real(1))),m.load(real(0))));real(3)=m.store(m.add(m.load(real(3)),m.constant(0.01)));
+    const auto sine=trig::sine(real(3));real(0)=m.store(m.add(m.add(m.mul(sine,m.constant(0.006)),m.load(real(1))),m.load(real(0))));real(3)=m.store(m.add(m.load(real(3)),m.constant(0.01)));
     if(--integer(11))return;
     if(++integer(10)==5){for(unsigned i=0;i<5;++i){bullet(integer(i)).counters[0] = 1;bullet(integer(i)).counters[1] = 1;}integer(10)=0xffffffffu;integer(11)=90;}
     else{bullet(integer(integer(10))).counters[0] = 1;integer(11)=integer(10)==4?90u:60u;}

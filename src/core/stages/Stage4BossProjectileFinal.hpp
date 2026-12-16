@@ -1,5 +1,6 @@
 // 原弹57..64；动态参数EA、分配自别名、随机调用顺序及x87中间落点按原指令保留。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/stages/stage4/Palette.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"
@@ -10,7 +11,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
+    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
 
     const auto age=[&](){return signedWord(b.age);};
@@ -20,7 +21,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
     const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,
         std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,
         std::uint32_t absolute,std::uint32_t configuration,std::uint32_t delayed){
-        emit_projectiles(pool,{{kind,group,color,blend,255,delayed,41},x,y,count,spacing,speed,angle,absolute,configuration},px,py,p,random,precision,math);
+        emit_projectiles(pool,{{kind,group,color,blend,255,delayed,41},x,y,count,spacing,speed,angle,absolute,configuration},px,py,p,random,precision);
     };
     if(behavior==57){
         if(!signedRemainder(b.age,p.integers[3])){
@@ -29,7 +30,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
                 auto& c=pool.bullets[child];
                 c.position.x = b.position.x;c.position.y = b.position.y;c.behavior = 58;c.contactDisabled = 0;
                 const auto dx=m.store(m.sub(m.load(c.position.x),m.constant(192.0)));const auto dy=m.store(m.sub(m.load(c.position.y),m.constant(224.0)));
-                c.values[0] = m.store(math.atan2(dy,dx));
+                c.values[0] = m.store(trig::atan2(dy,dx));
                 const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
                 c.values[1] = m.store(finite_square_root(square,m.precision));c.counters[1] = b.counters[1];
             }
@@ -49,13 +50,13 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
     if(behavior==58){
         const auto rotation=signedWord(b.counters[1]);
         if(rotation>=0){
-            const auto cosine=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.constant(192.0)));
-            const auto sine=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.constant(224.0)));
+            const auto cosine=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.constant(192.0)));
+            const auto sine=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.constant(224.0)));
             const auto increment=p.reals[rotation];b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(increment)));
         }else{
-            const auto cosine=m.store(math.cosine(b.values[0]));const auto radius_x=math.cosine(b.values[2]);
+            const auto cosine=m.store(trig::cosine(b.values[0]));const auto radius_x=trig::cosine(b.values[2]);
             b.position.x = m.store(m.add(m.mul(m.add(m.mul(radius_x,m.constant(32.0)),m.load(b.values[1])),m.load(cosine)),m.constant(192.0)));
-            const auto sine=m.store(math.sine(b.values[0]));const auto radius_y=math.cosine(b.values[2]);
+            const auto sine=m.store(trig::sine(b.values[0]));const auto radius_y=trig::cosine(b.values[2]);
             b.position.y = m.store(m.add(m.mul(m.add(m.mul(radius_y,m.constant(32.0)),m.load(b.values[1])),m.load(sine)),m.constant(224.0)));
             const auto increment=m.load(p.reals[-rotation-1]);
             b.values[0] = m.store(m.add(m.add(increment,increment),m.load(b.values[0])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.constant(0.015)));
@@ -102,9 +103,9 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));b.values[0] = m.store(m.add(m.load(b.values[0]),m.constant(0.015)));
         if(age()>=60&&age()<=280){
             if(b.age==60)b.blend = 0;
-            const auto dx=m.store(m.sub(m.load(px),m.load(b.position.x))),dy=m.store(m.sub(m.load(py),m.load(b.position.y)));const auto angle=m.store(math.atan2(dy,dx));
-            const auto cosine=math.cosine(angle);b.velocity.x = m.store(m.add(m.mul(cosine,m.constant(0.01)),m.load(b.velocity.x)));
-            const auto sine=math.sine(angle);b.velocity.y = m.store(m.add(m.mul(sine,m.constant(0.01)),m.load(b.velocity.y)));
+            const auto dx=m.store(m.sub(m.load(px),m.load(b.position.x))),dy=m.store(m.sub(m.load(py),m.load(b.position.y)));const auto angle=m.store(trig::atan2(dy,dx));
+            const auto cosine=trig::cosine(angle);b.velocity.x = m.store(m.add(m.mul(cosine,m.constant(0.01)),m.load(b.velocity.x)));
+            const auto sine=trig::sine(angle);b.velocity.y = m.store(m.add(m.mul(sine,m.constant(0.01)),m.load(b.velocity.y)));
             b.velocity.x = m.store(m.mul(m.load(b.velocity.x),m.constant(0.999)));b.velocity.y = m.store(m.mul(m.load(b.velocity.y),m.constant(0.999)));
         }else if(age()>=281&&age()<=300){b.velocity.x = m.store(m.mul(m.load(b.velocity.x),m.constant(0.995)));b.velocity.y = m.store(m.mul(m.load(b.velocity.y),m.constant(0.995)));}
         else if(age()>=301){
@@ -122,8 +123,8 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
                 for(std::uint32_t i=0;signedWord(i)<signedWord(p.integers[5]);++i){
                     const auto angle=m.store(m.add(m.mul(m.div(m.constant(angle::twoPi),m.integer(p.integers[5])),m.integer(i)),m.load(phase)));
                     const auto direction=m.store(m.add(m.load(angle),m.load(b.values[2])));const auto speed=m.store(m.add(m.load(p.reals[0]),m.load(b.values[3])));
-                    const auto sine=math.sine(angle);const auto y=m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(b.position.y)));
-                    const auto cosine=math.cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(b.position.x)));
+                    const auto sine=trig::sine(angle);const auto y=m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(b.position.y)));
+                    const auto cosine=trig::cosine(angle);const auto x=m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(b.position.x)));
                     emit(9,2,{{0,255,200}},2,x,y,1,0,speed,direction,1,53,1);
                 }
                 b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(24.0)));b.values[3] = m.store(m.add(m.load(b.values[3]),m.constant(0.2)));

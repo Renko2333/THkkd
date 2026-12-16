@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -26,7 +27,7 @@ struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;PlayerState& player;
     BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
     const std::uint32_t& character;
-    Random& random;RandomPrecision precision;GameMath& math;ExBossLateTimelineServices& services;
+    Random& random;RandomPrecision precision;ExBossLateTimelineServices& services;
     ItemPool& items;BossPresentationContext& presentation;StageResourceContext& background;EffectShake& shake;Stage6RuntimeContext& runtime;
     const BattleInput& input;
     std::uint32_t boss;PreciseMath m;
@@ -48,8 +49,8 @@ struct Engine{
         auto& b=bullet(slot);b.counters[0] = parent;b.counters[1] = i;b.values[0] = m.store(m.mul(m.integer(b.counters[1]),m.constant(variant==10?0.392699081698725:angle::quarterPi)));
         const auto radius=initialRadius?crt_sse2::bits(initialRadius):variant==5?crt_sse2::bits((integer(0)==1)!=second?50.0:90.0):crt_sse2::bits(50.0);b.values[1] = radius;
         b.angle = m.store(m.add(m.load(bullet(b.counters[0]).angle),m.load(b.values[0])));
-        const auto& xparent=bullet(b.counters[0]);const auto cosine=math.cosine(b.angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(xparent.position.x)));
-        const auto& yparent=bullet(b.counters[0]);const auto sine=math.sine(b.angle);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(yparent.position.y)));
+        const auto& xparent=bullet(b.counters[0]);const auto cosine=trig::cosine(b.angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(xparent.position.x)));
+        const auto& yparent=bullet(b.counters[0]);const auto sine=trig::sine(b.angle);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(yparent.position.y)));
         b.behavior = 118;b.clearProtected = 1;return slot;
     }
     void link(std::uint32_t first,std::uint32_t second,unsigned numerator,double divisor,std::array<std::uint32_t,3> color,unsigned delayed=1){

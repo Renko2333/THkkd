@@ -10,7 +10,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,
-    std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
+    std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double value){return binary64(crt_sse2::bits(value));};
     const auto r=[&](std::uint64_t offset){return binary64(offset);};
@@ -19,7 +19,7 @@ inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,P
     const auto count=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(parameters.difficulty,values);};
     const auto fire=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint32_t n,
                        std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t configuration){
-        emit_projectiles(projectiles,{{kind,group,color,blend,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,absolute,configuration},player_x,player_y,parameters,random,precision,math);
+        emit_projectiles(projectiles,{{kind,group,color,blend,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,absolute,configuration},player_x,player_y,parameters,random,precision);
     };
     const auto age=signedWord(enemy.age);
     if(behavior==47){

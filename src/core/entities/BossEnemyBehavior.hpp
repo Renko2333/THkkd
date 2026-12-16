@@ -1,5 +1,6 @@
 // 完整恢复敌人行为14..17；行为0对应61f690空函数，计时及动画由原调用方另行推进。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -35,13 +36,13 @@ inline void choose_target(Enemy& enemy,std::uint64_t player_x,StageState& parame
     parameters.reals[1]=to_binary64(add(random.real_number(crt_sse2::bits(sixteenth?40.:70.),precision),integer(sixteenth?35u:40u),bits));
 }
 inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    const StageState& parameters,RandomPrecision precision,GameMath& math,bool sixteenth){
+    const StageState& parameters,RandomPrecision precision,bool sixteenth){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     const auto dx=to_binary64(subtract(binary64(player_x),binary64(enemy.position.x),bits));
     const auto dy=to_binary64(subtract(binary64(player_y),binary64(enemy.position.y),bits));
-    const auto aim=to_binary64(math.atan2(dy,dx));
-    const auto vx=to_binary64(multiply(math.cosine(aim),binary64(parameters.reals[3]),bits));
-    const auto vy=to_binary64(multiply(math.sine(aim),binary64(parameters.reals[3]),bits));
+    const auto aim=to_binary64(trig::atan2(dy,dx));
+    const auto vx=to_binary64(multiply(trig::cosine(aim),binary64(parameters.reals[3]),bits));
+    const auto vy=to_binary64(multiply(trig::sine(aim),binary64(parameters.reals[3]),bits));
     const auto degrees=to_degrees(aim,bits);
     for(unsigned ring=0;ring<(sixteenth?2u:1u);++ring){
         for(std::uint32_t i=0;signedWord(i)<=signedWord(parameters.integers[sixteenth?0:4]);++i){
@@ -54,9 +55,9 @@ inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_
             else offset=multiply(integer(i),binary64(parameters.reals[2]),bits);
             const auto angle=to_radians(to_binary64(add(offset,binary64(degrees),bits)),bits);
             bullet.angle = angle;
-            const auto cos=math.cosine(angle);
+            const auto cos=trig::cosine(angle);
             bullet.velocity.x = to_binary64(sixteenth?multiply(cos,binary64(crt_sse2::bits(3.5)),bits):add(cos,cos,bits));
-            const auto sin=math.sine(angle);
+            const auto sin=trig::sine(angle);
             bullet.velocity.y = to_binary64(sixteenth?multiply(sin,binary64(crt_sse2::bits(3.5)),bits):add(sin,sin,bits));
             bullet.values[0] = vx;bullet.values[1] = vy;bullet.values[2] = aim;
             bullet.values[3] = sixteenth?(ring?0x3fef851eb851eb85ull:0x3fedc28f5c28f5c3ull):0x3fefae147ae147aeull;bullet.age = 0;
@@ -73,19 +74,19 @@ inline void update_seventeenth_enemy(Enemy& enemy,RandomPrecision precision){
     boss_enemy_detail::ease(enemy.position.y,enemy.parameters.values[1],enemy.parameters.values[3],precision);
 }
 inline void update_fifteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,Random& random,RandomPrecision precision){
     boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(30.),precision);
     const auto age=enemy.age;
     if(age==parameters.integers[0]||age==parameters.integers[1]||age==parameters.integers[2])
-        boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,math,false);
+        boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,false);
     else if(age==parameters.integers[3])boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,false);
 }
 inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
+    StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(signedWord(enemy.age)>=150?18.:30.),precision);
     const auto age=enemy.age;
-    if(age==150||age==200)boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,math,true);
+    if(age==150||age==200)boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,true);
     else if(age==155){
         if(crt_sse2::real(parameters.reals[0])<=192.)parameters.reals[0]=to_binary64(add(random.real_number(crt_sse2::bits(80.),precision),integer(242),bits));
         else parameters.reals[0]=to_binary64(binary_float::subtract(integer(142),random.real_number(crt_sse2::bits(80.),precision),bits));
@@ -93,8 +94,8 @@ inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
     }else if(age==270)boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,true);
 }
 inline void update_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
-    StageState& parameters,Random& random,RandomPrecision precision,GameMath& math){
-    switch(behavior){case 0:return;case 14:update_fourteenth_enemy(enemy,precision);return;case 15:update_fifteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision,math);return;
-    case 16:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision,math);return;case 17:update_seventeenth_enemy(enemy,precision);return;default:THKKD_THROW((std::out_of_range("Boss enemy behavior outside recovered range")));}
+    StageState& parameters,Random& random,RandomPrecision precision){
+    switch(behavior){case 0:return;case 14:update_fourteenth_enemy(enemy,precision);return;case 15:update_fifteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;
+    case 16:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;case 17:update_seventeenth_enemy(enemy,precision);return;default:THKKD_THROW((std::out_of_range("Boss enemy behavior outside recovered range")));}
 }
 }

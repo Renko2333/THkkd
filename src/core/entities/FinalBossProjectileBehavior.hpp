@@ -8,13 +8,13 @@
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/BossPhaseContext.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
     const PlayerState& player,const EnemyPool& enemies,const BossPhaseContext& phase,const Enemy& enemy_prefix,
-    const StageState& parameters,Random& random,GameMath& math,RandomPrecision precision){
+    const StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;auto& p=pools.bullets[index];const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
     const auto sub=[&](Number a,Number b){b.negative=!b.negative;return add(a,b,bits);};
@@ -29,19 +29,19 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
                 final_projectile_recolor(pools,index,0,136,102);
                 const auto angle=degrees(p.values[2]);
                 const auto speed=to_binary64(multiply(binary64(pick({{c(1.2),c(1.4),c(1.8),c(1.8),0,0}})),n(0.8),bits));
-                auto cosine=math.cosine(angle);cosine.negative=!cosine.negative;p.velocity.x = to_binary64(multiply(cosine,binary64(speed),bits));
-                auto sine=math.sine(angle);sine.negative=!sine.negative;p.velocity.y = to_binary64(multiply(sine,binary64(speed),bits));
+                auto cosine=trig::cosine(angle);cosine.negative=!cosine.negative;p.velocity.x = to_binary64(multiply(cosine,binary64(speed),bits));
+                auto sine=trig::sine(angle);sine.negative=!sine.negative;p.velocity.y = to_binary64(multiply(sine,binary64(speed),bits));
             }else if(p.counters[0]==1){
                 final_projectile_recolor(pools,index,238,119,0);
                 const bool easier=signedWord(parameters.difficulty)<=1;
                 const auto angle=degrees(to_binary64(add(random.real_number(c(easier?120.0:60.0),precision),n(easier?30.0:60.0),bits)));
                 const auto speed=pick({{c(1.2),c(1.4),c(1.8),c(1.8),0,0}});
-                p.velocity.x = to_binary64(multiply(math.cosine(angle),binary64(speed),bits));p.velocity.y = to_binary64(multiply(math.sine(angle),binary64(speed),bits));p.angle = angle;
+                p.velocity.x = to_binary64(multiply(trig::cosine(angle),binary64(speed),bits));p.velocity.y = to_binary64(multiply(trig::sine(angle),binary64(speed),bits));p.angle = angle;
             }else{
                 final_projectile_recolor(pools,index,221,204,0);
                 const auto dx=to_binary64(sub(binary64(player.position.x),binary64(p.position.x)));const auto dy=to_binary64(sub(binary64(player.position.y),binary64(p.position.y)));
-                const auto angle=to_binary64(math.atan2(dy,dx));const auto speed=to_binary64(multiply(binary64(pick({{c(0.9),c(1.1),c(1.8),c(1.8),0,0}})),n(1.6),bits));
-                p.velocity.x = to_binary64(multiply(math.cosine(angle),binary64(speed),bits));p.velocity.y = to_binary64(multiply(math.sine(angle),binary64(speed),bits));p.angle = angle;
+                const auto angle=to_binary64(trig::atan2(dy,dx));const auto speed=to_binary64(multiply(binary64(pick({{c(0.9),c(1.1),c(1.8),c(1.8),0,0}})),n(1.6),bits));
+                p.velocity.x = to_binary64(multiply(trig::cosine(angle),binary64(speed),bits));p.velocity.y = to_binary64(multiply(trig::sine(angle),binary64(speed),bits));p.angle = angle;
             }
         }else{move(p.position.x,p.velocity.x);move(p.position.y,p.velocity.y);if(age()>=110&&(crt_sse2::real(p.position.y)>472.||crt_sse2::real(p.position.x)<-24.||crt_sse2::real(p.position.x)>408.||crt_sse2::real(p.position.y)<=-100.))p.state = 0;}
         break;
@@ -77,13 +77,13 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
             if(crt_sse2::real(distance)<=48.){p.counters[1] = 1;p.values[4] = p.position.x;p.values[5] = other.position.x;}
         }else{
             p.values[6] = degrees(p.values[1]);move(p.values[1],p.values[7]);
-            p.position.x = to_binary64(add(multiply(math.sine(p.values[6]),binary64(p.values[2]),bits),binary64(p.values[4]),bits));
-            other.position.x = to_binary64(add(multiply(math.sine(p.values[6]),binary64(p.values[2]),bits),binary64(p.values[5]),bits));
+            p.position.x = to_binary64(add(multiply(trig::sine(p.values[6]),binary64(p.values[2]),bits),binary64(p.values[4]),bits));
+            other.position.x = to_binary64(add(multiply(trig::sine(p.values[6]),binary64(p.values[2]),bits),binary64(p.values[5]),bits));
         }break;
     }
     case 25:break;
     case 160:
-        p.position.x = to_binary64(add(multiply(math.cosine(p.values[0]),n(76.0),bits),binary64(p.values[1]),bits));move(p.values[0],p.values[2]);break;
+        p.position.x = to_binary64(add(multiply(trig::cosine(p.values[0]),n(76.0),bits),binary64(p.values[1]),bits));move(p.values[0],p.values[2]);break;
     case 161:case 162:
         p.position.x = to_binary64(add(multiply(binary64(p.velocity.x),binary64(p.values[1]),bits),binary64(p.position.x),bits));
         p.position.y = to_binary64(add(multiply(binary64(p.velocity.y),binary64(p.values[1]),bits),binary64(p.position.y),bits));
@@ -92,8 +92,8 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
                 const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies[phase.boss_index];
                 const auto dx=to_binary64(behavior==161?sub(binary64(player.position.x),binary64(boss.position.x)):sub(binary64(boss.position.x),binary64(player.position.x)));
                 const auto dy=to_binary64(behavior==161?sub(binary64(player.position.y),binary64(boss.position.y)):sub(binary64(boss.position.y),binary64(player.position.y)));
-                p.angle = to_binary64(math.atan2(dy,dx));auto cos=math.cosine(p.angle);p.velocity.x = to_binary64(behavior==161?multiply(cos,n(2.5),bits):add(cos,cos,bits));
-                auto sin=math.sine(p.angle);p.velocity.y = to_binary64(behavior==161?multiply(sin,n(2.5),bits):add(sin,sin,bits));p.kind = 11;p.values[1] = 0;
+                p.angle = to_binary64(trig::atan2(dy,dx));auto cos=trig::cosine(p.angle);p.velocity.x = to_binary64(behavior==161?multiply(cos,n(2.5),bits):add(cos,cos,bits));
+                auto sin=trig::sine(p.angle);p.velocity.y = to_binary64(behavior==161?multiply(sin,n(2.5),bits):add(sin,sin,bits));p.kind = 11;p.values[1] = 0;
             }
             if(crt_sse2::real(p.values[1])<1.)move(p.values[1],c(0.01));
             if(crt_sse2::real(p.velocity.y)>=0.?crt_sse2::real(p.position.y)>468.:crt_sse2::real(p.position.y)<-20.)p.state = 0;

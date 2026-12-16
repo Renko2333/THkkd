@@ -6,9 +6,9 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/entities/BossStageContext.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,GameMath& math,RandomPrecision precision,StageServices& services){
+inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,StageServices& services){
  using namespace binary_float;const PreciseMath m{static_cast<unsigned>(precision)};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
  const auto frame=[&](){std::int32_t v;std::memcpy(&v,&stage.frame,4);return v;};
@@ -34,15 +34,15 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
  else if(stage.frame==550){
   for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
    header(*e,5,10000,1,61);e->parameters.values[0] = c(192.0);e->parameters.values[1] = c(-160.0);e->parameters.values[2] = m.store(m.mul(m.integer(i),n(2.0943951023932)));e->parameters.values[3] = 0;
-   auto cosine=math.cosine(e->parameters.values[2]);auto a=e->parameters.values[3];auto saved=m.store(cosine);auto sine=math.sine(a);
+   auto cosine=trig::cosine(e->parameters.values[2]);auto a=e->parameters.values[3];auto saved=m.store(cosine);auto sine=trig::sine(a);
    e->position.x = m.store(m.add(m.mul(m.mul(sine,binary64(saved)),n(128.0)),binary64(e->parameters.values[0])));
-   auto sine0=math.sine(e->parameters.values[2]);a=e->parameters.values[3];saved=m.store(sine0);sine=math.sine(a);
+   auto sine0=trig::sine(e->parameters.values[2]);a=e->parameters.values[3];saved=m.store(sine0);sine=trig::sine(a);
    e->position.y = m.store(m.add(m.mul(m.mul(sine,binary64(saved)),n(128.0)),binary64(e->parameters.values[1])));e->parameters.counters[0] = pick({{120,100,80,60,0,0}});e->age = 0;
   }
  }else if(frame()>=800&&frame()<=1100){
   if(frame()%15==0){if(auto* e=spawn()){
    header(*e,0,80,2,62);e->parameters.values[0] = c(-30.0);e->parameters.values[1] = m.store(m.mul(m.integer(stage.frame),n(0.3)));e->parameters.values[2] = m.store(m.mul(m.integer(stage.frame),n(0.1)));
-   auto sine=math.sine(e->parameters.values[1]);e->position.x = m.store(m.add(m.mul(sine,n(9.0)),binary64(e->parameters.values[0])));e->position.y = m.store(m.integer(stage.integers[1]));
+   auto sine=trig::sine(e->parameters.values[1]);e->position.x = m.store(m.add(m.mul(sine,n(9.0)),binary64(e->parameters.values[0])));e->position.y = m.store(m.integer(stage.integers[1]));
   }stage.integers[1]+=9;}
   if(stage.frame==800){stage.integers[0]=pick({{35,25,20,16,0,0}});stage.integers[1]=30;stage.reals[2]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
  }else if(frame()>=1400&&frame()<=1600){

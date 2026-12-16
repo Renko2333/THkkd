@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -18,11 +19,11 @@ inline void Engine::phase2_sanae(){
         const auto radius=m.store(m.mul(random.real_number(crt_sse2::bits(600.0),precision),m.constant(0.1)));
         const auto color=random.integer_bits(97,precision,true);integer(1)=random.integer_bits(80,precision,true)+120u;
         std::uint64_t x,y;
-        if(reflected){const auto base=m.store(m.add(m.sub(m.constant(224.0),m.load(real(1))),m.constant(224.0)));const auto value=math.sine(angle);y=m.store(m.add(m.mul(value,m.load(radius)),m.load(base)));}
-        else{const auto value=math.sine(angle);y=m.store(m.add(m.mul(value,m.load(radius)),m.load(real(1))));}
-        if(reflected){const auto base=m.store(m.add(m.sub(m.constant(192.0),m.load(real(0))),m.constant(192.0)));const auto value=math.cosine(angle);x=m.store(m.add(m.mul(value,m.load(radius)),m.load(base)));}
-        else{const auto value=math.cosine(angle);x=m.store(m.add(m.mul(value,m.load(radius)),m.load(real(0))));}
-        ex_boss_early_timeline_emit(pool,{{0,0,{{color+(reflected?97u:157u),color+97u,color+(reflected?157u:97u)}},0,255,1,41},x,y,1,0,crt_sse2::bits(2.0),direction,1,2},player,stage,random,precision,math);
+        if(reflected){const auto base=m.store(m.add(m.sub(m.constant(224.0),m.load(real(1))),m.constant(224.0)));const auto value=trig::sine(angle);y=m.store(m.add(m.mul(value,m.load(radius)),m.load(base)));}
+        else{const auto value=trig::sine(angle);y=m.store(m.add(m.mul(value,m.load(radius)),m.load(real(1))));}
+        if(reflected){const auto base=m.store(m.add(m.sub(m.constant(192.0),m.load(real(0))),m.constant(192.0)));const auto value=trig::cosine(angle);x=m.store(m.add(m.mul(value,m.load(radius)),m.load(base)));}
+        else{const auto value=trig::cosine(angle);x=m.store(m.add(m.mul(value,m.load(radius)),m.load(real(0))));}
+        ex_boss_early_timeline_emit(pool,{{0,0,{{color+(reflected?97u:157u),color+97u,color+(reflected?157u:97u)}},0,255,1,41},x,y,1,0,crt_sse2::bits(2.0),direction,1,2},player,stage,random,precision);
     };
     if(signedRemainder(stage.frame,4)==0)emit(false);else if(signedRemainder(stage.frame,4)==2)emit(true);
     if(signedRemainder(stage.frame,300)==269)move_target(100.0);

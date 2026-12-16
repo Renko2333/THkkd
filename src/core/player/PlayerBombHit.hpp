@@ -1,5 +1,6 @@
 // 恢复完整65e340炸弹碰撞；逐Bomb槽先扫敌人再扫普通弹，保留闲置Bomb槽仍清弹的原行为。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerBomb.hpp"
@@ -12,7 +13,7 @@ inline bool player_bomb_projectile_visible(const Projectile& projectile) {
 }
 inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& player, const OptionsContext& loadout,
                              EnemyPool& enemies, ProjectilePools& projectiles, PlayerShotHitServices& services,
-                             GameMath& math, unsigned precision) {
+                             unsigned precision) {
     if (player.bombTicks == 0) return;
     using player_shot_hit_detail::distance;
     const PreciseMath m{precision};
@@ -27,22 +28,22 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
             const auto scale = m.store(m.mul(m.load(pool.bombs[0].scale), m.constant(50.)));
             const auto radius = m.store(m.mul(finite_square_root(crt_sse2::bits(2.), precision), m.load(scale)));
             vertices[i][0] =
-                m.store(m.add(m.mul(math.cosine(angle), m.load(radius)), m.load(pool.bombs[0].position.x)));
+                m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(pool.bombs[0].position.x)));
             vertices[i][1] =
-                m.store(m.add(m.mul(math.sine(angle), m.load(radius)), m.load(pool.bombs[0].position.y)));
+                m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(pool.bombs[0].position.y)));
         }
         for (std::uint32_t i = 0; i < enemies.enemies.size(); ++i) {
             const auto& e = enemies.enemies[i];
             if (e.active != 1 || !player_bomb_enemy_visible(e)) continue;
             const auto x = options_detail::stored_bits(e.position.x), y = options_detail::stored_bits(e.position.y);
             const auto radius = m.store(m.mul(m.integer(enemy_contact_radius(e.kind)), m.constant(.5)));
-            if (polygon_circle_overlap(vertices, x, y, radius, precision, math)) services.damage(i, 24);
+            if (polygon_circle_overlap(vertices, x, y, radius, precision)) services.damage(i, 24);
         }
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& bullet = projectiles.bullets[i];
             if (bullet.state != 1 || !player_bomb_projectile_visible(bullet)) continue;
             if (polygon_circle_overlap(vertices, options_detail::stored_bits(bullet.position.x),
-                                       options_detail::stored_bits(bullet.position.y), 0, precision, math))
+                                       options_detail::stored_bits(bullet.position.y), 0, precision))
                 remove_projectile(projectiles, i, 0);
         }
         return;

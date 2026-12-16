@@ -1,7 +1,7 @@
 #pragma once
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include <cerrno>
@@ -115,17 +115,17 @@ inline std::uint64_t absolute(std::uint64_t value) {
 inline std::uint32_t byPilot(std::uint32_t character, const std::array<std::uint32_t, 3>& values) {
     return values[character < 3 ? character : 0];
 }
-inline Number cosine(GameMath& math, std::uint64_t arg) {
+inline Number cosine(std::uint64_t arg) {
     if ((arg & 0x7ff0000000000000ull) == 0x7ff0000000000000ull) {
         return exceptional((arg & 0xfffffffffffffull) ? arg | 0x8000000000000ull : 0xfff8000000000000ull);
     }
-    return math.cosine(arg);
+    return trig::cosine(arg);
 }
-inline Number sine(GameMath& math, std::uint64_t arg) {
+inline Number sine(std::uint64_t arg) {
     if ((arg & 0x7ff0000000000000ull) == 0x7ff0000000000000ull) {
         return exceptional((arg & 0xfffffffffffffull) ? arg | 0x8000000000000ull : 0xfff8000000000000ull);
     }
-    return math.sine(arg);
+    return trig::sine(arg);
 }
 inline Number sqrt(std::uint64_t arg, unsigned precision) {
     if ((arg & 0x7ff0000000000000ull) == 0x7ff0000000000000ull)
@@ -139,7 +139,7 @@ inline void ease(std::uint64_t& value, std::uint64_t target, std::uint64_t divis
     const ExtendedMath m{precision};
     value = m.store(m.add(m.div(m.sub(m.load(target), m.load(value)), m.load(divisor)), m.load(value)));
 }
-inline Number atan2(GameMath& math, std::uint64_t y, std::uint64_t x) {
+inline Number atan2(std::uint64_t y, std::uint64_t x) {
     const auto ym = y & 0x7fffffffffffffffull, xm = x & 0x7fffffffffffffffull;
     constexpr auto inf = 0x7ff0000000000000ull;
     if (ym > inf || xm > inf) {
@@ -154,6 +154,6 @@ inline Number atan2(GameMath& math, std::uint64_t y, std::uint64_t x) {
         pi.negative = (y >> 63) != 0;
         return pi;
     }
-    return math.atan2(y, x);
+    return trig::atan2(y, x);
 }
 }

@@ -10,7 +10,7 @@ struct EnemyThirteenthDivisionByZero : std::domain_error {
     EnemyThirteenthDivisionByZero() : std::domain_error("Enemy 13 firing period is zero") {}
 };
 inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t player_x, std::uint64_t player_y,
-    StageState& parameters, Random& random, RandomPrecision precision, GameMath& functions) {
+    StageState& parameters, Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(enemy.velocity.y), working));
@@ -30,7 +30,7 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
         emission.spacing = spacing;
         emission.speed = to_binary64(add(multiply(integer(difficulty), binary64(crt_sse2::bits(.4)), working), binary64(crt_sse2::bits(1.5)), working));
         emission.angle = angle; emission.absolute = 1; emission.configuration = 0;
-        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     };
     emit({{204, 204, 0}}, 0x3ff921fb54442d28ull, 0xbff921fb54442d28ull);
     emit({{0, 204, 204}}, 0x3ff921fb54442d28ull, 0x3ff921fb54442d28ull);

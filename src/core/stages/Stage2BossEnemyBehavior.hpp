@@ -1,5 +1,6 @@
 // 原二面关底敌行为入口，复用既有发射、效果和颜色服务。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -17,7 +18,7 @@ namespace kaikeidou {
 inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, ProjectilePools& projectiles,
                                      EffectPool& effects, std::uint64_t player_x, std::uint64_t player_y,
                                      StageState& parameters, Random& random, RandomPrecision precision,
-                                     GameMath& math, EnemyDeathServices& services,
+                                     EnemyDeathServices& services,
                                      const Stage2BossTarget& destination) {
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
@@ -29,7 +30,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
                           std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute,
                           std::uint32_t configuration) {
         emit_projectiles(projectiles, {allocation, x, y, count, spacing, speed, angle, absolute, configuration},
-                         player_x, player_y, parameters, random, precision, math);
+                         player_x, player_y, parameters, random, precision);
     };
     constexpr std::array<std::array<std::uint32_t, 3>, 12> spectrum{{{{0, 0, 255}},
                                                                      {{128, 0, 255}},
@@ -68,10 +69,10 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
                 const bool flip = enemy.parameters.counters[1] != 0;
                 if (d <= 1) {
                     const auto angle = parameters.reals[2];
-                    auto value = math.sine(parameters.reals[1]);
+                    auto value = trig::sine(parameters.reals[1]);
                     const auto y = to_binary64(
                         add(multiply(value, binary64(parameters.reals[0]), bits), r(enemy.position.y), bits));
-                    value = math.cosine(parameters.reals[1]);
+                    value = trig::cosine(parameters.reals[1]);
                     const auto x = to_binary64(
                         add(multiply(value, binary64(parameters.reals[0]), bits), r(enemy.position.x), bits));
                     emit({10, 2,
@@ -94,7 +95,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
                                                                   binary64(parameters.reals[3]), bits))
                                                 : parameters.reals[2];
                         const auto y = to_binary64(add(c(-10.0), binary64(parameters.reals[0]), bits));
-                        const auto value = multiply(math.cosine(parameters.reals[1]), c(64.0), bits);
+                        const auto value = multiply(trig::cosine(parameters.reals[1]), c(64.0), bits);
                         const auto x = to_binary64(side ? subtract(r(enemy.position.x), value, bits)
                                                         : add(value, r(enemy.position.x), bits));
                         const auto color = flip ? (side ? std::array<std::uint32_t, 3>{{0, 0, 255}}
@@ -130,7 +131,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
         return;
     }
     if (behavior == 38) {
-        w(enemy.position.x, add(multiply(math.cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
+        w(enemy.position.x, add(multiply(trig::cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
         w(enemy.parameters.values[0], add(r(enemy.parameters.values[0]), c(0.017), bits));
         if (signedRemainder(enemy.age, parameters.integers[1]) == 0) {
             auto angle = to_binary64(multiply(random.real_number(crt_sse2::bits(314.0), precision), c(0.01), bits));
@@ -204,12 +205,12 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
                     final_projectile_recolor(projectiles, slot, 0, 255, 96);
                 auto angle = first ? to_binary64(add(r(enemy.parameters.values[0]), c(angle::pi), bits))
                                    : enemy.parameters.values[0];
-                auto value = multiply(math.cosine(angle), c(first ? 64.0 : 128.0), bits);
+                auto value = multiply(trig::cosine(angle), c(first ? 64.0 : 128.0), bits);
                 bullet.position.x = to_binary64(first ? subtract(r(enemy.position.x), value, bits)
                                                       : add(value, r(enemy.position.x), bits));
                 angle = first ? to_binary64(add(r(enemy.parameters.values[0]), c(angle::pi), bits))
                               : enemy.parameters.values[0];
-                value = multiply(math.sine(angle), c(first ? 64.0 : 128.0), bits);
+                value = multiply(trig::sine(angle), c(first ? 64.0 : 128.0), bits);
                 bullet.position.y = to_binary64(first ? subtract(r(enemy.position.y), value, bits)
                                                       : add(value, r(enemy.position.y), bits));
                 bullet.age = enemy.age - (easy ? 32u : 42u);
@@ -295,7 +296,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
             }
             return;
         }
-        w(enemy.position.x, add(multiply(math.sine(enemy.parameters.values[0]), c(150.0), bits), c(192.0), bits));
+        w(enemy.position.x, add(multiply(trig::sine(enemy.parameters.values[0]), c(150.0), bits), c(192.0), bits));
         w(enemy.parameters.values[0], add(r(enemy.parameters.values[0]), r(enemy.parameters.values[1]), bits));
         if (crt_sse2::real(enemy.parameters.values[1]) <= 0.0132)
             w(enemy.parameters.values[1], add(r(enemy.parameters.values[1]), c(0.005), bits));
@@ -307,9 +308,9 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
             to_binary64(add(multiply(random.real_number(crt_sse2::bits(280.0), precision), c(0.001), bits),
                             c(1.4307963267949), bits));
         const auto base = to_binary64(subtract(r(enemy.position.y), c(8.0), bits));
-        const auto y = to_binary64(add(multiply(math.sine(angle), binary64(radius), bits), binary64(base), bits));
+        const auto y = to_binary64(add(multiply(trig::sine(angle), binary64(radius), bits), binary64(base), bits));
         const auto x =
-            to_binary64(add(multiply(math.cosine(angle), binary64(radius), bits), r(enemy.position.x), bits));
+            to_binary64(add(multiply(trig::cosine(angle), binary64(radius), bits), r(enemy.position.x), bits));
         emit({4, 2, {{0, 255, 255}}, 0, 255, 1, 41}, x, y, 1, 0, crt_sse2::bits(1.1), firing, 1, 0);
         return;
     }
@@ -327,7 +328,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
             return;
         }
         enemy.position.y = easeToward(enemy.position.y, crt_sse2::bits(40.0), crt_sse2::bits(400.0), bits);
-        w(enemy.position.x, add(multiply(math.sine(enemy.parameters.values[0]), c(96.0), bits), c(192.0), bits));
+        w(enemy.position.x, add(multiply(trig::sine(enemy.parameters.values[0]), c(96.0), bits), c(192.0), bits));
         w(enemy.parameters.values[0], add(r(enemy.parameters.values[0]), c(0.02), bits));
         const auto residue = signedRemainder(enemy.age, 10);
         if (residue != 0 && residue != 5) return;
@@ -348,7 +349,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
             add(multiply(random.real_number(crt_sse2::bits(second ? 300.0 : 200.0), precision), c(0.001), bits),
                 c(second ? 1.1 : 0.9), bits));
         bullet.values[4] = crt_sse2::bits(0.0065);
-        bullet.position.x = to_binary64(add(multiply(math.sine(bullet.values[0]), c(190.0), bits), c(192.0), bits));
+        bullet.position.x = to_binary64(add(multiply(trig::sine(bullet.values[0]), c(190.0), bits), c(192.0), bits));
         bullet.position.y = to_binary64(
             subtract(c(456.0), multiply(random.real_number(crt_sse2::bits(240.0), precision), c(0.1), bits), bits));
         return;
@@ -385,7 +386,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
     }
     if (behavior != 36) THKKD_THROW((std::out_of_range("Stage2 boss enemy not implemented")));
     enemy.position.x =
-        to_binary64(add(multiply(math.cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
+        to_binary64(add(multiply(trig::cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
     enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]), c(0.017), bits));
     enemy.position.y = easeToward(enemy.position.y, crt_sse2::bits(80.0), crt_sse2::bits(10.0), bits);
     if (enemy.parameters.counters[0] != 1 || signedRemainder(enemy.age, parameters.integers[1])) return;
@@ -415,7 +416,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
                                      angle,
                                      1,
                                      29};
-            emit_projectiles(projectiles, input, player_x, player_y, parameters, random, precision, math);
+            emit_projectiles(projectiles, input, player_x, player_y, parameters, random, precision);
         }
     }
     enemy.parameters.values[1] =

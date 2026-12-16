@@ -1,5 +1,6 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -13,19 +14,19 @@
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
-    ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,GameMath& math,ExBossEnemyServices& services){
+    ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,ExBossEnemyServices& services){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];
     if(behavior==136){
         auto& center=pool.secondary[0];
         const auto dx=m.store(m.sub(m.load(center.position.x),m.load(e.position.x)));
         const auto dy=m.store(m.sub(m.load(center.position.y),m.load(e.position.y)));
-        const auto angle=m.store(math.atan2(dy,dx));
+        const auto angle=m.store(trig::atan2(dy,dx));
         const auto squared=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
         const auto distance=m.store(finite_square_root(squared,m.precision));
         const auto speed=m.store(m.mul(m.load(distance),m.load(p.reals[0])));
-        auto value=math.cosine(angle);e.position.x = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.x)));
-        value=math.sine(angle);e.position.y = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.y)));
+        auto value=trig::cosine(angle);e.position.x = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.x)));
+        value=trig::sine(angle);e.position.y = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.y)));
         if(compare(m.add(m.load(center.radius),m.constant(4.0)),m.load(distance))<0){
             e.hp = 0;player.score = player.score+10u;services.kill_enemy(index);
             p.integers[2]=140;p.reals[0]=crt_sse2::bits(0.005);p.reals[1]=0;
@@ -35,10 +36,10 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         e.parameters.counters[0] = e.parameters.counters[0]-1u;if(e.parameters.counters[0])return;
         p.integers[0]=0;p.integers[1]=120;
         ex_boss_enemies_emit(pool,{{9,0,{{0,0,255}},2,255,1,41},e.position.x,e.position.y,11,
-            crt_sse2::bits(0.5711986642890546),crt_sse2::bits(2.6),e.parameters.values[0],0,2},player,p,random,precision,math);
+            crt_sse2::bits(0.5711986642890546),crt_sse2::bits(2.6),e.parameters.values[0],0,2},player,p,random,precision);
         p.integers[0]=0;p.integers[1]=40;
         ex_boss_enemies_emit(pool,{{9,0,{{255,0,0}},2,255,1,41},e.position.x,e.position.y,8,
-            crt_sse2::bits(angle::quarterPi),crt_sse2::bits(1.5),e.parameters.values[1],0,2},player,p,random,precision,math);
+            crt_sse2::bits(angle::quarterPi),crt_sse2::bits(1.5),e.parameters.values[1],0,2},player,p,random,precision);
         e.parameters.counters[0] = e.parameters.counters[1];if(signedWord(e.parameters.counters[1])>20)e.parameters.counters[1] = e.parameters.counters[1]-4u;
         e.parameters.values[0] = m.store(m.add(m.load(e.parameters.values[0]),m.constant(0.2855993321445273)));
         e.parameters.values[1] = m.store(m.add(m.load(e.parameters.values[1]),m.constant(0.392699081698725)));return;
@@ -63,11 +64,11 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
     }
     THKKD_THROW((std::out_of_range("EX boss enemy outside136..137")));
 }
-inline void update_ex_boss_enemy_projectile(ProjectilePools& pool,std::uint32_t index,RandomPrecision precision,GameMath& math){
+inline void update_ex_boss_enemy_projectile(ProjectilePools& pool,std::uint32_t index,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& b=pool.bullets[index];
-    auto value=math.cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(b.position.x)));
-    value=math.sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(b.position.y)));
+    auto value=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(b.position.x)));
+    value=trig::sine(b.values[0]);b.position.y = m.store(m.add(m.mul(value,m.load(b.values[1])),m.load(b.position.y)));
     const auto age=signedWord(b.age);
     if(age>=30&&age<=59){b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[2])));b.values[1] = m.store(m.mul(m.load(b.values[1]),m.constant(0.98)));}
     if(compare(m.constant(464.0),m.load(b.position.y))<0||compare(m.constant(-16.0),m.load(b.position.y))>0||

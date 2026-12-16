@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
@@ -21,8 +22,8 @@ inline void Engine::phase4_sanae(){
         const auto slot=allocate_projectile(pool,{1,0,second?std::array<std::uint32_t,3>{{0,255,127}}:std::array<std::uint32_t,3>{{255,127,0}},0,255,0,41});
         if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.behavior = 134;
             const auto offset=m.integer((integer(0)-(second?195u:60u))*20u);b.position.x = m.store(second?m.sub(m.sub(m.constant(384.0),m.load(real(4))),offset):m.add(m.add(m.constant(0.),m.load(real(4))),offset));
-            const auto base=m.store(m.add(m.load(real(1)),m.load(real(2))));auto value=math.sine(real(3));b.position.y = m.store(m.add(m.mul(value,m.constant(4.0)),m.load(base)));b.velocity.x = 0;
-            value=math.sine(real(3));b.velocity.y = m.store(m.add(m.add(value,value),m.constant(-50.0)));b.counters[0] = 50;b.counters[1] = 49;
+            const auto base=m.store(m.add(m.load(real(1)),m.load(real(2))));auto value=trig::sine(real(3));b.position.y = m.store(m.add(m.mul(value,m.constant(4.0)),m.load(base)));b.velocity.x = 0;
+            value=trig::sine(real(3));b.velocity.y = m.store(m.add(m.add(value,value),m.constant(-50.0)));b.counters[0] = 50;b.counters[1] = 49;
         }
         real(3)=m.store(m.add(m.load(real(3)),m.constant(0.5)));
     }else if(integer(0)==19){auto value=random.real_number(crt_sse2::bits(100.0),precision);put(enemy().parameters.values[0],m.add(value,m.constant(142.0)));value=random.real_number(crt_sse2::bits(400.0),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.constant(0.1)),m.constant(100.0)));}

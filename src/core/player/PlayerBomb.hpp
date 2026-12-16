@@ -1,5 +1,6 @@
 // 完整65e330/65d7b0炸弹更新和65d470初始化，原屏震、速度及屏内筛选依赖同序执行。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -28,7 +29,7 @@ inline bool player_bomb_enemy_visible(const Enemy& enemy) {
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
 inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, const OptionsContext& loadout,
-                                   BossPhaseContext& boss, EffectShake& shake, GameMath& math, unsigned precision) {
+                                   BossPhaseContext& boss, EffectShake& shake, unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
     player.bombs = player.bombs - 1u;
@@ -50,7 +51,7 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
         b.phase = crt_sse2::bits(0.);
         b.rotation = crt_sse2::bits(14.);
         b.intensity = crt_sse2::bits(255.);
-        b.spin = m.store(m.mul(math.sine(b.phase), m.load(b.rotation)));
+        b.spin = m.store(m.mul(trig::sine(b.phase), m.load(b.rotation)));
     } else if (selector == 1) {
         player.invincibility = player.bombTicks + 20u;
         b.center.x = options_detail::stored_bits(player.position.x);
@@ -92,14 +93,14 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
 inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool locked, std::uint8_t& tint,
                                 const OptionsContext& loadout, BossPhaseContext& boss,
                                 const EnemyDamageContext& damage, const EnemyPool& enemies, EffectShake& shake,
-                                Random& random, BattleInput& input, GameMath& math, unsigned precision) {
+                                Random& random, BattleInput& input, unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
     if (player.bombs != 0 &&
         (player.state == 0 || player.state == 1 || (player.state == 2 && signedWord(player.stateTicks) >= 40)) &&
         player.bombTicks == 0) {
         if (input.record(BattleKey::Bomb) && !locked)
-            initialize_player_bomb(player, pool, loadout, boss, shake, math, precision);
+            initialize_player_bomb(player, pool, loadout, boss, shake, precision);
     }
     if (player.bombTicks == 0) return;
     if (signedWord(damage.duration - damage.secondsRemaining) > signedWord(damage.graceSeconds)) boss.bomb_flag = 1;
@@ -137,7 +138,7 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             mulc(b.radius, .96);
             addc(b.phase, .043);
         }
-        b.spin = m.store(m.mul(math.sine(b.phase), m.load(b.rotation)));
+        b.spin = m.store(m.mul(trig::sine(b.phase), m.load(b.rotation)));
     } else if (selector == 1) {
         if (timer <= signedWord(player_bomb_durations[1] - 10u)) {
             addc(b.spin, .0001);
@@ -147,18 +148,18 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             if (e.active == 1 && player_bomb_enemy_visible(e)) {
                 const auto x = m.store(m.sub(m.load(e.position.x), m.load(b.center.x)));
                 const auto y = m.store(m.sub(m.load(e.position.y), m.load(b.center.y)));
-                const auto angle = m.store(math.atan2(y, x));
-                add(b.center.x, m.mul(math.cosine(angle), m.load(b.intensity)));
-                add(b.center.y, m.mul(math.sine(angle), m.load(b.intensity)));
+                const auto angle = m.store(trig::atan2(y, x));
+                add(b.center.x, m.mul(trig::cosine(angle), m.load(b.intensity)));
+                add(b.center.y, m.mul(trig::sine(angle), m.load(b.intensity)));
                 break;
             }
         for (std::uint32_t i = 0; i < 8; ++i) {
             const auto angle = m.store(
                 m.add(m.div(m.mul(m.integer(i), m.load(0x400921fb54442d28ull)), m.constant(4.)), m.load(b.scale)));
-            const auto radius = m.store(m.mul(math.sine(b.rotation), m.load(b.radius)));
+            const auto radius = m.store(m.mul(trig::sine(b.rotation), m.load(b.radius)));
             pool.bombs[i].position.x =
-                m.store(m.add(m.mul(math.cosine(angle), m.load(radius)), m.load(b.center.x)));
-            pool.bombs[i].position.y = m.store(m.add(m.mul(math.sine(angle), m.load(radius)), m.load(b.center.y)));
+                m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(b.center.x)));
+            pool.bombs[i].position.y = m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(b.center.y)));
         }
         add(b.scale, m.load(b.spin));
         addc(b.rotation, .05);
@@ -174,8 +175,8 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             addc(b.phase, 12.75);
         else if (timer < 20)
             addc(b.phase, -12.75);
-        const auto dx = m.store(m.mul(math.cosine(b.rotation), m.constant(128.))),
-                   dy = m.store(m.mul(math.sine(b.rotation), m.constant(128.)));
+        const auto dx = m.store(m.mul(trig::cosine(b.rotation), m.constant(128.))),
+                   dy = m.store(m.mul(trig::sine(b.rotation), m.constant(128.)));
         b.position.x = m.store(m.add(m.load(player.position.x), m.load(dx)));
         b.position.y = m.store(m.add(m.load(player.position.y), m.load(dy)));
         pool.bombs[1].position.x = m.store(m.sub(m.load(player.position.x), m.load(dx)));
@@ -223,9 +224,9 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                     v.position.y = m.store(m.add(m.load(player.position.y), m.load(offset)));
                     const auto angle = m.store(m.mul(m.integer(player.bombTicks), m.constant(.1)));
                     v.scale =
-                        m.store(m.add(m.mul(math.sine(angle), m.constant(.2)), m.load(0x400921fb54442d28ull)));
-                    v.radius = m.store(m.mul(math.cosine(v.scale), m.constant(16.)));
-                    v.phase = m.store(m.mul(math.sine(v.scale), m.constant(16.)));
+                        m.store(m.add(m.mul(trig::sine(angle), m.constant(.2)), m.load(0x400921fb54442d28ull)));
+                    v.radius = m.store(m.mul(trig::cosine(v.scale), m.constant(16.)));
+                    v.phase = m.store(m.mul(trig::sine(v.scale), m.constant(16.)));
                     v.rotation = m.store(
                         m.sub(m.constant(255.), m.mul(m.load(offset & 0x7fffffffffffffffull), m.constant(3.))));
                     return;

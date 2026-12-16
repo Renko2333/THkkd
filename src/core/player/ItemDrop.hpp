@@ -2,17 +2,17 @@
 #pragma once
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/ItemPool.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/Random.hpp"
 
 namespace kaikeidou {
 inline void drop_death_items(ItemPool& pool, const PlayerState& player, std::uint32_t character,
-    GameMath& functions, RandomPrecision precision) {
+    RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     auto player_x = binary64(player.position.x); player_x.negative = !player_x.negative;
     const auto dx = to_binary64(add(binary64(0x4068000000000000ull), player_x, working));
-    const auto radians = to_binary64(functions.atan2(0xc060000000000000ull, dx));
+    const auto radians = to_binary64(trig::atan2(0xc060000000000000ull, dx));
     const auto pi = binary64(0x400921fb54442d28ull);
     const auto degrees_180 = binary64(0x4066800000000000ull);
     const auto base_degrees = to_binary64(divide(multiply(binary64(radians), degrees_180, working), pi, working));
@@ -40,8 +40,8 @@ inline void drop_death_items(ItemPool& pool, const PlayerState& player, std::uin
         const auto degree_offset = integer((element - 3u) * 12u);
         const auto degrees = to_binary64(add(degree_offset, binary64(base_degrees), working));
         const auto angle = to_binary64(divide(multiply(binary64(degrees), pi, working), degrees_180, working));
-        item.drift.x = to_binary64(multiply(functions.cosine(angle), binary64(0x4020000000000000ull), working));
-        item.drift.y = to_binary64(multiply(functions.sine(angle), binary64(0x4020000000000000ull), working));
+        item.drift.x = to_binary64(multiply(trig::cosine(angle), binary64(0x4020000000000000ull), working));
+        item.drift.y = to_binary64(multiply(trig::sine(angle), binary64(0x4020000000000000ull), working));
         item.fallSpeed = 0xc008000000000000ull;
     }
 }

@@ -8,17 +8,17 @@
 namespace kaikeidou::omniverse_behavior_detail {
 using namespace extended;
 struct Engine {
- EnemyPool& enemies;ProjectilePools& pool;OmniverseBehaviorContext& s;Random& random;RandomPrecision precision;GameMath& math;OmniverseBehaviorServices& services;std::uint32_t index,behavior;ExtendedMath m;
+ EnemyPool& enemies;ProjectilePools& pool;OmniverseBehaviorContext& s;Random& random;RandomPrecision precision;OmniverseBehaviorServices& services;std::uint32_t index,behavior;ExtendedMath m;
  ProjectileLinks links{pool};
  Enemy& enemy(std::uint32_t i){ return stageEnemy(enemies,s.boss,i); }
  Projectile& bullet(std::uint32_t i){ return links[i]; }
  Effect& effect(std::uint32_t i){return i==0xffffffffu?s.effect_prefix:s.effects.effects[i];}
  StageState& p(){return s.parameters;}std::uint32_t frame(){return p().frame;}
- Number sine(std::uint64_t angle){return extended::sine(math,angle);}Number cosine(std::uint64_t angle){return extended::cosine(math,angle);}
- Number atan2(std::uint64_t y,std::uint64_t x){return extended::atan2(math,y,x);}
+ Number sine(std::uint64_t angle){return extended::sine(angle);}Number cosine(std::uint64_t angle){return extended::cosine(angle);}
+ Number atan2(std::uint64_t y,std::uint64_t x){return extended::atan2(y,x);}
  Number rnd(double amount){return random.real_number(crt_sse2::bits(amount),precision);}std::uint32_t random_integer(std::uint32_t max){return random.integer_bits(max,precision,true);}
  std::int32_t allocate(std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend=0,std::uint32_t delayed=0){return allocate_projectile(pool,{kind,group,color,blend,255,delayed,41});}
- void emit(const ProjectileEmission& emission){omniverse_behavior_emit(pool,emission,s.player,p(),random,precision,math);}
+ void emit(const ProjectileEmission& emission){omniverse_behavior_emit(pool,emission,s.player,p(),random,precision);}
  void ease(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor) {
      value = m.store(m.add(m.div(m.sub(m.load(target),m.load(value)),m.load(divisor)),m.load(value)));
  }

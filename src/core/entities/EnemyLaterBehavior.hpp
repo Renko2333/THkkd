@@ -13,7 +13,7 @@ struct EnemyLaterDivisionByZero : std::domain_error {
 };
 inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectilePools& projectiles,
     std::uint64_t player_x, std::uint64_t player_y, StageState& parameters,
-    Random& random, RandomPrecision precision, GameMath& functions) {
+    Random& random, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto subtract = [&](Number a, Number b) { b.negative = !b.negative; return add(a, b, working); };
@@ -29,7 +29,7 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
         e.x = enemy.position.x; e.y = enemy.position.y; e.count = count;
         e.spacing = crt_sse2::bits(spacing); e.speed = crt_sse2::bits(speed); e.angle = angle;
         e.absolute = absolute; e.configuration = configuration;
-        emit_projectiles(projectiles, e, player_x, player_y, parameters, random, precision, functions);
+        emit_projectiles(projectiles, e, player_x, player_y, parameters, random, precision);
     };
     if (behavior == 21) {
         if (age <= 30 || age >= 900) {

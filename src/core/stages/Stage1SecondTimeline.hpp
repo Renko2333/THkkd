@@ -6,7 +6,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 
 namespace kaikeidou {
 namespace stage1_second_detail {
@@ -15,7 +15,7 @@ template<class T> inline T select(std::uint32_t difficulty, const std::array<T,6
 }
 inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, ProjectilePools& projectiles,
     EffectPool& effects, BossPhaseContext& phase, BossStageContext& context,
-    Random& random, GameMath& math, RandomPrecision precision, BossStageServices& services) {
+    Random& random, RandomPrecision precision, BossStageServices& services) {
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
     auto boss = phase.boss_index;
@@ -82,8 +82,8 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
                         auto angle=to_binary64(add(random.real_number(0x4056800000000000ull,precision),integer(0xffffffd3u),bits));
                         if(random.integer_bits(1,precision,true))angle=to_binary64(add(binary64(angle),integer(180),bits));
                         angle=degrees(angle);
-                        bullet.velocity.x = to_binary64(multiply(math.cosine(angle),integer(15),bits));
-                        bullet.velocity.y = to_binary64(multiply(math.sine(angle),binary64(0x3fd0000000000000ull),bits));
+                        bullet.velocity.x = to_binary64(multiply(trig::cosine(angle),integer(15),bits));
+                        bullet.velocity.y = to_binary64(multiply(trig::sine(angle),binary64(0x3fd0000000000000ull),bits));
                         bullet.age = 86;bullet.clearProtected = 1;
                     }
                 } else {
@@ -92,7 +92,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
                         auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
                         bullet.position.x = enemy_at(boss).position.x;bullet.position.y = enemy_at(boss).position.y;
                         const auto angle=degrees(to_binary64(random.real_number(0x4076700000000000ull,precision)));
-                        bullet.velocity.x = to_binary64(multiply(math.cosine(angle),integer(30),bits));bullet.velocity.y = to_binary64(math.sine(angle));
+                        bullet.velocity.x = to_binary64(multiply(trig::cosine(angle),integer(30),bits));bullet.velocity.y = to_binary64(trig::sine(angle));
                         bullet.age = static_cast<std::uint32_t>(remainder);bullet.behavior = 14;
                     }
                 }

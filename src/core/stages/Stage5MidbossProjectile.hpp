@@ -1,5 +1,6 @@
 // 原弹71/72；先更新轨道，半径耗尽后的发射与移除在下一次调用发生。
 #pragma once
+#include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -9,12 +10,12 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,
- StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision,GameMath& math){
+ StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
  if(behavior==71){b.position.x = m.store(m.add(m.add(m.mul(m.integer(b.age),m.load(b.values[0])),m.load(background.reals[5])),m.mul(m.sub(m.constant(192.0),m.load(background.reals[5])),m.constant(0.01))));b.position.y = m.store(m.add(m.add(m.mul(m.integer(b.age),m.load(b.values[1])),m.load(background.reals[6])),m.mul(m.sub(m.constant(224.0),m.load(background.reals[6])),m.constant(0.01))));const auto x=crt_sse2::real(b.position.x),y=crt_sse2::real(b.position.y);if(x<-80.0||y<-80.0||x>464.0||y>528.0)b.state = 0;return;}
  if(behavior!=72)THKKD_THROW((std::out_of_range("Stage5 midboss projectile outside71..72")));
- if(crt_sse2::real(b.values[3])>0.){const auto cosine=math.cosine(b.values[2]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[3])),m.load(b.values[0])));const auto sine=math.sine(b.values[2]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[3])),m.load(b.values[1])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[4])));b.values[3] = m.store(m.sub(m.load(b.values[3]),m.load(p.reals[0])));if(crt_sse2::real(b.values[3])<0.)b.values[3] = 0;return;}
- if(signedWord(p.difficulty)>=2){if(signedRemainder(b.age,900)==signedWord(b.counters[0]))emit_projectiles(pool,{{12,2,{{b.counters[1],b.counters[2],b.counters[3]}},0,255,1,41},b.values[0],b.values[1],p.integers[0],p.reals[1],crt_sse2::bits(1.4),b.values[5],1,0},player.position.x,player.position.y,p,random,precision,math);}
+ if(crt_sse2::real(b.values[3])>0.){const auto cosine=trig::cosine(b.values[2]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[3])),m.load(b.values[0])));const auto sine=trig::sine(b.values[2]);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[3])),m.load(b.values[1])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.load(b.values[4])));b.values[3] = m.store(m.sub(m.load(b.values[3]),m.load(p.reals[0])));if(crt_sse2::real(b.values[3])<0.)b.values[3] = 0;return;}
+ if(signedWord(p.difficulty)>=2){if(signedRemainder(b.age,900)==signedWord(b.counters[0]))emit_projectiles(pool,{{12,2,{{b.counters[1],b.counters[2],b.counters[3]}},0,255,1,41},b.values[0],b.values[1],p.integers[0],p.reals[1],crt_sse2::bits(1.4),b.values[5],1,0},player.position.x,player.position.y,p,random,precision);}
  else if(p.difficulty==0&&b.age==800)remove_projectile(pool,index,100);
 }
 }

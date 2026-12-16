@@ -8,11 +8,11 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossControlServices.hpp"
-#include "core/math/GameMath.hpp"
+#include "simulation/math/Trigonometry.hpp"
 #include "core/math/Random.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    const PlayerState& player,Random& random,RandomPrecision precision,GameMath& math,ExBossControlServices& services){
+    const PlayerState& player,Random& random,RandomPrecision precision,ExBossControlServices& services){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
     if(behavior==189){
         if(b.counters[1]==0){
@@ -44,8 +44,8 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
             b.values[4] = crt_sse2::bits(100.0);
             const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));
             const auto radius=m.store(m.mul(random.real_number(crt_sse2::bits(500.0),precision),m.constant(0.1)));
-            auto value=math.cosine(angle);b.values[5] = m.store(m.add(m.mul(value,m.load(radius)),m.load(player.position.x)));
-            value=math.sine(angle);b.values[6] = m.store(m.add(m.mul(value,m.load(radius)),m.load(player.position.y)));
+            auto value=trig::cosine(angle);b.values[5] = m.store(m.add(m.mul(value,m.load(radius)),m.load(player.position.x)));
+            value=trig::sine(angle);b.values[6] = m.store(m.add(m.mul(value,m.load(radius)),m.load(player.position.y)));
         }
         b.position.x = easeToward(b.position.x,b.values[5],b.values[4],m.precision);
         b.position.y = easeToward(b.position.y,b.values[6],b.values[4],m.precision);

@@ -9,7 +9,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pool,
-    std::uint64_t player_x,std::uint64_t player_y,StageState& p,Random& random,RandomPrecision precision,GameMath& math){
+    std::uint64_t player_x,std::uint64_t player_y,StageState& p,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     const auto pick=[&](std::array<std::uint64_t,6> values){return selectRank<std::uint64_t>(p.difficulty,values);};
     const auto count=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(p.difficulty,values);};
@@ -21,7 +21,7 @@ inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,Projec
                 const auto speed=pick({{crt_sse2::bits(1.3),crt_sse2::bits(1.8),crt_sse2::bits(2.0),crt_sse2::bits(2.3),0,0}});
                 const auto spacing=pick({{crt_sse2::bits(0.5),crt_sse2::bits(0.4),crt_sse2::bits(0.2),crt_sse2::bits(0.2),0,0}});
                 const auto n=count({{3,5,7,7,0,0}});
-                emit_projectiles(pool,{{11,0,{{96,64,255}},0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,0,0,0},player_x,player_y,p,random,precision,math);
+                emit_projectiles(pool,{{11,0,{{96,64,255}},0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,0,0,0},player_x,player_y,p,random,precision);
             }
         }else{
             enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[0]),bits));
@@ -35,7 +35,7 @@ inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,Projec
     if(age()>90){enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[1]),bits));cull();return;}
     const auto angle=crt_sse2::bits(crt_sse2::real(enemy.position.y)>crt_sse2::real(player_y)?-angle::halfPi:angle::halfPi);
     const auto fire=[&](std::uint32_t kind,std::uint32_t green,std::uint32_t blue,std::uint64_t x,std::uint64_t speed){
-        emit_projectiles(pool,{{kind,0,{{255,green,blue}},0,255,1,41},x,enemy.position.y,1,0,speed,angle,1,2},player_x,player_y,p,random,precision,math);
+        emit_projectiles(pool,{{kind,0,{{255,green,blue}},0,255,1,41},x,enemy.position.y,1,0,speed,angle,1,2},player_x,player_y,p,random,precision);
     };
     const auto speed=[&](double multiplier){
         const auto base=pick({{crt_sse2::bits(1.4),crt_sse2::bits(1.6),crt_sse2::bits(2.0),crt_sse2::bits(2.4),0,0}});

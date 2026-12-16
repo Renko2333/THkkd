@@ -19,6 +19,11 @@ add_library(thkkd_simulation OBJECT
     src/simulation/enemy/Enemies.cpp
     src/simulation/projectile/Projectiles.cpp
     src/simulation/stages/extra/Extra.cpp
+    src/simulation/stages/extra/ExtraBoss.cpp
+    src/simulation/stages/extra/ExtraMarisa.cpp
+    src/simulation/stages/extra/ExtraNonspells.cpp
+    src/simulation/stages/extra/ExtraReimu.cpp
+    src/simulation/stages/extra/ExtraSanae.cpp
     src/simulation/stages/omniverse/Omniverse.cpp
     src/simulation/stages/stage1/Stage1.cpp
     src/simulation/stages/stage1/Stage1Boss.cpp

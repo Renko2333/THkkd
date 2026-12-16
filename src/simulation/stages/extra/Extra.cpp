@@ -1,8 +1,6 @@
+#include "simulation/stages/extra/ExtraBoss.hpp"
 #include "simulation/Systems.hpp"
 #include "simulation/stages/StageScript.hpp"
-#include "simulation/stages/extra/ExBossEarlyTimeline.hpp"
-#include "simulation/stages/extra/ExBossLateTimeline.hpp"
-#include "simulation/stages/extra/ExBossMiddleTimeline.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/Color.hpp"
@@ -452,26 +450,7 @@ void stepExtra(BattleActions& actions) {
     case StagePart::FirstHalf: Waves{actions}.openingWaves(); break;
     case StagePart::Midboss: Waves{actions}.midboss(); break;
     case StagePart::SecondHalf: Waves{actions}.secondHalf(); break;
-    case StagePart::Boss: {
-        const auto& input = world.input;
-        auto& player = world.player;
-        auto& random = world.random;
-
-        if (stage.phase<ExtraAttack>() <= ExtraAttack::PhysicsBubble)
-            ex_boss_early_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
-                                  world.boss.actor, world.boss.clock, stage.character, random, battlePrecision,
-                                  actions, input);
-        else if (stage.phase<ExtraAttack>() <= ExtraAttack::SeventhNonspell)
-            ex_boss_middle_segment(stage, world.enemies, world.projectiles, world.effects, player,
-                                   world.boss.attack, world.boss.actor, world.boss.clock, stage.character, random,
-                                   battlePrecision, actions, world.ex_vectors);
-        else
-            ex_boss_late_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
-                                 world.boss.actor, world.boss.clock, stage.character, random, battlePrecision,
-                                 actions, world.items, world.boss.animation, world.background, world.shake,
-                                 world.ending, input);
-        break;
-    }
+    case StagePart::Boss: ExtraBoss{actions}.step(); break;
     }
 }
 }

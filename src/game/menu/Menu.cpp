@@ -20,7 +20,7 @@ MenuController::MenuController(GameSession& run, std::string rootPath)
     display.desktop = true;
 #endif
     options.load(root);
-    mapping.configure(options);
+    session.input().configure(options.keyboard, options.pad);
     load_training(root, practice);
     rows.reserve(16);
     trail.reserve(8);
@@ -207,7 +207,7 @@ void MenuController::change_settings(bool commit) {
             status = "无法保存设置";
             return;
         }
-        if (page == Page::Controls) mapping.configure(options);
+        if (page == Page::Controls) session.input().configure(options.keyboard, options.pad);
         if (oldGameSettings != w.savedata.options) {
             host.saveProgress();
             if (!host.flushProgress()) {
@@ -322,7 +322,7 @@ void MenuController::read_binding(std::array<std::uint8_t, 256>& keys, unsigned&
             }
         buttons = 0;
     } else {
-        const auto cancel = original.keyboard[7];
+        const auto cancel = original.keyboard[unsigned(Control::Pause)];
         const auto back = keys[cancel];
         for (unsigned i = 1; i < keys.size(); ++i)
             if (keys[i] && !RuntimeSettings::key_name(i).empty()) {
@@ -341,8 +341,9 @@ void MenuController::enter_bind(int code) {
     if (other != mapping.end() && int(other - mapping.begin()) != rows[cursor].index) {
         if (capture != code) {
             const auto& keys = original.keyboard;
-            status = "按 " + RuntimeSettings::key_name(keys[4]) + " 确认交换，" +
-                     RuntimeSettings::key_name(keys[5]) + " 或 " + RuntimeSettings::key_name(keys[7]) + " 取消";
+            status = "按 " + RuntimeSettings::key_name(keys[unsigned(Control::Confirm)]) + " 确认交换，" +
+                     RuntimeSettings::key_name(keys[unsigned(Control::Cancel)]) + " 或 " +
+                     RuntimeSettings::key_name(keys[unsigned(Control::Pause)]) + " 取消";
             capture = code;
             held = true;
             waiting = false;
@@ -475,7 +476,7 @@ int MenuController::activate() {
     case A::Bind:
         waiting = held = true;
         status = gamepad ? "按下手柄按键，" : "按下键盘按键，";
-        status += RuntimeSettings::key_name(original.keyboard[7]) + " 取消";
+        status += RuntimeSettings::key_name(original.keyboard[unsigned(Control::Pause)]) + " 取消";
         break;
     case A::ExportSaves: action = HostAction::ExportSaves; break;
     case A::ImportSaves:

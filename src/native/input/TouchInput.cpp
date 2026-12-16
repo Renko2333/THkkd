@@ -253,7 +253,7 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
     if (ev.type == SDL_EVENT_KEY_DOWN || ev.type == SDL_EVENT_KEY_UP) {
         const bool down = (ev.type == SDL_EVENT_KEY_DOWN);
         if (ev.key.scancode == SDL_SCANCODE_AC_BACK) {
-            hw_keys_[keyboard_[7]] = down;
+            hw_keys_[keyboard_[unsigned(kaikeidou::Control::Pause)]] = down;
             return;
         }
         const int scan = sdl_scancode_to_dxlib(ev.key.scancode);
@@ -299,7 +299,7 @@ void TouchInput::handle_event(const SDL_Event& ev, kaikeidou::DirectInputBuffer&
     const double scale = 480.0 / viewport().h;
     const auto now = SDL_GetTicks();
     if (ev.type == SDL_EVENT_FINGER_DOWN) controls_.down(fid, x * scale, y * scale, now, input);
-    else if (ev.type == SDL_EVENT_FINGER_MOTION) controls_.move(fid, x * scale, y * scale, now, input, hw_keys_[keyboard_[6]]);
+    else if (ev.type == SDL_EVENT_FINGER_MOTION) controls_.move(fid, x * scale, y * scale, now, input, hw_keys_[keyboard_[unsigned(kaikeidou::Control::Focus)]]);
     else controls_.release(fid, x * scale, y * scale, now, ev.type == SDL_EVENT_FINGER_CANCELED);
 }
 

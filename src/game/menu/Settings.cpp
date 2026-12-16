@@ -65,19 +65,6 @@ bool RuntimeSettings::save(const std::string& root) const {
     fs::rename(tmp, dest, ec);
     return !ec;
 }
-void InputMap::configure(const RuntimeSettings& options) {
-    count_ = 0;
-    customPad_ = options.pad != defaultButtons;
-    pad_.fill(0);
-    for (unsigned i=0; i<options.keyboard.size(); ++i) {
-        if (options.keyboard[i] != defaultKeys[i]) {
-            source_[count_] = std::uint8_t(options.keyboard[i]);
-            dest_[count_++] = std::uint8_t(defaultKeys[i]);
-        }
-        pad_[options.pad[i]] = 1u << defaultButtons[i];
-    }
-}
-
 std::string RuntimeSettings::key_name(unsigned c) {
     if (c >= 2 && c <= 11) return {"1234567890"[c - 2]};
     if (c >= 16 && c <= 25) return {"QWERTYUIOP"[c - 16]};

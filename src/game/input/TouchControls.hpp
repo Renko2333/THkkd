@@ -36,17 +36,25 @@ private:
         Time start, last_swipe = 0;
         bool moved = false, multi = false, tap = false;
     };
-    struct Key { Finger id; Button button; bool gameplay; };
-    struct Pulse { int scan, ticks; };
+    struct Key {
+        Finger id;
+        Button button;
+        bool gameplay;
+    };
+    struct Pulse {
+        kaikeidou::Control action;
+        int ticks;
+    };
 
-    void pulse(int scan, int ticks = 2);
+    void pulse(kaikeidou::Control action, int ticks = 2);
     void anchor(const kaikeidou::DirectInputBuffer& input);
     bool slow() const;
     bool gameplay() const { return scene_ == kaikeidou::GameRunner::Gameplay; }
     bool moving() const { return gameplay() || scene_ == kaikeidou::GameRunner::Dialogue; }
 
     TouchOptions options_{};
-    unsigned scene_ = 0, pad_ = 0, held_ = 0;
+    unsigned scene_ = 0, held_ = 0;
+    bool padFocus_ = false;
     bool fire_latch_ = false, slow_latch_ = false, held_fire_ = false;
     bool menu_back_ = false, target_ = false;
     double target_x_ = 0, target_y_ = 0, gain_ = 1;

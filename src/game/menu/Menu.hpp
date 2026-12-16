@@ -19,9 +19,8 @@ public:
     void completed(std::string message, std::string replay);
     void returned();
     void reset_input();
-    void map_input(std::array<std::uint8_t,256>& keys, unsigned& buttons) {
+    void captureBinding(std::array<std::uint8_t,256>& keys, unsigned& buttons) {
         if (waiting) read_binding(keys,buttons);
-        mapping.apply(keys,buttons);
     }
     bool busy() const;
     int advance(unsigned micros);
@@ -62,7 +61,6 @@ private:
     std::vector<Film> local, imported;
     bool gamepad = false, waiting = false, held = true;
     bool dirty = true;
-    InputMap mapping;
     KeyBindings priorBindings{};
     int candidate = -1, capture = -1;
     unsigned previous = 0, repeat = 0;

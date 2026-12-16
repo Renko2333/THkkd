@@ -7,20 +7,45 @@
 namespace kaikeidou {
 struct DirectInputBuffer {
     std::array<std::uint8_t, 256> keys{};
-    unsigned pad = 0;
     bool touchEnabled = false;
     AnalogMotion motion;
 
-    bool down(Control c) const { return keys[scan(c)] || (pad & padBit(c)); }
-    void release(Control c) {
-        keys[scan(c)] = 0;
-        pad &= ~padBit(c);
+    void configure(const KeyBindings& keyboard, const KeyBindings& pad) {
+        for (unsigned i = 0; i < bindings.size(); ++i)
+            bindings[i] = {keyboard[i], 1u << pad[i]};
     }
-    unsigned actions() const {
-        unsigned result = 0;
+    bool padDown(Control action, unsigned pad) const { return pad & bindings[unsigned(action)].pad; }
+    void sample(unsigned pad, bool replay, bool paused) {
+        if (replay) {
+            held = read(Control::Pause, pad) | read(Control::Advance, pad);
+            return;
+        }
+        held = read(Control::Retry, paused ? pad : 0);
         for (unsigned i = 0; i < unsigned(Control::Retry); ++i)
-            result |= unsigned(down(Control(i))) << i;
-        return result;
+            held |= read(Control(i), pad);
+    }
+    void clear() { held = 0; }
+    bool down(Control action) const { return held & controlBit(action); }
+    void press(Control action) { held |= controlBit(action); }
+    void release(Control action) { held &= ~controlBit(action); }
+    void set(Control action, bool pressed) {
+        if (pressed)
+            press(action);
+        else
+            release(action);
+    }
+    unsigned actions() const { return held; }
+
+private:
+    struct Binding {
+        unsigned key, pad;
+    };
+    std::array<Binding, unsigned(Control::Count)> bindings{};
+    unsigned held = 0;
+
+    unsigned read(Control action, unsigned pad) const {
+        const auto& binding = bindings[unsigned(action)];
+        return (keys[binding.key] || (pad & binding.pad)) ? controlBit(action) : 0;
     }
 };
 }

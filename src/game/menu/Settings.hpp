@@ -48,32 +48,6 @@ struct RuntimeSettings {
     static std::string key_name(unsigned code);
     static std::string button_name(unsigned code);
 };
-class InputMap {
-public:
-    void configure(const RuntimeSettings&);
-    void apply(std::array<std::uint8_t, 256>& raw, unsigned& gamepad) const {
-        if (count_) {
-            std::uint8_t values[defaultKeys.size()];
-            for (unsigned i = 0; i < count_; ++i)
-                values[i] = raw[source_[i]];
-            for (unsigned i = 0; i < count_; ++i)
-                raw[dest_[i]] = values[i];
-        }
-        if (gamepad && customPad_) {
-            unsigned mapped = 0;
-            for (unsigned i = 0; gamepad; ++i, gamepad >>= 1)
-                if (gamepad & 1u) mapped |= pad_[i];
-            gamepad = mapped;
-        }
-    }
-
-private:
-    std::array<std::uint8_t, defaultKeys.size()> source_{}, dest_{};
-    std::array<unsigned, 32> pad_{};
-    unsigned count_ = 0;
-    bool customPad_ = false;
-};
-
 struct DisplaySize {
     int width, height;
     int key() const { return (width << 16) | height; }

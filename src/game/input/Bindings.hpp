@@ -8,12 +8,6 @@ enum class Control : unsigned { Left, Right, Up, Down, Confirm, Cancel, Focus, P
 using KeyBindings = std::array<unsigned, unsigned(Control::Count)>;
 inline constexpr KeyBindings defaultKeys{203, 205, 200, 208, 44, 45, 42, 1, 29, 19};
 inline constexpr KeyBindings defaultButtons{6, 7, 4, 5, 0, 1, 2, 3, 8, 9};
-constexpr unsigned scan(Control c) {
-    return defaultKeys[unsigned(c)];
-}
-constexpr unsigned padBit(Control c) {
-    return 1u << defaultButtons[unsigned(c)];
-}
 constexpr unsigned controlBit(Control c) {
     return 1u << unsigned(c);
 }

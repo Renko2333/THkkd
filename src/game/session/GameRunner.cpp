@@ -155,8 +155,10 @@ unsigned GameRunner::input_scene() const noexcept {
     return live | (w.replay.playing() ? Replay : 0u);
 }
 
-void GameRunner::map_input(unsigned& buttons) {
-    impl_->menu->map_input(direct_input().keys, buttons);
+void GameRunner::map_input(unsigned buttons, unsigned scene) {
+    auto& input = impl_->input;
+    if (!scene) impl_->menu->captureBinding(input.keys, buttons);
+    input.sample(buttons, (scene & Replay) && (scene & (Gameplay | Dialogue)), scene & Paused);
 }
 
 void GameRunner::reset_input() noexcept {
@@ -165,9 +167,8 @@ void GameRunner::reset_input() noexcept {
     if (impl_->menu) impl_->menu->reset_input();
 }
 
-void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned scene) {
+void GameRunner::route_input(unsigned scene) {
     auto& input = direct_input();
-    input.pad = buttons;
     if (scene & Paused) input.release(Control::Cancel);
     if (scene & Replay) {
         const bool playing = (scene & (Gameplay | Dialogue)) != 0;
@@ -178,16 +179,14 @@ void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned sc
             return;
         }
     }
-    const bool retry = input.keys[scan(Control::Retry)] || ((scene & Paused) && input.down(Control::Retry));
+    const bool retry = input.down(Control::Retry);
     if (retry && !restart_held_) restart_stage();
     restart_held_ = retry;
-    if (release_confirm) input.pad &= ~padBit(Control::Confirm);
     const bool confirm = input.down(Control::Confirm);
     if ((scene & Dialogue) && !(scene & Replay)) {
         const bool skip = input.down(Control::Advance);
         dialogue_advance_ = (confirm && !confirm_held_) || (skip && !dialogue_advance_);
-        input.release(Control::Advance);
-        if (dialogue_advance_) input.pad |= padBit(Control::Advance);
+        input.set(Control::Advance, dialogue_advance_);
     } else {
         dialogue_advance_ = false;
     }

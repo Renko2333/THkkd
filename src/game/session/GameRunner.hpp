@@ -24,7 +24,7 @@ public:
     bool can_import() const;
     bool fast_forward() const;
     void interrupt_transport();
-    void map_input(unsigned& buttons);
+    void map_input(unsigned buttons, unsigned scene);
     RuntimeSettings& settings();
     DisplayOptions& display();
     unsigned settings_revision() const;
@@ -32,7 +32,7 @@ public:
     void complete_action(std::string message, std::string replay = {});
     enum Scene : unsigned { Gameplay = 1, Dialogue = 2, Replay = 4, Paused = 8 };
     unsigned input_scene() const noexcept;
-    void route_input(unsigned buttons, bool release_confirm, unsigned scene);
+    void route_input(unsigned scene);
     void reset_input() noexcept;
     int open_replay(const std::string& rel_replay_path, unsigned stageIndex = 0);
 

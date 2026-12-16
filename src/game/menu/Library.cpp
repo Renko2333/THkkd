@@ -101,8 +101,7 @@ int MenuController::advance(unsigned micros) {
     using Clock=std::chrono::steady_clock;
     const auto end=Clock::now()+std::chrono::microseconds(micros);
     auto& input = session.input();
-    input.keys.fill(0);
-    input.pad = 0;
+    input.clear();
     host.skip_pixels = true;
     do {
         if (!session.seek_frame()) {

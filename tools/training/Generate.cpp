@@ -148,7 +148,7 @@ void generate(Route& route) {
     start.power = 200;
     start.matchless = true;
     if (!session.record(start)) throw std::runtime_error(session.error());
-    auto& keys = run->input.keys;
+    auto& input = run->input;
     for (auto& entry : route.entries) {
         const auto& spec = entry.spec;
         if (!spec.section) continue;
@@ -164,8 +164,8 @@ void generate(Route& route) {
                                          std::to_string(spec.attack) + " at " + std::to_string(stage.part) + "/" +
                                          std::to_string(stage.subphase) + " frame " + std::to_string(stage.frame));
             const bool enter = needsBubble(stage);
-            keys[44] = !enter;
-            keys[29] = !enter && world.dialogue.fields.line && !(world.replay.cursor & 1);
+            input.set(Control::Confirm, !enter);
+            input.set(Control::Advance, !enter && world.dialogue.fields.line && !(world.replay.cursor & 1));
             if (enter) {
                 for (const auto& bubble : world.projectiles.bubbles)
                     if (bubble.active == 1 && bubble.phase == BubblePhase::Forming && bubble.targetRadius) {
@@ -245,7 +245,7 @@ void check(Route& route, const Bytes& bytes) {
     run->backend.catalog = &bytes;
     auto& world = run->world;
     auto& session = run->session;
-    auto& keys = run->input.keys;
+    auto& input = run->input;
     for (const auto& entry : route.entries) {
         auto spec = entry.spec;
         spec.lives = 3;
@@ -310,7 +310,7 @@ void check(Route& route, const Bytes& bytes) {
                         break;
                     }
             }
-            keys[203] = spec.stage == 7 && frame < 24;
+            input.set(Control::Left, spec.stage == 7 && frame < 24);
             const bool ok = session.step();
             if (!ok || world.screen != Screen::Battle || !stage.running())
                 require(false, "cannot play at step " + std::to_string(world.replay.cursor) + " scene " +
@@ -322,9 +322,9 @@ void check(Route& route, const Bytes& bytes) {
         if (expected.number)
             require(world.boss.attack.casting() && world.boss.attack.spell == expected.number,
                     "selected spell differs from active spell");
-        keys[1] = 1;
+        input.press(Control::Pause);
         require(session.step() && session.can_retry(), "pause failed");
-        keys[1] = 0;
+        input.release(Control::Pause);
         retry();
     }
 }

@@ -31,6 +31,19 @@ struct EnemyPool {
     Enemy& slot(std::uint32_t index) { return index == UINT32_MAX ? overflow : enemies[index]; }
     const Enemy& slot(std::uint32_t index) const { return index == UINT32_MAX ? overflow : enemies[index]; }
 
+    Enemy* spawn();
+    Enemy* spawn(std::uint32_t kind, std::uint32_t hp, std::uint32_t drops, std::uint32_t behavior) {
+        auto* enemy = spawn();
+        if (enemy) {
+            enemy->kind = kind;
+            enemy->maxHp = hp;
+            enemy->hp = hp;
+            enemy->drops = drops;
+            enemy->behavior = behavior;
+        }
+        return enemy;
+    }
+
     void reset() {
         enemies.fill({});
         next_id = 0;
@@ -54,5 +67,10 @@ inline std::int32_t allocate_enemy(EnemyPool& pool) {
         return static_cast<std::int32_t>(i);
     }
     return -1;
+}
+
+inline Enemy* EnemyPool::spawn() {
+    const auto index = allocate_enemy(*this);
+    return index < 0 ? nullptr : &enemies[index];
 }
 }

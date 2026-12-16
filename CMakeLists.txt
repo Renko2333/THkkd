@@ -25,6 +25,7 @@ add_library(thkkd_simulation OBJECT
     src/simulation/stages/stage3/Stage3.cpp
     src/simulation/stages/stage4/Stage4.cpp
     src/simulation/stages/stage5/Stage5.cpp
+    src/simulation/stages/stage5/Stage5Boss.cpp
     src/simulation/stages/stage6/Stage6.cpp
 )
 target_include_directories(thkkd_simulation PUBLIC src)

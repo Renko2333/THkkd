@@ -18,10 +18,22 @@ DOCUMENTS = (
     "附带文档/角色设定（自机）.txt",
     "附带文档/角色设定（敌机）.txt",
     "附带文档/汉化组附带文档.txt",
-    "附带文档/配置工具说明.md",
     "附带文档/东方海惠堂系统说明.htm",
+    "附带文档/东方海惠堂系统说明_files/11675.jpg",
     "附带文档/东方海惠堂系统说明_files/250px-2.jpg",
     "附带文档/东方海惠堂系统说明_files/300px-1.jpg",
+    "附带文档/东方海惠堂系统说明_files/CC-BY-NC-SA88x31.png",
+    "附带文档/东方海惠堂系统说明_files/embed.css",
+    "附带文档/东方海惠堂系统说明_files/embed.js",
+    "附带文档/东方海惠堂系统说明_files/load.css",
+    "附带文档/东方海惠堂系统说明_files/load.php",
+    "附带文档/东方海惠堂系统说明_files/load_002.css",
+    "附带文档/东方海惠堂系统说明_files/load_002.php",
+    "附带文档/东方海惠堂系统说明_files/load_003.php",
+    "附带文档/东方海惠堂系统说明_files/load_004.php",
+    "附带文档/东方海惠堂系统说明_files/poweredby_mediawiki_88x31.png",
+    "附带文档/东方海惠堂系统说明_files/smw_button.png",
+    "附带文档/东方海惠堂系统说明_files/thbwiki_88x31.png",
 )
 UNLOCK_SHA256 = "003dd599cfac169c921573745b73cf541055fc39d8720cda2efc28fc12caf88f"
 FORBIDDEN = re.compile(r"(\.(dxa|rpy|thkkdmpr|thkkdr|jks|keystore|p12|pfx|pem|key|bundle|data|dat|pdb|log|map)|signing.properties|local.properties)$", re.I)

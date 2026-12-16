@@ -204,7 +204,7 @@ struct Waves final : StageScript {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = enemy().position.x;
                     b.position.y = enemy().position.y;
-                    b.behavior = 109;
+                    b.behavior = ProjectileBehavior::HighTide;
                     b.clearProtected = 1;
                     b.speed = 0;
                     const auto side = world.random.integer_bits(1, battlePrecision, true);
@@ -230,8 +230,8 @@ struct Waves final : StageScript {
                 costume(3);
             } else if (stage.frame == 300) {
                 for (auto& b : projectiles.bullets)
-                    if (b.kind == 18 && b.behavior == 25) {
-                        b.behavior = 111;
+                    if (b.kind == 18 && b.behavior == ProjectileBehavior::Stationary) {
+                        b.behavior = ProjectileBehavior::LowTide;
                         b.values[1] = fp::bits(0.1);
                         break;
                     }
@@ -241,7 +241,7 @@ struct Waves final : StageScript {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = enemy().position.x;
                     b.position.y = enemy().position.y;
-                    b.behavior = 112;
+                    b.behavior = ProjectileBehavior::SaltMill;
                     b.clearProtected = 1;
                     b.values[0] = 0;
                 }

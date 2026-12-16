@@ -231,7 +231,7 @@ struct Waves final : StageScript {
                         const auto slot = allocate_projectile(projectiles, {2, 2, {{255, 0, 0}}, 2, 255, 0, 41});
                         if (slot != -1) {
                             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-                            bullet.behavior = 13;
+                            bullet.behavior = ProjectileBehavior::GambleSelector;
                             bullet.position.x = enemyAt(boss).position.x;
                             bullet.position.y = enemyAt(boss).position.y;
                             auto angle = to_binary64(add(world.random.real_number(fp::bits(90.0), battlePrecision),
@@ -256,7 +256,7 @@ struct Waves final : StageScript {
                             bullet.velocity.x = to_binary64(multiply(trig::cosine(angle), integer(30), battleBits));
                             bullet.velocity.y = to_binary64(trig::sine(angle));
                             bullet.age = static_cast<std::uint32_t>(remainder);
-                            bullet.behavior = 14;
+                            bullet.behavior = ProjectileBehavior::GambleRelease;
                         }
                     }
                 }
@@ -273,7 +273,7 @@ struct Waves final : StageScript {
                             bullet.velocity.y =
                                 to_binary64(add(multiply(integer(i), binary64(fp::bits(0.14)), battleBits),
                                                 integer(1), battleBits));
-                            bullet.behavior = 3;
+                            bullet.behavior = ProjectileBehavior::StraightDownRight;
                         }
                 } else if (signedWord(stage.frame) % 17 == 0) {
                     const auto slot = allocate_projectile(projectiles, {0, 3, {{255, 0, 255}}, 0, 255, 0, 41});
@@ -283,7 +283,7 @@ struct Waves final : StageScript {
                         bullet.position.y = fp::bits(-20.0);
                         bullet.velocity.x = 0;
                         bullet.velocity.y = fp::bits(2.0);
-                        bullet.behavior = 3;
+                        bullet.behavior = ProjectileBehavior::StraightDownRight;
                     }
                 }
             }

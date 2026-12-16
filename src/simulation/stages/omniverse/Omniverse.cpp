@@ -174,7 +174,7 @@ void Challenges::motherAndDaughter() {
             b.position.x = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.constant(192.0)), arithmetic.constant(192.0)));
             b.position.y = fp::bits(-20.0);
-            b.behavior = 196;
+            b.behavior = ProjectileBehavior::MotherAndDaughter;
             b.values[0] = stage.reals[0];
             b.values[1] = signedRemainder(stage.frame, 80) <= signedWord(stage.integers[4]) ? 0 : stage.reals[4];
             b.counters[0] = 1;
@@ -186,7 +186,7 @@ void Challenges::motherAndDaughter() {
             b.position.x = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.constant(192.0)), arithmetic.constant(192.0)));
             b.position.y = fp::bits(468.0);
-            b.behavior = 196;
+            b.behavior = ProjectileBehavior::MotherAndDaughter;
             b.values[0] = stage.reals[0] ^ fp::signMask;
             const auto low = signedWord(80u - stage.integers[4]);
             b.values[1] = signedRemainder(stage.frame, 80) >= low && signedRemainder(stage.frame, 80) <= 80
@@ -273,7 +273,10 @@ void Challenges::creation() {
                 b.position.y =
                     arithmetic.store(arithmetic.add(arithmetic.constant(50.0), arithmetic.load(b.values[1])));
             b.angle = fp::bits(angle::halfPi);
-            b.behavior = 199 + i / 2;
+            constexpr ProjectileBehavior tracks[]{ProjectileBehavior::CreationFirst,
+                                                  ProjectileBehavior::CreationSecond,
+                                                  ProjectileBehavior::CreationThird};
+            b.behavior = tracks[i / 2];
             b.clearProtected = 1;
         }
         return;
@@ -305,7 +308,7 @@ void Challenges::creation() {
     b.position.y = enemy().position.y;
     b.speed = fp::bits(6.0);
     b.angle = stage.reals[1];
-    b.behavior = 212;
+    b.behavior = ProjectileBehavior::CreationBurst;
 }
 
 void Challenges::samsara() {
@@ -377,7 +380,9 @@ void Challenges::samsara() {
                     b.position.x = lane == 1 ? position : fp::bits(lane == 0 ? 394.0 : -10.0);
                     b.position.y = lane == 1 ? fp::bits(-10.0) : position;
                     (lane == 1 ? b.velocity.y : b.velocity.x) = lane == 0 ? fp::bits(-1.0) : fp::bits(1.0);
-                    b.behavior = 203 + lane;
+                    constexpr ProjectileBehavior lanes[]{ProjectileBehavior::LaneLeft, ProjectileBehavior::LaneDown,
+                                                         ProjectileBehavior::LaneRight, ProjectileBehavior::LaneUp};
+                    b.behavior = lanes[lane];
                 }
                 position = arithmetic.store(arithmetic.add(arithmetic.load(position), arithmetic.constant(12.0)));
             }
@@ -401,7 +406,7 @@ void Challenges::samsara() {
                 b.position.x = x;
                 b.position.y = y;
                 b.velocity.y = fp::bits(-0.8);
-                b.behavior = 206;
+                b.behavior = ProjectileBehavior::LaneUp;
             }
             x = arithmetic.store(side == 0 ? arithmetic.add(arithmetic.load(x), arithmetic.constant(10.0))
                                            : arithmetic.sub(arithmetic.load(x), arithmetic.constant(10.0)));

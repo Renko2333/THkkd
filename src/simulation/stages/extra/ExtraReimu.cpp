@@ -84,7 +84,7 @@ void ExtraBoss::surpriseGarden() {
             b.velocity.x = math.store(trig::cosine(direction));
             b.velocity.y = math.store(trig::sine(direction));
             b.values[0] = 0;
-            b.behavior = 128;
+            b.behavior = ProjectileBehavior::SurpriseBurst;
         }
         stage.reals[0] = math.store(math.add(math.load(stage.reals[0]), math.constant(0.03490658503988667)));
         stage.reals[1] = math.store(math.sub(math.load(stage.reals[1]), math.constant(0.03490658503988667)));
@@ -103,7 +103,7 @@ void ExtraBoss::surpriseGarden() {
         auto& b = links[static_cast<std::uint32_t>(slot)];
         b.position.x = enemy().position.x;
         b.position.y = enemy().position.y;
-        b.behavior = 129;
+        b.behavior = ProjectileBehavior::SurpriseReturn;
         b.clearProtected = 1;
     }
 }
@@ -134,7 +134,7 @@ void ExtraBoss::higherSelf() {
                 allocate_projectile(projectiles, {1, period >= 490 ? 3 : 2, {{255, 0, 0}}, 0, 255, 0, 41});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.behavior = 134;
+            b.behavior = ProjectileBehavior::HigherSelf;
             b.position.x = stage.reals[0];
             b.position.y = stage.reals[1];
             const auto direction =
@@ -159,7 +159,7 @@ void ExtraBoss::higherSelf() {
             const auto slot = allocate_projectile(projectiles, {2, 1, {{255, 0, 255}}, 2, 255, 0, 41});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.behavior = 134;
+            b.behavior = ProjectileBehavior::HigherSelf;
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
             const auto direction = math.store(
@@ -200,7 +200,7 @@ void ExtraBoss::akashicRecord() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 140;
+            b.behavior = ProjectileBehavior::AkashicRecord;
             b.clearProtected = 1;
         }
         enemy().behavior = EnemyBehavior::Idle;
@@ -256,7 +256,7 @@ void ExtraBoss::brane() {
                 b.position.y = math.store(math.add(
                     math.mul(binary_float::finite_binary32(world.ex_vectors[j].y), math.load(stage.reals[5])),
                     math.load(s.position.y)));
-                b.behavior = 25;
+                b.behavior = ProjectileBehavior::Stationary;
                 b.clearProtected = 1;
                 links[i * 10u + j].linkedSlot() = static_cast<std::uint32_t>(slot);
             }
@@ -275,7 +275,7 @@ void ExtraBoss::brane() {
             b.position.y = math.store(
                 math.add(math.mul(binary_float::finite_binary32(world.ex_vectors[i].y), math.load(stage.reals[5])),
                          math.load(s.position.y)));
-            b.behavior = 25;
+            b.behavior = ProjectileBehavior::Stationary;
             b.clearProtected = 1;
             links[i].linkedSlot() = static_cast<std::uint32_t>(slot);
         }
@@ -382,7 +382,7 @@ void ExtraBoss::parallelMaze() {
                 b.position.y = y;
                 b.velocity.x = reverse ? (speed ^ fp::signMask) : speed;
                 b.velocity.y = fp::bits(0.4);
-                b.behavior = reverse ? 153u : 152u;
+                b.behavior = reverse ? ProjectileBehavior::ParallelMazeReverse : ProjectileBehavior::ParallelMaze;
                 b.clearProtected = 1;
                 b.counters[0] = reverse ? 1u : 0u;
             };
@@ -464,7 +464,7 @@ void ExtraBoss::cosmicDance() {
             value = trig::sine(b.values[0]);
             b.position.y =
                 math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(enemy().position.y)));
-            b.behavior = 159;
+            b.behavior = ProjectileBehavior::CosmicDance;
         }
         const auto value = randomReal(180.0);
         stage.reals[0] = math.store(math.sub(math.load(stage.reals[0]),
@@ -482,7 +482,7 @@ void ExtraBoss::skylark() {
         b.values[0] = fp::bits(radius);
         b.position.x = initial ? fp::bits(192.0) : stage.reals[0];
         b.position.y = initial ? fp::bits(150.0) : stage.reals[1];
-        b.behavior = 168;
+        b.behavior = ProjectileBehavior::SkylarkWing;
         b.contactDisabled = 1;
         b.clearProtected = 1;
     };
@@ -511,7 +511,7 @@ void ExtraBoss::skylark() {
         b.position.x = math.store(math.add(math.mul(value, radius), math.constant(192.0)));
         value = trig::sine(math.store(math.add(math.load(angle), math.constant(angle::pi))));
         b.position.y = math.store(math.add(math.mul(value, radius), math.constant(224.0)));
-        b.behavior = 169;
+        b.behavior = ProjectileBehavior::SkylarkTrail;
         b.angle = angle;
     };
     if (stage.frame == 1) {
@@ -555,7 +555,7 @@ void ExtraBoss::skylark() {
                 value = randomReal(4240.0);
                 b.position.x = math.store(math.add(math.mul(value, math.constant(0.1)), math.constant(-20.0)));
                 b.position.y = fp::bits(-8.0);
-                b.behavior = 167;
+                b.behavior = ProjectileBehavior::SkylarkAnchor;
             }
         }
         constexpr std::array<double, 6> radii{{80.0, 100.0, 120.0, 140.0, 160.0, 250.0}};
@@ -588,7 +588,7 @@ void ExtraBoss::skylark() {
                 b.velocity.y = fp::bits(side ? 1.9 : 1.4);
                 b.position.x = stage.reals[10u + side];
                 b.position.y = fp::bits(-8.0);
-                b.behavior = 167;
+                b.behavior = ProjectileBehavior::SkylarkAnchor;
                 b.angle = fp::bits(angle::halfPi);
             }
         stage.reals[10] = math.store(math.add(math.load(stage.reals[10]), math.constant(1.95)));
@@ -659,7 +659,7 @@ void ExtraBoss::white() {
             const auto slot = allocate_projectile(projectiles, {14, 2, {{254, 254, 254}}, 0, 255, 0, 41});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.behavior = 177;
+            b.behavior = ProjectileBehavior::White;
             b.values[0] = math.store(math.add(math.mul(math.integer(j), math.constant(0.6283185307179601)),
                                               math.load(enemy().parameters.values[0])));
             b.values[1] = enemy().parameters.values[1];
@@ -685,7 +685,7 @@ void ExtraBoss::white() {
         const auto angle = math.store(math.add(
             math.mul(math.div(math.constant(angle::twoPi), math.integer(stage.integers[0])), math.integer(i)),
             math.load(enemy().parameters.values[0])));
-        b.behavior = 178;
+        b.behavior = ProjectileBehavior::WhiteFragment;
         value = randomReal(6283.0);
         b.values[0] = math.store(math.mul(value, math.constant(0.001)));
         const auto positive = randomInteger(1) != 0;
@@ -743,7 +743,7 @@ void ExtraBoss::future() {
                 value = trig::sine(b.values[0]);
                 b.position.y =
                     math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(stage.reals[3])));
-                b.behavior = 183;
+                b.behavior = ProjectileBehavior::FutureOrbit;
                 b.clearProtected = 1;
             }
             const auto slot = allocate_projectile(projectiles, {1, 0, {{255, 0, 0}}, 2, 255, 1, 41});
@@ -759,7 +759,7 @@ void ExtraBoss::future() {
             b.position.x = math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(stage.reals[0])));
             value = trig::sine(b.values[0]);
             b.position.y = math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(stage.reals[1])));
-            b.behavior = 182;
+            b.behavior = ProjectileBehavior::Future;
             b.clearProtected = 1;
         }
     }

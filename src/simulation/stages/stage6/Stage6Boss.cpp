@@ -81,7 +81,7 @@ struct Boss final : BossScript {
             b.values[4] = fp::bits(angle);
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 94;
+            b.behavior = ProjectileBehavior::Ribbon;
             b.clearProtected = 1;
         };
         if (stage.frame == 1) {
@@ -167,7 +167,7 @@ struct Boss final : BossScript {
                         b.values[4] = stage.reals[0];
                     b.position.x = enemy().position.x;
                     b.position.y = enemy().position.y;
-                    b.behavior = 95;
+                    b.behavior = ProjectileBehavior::Spiral;
                     b.clearProtected = 1;
                 }
                 enemy().animation = 0;
@@ -211,7 +211,7 @@ struct Boss final : BossScript {
                 b.values[1] = side == 0 ? 0 : fp::bits(angle::pi);
                 b.position.x = enemy().position.x;
                 b.position.y = enemy().position.y;
-                b.behavior = 97;
+                b.behavior = ProjectileBehavior::OceanArc;
                 b.clearProtected = 1;
             }
             enemy().animation = 0;
@@ -224,7 +224,7 @@ struct Boss final : BossScript {
                 auto& b = links[static_cast<std::uint32_t>(index)];
                 b.position.x = enemy().position.x;
                 b.position.y = enemy().position.y;
-                b.behavior = 98;
+                b.behavior = ProjectileBehavior::OceanHoming;
                 b.values[0] = fp::bits(-angle::halfPi);
                 b.clearProtected = 1;
             }
@@ -557,7 +557,7 @@ struct Boss final : BossScript {
                     allocate_projectile(projectiles, {1, 0, {{255, 0, 0}}, 2, 255, 1, 41}));
                 if (index != 0xffffffffu) {
                     auto& b = links[index];
-                    b.behavior = 102;
+                    b.behavior = ProjectileBehavior::Animal;
                     b.clearProtected = 1;
                     b.counters[0] = pick({{64, 50, 44, 38, 0, 0}});
                     b.values[0] = rankedBits({{fp::bits(2.2), fp::bits(2.3), fp::bits(2.4), fp::bits(2.5), 0, 0}});
@@ -632,7 +632,7 @@ struct Boss final : BossScript {
                     auto& b = links[index];
                     b.position.x = fp::bits(192.0);
                     b.position.x = fp::bits(224.0);
-                    b.behavior = 25;
+                    b.behavior = ProjectileBehavior::Stationary;
                     b.clearProtected = 1;
                     stage.integers[i] = index;
                 }
@@ -662,7 +662,7 @@ struct Boss final : BossScript {
                         allocate_projectile(projectiles, {9, 0, {{0, 0, 255}}, 2, 255, 1, 41}));
                     if (index == 0xffffffffu) continue;
                     auto& b = links[index];
-                    b.behavior = 103;
+                    b.behavior = ProjectileBehavior::Mineral;
                     b.clearProtected = 1;
                     b.counters[0] = stage.integers[edge[0]];
                     b.counters[1] = stage.integers[edge[1]];
@@ -725,7 +725,7 @@ struct Boss final : BossScript {
                         allocate_projectile(projectiles, {11, 1, {{0, 255, 0}}, 0, 255, 0, 41}));
                     if (index == 0xffffffffu) return;
                     auto& b = links[index];
-                    b.behavior = 104;
+                    b.behavior = ProjectileBehavior::PlantSeed;
                     const auto x = math.mul(randomReal(200.0), math.constant(0.01));
                     b.position.x =
                         math.store(right ? math.sub(math.constant(412.0), x) : math.add(x, math.constant(-28.0)));
@@ -747,7 +747,7 @@ struct Boss final : BossScript {
                     allocate_projectile(projectiles, {2, 2, {{red, 0, blue}}, 2, 255, 1, 41}));
                 if (index != 0xffffffffu) {
                     auto& b = links[index];
-                    b.behavior = 105;
+                    b.behavior = ProjectileBehavior::PlantLeaf;
                     b.position.x = math.store(
                         math.add(math.mul(randomReal(4160.0), math.constant(0.1)), math.constant(-16.0)));
                     b.position.y = math.store(math.add(randomReal(40.0), math.constant(-16.0)));

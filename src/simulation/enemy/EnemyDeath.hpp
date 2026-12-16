@@ -222,7 +222,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                 auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                 bullet.position.x = enemy.position.x;
                 bullet.position.y = enemy.position.y;
-                bullet.behavior = 191;
+                bullet.behavior = ProjectileBehavior::SpaceTimeFragment;
                 for (unsigned field = 0; field < 4; ++field)
                     bullet.values[field] = enemy.parameters.values[field];
                 bullet.values[4] = fp::bits(100.0);
@@ -285,7 +285,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                     binary64(fp::bits(0.01)), working));
             bullet.values[8] = fp::bits(4.0);
             bullet.counters[0] = 0xffffffffu;
-            bullet.behavior = 225;
+            bullet.behavior = ProjectileBehavior::DeathBurst;
             bullet.clearProtected = 1;
         }
         ++stage.integers[1];

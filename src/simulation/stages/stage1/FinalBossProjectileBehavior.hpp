@@ -13,7 +13,7 @@
 #include "simulation/math/FiniteDivide.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 namespace kaikeidou {
-inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
+inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,ProjectileBehavior behavior,
     const PlayerState& player,const EnemyPool& enemies,const BossAttack& phase,const StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;auto& p=pools.bullets[index];const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double a){return fp::bits(a);};const auto n=[&](double a){return binary64(c(a));};
@@ -23,7 +23,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
     const auto pick=[&](std::array<std::uint64_t,6> a){return final_projectile_pick(parameters.difficulty,a);};
     const auto age=[&](){return signedWord(p.age);};
     switch(behavior){
-    case 17:
+    case ProjectileBehavior::TanukiWave:
         if(p.age==40){
             if(p.counters[0]==2){
                 final_projectile_recolor(pools,index,0,136,102);
@@ -45,9 +45,9 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
             }
         }else{move(p.position.x,p.velocity.x);move(p.position.y,p.velocity.y);if(age()>=110&&(fp::real(p.position.y)>472.||fp::real(p.position.x)<-24.||fp::real(p.position.x)>408.||fp::real(p.position.y)<=-100.))p.state = 0;}
         break;
-    case 18:case 20:
-        if(behavior==20)move(p.position.x,p.velocity.x);move(p.position.y,p.velocity.y);if(fp::real(p.position.y)>=463.)p.state = 0;break;
-    case 19:
+    case ProjectileBehavior::MudDrop:case ProjectileBehavior::FallingFragment:
+        if(behavior == ProjectileBehavior::FallingFragment)move(p.position.x,p.velocity.x);move(p.position.y,p.velocity.y);if(fp::real(p.position.y)>=463.)p.state = 0;break;
+    case ProjectileBehavior::MudBoat:
         if(age()>=signedWord(p.counters[1])){
             move(p.position.x,p.velocity.x);
             if(age()%signedWord(parameters.integers[2])==signedWord(p.counters[3])){
@@ -61,7 +61,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
                     child.velocity.x = to_binary64(multiply(multiply(xfactor,binary64(vx),bits),n(0.5),bits));
                     const auto ymax=c(difficulty==3?300.0:difficulty==2?250.0:difficulty==1?180.0:120.0);
                     const auto ybase=difficulty==3?n(0.7):difficulty==2?n(0.8):difficulty==1?n(0.9):integer(1);
-                    child.velocity.y = to_binary64(add(multiply(random.real_number(ymax,precision),n(0.01),bits),ybase,bits));child.behavior = 20;
+                    child.velocity.y = to_binary64(add(multiply(random.real_number(ymax,precision),n(0.01),bits),ybase,bits));child.behavior = ProjectileBehavior::FallingFragment;
                 }
             }
         }else if(age()>=signedWord(p.counters[0])){
@@ -69,7 +69,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
             p.position.x = to_binary64(add(multiply(binary64(p.velocity.x),binary64(fraction),bits),binary64(p.position.x),bits));
         }
         if(fp::real(p.position.x)<-64.||fp::real(p.position.x)>448.)p.state = 0;break;
-    case 21:{
+    case ProjectileBehavior::TanukiLink:{
         const auto linked=p.counters[0];ProjectileLinks links(pools);auto& other=links[linked];
         if(p.counters[1]==0){
             move(p.position.x,p.velocity.x);other.position.x = to_binary64(add(binary64(other.position.x),binary64(p.values[0]),bits));
@@ -81,19 +81,19 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
             other.position.x = to_binary64(add(multiply(trig::sine(p.values[6]),binary64(p.values[2]),bits),binary64(p.values[5]),bits));
         }break;
     }
-    case 25:break;
-    case 160:
+    case ProjectileBehavior::Stationary:break;
+    case ProjectileBehavior::TanukiBurst:
         p.position.x = to_binary64(add(multiply(trig::cosine(p.values[0]),n(76.0),bits),binary64(p.values[1]),bits));move(p.values[0],p.values[2]);break;
-    case 161:case 162:
+    case ProjectileBehavior::TanukiAimed:case ProjectileBehavior::TanukiReverse:
         p.position.x = to_binary64(add(multiply(binary64(p.velocity.x),binary64(p.values[1]),bits),binary64(p.position.x),bits));
         p.position.y = to_binary64(add(multiply(binary64(p.velocity.y),binary64(p.values[1]),bits),binary64(p.position.y),bits));
         if(age()>=180){
             if(p.age==180){
                 const auto& boss=enemies.slot(phase.enemyIndex);
-                const auto dx=to_binary64(behavior==161?sub(binary64(player.position.x),binary64(boss.position.x)):sub(binary64(boss.position.x),binary64(player.position.x)));
-                const auto dy=to_binary64(behavior==161?sub(binary64(player.position.y),binary64(boss.position.y)):sub(binary64(boss.position.y),binary64(player.position.y)));
-                p.angle = to_binary64(trig::atan2(dy,dx));auto cos=trig::cosine(p.angle);p.velocity.x = to_binary64(behavior==161?multiply(cos,n(2.5),bits):add(cos,cos,bits));
-                auto sin=trig::sine(p.angle);p.velocity.y = to_binary64(behavior==161?multiply(sin,n(2.5),bits):add(sin,sin,bits));p.kind = 11;p.values[1] = 0;
+                const auto dx=to_binary64(behavior == ProjectileBehavior::TanukiAimed?sub(binary64(player.position.x),binary64(boss.position.x)):sub(binary64(boss.position.x),binary64(player.position.x)));
+                const auto dy=to_binary64(behavior == ProjectileBehavior::TanukiAimed?sub(binary64(player.position.y),binary64(boss.position.y)):sub(binary64(boss.position.y),binary64(player.position.y)));
+                p.angle = to_binary64(trig::atan2(dy,dx));auto cos=trig::cosine(p.angle);p.velocity.x = to_binary64(behavior == ProjectileBehavior::TanukiAimed?multiply(cos,n(2.5),bits):add(cos,cos,bits));
+                auto sin=trig::sine(p.angle);p.velocity.y = to_binary64(behavior == ProjectileBehavior::TanukiAimed?multiply(sin,n(2.5),bits):add(sin,sin,bits));p.kind = 11;p.values[1] = 0;
             }
             if(fp::real(p.values[1])<1.)move(p.values[1],c(0.01));
             if(fp::real(p.velocity.y)>=0.?fp::real(p.position.y)>468.:fp::real(p.position.y)<-20.)p.state = 0;

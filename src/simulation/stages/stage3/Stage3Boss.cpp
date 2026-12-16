@@ -231,7 +231,7 @@ struct Boss final : BossScript {
                                 const auto index = allocate_projectile(projectiles, {18, 0, rgb(), 2, 255, 1, 41});
                                 if (index == -1) continue;
                                 auto& bullet = projectiles.bullets[static_cast<std::size_t>(index)];
-                                bullet.behavior = 48;
+                                bullet.behavior = ProjectileBehavior::Storm;
                                 bullet.counters[0] = side ? 0xffffffffu : 1u;
                                 bullet.values[0] = angle;
                                 bullet.values[1] = distance;
@@ -326,7 +326,7 @@ struct Boss final : BossScript {
                     const auto index = allocate_projectile(projectiles, {19, 1, {{255, 100, 0}}, 2, 255, 0, 41});
                     if (index == -1) continue;
                     auto& bullet = projectiles.bullets[static_cast<std::size_t>(index)];
-                    bullet.behavior = 49;
+                    bullet.behavior = ProjectileBehavior::Biwa;
                     bullet.values[0] = side ? 0 : fp::bits(-angle::halfPi);
                     bullet.values[1] = fp::bits(side ? 0.0143 : 0.01);
                     bullet.values[2] = fp::bits(-angle::halfPi);

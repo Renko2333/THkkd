@@ -32,7 +32,7 @@ std::uint32_t ExtraBoss::orbitChild(std::uint32_t parent, unsigned i, Color colo
     const auto& yparent = links[b.counters[0]];
     const auto sine = trig::sine(b.angle);
     b.position.y = math.store(math.add(math.mul(sine, math.load(b.values[1])), math.load(yparent.position.y)));
-    b.behavior = 118;
+    b.behavior = ProjectileBehavior::OrbitChild;
     b.clearProtected = 1;
     return slot;
 }
@@ -47,7 +47,7 @@ void ExtraBoss::link(std::uint32_t first, std::uint32_t second, unsigned numerat
     b.values[0] = math.store(math.div(math.integer(numerator), math.constant(divisor)));
     b.position.x = fp::bits(-500.0);
     b.position.y = fp::bits(-500.0);
-    b.behavior = 119;
+    b.behavior = ProjectileBehavior::OrbitLink;
 }
 
 void ExtraBoss::openingNonspell(ExtraAttack variant) {
@@ -88,7 +88,7 @@ void ExtraBoss::openingNonspell(ExtraAttack variant) {
             auto& b = links[parents[side]];
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 117;
+            b.behavior = ProjectileBehavior::OrbitAnchor;
             b.angle =
                 variant == ExtraAttack::SecondNonspell && side
                     ? math.store(math.add(math.mul(math.integer(stage.integers[0]), math.constant(angle::halfPi)),
@@ -149,7 +149,7 @@ void ExtraBoss::fourthNonspell() {
         auto& b = links[slot];
         b.position.x = math.store(math.integer(stage.integers[0] == 1 ? 20u : 364u));
         b.position.y = fp::bits(y);
-        b.behavior = 120;
+        b.behavior = ProjectileBehavior::OrbitPivot;
         b.angle = stage.reals[0];
         b.velocity.y = fp::bits(1.5);
         b.values[9] = fp::bits(678.0);
@@ -208,7 +208,7 @@ void ExtraBoss::fifthNonspell() {
             auto& b = links[parents[side]];
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 117;
+            b.behavior = ProjectileBehavior::OrbitAnchor;
             b.angle = angle;
             b.velocity.y = fp::bits(1.6);
             b.values[0] = fp::bits(side ? 364.0 : 20.0);
@@ -246,7 +246,7 @@ void ExtraBoss::sixthNonspell() {
             auto& b = links[parent];
             b.position.x = math.store(math.integer(stage.integers[0] * 90u + 192u));
             b.position.y = fp::bits(-150.0);
-            b.behavior = 121;
+            b.behavior = ProjectileBehavior::ReverseOrbit;
             b.angle = math.store(math.add(math.mul(math.integer(stage.integers[0]), math.load(stage.reals[0])),
                                           math.constant(0.1963495408493625)));
             b.velocity.y = fp::bits(1.2);
@@ -275,7 +275,7 @@ void ExtraBoss::sixthNonspell() {
                 value = trig::sine(b.angle);
                 b.position.y =
                     math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(py.position.y)));
-                b.behavior = 118;
+                b.behavior = ProjectileBehavior::OrbitChild;
                 b.clearProtected = 1;
             }
         stage.integers[0] = 0u - stage.integers[0];
@@ -302,7 +302,7 @@ void ExtraBoss::seventhNonspell() {
             auto& b = links[parents[side]];
             b.position.x = fp::bits(side ? 334.0 : 50.0);
             b.position.y = fp::bits(90.0);
-            b.behavior = 122;
+            b.behavior = ProjectileBehavior::NestedOrbit;
             b.angle = fp::bits(-angle::halfPi);
             b.values[0] = fp::bits(side ? -0.45 : 0.45);
             b.values[1] = fp::bits(side ? 93.0 : -93.0);
@@ -383,7 +383,7 @@ void ExtraBoss::eighthNonspell() {
                 value = trig::sine(b.angle);
                 b.position.y =
                     math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(py.position.y)));
-                b.behavior = 118;
+                b.behavior = ProjectileBehavior::OrbitChild;
                 b.clearProtected = 1;
                 if (track) {
                     if (i == 0 && j == 0)
@@ -449,7 +449,7 @@ void ExtraBoss::eighthNonspell() {
             auto& b = links[parent];
             b.position.x = fp::bits(192.0);
             b.position.y = fp::bits(224.0);
-            b.behavior = 123;
+            b.behavior = ProjectileBehavior::SatelliteAnchor;
             b.angle = 0;
             b.clearProtected = 1;
         }
@@ -486,7 +486,7 @@ void ExtraBoss::eighthNonspell() {
                 value = trig::sine(angle);
                 b.position.y =
                     math.store(math.add(math.mul(value, math.load(stage.reals[10])), math.constant(224.0)));
-                b.behavior = 124;
+                b.behavior = ProjectileBehavior::SatelliteRing;
                 b.angle = angle;
                 b.values[0] = angle;
                 b.clearProtected = 1;
@@ -499,7 +499,7 @@ void ExtraBoss::eighthNonspell() {
             auto& b = links[parent];
             b.position.x = fp::bits(192.0);
             b.position.y = fp::bits(224.0);
-            b.behavior = 125;
+            b.behavior = ProjectileBehavior::SatelliteSpoke;
             b.angle = 0;
             b.clearProtected = 1;
         }
@@ -510,7 +510,7 @@ void ExtraBoss::eighthNonspell() {
             auto& b = links[parent];
             b.position.x = outerPosition(false, false);
             b.position.y = outerPosition(true, false);
-            b.behavior = 126;
+            b.behavior = ProjectileBehavior::SatelliteLoop;
             b.angle = fp::bits(0.5235987755983);
             b.clearProtected = 1;
         }
@@ -521,7 +521,7 @@ void ExtraBoss::eighthNonspell() {
             auto& b = links[parent];
             b.position.x = outerPosition(false, true);
             b.position.y = outerPosition(true, true);
-            b.behavior = 125;
+            b.behavior = ProjectileBehavior::SatelliteSpoke;
             b.angle = 0;
             b.clearProtected = 1;
         }
@@ -535,7 +535,7 @@ void ExtraBoss::eighthNonspell() {
                 b.position.x = fp::bits(-500.0);
                 b.position.y = fp::bits(-500.0);
                 b.values[0] = math.store(math.integer(i));
-                b.behavior = 127;
+                b.behavior = ProjectileBehavior::SatelliteFollower;
                 b.clearProtected = 1;
             }
     }

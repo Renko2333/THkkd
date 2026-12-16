@@ -10,7 +10,7 @@
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
+inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,
     std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
 
@@ -23,12 +23,12 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         std::uint32_t absolute,std::uint32_t configuration,std::uint32_t delayed){
         emit_projectiles(pool,{{kind,group,color,blend,255,delayed,41},x,y,count,spacing,speed,angle,absolute,configuration},px,py,p,random,precision);
     };
-    if(behavior==57){
+    if(behavior == ProjectileBehavior::SensoryEmitter){
         if(!signedRemainder(b.age,p.integers[3])){
             const auto color=colors();const auto child=allocate_projectile(pool,{21,3,color,0,255,1,41});
             if(child!=-1){
                 auto& c=pool.bullets[child];
-                c.position.x = b.position.x;c.position.y = b.position.y;c.behavior = 58;c.contactDisabled = 0;
+                c.position.x = b.position.x;c.position.y = b.position.y;c.behavior = ProjectileBehavior::SensorySpiral;c.contactDisabled = 0;
                 const auto dx=m.store(m.sub(m.load(c.position.x),m.constant(192.0)));const auto dy=m.store(m.sub(m.load(c.position.y),m.constant(224.0)));
                 c.values[0] = m.store(trig::atan2(dy,dx));
                 const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
@@ -47,7 +47,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         else{b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));bounce(b.position.x,b.velocity.x,-115.0,499.0);}
         return;
     }
-    if(behavior==58){
+    if(behavior == ProjectileBehavior::SensorySpiral){
         const auto rotation=signedWord(b.counters[1]);
         if(rotation>=0){
             const auto cosine=trig::cosine(b.values[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.constant(192.0)));
@@ -64,7 +64,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         if(b.age==700)pool.bullets[index].clear(BulletClear::All);
         return;
     }
-    if(behavior==59||behavior==61){
+    if(behavior == ProjectileBehavior::DreamSeal||behavior == ProjectileBehavior::DreamSealHard){
         b.position.x = easeToward(b.position.x,b.values[0],fp::bits(60.0),m.precision);
         b.position.y = easeToward(b.position.y,b.values[1],fp::bits(20.0),m.precision);
         if(signedWord(p.frame)<260)return;
@@ -73,7 +73,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
             b.values[0] = m.store(m.add(value,m.load(base)));b.values[1] = m.store(m.add(random.real_number(fp::bits(40.0),precision),m.constant(80.0)));
         }
         if(signedRemainder(b.age,p.integers[3]))return;
-        const bool first=behavior==59;const auto kind=first?23u:24u,configuration=first?60u:62u;
+        const bool first=behavior == ProjectileBehavior::DreamSeal;const auto kind=first?23u:24u,configuration=first?60u:62u;
         if(b.counters[0]==0){
             const auto angle=first?0:m.store(m.add(m.mul(random.real_number(fp::bits(240.0),precision),m.constant(0.01)),m.constant(-1.2)));
             const auto speed=p.reals[1];const auto spacing=m.store(m.mul(random.real_number(fp::bits(300.0),precision),m.constant(0.01)));
@@ -88,18 +88,18 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         }
         return;
     }
-    if(behavior==60||behavior==62){
+    if(behavior == ProjectileBehavior::DreamShot||behavior == ProjectileBehavior::DreamShotHard){
         const auto dx=m.store(m.sub(m.load(b.position.x),m.load(px))),dy=m.store(m.sub(m.load(b.position.y),m.load(py)));
         const auto square=m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy))));
         const auto distance=finite_square_root(square,m.precision);
         if(compare(distance,m.constant(96.0))<=0){b.contactDisabled = 0;b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));}
         else{b.contactDisabled = 1;b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.constant(4.0)),m.load(b.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.constant(4.0)),m.load(b.position.y)));}
-        const auto x=fp::real(b.position.x),y=fp::real(b.position.y);const bool first=behavior==60;
+        const auto x=fp::real(b.position.x),y=fp::real(b.position.y);const bool first=behavior == ProjectileBehavior::DreamShot;
         const auto lower=first?-8.0:-60.0;
         if(y>(first?456.0:508.0)||x<lower||x>(first?392.0:444.0)||y<lower)b.state = 0;
         return;
     }
-    if(behavior==63){
+    if(behavior == ProjectileBehavior::AstralProjection){
         b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));b.values[0] = m.store(m.add(m.load(b.values[0]),m.constant(0.015)));
         if(age()>=60&&age()<=280){
             if(b.age==60)b.blend = 0;
@@ -114,7 +114,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
         }
         return;
     }
-    if(behavior==64){
+    if(behavior == ProjectileBehavior::PhantomMirror){
         if(b.age==40){b.position.y = b.values[0];b.values[1] = m.store(m.mul(random.real_number(fp::bits(160.0),precision),m.constant(0.1)));b.values[3] = 0;}
         else if(age()>=80){
             if(signedRemainder(b.age,20)==0){

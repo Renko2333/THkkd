@@ -54,20 +54,20 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
  if(!signedRemainder(p.frame,e.parameters.counters[1])){
   for(unsigned side=0;side<2;++side){
    const auto height_bits=random.integer_bits(side?30u:60u,precision,true)+(side?15u:0u);const auto height=m.store(m.integer(height_bits));const auto shade=250u-truncateBits(height)*4u;
-   const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = 45;
+   const auto slot=allocate_projectile(pool,{5,2,{{shade,shade,shade}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = ProjectileBehavior::SwallowForecast;
    const auto offset=m.store(m.sub(m.load(e.position.x),m.constant(side?40.0:80.0)));const auto x=random.real_number(fp::bits(side?80.0:160.0),precision);b.position.x = m.store(m.add(x,m.load(offset)));b.position.y = height;
    const auto degrees=m.store(random.real_number(fp::bits(359.0),precision));const auto angle=radians(degrees,m.precision);
    const auto cosine=trig::cosine(angle);b.velocity.x = m.store(m.mul(cosine,m.constant(side?0.3:0.5)));const auto sine=trig::sine(angle);b.velocity.y = m.store(m.mul(sine,m.constant(side?0.1:0.14)));
   }
  }
  p.reals[0]=m.store(m.add(m.load(p.reals[0]),m.constant(0.051)));if(signedWord(p.difficulty)<2)return;
- const auto trails=[&](std::uint32_t behavior,bool visible){
+ const auto trails=[&](ProjectileBehavior behavior,bool visible){
   const std::array<std::uint64_t,3> offsets{{0,fp::bits(0.333),fp::bits(0.666)}};
   for(unsigned i=0;i<(visible?6u:3u);++i){const auto slot=allocate_projectile(pool,{visible?(i<3?2u:1u):0u,visible||i==0?1:0,{{255,255,200}},2,visible?255u:128u,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.behavior = behavior;b.values[0] = offsets[i%3];if(!visible)b.contactDisabled = 1;}
  };
- if(age()>=180&&age()<=209&&age()%2==0)trails(46,false);
- else if(p.difficulty==3&&age()>=220&&age()<=249&&age()%2==0)trails(47,false);
- else if(p.integers[0]==1&&age()>=30&&age()<=49&&age()%2==0){if(e.age==30){e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;}trails(46,true);}
- else if(p.difficulty==3&&p.integers[0]==1&&age()>=70&&age()<=89&&age()%2==0){if(e.age==70){e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;}trails(47,true);}
+ if(age()>=180&&age()<=209&&age()%2==0)trails(ProjectileBehavior::ShortTrail,false);
+ else if(p.difficulty==3&&age()>=220&&age()<=249&&age()%2==0)trails(ProjectileBehavior::LongTrail,false);
+ else if(p.integers[0]==1&&age()>=30&&age()<=49&&age()%2==0){if(e.age==30){e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;}trails(ProjectileBehavior::ShortTrail,true);}
+ else if(p.difficulty==3&&p.integers[0]==1&&age()>=70&&age()<=89&&age()%2==0){if(e.age==70){e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;}trails(ProjectileBehavior::LongTrail,true);}
 }
 }

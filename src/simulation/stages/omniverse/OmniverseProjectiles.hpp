@@ -12,8 +12,8 @@
 #include "simulation/stages/omniverse/OmniverseProjectileRingOpening.hpp"
 #include "simulation/stages/omniverse/OmniverseProjectileRingClosing.hpp"
 namespace kaikeidou {
-inline void update_omniverse_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,BattleWorld& context,Random& random,RandomPrecision precision,BattleActions& actions){
- omniverse_behavior_detail::Engine e{enemies,pool,context,random,precision,actions,index,behavior,{static_cast<unsigned>(precision)}};
- switch(behavior){case 194:e.projectile194();break;case 195:e.projectile195();break;case 197:e.projectile197();break;case 199:case 200:case 201:e.projectile199_201();break;case 207:e.projectile207();break;case 209:e.projectile209();break;case 212:e.projectile212();break;case 213:e.projectile213();break;case 214:e.projectile214();break;case 216:e.projectile216();break;case 219:e.projectile219();break;case 224:e.projectile224();break;case 225:e.projectile225();break;default:e.simple_projectile();break;}
+inline void update_omniverse_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,EnemyPool& enemies,BattleWorld& context,Random& random,RandomPrecision precision,BattleActions& actions){
+ omniverse_behavior_detail::Engine e{enemies,pool,context,random,precision,actions,index,{static_cast<unsigned>(precision)}};
+ switch(behavior){case ProjectileBehavior::TanukiSlumber:e.projectile194();break;case ProjectileBehavior::SlumberBurst:e.projectile195();break;case ProjectileBehavior::Flood:e.projectile197();break;case ProjectileBehavior::CreationFirst:case ProjectileBehavior::CreationSecond:case ProjectileBehavior::CreationThird:e.projectile199_201();break;case ProjectileBehavior::BirthdayEve:e.projectile207();break;case ProjectileBehavior::TreeOfKnowledge:e.projectile209();break;case ProjectileBehavior::CreationBurst:e.projectile212();break;case ProjectileBehavior::DefyingFate:e.projectile213();break;case ProjectileBehavior::SaltAndLight:e.projectile214();break;case ProjectileBehavior::LightAnchor:e.projectile216();break;case ProjectileBehavior::BlackStar:e.projectile219();break;case ProjectileBehavior::LifeAndDeath:e.projectile224();break;case ProjectileBehavior::DeathBurst:e.projectile225();break;default:e.simple_projectile();break;}
 }
 }

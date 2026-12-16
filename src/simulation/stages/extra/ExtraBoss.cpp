@@ -260,7 +260,7 @@ void ExtraBoss::split() {
             auto value = randomReal(50.0);
             const auto angle = math.store(
                 math.sub(math.add(math.mul(value, math.constant(0.001)), math.load(initial)), math.constant(0.1)));
-            b.behavior = 178;
+            b.behavior = ProjectileBehavior::WhiteFragment;
             value = randomReal(6283.0);
             b.values[0] = math.store(math.mul(value, math.constant(0.001)));
             const auto positive = randomInteger(1) != 0;

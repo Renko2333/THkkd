@@ -10,7 +10,7 @@
 namespace kaikeidou::omniverse_behavior_detail {
 using namespace extended;
 struct Engine {
- EnemyPool& enemies;ProjectilePools& pool;BattleWorld& s;Random& random;RandomPrecision precision;BattleActions& actions;std::uint32_t index,behavior;ExtendedMath m;
+ EnemyPool& enemies;ProjectilePools& pool;BattleWorld& s;Random& random;RandomPrecision precision;BattleActions& actions;std::uint32_t index;ExtendedMath m;
  ProjectileLinks links{pool};
  Enemy& enemy(std::uint32_t i){ return enemies.slot(i); }
  Projectile& bullet(std::uint32_t i){ return links[i]; }
@@ -39,7 +39,7 @@ struct Engine {
  void simple_enemy();void enemy139();void enemy141();void enemy142();void enemy143();void enemy144();void enemy146_150();
  void simple_projectile();void projectile194();void projectile195();void projectile197();void projectile199_201();void projectile207();void projectile209();void projectile212();void projectile213();void projectile214();void projectile216();void projectile219();void projectile224();void projectile225();
  void ring_initial();void ring_waves();void ring_fade();void ring_groups(std::uint32_t phase);void ring_final();
- void finish_ring_child(Projectile& child){auto value=cosine(child.values[2]);child.position.x = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[0])));value=sine(child.values[2]);child.position.y = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[1])));child.behavior = 222;child.animationFrame = 0;}
+ void finish_ring_child(Projectile& child){auto value=cosine(child.values[2]);child.position.x = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[0])));value=sine(child.values[2]);child.position.y = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[1])));child.behavior = ProjectileBehavior::BlackStarShard;child.animationFrame = 0;}
  void ring_effect(std::uint32_t channel,std::uint64_t x,std::uint64_t y){const auto color=packedColor(channel,channel,channel);allocate_effect(s.effects,pool.sounds,{10,color,x,y});}
 };
 }

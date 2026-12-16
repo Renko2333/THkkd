@@ -194,7 +194,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
             bullet.position.y = fp::bits(478.0);
             bullet.values[0] = bits(side ? 112.0 : 272.0);
             bullet.values[1] = fp::bits(224.0);
-            bullet.behavior = 189;
+            bullet.behavior = ProjectileBehavior::DialogueMarker;
             bullet.clearProtected = 1;
             bullet.contactDisabled = 1;
             parameters.integers[side] = static_cast<std::uint32_t>(slot);

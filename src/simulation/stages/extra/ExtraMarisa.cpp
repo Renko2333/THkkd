@@ -17,7 +17,7 @@ std::uint64_t trailSample(const ProjectilePools& projectiles, std::uint32_t sequ
     const auto pair = [](std::uint32_t low, std::uint32_t high) { return low | (std::uint64_t(high) << 32); };
     switch (channel) {
     case 0: return pair(source.state, source.kind);
-    case 1: return pair(source.behavior, source.age);
+    case 1: return pair(static_cast<unsigned>(source.behavior), source.age);
     case 2: return pair(source.transitionTicks, source.grazeCooldown);
     case 3: return pair(source.color[0], source.color[1]);
     case 4: return pair(source.color[2], source.reserved[0]);
@@ -98,7 +98,7 @@ void ExtraBoss::pandoraTurtle() {
             b.position.x = math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(stage.reals[0])));
             value = trig::sine(math.store(math.add(math.load(stage.reals[2]), math.load(b.values[0]))));
             b.position.y = math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(stage.reals[1])));
-            b.behavior = 130;
+            b.behavior = ProjectileBehavior::PandoraOrbit;
             b.clearProtected = 1;
             stage.integers[i] = static_cast<std::uint32_t>(slot);
         }
@@ -123,7 +123,7 @@ void ExtraBoss::pandoraTurtle() {
                                       math.constant(5.0)),
                              math.integer(b.counters[2])),
                     math.load(first_y.position.y)));
-                b.behavior = 131;
+                b.behavior = ProjectileBehavior::PandoraChild;
                 b.clearProtected = 1;
             }
         const auto slot = allocate_projectile(projectiles, {9, 3, {{64, 255, 64}}, 2, 255, 1, 41});
@@ -136,7 +136,7 @@ void ExtraBoss::pandoraTurtle() {
             b.position.x = math.store(math.add(math.mul(value, math.constant(0.0)), math.load(stage.reals[0])));
             value = trig::sine(b.values[0]);
             b.position.y = math.store(math.add(math.mul(value, math.constant(0.0)), math.load(stage.reals[1])));
-            b.behavior = 133;
+            b.behavior = ProjectileBehavior::PandoraTurn;
             b.clearProtected = 1;
         }
         effect(14, {{64, 64, 255}});
@@ -160,7 +160,7 @@ void ExtraBoss::pandoraTurtle() {
                                                    math.load(stage.reals[2]))));
             b.values[1] = math.store(math.mul(value, math.constant(4.0)));
             b.counters[0] = 9;
-            b.behavior = 132;
+            b.behavior = ProjectileBehavior::PandoraDrift;
         }
     } else if ((signedWord(stage.integers[6]) >= 620 && signedWord(stage.integers[6]) <= 860) ||
                (signedWord(stage.integers[6]) >= 861 && signedWord(stage.integers[6]) <= 920)) {
@@ -180,7 +180,7 @@ void ExtraBoss::pandoraTurtle() {
             value = trig::sine(stage.reals[2]);
             b.values[1] = math.store(math.add(value, value));
             b.counters[0] = 4;
-            b.behavior = 132;
+            b.behavior = ProjectileBehavior::PandoraDrift;
         }
     } else if (stage.integers[6] == 100) {
         stage.reals[5] =
@@ -213,7 +213,7 @@ void ExtraBoss::projection() {
         const auto slot = allocate_projectile(projectiles, {12, 1, {{0, 0, 255}}, 0, 255, 1, 41});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.behavior = 135;
+            b.behavior = ProjectileBehavior::Projection;
             auto value = trig::cosine(stage.reals[0]);
             b.velocity.x = math.store(math.mul(value, math.constant(5.0)));
             value = trig::sine(stage.reals[0]);
@@ -302,7 +302,7 @@ void ExtraBoss::broomStar() {
                 true, [&]() { return b.values[0]; }, [&]() { return stage.reals[2]; },
                 [&]() { return math.load(stage.reals[0]); }, [&]() { return math.load(stage.reals[1]); },
                 [&]() { return math.load(stage.reals[4]); }));
-            b.behavior = 142;
+            b.behavior = ProjectileBehavior::BroomStar;
             b.clearProtected = 1;
         }
         stage.integers[1] = 0u - stage.integers[1];
@@ -342,7 +342,7 @@ void ExtraBoss::chickenAndEgg() {
             b.position.x = math.store(math.add(math.mul(value, math.load(b.values[2])), math.load(s.position.x)));
             value = trig::sine(math.store(math.add(math.load(stage.reals[0]), math.load(b.values[0]))));
             b.position.y = math.store(math.add(math.mul(value, math.load(b.values[2])), math.load(s.position.y)));
-            b.behavior = 148;
+            b.behavior = ProjectileBehavior::ChickenAndEgg;
             b.clearProtected = 1;
             b.counters[0] = 0;
             b.counters[1] = 0;
@@ -353,7 +353,7 @@ void ExtraBoss::chickenAndEgg() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = fp::bits(192.0);
             b.position.y = fp::bits(224.0);
-            b.behavior = 150;
+            b.behavior = ProjectileBehavior::EggHoming;
             b.clearProtected = 1;
         }
         enemy().parameters.values[1] = fp::bits(60.0);
@@ -413,7 +413,7 @@ void ExtraBoss::reversibleUniverse() {
                     b.position.y =
                         math.store(math.add(math.add(math.load(links[1000].values[9]), math.constant(24.0)),
                                             math.integer(b.counters[1] * 48u)));
-                    b.behavior = side ? 154u : 155u;
+                    b.behavior = side ? ProjectileBehavior::GridBlack : ProjectileBehavior::GridWhite;
                 }
     } else if (stage.frame == 240) {
         actions.beginAttack(90, stage.bossHpMultiplier * 24000u, spells::ReversibleUniverse);
@@ -560,7 +560,7 @@ void ExtraBoss::danseMacabre() {
             b.velocity.y = math.store(math.mul(value, math.constant(3.2)));
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 164;
+            b.behavior = ProjectileBehavior::DanseOrbit;
         }
     }
     if (stage.integers[1] == 0) {
@@ -593,7 +593,7 @@ void ExtraBoss::danseMacabre() {
             value = trig::sine(b.values[0]);
             b.position.y =
                 math.store(math.add(math.mul(value, math.load(b.values[1])), math.load(enemy().position.y)));
-            b.behavior = 165;
+            b.behavior = ProjectileBehavior::DanseDrift;
         }
 }
 
@@ -695,7 +695,7 @@ void ExtraBoss::maelstrom() {
         }
         links[0].position.x = stage.reals[0];
         links[0].position.y = stage.reals[1];
-        links[0].behavior = 170;
+        links[0].behavior = ProjectileBehavior::Maelstrom;
         stage.integers[0] = 0;
         return;
     }
@@ -732,7 +732,7 @@ void ExtraBoss::maelstrom() {
                 }
             links[slot].position.x = stage.reals[0];
             links[slot].position.y = stage.reals[1];
-            links[slot].behavior = 25;
+            links[slot].behavior = ProjectileBehavior::Stationary;
         }
         return;
     }
@@ -748,7 +748,7 @@ void ExtraBoss::maelstrom() {
                 links[slot].values[1] = fp::bits(-100.0);
                 links[slot].position.x = stage.reals[0];
                 links[slot].position.y = stage.reals[1];
-                links[slot].behavior = 25;
+                links[slot].behavior = ProjectileBehavior::Stationary;
             }
         } else if (stage.frame == 2100)
             effectAt(10, {{0, 0, 255}}, stage.reals[0], stage.reals[1]);
@@ -760,7 +760,7 @@ void ExtraBoss::maelstrom() {
             links[slot].values[1] = fp::bits(120.0);
             links[slot].position.x = stage.reals[0];
             links[slot].position.y = stage.reals[1];
-            links[slot].behavior = 25;
+            links[slot].behavior = ProjectileBehavior::Stationary;
         }
         return;
     }
@@ -807,7 +807,7 @@ void ExtraBoss::maelstrom() {
             b.velocity.x = math.store(math.add(value, value));
             value = trig::sine(angle);
             b.velocity.y = math.store(math.add(value, value));
-            b.behavior = 25;
+            b.behavior = ProjectileBehavior::Stationary;
         }
     }
 }
@@ -840,7 +840,7 @@ void ExtraBoss::black() {
             last = static_cast<std::uint32_t>(slot);
             if (slot != -1) {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
-                b.behavior = 179;
+                b.behavior = ProjectileBehavior::Black;
                 b.values[0] = 0;
                 auto value = trig::cosine(stage.reals[2]);
                 b.position.x = math.store(math.add(math.mul(value, math.load(radius)), math.load(stage.reals[0])));
@@ -864,7 +864,7 @@ void ExtraBoss::black() {
             const auto slot = allocate_projectile(projectiles, {31, 1, {{0, 0, 0}}, 0, 255, 1, 41});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.behavior = 180;
+            b.behavior = ProjectileBehavior::BlackFragment;
             b.values[0] = 0;
             const auto positive = randomInteger(1) != 0;
             auto value = randomReal(100.0);
@@ -932,7 +932,7 @@ void ExtraBoss::past() {
             b.values[1] = math.store(math.add(math.mul(value, math.constant(0.0001)), math.constant(-0.014)));
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 185;
+            b.behavior = ProjectileBehavior::Past;
             b.clearProtected = 1;
         };
         if (signedWord(enemy().hp) > 22000) {

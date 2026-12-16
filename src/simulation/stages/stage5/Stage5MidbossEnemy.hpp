@@ -31,7 +31,7 @@ inline void update_stage5_midboss_enemy(EnemyBehavior behavior, Enemy& e, Projec
                     auto& b = pool.bullets[static_cast<std::size_t>(index)];
                     b.position.x = e.position.x;
                     b.position.y = e.position.y;
-                    b.behavior = 71;
+                    b.behavior = ProjectileBehavior::ChorusSpray;
                     b.values[0] = fp::bits(point.x);
                     b.values[1] = fp::bits(point.y);
                 }
@@ -102,7 +102,7 @@ inline void update_stage5_midboss_enemy(EnemyBehavior behavior, Enemy& e, Projec
             b.position.x = m.store(m.add(m.mul(cosine, m.load(b.values[3])), m.load(b.values[0])));
             const auto sine = trig::sine(b.values[2]);
             b.position.y = m.store(m.add(m.mul(sine, m.load(b.values[3])), m.load(b.values[1])));
-            b.behavior = 72;
+            b.behavior = ProjectileBehavior::ChorusRing;
             b.clearProtected = 1;
         }
         return;

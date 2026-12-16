@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/projectile/ProjectileBehavior.hpp"
 #include "simulation/projectile/BubbleBehavior.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
@@ -13,7 +14,9 @@ namespace kaikeidou {
 enum class BulletClear { RespectProtection, All };
 
 struct Projectile {
-    std::uint32_t state = 0, kind = 0, behavior = 0, age = 0;
+    std::uint32_t state = 0, kind = 0;
+    ProjectileBehavior behavior = ProjectileBehavior::StraightUpLeft;
+    std::uint32_t age = 0;
     std::uint32_t transitionTicks = 0, grazeCooldown = 0;
     std::array<std::uint32_t, 3> color{};
     std::array<std::uint32_t, 2> reserved{};
@@ -29,7 +32,7 @@ struct Projectile {
         if (mode == BulletClear::RespectProtection && clearProtected) return;
         state = 3;
         transitionTicks = 0;
-        behavior = 0;
+        behavior = ProjectileBehavior::StraightUpLeft;
         if (!blend) blend = 1;
     }
     std::uint32_t& gridCell() { return animationFrame; }
@@ -133,25 +136,5 @@ inline std::int32_t allocate_projectile(ProjectilePools& pools, const Projectile
     for (auto i = start; i < begin; ++i)
         if (!pools.bullets[i].state) return initialize(i);
     return -1;
-}
-
-template <class Dispatch> void update_projectiles(ProjectilePools& pools, Dispatch&& dispatch) {
-    for (std::size_t i = 0; i < pools.bullets.size(); ++i) {
-        auto& bullet = pools.bullets[i];
-        const auto state = bullet.state;
-        const auto kind = bullet.kind;
-        if (state == 1) {
-            dispatch(bullet.behavior, static_cast<std::uint32_t>(i));
-            bullet.age = bullet.age + 1u;
-        } else if (state == 2 || state == 3) {
-            const auto time = bullet.transitionTicks + 1u;
-            bullet.transitionTicks = time;
-            if (state == 2) {
-                const auto boundary = kind == 22 ? 89u : (kind == 18 || kind == 26 || kind == 30 ? 29u : 9u);
-                if (time == boundary) bullet.state = 1;
-            } else if (time == (kind == 22 ? 90u : 10u))
-                bullet.state = 0;
-        }
-    }
 }
 }

@@ -83,7 +83,7 @@ void Challenges::birthdayEve() {
             value = extended::sine(b.values[0]);
             b.position.y = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.load(b.values[1])), arithmetic.constant(224.0)));
-            b.behavior = 207;
+            b.behavior = ProjectileBehavior::BirthdayEve;
             b.clearProtected = 1;
         }
         stage.reals[2] = arithmetic.store(
@@ -110,7 +110,7 @@ void Challenges::birthdayEve() {
             value = extended::sine(b.values[0]);
             b.position.y = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.load(b.values[1])), arithmetic.constant(224.0)));
-            b.behavior = 207;
+            b.behavior = ProjectileBehavior::BirthdayEve;
             b.clearProtected = 1;
         }
     }
@@ -330,7 +330,7 @@ void Challenges::lilith() {
                                    arithmetic.load(b.values[1]))));
                 b.position.y = arithmetic.store(arithmetic.add(arithmetic.mul(value, arithmetic.load(b.values[0])),
                                                                arithmetic.load(enemy().position.y)));
-                b.behavior = 156;
+                b.behavior = ProjectileBehavior::GravityOrbit;
                 b.clearProtected = 1;
             }
         }
@@ -345,7 +345,7 @@ void Challenges::lilith() {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.position.x = enemy().position.x;
                 b.position.y = enemy().position.y;
-                b.behavior = 211;
+                b.behavior = ProjectileBehavior::Lilith;
                 auto value = extended::cosine(angle);
                 b.velocity.x = arithmetic.store(value);
                 value = extended::sine(angle);
@@ -395,7 +395,7 @@ void Challenges::lilith() {
                       : group == 1 ? stage.reals[0]
                                    : arithmetic.store(arithmetic.add(arithmetic.load(stage.reals[0]),
                                                                      arithmetic.constant(2.0943951023932)));
-            b.behavior = i == 0 ? 209u : 210u;
+            b.behavior = i == 0 ? ProjectileBehavior::TreeOfKnowledge : ProjectileBehavior::KnowledgeTrail;
             b.counters[0] = i == 0 ? group * 72u : stage.integers[0];
             b.age = 0u - i * (group == 0 ? 1u : group == 1 ? 2u : 7u);
             b.clearProtected = 1;

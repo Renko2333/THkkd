@@ -26,7 +26,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
             projectiles.clearBullets(BulletClear::RespectProtection);
             for (auto& bullet : projectiles.bullets)
                 if (bullet.kind == 18) {
-                    bullet.behavior = 25;
+                    bullet.behavior = ProjectileBehavior::Stationary;
                     break;
                 }
         } else {

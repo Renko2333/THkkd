@@ -55,7 +55,7 @@ void Challenges::blackStar() {
         const auto value = randomExtended(6283.0);
         b.values[0] = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
         b.counters[0] = 0;
-        b.behavior = 219;
+        b.behavior = ProjectileBehavior::BlackStar;
         b.clearProtected = 1;
     }
     for (unsigned i = 0; i < 12; ++i)
@@ -94,7 +94,7 @@ void Challenges::lifeAndDeath() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = fp::bits(192.0);
             b.position.y = fp::bits(140.0);
-            b.behavior = 224;
+            b.behavior = ProjectileBehavior::LifeAndDeath;
             b.clearProtected = 1;
             b.angle = fp::bits(1.0);
         }
@@ -286,7 +286,7 @@ void Challenges::moreLight() {
     if (signedFrame() < 140) return;
     const auto initialize = [&](std::uint32_t slot, std::uint64_t angle, double speed) {
         auto& b = links[slot];
-        b.behavior = 226;
+        b.behavior = ProjectileBehavior::MoreLight;
         const bool positive = randomInteger(1) != 0;
         auto value = randomExtended(100.0);
         value = arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.0001)), arithmetic.constant(0.003));

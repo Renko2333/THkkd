@@ -184,7 +184,7 @@ struct Waves final : StageScript {
                         auto& b = projectiles.bullets[slot];
                         b.position.x = fp::bits(192.0);
                         b.position.y = fp::bits(224.0);
-                        b.behavior = 25;
+                        b.behavior = ProjectileBehavior::Stationary;
                         b.clearProtected = 1;
                     }
                 } else if (stage.frame == 180) {
@@ -327,7 +327,7 @@ struct Waves final : StageScript {
                     b.velocity.y =
                         math.store(second ? math.add(math.div(speed, math.constant(200.0)), math.constant(0.4))
                                           : math.sub(math.constant(-0.4), math.div(speed, math.constant(200.0))));
-                    b.behavior = 86;
+                    b.behavior = ProjectileBehavior::RisingRain;
                 };
                 spawn(false);
                 if (signedWord(stage.difficulty) >= 2) spawn(true);

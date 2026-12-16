@@ -57,7 +57,7 @@ struct Boss final : BossScript {
             auto sine = trig::sine(angle);
             b.position.y =
                 math.store(math.add(math.mul(sine, math.load(b.values[0])), math.load(enemy().position.y)));
-            b.behavior = 73;
+            b.behavior = ProjectileBehavior::AimArrow;
             b.clearProtected = 1;
         };
         for (const auto& pair : constants) {
@@ -99,7 +99,7 @@ struct Boss final : BossScript {
                 auto sine = trig::sine(a);
                 b.position.y =
                     math.store(math.add(math.mul(sine, math.constant(96.0)), math.load(enemy().position.y)));
-                b.behavior = 74;
+                b.behavior = ProjectileBehavior::AimRing;
             }
         }
         if (stage.difficulty != 0) {
@@ -108,7 +108,7 @@ struct Boss final : BossScript {
                 auto& b = projectiles.bullets[index];
                 b.position.x = enemy().position.x;
                 b.position.y = enemy().position.y;
-                b.behavior = 74;
+                b.behavior = ProjectileBehavior::AimRing;
             }
         }
     }
@@ -444,7 +444,7 @@ struct Boss final : BossScript {
                 const auto index = allocate_projectile(projectiles, {2, 0, {{255, 255, 0}}, 2, 255, 1, 41});
                 if (index != -1) {
                     auto& b = projectiles.bullets[index];
-                    b.behavior = 25;
+                    b.behavior = ProjectileBehavior::Stationary;
                     b.position.x = fp::bits(192.0);
                     b.position.y = fp::bits(112.0);
                     b.clearProtected = 1;
@@ -506,7 +506,7 @@ struct Boss final : BossScript {
                 b.velocity.x = math.store(math.add(cosine, cosine));
                 const auto speed = randomReal(300.0);
                 b.velocity.y = math.store(math.sub(math.constant(-0.4), math.div(speed, math.constant(200.0))));
-                b.behavior = 86;
+                b.behavior = ProjectileBehavior::RisingRain;
                 b.contactDisabled = 1;
             }
         }

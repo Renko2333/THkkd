@@ -20,7 +20,7 @@ inline void update_stage3_midboss_enemy(EnemyBehavior behavior,Enemy& enemy,Proj
   enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(15.0),bits);
   if(signedRemainder(enemy.age,parameters.integers[2])==40){
    const auto slot=spawn(2,0,enemy.parameters.counters[0]?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,255,0}},2,1);
-   if(slot!=-1){auto& bullet=pools.bullets[slot];bullet.behavior = 37;
+   if(slot!=-1){auto& bullet=pools.bullets[slot];bullet.behavior = ProjectileBehavior::LadleRing;
     bullet.values[0] = to_binary64(divide(subtract(binary64(player_x),q(enemy.position.x),bits),c(80.0),bits));
     bullet.values[1] = fp::bits(-5.0);bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;bullet.counters[0] = enemy.parameters.counters[0];enemy.parameters.counters[0] = 1u-enemy.parameters.counters[0];
    }
@@ -34,7 +34,7 @@ inline void update_stage3_midboss_enemy(EnemyBehavior behavior,Enemy& enemy,Proj
  if(age<=39){enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(12.0),bits);return;}
  const auto ring=[&](std::uint32_t delay,double right,double left,std::int32_t group){
   const auto slot=spawn(1,group,{{200,100,0}},0,0);if(slot==-1)return;auto& b=pools.bullets[slot];
-  b.behavior = 40;b.position.x = enemy.position.x;b.position.y = enemy.position.y;b.counters[0] = delay-enemy.age;b.values[4] = enemy.parameters.counters[0]==1?fp::bits(right):fp::bits(left);
+  b.behavior = ProjectileBehavior::LadleWait;b.position.x = enemy.position.x;b.position.y = enemy.position.y;b.counters[0] = delay-enemy.age;b.values[4] = enemy.parameters.counters[0]==1?fp::bits(right):fp::bits(left);
   b.values[0] = to_binary64(multiply(trig::cosine(b.values[4]),c(12.0),bits));
   b.values[1] = to_binary64(multiply(trig::sine(b.values[4]),c(12.0),bits));
   b.values[2] = to_binary64(add(multiply(trig::cosine(b.values[4]),c(184.0),bits),q(enemy.position.x),bits));
@@ -42,7 +42,7 @@ inline void update_stage3_midboss_enemy(EnemyBehavior behavior,Enemy& enemy,Proj
   b.values[4] = to_binary64(add(binary64(b.values[4]),c(angle::pi),bits));
  };
  const auto aimed=[&](bool circle){
-  const auto slot=spawn(2,2,{{255,0,0}},2,1);if(slot==-1)return;auto& b=pools.bullets[slot];b.behavior = 41;
+  const auto slot=spawn(2,2,{{255,0,0}},2,1);if(slot==-1)return;auto& b=pools.bullets[slot];b.behavior = ProjectileBehavior::LadleRelease;
   if(!circle){b.position.x = to_binary64(add(integer(enemy.parameters.counters[0]*45u),q(enemy.position.x),bits));b.position.y = enemy.position.y;}
   else{
    const bool right=enemy.parameters.counters[0]==1;

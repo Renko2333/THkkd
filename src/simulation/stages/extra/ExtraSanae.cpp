@@ -110,7 +110,7 @@ void ExtraBoss::ascendedMaster() {
             projectiles, {1, 0, second ? Color{{0, 255, 127}} : Color{{255, 127, 0}}, 0, 255, 0, 41});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.behavior = 134;
+            b.behavior = ProjectileBehavior::HigherSelf;
             const auto offset = math.integer((stage.integers[0] - (second ? 195u : 60u)) * 20u);
             b.position.x =
                 math.store(second ? math.sub(math.sub(math.constant(384.0), math.load(stage.reals[4])), offset)
@@ -168,7 +168,7 @@ void ExtraBoss::rewind() {
         value = trig::sine(b.values[2]);
         b.velocity.y = math.store(math.mul(value, math.constant(4.8)));
         b.angle = b.values[2];
-        b.behavior = 143;
+        b.behavior = ProjectileBehavior::Rewind;
         b.clearProtected = 1;
     } else if (stage.integers[2] == 460) {
         effect(12, {{0, 255, 255}});
@@ -212,8 +212,9 @@ void ExtraBoss::rewind() {
             b.counters[0] = 0;
             b.counters[1] = 60;
             if (i == 0) b.clearProtected = 1;
-            b.behavior = 8u + (compare(math.load(b.velocity.x), math.constant(0.)) >= 0 ? 2u : 0u) +
-                         (compare(math.load(b.velocity.y), math.constant(0.)) >= 0 ? 1u : 0u);
+            b.behavior = directed(ProjectileBehavior::RampUpLeft,
+                                  (compare(math.load(b.velocity.x), math.constant(0.)) >= 0 ? 2u : 0u) +
+                                      (compare(math.load(b.velocity.y), math.constant(0.)) >= 0 ? 1u : 0u));
         }
         stage.reals[1] = math.store(math.add(math.load(stage.reals[1]), math.constant(0.251327412287184)));
     } else if (stage.integers[2] == 160) {
@@ -294,7 +295,7 @@ void ExtraBoss::layeredGravity() {
                 math.add(math.add(math.load(stage.reals[0]), math.load(b.values[2])), math.load(b.values[1]))));
             b.position.y =
                 math.store(math.add(math.mul(value, math.load(b.values[0])), math.load(enemy().position.y)));
-            b.behavior = 156;
+            b.behavior = ProjectileBehavior::GravityOrbit;
             b.clearProtected = 1;
         }
     };
@@ -346,7 +347,7 @@ void ExtraBoss::layeredGravity() {
             b.position.x = x;
             b.position.y = y;
             b.values[0] = layer == 0 ? fp::bits(-2.0943951023932) : layer == 1 ? 0 : fp::bits(2.0943951023932);
-            b.behavior = 157;
+            b.behavior = ProjectileBehavior::GravityDrift;
         }
     }
     if (signedFrame() >= 220) aim();
@@ -518,7 +519,7 @@ void ExtraBoss::spaceTimeWeapon() {
             projectiles.sounds.raise(40);
             b.counters[0] = 0;
             b.counters[1] = (i - 2000u) * 200u;
-            b.behavior = 171;
+            b.behavior = ProjectileBehavior::SpaceTimeWeapon;
         }
     }
     if (signedFrame() < 360) return;
@@ -638,7 +639,7 @@ void ExtraBoss::spaceTimeFinale() {
             auto& b = links[first];
             b.counters[0] = 0;
             b.position.y = fp::bits(-20.0);
-            b.behavior = 192;
+            b.behavior = ProjectileBehavior::SpaceTimeFinale;
             b.clearProtected = 1;
         }
         const auto second =
@@ -647,7 +648,7 @@ void ExtraBoss::spaceTimeFinale() {
             auto& b = links[second];
             b.counters[0] = 0;
             b.position.y = fp::bits(-20.0);
-            b.behavior = 192;
+            b.behavior = ProjectileBehavior::SpaceTimeFinale;
             b.clearProtected = 1;
         }
         const auto slot = allocate_projectile(projectiles, {9, 0, {{255, 0, 255}}, 2, 255, 0, 41});
@@ -655,7 +656,7 @@ void ExtraBoss::spaceTimeFinale() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = fp::bits(-999999.0);
             b.position.y = fp::bits(-20.0);
-            b.behavior = 193;
+            b.behavior = ProjectileBehavior::SpaceTimeFinalShard;
             b.clearProtected = 1;
             b.counters[0] = first;
             b.counters[1] = second;
@@ -808,7 +809,7 @@ void ExtraBoss::rainbow() {
         const auto slot = allocate_projectile(projectiles, {31, 1, color, 0, 255, 0, 41});
         if (slot == -1) continue;
         auto& b = links[static_cast<std::uint32_t>(slot)];
-        b.behavior = 181;
+        b.behavior = ProjectileBehavior::Rainbow;
         b.values[0] = 0;
         const auto sign = randomInteger(1) != 0;
         auto value = randomReal(100.0);
@@ -895,7 +896,7 @@ void ExtraBoss::present() {
             b.position.x = math.store(math.add(math.mul(value, math.load(b.values[2])), math.constant(192.0)));
             value = trig::sine(b.values[0]);
             b.position.y = math.store(math.add(math.mul(value, math.load(b.values[2])), math.constant(140.0)));
-            b.behavior = 187;
+            b.behavior = ProjectileBehavior::Present;
             b.clearProtected = 1;
         }
     };

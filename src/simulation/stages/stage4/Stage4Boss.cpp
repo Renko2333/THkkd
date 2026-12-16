@@ -86,7 +86,7 @@ struct Boss final : BossScript {
                 b.values[3] = fp::bits(-0.07);
                 b.position.x = fp::bits(easy ? 102.0 : 172.0);
                 b.position.y = b.values[2];
-                b.behavior = 55;
+                b.behavior = ProjectileBehavior::MirageSeed;
                 b.clearProtected = 1;
                 if (!easy) {
                     b.animationTicks = 0;
@@ -105,7 +105,7 @@ struct Boss final : BossScript {
                 b.values[3] = fp::bits(easy ? 0.07 : -0.07);
                 b.position.x = fp::bits(easy ? 282.0 : 212.0);
                 b.position.y = b.values[2];
-                b.behavior = 55;
+                b.behavior = ProjectileBehavior::MirageSeed;
                 b.clearProtected = 1;
                 if (!easy) {
                     b.animationTicks = 0;
@@ -173,7 +173,7 @@ struct Boss final : BossScript {
                     b.counters[1] = side;
                     b.position.x = fp::bits(side ? 102.0 : 282.0);
                     b.position.y = fp::bits(224.0);
-                    b.behavior = 57;
+                    b.behavior = ProjectileBehavior::SensoryEmitter;
                     b.clearProtected = 1;
                     b.animationTicks = 0;
                     b.animationFrame = 0;
@@ -216,7 +216,7 @@ struct Boss final : BossScript {
                     a = math.store(math.mul(math.integer(i), math.constant(angle::quarterPi)));
                     auto sine = trig::sine(a);
                     b.position.y = math.store(math.add(math.mul(sine, math.constant(48.0)), math.constant(224.0)));
-                    b.behavior = 58;
+                    b.behavior = ProjectileBehavior::SensorySpiral;
                     auto dx = math.store(math.sub(math.load(b.position.x), math.constant(192.0))),
                          dy = math.store(math.sub(math.load(b.position.y), math.constant(224.0)));
                     b.values[0] = math.store(trig::atan2(dy, dx));
@@ -304,7 +304,8 @@ struct Boss final : BossScript {
                     b.values[2] = b.values[0];
                     b.position.x = b.values[0];
                     b.position.y = b.values[1];
-                    b.behavior = signedWord(stage.difficulty) > 1 ? 61u : 59u;
+                    b.behavior = signedWord(stage.difficulty) > 1 ? ProjectileBehavior::DreamSealHard
+                                                                  : ProjectileBehavior::DreamSeal;
                     b.clearProtected = 1;
                     b.age = side ? static_cast<std::uint32_t>(signedWord(stage.integers[3]) / 2) + 186u : 94u;
                     b.animationTicks = 0;
@@ -368,7 +369,7 @@ struct Boss final : BossScript {
                         auto sine = trig::sine(b.values[0]);
                         b.position.y = math.store(
                             math.add(math.mul(sine, math.load(b.values[1])), math.load(world.player.position.y)));
-                        b.behavior = 25;
+                        b.behavior = ProjectileBehavior::Stationary;
                         b.clearProtected = 1;
                         b.age = signedQuotient(stage.integers[ring ? 7 : 6], stage.integers[count_slot] + 1u) * i;
                         b.animationTicks = 0;
@@ -443,7 +444,7 @@ struct Boss final : BossScript {
                 b.values[4] = fp::bits(0.1);
                 b.position.x = b.values[0];
                 b.position.y = b.values[1];
-                b.behavior = 25;
+                b.behavior = ProjectileBehavior::Stationary;
                 b.clearProtected = 1;
                 b.contactDisabled = 1;
                 b.animationTicks = 0;
@@ -458,7 +459,7 @@ struct Boss final : BossScript {
                     auto& b = links[static_cast<std::uint32_t>(slot)];
                     b.values[0] = fp::bits(192.0);
                     b.values[1] = fp::bits(120.0);
-                    b.behavior = 25;
+                    b.behavior = ProjectileBehavior::Stationary;
                     b.clearProtected = 1;
                     b.contactDisabled = 1;
                 }
@@ -525,7 +526,7 @@ struct Boss final : BossScript {
                         b.velocity.x = math.store(math.mul(cosine, math.constant(1.4)));
                         sine = trig::sine(angle);
                         b.velocity.y = math.store(math.mul(sine, math.constant(1.4)));
-                        b.behavior = 63;
+                        b.behavior = ProjectileBehavior::AstralProjection;
                     }
                 }
             }
@@ -562,7 +563,7 @@ struct Boss final : BossScript {
                     b.values[2] = fp::bits(2.7);
                     b.position.x = fp::bits(192.0);
                     b.position.y = fp::bits(9000.0);
-                    b.behavior = 64;
+                    b.behavior = ProjectileBehavior::PhantomMirror;
                     b.clearProtected = 1;
                     b.animationTicks = 0;
                     b.animationFrame = 0;
@@ -580,7 +581,7 @@ struct Boss final : BossScript {
                     b.values[2] = fp::bits(-2.7);
                     b.position.x = fp::bits(192.0);
                     b.position.y = fp::bits(9000.0);
-                    b.behavior = 64;
+                    b.behavior = ProjectileBehavior::PhantomMirror;
                     b.clearProtected = 1;
                     b.animationTicks = 0;
                     b.animationFrame = 0;
@@ -598,7 +599,7 @@ struct Boss final : BossScript {
                     b.position.x = math.store(math.integer(side ? (stage.difficulty == 2 ? 302u : 332u)
                                                                 : (stage.difficulty == 2 ? 82u : 52u)));
                     b.position.y = fp::bits(9000.0);
-                    b.behavior = 64;
+                    b.behavior = ProjectileBehavior::PhantomMirror;
                     b.clearProtected = 1;
                     b.animationTicks = 0;
                     b.animationFrame = 0;

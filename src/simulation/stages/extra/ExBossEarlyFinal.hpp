@@ -17,14 +17,14 @@
 #include "simulation/effects/EffectUpdate.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
+inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossAttack& phase,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
 
 
  const auto c=[](double a){return a;};
  const auto enemy=[&]()->Enemy&{return enemies.slot(phase.enemyIndex);};
  auto& b=pool.bullets[index];
- if(behavior==140){
+ if(behavior == ProjectileBehavior::AkashicRecord){
   if(signedWord(b.age)<=120){b.position.x = easeToward(b.position.x,fp::bits(-20.0),fp::bits(40.0),m.precision);b.position.y = easeToward(b.position.y,fp::bits(50.0),fp::bits(40.0),m.precision);return;}
   if(signedWord(b.age)<=200){b.position.x = easeToward(b.position.x,fp::bits(-20.0),fp::bits(20.0),m.precision);b.position.y = easeToward(b.position.y,fp::bits(224.0),fp::bits(20.0),m.precision);
    if(b.age==160){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sounds,{12,color,x,y});}
@@ -33,7 +33,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
   enemy().position.x = m.store(m.sub(m.load(enemy().position.x),m.constant(0.0578)));enemy().position.y = m.store(m.add(m.load(enemy().position.y),m.constant(0.0228)));
   b.angle = m.store(m.add(m.load(b.angle),m.load(p.reals[0])));
   const auto ring=[&](std::uint64_t radius,bool red){for(std::uint32_t j=0;j<6;++j){const auto slot=allocate_projectile(pool,{10,0,{{red?255u:0u,red?0u:255u,red?0u:255u}},0,255,0,41});if(slot==-1)continue;
-   auto& target=pool.bullets[slot];target.behavior = 141;target.values[0] = radius;
+   auto& target=pool.bullets[slot];target.behavior = ProjectileBehavior::AkashicOrbit;target.values[0] = radius;
    auto angle=m.sub(m.constant(-angle::halfPi),m.mul(m.integer(j),m.add(m.mul(m.sub(m.constant(211600.0),m.mul(m.load(radius),m.load(radius))),m.constant(3e-07)),m.constant(0.01))));target.values[1] = m.store(angle);
    auto trig=trig::cosine(target.values[1]);target.position.x = m.store(m.add(m.mul(trig,m.load(target.values[0])),m.constant(-20.0)));
    trig=trig::sine(target.values[1]);target.position.y = m.store(m.add(m.mul(trig,m.load(target.values[0])),m.constant(224.0)));target.angle = m.store(m.add(m.load(target.values[1]),m.constant(angle::halfPi)));
@@ -41,8 +41,8 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
   if(!signedRemainder(b.age,6)){const auto radius=m.store(m.add(random.real_number(fp::bits(380.0),precision),m.constant(80.0)));ring(radius,false);}
   if(!signedRemainder(b.age,36)){const auto dx=m.sub(m.load(player.position.x),m.constant(-20.0)),dy=m.sub(m.load(player.position.y),m.constant(224.0));auto radius=m.store(finite_square_root(m.store(m.add(m.mul(dx,dx),m.mul(dy,dy))),m.precision));if(fp::real(radius)<c(80.0))radius=m.store(m.add(random.real_number(fp::bits(380.0),precision),m.constant(80.0)));ring(radius,true);}return;
  }
- if(behavior==141){auto trig=trig::cosine(b.values[1]);b.position.x = m.store(m.add(m.mul(trig,m.load(b.values[0])),m.constant(-20.0)));trig=trig::sine(b.values[1]);b.position.y = m.store(m.add(m.mul(trig,m.load(b.values[0])),m.constant(224.0)));b.angle = m.store(m.add(m.load(b.values[1]),m.constant(angle::halfPi)));b.values[1] = m.store(m.add(m.load(b.values[1]),m.load(p.reals[0])));if(fp::real(b.values[1])>c(angle::halfPi))b.state = 0;return;}
- if(behavior==142){
+ if(behavior == ProjectileBehavior::AkashicOrbit){auto trig=trig::cosine(b.values[1]);b.position.x = m.store(m.add(m.mul(trig,m.load(b.values[0])),m.constant(-20.0)));trig=trig::sine(b.values[1]);b.position.y = m.store(m.add(m.mul(trig,m.load(b.values[0])),m.constant(224.0)));b.angle = m.store(m.add(m.load(b.values[1]),m.constant(angle::halfPi)));b.values[1] = m.store(m.add(m.load(b.values[1]),m.load(p.reals[0])));if(fp::real(b.values[1])>c(angle::halfPi))b.state = 0;return;}
+ if(behavior == ProjectileBehavior::BroomStar){
   const auto ellipse=[&](){auto trig=trig::cosine(b.values[0]);auto a=m.store(m.mul(trig,m.load(p.reals[0])));trig=trig::cosine(p.reals[2]);auto left=m.store(m.mul(trig,m.load(a)));trig=trig::sine(b.values[0]);a=m.store(m.mul(trig,m.load(p.reals[1])));trig=trig::sine(p.reals[2]);b.position.x = m.store(m.add(m.sub(m.load(left),m.mul(trig,m.load(a))),m.load(p.reals[3])));
    trig=trig::cosine(b.values[0]);a=m.store(m.mul(trig,m.load(p.reals[0])));trig=trig::sine(p.reals[2]);left=m.store(m.mul(trig,m.load(a)));trig=trig::sine(b.values[0]);a=m.store(m.mul(trig,m.load(p.reals[1])));trig=trig::cosine(p.reals[2]);b.position.y = m.store(m.add(m.add(m.mul(trig,m.load(a)),m.load(left)),m.load(p.reals[4])));};
   if(signedWord(b.age)<=200){ellipse();b.values[0] = m.store(m.add(m.load(b.values[0]),m.load(b.values[1])));const auto dx=m.store(m.sub(m.load(b.position.x),m.load(enemy().position.x))),dy=m.store(m.sub(m.load(b.position.y),m.load(enemy().position.y)));const auto angle=m.store(trig::atan2(dy,dx));
@@ -55,11 +55,11 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
   if(b.age==201){ellipse();const auto dx=m.store(m.sub(m.load(b.position.x),m.load(b.values[2]))),dy=m.store(m.sub(m.load(b.position.y),m.load(b.values[3])));const auto angle=m.store(trig::atan2(dy,dx));auto trig=trig::cosine(angle);b.values[4] = m.store(m.mul(trig,m.constant(7.0)));trig=trig::sine(angle);b.values[5] = m.store(m.mul(trig,m.constant(7.0)));}
   b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.values[4])));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.values[5])));if(fp::real(b.position.x)<c(-100.0)||fp::real(b.position.y)<c(-100.0)||fp::real(b.position.x)>c(484.0)||fp::real(b.position.y)>c(548.0))b.state = 0;return;
  }
- if(behavior==143||behavior==145){
-  if(signedWord(b.age)>=signedWord(b.counters[1])){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));if(behavior==143){if(fp::real(b.position.y)>=c(428.0)){b.behavior = 144;if(!shake.active)set_effect_screen_shake(shake,4,8);}}else if(fp::real(b.position.y)<c(-30.0))b.state = 0;}
+ if(behavior == ProjectileBehavior::Rewind||behavior == ProjectileBehavior::RewindFragment){
+  if(signedWord(b.age)>=signedWord(b.counters[1])){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));if(behavior == ProjectileBehavior::Rewind){if(fp::real(b.position.y)>=c(428.0)){b.behavior = ProjectileBehavior::RewindBurst;if(!shake.active)set_effect_screen_shake(shake,4,8);}}else if(fp::real(b.position.y)<c(-30.0))b.state = 0;}
   else if(signedWord(b.age)>=signedWord(b.counters[0])){const auto scale=m.store(m.div(m.integer(b.age-b.counters[0]),m.integer(b.counters[1]-b.counters[0])));b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.load(scale)),m.load(b.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.load(scale)),m.load(b.position.y)));}return;
  }
- if(behavior==144){
+ if(behavior == ProjectileBehavior::RewindBurst){
   if(b.color[0]==255){for(std::uint32_t j=0;j<3000;++j){auto& other=pool.bullets[j];if(other.state!=1||other.kind!=9)continue;const auto dx=m.store(m.sub(m.load(other.position.x),m.load(b.position.x))),dy=m.store(m.sub(m.load(other.position.y),m.load(b.position.y)));const auto distance=finite_square_root(m.store(m.add(m.mul(m.load(dx),m.load(dx)),m.mul(m.load(dy),m.load(dy)))),m.precision);if(compare(distance,m.constant(80.0))<=0)b.color[0] = 254;}
    if((fp::real(b.position.x)<c(-90.0)||fp::real(b.position.x)>c(474.0))&&signedWord(b.age)>=600)b.state = 0;return;
   }
@@ -68,7 +68,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
    const auto angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));const auto radius=m.store(m.add(m.mul(random.real_number(fp::bits(200.0),precision),m.constant(0.1)),m.constant(40.0)));
    auto trig=trig::cosine(angle);target.position.x = m.store(m.add(m.mul(trig,m.load(radius)),m.load(b.position.x)));trig=trig::sine(angle);target.position.y = m.store(m.add(m.mul(trig,m.load(radius)),m.load(b.position.y)));
    auto velocity=b.velocity.x^fp::signMask;auto number=random.real_number(fp::bits(400.0),precision);target.velocity.x = m.store(m.mul(m.add(m.mul(number,m.constant(0.0012)),m.constant(0.2)),m.load(velocity)));
-   velocity=b.velocity.y^fp::signMask;number=random.real_number(fp::bits(400.0),precision);target.velocity.y = m.store(m.mul(m.add(m.mul(number,m.constant(0.0012)),m.constant(0.2)),m.load(velocity)));target.angle = b.angle;target.behavior = 145;
+   velocity=b.velocity.y^fp::signMask;number=random.real_number(fp::bits(400.0),precision);target.velocity.y = m.store(m.mul(m.add(m.mul(number,m.constant(0.0012)),m.constant(0.2)),m.load(velocity)));target.angle = b.angle;target.behavior = ProjectileBehavior::RewindFragment;
   }
   pool.bullets[index].clear(BulletClear::All);return;
  }

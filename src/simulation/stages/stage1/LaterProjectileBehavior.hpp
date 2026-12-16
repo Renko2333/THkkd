@@ -7,15 +7,15 @@
 #include "simulation/math/FiniteDivide.hpp"
 
 namespace kaikeidou {
-inline void update_later_projectile_motion(Projectile& projectile, std::uint32_t behavior, unsigned precision) {
+inline void update_later_projectile_motion(Projectile& projectile, ProjectileBehavior behavior, unsigned precision) {
     using namespace binary_float;
-    if (behavior != 15 && behavior != 16) THKKD_THROW((std::out_of_range("Later projectile behavior outside15..16")));
+    if (behavior != ProjectileBehavior::CurvingShot && behavior != ProjectileBehavior::SineShot) THKKD_THROW((std::out_of_range("Later projectile behavior outside15..16")));
     const auto raw_age = projectile.age;
     const auto age = raw_age >> 31 ? std::int64_t(raw_age) - 0x100000000ll : raw_age;
-    if (behavior == 15 && age >= 30 && age <= 45)
+    if (behavior == ProjectileBehavior::CurvingShot && age >= 30 && age <= 45)
         projectile.angle = to_binary64(add(binary64(projectile.angle), binary64(projectile.values[0]), precision));
     if (age >= 0) {
-        if (behavior == 16) {
+        if (behavior == ProjectileBehavior::SineShot) {
             const auto wave = multiply(trig::sine(projectile.values[0]), binary64(fp::bits(0.3)), precision);
             const auto scaled = divide(multiply(wave, binary64(projectile.speed), precision), binary64(fp::bits(3.5)), precision);
             projectile.angle = to_binary64(add(scaled, binary64(projectile.values[1]), precision));

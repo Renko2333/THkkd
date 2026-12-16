@@ -14,6 +14,6 @@ inline void Engine::enemy142(){
  case 105:if(signedRemainder(b.age,150)!=0)return;kind=2;limit=16;blend=2;color={{255,0,255}};break;
  default:return;
  }
- const auto slot=allocate(kind,0,color,blend,1);if(slot==-1)return;auto& child=bullet(static_cast<std::uint32_t>(slot));child.position.x = b.position.x;child.position.y = b.position.y;child.behavior = 202;child.counters[0] = limit;
+ const auto slot=allocate(kind,0,color,blend,1);if(slot==-1)return;auto& child=bullet(static_cast<std::uint32_t>(slot));child.position.x = b.position.x;child.position.y = b.position.y;child.behavior = ProjectileBehavior::TimedShard;child.counters[0] = limit;
 }
 }

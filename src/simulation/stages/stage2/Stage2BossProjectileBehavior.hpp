@@ -21,7 +21,7 @@ inline void orbit_step(Projectile& p,unsigned bits){
     const auto dx=to_binary64(subtract(binary64(x),binary64(p.position.x),bits)),dy=to_binary64(subtract(binary64(y),binary64(p.position.y),bits));p.angle = to_binary64(trig::atan2(dy,dx));
 }
 }
-inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
+inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,
     const StageState& parameters,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& p=pool.bullets[index];
     const auto c=[](double a){return binary64(fp::bits(a));};
@@ -33,7 +33,7 @@ inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t in
     const auto cull=[&](){const auto x=fp::real(p.position.x),y=fp::real(p.position.y);if(x< -64.||y< -64.||x>448.||y>512.)p.state = 0;};
     const auto age=signedWord(p.age);
     switch(behavior){
-    case 29:{
+    case ProjectileBehavior::Ammonite:{
         if(age<0)return;
         if(age<=50){bend();p.values[1] = to_binary64(subtract(binary64(p.values[1]),binary64(p.values[2]),bits));move();}
         else if(age<=signedWord(80u-p.counters[0])){
@@ -44,13 +44,13 @@ inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t in
             }
         }else move();cull();return;
     }
-    case 30:{
+    case ProjectileBehavior::SpiralPulse:{
         if(age<0)return;const auto remainder=static_cast<std::uint32_t>(age%100);const bool first=remainder<=49;
         auto time=integer(remainder);if(!first)time=subtract(time,c(50.0),bits);
         const auto speed=to_binary64(add(divide(binary64(p.speed),subtract(c(10.0),multiply(time,binary64(parameters.reals[2]),bits),bits),bits),multiply(integer(p.age),c(0.03),bits),bits));
         bend();p.values[1] = to_binary64(first?add(binary64(p.values[1]),binary64(p.values[2]),bits):subtract(binary64(p.values[1]),binary64(p.values[2]),bits));move(0.0,speed,true);cull();return;
     }
-    case 31:{
+    case ProjectileBehavior::WhirlpoolX:{
         if(age<0)return;auto value=trig::cosine(p.values[0]);p.position.x = to_binary64(add(multiply(value,binary64(p.values[2]),bits),binary64(p.values[5]),bits));value=trig::sine(p.values[0]);p.position.y = to_binary64(add(multiply(value,binary64(p.values[2]),bits),binary64(p.values[6]),bits));
         p.values[0] = to_binary64(add(add(binary64(p.values[4]),binary64(p.values[1]),bits),binary64(p.values[0]),bits));
         if(signedWord(p.age)<=120)p.values[2] = to_binary64(add(binary64(p.values[2]),binary64(p.values[3]),bits));
@@ -58,29 +58,29 @@ inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t in
         else{p.values[1] = to_binary64(multiply(binary64(p.values[1]),c(0.96),bits));p.values[2] = to_binary64(add(binary64(p.values[2]),binary64(p.values[3]),bits));}
         if(fp::real(p.values[2])< -400.)p.state = 0;return;
     }
-    case 32:{
+    case ProjectileBehavior::WhirlpoolY:{
         if(age<0)return;auto value=trig::sine(p.values[0]);const auto x=to_binary64(add(multiply(value,c(150.0),bits),binary64(p.values[2]),bits));
         if(fp::real(x)< -13.)p.position.x = to_binary64(add(add(binary64(x),c(384.0),bits),c(26.0),bits));
         else if(fp::real(x)>397.)p.position.x = to_binary64(subtract(subtract(binary64(x),c(384.0),bits),c(26.0),bits));else p.position.x = x;
         p.values[0] = to_binary64(add(binary64(p.values[0]),binary64(p.values[1]),bits));if(fp::real(p.values[1])<=0.0132)p.values[1] = to_binary64(add(binary64(p.values[1]),c(0.005),bits));return;
     }
-    case 33:{
+    case ProjectileBehavior::BubbleSeed:{
         if(p.counters[0]<=1){const auto first=p.counters[0]==0;auto value=trig::sine(p.values[0]);p.position.x = to_binary64(add(multiply(value,c(190.0),bits),c(192.0),bits));p.values[0] = to_binary64(add(binary64(p.values[0]),binary64(p.values[4]),bits));p.position.y = to_binary64(add(binary64(p.position.y),binary64(p.values[1]),bits));
             if(first){if(fp::real(p.position.y)<16.)p.counters[0] = 1;}
             else if(fp::real(p.values[1])<=fp::real(p.values[3])){p.values[1] = to_binary64(add(binary64(p.values[1]),c(0.015),bits));p.values[4] = to_binary64(multiply(binary64(p.values[4]),c(0.95),bits));}
             else{p.counters[0] = 2;final_projectile_recolor(pool,index,0,255,255);}
         }else{p.position.x = to_binary64(add(binary64(p.position.x),binary64(p.values[2]),bits));p.position.y = to_binary64(add(binary64(p.position.y),binary64(p.values[1]),bits));if(fp::real(p.position.y)>456.)p.state = 0;}return;
     }
-    case 34:{
+    case ProjectileBehavior::BubbleOrbit:{
         auto value=trig::cosine(p.values[0]);p.position.x = to_binary64(add(multiply(value,binary64(p.values[1]),bits),c(192.0),bits));value=trig::sine(p.values[0]);p.position.y = to_binary64(add(multiply(value,binary64(p.values[1]),bits),c(224.0),bits));
         p.values[0] = to_binary64(subtract(binary64(p.values[0]),binary64(parameters.reals[0]),bits));if(fp::real(p.values[1])<=320.)p.values[1] = to_binary64(add(binary64(p.values[1]),c(1.0),bits));
         if(signedRemainder(p.age,parameters.integers[0]))return;
         for(std::uint32_t i=0;i<=4;++i){const auto slot=allocate_projectile(pool,{11,0,{{0,96,255}},2,255,1,41});if(slot==-1)continue;auto& child=pool.bullets[slot];
-            child.behavior = 35;child.age = 0u-i*2u;child.values[0] = p.values[0];child.values[1] = p.values[1];child.values[2] = fp::bits(0.0026);child.values[3] = parameters.reals[1];stage2_boss_dependencies_detail::orbit_step(child,bits);
+            child.behavior = ProjectileBehavior::BubbleBurst;child.age = 0u-i*2u;child.values[0] = p.values[0];child.values[1] = p.values[1];child.values[2] = fp::bits(0.0026);child.values[3] = parameters.reals[1];stage2_boss_dependencies_detail::orbit_step(child,bits);
         }return;
     }
-    case 35:{if(age<0)return;stage2_boss_dependencies_detail::orbit_step(p,bits);if(fp::real(p.values[1])<=0.)pool.bullets[index].clear(BulletClear::RespectProtection);return;}
-    case 36:{
+    case ProjectileBehavior::BubbleBurst:{if(age<0)return;stage2_boss_dependencies_detail::orbit_step(p,bits);if(fp::real(p.values[1])<=0.)pool.bullets[index].clear(BulletClear::RespectProtection);return;}
+    case ProjectileBehavior::NarutoWhirlpool:{
         if(age<0)return;
         if(age>=signedWord(p.counters[0]+80u)){
             if(p.age==p.counters[0]+80u){p.kind = 9;const auto dx=to_binary64(subtract(binary64(p.position.x),c(192.0),bits)),dy=to_binary64(subtract(binary64(p.position.y),c(224.0),bits));p.angle = to_binary64(trig::atan2(dy,dx));p.speed = fp::bits(0.1);p.values[3] = to_binary64(subtract(c(0.02),multiply(integer(p.counters[0]),c(0.001),bits),bits));}

@@ -10,11 +10,11 @@
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
 namespace kaikeidou {
-inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const PlayerState& player,StageState& p,EffectShake& shake,Random& random,RandomPrecision precision){
+inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,const PlayerState& player,StageState& p,EffectShake& shake,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& b=pool.bullets[index];
 
-    if(behavior==109||behavior==111){
+    if(behavior == ProjectileBehavior::HighTide||behavior == ProjectileBehavior::LowTide){
         const bool left=b.counters[0]!=0;
         const auto wall=left?20.0:364.0;
         const auto comparison=compare(m.constant(wall),m.load(b.position.x));
@@ -26,12 +26,12 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
         }
         b.position.x = fp::bits(wall);b.counters[0] = left?0u:1u;
         const auto dx=m.store(m.sub(m.constant(left?364.0:20.0),m.load(b.position.x)));
-        const auto destination=random.real_number(fp::bits(behavior==109?1200.0:1400.0),precision);
+        const auto destination=random.real_number(fp::bits(behavior == ProjectileBehavior::HighTide?1200.0:1400.0),precision);
         const auto dy=m.store(m.sub(m.add(m.mul(destination,m.constant(0.1)),m.constant(-20.0)),m.load(b.position.y)));
         const auto angle=trig::atan2(dy,dx);b.values[0] = m.store(angle);b.speed = 0;
-        if(behavior==109)b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(0.016)));
+        if(behavior == ProjectileBehavior::HighTide)b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(0.016)));
         else if(compare(m.constant(2.3),m.load(b.values[1]))>0)b.values[1] = m.store(m.add(m.load(b.values[1]),m.constant(0.2)));
-        for(unsigned i=0;i<(behavior==109?26u:32u);++i){
+        for(unsigned i=0;i<(behavior == ProjectileBehavior::HighTide?26u:32u);++i){
             const auto red=random.integer_bits(100,precision,true);
             const auto blue=red+random.integer_bits(35,precision,true)+120u;
             const auto green=red+random.integer_bits(90,precision,true)+30u;
@@ -44,7 +44,7 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
             const auto speed=m.store(m.add(m.mul(random.real_number(fp::bits(150.0),precision),m.constant(0.01)),m.constant(1.)));
             const auto xcos=trig::cosine(direction1);spawned.position.x = m.store(m.add(m.mul(xcos,m.load(radius)),m.load(b.position.x)));
             const auto ysin=trig::sine(direction1);spawned.position.y = m.store(m.add(m.mul(ysin,m.load(radius)),m.load(b.position.y)));
-            spawned.behavior = 110;spawned.speed = 0;
+            spawned.behavior = ProjectileBehavior::HighTideFragment;spawned.speed = 0;
             const auto vx=trig::cosine(direction2);spawned.values[0] = m.store(m.mul(vx,m.load(speed)));
             const auto vy=trig::sine(direction2);spawned.values[1] = m.store(m.sub(m.mul(vy,m.load(speed)),m.constant(2.2)));
             spawned.values[2] = m.store(m.add(m.mul(random.real_number(fp::bits(100.0),precision),m.constant(0.001)),m.constant(0.1)));
@@ -54,14 +54,14 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
         if(shake.active==0)set_effect_screen_shake(shake,6,12);
         return;
     }
-    if(behavior==110){
+    if(behavior == ProjectileBehavior::HighTideFragment){
         b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.values[0])));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.values[1])));
         b.values[1] = m.store(m.add(m.load(b.values[1]),m.load(b.values[2])));b.values[2] = m.store(m.mul(m.load(b.values[2]),m.load(b.values[3])));
         if(compare(m.load(p.reals[0]),m.load(b.position.y))<0&&compare(m.load(b.values[4]),m.load(b.values[1]))<0){b.values[0] = m.store(m.mul(m.load(b.values[0]),m.constant(0.92)));b.values[1] = m.store(m.mul(m.load(b.values[1]),m.constant(0.92)));}
         if(compare(m.constant(-8.0),m.load(b.position.x))>0||compare(m.constant(392.0),m.load(b.position.x))<0||compare(m.constant(456.0),m.load(b.position.y))<0)b.state = 0;
         return;
     }
-    if(behavior==112){
+    if(behavior == ProjectileBehavior::SaltMill){
         const auto dx=m.store(m.sub(m.load(player.position.x),m.load(b.position.x)));
         const auto dy=m.store(m.sub(m.load(player.position.y),m.load(b.position.y)));
         const auto angle=m.store(trig::atan2(dy,dx));

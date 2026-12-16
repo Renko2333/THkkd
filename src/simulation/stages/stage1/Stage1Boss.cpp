@@ -73,7 +73,7 @@ struct Boss final : BossScript {
             bullet.counters[0] = group;
             if (second && group == 2) bullet.values[2] = stage.reals[0];
             bullet.age = static_cast<std::uint32_t>(remainder > 7 ? remainder - 14 : remainder);
-            bullet.behavior = 17;
+            bullet.behavior = ProjectileBehavior::TanukiWave;
         }
     }
 
@@ -163,7 +163,7 @@ struct Boss final : BossScript {
                     bullet.position.x = stage.reals[i];
                     bullet.position.y = fp::bits(4.0);
                     bullet.velocity.y = stage.reals[4];
-                    bullet.behavior = 18;
+                    bullet.behavior = ProjectileBehavior::MudDrop;
                 }
             }
             const auto cycle = signedWord(stage.frame - 138) % signedWord(pick({{350, 300, 228, 210, 0, 0}}));
@@ -288,7 +288,7 @@ struct Boss final : BossScript {
                     bullet.position.y =
                         to_binary64(multiply(integer(stage.frame - first - 40), math.constant(3.4), battleBits));
                     bullet.clearProtected = 1;
-                    bullet.behavior = 160;
+                    bullet.behavior = ProjectileBehavior::TanukiBurst;
                 }
             };
             easy(130, false);
@@ -321,7 +321,7 @@ struct Boss final : BossScript {
                     a.position.y = to_binary64(integer(i * 34));
                     a.velocity.x = rankedBits({{fp::bits(1.3), fp::bits(1.5), fp::bits(2.5), fp::bits(2.5), 0, 0}});
                     a.clearProtected = 1;
-                    a.behavior = 25;
+                    a.behavior = ProjectileBehavior::Stationary;
                     b.position.x = fp::bits(416.0);
                     b.position.y = a.position.y;
                     b.velocity.x =
@@ -333,7 +333,7 @@ struct Boss final : BossScript {
                     b.values[1] = 0;
                     b.values[2] = to_binary64(integer(pick({{180, 190, 210, 210, 0, 0}})));
                     b.values[3] = fp::bits(0.2);
-                    b.behavior = 21;
+                    b.behavior = ProjectileBehavior::TanukiLink;
                 }
             }
         } else {
@@ -361,7 +361,7 @@ struct Boss final : BossScript {
                 b.velocity.y = to_binary64(
                     multiply(multiply(scale, binary64(sine), battleBits), math.constant(0.01), battleBits));
                 b.angle = to_binary64(trig::atan2(b.velocity.y, b.velocity.x));
-                b.behavior = second ? 162u : 161u;
+                b.behavior = second ? ProjectileBehavior::TanukiReverse : ProjectileBehavior::TanukiAimed;
             };
             if (stage.frame == 130) effect(10, enemy().position.x, enemy().position.y);
             if (signedFrame() > 169 && signedFrame() % 4 == 0) orbit(false);

@@ -166,7 +166,8 @@ struct Waves final : StageScript {
                                     math.mul(math.integer(i), math.load(stage.reals[0])), math.load(shift)));
                             }
                             bullet.values[0] = stage.reals[2] ^ (reverse ? fp::signMask : 0ull);
-                            bullet.behavior = horizontal ? 23u : 22u;
+                            bullet.behavior = horizontal ? ProjectileBehavior::WhirlpoolHorizontal
+                                                         : ProjectileBehavior::WhirlpoolVertical;
                         }
                     };
                     shoot(false, negative, offset);

@@ -11,10 +11,10 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Random.hpp"
 namespace kaikeidou {
-inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
+inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_t index,ProjectileBehavior behavior,
     const PlayerState& player,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
-    if(behavior==189){
+    if(behavior == ProjectileBehavior::DialogueMarker){
         if(b.counters[1]==0){
             b.position.x = easeToward(b.position.x,b.values[0],fp::bits(20.0),m.precision);
             b.position.y = easeToward(b.position.y,b.values[1],fp::bits(20.0),m.precision);return;
@@ -37,7 +37,7 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
         }
         return;
     }
-    if(behavior==191){
+    if(behavior == ProjectileBehavior::SpaceTimeFragment){
         const auto prior=b.counters[0],limit=b.counters[1];b.counters[0] = prior+1u;
         if(prior==limit){
             b.counters[0] = 0;const auto next=random.integer_bits(60,precision,true);b.counters[1] = next+180u;
@@ -57,7 +57,7 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
             if(slot!=-1){
                 auto& child=pool.bullets[static_cast<std::uint32_t>(slot)];
                 child.position.x = b.position.x;child.position.y = b.position.y;child.values[0] = angle;
-                child.values[1] = fp::bits(1.3);child.values[2] = m.store(m.mul(m.integer(b.counters[2]),m.constant(0.024)));child.behavior = 190;
+                child.values[1] = fp::bits(1.3);child.values[2] = m.store(m.mul(m.integer(b.counters[2]),m.constant(0.024)));child.behavior = ProjectileBehavior::SpaceTimeLink;
             }
             angle=m.store(m.add(m.load(angle),m.constant(0.392699081698725)));b.counters[2] = 0u-b.counters[2];
         }

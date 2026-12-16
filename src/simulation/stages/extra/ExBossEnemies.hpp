@@ -57,7 +57,7 @@ inline void update_ex_boss_enemy(EnemyBehavior behavior,std::uint32_t index,Enem
                 auto& b=pool.bullets[static_cast<std::uint32_t>(slot)];
                 b.position.x = e.position.x;b.position.y = e.position.y;b.values[0] = angle;
                 b.values[1] = fp::bits(early?2.1:3.5);
-                b.values[2] = m.store(m.mul(m.integer(e.parameters.counters[2]),m.constant(0.024)));b.behavior = 190;
+                b.values[2] = m.store(m.mul(m.integer(e.parameters.counters[2]),m.constant(0.024)));b.behavior = ProjectileBehavior::SpaceTimeLink;
                 if(early&&e.parameters.counters[0]==1)pool.bullets[slot].color={0,0,255};
                 else if(early&&e.parameters.counters[0]==2)pool.bullets[slot].color={0,255,0};
             }

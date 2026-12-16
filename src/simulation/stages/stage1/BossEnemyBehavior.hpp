@@ -50,7 +50,7 @@ inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_
         for(std::uint32_t i=0;signedWord(i)<=signedWord(parameters.integers[sixteenth?0:4]);++i){
             const auto slot=allocate_projectile(projectiles,{10,0,{{0,255,10}},0,255,1,41});
             if(slot==-1)continue;
-            auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.behavior = 12;
+            auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];bullet.behavior = ProjectileBehavior::GambleCharge;
             bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;
             Number offset;
             if(sixteenth){const auto value=signedWord(i*360u)/signedWord(parameters.integers[0]+1u);offset=integer(static_cast<std::uint32_t>(value));}

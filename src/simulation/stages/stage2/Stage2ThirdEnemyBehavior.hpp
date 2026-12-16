@@ -70,7 +70,7 @@ inline void update_stage2_third_enemy(EnemyBehavior behavior,Enemy& enemy,Projec
             bullet.position.x = to_binary64(add(multiply(trig::cosine(enemy.parameters.values[1]),c(96.0),bits),binary64(enemy.position.x),bits));
             const auto y=to_binary64(subtract(binary64(enemy.position.y),c(96.0),bits));bullet.position.y = to_binary64(add(multiply(trig::sine(enemy.parameters.values[1]),c(96.0),bits),binary64(y),bits));
         }else{bullet.position.x = enemy.position.x;bullet.position.y = enemy.position.y;}
-        bullet.age = 0;bullet.behavior = behavior==EnemyBehavior::AimedEntrance?26u:behavior==EnemyBehavior::SpiralEntrance?27u:28u;
+        bullet.age = 0;bullet.behavior = behavior==EnemyBehavior::AimedEntrance?ProjectileBehavior::AimedTurn:behavior==EnemyBehavior::SpiralEntrance?ProjectileBehavior::SpiralTurn:ProjectileBehavior::WideTurn;
         if(behavior == EnemyBehavior::AimedEntrance){bullet.values[0] = enemy.parameters.values[1];bullet.values[1] = enemy.parameters.values[2];}
         const auto direction=to_binary64(add(multiply(divide(c(angle::twoPi),integer(n),bits),integer(i),bits),binary64(angle),bits));bullet.values[behavior == EnemyBehavior::AimedEntrance ? 2 : 0] = direction;
         if(behavior == EnemyBehavior::AimedEntrance)bullet.values[3] = enemy.parameters.values[3];else bullet.values[1] = enemy.parameters.values[behavior == EnemyBehavior::SpiralEntrance ? 2 : 1];

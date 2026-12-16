@@ -213,7 +213,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                 bullet.position.y = to_binary64(first ? subtract(r(enemy.position.y), value, bits)
                                                       : add(value, r(enemy.position.y), bits));
                 bullet.age = enemy.age - (easy ? 32u : 42u);
-                bullet.behavior = 31;
+                bullet.behavior = ProjectileBehavior::WhirlpoolX;
                 bullet.values[5] = enemy.position.x;
                 bullet.values[6] = enemy.position.y;
                 bullet.values[0] = first ? to_binary64(add(r(enemy.parameters.values[0]), c(angle::pi), bits))
@@ -275,7 +275,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
                                 allocate_projectile(projectiles, {1, 1, {{255, 128, 0}}, 0, 255, 1, 41});
                             if (slot == -1) continue;
                             auto& bullet = projectiles.bullets[slot];
-                            bullet.behavior = 32;
+                            bullet.behavior = ProjectileBehavior::WhirlpoolY;
                             bullet.values[0] = 0;
                             bullet.values[1] = 0;
                             const auto value = multiply(integer(i), c(31.2), bits);
@@ -338,7 +338,7 @@ inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, Proje
              0, 255, 1, 41});
         if (slot == -1) return;
         auto& bullet = projectiles.bullets[slot];
-        bullet.behavior = 33;
+        bullet.behavior = ProjectileBehavior::BubbleSeed;
         bullet.counters[0] = 0;
         bullet.values[0] = to_binary64(multiply(r(enemy.parameters.values[0]), c(4.0), bits));
         bullet.values[1] = fp::bits(second ? -0.97 : -0.72);

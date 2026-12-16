@@ -41,7 +41,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.sub(m.constant(-8.0), m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05))));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 76u;
+        b.behavior = ProjectileBehavior::WaterDanceHorizontal;
         b.values[0] = fp::bits(1.9);
         b.values[1] = fp::bits(0.2);
         b.clearProtected = 1u;
@@ -50,7 +50,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.add(m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05)), m.constant(392.0)));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 76u;
+        b.behavior = ProjectileBehavior::WaterDanceHorizontal;
         b.values[0] = fp::bits(-1.9);
         b.values[1] = fp::bits(0.2);
         b.clearProtected = 1u;
@@ -59,7 +59,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.sub(m.constant(-8.0), m.mul(random.real_number(fp::bits(80.0), precision), m.constant(0.05))));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 77u;
+        b.behavior = ProjectileBehavior::WaterDanceStream;
         b.values[0] = fp::bits(8.4);
         b.values[1] = fp::bits(0.2);
         b.counters[0] = 3u;
@@ -71,7 +71,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.add(m.mul(random.real_number(fp::bits(80.0), precision), m.constant(0.05)), m.constant(392.0)));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 77u;
+        b.behavior = ProjectileBehavior::WaterDanceStream;
         b.values[0] = fp::bits(-8.4);
         b.values[1] = fp::bits(0.2);
         b.counters[0] = 3u;
@@ -83,7 +83,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.sub(m.constant(-8.0), m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05))));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 77u;
+        b.behavior = ProjectileBehavior::WaterDanceStream;
         b.values[0] = fp::bits(2.35);
         b.values[1] = fp::bits(0.2);
         b.counters[0] = 6u;
@@ -95,7 +95,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.add(m.mul(random.real_number(fp::bits(80.0), precision), m.constant(0.05)), m.constant(392.0)));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 77u;
+        b.behavior = ProjectileBehavior::WaterDanceStream;
         b.values[0] = fp::bits(-8.4);
         b.values[1] = fp::bits(0.2);
         b.counters[0] = 3u;
@@ -107,7 +107,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.sub(m.constant(-8.0), m.mul(random.real_number(fp::bits(80.0), precision), m.constant(0.05))));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 77u;
+        b.behavior = ProjectileBehavior::WaterDanceStream;
         b.values[0] = fp::bits(8.4);
         b.values[1] = fp::bits(0.2);
         b.counters[0] = 3u;
@@ -119,7 +119,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.add(m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05)), m.constant(392.0)));
         b.position.y = fp::bits(-30.0);
-        b.behavior = 77u;
+        b.behavior = ProjectileBehavior::WaterDanceStream;
         b.values[0] = fp::bits(-2.35);
         b.values[1] = fp::bits(0.2);
         b.counters[0] = 6u;
@@ -131,7 +131,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.sub(m.constant(-8.0), m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05))));
         b.position.y = fp::bits(-20.0);
-        b.behavior = 78u;
+        b.behavior = ProjectileBehavior::WaterDanceVertical;
         b.values[1] = fp::bits(0.2);
         b.values[3] = fp::bits(angle::halfPi);
         b.counters[1] = random.integer_bits(1, precision, true);
@@ -142,7 +142,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = fp::bits(404.0);
         b.position.y = m.store(
             m.sub(m.constant(-8.0), m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05))));
-        b.behavior = 78u;
+        b.behavior = ProjectileBehavior::WaterDanceVertical;
         b.values[0] = fp::bits(0.0);
         b.values[2] = fp::bits(2.5);
         b.values[1] = fp::bits(0.2);
@@ -155,7 +155,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = m.store(
             m.add(m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05)), m.constant(392.0)));
         b.position.y = fp::bits(478.0);
-        b.behavior = 78u;
+        b.behavior = ProjectileBehavior::WaterDanceVertical;
         b.values[0] = fp::bits(-1.9);
         b.values[2] = fp::bits(0.0);
         b.values[1] = fp::bits(0.2);
@@ -168,7 +168,7 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, RandomSource& 
         b.position.x = fp::bits(-20.0);
         b.position.y = m.store(
             m.add(m.mul(random.real_number(fp::bits(320.0), precision), m.constant(0.05)), m.constant(456.0)));
-        b.behavior = 78u;
+        b.behavior = ProjectileBehavior::WaterDanceVertical;
         b.values[0] = fp::bits(0.0);
         b.values[2] = fp::bits(-2.5);
         b.values[1] = fp::bits(0.2);

@@ -100,7 +100,7 @@ void Challenges::defyingFate() {
                 b.velocity.x = arithmetic.store(arithmetic.mul(trig, arithmetic.constant(0.35)));
                 trig = extended::sine(angle);
                 b.velocity.y = arithmetic.store(arithmetic.mul(trig, arithmetic.constant(0.29)));
-                b.behavior = 213;
+                b.behavior = ProjectileBehavior::DefyingFate;
                 b.clearProtected = 1;
             }
             angle = arithmetic.store(arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.10471975511966)));
@@ -155,7 +155,7 @@ void Challenges::saltAndLight() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 214;
+            b.behavior = ProjectileBehavior::SaltAndLight;
             b.clearProtected = 1;
             b.speed = 0;
             const auto value = randomInteger(1);
@@ -187,7 +187,7 @@ void Challenges::saltAndLight() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 216;
+            b.behavior = ProjectileBehavior::LightAnchor;
             b.clearProtected = 1;
             b.values[0] = fp::bits(15.0);
             b.values[1] = b.position.x;
@@ -215,7 +215,7 @@ void Challenges::saltAndLight() {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
             b.position.y = enemy().position.y;
-            b.behavior = 218;
+            b.behavior = ProjectileBehavior::LightHoming;
             b.clearProtected = 1;
         }
         enemy().animation = 0;

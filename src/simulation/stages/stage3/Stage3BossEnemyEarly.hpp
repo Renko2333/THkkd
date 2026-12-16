@@ -34,13 +34,13 @@ inline void update_stage3_boss_enemy_early(EnemyBehavior behavior,Enemy& enemy,P
   if(enemy.age==26)pose();
   if(enemy.age==56){
    const auto dx=to_binary64(subtract(binary64(player_x),q(enemy.position.x),bits)),dy=to_binary64(subtract(binary64(player_y),q(enemy.position.y),bits));auto angle=to_binary64(trig::atan2(dy,dx));
-   for(unsigned i=0;i<=3;++i){const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 42;b.position.x = enemy.position.x;b.position.y = enemy.position.y;velocity(b,angle);}angle=to_binary64(add(binary64(angle),c(angle::halfPi),bits));}
+   for(unsigned i=0;i<=3;++i){const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = ProjectileBehavior::SwallowFirstFan;b.position.x = enemy.position.x;b.position.y = enemy.position.y;velocity(b,angle);}angle=to_binary64(add(binary64(angle),c(angle::halfPi),bits));}
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
  if(behavior == EnemyBehavior::SwallowSecondNonspell){
   const auto rem=signedRemainder(parameters.frame,60);
   if(rem==0||rem==30){
-   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 43;
+   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = ProjectileBehavior::SwallowSecondFan;
     const auto angle=to_binary64(rem?subtract(c(0.4),multiply(random.real_number(fp::bits(800.0),precision),c(0.001),bits),bits):add(multiply(random.real_number(fp::bits(800.0),precision),c(0.001),bits),c(2.7415926535898003),bits));
     b.position.x = fp::bits(rem?-16.0:400.0);b.position.y = to_binary64(add(random.real_number(fp::bits(40.0),precision),c(130.0),bits));velocity(b,angle);
    }
@@ -52,7 +52,7 @@ inline void update_stage3_boss_enemy_early(EnemyBehavior behavior,Enemy& enemy,P
   // 原零分母生成局部+inf；此时循环只执行一次，首个有限出生位置仍保留。
   const auto stride=count?to_binary64(divide(c(352.0),integer(count),bits)):fp::infinity;
   for(std::uint32_t i=0;i<=count;++i){
-   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 44;b.position.x = position;b.position.y = fp::bits(-10.0);b.velocity.y = 0;
+   const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = ProjectileBehavior::SwallowThirdFan;b.position.x = position;b.position.y = fp::bits(-10.0);b.velocity.y = 0;
     const auto distance=magnitudeBits(to_binary64(subtract(q(enemy.position.x),binary64(b.position.x),bits)));
     b.values[0] = to_binary64(add(multiply(binary64(distance),c(0.0008),bits),c(0.06),bits));b.clearProtected = 1;
    }

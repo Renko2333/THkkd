@@ -445,100 +445,68 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
     }
 }
 
-inline void summons(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
+inline void coldEquations(BattleActions& actions, Enemy& e, std::uint32_t index) {
     auto& world = actions.world;
-    const auto behavior = enemy.behavior;
-    auto& enemies = world.enemies;
     auto& projectiles = world.projectiles;
     auto& player = world.player;
     auto& stage = world.stage;
-    const auto& clock = world.boss.clock;
     auto& random = world.random;
     const PreciseMath m{battleBits};
-    auto& e = enemies.enemies[index];
-    if (behavior == EnemyBehavior::ColdEquations) {
-        auto& center = projectiles.bubbles[0];
-        const auto dx = m.store(m.sub(m.load(center.position.x), m.load(e.position.x)));
-        const auto dy = m.store(m.sub(m.load(center.position.y), m.load(e.position.y)));
-        const auto angle = m.store(trig::atan2(dy, dx));
-        const auto squared = m.store(m.add(m.mul(m.load(dx), m.load(dx)), m.mul(m.load(dy), m.load(dy))));
-        const auto distance = m.store(finite_square_root(squared, m.precision));
-        const auto speed = m.store(m.mul(m.load(distance), m.load(stage.reals[0])));
-        auto value = trig::cosine(angle);
-        e.position.x = m.store(m.add(m.mul(value, m.load(speed)), m.load(e.position.x)));
-        value = trig::sine(angle);
-        e.position.y = m.store(m.add(m.mul(value, m.load(speed)), m.load(e.position.y)));
-        if (compare(m.add(m.load(center.radius), m.constant(4.0)), m.load(distance)) < 0) {
-            e.hp = 0;
-            player.score = player.score + 10u;
-            actions.defeatEnemy(index);
-            stage.integers[2] = 140;
-            stage.reals[0] = fp::bits(0.005);
-            stage.reals[1] = 0;
-            center.targetRadius = fp::bits(160.0);
-            projectiles.sounds.raise(SoundCue::Bubble);
-            return;
-        }
-        if (signedWord(e.age) < 30) return;
-        e.parameters.counters[0] = e.parameters.counters[0] - 1u;
-        if (e.parameters.counters[0]) return;
-        stage.integers[0] = 0;
-        stage.integers[1] = 120;
-        emit_projectiles(projectiles,
-                         {{BulletKind::Pearl, 0, {{0, 0, 255}}, 2, 255, 1},
-                          e.position.x,
-                          e.position.y,
-                          11,
-                          fp::bits(0.5711986642890546),
-                          fp::bits(2.6),
-                          e.parameters.values[0],
-                          0,
-                          LaunchPattern::Ramp},
-                         player, stage, random, battlePrecision);
-        stage.integers[0] = 0;
-        stage.integers[1] = 40;
-        emit_projectiles(projectiles,
-                         {{BulletKind::Pearl, 0, {{255, 0, 0}}, 2, 255, 1},
-                          e.position.x,
-                          e.position.y,
-                          8,
-                          fp::bits(angle::quarterPi),
-                          fp::bits(1.5),
-                          e.parameters.values[1],
-                          0,
-                          LaunchPattern::Ramp},
-                         player, stage, random, battlePrecision);
-        e.parameters.counters[0] = e.parameters.counters[1];
-        if (signedWord(e.parameters.counters[1]) > 20) e.parameters.counters[1] = e.parameters.counters[1] - 4u;
-        e.parameters.values[0] = m.store(m.add(m.load(e.parameters.values[0]), m.constant(0.2855993321445273)));
-        e.parameters.values[1] = m.store(m.add(m.load(e.parameters.values[1]), m.constant(0.392699081698725)));
+
+    auto& center = projectiles.bubbles[0];
+    const auto dx = m.store(m.sub(m.load(center.position.x), m.load(e.position.x)));
+    const auto dy = m.store(m.sub(m.load(center.position.y), m.load(e.position.y)));
+    const auto angle = m.store(trig::atan2(dy, dx));
+    const auto squared = m.store(m.add(m.mul(m.load(dx), m.load(dx)), m.mul(m.load(dy), m.load(dy))));
+    const auto distance = m.store(finite_square_root(squared, m.precision));
+    const auto speed = m.store(m.mul(m.load(distance), m.load(stage.reals[0])));
+    auto value = trig::cosine(angle);
+    e.position.x = m.store(m.add(m.mul(value, m.load(speed)), m.load(e.position.x)));
+    value = trig::sine(angle);
+    e.position.y = m.store(m.add(m.mul(value, m.load(speed)), m.load(e.position.y)));
+    if (compare(m.add(m.load(center.radius), m.constant(4.0)), m.load(distance)) < 0) {
+        e.hp = 0;
+        player.score = player.score + 10u;
+        actions.defeatEnemy(index);
+        stage.integers[2] = 140;
+        stage.reals[0] = fp::bits(0.005);
+        stage.reals[1] = 0;
+        center.targetRadius = fp::bits(160.0);
+        projectiles.sounds.raise(SoundCue::Bubble);
         return;
     }
-    if (behavior == EnemyBehavior::SpaceTime) {
-        if (e.parameters.counters[1] || signedRemainder(e.age, 120) != 0) return;
-        auto angle = m.store(m.mul(random.real_number(fp::bits(6283.0), battlePrecision), m.constant(0.001)));
-        const bool early = signedWord(clock.secondsRemaining) >= 30;
-        for (unsigned j = 0; j < (early ? 42u : 72u); ++j) {
-            const auto slot = allocate_projectile(
-                projectiles, early ? ProjectileAllocation{BulletKind::Round, 2, {{255, 0, 0}}, 2, 255, 0}
-                                   : ProjectileAllocation{BulletKind::InvertedRound, 2, {{0, 0, 0}}, 0, 255, 0});
-            if (slot != -1) {
-                auto& b = projectiles.bullets[static_cast<std::uint32_t>(slot)];
-                b.position.x = e.position.x;
-                b.position.y = e.position.y;
-                b.values[0] = angle;
-                b.values[1] = fp::bits(early ? 2.1 : 3.5);
-                b.values[2] = m.store(m.mul(m.integer(e.parameters.counters[2]), m.constant(0.024)));
-                b.behavior = ProjectileBehavior::SpaceTimeLink;
-                if (early && e.parameters.counters[0] == 1)
-                    projectiles.bullets[slot].color = {0, 0, 255};
-                else if (early && e.parameters.counters[0] == 2)
-                    projectiles.bullets[slot].color = {0, 255, 0};
-            }
-            angle = m.store(m.add(m.load(angle), m.constant(early ? 0.14959965017094287 : 0.08726646259971667)));
-        }
-        e.parameters.counters[2] = 0u - e.parameters.counters[2];
-        return;
-    }
+    if (signedWord(e.age) < 30) return;
+    e.parameters.counters[0] = e.parameters.counters[0] - 1u;
+    if (e.parameters.counters[0]) return;
+    stage.integers[0] = 0;
+    stage.integers[1] = 120;
+    emit_projectiles(projectiles,
+                     {{BulletKind::Pearl, 0, {{0, 0, 255}}, 2, 255, 1},
+                      e.position.x,
+                      e.position.y,
+                      11,
+                      fp::bits(0.5711986642890546),
+                      fp::bits(2.6),
+                      e.parameters.values[0],
+                      0,
+                      LaunchPattern::Ramp},
+                     player, stage, random, battlePrecision);
+    stage.integers[0] = 0;
+    stage.integers[1] = 40;
+    emit_projectiles(projectiles,
+                     {{BulletKind::Pearl, 0, {{255, 0, 0}}, 2, 255, 1},
+                      e.position.x,
+                      e.position.y,
+                      8,
+                      fp::bits(angle::quarterPi),
+                      fp::bits(1.5),
+                      e.parameters.values[1],
+                      0,
+                      LaunchPattern::Ramp},
+                     player, stage, random, battlePrecision);
+    e.parameters.counters[0] = e.parameters.counters[1];
+    if (signedWord(e.parameters.counters[1]) > 20) e.parameters.counters[1] = e.parameters.counters[1] - 4u;
+    e.parameters.values[0] = m.store(m.add(m.load(e.parameters.values[0]), m.constant(0.2855993321445273)));
+    e.parameters.values[1] = m.store(m.add(m.load(e.parameters.values[1]), m.constant(0.392699081698725)));
 }
 }

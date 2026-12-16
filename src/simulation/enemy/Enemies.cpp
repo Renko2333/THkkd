@@ -1,3 +1,4 @@
+#include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/FloatBits.hpp"
@@ -199,8 +200,8 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::ExtraWaveGuard:
         case EnemyBehavior::ExtraFinalGuard:
         case EnemyBehavior::ExtraTrajectory: stages::extra::enemies::secondHalf(world, enemy); break;
-        case EnemyBehavior::ColdEquations:
-        case EnemyBehavior::SpaceTime: stages::extra::enemies::summons(actions, enemy, slot); break;
+        case EnemyBehavior::ColdEquations: stages::extra::enemies::coldEquations(actions, enemy, slot); break;
+        case EnemyBehavior::SpaceTime: stages::extra::spaceTime::fire(world, enemy); break;
         case EnemyBehavior::TanukiSlumber:
             stages::omniverse::ChallengeActors{actions, slot}.enemyTanukiSlumber();
             break;

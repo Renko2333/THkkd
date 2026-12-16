@@ -1,3 +1,4 @@
+#include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -17,46 +18,6 @@ void burst(BattleActions& actions, Position position, unsigned color) {
     if (color < colors.size()) actions.effect(EffectKind::EnemyBurst, colors[color], position.x, position.y);
 }
 
-void defeatSpaceTime(BattleActions& actions, Enemy& enemy) {
-    auto& world = actions.world;
-    auto& stage = world.stage;
-    auto& enemies = world.enemies;
-    auto& projectiles = world.projectiles;
-    auto& random = world.random;
-    const auto& player = world.player;
-    constexpr auto precision = battlePrecision;
-
-    ++stage.integers[5];
-    if (stage.integers[5] == 3) {
-        for (unsigned field = 2; field <= 4; ++field)
-            enemies.enemies[stage.integers[field]].behavior = EnemyBehavior::Idle;
-        for (unsigned field = 2; field <= 4; ++field)
-            enemies.enemies[stage.integers[field]].contactDisabled = 1;
-        for (unsigned field = 2; field <= 4; ++field)
-            enemies.enemies[stage.integers[field]].animation = 0;
-        actions.endAttack(AttackEnd::Defeated);
-    } else {
-        const auto slot = allocate_projectile(projectiles, {BulletKind::LargeOrb, 1, {{0, 0, 0}}, 0, 255, 0});
-        if (slot != -1) {
-            auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-            bullet.position.x = enemy.position.x;
-            bullet.position.y = enemy.position.y;
-            bullet.behavior = ProjectileBehavior::SpaceTimeFragment;
-            for (unsigned field = 0; field < 4; ++field)
-                bullet.values[field] = enemy.parameters.values[field];
-            bullet.values[4] = fp::bits(100.0);
-            bullet.values[5] = player.position.x;
-            bullet.values[6] = player.position.y;
-            bullet.counters[0] = 0;
-            bullet.counters[1] = 180;
-            bullet.counters[2] = random.integer_bits(1, precision, true) * 2u - 1u;
-            bullet.clearProtected = 1;
-        }
-        set_effect_screen_shake(actions.world.shake, 10, 8);
-        actions.effect(EffectKind::BossBurst, packedColor(0, 0, 0), enemy.position.x, enemy.position.y);
-        enemy.active = 0;
-    }
-}
 void defeatLight(BattleActions& actions, Enemy& enemy) {
     using namespace binary_float;
     auto& stage = actions.world.stage;
@@ -185,7 +146,7 @@ void BattleActions::defeatEnemy(U index) {
 
     if (stage.index == 6 && stage.section() == StagePart::Boss &&
         stage.phase<ExtraAttack>() == ExtraAttack::SpaceTime)
-        defeatSpaceTime(*this, enemy);
+        stages::extra::spaceTime::defeat(*this, enemy);
     else if (stage.index == 7 && stage.part == 7 && stage.loadout.character == 1)
         defeatLight(*this, enemy);
     else if (world.boss.attack.active() && enemy.maxHp)

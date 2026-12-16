@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/Rules.hpp"
@@ -9,21 +10,9 @@
 #include "simulation/BattleInput.hpp"
 #include "simulation/dialogue/Animation.hpp"
 #include "simulation/dialogue/Scenes.hpp"
-#include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
-#include "simulation/item/ItemPool.hpp"
-#include "simulation/math/Trigonometry.hpp"
-#include "simulation/math/Random.hpp"
 
 namespace kaikeidou::dialogue {
-inline const Position& projectile_position(const ProjectilePools& pool, std::uint32_t slot) {
-    return slot == 0xffffffffu ? pool.bubbles.back().position : pool.bullets[slot].position;
-}
-inline void initialize_boss_pose(Enemy& enemy, std::uint64_t x, std::uint64_t y, std::uint64_t target_x,
-                                 std::uint64_t target_y) {
-    enemy.position = {x, y};
-    enemy.approach({target_x, target_y});
-}
 inline bool animate(DialogueState& state, StageState& context, unsigned precision) {
     using fp::bits;
     using fp::real;
@@ -106,55 +95,14 @@ inline void update(BattleActions& actions, BattleInput& input) {
         state.titleTicks = 400;
         state.titleOpacity = 0;
     }
-    if (line.event == Event::Extra) {
+    if (line.event == Event::Extra)
         spawn(BossId::Kanpukugu, EnemyBehavior::Approach);
-    } else if (line.event == Event::ExtraTrio) {
-        const auto left = actions.spawnBoss(BossId::Kanpukugu);
-        auto& a = enemies.slot(left);
-        initialize_boss_pose(a, fp::bits(232.0), fp::bits(-30.0), fp::bits(272.0), fp::bits(50.0));
-        a.parameters.counters[0] = (character + 1) % 3;
-        parameters.integers[3] = left;
-        const auto right = actions.spawnBoss(BossId::Kanpukugu);
-        auto& b = enemies.slot(right);
-        initialize_boss_pose(b, fp::bits(152.0), fp::bits(-30.0), fp::bits(112.0), fp::bits(50.0));
-        b.parameters.counters[0] = (character + 2) % 3;
-        parameters.integers[4] = right;
-        const auto center = actions.spawnBoss(BossId::Kanpukugu);
-        auto& c = enemies.slot(center);
-        const auto pose = entrance(line.event);
-        initialize_boss_pose(c, bits(pose.x), bits(pose.y), bits(pose.targetX), bits(pose.targetY));
-        c.parameters.counters[0] = character;
-        parameters.integers[2] = center;
-        c.maxHp = 9999999;
-        enemies.slot(parameters.integers[2]).hp = 9999999;
-        for (unsigned index = 3; index <= 4; ++index) {
-            enemies.slot(parameters.integers[index]).maxHp = 9999999;
-            enemies.slot(parameters.integers[index]).hp = 9999999;
-        }
-    } else if (line.event == Event::ExtraOrbs) {
-        for (unsigned side = 0; side < 2; ++side) {
-            const auto slot = allocate_projectile(projectiles, {BulletKind::PlayerImage, 1, {{0, 0, 0}}, 0, 255, 0});
-            if (slot == -1) continue;
-            auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-            bullet.counters[0] = (character + side + 1) % 3;
-            bullet.counters[1] = 0;
-            bullet.position.x = bits(side ? 152.0 : 232.0);
-            bullet.position.y = fp::bits(478.0);
-            bullet.values[0] = bits(side ? 112.0 : 272.0);
-            bullet.values[1] = fp::bits(224.0);
-            bullet.behavior = ProjectileBehavior::DialogueMarker;
-            bullet.clearProtected = 1;
-            bullet.contactDisabled = 1;
-            parameters.integers[side] = static_cast<std::uint32_t>(slot);
-        }
-    } else if (line.event == Event::ExtraRewards) {
-        const auto drop = [&](unsigned side, ItemKind small, ItemKind large) {
-            const auto& source = projectile_position(projectiles, parameters.integers[side]);
-            actions.dropRings({fp::stored(source.x), fp::stored(source.y)}, 2, small, large);
-        };
-        drop(0, ItemKind::Power, ItemKind::FullPower);
-        drop(1, ItemKind::Hydrogen, ItemKind::LargeOxygen);
-    }
+    else if (line.event == Event::ExtraTrio)
+        stages::extra::spaceTime::spawnTrio(actions);
+    else if (line.event == Event::ExtraOrbs)
+        stages::extra::spaceTime::spawnMarkers(world);
+    else if (line.event == Event::ExtraRewards)
+        stages::extra::spaceTime::dropRewards(actions);
 
     if (line.music && !f.elapsed) actions.output.playMusic(line.music);
     if (line.event == Event::Title && line.music) {

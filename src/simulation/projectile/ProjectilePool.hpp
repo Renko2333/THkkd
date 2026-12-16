@@ -72,6 +72,9 @@ struct ProjectilePools {
     std::array<std::uint32_t, groupCount + 1> cursors{};
     SoundRequests sounds{};
 
+    const Position& linkPosition(std::uint32_t slot) const {
+        return slot == UINT32_MAX ? bubbles.back().position : bullets[slot].position;
+    }
     void clearBullets(BulletClear mode) {
         for (auto& bullet : bullets)
             bullet.clear(mode);

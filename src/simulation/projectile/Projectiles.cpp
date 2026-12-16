@@ -1,3 +1,4 @@
+#include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
@@ -209,7 +210,7 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::CosmicDance:
     case ProjectileBehavior::DanseOrbit:
     case ProjectileBehavior::DanseDrift: stages::extra::shots::physicsAndDance(world, index, behavior); break;
-    case ProjectileBehavior::SpaceTimeLink: stages::extra::shots::spaceTimeLink(world, index); break;
+    case ProjectileBehavior::SpaceTimeLink: stages::extra::spaceTime::moveLink(bullet); break;
     case ProjectileBehavior::Maelstrom: stages::extra::shots::Beam{actions, index}.maelstrom(); break;
     case ProjectileBehavior::SpaceTimeWeapon: stages::extra::shots::Beam{actions, index}.spaceTimeWeapon(); break;
     case ProjectileBehavior::VerticalLineChild:
@@ -225,8 +226,8 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
         stages::extra::shots::Beam{actions, index}.horizontalLineBurst();
         break;
     case ProjectileBehavior::SpaceTimeSpiral: stages::extra::shots::Beam{actions, index}.spaceTimeSpiral(); break;
-    case ProjectileBehavior::DialogueMarker:
-    case ProjectileBehavior::SpaceTimeFragment: stages::extra::shots::spaceTime(actions, index, behavior); break;
+    case ProjectileBehavior::DialogueMarker: stages::extra::spaceTime::moveMarker(actions, bullet); break;
+    case ProjectileBehavior::SpaceTimeFragment: stages::extra::spaceTime::moveFragment(world, bullet); break;
     case ProjectileBehavior::SatelliteAnchor:
         stages::extra::shots::Satellite{world, index}.satelliteAnchor();
         break;

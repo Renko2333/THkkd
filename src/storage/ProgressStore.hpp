@@ -4,7 +4,7 @@
 #include <memory>
 
 namespace kaikeidou {
-inline constexpr char progressName[] = "progress.dat";
+inline constexpr char progressName[] = "scorethkkd.dat";
 bool readProgress(const std::filesystem::path& path, Progress& progress);
 class ProgressStore {
 public:

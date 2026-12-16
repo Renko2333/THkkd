@@ -194,8 +194,8 @@ std::string UserData::import_saves(const std::vector<std::string>& files) const 
     Import transaction(root_);
     for (const auto& source : files) {
         if (files.size() == 1 && lower(fs::u8path(source).extension().u8string()) == ".zip") {
-            if (!transaction.extract(source)) return "请选择本游戏导出的存档 ZIP 或 progress.dat";
-        } else if (!transaction.stage(source)) return "请选择 progress.dat";
+            if (!transaction.extract(source)) return std::string("请选择本游戏导出的存档 ZIP 或 ") + progressName;
+        } else if (!transaction.stage(source)) return std::string("请选择 ") + progressName;
     }
     return transaction.commit();
 }

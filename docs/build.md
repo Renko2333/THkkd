@@ -6,15 +6,13 @@
 
 安装 Node.js 24、Python 3.11 或更新版本、Emscripten SDK 6.0.9、CMake 3.31.6 和 Ninja。激活 SDK 并载入 `emsdk_env`，确认 `EMSDK` 指向 SDK 根目录，`cmake`、`ninja` 和 `emcc` 均在 PATH 中。
 
-执行 [Web 构建命令](../README.md#web)。CMake 分别生成游戏、资源导入器和视频解码器，打包脚本将三个模块与网页文件写入 `build/runtime/`。视频在独立 Worker 中播放时解码。
+执行 [Web 构建命令](../README.md#web)。CMake 分别生成游戏、资源导入器和视频解码器。[构建脚本](../platforms/web/build.mjs)会重新创建 `build/runtime/`，写入三个模块、网页文件、字体和练习数据。
 
 ### 运行 Web 版
 
 在 Windows 上执行 `python package.py web`，完整解压 `dist/` 中的 Web ZIP，双击 `启动游戏.cmd`。启动器通过系统自带的 Windows PowerShell 在 `http://127.0.0.1:38760/` 提供网页，关闭窗口即可停止服务。玩家无需安装开发工具。
 
 部署到静态服务器时，将压缩包内 `web/` 的内容复制到站点目录。开发时也可以直接将 `build/runtime/` 作为站点目录。服务器应将 `.mjs` 作为 `text/javascript`、`.wasm` 作为 `application/wasm`、`.bin` 作为 `application/octet-stream` 返回。
-
-Web 版使用 IndexedDB 存放两个原始 DXA。启动时由 Worker 读取目录、解码图片和音效，视频由独立 Worker 直接在原包内读取和定位。
 
 运行 `node platforms/web/build.mjs --verify` 会在 `build/verification/` 生成带只读状态采样接口的独立构建。常规构建不提供该接口，打包脚本只接受常规构建。
 
@@ -24,7 +22,7 @@ Web 版使用 IndexedDB 存放两个原始 DXA。启动时由 Worker 读取目�
 
 使用命令行安装时，先安装 Android SDK Command-line Tools。包名和 Windows PowerShell 命令见 [Android 构建步骤](../.github/actions/build-android/action.yml)。Linux 和 macOS 使用 `$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager`。
 
-执行 [Android 构建步骤](../README.md#android)时，Gradle Wrapper 会准备 Gradle 发行包，Gradle 会解析 Android 插件及 [SDL3 源码依赖](../platforms/android/app/build.gradle)。SDL3 的 C++ 源码和 Java 绑定来自同一份经过 SHA-256 校验的官方归档。
+执行 [Android 构建命令](../README.md#android)后，调试包位于 `app/build/outputs/apk/debug/app-debug.apk`。首次构建会下载 Gradle、Android 插件和 [SDL3 源码](../platforms/android/app/build.gradle)。SDL3 的 C++ 源码和 Java 绑定来自同一份经过 SHA-256 校验的官方归档。
 
 ### 正式构建
 
@@ -60,18 +58,20 @@ python3 package.py windows
 
 ### 本地运行
 
-首次运行时可选择或拖入原版资源，也可将两个 DXA 路径或一个 ZIP 路径作为命令行参数。已安装资源后可以直接传入一个 `.rpy` 文件。
+首次运行时可选择或拖入原版资源，也可将两个 DXA 路径或一个 ZIP 路径作为命令行参数。导入资源后，可在启动时传入一个 `.rpy` 文件，也可在菜单中把录像拖进窗口，打开录像详情。
 
-### 数据目录
+## 数据目录
 
 | 平台 | 数据位置 |
 | --- | --- |
 | Windows | 默认在 `THkkd.exe` 旁的 `data/`。请解压到可写目录 |
 | Linux | `$XDG_DATA_HOME/THkkd/`，未设置时使用 `~/.local/share/THkkd/` |
 | Android | 应用私有目录。使用游戏内导入和导出功能交换文件 |
-| Web | 当前站点的浏览器存储。IndexedDB 保存两个原始 DXA 和游戏数据 |
+| Web | 按站点保存。IndexedDB 存放两个原包、存档和录像，localStorage 存放触控布局 |
 
-两种桌面端均可设置 `THKKD_DATA_HOME` 指定数据根目录。Windows 找不到完整的托管资源包时，还会尝试只读挂载 EXE 同目录的两个 DXA。
+Windows 和 Linux 可用环境变量 `THKKD_DATA_HOME` 指定数据目录。Windows 优先读取 `assets/` 下的两个 DXA，读取失败时会在 `THkkd.exe` 所在目录查找这两个原包。
+
+桌面版和 Android 版使用以下相对路径。
 
 | 相对路径 | 内容 |
 | --- | --- |
@@ -83,7 +83,7 @@ python3 package.py windows
 | `saves/replay/` | 本地录像槽位 |
 | `saves/replay/import/` | 导入的录像 |
 
-旧散文件资源目录不会自动转换。请重新选择原始 DXA。游戏目录中的 `全开档/` 供手动导入，使用方法见[存档和全开档](../README.md#存档和全开档)。
+游戏内导出的 ZIP 包含进度文件和有效录像。改键、触控布局和练习参数单独保存在本机。全开档的导入方法见[存档和全开档](../.github/release-notes.md#存档和全开档)。
 
 ## 练习目录
 
@@ -102,7 +102,7 @@ cmake --build build/training --target training-catalog --parallel 3
 cmake -E compare_files resources/training.bin build/training/training.bin
 ```
 
-当前目录覆盖 297 条路线、3,087 个入口。验证包括初始资源、上阶段残留、实际发动的符卡和重试状态。对其中 234 个进泡入口，工具还会检查泡外等待、暂停重试和进泡后的攻击。
+练习目录包含 297 条路线上的 3,087 个入口。工具核对初始资源、符卡和重试状态，检查上一阶段是否有残留物。对其中 234 个需要进泡的入口，还会检查泡外等待、暂停重试和进泡后发动的符卡。
 
 相同规则和数据应得到逐字节一致的文件。`compare_files` 在内容不同时返回非零状态。确有预期的入口或协议变动时，核对差异后用 `cmake -E copy build/training/training.bin resources/training.bin` 更新仓库文件，并用 `--verify` 再核验一次。
 
@@ -118,7 +118,7 @@ Android 先联网构建一次所需的构建类型，保留工具链和依赖缓
 
 ## 交付文件
 
-打包会校验练习目录和[全开档](../全开档/scorethkkd.dat)。Windows、Linux 和 Web 包含单独的 `全开档/` 文件夹。Android 打包同时生成 APK 与 `*-FullUnlock.zip`，可单独下载或导入。
+发布附件包括 Windows ZIP、Linux tar.gz、Web ZIP、Android arm64 APK 和 `*-FullUnlock.zip`。Windows、Linux 和 Web 包都将 [scorethkkd.dat](../全开档/scorethkkd.dat) 放在单独的 `全开档/` 文件夹中。Android 打包时会同时生成独立的全开档 ZIP。
 
 [打包脚本](../package.py) 将成品写入 `dist/`。Web 用 `python package.py web`，Android 正式包用 `python package.py android`。桌面端命令见上文。四个构建目录齐全时可执行 `python package.py all`。
 

@@ -17,34 +17,31 @@ void GameHost::bindLayer(unsigned index, Scenery image) {
 }
 
 void GameHost::openMovie(MovieSlot slot, VideoClip clip) {
-    world_.layers[movieLayer(slot)] = backend_.loadGraph(sourcePath(clip));
-    movies_[static_cast<unsigned>(slot)].loaded = true;
+    world_.layers[movieLayer(slot)] = backend_.openMovie(slot, sourcePath(clip), clip == VideoClip::StageThree);
+    movies_[unsigned(slot)].loaded = true;
 }
 
 void GameHost::closeMovie(MovieSlot slot) {
     auto& clock = movies_[static_cast<unsigned>(slot)];
     if (!clock.loaded) return;
-    auto& handle = world_.layers[movieLayer(slot)];
-    backend_.releaseGraph(handle);
-    handle = 0;
+    backend_.closeMovie(slot);
+    world_.layers[movieLayer(slot)] = 0;
     clock = {};
 }
 
 void GameHost::playMovie(MovieSlot slot, bool restart) {
     auto& clock = movies_[static_cast<unsigned>(slot)];
-    if (restart) clock.origin = world_.replay.cursor;
-    clock.playing = true;
+    clock.play(world_.replay.cursor, restart);
     if (silent) return;
-    const auto handle = world_.layers[movieLayer(slot)];
-    if (restart) backend_.seekMovie(handle, 0);
-    backend_.playMovie(handle, 1);
+    if (restart) backend_.seekMovie(slot, 0);
+    backend_.setMoviePlaying(slot, true);
 }
 
 void GameHost::pauseMovie(MovieSlot slot) {
     auto& clock = movies_[static_cast<unsigned>(slot)];
     if (!clock.loaded) return;
-    clock.playing = false;
-    if (!silent) backend_.pauseMovie(world_.layers[movieLayer(slot)]);
+    clock.pause(world_.replay.cursor);
+    if (!silent) backend_.setMoviePlaying(slot, false);
 }
 
 void GameHost::restoreScenery() {
@@ -59,6 +56,13 @@ void GameHost::pauseBackground() {
     pauseScenery(*this, world_.stage.index);
 }
 
+void GameHost::suspendScenery(bool suspended) {
+    if (silent) return;
+    for (unsigned i = 0; i < movies_.size(); ++i) {
+        if (movies_[i].playing) backend_.setMoviePlaying(static_cast<MovieSlot>(i), !suspended);
+    }
+}
+
 void GameHost::controlMovies(bool restart) {
     resumeScenery(*this, world_.stage.index, world_.background.oceanLayer(), restart);
 }
@@ -66,5 +70,6 @@ void GameHost::controlMovies(bool restart) {
 void GameHost::changeStage() {
     prepareScenery(*this, world_.stage, world_.background, world_.meshes, world_.player, world_.random,
                    battlePrecision);
+    controlMovies(true);
 }
 }

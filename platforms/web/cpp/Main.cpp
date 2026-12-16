@@ -13,8 +13,11 @@ EM_JS(unsigned, web_loadGraph, (const char* path, unsigned length), {
 EM_JS(void, web_loadSheet, (const char* path, unsigned length, unsigned count, unsigned columns, unsigned width, unsigned height, unsigned* frames), {
     Module.thkkdPlatform.loadSheet(UTF8ToString(path, length), count, columns, width, height, HEAPU32.subarray(frames >>> 2, (frames >>> 2) + count));
 });
-EM_JS(void, web_releaseGraph, (unsigned graph), {
-    Module.thkkdPlatform.releaseGraph(graph);
+EM_JS(unsigned, web_openMovie, (unsigned slot, const char* path, unsigned length, unsigned loop), {
+    return Module.thkkdPlatform.openMovie(slot, UTF8ToString(path, length), !!loop);
+});
+EM_JS(void, web_closeMovie, (unsigned slot), {
+    Module.thkkdPlatform.closeMovie(slot);
 });
 EM_JS(unsigned, web_createFont, (unsigned size, unsigned thickness, unsigned style), {
     return Module.thkkdPlatform.createFont(size, thickness, style);
@@ -34,17 +37,11 @@ EM_JS(void, web_stopSound, (unsigned sound), {
 EM_JS(void, web_playSound, (unsigned sound, unsigned type, unsigned restart), {
     Module.thkkdPlatform.playAudio(sound, type, restart);
 });
-EM_JS(void, web_seekMovie, (unsigned movie, unsigned milliseconds), {
-    Module.thkkdPlatform.seekMovie(movie, milliseconds);
+EM_JS(void, web_seekMovie, (unsigned slot, unsigned milliseconds), {
+    Module.thkkdPlatform.seekMovie(slot, milliseconds);
 });
-EM_JS(void, web_playMovie, (unsigned movie, unsigned mode), {
-    Module.thkkdPlatform.playMovie(movie, mode);
-});
-EM_JS(void, web_pauseMovie, (unsigned movie), {
-    Module.thkkdPlatform.pauseMovie(movie);
-});
-EM_JS(unsigned, web_moviePlaying, (unsigned movie), {
-    return Module.thkkdPlatform.moviePlaying(movie);
+EM_JS(void, web_setMoviePlaying, (unsigned slot, unsigned playing), {
+    Module.thkkdPlatform.setMoviePlaying(slot, !!playing);
 });
 EM_JS(void, thkkd_file_saved, (const char* path), {
     Module.thkkdPlatform.onFileSaved?.(UTF8ToString(path));
@@ -74,17 +71,18 @@ public:
     }
     Handle loadGraph(std::string_view path) override { return web_loadGraph(path.data(), path.size()); }
     void loadSheet(std::string_view path, const SheetLayout& layout, Handle* frames) override { web_loadSheet(path.data(), path.size(), layout.count, layout.columns, layout.width, layout.height, frames); }
-    void releaseGraph(Handle graph) override { web_releaseGraph(graph); }
     Handle createFont(unsigned size, unsigned thickness, unsigned style) override { return web_createFont(size, thickness, style); }
     unsigned textWidth(Handle font, std::string_view text) override { return web_textWidth(font, text.data(), text.size()); }
     Handle loadSound(std::string_view path) override { return web_loadSound(path.data(), path.size()); }
     void setVolume(Handle sound, unsigned volume) override { web_setVolume(sound, volume); }
     void stopSound(Handle sound) override { web_stopSound(sound); }
     void playSound(Handle sound, unsigned type, bool restart) override { web_playSound(sound, type, restart); }
-    void seekMovie(Handle movie, unsigned milliseconds) override { web_seekMovie(movie, milliseconds); }
-    void playMovie(Handle movie, unsigned mode) override { web_playMovie(movie, mode); }
-    void pauseMovie(Handle movie) override { web_pauseMovie(movie); }
-    bool moviePlaying(Handle movie) override { return web_moviePlaying(movie); }
+    Handle openMovie(Slot slot, std::string_view path, bool loop) override {
+        return web_openMovie(unsigned(slot),path.data(),path.size(),loop);
+    }
+    void closeMovie(Slot slot) override { web_closeMovie(unsigned(slot)); }
+    void seekMovie(Slot slot, unsigned ms) override { web_seekMovie(unsigned(slot),ms); }
+    void setMoviePlaying(Slot slot, bool playing) override { web_setMoviePlaying(unsigned(slot),playing); }
     void on_file_saved(const char* path) override { thkkd_file_saved(path); }
     void transport(bool fast, unsigned handle, unsigned music) override {
         thkkd_transport(fast,handle,music);

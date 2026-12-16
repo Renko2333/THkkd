@@ -6,10 +6,17 @@
 #include <vector>
 
 namespace kaikeidou {
+struct MoviePosition {
+    std::uint32_t ticks = 0;
+    bool playing = false;
+
+    constexpr std::uint32_t encode() const { return (ticks << 1) | std::uint32_t(playing); }
+    static constexpr MoviePosition decode(std::uint32_t value) { return {value >> 1, (value & 1) != 0}; }
+};
+
 struct MediaPosition {
-    static constexpr std::uint32_t inactive = 0xffffffffu;
     std::uint32_t music = 0;
-    std::array<std::uint32_t, movieLayers.size()> movies{};
+    std::array<MoviePosition, movieLayers.size()> movies{};
 };
 
 struct GameCheckpoint {

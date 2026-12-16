@@ -14,17 +14,13 @@ GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& ba
 
 namespace {
 using U = std::uint32_t;
+constexpr U milliseconds(U ticks) {
+    return U(std::uint64_t(ticks) * 1000 / 60);
+}
 }
 
 void GameHost::present_gameplay() {
     if (skip_pixels) return;
-    const auto& life = world_.stage;
-    if (life.index == 2 && !world_.boss.attack.casting() && life.running() && world_.savedata.options.backgrounds) {
-        const auto handle = world_.layers[0];
-        if (!backend_.moviePlaying(handle)) {
-            playMovie(MovieSlot::Stage, true);
-        }
-    }
     paintGameplay(*this, world_, render_queue, motion_, high_refresh);
 }
 
@@ -33,18 +29,15 @@ MediaPosition GameHost::position() const {
     const U step = world_.replay.cursor;
     result.music = step - music_start_;
     for (unsigned i = 0; i < movies_.size(); ++i)
-        result.movies[i] = movies_[i].playing ? step - movies_[i].origin : MediaPosition::inactive;
+        result.movies[i] = {movies_[i].elapsed(step), movies_[i].playing};
     return result;
 }
 
 void GameHost::position(const MediaPosition& value) {
     const U step = world_.replay.cursor;
     music_start_ = step - value.music;
-    for (unsigned i = 0; i < movies_.size(); ++i) {
-        const U ticks = value.movies[i];
-        movies_[i].origin = ticks == MediaPosition::inactive ? 0 : step - ticks;
-        movies_[i].playing = ticks != MediaPosition::inactive;
-    }
+    for (unsigned i = 0; i < movies_.size(); ++i)
+        if (movies_[i].loaded) movies_[i].restore(step, value.movies[i]);
 }
 
 void GameHost::sync_media(bool restore) {
@@ -52,24 +45,18 @@ void GameHost::sync_media(bool restore) {
         backend_.transport(silent, 0, 0);
         return;
     }
-    auto ms = [](U ticks) { return U(std::uint64_t(ticks) * 1000 / 60); };
     sync_video();
-    backend_.transport(false, music.handle(), ms(world_.replay.cursor - music_start_));
+    backend_.transport(false, music.handle(), milliseconds(world_.replay.cursor - music_start_));
 }
 
 void GameHost::sync_video() {
-    auto ms = [](U ticks) { return U(std::uint64_t(ticks) * 1000 / 60); };
     const auto position = this->position();
     for (unsigned i = 0; i < movies_.size(); ++i) {
         if (!movies_[i].loaded) continue;
-        const auto handle = world_.layers[movieLayers[i]];
-        const auto ticks = position.movies[i];
-        if (ticks == MediaPosition::inactive) {
-            backend_.pauseMovie(handle);
-        } else {
-            backend_.seekMovie(handle, ms(ticks));
-            backend_.playMovie(handle, 1);
-        }
+        const auto slot = static_cast<MovieSlot>(i);
+        const auto& movie = position.movies[i];
+        backend_.seekMovie(slot, milliseconds(movie.ticks));
+        backend_.setMoviePlaying(slot, movie.playing && !world_.stage.paused());
     }
 }
 

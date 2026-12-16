@@ -4,7 +4,8 @@ const ready = createVideo();
 const movies = new Map();
 
 class Movie {
-  constructor(api, id, { archive, offset, size }) {
+  constructor(api, id, { archive, offset, size, loop }) {
+    this.loop = loop;
     this.id = id;
     this.api = api;
     this.dir = '/movie-' + id;
@@ -31,8 +32,7 @@ class Movie {
     this.api.FS.rmdir(this.dir);
   }
 
-  play(loop) {
-    this.loop = loop;
+  play() {
     this.playing = true;
     this.origin = performance.now() - this.last;
     this.schedule();
@@ -50,7 +50,7 @@ class Movie {
     this.seekId = seekId;
     this.pending = null;
     this.preview = true;
-    if (!this.api._video_seek(this.handle, ms)) throw Error('背景视频定位失败');
+    if (!this.api._video_seek(this.handle, ms, this.loop)) throw Error('背景视频定位失败');
     this.schedule();
   }
 
@@ -102,7 +102,7 @@ self.onmessage = async ({ data }) => {
     const movie = movies.get(id);
     if (!movie) return;
     switch (type) {
-      case 'play': movie.play(data.loop); break;
+      case 'play': movie.play(); break;
       case 'pause': movie.pause(); break;
       case 'seek': movie.seek(data.ms, data.seekId); break;
       case 'refresh': if (movie.buffer && movie.address) movie.transfer(); break;

@@ -60,7 +60,7 @@ bool Archive::restore(const RunSpec& spec, GameState& world, MediaPosition& medi
     track = read_u32(entry + 12);
     media.music = 0;
     for (unsigned j = 0; j < media.movies.size(); ++j)
-        media.movies[j] = read_u32(entry + 20 + 4 * j);
+        media.movies[j] = MoviePosition::decode(read_u32(entry + 20 + 4 * j));
     return true;
 }
 }

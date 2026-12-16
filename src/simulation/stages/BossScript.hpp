@@ -33,13 +33,12 @@ protected:
         else if (stage.frame == 196)
             actions.startDialogue(dialogue);
     }
-    void clearStage(bool startMovies = false) {
+    void clearStage() {
         if (stage.frame == 1)
             actions.awardStageClear();
         else if (stage.frame == 200) {
             stage.advanceStage();
             actions.output.changeStage();
-            if (startMovies) actions.output.controlMovies(true);
         }
     }
 };

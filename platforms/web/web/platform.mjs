@@ -194,15 +194,9 @@ export class Platform {
   }
 
   loadGraph(path) {
-    const asset = this.asset(path), handle = this.next++;
-    if (asset.graph) {
-      const graph = asset.graph;
-      this.core._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
-    } else if (asset.archive) {
-      this.movies.open(handle, asset);
-    } else {
-      throw Error('图像格式无效：' + path);
-    }
+    const { graph } = this.asset(path);
+    const handle = this.next++;
+    this.core._thkkd_set_graph_meta(handle, graph.texId, graph.width, graph.height, 0, 0, 1, 1, graph.alpha ? 1 : 0, 0);
     return handle;
   }
 
@@ -216,11 +210,6 @@ export class Platform {
         x / graph.width, y / graph.height, width / graph.width, height / graph.height,
         graph.alpha ? 1 : 0, 0);
     }
-  }
-
-  releaseGraph(handle) {
-    this.movies.close(handle);
-    this.core._thkkd_remove_graph_meta(handle);
   }
 
   createFont(size, thickness, style) {
@@ -299,10 +288,10 @@ export class Platform {
     if (sound) this.stopSound(sound);
   }
   playAudio(handle, mode, restart) { this.playSound(this.sounds.get(handle), mode, restart); }
-  seekMovie(handle, ms) { this.movies.seek(handle, ms); }
-  playMovie(handle, mode) { this.movies.setPlaying(handle, true, !!(mode & 2)); }
-  pauseMovie(handle) { this.movies.setPlaying(handle, false); }
-  moviePlaying(handle) { return !!this.movies.active.get(handle)?.playing; }
+  openMovie(slot, path, loop) { return this.movies.open(slot, this.asset(path), loop); }
+  closeMovie(slot) { this.movies.close(slot); }
+  seekMovie(slot, ms) { this.movies.seek(slot, ms); }
+  setMoviePlaying(slot, playing) { this.movies.setPlaying(slot, playing); }
 
   transport(seeking, handle, music) {
     this.seeking = !!seeking;
@@ -352,6 +341,7 @@ export class Platform {
     this.sounds.clear();
     this.missingMusic?.clear();
     this.movies.clear();
+    this.next = 1;
     this.core?._thkkd_clear_graphs?.();
     this.renderer.clear();
     this.fonts = new Map([

@@ -12,7 +12,8 @@ VideoStream::~VideoStream() {
     thread_.join();
 }
 
-bool VideoStream::open(const ArchiveSlice& source) {
+bool VideoStream::open(const ArchiveSlice& source, bool loop) {
+    loop_ = loop;
     if (!decoder_.open(source)) return false;
     width_ = decoder_.width();
     height_ = decoder_.height();
@@ -22,17 +23,10 @@ bool VideoStream::open(const ArchiveSlice& source) {
     return true;
 }
 
-void VideoStream::play(bool loop) {
+void VideoStream::setPlaying(bool playing) {
     std::lock_guard lock(mutex_);
-    loop_ = loop;
-    playing_ = true;
-    reset_clock_ = true;
-    wake_.notify_one();
-}
-
-void VideoStream::pause() {
-    std::lock_guard lock(mutex_);
-    playing_ = false;
+    playing_ = playing;
+    if (playing) reset_clock_ = true;
     wake_.notify_one();
 }
 
@@ -73,13 +67,16 @@ void VideoStream::run() {
         const bool preview = first || seek >= 0;
         first = false;
         lock.unlock();
-        const double pts = (seek < 0 || decoder_.seek(static_cast<std::uint32_t>(seek))) ? decoder_.next() : -1;
+        const double pts =
+            (seek < 0 || decoder_.seek(static_cast<std::uint32_t>(seek), loop_)) ? decoder_.next() : -1;
         if (pts >= 0) decoder_.render(frame.data());
         lock.lock();
         if (stop_ || seek_ >= 0) continue;
         if (pts < 0) {
-            if (loop_ && !preview) seek_ = 0;
-            else playing_ = false;
+            if (loop_ && !preview)
+                seek_ = 0;
+            else
+                playing_ = false;
             continue;
         }
         if (preview || reset_clock_ || pts < base) {
@@ -87,9 +84,8 @@ void VideoStream::run() {
             base = pts;
             reset_clock_ = false;
         } else {
-            wake_.wait_until(lock, start + Milliseconds(pts - base), [&] {
-                return stop_ || seek_ >= 0 || suspended_ || !playing_ || reset_clock_;
-            });
+            wake_.wait_until(lock, start + Milliseconds(pts - base),
+                             [&] { return stop_ || seek_ >= 0 || suspended_ || !playing_ || reset_clock_; });
             if (stop_ || seek_ >= 0) continue;
             if (suspended_ || !playing_) {
                 wake_.wait(lock, [&] { return stop_ || seek_ >= 0 || (!suspended_ && playing_); });

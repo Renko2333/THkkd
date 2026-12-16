@@ -6,7 +6,7 @@ namespace kaikeidou {
 struct GameState;
 namespace training {
 inline constexpr char signature[] = "THKTRAIN";
-inline constexpr unsigned version = 1;
+inline constexpr unsigned version = 2;
 inline constexpr unsigned headerBytes = 24;
 inline constexpr unsigned entryBytes = (5 + movieLayers.size()) * 4;
 

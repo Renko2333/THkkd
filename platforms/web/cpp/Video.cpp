@@ -20,7 +20,7 @@ EMSCRIPTEN_KEEPALIVE Movie* video_open(const char* path, unsigned offset, unsign
 EMSCRIPTEN_KEEPALIVE void video_close(Movie* movie) { delete movie; }
 EMSCRIPTEN_KEEPALIVE int video_width(Movie* movie) { return movie->decoder.width(); }
 EMSCRIPTEN_KEEPALIVE int video_height(Movie* movie) { return movie->decoder.height(); }
-EMSCRIPTEN_KEEPALIVE bool video_seek(Movie* movie, unsigned ms) { return movie->decoder.seek(ms); }
+EMSCRIPTEN_KEEPALIVE bool video_seek(Movie* movie, unsigned ms, bool loop) { return movie->decoder.seek(ms, loop); }
 EMSCRIPTEN_KEEPALIVE double video_next(Movie* movie) { return movie->decoder.next(); }
 EMSCRIPTEN_KEEPALIVE const std::uint8_t* video_pixels(Movie* movie) {
     movie->decoder.render(movie->rgba.data());

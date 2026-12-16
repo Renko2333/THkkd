@@ -35,9 +35,11 @@ std::vector<std::uint8_t> NativeBackend::trainingData() {
 }
 
 void NativeBackend::clear_runtime_resources() {
-    for (auto& [id, movie] : movies_)
-        renderer_.delete_texture(movie.texture);
-    movies_.clear();
+    for (unsigned i = 0; i < movies_.size(); ++i) {
+        auto& movie = movies_[i];
+        if (movie.graph) closeMovie(static_cast<Slot>(i));
+        movie.graph = 0;
+    }
     if (seeking_) {
         seeking_ = false;
         update_media();
@@ -74,16 +76,18 @@ bool NativeBackend::restore_textures() {
         const auto* entry = assets_.find(path);
         if (!entry || !image(*entry, cached.texture).texture) return false;
     }
-    for (auto& [id, movie] : movies_) {
-        auto& v = movie.stream;
+    for (auto& movie : movies_) {
+        if (!movie.stream) continue;
+        auto& v = *movie.stream;
         renderer_.create_texture(v.width(), v.height(), v.pixels(), movie.texture);
     }
     return true;
 }
 
 void NativeBackend::sync_videos() {
-    for (auto& [id, movie] : movies_) {
-        auto& v = movie.stream;
+    for (auto& movie : movies_) {
+        if (!movie.stream) continue;
+        auto& v = *movie.stream;
         if (v.consume()) renderer_.update_texture(movie.texture, v.width(), v.height(), v.pixels());
     }
 }
@@ -100,8 +104,8 @@ void NativeBackend::resume_media() {
 
 void NativeBackend::update_media() {
     const bool pause = suspended_ || seeking_;
-    for (auto& [id, movie] : movies_)
-        movie.stream.suspend(pause);
+    for (auto& movie : movies_)
+        if (movie.stream) movie.stream->suspend(pause);
     if (pause)
         audio_.suspend();
     else
@@ -132,28 +136,13 @@ std::uint32_t NativeBackend::loadGraph(std::string_view path) {
         error_ = "Missing asset: " + name;
         return -1;
     }
-    const std::uint32_t handle = next_handle_++;
-    if (entry->kind == AssetKind::Image) {
-        const auto img = image(*entry);
-        if (!img.texture) {
-            error_ = "Failed loading image: " + name;
-            return -1;
-        }
-        core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, img.intrinsic_alpha, false);
-    } else if (entry->kind == AssetKind::Movie) {
-        auto& movie = movies_.try_emplace(handle).first->second;
-        auto& stream = movie.stream;
-        if (suspended_ || seeking_) stream.suspend(true);
-        if (!stream.open(assets_.movie(*entry))) {
-            movies_.erase(handle);
-            error_ = "Failed opening video: " + name;
-            return -1;
-        }
-        movie.texture = renderer_.create_texture(stream.width(), stream.height(), stream.pixels());
-        core_.set_graph_meta(handle, movie.texture, stream.width(), stream.height(), 0, 0, 1, 1, false, true);
-    } else
+    const auto img = image(*entry);
+    if (!img.texture) {
+        error_ = "Failed loading image: " + name;
         return -1;
-
+    }
+    const auto handle = next_handle_++;
+    core_.set_graph_meta(handle, img.texture, img.width, img.height, 0, 0, 1, 1, img.intrinsic_alpha, false);
     return handle;
 }
 
@@ -173,15 +162,6 @@ void NativeBackend::loadSheet(std::string_view path, const SheetLayout& layout, 
         core_.set_graph_meta(h, img.texture, w, hpx, x / img.width, y / img.height, w / img.width, hpx / img.height,
                              img.intrinsic_alpha, false);
     }
-}
-
-void NativeBackend::releaseGraph(Handle graph) {
-    auto it = movies_.find(graph);
-    if (it != movies_.end()) {
-        renderer_.delete_texture(it->second.texture);
-        movies_.erase(it);
-    }
-    core_.remove_graph_meta(graph);
 }
 
 std::uint32_t NativeBackend::createFont(unsigned size, unsigned thickness, unsigned style) {
@@ -220,20 +200,61 @@ void NativeBackend::stopSound(Handle sound) {
 void NativeBackend::playSound(Handle sound, unsigned, bool restart) {
     audio_.play(sound, restart);
 }
-void NativeBackend::seekMovie(Handle movie, unsigned milliseconds) {
-    auto it = movies_.find(movie);
-    if (it != movies_.end()) it->second.stream.seek_ms(milliseconds);
+
+std::uint32_t NativeBackend::openMovie(Slot slot, std::string_view path, bool loop) {
+    const auto* entry = assets_.find(std::string(path));
+    if (!entry || entry->kind != AssetKind::Movie) {
+        error_ = "Missing video: " + std::string(path);
+        return 0;
+    }
+    auto& movie = movies_[unsigned(slot)];
+    if (!movie.graph) movie.graph = next_handle_++;
+    movie.source = assets_.movie(*entry);
+    movie.loop = loop;
+    if (!seeking_ && !prepareMovie(movie)) return 0;
+    return movie.graph;
 }
-void NativeBackend::playMovie(Handle movie, unsigned mode) {
-    auto it = movies_.find(movie);
-    if (it != movies_.end()) it->second.stream.play((mode & 2u) != 0);
+
+bool NativeBackend::prepareMovie(Movie& movie) {
+    if (movie.stream) return true;
+    if (!movie.source.size) return false;
+    auto& stream = movie.stream.emplace();
+    if (suspended_ || seeking_) stream.suspend(true);
+    if (!stream.open(movie.source, movie.loop)) {
+        movie.stream.reset();
+        movie.source = {};
+        error_ = "Failed opening background video";
+        return false;
+    }
+    movie.texture = renderer_.create_texture(stream.width(), stream.height(), stream.pixels());
+    if (!movie.texture) {
+        movie.stream.reset();
+        movie.source = {};
+        error_ = "Failed creating background video texture";
+        return false;
+    }
+    core_.set_graph_meta(movie.graph, movie.texture, stream.width(), stream.height(), 0, 0, 1, 1, false, true);
+    return true;
 }
-void NativeBackend::pauseMovie(Handle movie) {
-    auto it = movies_.find(movie);
-    if (it != movies_.end()) it->second.stream.pause();
+
+void NativeBackend::closeMovie(Slot slot) {
+    auto& movie = movies_[unsigned(slot)];
+    movie.stream.reset();
+    movie.source = {};
+    if (!movie.texture) return;
+    renderer_.delete_texture(movie.texture);
+    movie.texture = 0;
+    core_.remove_graph_meta(movie.graph);
 }
-bool NativeBackend::moviePlaying(Handle movie) {
-    auto it = movies_.find(movie);
-    return it != movies_.end() && it->second.stream.is_playing();
+
+void NativeBackend::seekMovie(Slot slot, unsigned milliseconds) {
+    auto& movie = movies_[unsigned(slot)];
+    if (prepareMovie(movie)) movie.stream->seek_ms(milliseconds);
+}
+
+void NativeBackend::setMoviePlaying(Slot slot, bool playing) {
+    auto& movie = movies_[unsigned(slot)];
+    if (playing && !prepareMovie(movie)) return;
+    if (movie.stream) movie.stream->setPlaying(playing);
 }
 }

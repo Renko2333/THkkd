@@ -177,6 +177,7 @@ export class Renderer {
     gl.enableVertexAttribArray(5); gl.vertexAttribPointer(5, 2, gl.FLOAT, false, FREE_VERT_STRIDE, 32);
 
     this.texturesById = [null];
+    this.freeTextureIds = [];
     this.white = this.texture({ width: 1, height: 1, data: new Uint8Array([255, 255, 255, 255]) }); // texId = 1
     this.program = this.instProgram;
     this.buffer = this.instBuffer;
@@ -211,7 +212,7 @@ export class Renderer {
     this.smoothing = !!enabled;
   }
 
-  texture(image, texId = this.texturesById.length) {
+  texture(image, texId = this.freeTextureIds.pop() ?? this.texturesById.length) {
     const gl = this.gl;
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
@@ -231,7 +232,10 @@ export class Renderer {
     const texture = graph?.texture;
     if (!texture) return;
     this.gl.deleteTexture(texture);
-    if (graph.texId && this.texturesById[graph.texId] === texture) this.texturesById[graph.texId] = null;
+    if (graph.texId && this.texturesById[graph.texId] === texture) {
+      this.texturesById[graph.texId] = null;
+      this.freeTextureIds.push(graph.texId);
+    }
   }
 
   clear() {
@@ -420,6 +424,7 @@ export class Renderer {
     const gl = this.gl;
     for (const texture of this.texturesById) if (texture) gl.deleteTexture(texture);
     this.texturesById = [null];
+    this.freeTextureIds = [];
     gl.deleteBuffer(this.quadBuffer);
     gl.deleteBuffer(this.instBuffer);
     gl.deleteBuffer(this.textBuffer);

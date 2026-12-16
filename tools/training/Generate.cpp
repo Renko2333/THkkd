@@ -199,8 +199,8 @@ Bytes encode(const std::vector<Route>& routes) {
         append_u32(bytes, U(entry->payload.size()));
         append_u32(bytes, entry->track);
         append_u32(bytes, entry->seed);
-        for (auto tick : entry->media.movies)
-            append_u32(bytes, tick);
+        for (auto movie : entry->media.movies)
+            append_u32(bytes, movie.encode());
         offset += U(entry->payload.size());
     }
     put_u32(bytes.data() + 20,

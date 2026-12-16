@@ -4,6 +4,9 @@ export class Movies {
   constructor(host) {
     this.host = host;
     this.active = new Map();
+    this.slots = [];
+    this.handles = [];
+    this.serial = 0;
     this.dirty = new Set();
   }
 
@@ -31,28 +34,30 @@ export class Movies {
     document.querySelector('#error').textContent = error;
   }
 
-  open(id, asset) {
-    const movie = { id, asset, seekId: 0, playing: false, loop: false };
+  open(slot, asset, loop) {
+    const handle = this.handles[slot] ??= this.host.next++;
+    const id = ++this.serial;
+    const movie = { id, slot, handle, asset, seekId: 0, playing: false, loop };
+    this.slots[slot] = movie;
     this.active.set(id, movie);
-    this.host.core._thkkd_set_graph_meta(id, 0, 0, 0, 0, 0, 1, 1, 0, 1);
     if (!this.host.seeking) this.load(movie);
+    return handle;
   }
 
   load(movie) {
     const { id, asset } = movie;
     movie.graph = this.host.renderer.texture(black);
-    this.worker.postMessage({ type: 'open', id, ...asset });
+    this.worker.postMessage({ type: 'open', id, loop: movie.loop, ...asset });
   }
 
   release({ id, pixels }) {
     this.worker.postMessage({ type: 'release', id, pixels }, [pixels.buffer]);
   }
 
-  seek(id, ms) {
-    const movie = this.active.get(id);
-    if (!movie) return;
+  seek(slot, ms) {
+    const movie = this.slots[slot];
     if (!movie.graph) this.load(movie);
-    this.worker.postMessage({ type: 'seek', id, ms, seekId: ++movie.seekId });
+    this.worker.postMessage({ type: 'seek', id: movie.id, ms, seekId: ++movie.seekId });
     if (movie.frame) {
       this.dirty.delete(movie);
       this.release(movie.frame);
@@ -66,14 +71,12 @@ export class Movies {
       if (!play) return;
       this.load(movie);
     }
-    this.worker.postMessage({ type: play ? 'play' : 'pause', id: movie.id, loop: movie.loop });
+    this.worker.postMessage({ type: play ? 'play' : 'pause', id: movie.id });
   }
 
-  setPlaying(id, playing, loop = false) {
-    const movie = this.active.get(id);
-    if (!movie) return;
+  setPlaying(slot, playing) {
+    const movie = this.slots[slot];
     movie.playing = playing;
-    movie.loop = loop;
     this.update(movie);
   }
 
@@ -85,14 +88,14 @@ export class Movies {
     if (!this.dirty.size) return;
     const gl = this.host.renderer.gl;
     for (const movie of this.dirty) {
-      const { id, graph, frame } = movie;
+      const { handle, graph, frame } = movie;
       const { width, height } = frame;
       gl.bindTexture(gl.TEXTURE_2D, graph.texture);
       if (width !== graph.width || height !== graph.height) {
         graph.width = width;
         graph.height = height;
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-        this.host.core._thkkd_set_graph_meta(id, graph.texId, width, height, 0, 0, 1, 1, 0, 1);
+        this.host.core._thkkd_set_graph_meta(handle, graph.texId, width, height, 0, 0, 1, 1, 0, 1);
       }
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, width, height, gl.RGBA, gl.UNSIGNED_BYTE, frame.pixels);
       this.release(frame);
@@ -110,17 +113,19 @@ export class Movies {
     this.upload();
   }
 
-  close(id) {
-    const movie = this.active.get(id);
-    if (!movie) return;
+  close(slot) {
+    const movie = this.slots[slot];
+    this.slots[slot] = null;
     this.dirty.delete(movie);
-    this.active.delete(id);
+    this.active.delete(movie.id);
     if (!movie.graph) return;
-    this.worker.postMessage({ type: 'close', id });
+    this.worker.postMessage({ type: 'close', id: movie.id });
     this.host.renderer.releaseTexture(movie.graph);
+    this.host.core._thkkd_remove_graph_meta(movie.handle);
   }
 
   clear() {
-    for (const id of this.active.keys()) this.close(id);
+    for (const movie of this.active.values()) this.close(movie.slot);
+    this.slots.length = this.handles.length = 0;
   }
 }

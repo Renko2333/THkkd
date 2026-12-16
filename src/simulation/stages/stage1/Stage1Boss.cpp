@@ -396,7 +396,7 @@ struct Boss final : BossScript {
         case Stage1Attack::SecondNonspell: secondNonspell(); break;
         case Stage1Attack::TanukiWar: tanukiWar(); break;
         case Stage1Attack::Defeat: defeat(1); break;
-        case Stage1Attack::Clear: clearStage(true); break;
+        case Stage1Attack::Clear: clearStage(); break;
         }
     }
 };

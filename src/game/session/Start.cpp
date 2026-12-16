@@ -93,7 +93,6 @@ void GameSession::start_stage() {
     resetObjects(world_);
     configurePlayer(world_);
     host_.changeStage();
-    host_.controlMovies(true);
     life.flash = 255;
 }
 }

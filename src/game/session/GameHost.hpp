@@ -19,8 +19,25 @@ class GameHost final : public BattleEvents {
     ProgressStore progress_;
     IPlatformBackend& backend_;
     struct VideoClock {
-        U origin = 0;
+        U mark = 0;
         bool playing = false, loaded = false;
+
+        U elapsed(U frame) const { return playing ? frame - mark : mark; }
+        void restore(U frame, MoviePosition time) {
+            mark = time.playing ? frame - time.ticks : time.ticks;
+            playing = time.playing;
+        }
+        void play(U frame, bool restart) {
+            if (restart)
+                mark = frame;
+            else if (!playing)
+                mark = frame - mark;
+            playing = true;
+        }
+        void pause(U frame) {
+            mark = elapsed(frame);
+            playing = false;
+        }
     };
     std::array<VideoClock, movieLayers.size()> movies_{};
     U music_start_ = 0;
@@ -40,13 +57,7 @@ public:
     void position(const MediaPosition&);
     void reset_music_clock() { music_start_ = world_.replay.cursor; }
     std::vector<std::uint8_t> trainingData() { return backend_.trainingData(); }
-    void reset_media() {
-        for (auto& movie : movies_) {
-            movie.origin = 0;
-            movie.playing = false;
-        }
-        reset_music_clock();
-    }
+    void suspendScenery(bool suspended);
     static constexpr U initial_seed = 0x6d2b79f5u;
     U platform_seed = initial_seed;
     void reset_motion() { motion_ = {}; }

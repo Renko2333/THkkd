@@ -61,7 +61,7 @@ bool GameSession::init(unsigned stage) {
 
     life.index = stage;
     life.practice = practice;
-    host_.reset_media();
+    host_.reset_music_clock();
     start_stage();
     world_.screen = Screen::Battle;
     last_stage_ = stage;
@@ -114,20 +114,17 @@ bool GameSession::play(const std::string& path, unsigned index) {
         tape_.lastStage == indexed_.lastStage && tape_.inputs == indexed_.inputs) {
         tape_.checkpoints = std::move(indexed_.checkpoints);
         captured_ = unsigned(tape_.checkpoints.size());
-        tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);
-    } else {
-        tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);
-        if (!init(start.stage) || !snapshot()) return false;
-        if (!index) return true;
     }
+    tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);
     if (index < captured_) return restore_start(false);
-    seeking_ = true;
-    speed(true);
-    if (captured_ > 1 || !active_) {
-        selected_ = captured_ - 1;
-        if (!restore_start(false)) return false;
-        selected_ = index;
+    if (index) {
+        seeking_ = true;
+        speed(true);
     }
+    if (!captured_) return init(start.stage) && snapshot();
+    selected_ = captured_ - 1;
+    if (!restore_start(false)) return false;
+    selected_ = index;
     return true;
 }
 

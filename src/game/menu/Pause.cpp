@@ -58,7 +58,7 @@ void GameSession::request_retry() {
 void GameSession::enter_pause(bool finished) {
     world_.stage.status = BattleStatus::Paused;
     world_.pause = {PausePhase::Choose, unsigned(playing()), 0, finished};
-    host_.pauseBackground();
+    host_.suspendScenery(true);
     host_.music.pause();
     host_.present_gameplay();
 }
@@ -171,7 +171,7 @@ bool GameSession::update_pause() {
         if (pausing && !first &&
             (w.controls.pressed(Control::Pause) ||
              (w.controls.pressed(Control::Confirm) && page.choices[cursor] == Choice::Resume))) {
-            host_.controlMovies(false);
+            host_.suspendScenery(false);
             host_.music.resume();
             life.status = BattleStatus::Playing;
             w.pause = {};

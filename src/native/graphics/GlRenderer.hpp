@@ -68,7 +68,8 @@ private:
     GLuint ui_vao_ = 0;
 
     TextAtlas* text_atlas_ = nullptr;
-    std::vector<GLuint> textures_{0}; // 1-based indexed by tex_id
+    std::vector<GLuint> textures_{0};
+    std::vector<std::uint32_t> freeTextureIds_;
     std::uint32_t white_tex_id_ = 0;
 
     int screen_w_ = 1280;

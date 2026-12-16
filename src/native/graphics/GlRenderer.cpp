@@ -290,6 +290,7 @@ void GlRenderer::shutdown() {
         if (textures_[i]) glDeleteTextures(1, &textures_[i]);
     }
     textures_.assign(1, 0);
+    freeTextureIds_.clear();
     white_tex_id_ = 0;
 
     if (text_atlas_) text_atlas_->detach_gl();
@@ -313,6 +314,10 @@ std::uint32_t GlRenderer::create_texture(int w, int h, const std::uint8_t* rgba,
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    if (!restore_id && !freeTextureIds_.empty()) {
+        restore_id = freeTextureIds_.back();
+        freeTextureIds_.pop_back();
+    }
     if (restore_id) {
         if (textures_.size() <= restore_id) textures_.resize(restore_id + 1);
         textures_[restore_id] = tex;
@@ -334,6 +339,7 @@ void GlRenderer::delete_texture(std::uint32_t tex_id) {
     if (textures_[tex_id]) {
         glDeleteTextures(1, &textures_[tex_id]);
         textures_[tex_id] = 0;
+        freeTextureIds_.push_back(tex_id);
     }
 }
 

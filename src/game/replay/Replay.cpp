@@ -15,7 +15,7 @@ namespace fs = std::filesystem;
 using Bytes = std::vector<std::uint8_t>;
 using Word = std::uint32_t;
 constexpr char signature[] = "THKKDREP";
-constexpr Word version = 1;
+constexpr Word version = 2;
 constexpr Word headerSize = 8 + 18 * 4 + 8;
 constexpr Word recordSize = (6 + movieLayers.size()) * 4;
 
@@ -59,9 +59,9 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
     s.matchless = read_u32(src + 64) != 0;
     info.count = read_u32(src + 68);
     const Word motions = read_u32(src + 72), stages = read_u32(src + 76);
-    if (s.mode > GameMode::Training || s.difficulty > 5 || !s.loadout.valid() || s.stage > 7 ||
-        s.challenge > 7 || s.lives > 8 || s.bombs > 8 || s.power > 400 || s.oxygen >= 64 || s.hydrogen >= 384 ||
-        !info.count || info.count > maxReplaySteps || motions > info.count || !stages || stages > 6 ||
+    if (s.mode > GameMode::Training || s.difficulty > 5 || !s.loadout.valid() || s.stage > 7 || s.challenge > 7 ||
+        s.lives > 8 || s.bombs > 8 || s.power > 400 || s.oxygen >= 64 || s.hydrogen >= 384 || !info.count ||
+        info.count > maxReplaySteps || motions > info.count || !stages || stages > 6 ||
         (stages > 1 && s.mode != GameMode::Story) ||
         (s.difficulty < 4 ? s.stage >= 6 : s.stage != s.difficulty + 2) ||
         (s.mode == GameMode::Story && (s.stage || s.difficulty >= 4)) ||
@@ -142,9 +142,9 @@ bool decode(const Bytes& bytes, ReplayData& data, int requested) {
         point.platformSeed = read_u32(p + 16);
         if (point.position.music > maxReplaySteps) return false;
         for (unsigned j = 0; j < point.position.movies.size(); ++j) {
-            auto& ticks = point.position.movies[j];
-            ticks = read_u32(p + 20 + 4 * j);
-            if (ticks != MediaPosition::inactive && ticks > maxReplaySteps) return false;
+            auto& movie = point.position.movies[j];
+            movie = MoviePosition::decode(read_u32(p + 20 + 4 * j));
+            if (movie.ticks > maxReplaySteps) return false;
         }
         const Word size = read_u32(p + recordSize - 4);
         p += recordSize;
@@ -170,8 +170,8 @@ const char* write_error(int code) {
 bool encode(const ReplayData& data, Bytes& out) {
     const auto& s = data.run;
     out.insert(out.end(), signature, signature + 8);
-    for (Word v : {version, Word(s.mode), s.difficulty, s.loadout.character, s.loadout.weapon, s.stage, s.challenge, s.section,
-                   s.attack, s.lives, s.bombs, s.power, s.oxygen, s.hydrogen, Word(s.matchless),
+    for (Word v : {version, Word(s.mode), s.difficulty, s.loadout.character, s.loadout.weapon, s.stage, s.challenge,
+                   s.section, s.attack, s.lives, s.bombs, s.power, s.oxygen, s.hydrogen, Word(s.matchless),
                    Word(data.inputs.size()), Word(data.motion.size()), Word(data.checkpoints.size())})
         append_u32(out, v);
     out.insert(out.end(), data.name.begin(), data.name.end());
@@ -185,8 +185,8 @@ bool encode(const ReplayData& data, Bytes& out) {
         if (point.state.size() != checkpoint::size()) return false;
         for (Word v : {point.stage, point.cursor, point.music, point.position.music, point.platformSeed})
             append_u32(out, v);
-        for (auto ticks : point.position.movies)
-            append_u32(out, ticks);
+        for (auto movie : point.position.movies)
+            append_u32(out, movie.encode());
         const auto start = out.size();
         mz_ulong n = mz_compressBound(point.state.size());
         out.resize(start + 4 + n);

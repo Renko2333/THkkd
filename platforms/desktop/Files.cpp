@@ -31,7 +31,7 @@ void choose_files(SDL_Window* window, Request request) {
     }
 }
 
-Files::Files(fs::path root) : root_(std::move(root)), data_((root_ / "saves").u8string()) {}
+Files::Files(const DataPaths& paths) : paths_(paths), data_(paths.saves.u8string()) {}
 Files::~Files() {
     cancel();
     if (job_.valid()) job_.wait();
@@ -52,7 +52,7 @@ Result Files::execute(const Request& request) {
     Result result{request.action};
     switch (request.action) {
     case Action::Assets:
-        result.install = std::make_unique<thkkd::Installation>(root_ / "assets");
+        result.install = std::make_unique<thkkd::Installation>(paths_.assets);
         result.error = result.install->prepare(files, [this] { return cancelled_.load(); },
             [this](int done, int total) { progress_ = done * 100 / total; });
         break;
@@ -70,7 +70,7 @@ Result Files::execute(const Request& request) {
         temp += "." + std::to_string(SDL_GetTicksNS()) + ".tmp";
         std::error_code ec;
         if (request.action == Action::ExportSaves) result.error = data_.export_zip(temp.u8string(), result.skipped);
-        else fs::copy_file(root_ / "saves" / fs::u8path(request.replay), temp, ec);
+        else fs::copy_file(paths_.saves / fs::u8path(request.replay), temp, ec);
         if (result.error.empty() && !ec) fs::rename(temp, dest, ec);
         if (ec) {
             fs::remove(temp, ec);

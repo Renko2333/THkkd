@@ -1,4 +1,5 @@
 #pragma once
+#include "DataPaths.hpp"
 #include "game/menu/Settings.hpp"
 #include <SDL3/SDL.h>
 #include "native/application/Installation.hpp"
@@ -26,7 +27,7 @@ struct Result {
 
 class Files {
 public:
-    explicit Files(std::filesystem::path root);
+    explicit Files(const DataPaths& paths);
     ~Files();
     void start(Request request);
     void cancel() { cancelled_ = true; }
@@ -36,7 +37,7 @@ public:
 
 private:
     Result execute(const Request& request);
-    std::filesystem::path root_;
+    DataPaths paths_;
     thkkd::UserData data_;
     std::atomic<int> progress_{0};
     std::atomic<bool> cancelled_{false};

@@ -79,14 +79,7 @@ void NativeSession::unload() {
 bool NativeSession::start() {
     if (running_) unload();
     std::string error;
-    bool mounted = assets_.mount(assets_dir_, error);
-#ifdef _WIN32
-    if (!mounted) {
-        const char* base = SDL_GetBasePath();
-        if (base) mounted = assets_.mount(base, error);
-    }
-#endif
-    if (!mounted) {
+    if (!assets_.mount(assets_dir_, error)) {
         kaikeidou::RuntimeSettings saved;
         kaikeidou::preferences::loadControls(saves_, saved);
         input_.configure(saved);

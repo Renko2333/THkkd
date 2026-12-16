@@ -10,8 +10,8 @@ using kaikeidou::Setting;
 namespace {
 class Application {
 public:
-    Application(SDL_Window* window, const fs::path& root)
-        : window_(window), game_(window, (root / "assets").u8string(), (root / "saves").u8string()), files_(root) {}
+    Application(SDL_Window* window, const DataPaths& paths)
+        : window_(window), game_(window, paths.assets.u8string(), paths.saves.u8string()), files_(paths) {}
     int launch(kaikeidou::RuntimeSettings& config, int argc, char* argv[]);
 
 private:
@@ -238,7 +238,7 @@ int Application::launch(kaikeidou::RuntimeSettings& config, int argc, char* argv
 }
 }
 
-int run(SDL_Window* window, const fs::path& root, kaikeidou::RuntimeSettings& config, int argc, char* argv[]) {
-    return Application(window, root).launch(config, argc, argv);
+int run(SDL_Window* window, const DataPaths& paths, kaikeidou::RuntimeSettings& config, int argc, char* argv[]) {
+    return Application(window, paths).launch(config, argc, argv);
 }
 }

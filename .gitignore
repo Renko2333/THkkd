@@ -8,6 +8,11 @@ node_modules/
 /content/
 /userdata/
 /replay/
+/controls.ini
+/training.ini
+/touch_layout.cfg
+/.thkkd-archives/
+/.thkkd-saves*/
 /platforms/android/.gradle/
 /platforms/android/build/
 /platforms/android/app/build/

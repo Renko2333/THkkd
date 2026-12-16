@@ -1,8 +1,9 @@
+#include "DataPaths.hpp"
 #include "Display.hpp"
 #include <SDL3/SDL_main.h>
 #include <filesystem>
 namespace desktop {
-int run(SDL_Window* window, const std::filesystem::path& root, kaikeidou::RuntimeSettings& config, int argc, char* argv[]);
+int run(SDL_Window* window, const DataPaths& paths, kaikeidou::RuntimeSettings& config, int argc, char* argv[]);
 
 namespace fs = std::filesystem;
 
@@ -11,7 +12,7 @@ static fs::path user_root() {
 #ifdef _WIN32
     const char* base = SDL_GetBasePath();
     if (!base) return {};
-    return fs::u8path(base) / "data";
+    return fs::u8path(base);
 #else
     char* path = SDL_GetPrefPath(nullptr, "THkkd");
     if (!path) return {};
@@ -36,13 +37,14 @@ int main(int argc, char* argv[]) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
     const auto root = desktop::user_root();
+    const desktop::DataPaths paths(root);
     std::error_code error;
-    if (!root.empty()) std::filesystem::create_directories(root / "saves", error);
+    if (!root.empty()) std::filesystem::create_directories(paths.saves, error);
     int result = 1;
     kaikeidou::RuntimeSettings config;
     if (root.empty() || error) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建游戏目录，请检查目录写入权限和可用空间", nullptr);
-    } else if (!desktop::startup(config, (root / "saves").u8string())) {
+    } else if (!desktop::startup(config, paths.saves.u8string())) {
         result = 0;
     } else {
         SDL_InitSubSystem(SDL_INIT_AUDIO);
@@ -59,7 +61,7 @@ int main(int argc, char* argv[]) {
             SDL_SetWindowIcon(window, icon);
             SDL_DestroySurface(icon);
         }
-        result = desktop::run(window, root, config, argc, argv);
+        result = desktop::run(window, paths, config, argc, argv);
         desktop::leave_fullscreen(window);
         SDL_DestroyWindow(window);
     }

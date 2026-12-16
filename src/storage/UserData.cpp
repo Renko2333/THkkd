@@ -78,10 +78,20 @@ class Import {
     }
 
 public:
-    explicit Import(fs::path root) : root_(std::move(root)), stage_(root_ / ".import") {}
+    explicit Import(fs::path root) : root_(std::move(root)) {}
+    bool begin() {
+        std::error_code ec;
+        auto stage = root_ / ".thkkd-saves";
+        for (unsigned i = 1; !fs::create_directory(stage, ec); ++i) {
+            if (ec) return false;
+            stage = root_ / (".thkkd-saves-" + std::to_string(i));
+        }
+        stage_ = std::move(stage);
+        return true;
+    }
     ~Import() {
         std::error_code ec;
-        fs::remove_all(stage_, ec);
+        if (!stage_.empty()) fs::remove_all(stage_, ec);
     }
 
     bool extract(const std::string& source) {
@@ -212,6 +222,7 @@ std::string UserData::export_zip(const std::string& output, unsigned& skipped) c
 
 std::string UserData::import_saves(const std::vector<std::string>& files) const {
     Import transaction(root_);
+    if (!transaction.begin()) return "无法创建临时存档目录";
     for (const auto& source : files) {
         if (files.size() == 1 && lower(fs::u8path(source).extension().u8string()) == ".zip") {
             if (!transaction.extract(source)) return std::string("请选择本游戏导出的存档 ZIP 或 ") + progressName;

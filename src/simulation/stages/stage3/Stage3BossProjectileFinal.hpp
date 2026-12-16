@@ -1,10 +1,10 @@
 // 原弹45..50；保留分配别名、轨迹数组跨邻接字段读取与每处binary64落点。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FloorToInt32.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
@@ -21,14 +21,14 @@ inline void update_stage3_boss_projectile_final(ProjectilePools& pool,std::uint3
   b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));
   if(behavior==45){if(b.age==80){
    const auto base=m.store(m.sub(m.add(m.mul(trig::sine(r(0)),m.constant(0.45)),m.constant(angle::halfPi)),m.constant(0.2)));
-   const auto angle=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(400.0),precision),m.constant(0.001)),m.load(base)));
+   const auto angle=m.store(m.add(m.mul(random.real_number(fp::bits(400.0),precision),m.constant(0.001)),m.load(base)));
    emit(10,0,{{0,255,255}},r(2),angle,1,0);b.state = 0;
   }return;}
-  const auto y=crt_sse2::real(b.position.y);if(y< -12.||y>460.){b.state = 0;return;}
+  const auto y=fp::real(b.position.y);if(y< -12.||y>460.){b.state = 0;return;}
   const auto lower=m.add(m.sub(m.constant(192.0),m.load(r(1))),m.integer(b.counters[0]));const auto upper=m.add(m.add(m.constant(192.0),m.load(r(1))),m.integer(b.counters[0]));
   if(compare(lower,m.load(b.position.x))>0||compare(upper,m.load(b.position.x))<0){
    constexpr std::array<std::array<std::uint32_t,3>,12> colors{{{{0,0,255}},{{128,0,255}},{{255,0,255}},{{255,0,128}},{{255,0,0}},{{255,128,0}},{{255,255,0}},{{128,255,0}},{{0,255,0}},{{0,255,128}},{{0,255,255}},{{0,128,255}}}};
-   const auto color=colors.at(random.integer_bits(11,precision,true));const auto speed=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(300.0),precision),m.constant(0.001)),m.integer(1)));
+   const auto color=colors.at(random.integer_bits(11,precision,true));const auto speed=m.store(m.add(m.mul(random.real_number(fp::bits(300.0),precision),m.constant(0.001)),m.integer(1)));
    emit(20,3,color,speed,0,0,1);b.state = 0;
   }return;
  }

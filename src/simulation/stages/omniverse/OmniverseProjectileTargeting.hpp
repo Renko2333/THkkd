@@ -1,11 +1,11 @@
 #pragma once
-#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorEngine.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorCollision.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
 inline void Engine::projectile213(){
  auto& b=pool.bullets[index];move(b,b.velocity.x,b.velocity.y);
- for(std::uint32_t i=1;i<80;++i){auto& e=enemy(i);if(e.active!=1)continue;if(omniverse_behavior_overlap(b.position.x,b.position.y,e.position.x,e.position.y,crt_sse2::bits(32.0),crt_sse2::bits(16.0),m.precision)){e.hp = 0;e.drops = 0;actions.defeatEnemy(i);}}
+ for(std::uint32_t i=1;i<80;++i){auto& e=enemy(i);if(e.active!=1)continue;if(omniverse_behavior_overlap(b.position.x,b.position.y,e.position.x,e.position.y,fp::bits(32.0),fp::bits(16.0),m.precision)){e.hp = 0;e.drops = 0;actions.defeatEnemy(i);}}
  if(gt(m.load(b.position.y),m.constant(448.0))||lt(m.load(b.position.y),m.load(0))||gt(m.load(b.position.x),m.constant(384.0))||lt(m.load(b.position.x),m.load(0))){b.velocity.x = 0;b.velocity.y = 0;}
 }
 inline void Engine::projectile225(){

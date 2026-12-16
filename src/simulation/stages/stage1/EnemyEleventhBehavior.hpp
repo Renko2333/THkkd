@@ -1,5 +1,6 @@
 // 恢复 0x006408e0..0x00640e42，保留三段移动和逐轮共享计时参数写入。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 
@@ -10,13 +11,13 @@ inline void update_eleventh_enemy(Enemy& enemy, ProjectilePools& projectiles, st
     const auto age = enemy.age;
     const auto working = static_cast<unsigned>(precision);
     const auto move = [&](std::uint64_t& offset, double amount) {
-        offset = to_binary64(add(binary64(offset), binary64(crt_sse2::bits(amount)), working));
+        offset = to_binary64(add(binary64(offset), binary64(fp::bits(amount)), working));
     };
     if (age <= 80 || age >= 0x80000000u) move(enemy.position.x, 2.);
     else if (age <= 110) move(enemy.position.y, 2.);
     else {
         move(enemy.position.x, -3.);
-        if (crt_sse2::real(enemy.position.x) < -30.) enemy.active = 0;
+        if (fp::real(enemy.position.x) < -30.) enemy.active = 0;
     }
     const auto difficulty = parameters.difficulty;
     const bool high = difficulty >= 2 && difficulty < 0x80000000u;
@@ -32,7 +33,7 @@ inline void update_eleventh_enemy(Enemy& enemy, ProjectilePools& projectiles, st
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[index];
-        emission.spacing = crt_sse2::bits(spacings[index]); emission.speed = crt_sse2::bits(speeds[index]);
+        emission.spacing = fp::bits(spacings[index]); emission.speed = fp::bits(speeds[index]);
         emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     };

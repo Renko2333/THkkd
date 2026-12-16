@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/render/Mesh.hpp"
 #include "presentation/render/StageSprites.hpp"
 
@@ -13,7 +15,7 @@ class StageBackground {
     const int brightness;
     const int left, top;
 
-    double real(unsigned index) const { return crt_sse2::real(images.reals[index]); }
+    double real(unsigned index) const { return fp::real(images.reals[index]); }
     void tile(unsigned index, int x = 0, int y = 0, bool transparent = false) const {
         queue.draw_graph(left + x, top + y, world.layers[index], transparent);
     }
@@ -202,23 +204,23 @@ class StageBackground {
         if (world.boss.attack.ringPhase) {
             const auto& ring = visual.ring;
             for (int i = 0; i < 2; ++i)
-                sprites.draw(crt_sse2::real(ring.x), crt_sse2::real(ring.y), crt_sse2::real(ring.scale),
+                sprites.draw(fp::real(ring.x), fp::real(ring.y), fp::real(ring.scale),
                              static_cast<float>(frame * 0.5), markers[1]);
         }
         if (visual.entryState) {
             const auto& entry = visual.entrance;
             const auto angle =
-                static_cast<float>(static_cast<float>(crt_sse2::real(entry.angle) * 3.1415926535898) / 180.0);
+                static_cast<float>(static_cast<float>(fp::real(entry.angle) * 3.1415926535898) / 180.0);
             const auto scale = [&] {
                 if (visual.entryState == 2 || visual.entryState == 4) {
-                    const auto sine = crt_sse2::real(crt_sse2::sine_bits(entry.pulse));
+                    const auto sine = fp::real(crt_sse2::sine_bits(entry.pulse));
                     return static_cast<float>(sine * 0.14) + 1.0f;
                 }
-                const auto amount = crt_sse2::real(entry.size);
+                const auto amount = fp::real(entry.size);
                 return static_cast<float>(amount * 0.01) + static_cast<float>(amount * 0.0014);
             }();
             const auto marker = [&](std::uint64_t x, std::uint64_t y) {
-                sprites.draw(crt_sse2::real(x), crt_sse2::real(y), scale, angle, markers[0]);
+                sprites.draw(fp::real(x), fp::real(y), scale, angle, markers[0]);
             };
             const auto enemy = [&](std::uint32_t slot) -> const Enemy& {
                 return world.enemies.slot(slot);

@@ -1,18 +1,19 @@
 // 四面首段677870..678BFB；各次分配、数值存回和参数读取保持原顺序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,RandomPrecision precision,BattleActions& actions){
  using namespace binary_float;const PreciseMath m{static_cast<unsigned>(precision)};
- const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
- const auto frame=[&](){std::int32_t v;std::memcpy(&v,&stage.frame,4);return v;};
+ const auto c=[](double a){return fp::bits(a);};const auto n=[&](double a){return binary64(c(a));};
+ const auto frame=[&](){return static_cast<std::int32_t>(signedWord(stage.frame));};
  const auto pick=[&](std::array<std::uint32_t,6> a){return a[stage.difficulty<6?stage.difficulty:3];};
  const auto real=[&](std::array<std::uint64_t,6> a){return a[stage.difficulty<6?stage.difficulty:3];};
  const auto spawn=[&]()->Enemy*{auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};

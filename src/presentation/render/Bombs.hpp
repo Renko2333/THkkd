@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/render/StageEffects.hpp"
 #include "simulation/player/Loadout.hpp"
 
@@ -31,27 +32,27 @@ inline void drawBombs(const GameState& world, RenderQueue& queue) {
     const StageSprites sprites(queue, world.shake);
     const auto image = world.assets.bombs[pilot][weapon];
     const auto draw = [&](const PlayerBomb& bomb, double scale, double angle) {
-        sprites.draw(crt_sse2::real(bomb.position.x), crt_sse2::real(bomb.position.y), scale, angle, image);
+        sprites.draw(fp::real(bomb.position.x), fp::real(bomb.position.y), scale, angle, image);
     };
     switch (loadout(pilot, weapon)) {
     case Loadout::ReimuA:
-        queue.set_blend(2, pixel(crt_sse2::real(first.intensity)));
-        draw(first, crt_sse2::real(first.scale), crt_sse2::real(first.spin));
+        queue.set_blend(2, pixel(fp::real(first.intensity)));
+        draw(first, fp::real(first.scale), fp::real(first.spin));
         break;
     case Loadout::ReimuB:
         queue.set_blend(2, 255);
         for (unsigned i = 0; i < 8; ++i)
-            draw(bombs[i], crt_sse2::real(first.orbScale), 0);
+            draw(bombs[i], fp::real(first.orbScale), 0);
         break;
     case Loadout::ReimuC:
         queue.set_blend(2, 255);
-        draw(first, crt_sse2::real(first.radius), crt_sse2::real(first.scale));
+        draw(first, fp::real(first.radius), fp::real(first.scale));
         break;
     case Loadout::MarisaA: {
         const auto angle = static_cast<float>(-static_cast<int>(ticks) * 0.1);
-        const auto flash = crt_sse2::real(first.phase);
+        const auto flash = fp::real(first.phase);
         for (unsigned i = 0; i < 2; ++i) {
-            const auto scale = crt_sse2::real(bombs[i].scale);
+            const auto scale = fp::real(bombs[i].scale);
             queue.set_blend(2, pixel(static_cast<float>(flash * 0.3)));
             draw(bombs[i], static_cast<float>(scale * 1.4), angle);
             queue.set_blend(2, pixel(static_cast<float>(flash * 0.6)));
@@ -62,26 +63,26 @@ inline void drawBombs(const GameState& world, RenderQueue& queue) {
     case Loadout::MarisaB:
         queue.set_blend(2, 255);
         for (const auto& bomb : bombs)
-            if (bomb.active == 1) draw(bomb, crt_sse2::real(bomb.scale), 0);
+            if (bomb.active == 1) draw(bomb, fp::real(bomb.scale), 0);
         break;
     case Loadout::MarisaC: drawBombGrid(queue, first, ticks); break;
     case Loadout::SanaeA:
         queue.set_blend(2, 255);
         for (const auto& bomb : bombs)
             if (bomb.active == 1) {
-                queue.set_bright(32, pixel(crt_sse2::real(bomb.rotation)), 32);
-                draw(bomb, 1, crt_sse2::real(bomb.scale));
+                queue.set_bright(32, pixel(fp::real(bomb.rotation)), 32);
+                draw(bomb, 1, fp::real(bomb.scale));
             }
         queue.set_bright(254, 254, 254);
         break;
     case Loadout::SanaeB:
         queue.set_blend(2, 255);
         for (const auto& bomb : bombs)
-            if (bomb.active == 1) drawRipple(queue, bomb.position, pixel(crt_sse2::real(bomb.radius)), 0x30dd60);
+            if (bomb.active == 1) drawRipple(queue, bomb.position, pixel(fp::real(bomb.radius)), 0x30dd60);
         break;
     case Loadout::SanaeC:
         queue.set_blend(2, 255);
-        draw(first, crt_sse2::real(first.scale),
+        draw(first, fp::real(first.scale),
              static_cast<float>(static_cast<int>(world.player.animationTicks) * 0.1));
         break;
     }

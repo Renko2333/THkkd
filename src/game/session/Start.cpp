@@ -1,3 +1,4 @@
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerBomb.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include "game/session/Runtime.hpp"
@@ -46,7 +47,7 @@ void resetObjects(GameState& world) {
 
 void configurePlayer(GameState& world) {
     using namespace binary_float;
-    using crt_sse2::bits;
+    using fp::bits;
     constexpr std::array<std::uint32_t, 6> grazeCost{6, 8, 10, 12, 10, 12};
     constexpr std::array<std::uint32_t, 6> hydrogen{160, 128, 96, 64, 96, 64};
     const auto& life = world.stage;

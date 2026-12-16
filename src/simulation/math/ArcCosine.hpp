@@ -1,12 +1,12 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/ArcTable.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include <cerrno>
 
 namespace kaikeidou::arc {
-using crt_sse2::bits;
-using crt_sse2::real;
+using fp::bits;
+using fp::real;
 inline constexpr std::uint64_t signBit = 0x8000000000000000ull;
 inline constexpr double halfPi = 0x1.921fb54442d18p+0;
 inline constexpr double halfPiTail = 0x1.1a62633145c07p-54;

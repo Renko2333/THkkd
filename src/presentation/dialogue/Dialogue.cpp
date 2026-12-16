@@ -1,3 +1,4 @@
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include "game/session/GameState.hpp"
 #include "simulation/dialogue/Scenes.hpp"
@@ -6,7 +7,7 @@
 
 namespace kaikeidou {
 const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsigned precision) {
-    using crt_sse2::real;
+    using fp::real;
     using namespace dialogue;
     const auto& state = world.dialogue;
     const auto& f = state.fields;
@@ -26,7 +27,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     const auto playerScale = [precision](unsigned kind) {
         if (kind != 2) return 1.0;
         using namespace binary_float;
-        return real(to_binary64(multiply(integer(1), binary64(crt_sse2::bits(1.15)), precision)));
+        return real(to_binary64(multiply(integer(1), binary64(fp::bits(1.15)), precision)));
     };
     const auto drawPlayer = [&] {
         if (f.players[0] == keep) return;

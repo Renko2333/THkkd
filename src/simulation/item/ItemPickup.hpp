@@ -1,5 +1,6 @@
 // 恢复完整 0x0065a180..0x0065a928 道具拾取，按槽序奖励后清空，再统一结算资源。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Integer.hpp"
@@ -11,14 +12,9 @@
 namespace kaikeidou {
 namespace item_pickup_detail {
 
-inline double real(std::uint64_t bits) {
-    double result;
-    std::memcpy(&result, &bits, 8);
-    return result;
-}
 inline std::uint32_t power_level(std::uint32_t power, unsigned precision) {
     using namespace binary_float;
-    const auto value = binary64(to_binary64(multiply(integer(power), binary64(0x3f847ae147ae147bull), precision)));
+    const auto value = binary64(to_binary64(multiply(integer(power), binary64(fp::bits(0.01)), precision)));
     auto result = truncate(value);
     if (value.negative && value.mantissa &&
         (value.exponent < 0 ||
@@ -40,16 +36,16 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
     const auto before = item_pickup_detail::power_level(player.power, working);
     const auto add_secondary = [&](std::uint64_t increment, bool clamp) {
         bubbleRadius = to_binary64(add(binary64(bubbleRadius), binary64(increment), working));
-        if (clamp && item_pickup_detail::real(bubbleRadius) > 140.) bubbleRadius = 0x4061800000000000ull;
+        if (clamp && fp::real(bubbleRadius) > 140.) bubbleRadius = fp::bits(140.0);
     };
     const auto score = [&](std::uint32_t increment) { player.score = player.score + increment; };
     const auto power = [&](std::uint32_t increment) { player.power = player.power + increment; };
     const auto small_secondary = [&]() {
-        add_secondary(0x3ff2666666666666ull, false);
+        add_secondary(fp::bits(1.15), false);
         ++stage.integers[1];
     };
     const auto large_secondary = [&]() {
-        add_secondary(0x4018000000000000ull, false);
+        add_secondary(fp::bits(6.0), false);
         stage.integers[3] += 3u;
     };
     for (auto& item : pool.items) {
@@ -72,10 +68,10 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 small_secondary();
             } else if (reward == 2) {
                 power(5);
-                add_secondary(0x3ff0000000000000ull, true);
+                add_secondary(fp::bits(1.0), true);
             } else {
                 score(10);
-                add_secondary(0x3ff0000000000000ull, true);
+                add_secondary(fp::bits(1.0), true);
             }
             break;
         case 1:
@@ -83,14 +79,14 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 power(100);
             else if (reward == 3) {
                 score(10);
-                add_secondary(0x4008000000000000ull, false);
+                add_secondary(fp::bits(3.0), false);
                 stage.integers[1] += 3u;
             } else if (reward == 2) {
                 power(100);
-                add_secondary(0x4018000000000000ull, true);
+                add_secondary(fp::bits(6.0), true);
             } else {
                 score(10);
-                add_secondary(0x4018000000000000ull, true);
+                add_secondary(fp::bits(6.0), true);
             }
             break;
         case 2:
@@ -98,7 +94,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 power(400);
             else {
                 score(10);
-                add_secondary(0x4028000000000000ull, true);
+                add_secondary(fp::bits(12.0), true);
             }
             break;
         case 3:
@@ -108,7 +104,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 if (reward == 3)
                     small_secondary();
                 else
-                    add_secondary(0x3ff0000000000000ull, true);
+                    add_secondary(fp::bits(1.0), true);
                 score(10);
             }
             break;
@@ -118,7 +114,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
             else if (reward == 3)
                 small_secondary();
             else
-                add_secondary(0x3ff0000000000000ull, true);
+                add_secondary(fp::bits(1.0), true);
             score(10);
             break;
         case 5:
@@ -129,7 +125,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 if (reward == 3)
                     large_secondary();
                 else
-                    add_secondary(0x4010000000000000ull, true);
+                    add_secondary(fp::bits(4.0), true);
                 score(10);
             }
             break;
@@ -139,7 +135,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 score(100);
             } else {
                 score(10);
-                add_secondary(0x4010000000000000ull, true);
+                add_secondary(fp::bits(4.0), true);
             }
             break;
         case 7:
@@ -150,7 +146,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
                 if (reward == 3)
                     large_secondary();
                 else
-                    add_secondary(0x4028000000000000ull, true);
+                    add_secondary(fp::bits(12.0), true);
                 score(10);
             }
             break;

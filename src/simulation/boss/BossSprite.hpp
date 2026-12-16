@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/math/Random.hpp"
@@ -7,8 +8,8 @@ namespace kaikeidou {
 inline unsigned bossDirection(const Enemy& e, unsigned precision) {
     using namespace binary_float;
     const auto old = binary64(e.bossPreviousX), now = binary64(e.position.x);
-    if (binary_float::less(add(old, binary64(0x3fb999999999999aull), precision), now)) return 1;
-    if (binary_float::less(now, add(old, binary64(0xbfb999999999999aull), precision))) return 2;
+    if (binary_float::less(add(old, binary64(fp::bits(0.1)), precision), now)) return 1;
+    if (binary_float::less(now, add(old, binary64(fp::bits(-0.1)), precision))) return 2;
     return 0;
 }
 inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned precision) {
@@ -106,7 +107,7 @@ inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned prec
                 }
             }
         }
-        e.bossPreviousX = options_detail::stored_bits(e.position.x);
+        e.bossPreviousX = fp::stored(e.position.x);
     }
 }
 }

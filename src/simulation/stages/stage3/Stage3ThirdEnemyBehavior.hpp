@@ -1,8 +1,8 @@
 // 原敌53/54完整行为，保留暂停移动、难度选择顺序与逐次发射的参数重读。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -10,16 +10,16 @@
 namespace kaikeidou {
 inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pool,
     std::uint64_t player_x,std::uint64_t player_y,StageState& p,Random& random,RandomPrecision precision){
-    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(crt_sse2::bits(a));};
+    using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(fp::bits(a));};
     const auto pick=[&](std::array<std::uint64_t,6> values){return selectRank<std::uint64_t>(p.difficulty,values);};
     const auto count=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(p.difficulty,values);};
     const auto age=[&](){return signedWord(enemy.age);};
-    const auto cull=[&](){const auto x=crt_sse2::real(enemy.position.x);if(x< -20.||x>404.)enemy.active = 0;};
+    const auto cull=[&](){const auto x=fp::real(enemy.position.x);if(x< -20.||x>404.)enemy.active = 0;};
     if(behavior==53){
         if(age()>=20&&age()<=100){
             if(!signedRemainder(enemy.age,count({{50,30,22,14,0,0}}))){
-                const auto speed=pick({{crt_sse2::bits(1.3),crt_sse2::bits(1.8),crt_sse2::bits(2.0),crt_sse2::bits(2.3),0,0}});
-                const auto spacing=pick({{crt_sse2::bits(0.5),crt_sse2::bits(0.4),crt_sse2::bits(0.2),crt_sse2::bits(0.2),0,0}});
+                const auto speed=pick({{fp::bits(1.3),fp::bits(1.8),fp::bits(2.0),fp::bits(2.3),0,0}});
+                const auto spacing=pick({{fp::bits(0.5),fp::bits(0.4),fp::bits(0.2),fp::bits(0.2),0,0}});
                 const auto n=count({{3,5,7,7,0,0}});
                 emit_projectiles(pool,{{11,0,{{96,64,255}},0,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,0,0,0},player_x,player_y,p,random,precision);
             }
@@ -33,17 +33,17 @@ inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,Projec
     if(behavior!=54)THKKD_THROW((std::out_of_range("Stage3 third enemy outside 53..54")));
     if(age()<=50){enemy.position.y = to_binary64(add(binary64(enemy.position.y),binary64(enemy.parameters.values[0]),bits));return;}
     if(age()>90){enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[1]),bits));cull();return;}
-    const auto angle=crt_sse2::bits(crt_sse2::real(enemy.position.y)>crt_sse2::real(player_y)?-angle::halfPi:angle::halfPi);
+    const auto angle=fp::bits(fp::real(enemy.position.y)>fp::real(player_y)?-angle::halfPi:angle::halfPi);
     const auto fire=[&](std::uint32_t kind,std::uint32_t green,std::uint32_t blue,std::uint64_t x,std::uint64_t speed){
         emit_projectiles(pool,{{kind,0,{{255,green,blue}},0,255,1,41},x,enemy.position.y,1,0,speed,angle,1,2},player_x,player_y,p,random,precision);
     };
     const auto speed=[&](double multiplier){
-        const auto base=pick({{crt_sse2::bits(1.4),crt_sse2::bits(1.6),crt_sse2::bits(2.0),crt_sse2::bits(2.4),0,0}});
+        const auto base=pick({{fp::bits(1.4),fp::bits(1.6),fp::bits(2.0),fp::bits(2.4),0,0}});
         return multiplier?to_binary64(multiply(binary64(base),c(multiplier),bits)):base;
     };
     if(enemy.age==60&&signedWord(p.difficulty)>=2){
         p.integers[0]=12;p.integers[1]=18;const auto v=speed(1.25);fire(3,0,0,enemy.position.x,v);
-        if(p.difficulty==3)fire(0,0,255,enemy.position.x,crt_sse2::bits(1.75));
+        if(p.difficulty==3)fire(0,0,255,enemy.position.x,fp::bits(1.75));
         return;
     }
     std::uint32_t level=0,green=0;double offset{},multiplier{};

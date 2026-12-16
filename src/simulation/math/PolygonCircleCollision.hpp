@@ -1,5 +1,6 @@
 // 恢复657960/6579b0/657a70/657a90/657ab0/657ae0/657b80，保留原两角判断及严格半径边界。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteDivide.hpp"
@@ -26,8 +27,8 @@ inline std::uint64_t point_segment_distance(const Point& point,const Point& a,co
     dot.negative=!dot.negative;
     if (!denominator.mantissa && !dot.mantissa) return 0xfff8000000000000ull;
     auto t=denominator.mantissa ? m.store(m.div(dot,denominator)) : (dot.negative ? 0ull : 0x3ff0000000000000ull);
-    if (crt_sse2::real(t)<0.) t=0;
-    else if (crt_sse2::real(t)>1.) t=0x3ff0000000000000ull;
+    if (fp::real(t)<0.) t=0;
+    else if (fp::real(t)>1.) t=0x3ff0000000000000ull;
     const auto x=m.store(m.add(m.mul(dx,m.load(t)),m.load(a[0]))),y=m.store(m.add(m.mul(dy,m.load(t)),m.load(a[1])));
     const auto ex=m.sub(m.load(point[0]),m.load(x)),ey=m.sub(m.load(point[1]),m.load(y));
     const auto square=m.store(m.add(m.mul(ex,ex),m.mul(ey,ey)));
@@ -46,12 +47,12 @@ inline bool polygon_circle_overlap(const std::array<std::array<std::uint64_t,2>,
     std::uint64_t x,std::uint64_t y,std::uint64_t radius,unsigned precision) {
     const polygon_detail::Point point{{x,y}};
     for (const auto& vertex:vertices) if (polygon_detail::point_inside_circle(vertex,point,radius,precision)) return true;
-    const auto a=crt_sse2::real(polygon_detail::three_point_angle(vertices[0],vertices[1],point,precision));
-    const auto b=crt_sse2::real(polygon_detail::three_point_angle(vertices[2],vertices[3],point,precision));
-    const auto half_pi=crt_sse2::real(0x3ff921fb54442d28ull);
+    const auto a=fp::real(polygon_detail::three_point_angle(vertices[0],vertices[1],point,precision));
+    const auto b=fp::real(polygon_detail::three_point_angle(vertices[2],vertices[3],point,precision));
+    const auto half_pi=fp::real(0x3ff921fb54442d28ull);
     if (a>=0. && a<=half_pi && b>=0. && b<=half_pi) return true;
     for (unsigned i=0;i<4;++i)
-        if (crt_sse2::real(polygon_detail::point_segment_distance(point,vertices[i],vertices[(i+1)%4],precision))<crt_sse2::real(radius)) return true;
+        if (fp::real(polygon_detail::point_segment_distance(point,vertices[i],vertices[(i+1)%4],precision))<fp::real(radius)) return true;
     return false;
 }
 }

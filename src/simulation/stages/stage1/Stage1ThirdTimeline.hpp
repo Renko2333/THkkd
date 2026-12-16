@@ -1,5 +1,6 @@
 // 一面part2的完整67D0E0..67D7C8，保留失败分配后的旧槽检查和转段计时写入。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
@@ -26,20 +27,20 @@ inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
     if (signed_frame >= 0 && signed_frame < 500) {
         const auto cycle = frame % 100;
         if (cycle < 60 && frame % 10 == 0) if (auto* enemy = spawn(2, 40, 18, 2)) {
-            enemy->position.x = 0xc034000000000000ull; enemy->position.y = 0x4051800000000000ull;
-            enemy->velocity.x = 0x4010000000000000ull; enemy->age = 0u - cycle / 2u;
+            enemy->position.x = fp::bits(-20.0); enemy->position.y = fp::bits(70.0);
+            enemy->velocity.x = fp::bits(4.0); enemy->age = 0u - cycle / 2u;
             enemy->parameters.counters[0] = stage.difficulty == 0 ? std::uint32_t(cycle < 21) :
                 (stage.difficulty == 1 ? std::uint32_t(cycle < 31) : 1u);
         }
         if (cycle > 39 && frame % 10 == 0) if (auto* enemy = spawn(1, 40, 18, 1)) {
-            enemy->position.x = 0x4079400000000000ull; enemy->position.y = 0x405b800000000000ull;
-            enemy->velocity.x = 0xc010000000000000ull; enemy->age = 0u - (cycle - 40u) / 2u;
+            enemy->position.x = fp::bits(404.0); enemy->position.y = fp::bits(110.0);
+            enemy->velocity.x = fp::bits(-4.0); enemy->age = 0u - (cycle - 40u) / 2u;
             enemy->parameters.counters[0] = stage.difficulty == 0 ? std::uint32_t(cycle < 61) :
                 (stage.difficulty == 1 ? std::uint32_t(cycle < 71) : 1u);
         }
         if (cycle == 50) if (auto* enemy = spawn(0, 40, 19, 5)) {
-            enemy->position.x = 0xc034000000000000ull; enemy->position.y = 0x403e000000000000ull;
-            enemy->velocity.x = 0x4010000000000000ull; enemy->age = 0; enemy->parameters.counters[1] = 0;
+            enemy->position.x = fp::bits(-20.0); enemy->position.y = fp::bits(30.0);
+            enemy->velocity.x = fp::bits(4.0); enemy->age = 0; enemy->parameters.counters[1] = 0;
         }
     } else if (signed_frame >= 600 && signed_frame < 1100) {
         auto& side = stage.integers[8];
@@ -67,9 +68,9 @@ inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
             if (slot != -1) {
                 auto& enemy = enemies.enemies[static_cast<std::size_t>(slot)];
                 enemy.kind = 5; enemy.maxHp = 4000; enemy.hp = 4000; enemy.behavior = 21; enemy.drops = 1;
-                enemy.position.x = 0x4068000000000000ull; enemy.position.y = 0xc03e000000000000ull; enemy.age = 0;
+                enemy.position.x = fp::bits(192.0); enemy.position.y = fp::bits(-30.0); enemy.age = 0;
                 stage.integers[0] = selected(65, 50, 22, 18);
-                stage.reals[0] = 0x4008000000000000ull; stage.reals[1] = 0x3fed70a3d70a3d71ull;
+                stage.reals[0] = fp::bits(3.0); stage.reals[1] = fp::bits(0.92);
                 stage.integers[1] = static_cast<std::uint32_t>(slot);
             }
         }

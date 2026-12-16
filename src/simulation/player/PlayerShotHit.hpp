@@ -1,5 +1,6 @@
 // 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerShotEnemyView.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
@@ -139,7 +140,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                     if (!eligible(enemy)) continue;
                     const auto& option = options.options[index];
                     if (circles_overlap(option.position.x, option.position.y, enemy.position.x, enemy.position.y,
-                                        crt_sse2::bits(60.), m.store(radius(enemy)), working))
+                                        fp::bits(60.), m.store(radius(enemy)), working))
                         actions.damage(slot, amount);
                 }
         }

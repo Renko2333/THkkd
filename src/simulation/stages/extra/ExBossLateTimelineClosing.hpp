@@ -1,13 +1,13 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/stages/extra/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase21(){
     if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==128)actions.startDialogue(14);
-    for(unsigned key=0;key<5;++key)if(input.down(patternKeys[key]))for(unsigned n=0;n<=key;++n)random.real_number(0x3ff0000000000000ull,precision);
+    for(unsigned key=0;key<5;++key)if(input.down(patternKeys[key]))for(unsigned n=0;n<=key;++n)random.real_number(fp::bits(1.0),precision);
 }
 inline void Engine::phase22(){
     if(player.bombTicks){protection.immunity=1;allocation.showMarker=0;}else{protection.immunity=0;allocation.showMarker=1;}
@@ -20,7 +20,7 @@ inline void Engine::phase22(){
         enemy_at(integer(3)).maxHp = 13000;enemy_at(integer(3)).hp = 13000;enemy_at(integer(4)).maxHp = 13000;enemy_at(integer(4)).hp = 13000;
     }else if(stage.frame==160){
         for(unsigned i=2;i<=4;++i){enemy_at(integer(i)).behavior = 137;enemy_at(integer(i)).parameters.counters[1] = 0;enemy_at(integer(i)).parameters.counters[2] = 1;
-            auto value=random.real_number(crt_sse2::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[0] = m.store(m.mul(value,m.constant(0.001)));value=random.real_number(crt_sse2::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[1] = m.store(m.mul(value,m.constant(0.001)));
+            auto value=random.real_number(fp::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[0] = m.store(m.mul(value,m.constant(0.001)));value=random.real_number(fp::bits(6283.0),precision);enemy_at(integer(i)).parameters.values[1] = m.store(m.mul(value,m.constant(0.001)));
             enemy_at(integer(i)).parameters.values[2] = m.store(m.add(m.add(m.mul(m.integer(i),m.constant(0.0065)),m.constant(0.021)),m.constant(angle::pi)));enemy_at(integer(i)).parameters.values[3] = m.store(m.add(m.add(m.mul(m.integer(i),m.constant(0.0042)),m.constant(0.021)),m.constant(angle::pi)));enemy_at(integer(i)).age = i==2?0u:60u;
         }
         bullet(integer(0)).counters[1] = 1;bullet(integer(1)).counters[1] = 1;

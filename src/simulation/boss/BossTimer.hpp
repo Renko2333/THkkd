@@ -1,5 +1,6 @@
 // 恢复完整0x61D280..0x61D448，保留旧计时值判断、32位回绕及超时前写入。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
@@ -21,25 +22,25 @@ inline void update_boss_timer(BossAttack& phase, BossClock& damage, BossAnimatio
                 binary_float::to_binary64(binary_float::add(binary_float::binary64(field), negative, precision));
         };
         if (presentation.portraitVisible != 0) {
-            const auto value = crt_sse2::real(panel.portraitX);
+            const auto value = fp::real(panel.portraitX);
             if (value < 184. || value > 216.) {
                 if (value > 0.)
-                    subtract(panel.portraitX, 0x4028000000000000ull);
+                    subtract(panel.portraitX, fp::bits(12.0));
                 else {
-                    subtract(panel.portraitX, 0x4028000000000000ull);
-                    subtract(panel.portraitOpacity, 0x4008000000000000ull);
-                    if (crt_sse2::real(panel.portraitOpacity) <= 0.) presentation.portraitVisible = 0;
+                    subtract(panel.portraitX, fp::bits(12.0));
+                    subtract(panel.portraitOpacity, fp::bits(3.0));
+                    if (fp::real(panel.portraitOpacity) <= 0.) presentation.portraitVisible = 0;
                 }
             } else {
-                subtract(panel.portraitX, 0x3fe3333333333333ull);
-                subtract(panel.portraitOpacity, 0x3ff8000000000000ull);
+                subtract(panel.portraitX, fp::bits(0.6));
+                subtract(panel.portraitOpacity, fp::bits(1.5));
             }
         }
-        if (crt_sse2::real(panel.textY) > 19.) {
-            if (crt_sse2::real(panel.textX) > 384.)
-                panel.textX = easeToward(panel.textX, 0x4077f00000000000ull, 0x4028000000000000ull, precision);
+        if (fp::real(panel.textY) > 19.) {
+            if (fp::real(panel.textX) > 384.)
+                panel.textX = easeToward(panel.textX, fp::bits(383.0), fp::bits(12.0), precision);
             else
-                panel.textY = easeToward(panel.textY, 0x4033000000000000ull, 0x4028000000000000ull, precision);
+                panel.textY = easeToward(panel.textY, fp::bits(19.0), fp::bits(12.0), precision);
         }
         if (signedWord(damage.secondsRemaining) < signedWord(damage.duration - 5u)) phase.bonus -= phase.bonusLoss;
     }

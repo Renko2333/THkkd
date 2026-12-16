@@ -1,9 +1,9 @@
 // 原二面中Boss弹行为22、23、24；Boss槽-1使用既有敌池前置记录。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -14,7 +14,7 @@ namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
     const BossAttack& phase,const StageState& parameters,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
-    const auto c=[](double a){return binary64(crt_sse2::bits(a));};
+    const auto c=[](double a){return binary64(fp::bits(a));};
     if(behavior==22||behavior==23){
         const auto& boss=enemies.slot(phase.enemyIndex);
         const auto dx=to_binary64(subtract(binary64(boss.position.x),binary64(bullet.position.x),bits));
@@ -26,8 +26,8 @@ inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t
         forward = to_binary64(add(binary64(forward),binary64(parameters.reals[1]),bits));
         const auto direction=behavior==22?trig::sine(angle):trig::cosine(angle);
         const auto shift=multiply(multiply(direction,binary64(distance),bits),binary64(bullet.values[0]),bits);
-        transverse = to_binary64(crt_sse2::real(behavior==22?dx:dy)>=0.?add(shift,binary64(transverse),bits):subtract(binary64(transverse),shift,bits));
-        if(crt_sse2::real(forward)>=(behavior==22?393.0:457.0))bullet.state = 0;
+        transverse = to_binary64(fp::real(behavior==22?dx:dy)>=0.?add(shift,binary64(transverse),bits):subtract(binary64(transverse),shift,bits));
+        if(fp::real(forward)>=(behavior==22?393.0:457.0))bullet.state = 0;
         return;
     }
     if(behavior!=24)THKKD_THROW((std::out_of_range("Stage2 midboss projectile outside 22..24")));
@@ -47,6 +47,6 @@ inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t
         const auto cosine=trig::cosine(bullet.angle);bullet.position.x = to_binary64(add(multiply(cosine,binary64(bullet.speed),bits),binary64(bullet.position.x),bits));
         const auto sine=trig::sine(bullet.angle);bullet.position.y = to_binary64(add(multiply(sine,binary64(bullet.speed),bits),binary64(bullet.position.y),bits));
     }
-    const auto x=crt_sse2::real(bullet.position.x),y=crt_sse2::real(bullet.position.y);if(x< -32.||y< -32.||x>416.||y>480.)bullet.state = 0;
+    const auto x=fp::real(bullet.position.x),y=fp::real(bullet.position.y);if(x< -32.||y< -32.||x>416.||y>480.)bullet.state = 0;
 }
 }

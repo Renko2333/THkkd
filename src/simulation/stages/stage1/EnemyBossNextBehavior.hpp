@@ -1,5 +1,6 @@
 // 完整恢复61F360与63F4E0，保留32位门槛回绕、颜色回调前坐标缓存和原发射参数。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
@@ -13,8 +14,8 @@ namespace kaikeidou {
 inline void update_twenty_second_enemy(Enemy& enemy,RandomPrecision precision){
     using namespace binary_float;const auto working=static_cast<unsigned>(precision);
     if(enemy.parameters.counters[0]==0){
-        enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);
-        enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),working);
+        enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(20.),working);
+        enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],fp::bits(20.),working);
     }else enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[2]),working));
 }
 inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
@@ -24,13 +25,13 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
     const auto age=enemy.age,threshold=parameters.integers[1]+40u;
     if(signedWord(age)<signedWord(threshold)){
         if(age==parameters.integers[1]){
-            const auto y=options_detail::stored_bits(enemy.position.y),x=options_detail::stored_bits(enemy.position.x);
+            const auto y=fp::stored(enemy.position.y),x=fp::stored(enemy.position.x);
             const auto color=packedColor(0,0,255);
             allocate_effect(effects,projectiles.sounds,{12,color,x,y});
             enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;
         }else{
-            enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),working);
-            enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),working);
+            enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(20.),working);
+            enemy.position.y = easeToward(enemy.position.y,enemy.parameters.values[1],fp::bits(20.),working);
         }
         return;
     }
@@ -44,11 +45,11 @@ inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,
     }
     const auto difficulty=parameters.difficulty<6?parameters.difficulty:3u;
     constexpr std::array<std::uint32_t,6> counts{{3,3,13,13,0,0}};
-    constexpr std::array<std::uint64_t,6> spacing{{0x3fe0a3d70a3d70a4ull,0x3fe0a3d70a3d70a4ull,0x3fc999999999999aull,0x3fc999999999999aull,0,0}};
+    constexpr std::array<std::uint64_t,6> spacing{{fp::bits(0.52),fp::bits(0.52),fp::bits(0.2),fp::bits(0.2),0,0}};
     ProjectileEmission emission;emission.allocation={1,2,{{0,0,255}},0,255,1,41};
-    emission.x=options_detail::stored_bits(enemy.position.x);emission.y=options_detail::stored_bits(enemy.position.y);
-    emission.count=counts[difficulty];emission.spacing=spacing[difficulty];emission.speed=crt_sse2::bits(2.);
-    emission.angle=options_detail::stored_bits(enemy.parameters.values[2]);emission.absolute=1;emission.configuration=0;
+    emission.x=fp::stored(enemy.position.x);emission.y=fp::stored(enemy.position.y);
+    emission.count=counts[difficulty];emission.spacing=spacing[difficulty];emission.speed=fp::bits(2.);
+    emission.angle=fp::stored(enemy.parameters.values[2]);emission.absolute=1;emission.configuration=0;
     emit_projectiles(projectiles,emission,player_x,player_y,parameters,random,precision);
 }
 }

@@ -1,5 +1,7 @@
 // 恢复 0x005c4a90 发射入口、公共弹、七种机体弹及原 Replay 输入钩子。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -9,16 +11,10 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteDivide.hpp"
 #include "simulation/math/Random.hpp"
-#include <cstring>
 
 namespace kaikeidou {
 namespace player_fire_detail {
 
-inline double real(std::uint64_t bits) {
-    double value;
-    std::memcpy(&value, &bits, 8);
-    return value;
-}
 inline std::uint32_t floor_integer(binary_float::Number number) {
     using namespace binary_float;
     number = binary64(to_binary64(number));
@@ -74,7 +70,7 @@ inline std::int32_t allocate_common(const PlayerShotPools& pool) {
 // 0x643be0 只检查坐标；state==1 由调用方检查。
 inline std::uint32_t target_inside(const EnemyPool& enemies, std::uint32_t index) {
     const auto& enemy = enemies.enemies[index];
-    const auto x = real(enemy.position.x), y = real(enemy.position.y);
+    const auto x = fp::real(enemy.position.x), y = fp::real(enemy.position.y);
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
 inline std::uint32_t count_targets(const EnemyPool& enemies) {
@@ -87,7 +83,7 @@ inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Optio
                          SoundRequests& sounds, unsigned precision) {
     player.shotTicks = player.shotTicks + 1u;
     if (signedWord(player.shotTicks) % 3) return;
-    const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
+    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     for (unsigned index = 0; index < 2; ++index) {
         const auto slot = allocate_common(pool);
         if (slot == -1) continue;
@@ -96,7 +92,7 @@ inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Optio
         shot.position.x =
             binary_float::to_binary64(binary_float::add(binary_float::integer(index ? 12u : 0xfffffff4u),
                                                         binary_float::binary64(player.position.x), precision));
-        shot.position.y = subtract(player.position.y, 0x4042000000000000ull, precision);
+        shot.position.y = subtract(player.position.y, fp::bits(36.0), precision);
         shot.damage = loadout.character == 2 ? 36u - 4u * level : 30u - 3u * level;
     }
     sounds.raise(SoundCue::PlayerShot);
@@ -105,9 +101,9 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
                          std::uint32_t selector, SoundRequests& sounds, unsigned precision) {
     const auto divisor = selector == 2 ? 5 : 3;
     if (signedWord(player.shotTicks) % divisor != 1) return;
-    const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
+    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     const auto angle = selector == 12 ? binary_float::to_binary64(binary_float::add(
-                                            binary_float::binary64(0x4012d97c7f3321deull),
+                                            binary_float::binary64(fp::bits(4.7123889803847)),
                                             binary_float::binary64(options.options[0].trail.angle[0]), precision))
                                       : 0;
     for (std::uint32_t index = 0; index < level; ++index) {
@@ -122,13 +118,13 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
         if (selector == 2)
             shot.angle = binary_float::to_binary64(
                 binary_float::multiply(binary_float::integer(player.animationTicks),
-                                       binary_float::binary64(0x3fb47ae147ae147bull), precision));
+                                       binary_float::binary64(fp::bits(0.08)), precision));
         shot.position.x = option.position.x;
         shot.position.y =
-            selector == 0 ? subtract(option.position.y, 0x4038000000000000ull, precision) : option.position.y;
+            selector == 0 ? subtract(option.position.y, fp::bits(24.0), precision) : option.position.y;
         if (selector == 12) {
             shot.angle = angle;
-            shot.speed = 0x4038000000000000ull;
+            shot.speed = fp::bits(24.0);
         }
         shot.damage = selector == 2 ? 10 : 6;
     }
@@ -137,7 +133,7 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
 inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPool& options,
                     const EnemyPool& enemies, SoundRequests& sounds, unsigned precision) {
     if (signedWord(player.animationTicks) % 20) return;
-    const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
+    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     const auto group = phase(player.animationTicks, 80, 20, precision);
     if (signedWord(group) >= signedWord(level)) return;
     const auto first = group * 20u;
@@ -148,7 +144,7 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
         auto& option = options.options[group];
         shot.active = 1;
         shot.damage = 7;
-        shot.speed = 0x4020000000000000ull;
+        shot.speed = fp::bits(8.0);
         shot.phase = index - first;
         if (index == first) {
             std::int32_t target = group == 1 || group == 3 ? 79 : 0;
@@ -164,7 +160,7 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
             shot.position.x = option.position.x;
             shot.position.y = option.position.y;
             if (target < 0 || target >= 80) {
-                shot.angle = 0xbff921fb54442d28ull;
+                shot.angle = fp::bits(-angle::halfPi);
                 option.targetId = 0xffffffffu;
             } else {
                 const auto& enemy = enemies.enemies[static_cast<std::size_t>(target)];
@@ -188,19 +184,19 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
 inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focused,
                     SoundRequests& sounds, unsigned precision) {
     if (!focused || signedWord(player.shotTicks) % 3 != 1) return;
-    const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
-    auto spread = level >= 4 ? 0xbfd70a3d70a3d70aull
-                             : (level == 3 ? 0xbfceb851eb851eb8ull : (level == 2 ? 0xbfbeb851eb851eb8ull : 0ull));
+    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
+    auto spread = level >= 4 ? fp::bits(-0.36)
+                             : (level == 3 ? fp::bits(-0.24) : (level == 2 ? fp::bits(-0.12) : 0ull));
     for (std::uint32_t index = 0; index < level; ++index) {
         const auto slot = allocate_sanae_a(pool);
         if (slot == -1) continue;
         auto& shot = pool.weapon[static_cast<std::size_t>(slot)];
         shot.active = 1;
         shot.position.x = player.position.x;
-        shot.position.y = subtract(player.position.y, 0x4030000000000000ull, precision);
+        shot.position.y = subtract(player.position.y, fp::bits(16.0), precision);
         shot.speed = spread;
         spread = binary_float::to_binary64(binary_float::add(
-            binary_float::binary64(spread), binary_float::binary64(0x3fceb851eb851eb8ull), precision));
+            binary_float::binary64(spread), binary_float::binary64(fp::bits(0.24)), precision));
         shot.damage = 5;
         shot.phase = phase(player.shotTicks, 180, 60, precision);
     }
@@ -210,7 +206,7 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
                     SoundRequests& sounds, unsigned precision) {
     if (!focused) {
         if (signedWord(player.shotTicks) % 12) return;
-        const auto level = scaled_integer(player.power, 0x3f847ae147ae147bull, precision);
+        const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
         const auto option_index = phase(player.animationTicks, 48, 12, precision);
         if (signedWord(level) <= signedWord(option_index)) return;
         const auto slot = allocate_sanae_c(pool);
@@ -220,9 +216,9 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
             shot.active = 1;
             shot.position.x = option.position.x;
             shot.position.y = option.position.y;
-            shot.speed = 0x4024000000000000ull;
+            shot.speed = fp::bits(10.0);
             shot.damage = 3;
-            shot.scale = 0x3fc47ae147ae147bull;
+            shot.scale = fp::bits(0.16);
             shot.phase = 0;
         }
     } else {
@@ -234,9 +230,9 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
             shot.position.x = player.position.x;
             shot.position.y = player.position.y;
             shot.speed = 0;
-            shot.damage = player.bombTicks ? scaled_integer(player.power, 0x3f847ae147ae147bull, precision)
-                                           : scaled_integer(player.power, 0x3fb999999999999aull, precision) + 10u;
-            shot.scale = 0x3fc47ae147ae147bull;
+            shot.damage = player.bombTicks ? scaled_integer(player.power, fp::bits(0.01), precision)
+                                           : scaled_integer(player.power, fp::bits(0.1), precision) + 10u;
+            shot.scale = fp::bits(0.16);
             shot.phase = 0;
         }
     }

@@ -1,10 +1,11 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/render/StageSprites.hpp"
 
 namespace kaikeidou {
 inline void drawRipple(RenderQueue& queue, const Position& center, int radius, std::uint32_t color) {
-    queue.draw_circle(static_cast<unsigned>(pixel(crt_sse2::real(center.x))) + 32u,
-                      static_cast<unsigned>(pixel(crt_sse2::real(center.y))) + 16u, radius, color, 1);
+    queue.draw_circle(static_cast<unsigned>(pixel(fp::real(center.x))) + 32u,
+                      static_cast<unsigned>(pixel(fp::real(center.y))) + 16u, radius, color, 1);
 }
 
 inline void drawRearEffects(const GameState& world, RenderQueue& queue) {
@@ -18,8 +19,8 @@ inline void drawRearEffects(const GameState& world, RenderQueue& queue) {
     for (const auto& bubble : world.projectiles.secondary) {
         if (bubble.active != 1) continue;
         queue.set_blend(2, 255);
-        sprites.draw(crt_sse2::real(bubble.position.x), crt_sse2::real(bubble.position.y),
-                     static_cast<float>(crt_sse2::real(bubble.radius) * 0.0196), 1.0, world.layers[1],
+        sprites.draw(fp::real(bubble.position.x), fp::real(bubble.position.y),
+                     static_cast<float>(fp::real(bubble.radius) * 0.0196), 1.0, world.layers[1],
                      0);
     }
     queue.set_blend(0, 255);
@@ -55,13 +56,13 @@ inline void drawFrontEffects(const GameState& world, RenderQueue& queue) {
     queue.set_blend(0, 255);
     const StageSprites sprites(queue, world.shake);
     const auto channel = [tint = static_cast<std::uint8_t>(world.stage.flash)](std::uint64_t color) {
-        return pixel(static_cast<float>(crt_sse2::real(color) * tint));
+        return pixel(static_cast<float>(fp::real(color) * tint));
     };
     for (const auto& bubble : world.projectiles.secondary) {
         if (bubble.active != 1) continue;
         queue.set_bright(channel(bubble.color[0]), channel(bubble.color[1]), channel(bubble.color[2]));
-        sprites.draw(crt_sse2::real(bubble.position.x), crt_sse2::real(bubble.position.y),
-                     static_cast<float>(crt_sse2::real(bubble.radius) * 0.01),
+        sprites.draw(fp::real(bubble.position.x), fp::real(bubble.position.y),
+                     static_cast<float>(fp::real(bubble.radius) * 0.01),
                      static_cast<int>(world.stage.frame), world.layers[2]);
     }
     queue.set_bright(254, 254, 254);

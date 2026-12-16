@@ -1,15 +1,10 @@
 #pragma once
 #include "presentation/render/RenderQueue.hpp"
 #include "simulation/background/Mesh.hpp"
-#include <cstring>
+#include "simulation/math/FloatBits.hpp"
 
 namespace kaikeidou {
 inline void drawBackgroundMeshes(const BackgroundMeshPool& pool, RenderQueue& queue) {
-    const auto value = [](std::uint32_t bits) {
-        float result;
-        std::memcpy(&result, &bits, sizeof(result));
-        return result;
-    };
     queue.set_area(32, 16, 416, 464);
     const auto& m = queue.viewport;
     const auto alpha = queue.mode == 0 ? 255u : static_cast<std::uint32_t>(queue.alpha);
@@ -22,9 +17,9 @@ inline void drawBackgroundMeshes(const BackgroundMeshPool& pool, RenderQueue& qu
         if (!image) continue;
         const auto opaque = queue.compute_transparent(*image, 1) ? 0u : 1u;
         const auto project = [&](const MeshVertex& point) {
-            const auto w = value(point.z) + 415.69219970703125f;
-            const auto nx = (value(point.x) - 320.0f) * 1.299038052558899f / w;
-            const auto ny = (value(point.y) - 240.0f) * 1.7320507764816284f / w;
+            const auto w = fp::real32(point.z) + 415.69219970703125f;
+            const auto nx = (fp::real32(point.x) - 320.0f) * 1.299038052558899f / w;
+            const auto ny = (fp::real32(point.y) - 240.0f) * 1.7320507764816284f / w;
             const auto nz = (w * 1.00204f - 41.654f) / w;
             const auto sx = nx * m[0] + ny * m[4] + nz * m[8] + m[12];
             const auto sy = nx * m[1] + ny * m[5] + nz * m[9] + m[13];
@@ -36,8 +31,8 @@ inline void drawBackgroundMeshes(const BackgroundMeshPool& pool, RenderQueue& qu
                               sy,
                               w,
                               nz,
-                              image->u0 + value(point.u) * image->du,
-                              image->v0 + value(point.v) * image->dv,
+                              image->u0 + fp::real32(point.u) * image->du,
+                              image->v0 + fp::real32(point.v) * image->dv,
                               r | (g << 8) | (b << 16) | (a << 24),
                               opaque,
                               queue.motion_dx,

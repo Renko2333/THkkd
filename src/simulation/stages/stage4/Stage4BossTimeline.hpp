@@ -1,5 +1,6 @@
 // 原68D980..692121完整十一阶段，保留Boss入口槽缓存及角色选择。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -10,7 +11,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/effects/EffectPool.hpp"
@@ -22,7 +22,7 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  using Number=binary_float::Number;
  const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};const auto boss=phase.enemyIndex;
  const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
- const auto c=[](double a){return crt_sse2::bits(a);};
+ const auto c=[](double a){return fp::bits(a);};
  const auto integer=[&](unsigned i)->std::uint32_t&{return stage.integers[i];};
  const auto real_slot=[&](unsigned i)->std::uint64_t&{return stage.reals[i];};
  const auto pick=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(stage.difficulty,v);};
@@ -84,10 +84,10 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  case 5:
   if(stage.frame==1)move(224.0);else if(stage.frame==41)effect(10);else if(stage.frame==61){effect(20);mark();}
   else if(stage.frame==101){actions.beginAttack(40,stage.bossHpMultiplier*8000u);enemy().position.x = c(192.0);enemy().position.y = c(224.0);enemy().behavior = 76;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = c(angle::pi);enemy().parameters.counters[0] = pick({{15,14,13,12,0,0}});enemy().parameters.counters[1] = pick({{2,4,5,6,0,0}});w(enemy().parameters.values[2],m.div(m.constant(angle::twoPi),m.integer(enemy().parameters.counters[1]+1u)));enemy().parameters.values[3] = c(0.23);enemy().parameters.values[4] = c(-0.21);integer(3)=0;
-   auto rate=real({{c(0.6),c(0.7),c(0.8),c(0.85),0,0}});real_slot(0)=m.store(m.mul(m.load(rate),m.constant(0.012)));rate=real({{c(0.6),c(0.7),c(0.8),c(0.85),0,0}});real_slot(1)=m.store(m.mul(m.load(rate),m.constant(-0.0138)));rate=real({{c(0.7),c(0.8),c(0.9),0x3ff0000000000000ull,0,0}});real_slot(2)=m.store(m.mul(m.load(rate),m.constant(0.8)));
+   auto rate=real({{c(0.6),c(0.7),c(0.8),c(0.85),0,0}});real_slot(0)=m.store(m.mul(m.load(rate),m.constant(0.012)));rate=real({{c(0.6),c(0.7),c(0.8),c(0.85),0,0}});real_slot(1)=m.store(m.mul(m.load(rate),m.constant(-0.0138)));rate=real({{c(0.7),c(0.8),c(0.9),fp::bits(1.0),0,0}});real_slot(2)=m.store(m.mul(m.load(rate),m.constant(0.8)));
   }break;
  case 6:
-  if(stage.frame==1){move(60.0);integer(3)=pick({{7,6,5,4,0,0}});integer(4)=0;real_slot(0)=0x3ff0000000000000ull;real_slot(1)=real({{0x3ff0000000000000ull,c(1.1),c(1.2),c(1.3),0,0}});real_slot(2)=0;}
+  if(stage.frame==1){move(60.0);integer(3)=pick({{7,6,5,4,0,0}});integer(4)=0;real_slot(0)=fp::bits(1.0);real_slot(1)=real({{fp::bits(1.0),c(1.1),c(1.2),c(1.3),0,0}});real_slot(2)=0;}
   else if(stage.frame==61)effect(10);
   else if(stage.frame==81){effect(20);mark();enemy().behavior = 78;enemy().position.x = c(192.0);enemy().position.y = c(60.0);
    for(unsigned side=0;side<2;++side){auto slot=spawn(side?20:10,22,41,1,3);if(slot!=-1){auto& b=bullet(static_cast<std::uint32_t>(slot));b.counters[0] = who(side?std::array<std::uint32_t,3>{{2,0,1}}:std::array<std::uint32_t,3>{{1,2,0}});b.counters[1] = side;b.values[0] = c(side?292.0:92.0);b.values[1] = c(100.0);b.values[2] = b.values[0];b.position.x = b.values[0];b.position.y = b.values[1];b.behavior = signedWord(stage.difficulty)>1?61u:59u;b.clearProtected = 1;b.age = side?static_cast<std::uint32_t>(signedWord(integer(3))/2)+186u:94u;b.animationTicks = 0;b.animationFrame = 0;}}

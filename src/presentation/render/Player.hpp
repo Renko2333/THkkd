@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/Pilots.hpp"
 #include "presentation/render/StageSprites.hpp"
 
@@ -13,7 +14,7 @@ inline void drawPlayer(const GameState& world, RenderQueue& queue) {
         }
     }
     StageSprites(queue, world.shake)
-        .draw(crt_sse2::real(player.position.x), crt_sse2::real(player.position.y), 1, 0,
+        .draw(fp::real(player.position.x), fp::real(player.position.y), 1, 0,
               world.assets.players[world.stage.character][player.sprite]);
     queue.set_bright(254, 254, 254);
     queue.set_blend(0, 255);
@@ -22,8 +23,8 @@ inline void drawPlayer(const GameState& world, RenderQueue& queue) {
 inline void drawBombName(const GameState& world, RenderQueue& queue) {
     const auto& player = world.player;
     if (!player.bombTicks) return;
-    const auto x = pixel(crt_sse2::real(player.bombCaption.x)) + 32;
-    const auto y = pixel(crt_sse2::real(player.bombCaption.y)) + 16;
+    const auto x = pixel(fp::real(player.bombCaption.x)) + 32;
+    const auto y = pixel(fp::real(player.bombCaption.y)) + 16;
     const auto name = pilots[world.stage.character].weapons[world.options_context.weapon].bombName();
     const auto font = world.assets.fonts[11];
     queue.draw_string(x + 1, y + 1, name.data(), name.size(), 0, font, 0, 0);

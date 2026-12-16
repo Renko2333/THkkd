@@ -1,5 +1,6 @@
 // 恢复完整Boss阶段配置6434F0、入场6437F0和退场643C60，保留服务前后读取时点。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/effects/Sound.hpp"
@@ -39,14 +40,14 @@ inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, Boss
         actions.output.announceSpell(spell);
         phase.kind = AttackKind::Spell;
         presentation.portraitVisible = 1;
-        presentation.panel.portraitX = 0x4080000000000000ull;
-        presentation.panel.portraitOpacity = 0x406fe00000000000ull;
-        presentation.panel.textX = 0x4078000000000000ull;
-        presentation.panel.textY = 0x407a800000000000ull;
+        presentation.panel.portraitX = fp::bits(512.0);
+        presentation.panel.portraitOpacity = fp::bits(255.0);
+        presentation.panel.textX = fp::bits(384.0);
+        presentation.panel.textY = fp::bits(424.0);
         phase.ringPhase = 1;
         presentation.ring.scale = 0;
-        presentation.ring.x = options_detail::stored_bits(enemy.position.x);
-        presentation.ring.y = options_detail::stored_bits(enemy.position.y);
+        presentation.ring.x = fp::stored(enemy.position.x);
+        presentation.ring.y = fp::stored(enemy.position.y);
         presentation.ring.decay = boss_spell_ring_rate(seconds, precision);
         phase.spell = spell.number;
         phase.bonus = stage.difficulty == 5 ? 8000000u : (stage.index + 1u + stage.difficulty) * 2000000u;
@@ -64,8 +65,8 @@ inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, Boss
 }
 inline void begin_boss_effect(BossAnimation& presentation) {
     presentation.entryState = 1;
-    presentation.entrance.speed = 0x4030000000000000ull;
-    presentation.entrance.damping = 0x3ff0000000000000ull;
+    presentation.entrance.speed = fp::bits(16.0);
+    presentation.entrance.damping = fp::bits(1.0);
     presentation.entrance.angle = 0;
     presentation.entrance.pulse = 0;
     presentation.entrance.size = 0;
@@ -95,8 +96,8 @@ inline void retire_boss(std::uint32_t mode, EnemyPool& enemies, ItemPool& items,
                                                                   {{255, 0, 0}},
                                                                   {{0, 0, 255}},
                                                                   {{0, 0, 0}}}};
-    const auto y = options_detail::stored_bits(enemies.enemies[index].position.y);
-    const auto x = options_detail::stored_bits(enemies.enemies[index].position.x);
+    const auto y = fp::stored(enemies.enemies[index].position.y);
+    const auto x = fp::stored(enemies.enemies[index].position.x);
     const auto& rgb = colors[kind - 10];
     const auto color = packedColor(rgb[0], rgb[1], rgb[2]);
     allocate_effect(effects, sounds, {1, color, x, y});

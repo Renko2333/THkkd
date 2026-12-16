@@ -1,7 +1,7 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/FloorToInt32.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/FiniteDivide.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include <cmath>
@@ -11,7 +11,7 @@ namespace kaikeidou {
 struct PreciseMath {
     unsigned precision;
     using Number = binary_float::Number;
-    Number constant(double value) const { return binary_float::binary64(crt_sse2::bits(value)); }
+    Number constant(double value) const { return binary_float::binary64(fp::bits(value)); }
     Number load(std::uint64_t value) const { return binary_float::binary64(value); }
     Number integer(std::uint32_t value) const { return binary_float::integer(value); }
     Number add(Number a, Number b) const { return binary_float::add(a, b, precision); }
@@ -21,7 +21,7 @@ struct PreciseMath {
     std::uint64_t store(Number value) const { return binary_float::to_binary64(value); }
     bool lessEqual(Number a, Number b) const { return binary_float::compare(a, b) <= 0; }
     std::uint32_t roundedInteger(Number value, bool upward) const {
-        const auto stored = crt_sse2::real(store(value));
+        const auto stored = fp::real(store(value));
         const auto rounded = upward ? std::ceil(stored) : std::floor(stored);
         if (rounded < -2147483648. || rounded > 2147483647.)
             THKKD_THROW((std::out_of_range("Rounded integer out of range")));
@@ -59,8 +59,8 @@ inline std::uint64_t easeAllowZero(std::uint64_t value, std::uint64_t target, st
 }
 inline std::uint64_t radians(std::uint64_t value, unsigned precision) {
     using namespace binary_float;
-    return to_binary64(divide(multiply(binary64(value), binary64(crt_sse2::bits(angle::pi)), precision),
-                              binary64(crt_sse2::bits(180.0)), precision));
+    return to_binary64(divide(multiply(binary64(value), binary64(fp::bits(angle::pi)), precision),
+                              binary64(fp::bits(180.0)), precision));
 }
 inline std::uint32_t truncateAt53(binary_float::Number n) {
     return binary_float::truncate(binary_float::rounded(n, 0, 53));
@@ -76,12 +76,12 @@ inline std::uint32_t colorInteger(binary_float::Number value, bool sse = true) {
 }
 inline binary_float::Number radiansExtended(std::uint64_t value, unsigned bits) {
     using namespace binary_float;
-    return divide(multiply(binary64(value), binary64(crt_sse2::bits(angle::pi)), bits),
-                  binary64(crt_sse2::bits(180.0)), bits);
+    return divide(multiply(binary64(value), binary64(fp::bits(angle::pi)), bits),
+                  binary64(fp::bits(180.0)), bits);
 }
 inline binary_float::Number degreesExtended(std::uint64_t value, unsigned bits) {
     using namespace binary_float;
-    return divide(multiply(binary64(value), integer(180), bits), binary64(crt_sse2::bits(angle::pi)), bits);
+    return divide(multiply(binary64(value), integer(180), bits), binary64(fp::bits(angle::pi)), bits);
 }
 inline std::uint32_t truncateMagnitude(std::uint64_t x) {
     return binary_float::truncate(binary_float::binary64(x & 0x7fffffffffffffffull));

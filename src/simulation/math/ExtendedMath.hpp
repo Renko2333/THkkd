@@ -1,5 +1,5 @@
 #pragma once
-#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteDivide.hpp"
@@ -39,7 +39,7 @@ struct ExtendedMath {
         return (b & 0x7ff0000000000000ull) == 0x7ff0000000000000ull ? exceptional(b)
                                                                     : Number(binary_float::binary64(b));
     }
-    Number constant(double a) const { return load(crt_sse2::bits(a)); }
+    Number constant(double a) const { return load(fp::bits(a)); }
     Number integer(std::uint32_t w) const { return binary_float::integer(w); }
     Number add(Number a, Number b) const {
         if (a.nan()) return quiet(a);

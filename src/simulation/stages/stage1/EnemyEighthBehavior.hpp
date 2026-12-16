@@ -1,5 +1,7 @@
 // 恢复 0x00641140..0x00641310，保留移动、退场后发射及 configuration2 的共享参数写入。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/math/FiniteDivide.hpp"
@@ -10,10 +12,10 @@ inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     const auto n = [](std::uint64_t bits) { return binary64(bits); };
-    enemy.position.x = to_binary64(add(n(enemy.position.x), n(crt_sse2::bits(.9)), working));
+    enemy.position.x = to_binary64(add(n(enemy.position.x), n(fp::bits(.9)), working));
     enemy.position.y = to_binary64(add(n(enemy.position.y), n(enemy.velocity.y), working));
-    enemy.velocity.y = to_binary64(add(n(enemy.velocity.y), n(crt_sse2::bits(.015)), working));
-    if (crt_sse2::real(enemy.position.y) >= 468.) enemy.active = 0;
+    enemy.velocity.y = to_binary64(add(n(enemy.velocity.y), n(fp::bits(.015)), working));
+    if (fp::real(enemy.position.y) >= 468.) enemy.active = 0;
     const auto difficulty = parameters.difficulty;
     const bool high = difficulty < 0x80000000u && difficulty >= 2;
     if ((high && enemy.age == 60) || enemy.age == 170) {
@@ -28,8 +30,8 @@ inline void update_eighth_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[index];
         // 原除法的零计数得到 +inf；原发射器仍瞄准，随后执行空分配循环。
-        emission.spacing = emission.count ? to_binary64(divide(n(0x401921fb54442d28ull), integer(emission.count), working)) : 0x7ff0000000000000ull;
-        emission.speed = crt_sse2::bits(speeds[index]); emission.angle = 0; emission.absolute = 0; emission.configuration = 2;
+        emission.spacing = emission.count ? to_binary64(divide(n(fp::bits(angle::twoPi)), integer(emission.count), working)) : fp::infinity;
+        emission.speed = fp::bits(speeds[index]); emission.angle = 0; emission.absolute = 0; emission.configuration = 2;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     }
 }

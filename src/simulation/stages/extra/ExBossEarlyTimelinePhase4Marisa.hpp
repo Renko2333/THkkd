@@ -1,13 +1,13 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/stages/extra/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_marisa(){
     if(stage.frame==1)target(80.0,30.0);
     else if(stage.frame==150){actions.beginAttack(60,stage.bossHpMultiplier*17000u,spells::Projection);}
-    else if(stage.frame==250){const auto y=player.position.y,x=player.position.x;effect_at(13,{{0,0,255}},x,y);real(0)=crt_sse2::bits(-2.0943951023932);costume(3);}
+    else if(stage.frame==250){const auto y=player.position.y,x=player.position.x;effect_at(13,{{0,0,255}},x,y);real(0)=fp::bits(-2.0943951023932);costume(3);}
     if(frame()<290)return;
     if(signedRemainder(stage.frame,2)==0){
         const auto slot=allocate_projectile(pool,{12,1,{{0,0,255}},0,255,1,41});
@@ -20,6 +20,6 @@ inline void Engine::phase4_marisa(){
         }
         real(0)=m.store(m.add(m.load(real(0)),m.constant(0.09)));
     }
-    if(signedRemainder(stage.frame,200)==80){auto value=random.real_number(crt_sse2::bits(280.0),precision);put(enemy().parameters.values[0],m.add(value,m.constant(52.0)));value=random.real_number(crt_sse2::bits(300.0),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.constant(0.1)),m.constant(80.0)));}
+    if(signedRemainder(stage.frame,200)==80){auto value=random.real_number(fp::bits(280.0),precision);put(enemy().parameters.values[0],m.add(value,m.constant(52.0)));value=random.real_number(fp::bits(300.0),precision);put(enemy().parameters.values[1],m.add(m.mul(value,m.constant(0.1)),m.constant(80.0)));}
 }
 }}

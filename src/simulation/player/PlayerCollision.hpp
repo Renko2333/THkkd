@@ -1,5 +1,6 @@
 // 恢复 0x00658f10 的擦弹与受击，以及 0x00657e90 的敌人接触半径选择。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
@@ -36,8 +37,8 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
         auto& bullet = projectiles.bullets[index];
         if (bullet.state != 1 || bullet.contactDisabled != 0) continue;
         const auto kind = bullet.kind;
-        const auto& radii = projectile_collision_radii[kind];
-        if (!overlap(bullet.position.x, bullet.position.y, radii[0])) continue;
+        const auto& radii = projectileRadii[kind];
+        if (!overlap(bullet.position.x, bullet.position.y, fp::bits(radii.graze))) continue;
         if (kind == 34) {
             if (bullet.animationFrame == 0) {
                 bullet.animationFrame = 1;
@@ -72,7 +73,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                 if (numerator % denominator == 0) player.oxygen = player.oxygen + 1u;
             }
         }
-        if (overlap(bullet.position.x, bullet.position.y, radii[1])) {
+        if (overlap(bullet.position.x, bullet.position.y, fp::bits(radii.hit))) {
             remove_projectile(projectiles, index, 0);
             if (player.state == 0 && player.invincibility == 0) {
                 hit();

@@ -1,12 +1,12 @@
 // 恢复 0x004f8a08、0x004f99d8 的 SSE2 查表与极小量路径，按原顺序做 binary64 运算。
 #pragma once
 #include "simulation/math/CrtTrigTables.hpp"
-#include <cstring>
+#include "simulation/math/FloatBits.hpp"
 #include <stdexcept>
 
 namespace kaikeidou::crt_sse2 {
-inline double real(std::uint64_t bits) { double result; std::memcpy(&result, &bits, 8); return result; }
-inline std::uint64_t bits(double value) { std::uint64_t result; std::memcpy(&result, &value, 8); return result; }
+using fp::real;
+using fp::bits;
 // 编译器参数已启用 -fno-fast-math -ffp-contract=off，禁止 FMA 与重排，无需 volatile 内存往返。
 inline double add(double left, double right) { return left + right; }
 inline double sub(double left, double right) { return left - right; }

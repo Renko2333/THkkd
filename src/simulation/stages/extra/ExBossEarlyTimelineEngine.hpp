@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
@@ -7,7 +8,6 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
@@ -33,15 +33,15 @@ struct Engine{
     std::int64_t frame(){return signedWord(stage.frame);}
     void reset(){stage.frame=0;}
     void costume(std::uint32_t kind){enemy().animation = kind;enemy().animationTicks = 0;enemy().animationFrame = 0;}
-    void target(double y=80.0,double rate=40.0){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(y);enemy().parameters.values[2] = crt_sse2::bits(rate);enemy().parameters.values[3] = crt_sse2::bits(rate);}
+    void target(double y=80.0,double rate=40.0){enemy().behavior = 17;enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(y);enemy().parameters.values[2] = fp::bits(rate);enemy().parameters.values[3] = fp::bits(rate);}
     void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sounds,{kind,packed,x,y});}
     void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sounds,{kind,packed,x,y});}
-    void consume(const std::array<unsigned,5>& counts){for(unsigned key=0;key<5;++key)if(input.down(patternKeys[key]))for(unsigned i=0;i<counts[key];++i)random.real_number(0x3ff0000000000000ull,precision);}
-    void move_target(double y_base=70.0){enemy().parameters.values[0] = player.position.x;const auto y=random.real_number(crt_sse2::bits(500.0),precision);put(enemy().parameters.values[1],m.add(m.mul(y,m.constant(0.1)),m.constant(y_base)));if(compare(m.constant(130.0),q(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = crt_sse2::bits(130.0);else if(compare(m.constant(254.0),q(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = crt_sse2::bits(254.0);const auto x=random.real_number(crt_sse2::bits(60.0),precision);put(enemy().parameters.values[0],m.add(m.add(x,m.constant(-30.0)),q(enemy().parameters.values[0])));}
+    void consume(const std::array<unsigned,5>& counts){for(unsigned key=0;key<5;++key)if(input.down(patternKeys[key]))for(unsigned i=0;i<counts[key];++i)random.real_number(fp::bits(1.0),precision);}
+    void move_target(double y_base=70.0){enemy().parameters.values[0] = player.position.x;const auto y=random.real_number(fp::bits(500.0),precision);put(enemy().parameters.values[1],m.add(m.mul(y,m.constant(0.1)),m.constant(y_base)));if(compare(m.constant(130.0),q(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = fp::bits(130.0);else if(compare(m.constant(254.0),q(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = fp::bits(254.0);const auto x=random.real_number(fp::bits(60.0),precision);put(enemy().parameters.values[0],m.add(m.add(x,m.constant(-30.0)),q(enemy().parameters.values[0])));}
     std::uint32_t orbit_child(std::uint32_t parent,unsigned i,std::array<std::uint32_t,3> color,unsigned variant,bool second,unsigned delayed=1){
         const auto slot=static_cast<std::uint32_t>(allocate_projectile(pool,{1,2,color,0,255,delayed,41}));if(slot==0xffffffffu)return slot;
         auto& b=bullet(slot);b.counters[0] = parent;b.counters[1] = i;b.values[0] = m.store(m.mul(m.integer(b.counters[1]),m.constant(angle::quarterPi)));
-        const auto radius=variant==5?crt_sse2::bits((integer(0)==1)!=second?50.0:90.0):crt_sse2::bits(50.0);b.values[1] = radius;
+        const auto radius=variant==5?fp::bits((integer(0)==1)!=second?50.0:90.0):fp::bits(50.0);b.values[1] = radius;
         b.angle = m.store(m.add(m.load(bullet(b.counters[0]).angle),m.load(b.values[0])));
         const auto& xparent=bullet(b.counters[0]);const auto cosine=trig::cosine(b.angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[1])),m.load(xparent.position.x)));
         const auto& yparent=bullet(b.counters[0]);const auto sine=trig::sine(b.angle);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[1])),m.load(yparent.position.y)));
@@ -49,7 +49,7 @@ struct Engine{
     }
     void link(std::uint32_t first,std::uint32_t second,unsigned numerator,double divisor,std::array<std::uint32_t,3> color,unsigned delayed=1){
         const auto slot=allocate_projectile(pool,{0,3,color,0,255,delayed,41});if(slot==-1)return;auto& b=bullet(static_cast<std::uint32_t>(slot));
-        b.counters[0] = first;b.counters[1] = second;b.values[0] = m.store(m.div(m.integer(numerator),m.constant(divisor)));b.position.x = crt_sse2::bits(-500.0);b.position.y = crt_sse2::bits(-500.0);b.behavior = 119;
+        b.counters[0] = first;b.counters[1] = second;b.values[0] = m.store(m.div(m.integer(numerator),m.constant(divisor)));b.position.x = fp::bits(-500.0);b.position.y = fp::bits(-500.0);b.behavior = 119;
     }
     void phase0(){if(stage.frame==1)actions.startDialogue(13);consume({{1,2,3,4,5}});}
     void normals(unsigned variant);

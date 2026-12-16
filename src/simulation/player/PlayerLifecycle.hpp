@@ -1,5 +1,6 @@
 // 恢复 0x00660860..0x00660b10 的完整角色状态机；外部作用按原顺序交给服务接口。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
@@ -46,10 +47,10 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
                     player.power = 0;
                     actions.resetOptions(0, 0);
                     if (signedWord(player.bombs) < 2) player.bombs = 2;
-                    player.position.x = 0x4068000000000000ull;
-                    player.position.y = 0x407e000000000000ull;
+                    player.position.x = fp::bits(192.0);
+                    player.position.y = fp::bits(480.0);
                     if (context.index == 5 && context.part == 3 && context.subphase == 11 && attack.casting())
-                        bubbleRadius = 0x4049000000000000ull;
+                        bubbleRadius = fp::bits(50.0);
                 }
             }
         }
@@ -57,7 +58,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
     if (player.state == 2) {
         random.integer_bits(1, precision, true);
         if (signedWord(player.stateTicks) < 40) {
-            auto decrease = binary64(0x3ff8000000000000ull);
+            auto decrease = binary64(fp::bits(1.5));
             decrease.negative = true;
             player.position.y = to_binary64(add(binary64(player.position.y), decrease, working));
         } else if (signedWord(player.stateTicks) >= 280) {
@@ -71,13 +72,13 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
             player.bombTicks = player.bombTicks - 1u;
             if (player.bombTicks == 0) {
                 context.flash = 255;
-                actions.resetSpeed(0x3ff0000000000000ull);
+                actions.resetSpeed(fp::bits(1.0));
             }
         }
     }
     player.stateTicks = player.stateTicks + 1u;
     player.animationTicks = player.animationTicks + 1u;
-    const auto phase = multiply(integer(player.stateTicks), binary64(0x3fb999999999999aull), working);
+    const auto phase = multiply(integer(player.stateTicks), binary64(fp::bits(0.1)), working);
     const auto converted = truncate(binary64(to_binary64(phase)));
     player.sprite = static_cast<std::uint32_t>(signedWord(converted) % 4);
     if (player.clearTicks != 0) {

@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/render/StageSprites.hpp"
 #include "presentation/render/MotionTracker.hpp"
 
@@ -14,7 +16,7 @@ class ProjectilePainter {
     void neutral() const { q.set_bright(254, 254, 254); }
     void black() const { q.set_bright(0, 0, 0); }
     void sprite(const Projectile& p, Handle image, double size, double angle) const {
-        sprites.draw(crt_sse2::real(p.position.x), crt_sse2::real(p.position.y), size, angle, image);
+        sprites.draw(fp::real(p.position.x), fp::real(p.position.y), size, angle, image);
     }
     void layers(const Projectile& p, Handle base, Handle highlight, double scale, double angle) const {
         tint(p);
@@ -107,9 +109,9 @@ class ProjectilePainter {
         const auto color = p.counters[0] ? 0xff00ff : 0xffff;
         const auto age = static_cast<int>(p.age);
         const auto t = age > 29 ? 60 - age : age;
-        const auto radius = static_cast<float>(t * crt_sse2::real(p.values[0])) / 30.0f;
-        const auto x = static_cast<unsigned>(pixel(crt_sse2::real(p.position.x))) + 32u;
-        const auto y = static_cast<unsigned>(pixel(crt_sse2::real(p.position.y))) + 16u;
+        const auto radius = static_cast<float>(t * fp::real(p.values[0])) / 30.0f;
+        const auto x = static_cast<unsigned>(pixel(fp::real(p.position.x))) + 32u;
+        const auto y = static_cast<unsigned>(pixel(fp::real(p.position.y))) + 16u;
         for (int i = -7; i <= 7; ++i)
             q.draw_circle(x, y, pixel(radius + i), color, 0);
     }
@@ -119,7 +121,7 @@ public:
         : world(w), assets(w.assets), q(queue), sprites(queue, w.shake) {}
 
     void flying(const Projectile& p) const {
-        const auto angle = crt_sse2::real(p.angle);
+        const auto angle = fp::real(p.angle);
         const auto& t = assets.projectiles;
         switch (p.kind) {
         case 1:
@@ -127,7 +129,7 @@ public:
         case 5: colored(p, t[5][0], 1, angle); break;
         case 14:
         case 15: colored(p, t[p.kind - 4][0], 1, angle); break;
-        case 17: layers(p, t[17][0], t[17][1], crt_sse2::real(p.scale), angle); break;
+        case 17: layers(p, t[17][0], t[17][1], fp::real(p.scale), angle); break;
         case 18: ball(p, 1.5, angle, 1.5); break;
         case 19: ball(p, 4, 0, 4.3); break;
         case 20:
@@ -149,7 +151,7 @@ public:
         case 22: {
             const auto enlarged =
                 world.stage.index == 3 && world.stage.part == 3 && world.stage.subphase == 6;
-            familiar(p, enlarged ? static_cast<float>(crt_sse2::real(world.stage.reals[0])) : 1.0);
+            familiar(p, enlarged ? static_cast<float>(fp::real(world.stage.reals[0])) : 1.0);
             break;
         }
         case 25: star(p); break;
@@ -195,7 +197,7 @@ public:
     }
 
     void appearing(const Projectile& p) const {
-        const auto angle = crt_sse2::real(p.angle);
+        const auto angle = fp::real(p.angle);
         const auto ticks = static_cast<int>(p.transitionTicks);
         const auto size = static_cast<float>(3.0 - static_cast<float>(ticks * 0.2));
         q.set_blend(p.blend, pixel(static_cast<int>(p.opacity) * (ticks / 10.0f)));
@@ -215,7 +217,7 @@ public:
         case 5: colored(p, t[5][0], size, angle); break;
         case 14:
         case 15: colored(p, t[p.kind - 14][0], size, angle); break;
-        case 17: layers(p, t[17][0], t[17][1], crt_sse2::real(p.scale), angle); break;
+        case 17: layers(p, t[17][0], t[17][1], fp::real(p.scale), angle); break;
         case 18:
         case 26:
         case 30: {
@@ -236,7 +238,7 @@ public:
         }
     }
     void clearing(const Projectile& p) const {
-        const auto angle = crt_sse2::real(p.angle);
+        const auto angle = fp::real(p.angle);
         const auto ticks = static_cast<int>(p.transitionTicks);
         const auto size = 1.0f - static_cast<float>(ticks * 0.1);
         const auto fade = [&] {
@@ -306,8 +308,8 @@ inline void drawProjectiles(const GameState& world, RenderQueue& q, MotionTracke
             }
             const std::uint32_t kind = b.kind;
             const std::uint32_t id = b.slot;
-            const double bx = crt_sse2::real(b.position.x);
-            const double by = crt_sse2::real(b.position.y);
+            const double bx = fp::real(b.position.x);
+            const double by = fp::real(b.position.y);
             const auto [dx, dy] =
                 MotionTracker::step_coord(motion.bullets[i], bx, by, id, (state << 16) | kind, continuous);
             if (state == 1u) {

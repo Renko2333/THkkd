@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/render/StageSprites.hpp"
 #include "simulation/player/Loadout.hpp"
 #include "game/session/GameHost.hpp"
@@ -13,7 +15,7 @@ class ShotPainter {
     const unsigned character, weapon;
 
     void draw(const Position& position, double scale, double angle, unsigned image) const {
-        sprites.draw(crt_sse2::real(position.x), crt_sse2::real(position.y), scale, angle, image);
+        sprites.draw(fp::real(position.x), fp::real(position.y), scale, angle, image);
     }
 
     void weaponShots(unsigned capacity, double scale, bool rotated) const {
@@ -21,7 +23,7 @@ class ShotPainter {
         for (unsigned i = 0; i < capacity; ++i) {
             const auto& shot = world.shots.weapon[i];
             if (static_cast<int>(shot.active) > 0)
-                draw(shot.position, scale, rotated ? crt_sse2::real(shot.angle) : 0, image);
+                draw(shot.position, scale, rotated ? fp::real(shot.angle) : 0, image);
         }
     }
 
@@ -30,8 +32,8 @@ class ShotPainter {
         const auto image = world.assets.weaponShots[character][weapon];
         for (unsigned i = 0; i < count; ++i) {
             const auto& option = world.options.options[i];
-            const auto x = crt_sse2::real(option.position.x);
-            const auto top = static_cast<float>(crt_sse2::real(option.position.y) - 8.0);
+            const auto x = fp::real(option.position.x);
+            const auto top = static_cast<float>(fp::real(option.position.y) - 8.0);
             for (int segment = 0;; ++segment) {
                 const auto y = top - static_cast<float>(segment * 16);
                 if (!(y >= -8.0f)) break;
@@ -49,7 +51,7 @@ class ShotPainter {
         queue.set_blend(2, 255);
         for (unsigned i = 0; i < 3; ++i) {
             const auto& position = world.options.options[i].position;
-            queue.draw_circle(pixel(crt_sse2::real(position.x)), pixel(crt_sse2::real(position.y)), 64, colors[i],
+            queue.draw_circle(pixel(fp::real(position.x)), pixel(fp::real(position.y)), 64, colors[i],
                               fill);
         }
         queue.set_blend(0, 255);
@@ -70,10 +72,10 @@ class ShotPainter {
 
     void rings(bool firing) const {
         queue.set_blend(2, 255);
-        const auto x = pixel(crt_sse2::real(world.player.position.x)) + 32;
-        const auto y = pixel(crt_sse2::real(world.player.position.y)) + 16;
+        const auto x = pixel(fp::real(world.player.position.x)) + 32;
+        const auto y = pixel(fp::real(world.player.position.y)) + 16;
         for (unsigned i = 0; i < count; ++i) {
-            const auto radius = crt_sse2::real(world.options.options[i].offset.y);
+            const auto radius = fp::real(world.options.options[i].offset.y);
             if (firing) {
                 const auto inner = pixel(static_cast<float>(radius - 7.5));
                 for (int step = 0; step < 16; ++step)
@@ -92,7 +94,7 @@ class ShotPainter {
                 const auto& shot = world.shots.weapon[i];
                 if (static_cast<int>(shot.active) < 1) continue;
                 queue.set_blend(layer + 1, 255);
-                draw(shot.position, crt_sse2::real(shot.scale), angle, image);
+                draw(shot.position, fp::real(shot.scale), angle, image);
             }
         }
         queue.set_blend(0, 255);
@@ -104,8 +106,8 @@ class ShotPainter {
         if (character == 0)
             angle = static_cast<float>(ticks * 0.1);
         else {
-            const auto phase = crt_sse2::bits(static_cast<float>(ticks * 0.05));
-            const auto pulse = std::abs(crt_sse2::real(crt_sse2::sine_bits(phase)));
+            const auto phase = fp::bits(static_cast<float>(ticks * 0.05));
+            const auto pulse = std::abs(fp::real(crt_sse2::sine_bits(phase)));
             scale = static_cast<float>(static_cast<float>(pulse * 0.4) + 0.8);
         }
         const auto image = world.assets.options[character][weapon];

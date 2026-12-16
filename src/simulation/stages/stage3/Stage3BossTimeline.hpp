@@ -1,5 +1,6 @@
 // 原692200..69414A完整十阶段，保留入口Boss槽缓存及时间轴直接发弹。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -10,7 +11,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/effects/EffectPool.hpp"
@@ -23,7 +23,7 @@ inline void stage3_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     using Number=binary_float::Number;
     const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.enemyIndex;
     const auto enemy=[&]() -> Enemy& {return enemies.slot(boss);};
-    const auto c=[](double value){return crt_sse2::bits(value);};
+    const auto c=[](double value){return fp::bits(value);};
     const auto r=[&](std::uint64_t offset){return m.load(offset);};
     const auto w=[&](std::uint64_t& offset,Number value){offset = m.store(value);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(stage.difficulty,values);};

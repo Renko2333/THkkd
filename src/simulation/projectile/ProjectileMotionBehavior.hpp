@@ -1,18 +1,18 @@
 // 从 0x005f9050..0x005f8690 恢复行为 4..11，按原 x87 指令与 double 写回顺序执行。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/math/BinaryFloat.hpp"
 #include "simulation/math/FiniteDivide.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
 namespace projectile_motion_detail {
 
 inline void boundary(Projectile& projectile, std::uint32_t quadrant) {
-    const auto x = crt_sse2::real(projectile.position.x);
-    const auto y = crt_sse2::real(projectile.position.y);
+    const auto x = fp::real(projectile.position.x);
+    const auto y = fp::real(projectile.position.y);
     if ((quadrant < 2 ? x < -32. : x > 416.) ||
         (quadrant % 2 == 0 ? y < -32. : y > 480.)) projectile.state = 0;
 }
@@ -21,7 +21,7 @@ inline void update_accelerated_projectile(Projectile& projectile, std::uint32_t 
     if (behavior < 4 || behavior > 7) THKKD_THROW((std::out_of_range("Accelerated projectile behavior outside range")));
     using namespace binary_float;
     for (const auto axis : {&Position::x, &Position::y}) {
-        const auto multiplier = add(binary64(crt_sse2::bits(1.)), binary64(projectile.values[0]), precision);
+        const auto multiplier = add(binary64(fp::bits(1.)), binary64(projectile.values[0]), precision);
         const auto displacement = multiply(multiplier, binary64(projectile.velocity.*axis), precision);
         projectile.position.*axis = to_binary64(add(displacement, binary64(projectile.position.*axis), precision));
     }

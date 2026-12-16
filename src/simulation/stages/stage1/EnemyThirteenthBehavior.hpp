@@ -1,5 +1,7 @@
 // 恢复 0x006400a0..0x0064036e 的状态及发射作用；原调度方忽略 EAX 返回值。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -14,7 +16,7 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
     enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(enemy.velocity.y), working));
-    const auto y = crt_sse2::real(enemy.position.y);
+    const auto y = fp::real(enemy.position.y);
     if (y > 480.) enemy.active = 0;
     const auto difficulty = parameters.difficulty;
     const std::array<std::uint32_t, 6> periods{{29, 25, 13, 8, 0, 0}};
@@ -28,15 +30,15 @@ inline void update_thirteenth_enemy(Enemy& enemy, ProjectilePools& projectiles, 
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = 2;
         emission.spacing = spacing;
-        emission.speed = to_binary64(add(multiply(integer(difficulty), binary64(crt_sse2::bits(.4)), working), binary64(crt_sse2::bits(1.5)), working));
+        emission.speed = to_binary64(add(multiply(integer(difficulty), binary64(fp::bits(.4)), working), binary64(fp::bits(1.5)), working));
         emission.angle = angle; emission.absolute = 1; emission.configuration = 0;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     };
-    emit({{204, 204, 0}}, 0x3ff921fb54442d28ull, 0xbff921fb54442d28ull);
-    emit({{0, 204, 204}}, 0x3ff921fb54442d28ull, 0x3ff921fb54442d28ull);
+    emit({{204, 204, 0}}, fp::bits(angle::halfPi), fp::bits(-angle::halfPi));
+    emit({{0, 204, 204}}, fp::bits(angle::halfPi), fp::bits(angle::halfPi));
     if (signedWord(difficulty) >= 1) {
-        emit({{204, 0, 204}}, 0x400921fb54442d28ull, 0x3ff921fb54442d28ull);
-        if (signedWord(difficulty) >= 2) emit({{34, 34, 255}}, 0x400921fb54442d28ull, 0);
+        emit({{204, 0, 204}}, fp::bits(angle::pi), fp::bits(angle::halfPi));
+        if (signedWord(difficulty) >= 2) emit({{34, 34, 255}}, fp::bits(angle::pi), 0);
     }
 }
 }

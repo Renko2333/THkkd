@@ -1,6 +1,6 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/background/Mesh.hpp"
 #include "simulation/math/BinaryFloat32.hpp"
 #include "simulation/math/FiniteDivide.hpp"
@@ -18,7 +18,7 @@ inline void addMesh(BackgroundMeshPool& pool, std::uint32_t texture, MeshPlane p
     mesh.left = mesh.top = 0;
     mesh.right = mesh.bottom = mesh.textureSize;
     const auto q = [](std::uint32_t value) { return finite_binary32(value); };
-    const auto f = [&](double value) { return to_binary32(q(to_binary32(binary64(crt_sse2::bits(value))))); };
+    const auto f = [&](double value) { return to_binary32(q(to_binary32(binary64(fp::bits(value))))); };
     mesh.halfWidth = mesh.halfHeight = f(100.);
     mesh.plane = plane;
     mesh.farPlane = f(range.farPlane);

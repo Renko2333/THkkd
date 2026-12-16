@@ -1,3 +1,4 @@
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/audio/TrackNames.hpp"
 #include "presentation/render/GameplayRenderer.hpp"
 #include "presentation/render/Background.hpp"
@@ -13,13 +14,12 @@
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
 #include <cmath>
-#include <cstring>
 
 namespace kaikeidou {
 
 inline void drawItems(const GameState& world, RenderQueue& q, MotionTracker& motion, bool continuous) {
-    const double shake_x = crt_sse2::real(world.shake.x);
-    const double shake_y = crt_sse2::real(world.shake.y);
+    const double shake_x = fp::real(world.shake.x);
+    const double shake_y = fp::real(world.shake.y);
     for (std::uint32_t i = 0; i < 100u; ++i) {
         const auto& item = world.items.items[i];
         if (item.active != 1u) {
@@ -27,8 +27,8 @@ inline void drawItems(const GameState& world, RenderQueue& q, MotionTracker& mot
             continue;
         }
         const std::uint32_t type = item.kind;
-        const double ix = crt_sse2::real(item.position.x);
-        const double iy = crt_sse2::real(item.position.y);
+        const double ix = fp::real(item.position.x);
+        const double iy = fp::real(item.position.y);
         const auto [dx, dy] = MotionTracker::step_coord(motion.items[i], ix, iy, i, type, continuous);
         q.set_motion(dx, dy);
         const std::uint32_t gr = world.assets.items[type];
@@ -48,7 +48,7 @@ inline void drawEnemies(const GameState& world, RenderQueue& queue, MotionTracke
             continue;
         }
         const auto [dx, dy] =
-            MotionTracker::step_coord(previous, crt_sse2::real(enemy.position.x), crt_sse2::real(enemy.position.y),
+            MotionTracker::step_coord(previous, fp::real(enemy.position.x), fp::real(enemy.position.y),
                                       enemy.id, enemy.kind, continuous);
         queue.set_motion(dx, dy);
         if (enemy.kind >= 100 || enemy.kind < 10)
@@ -64,7 +64,7 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
         const auto font = world.assets.fonts[11];
         const auto label = tracks[banner.track].banner;
         const auto width = host.text_width(font, label);
-        const auto x = static_cast<int>(crt_sse2::real(banner.x)) + 32 - static_cast<int>(width);
+        const auto x = static_cast<int>(fp::real(banner.x)) + 32 - static_cast<int>(width);
         q.draw_string(x + 1, 447, label.data(), label.size(), 0, font, 0, 0);
         q.draw_string(x, 446, label.data(), label.size(), 0xf0f0f0, font, 0, 0);
     };
@@ -97,8 +97,8 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
         if (tint != 255u) q.set_bright(254, 254, 254);
         drawBombs(world, q);
 
-        const double px = crt_sse2::real(world.player.position.x);
-        const double py = crt_sse2::real(world.player.position.y);
+        const double px = fp::real(world.player.position.x);
+        const double py = fp::real(world.player.position.y);
         const auto [pdx, pdy] = MotionTracker::step_coord(motion.player, px, py, world.stage.character,
                                                           world.options_context.weapon, continuous);
         q.set_motion(pdx, pdy);
@@ -112,8 +112,8 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
 
         if (world.input.down(BattleKey::Focus) ||
             (host.always_hitbox && !world.stage.scene && world.player.state != 1)) {
-            const double sx = crt_sse2::real(world.shake.x);
-            const double sy = crt_sse2::real(world.shake.y);
+            const double sx = fp::real(world.shake.x);
+            const double sy = fp::real(world.shake.y);
             q.set_motion(pdx, pdy);
             q.draw_rota_graph_f(static_cast<float>(px + 32.0 + sx), static_cast<float>(py + 16.0 + sy), 1.0, 0.0,
                                 world.assets.focusRing, 1, 0);

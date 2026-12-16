@@ -1,10 +1,10 @@
 // 四面后半段676B70..6772E6；池满仍推进横向出敌游标，保留选择器调用顺序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
@@ -16,14 +16,14 @@ inline void stage4_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     const auto frame=signedWord(stage.frame);
     if(stage.frame==50){
         for(std::int32_t side=-1;side<=1;side+=2)if(auto* e=spawn()){
-            header(*e,5,8000,1,69);e->position.x = m.store(m.integer(static_cast<std::uint32_t>(side*185+192)));e->position.y = crt_sse2::bits(-30.0);
+            header(*e,5,8000,1,69);e->position.x = m.store(m.integer(static_cast<std::uint32_t>(side*185+192)));e->position.y = fp::bits(-30.0);
             e->parameters.values[0] = m.store(m.add(m.mul(m.integer(static_cast<std::uint32_t>(side)),m.constant(angle::halfPi)),m.constant(angle::halfPi)));
             e->parameters.counters[0] = pick({{150,130,110,90,0,0}});e->age = side==-1?0:pick({{75,65,55,45,0,0}});
         }
     }else if(stage.frame==200||stage.frame==400){
         const bool first=stage.frame==200;
         for(std::uint32_t i=0;i<12;++i)if(auto* e=spawn()){
-            header(*e,1,160,first?1u:2u,70);e->position.x = crt_sse2::bits(first?-30.0:414.0);e->position.y = first?0:crt_sse2::bits(30.0);
+            header(*e,1,160,first?1u:2u,70);e->position.x = fp::bits(first?-30.0:414.0);e->position.y = first?0:fp::bits(30.0);
             const auto offset=m.mul(m.integer(i),m.constant(0.13));
             e->parameters.values[0] = m.store(first?m.add(offset,m.constant(0.8)):m.sub(m.constant(-0.8),offset));
             e->parameters.values[1] = m.store(m.add(m.mul(m.integer(i),m.constant(0.06)),m.constant(0.07)));
@@ -31,19 +31,19 @@ inline void stage4_third_segment(StageState& stage,EnemyPool& enemies,Projectile
             e->parameters.counters[0] = pick({{150,130,110,90,0,0}});e->parameters.counters[1] = pick({{1u-i%2,1,1,1,0,0}});
         }
     }else if(frame>=1000&&frame<=1600){
-        if(stage.frame==1000){stage.reals[0]=crt_sse2::bits(0.12);stage.reals[1]=crt_sse2::bits(192.0);}
+        if(stage.frame==1000){stage.reals[0]=fp::bits(0.12);stage.reals[1]=fp::bits(192.0);}
         if(frame%40==0){
             if(auto* e=spawn()){
-                header(*e,0,200,2,71);e->position.x = stage.reals[1];e->position.y = crt_sse2::bits(-20.0);e->parameters.values[0] = crt_sse2::bits(5.0);
+                header(*e,0,200,2,71);e->position.x = stage.reals[1];e->position.y = fp::bits(-20.0);e->parameters.values[0] = fp::bits(5.0);
                 e->parameters.counters[0] = pick({{90,85,70,60,0,0}});
             }
             stage.reals[1]=m.store(m.add(m.load(stage.reals[1]),m.constant(64.0)));
-            if(crt_sse2::real(stage.reals[1])>352.0)stage.reals[1]=m.store(m.sub(m.load(stage.reals[1]),m.constant(320.0)));
+            if(fp::real(stage.reals[1])>352.0)stage.reals[1]=m.store(m.sub(m.load(stage.reals[1]),m.constant(320.0)));
         }
     }else if(stage.frame==1800){
         stage.integers[3]=60;stage.integers[4]=90;
         for(std::int32_t side=-1;side<=1;side+=2)if(auto* e=spawn()){
-            header(*e,side==-1?3u:4u,6000,3,72);e->position.x = crt_sse2::bits(192.0);e->position.y = crt_sse2::bits(-30.0);e->parameters.values[0] = crt_sse2::bits(-angle::halfPi);
+            header(*e,side==-1?3u:4u,6000,3,72);e->position.x = fp::bits(192.0);e->position.y = fp::bits(-30.0);e->parameters.values[0] = fp::bits(-angle::halfPi);
             e->parameters.values[1] = m.store(m.mul(m.integer(static_cast<std::uint32_t>(side)),m.constant(0.02)));e->parameters.counters[0] = pick({{44,36,28,24,0,0}});e->parameters.counters[1] = static_cast<std::uint32_t>(side);
         }
     }else if(stage.frame==3500)clear_projectiles(projectiles,100);

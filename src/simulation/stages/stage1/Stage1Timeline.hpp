@@ -1,17 +1,17 @@
 // 一面首段 0x0067e2f0 的完整出敌时间轴，包含转入下一段的帧处理。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/math/BinaryFloat.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
 inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, BattleActions& actions,
                                  unsigned precision) {
-    using crt_sse2::bits;
+    using fp::bits;
     const PreciseMath math{precision};
     const auto frame = timeline.frame;
     const auto signed_frame =

@@ -1,5 +1,7 @@
 // 完整恢复 63fe10/63fbd0/63f9a0/63f7b0 的敌人18..21，保留触发、共享参数和出界判断顺序。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/ThrowGuard.hpp"
@@ -27,14 +29,14 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
         e.allocation.blend = behavior == 21 ? 0 : 2; e.allocation.opacity = opacity;
         e.allocation.delayed = delayed; e.allocation.sound = 41;
         e.x = enemy.position.x; e.y = enemy.position.y; e.count = count;
-        e.spacing = crt_sse2::bits(spacing); e.speed = crt_sse2::bits(speed); e.angle = angle;
+        e.spacing = fp::bits(spacing); e.speed = fp::bits(speed); e.angle = angle;
         e.absolute = absolute; e.configuration = configuration;
         emit_projectiles(projectiles, e, player_x, player_y, parameters, random, precision);
     };
     if (behavior == 21) {
         if (age <= 30 || age >= 900) {
-            enemy.position.y = easeToward(enemy.position.y, crt_sse2::bits(age <= 30 ? 120. : -40.), crt_sse2::bits(20.), working);
-            if (age >= 900 && crt_sse2::real(enemy.position.y) < -30.) enemy.active = 0;
+            enemy.position.y = easeToward(enemy.position.y, fp::bits(age <= 30 ? 120. : -40.), fp::bits(20.), working);
+            if (age >= 900 && fp::real(enemy.position.y) < -30.) enemy.active = 0;
         } else {
             const auto period = signedWord(parameters.integers[0]);
             if (!period) THKKD_THROW((EnemyLaterDivisionByZero()));
@@ -55,13 +57,13 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
     };
     if (behavior == 18 && age == 8 && enemy.parameters.counters[0] != 0) {
         constexpr std::array<double, 6> speed{{1.3, 1.6, 2.7, 3.2, 0., 0.}};
-        parameters.reals[0] = to_binary64(multiply(subtract(random.real_number(crt_sse2::bits(100.), precision), integer(50)), binary64(crt_sse2::bits(.001)), working));
+        parameters.reals[0] = to_binary64(multiply(subtract(random.real_number(fp::bits(100.), precision), integer(50)), binary64(fp::bits(.001)), working));
         for (std::uint32_t i = 0; i < 8; ++i) {
             parameters.integers[0] = 0u - i * 2u;
             emit(10, enemy.kind == 1 ? std::array<std::uint32_t, 3>{{0, 0, 255}} : std::array<std::uint32_t, 3>{{0, 255, 0}},
-                opacity(i), 1, 0., speed[difficulty], 0x3ff921fb54442d28ull, 1, 15, 0);
+                opacity(i), 1, 0., speed[difficulty], fp::bits(angle::halfPi), 1, 15, 0);
         }
-    } else if (behavior == 19 && enemy.parameters.counters[1] == 0 && crt_sse2::real(enemy.position.x) >= 192.) {
+    } else if (behavior == 19 && enemy.parameters.counters[1] == 0 && fp::real(enemy.position.x) >= 192.) {
         enemy.parameters.counters[1] = 1;
         constexpr std::array<double, 6> speed{{1.5, 1.9, 4., 5., 0., 0.}}, spacing{{.25, .2, .14, .1, 0., 0.}};
         constexpr std::array<std::uint32_t, 6> counts{{1, 1, 5, 7, 0, 0}};
@@ -73,13 +75,13 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
     } else if (behavior == 20 && age == 30 && ((parameters.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(parameters.difficulty) + 1) || parameters.difficulty == 3)) {
         constexpr std::array<double, 6> speed{{1.5, 1.9, 3., 3.8, 0., 0.}};
         constexpr std::array<std::uint32_t, 6> counts{{4, 8, 18, 28, 0, 0}};
-        parameters.reals[0] = random.integer_bits(1, precision, true) == 0 ? 0x400921fb54442d28ull : 0;
+        parameters.reals[0] = random.integer_bits(1, precision, true) == 0 ? fp::bits(angle::pi) : 0;
         for (std::uint32_t i = 0; i <= counts[difficulty]; ++i) {
             parameters.integers[0] = 0u - i;
             emit(15, {{255, 32, 255}}, 255, 1, 0., speed[difficulty], 0, 0, 16, 0);
         }
     }
-    const auto x = crt_sse2::real(enemy.position.x);
+    const auto x = fp::real(enemy.position.x);
     if (x > 404. || x < -20.) enemy.active = 0;
 }
 }

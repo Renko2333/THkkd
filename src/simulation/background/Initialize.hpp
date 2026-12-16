@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/background/Mesh.hpp"
 #include "simulation/background/State.hpp"
 #include "simulation/background/Video.hpp"
@@ -6,7 +7,6 @@
 #include "simulation/background/Scenery.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/background/BuildMesh.hpp"
 #include "simulation/math/Random.hpp"
@@ -19,20 +19,20 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
     const PreciseMath m{bits};
-    const auto set = [&](unsigned i, double value) { c.reals[i] = crt_sse2::bits(value); };
+    const auto set = [&](unsigned i, double value) { c.reals[i] = fp::bits(value); };
     constexpr DepthRange seabed{800., 600., -500., -700.};
     constexpr DepthRange canal{800., 500., -500., -700.};
     constexpr DepthRange sky{200., 0., -200., -400.};
     const auto sine_scaled = [&](unsigned target, unsigned argument, double scale) {
-        const auto value = trig::sine(options_detail::stored_bits(c.reals[argument]));
+        const auto value = trig::sine(fp::stored(c.reals[argument]));
         c.reals[target] = m.store(m.mul(value, m.constant(scale)));
     };
     const auto orbit = [&]() {
         const auto value = scene.platform_random(6283);
         c.reals[4] = m.store(m.mul(m.integer(value), m.constant(.001)));
-        const auto cosine = trig::cosine(options_detail::stored_bits(c.reals[4]));
+        const auto cosine = trig::cosine(fp::stored(c.reals[4]));
         c.reals[2] = m.store(m.sub(m.add(m.mul(cosine, m.constant(500.)), m.constant(192.)), m.constant(1075.)));
-        const auto sine = trig::sine(options_detail::stored_bits(c.reals[4]));
+        const auto sine = trig::sine(fp::stored(c.reals[4]));
         c.reals[3] = m.store(m.sub(m.add(m.mul(sine, m.constant(500.)), m.constant(224.)), m.constant(1075.)));
     };
     const auto character_image = [&](bool extra) {
@@ -99,9 +99,9 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         set(2, 0.);
         set(3, 0.);
         sine_scaled(4, 2, 60.);
-        const auto cosine = trig::cosine(options_detail::stored_bits(c.reals[0]));
+        const auto cosine = trig::cosine(fp::stored(c.reals[0]));
         c.reals[5] = m.store(m.add(m.mul(cosine, m.load(c.reals[4])), m.constant(192.)));
-        const auto sine = trig::sine(options_detail::stored_bits(c.reals[0]));
+        const auto sine = trig::sine(fp::stored(c.reals[0]));
         c.reals[6] = m.store(m.add(m.mul(sine, m.load(c.reals[4])), m.constant(224.)));
         set(10, 1.);
         set(11, 1.);
@@ -120,11 +120,11 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
             addMesh(pool, handle, MeshPlane::Floor, canal, x, -40., bits);
         c.reals[0] = m.store(
             m.sub(m.constant(192.), m.mul(m.sub(m.load(player.position.x), m.constant(192.)), m.constant(1.2))));
-        c.reals[1] = options_detail::stored_bits(c.reals[0]);
+        c.reals[1] = fp::stored(c.reals[0]);
         set(4, -150.);
         c.reals[2] = m.store(
             m.sub(m.load(c.reals[4]), m.mul(m.sub(m.load(player.position.y), m.constant(224.)), m.constant(.02))));
-        c.reals[3] = options_detail::stored_bits(c.reals[2]);
+        c.reals[3] = fp::stored(c.reals[2]);
         scene.bindLayer(1, Scenery::Bubble);
         scene.bindLayer(2, Scenery::Foam);
         scene.bindLayer(3, Scenery::Credits);

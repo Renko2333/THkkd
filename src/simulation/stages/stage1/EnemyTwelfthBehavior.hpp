@@ -1,5 +1,6 @@
 // 恢复完整 0x00640370..0x006408d2 行为12，保留三段移动与group1多组发射的共享参数顺序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
@@ -11,12 +12,12 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
     const auto working = static_cast<unsigned>(precision);
     const auto age = signedWord(enemy.age);
     if (age <= 80) {
-        enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(-2.)), working));
+        enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(fp::bits(-2.)), working));
     } else if (age <= 110) {
-        enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(crt_sse2::bits(2.)), working));
+        enemy.position.y = to_binary64(add(binary64(enemy.position.y), binary64(fp::bits(2.)), working));
     } else {
-        enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(crt_sse2::bits(3.)), working));
-        if (crt_sse2::real(enemy.position.x) > 414.) enemy.active = 0;
+        enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(fp::bits(3.)), working));
+        if (fp::real(enemy.position.x) > 414.) enemy.active = 0;
     }
     if (!((enemy.age == 30 && signedWord(parameters.difficulty) >= 2) || enemy.age == 110)) return;
     const auto emit = [&](std::uint32_t configuration, std::uint32_t timer) {
@@ -29,7 +30,7 @@ inline void update_twelfth_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.allocation.kind = 0; emission.allocation.group = 1; emission.allocation.color = {{255, 128, 0}};
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 0; emission.allocation.sound = 41;
-        emission.speed = crt_sse2::bits(speeds[difficulty]); emission.spacing = crt_sse2::bits(spacings[difficulty]); emission.count = counts[difficulty];
+        emission.speed = fp::bits(speeds[difficulty]); emission.spacing = fp::bits(spacings[difficulty]); emission.count = counts[difficulty];
         emission.x = enemy.position.x; emission.y = enemy.position.y;
         emission.angle = 0; emission.absolute = 0; emission.configuration = configuration;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/dialogue/State.hpp"
 #include "simulation/dialogue/Script.hpp"
 
@@ -8,12 +9,12 @@ inline std::uint64_t sum(std::uint64_t a, std::uint64_t b, unsigned precision) {
     return to_binary64(add(binary64(a), binary64(b), precision));
 }
 inline std::uint64_t difference(std::uint64_t a, std::uint64_t b, unsigned precision) {
-    return sum(a, b ^ 0x8000000000000000ull, precision);
+    return sum(a, b ^ fp::signMask, precision);
 }
 
 inline void move(Position& position, unsigned speaker, bool right, unsigned precision) {
-    using crt_sse2::bits;
-    const auto x = crt_sse2::real(position.x);
+    using fp::bits;
+    const auto x = fp::real(position.x);
     bool change = speaker == 3;
     if (speaker == 1)
         change = x < (right ? 344.0 : 80.0);
@@ -56,7 +57,7 @@ inline void animatePortraits(DialogueFields& f, unsigned precision) {
 }
 
 inline void show(DialogueState& state, const Line& line) {
-    using crt_sse2::bits;
+    using fp::bits;
     auto& f = state.fields;
     switch (line.cue) {
     case Cue::None: break;

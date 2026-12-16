@@ -1,12 +1,12 @@
 // 二面关底67AA90..67B737，保留入口Boss槽缓存、阶段写入及资源调用顺序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/stages/stage2/Stage2BossTarget.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -27,7 +27,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     };
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     const auto real=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
-    const auto c=[](double value){return crt_sse2::bits(value);};
+    const auto c=[](double value){return fp::bits(value);};
     const auto integer=[](std::uint32_t value){return binary_float::to_binary64(binary_float::integer(value));};
     const auto effect=[&](std::uint32_t r,std::uint32_t g,std::uint32_t b){
         const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(r,g,b);

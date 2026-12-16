@@ -1,5 +1,6 @@
 // 从 0x0060e600 恢复瞄准与绝对方向的奇偶扇形发射，保持每次分配及初始化顺序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -39,7 +40,7 @@ inline void emit_projectiles(ProjectilePools& pools, const ProjectileEmission& i
         bullet.position.x = input.x;
         bullet.position.y = input.y;
         auto position = integer(static_cast<std::uint32_t>(element));
-        if (even) position = subtract(position, encoded(crt_sse2::bits(.5)));
+        if (even) position = subtract(position, encoded(fp::bits(.5)));
         const auto angle =
             to_binary64(add(multiply(position, encoded(input.spacing), working), encoded(base_angle), working));
         bullet.angle = angle;

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "presentation/hud/SpellTitles.hpp"
 #include "game/session/GameHost.hpp"
 #include "presentation/render/StageSprites.hpp"
@@ -96,7 +97,7 @@ class BattleHud {
         if (remaining >= 135 || (remaining <= 24 && phase.result)) queue.set_blend(0, 255);
     }
     void fadeNearPlayer() const {
-        const auto y = crt_sse2::real(world.player.position.y);
+        const auto y = fp::real(world.player.position.y);
         if (y < 96.0)
             queue.set_blend(1, pixel(static_cast<float>(static_cast<float>(y * 255.0) / 96.0)));
         else
@@ -106,10 +107,10 @@ class BattleHud {
         const auto& phase = world.boss.attack;
         const auto& display = world.boss.animation;
         const auto& panel = display.panel;
-        const auto x = crt_sse2::real(panel.textX), y = crt_sse2::real(panel.textY);
+        const auto x = fp::real(panel.textX), y = fp::real(panel.textY);
         if (display.portraitVisible) {
             const auto& boss = world.boss.actor;
-            auto left = crt_sse2::real(panel.portraitX);
+            auto left = fp::real(panel.portraitX);
             auto top = 224.0;
             switch (boss.kind) {
             case 4: left -= 70; break;
@@ -119,7 +120,7 @@ class BattleHud {
                 top = 174;
                 break;
             }
-            queue.set_blend(1, pixel(crt_sse2::real(panel.portraitOpacity)));
+            queue.set_blend(1, pixel(fp::real(panel.portraitOpacity)));
             StageSprites(queue, world.shake).draw(left, top, 1, 0, assets.bossPortraits[boss.kind][0]);
         }
         fadeNearPlayer();
@@ -225,7 +226,7 @@ public:
             if (!world.boss.actor.active || !world.boss.actor.showMarker) return;
             const auto slot = world.boss.attack.enemyIndex;
             const auto& enemy = world.enemies.slot(slot);
-            x = crt_sse2::real(enemy.position.x);
+            x = fp::real(enemy.position.x);
         }
         if (x > 0.0 && x < 384.0)
             queue.draw_rota_graph(static_cast<int>(x) + 32, 472, 1.0, 0.0, assets.enemyMarker, 1, 0);

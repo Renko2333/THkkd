@@ -1,11 +1,11 @@
 // 三面开场679780..67AA83，保留失败分配前置槽、实时参数重读与原整数回绕。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -14,7 +14,7 @@
 namespace kaikeidou {
 inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
-    const auto c=[](double value){return crt_sse2::bits(value);};const auto n=[&](double value){return binary64(c(value));};
+    const auto c=[](double value){return fp::bits(value);};const auto n=[&](double value){return binary64(c(value));};
     const auto frame=[&](){return signedWord(stage.frame);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     const auto real=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};

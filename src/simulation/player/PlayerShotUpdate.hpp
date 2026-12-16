@@ -1,5 +1,6 @@
 // 恢复 0x005c4580、通用及七个武器更新函数和 0x00643be0 目标检查。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/player/PlayerShotPools.hpp"
@@ -12,22 +13,19 @@
 namespace kaikeidou {
 template<class Target> inline bool player_shot_target_in_view(const Target& enemy) {
     const auto x = enemy.position.x, y = enemy.position.y;
-    if ((x & 0x7fffffffffffffffull) > 0x7ff0000000000000ull ||
-        (y & 0x7fffffffffffffffull) > 0x7ff0000000000000ull) return false;
-    return crt_sse2::real(x) > 0. && crt_sse2::real(x) < 384. &&
-        crt_sse2::real(y) > 0. && crt_sse2::real(y) < 448.;
+    if ((x & fp::magnitudeMask) > fp::infinity ||
+        (y & fp::magnitudeMask) > fp::infinity) return false;
+    return fp::real(x) > 0. && fp::real(x) < 384. &&
+        fp::real(y) > 0. && fp::real(y) < 448.;
 }
 namespace player_shot_detail {
 
 // 原 FLD/FSTP 的复制会静默化 sNaN，保留符号及其余 payload，不按精度控制字舍入。
-inline std::uint64_t copied_bits(std::uint64_t value) {
-    return (value & 0x7fffffffffffffffull) > 0x7ff0000000000000ull ? value | 0x0008000000000000ull : value;
-}
 inline void update_common(PlayerShotPools& pools, RandomPrecision precision) {
     const PreciseMath m{static_cast<unsigned>(precision)};
     for (auto& shot : pools.common) if (shot.active == 1) {
         shot.position.y = m.store(m.sub(m.load(shot.position.y), m.constant(24.)));
-        if (crt_sse2::real(shot.position.y) < -56.) shot.active = 0;
+        if (fp::real(shot.position.y) < -56.) shot.active = 0;
     }
 }
 inline void update_straight(PlayerShotPools& pools, double threshold, RandomPrecision precision) {
@@ -36,7 +34,7 @@ inline void update_straight(PlayerShotPools& pools, double threshold, RandomPrec
         auto& shot = pools.weapon[index];
         if (shot.active != 1) continue;
         shot.position.y = m.store(m.sub(m.load(shot.position.y), m.constant(24.)));
-        if (crt_sse2::real(shot.position.y) < threshold) shot.active = 0;
+        if (fp::real(shot.position.y) < threshold) shot.active = 0;
     }
 }
 inline void update_angled_shots(PlayerShotPools& pools, RandomPrecision precision) {
@@ -46,7 +44,7 @@ inline void update_angled_shots(PlayerShotPools& pools, RandomPrecision precisio
         if (shot.active != 1) continue;
         shot.position.x = m.store(m.add(m.mul(trig::cosine(shot.angle), m.constant(24.)), m.load(shot.position.x)));
         shot.position.y = m.store(m.add(m.mul(trig::sine(shot.angle), m.constant(24.)), m.load(shot.position.y)));
-        const auto x = crt_sse2::real(shot.position.x), y = crt_sse2::real(shot.position.y);
+        const auto x = fp::real(shot.position.x), y = fp::real(shot.position.y);
         if (y < -48. || x < -48. || x > 432.) shot.active = 0;
     }
 }
@@ -55,7 +53,7 @@ inline void update_sanae_a_shots(PlayerShotPools& pools, RandomPrecision precisi
     for (auto& shot : pools.weapon) if (shot.active == 1) {
         shot.position.x = m.store(m.add(m.load(shot.position.x), m.load(shot.speed)));
         shot.position.y = m.store(m.sub(m.load(shot.position.y), m.constant(24.)));
-        if (crt_sse2::real(shot.position.y) < -46.) shot.active = 0;
+        if (fp::real(shot.position.y) < -46.) shot.active = 0;
     }
 }
 inline void update_sanae_c_shots(PlayerShotPools& pools, RandomPrecision precision) {
@@ -67,7 +65,7 @@ inline void update_sanae_c_shots(PlayerShotPools& pools, RandomPrecision precisi
         const auto old_timer = shot.phase; shot.phase = old_timer + 1u;
         shot.scale = m.store(old_timer <= 7 || old_timer >= 0x80000000u ?
             m.add(m.load(shot.scale), m.constant(.24)) : m.sub(m.load(shot.scale), m.constant(.04)));
-        if (crt_sse2::real(shot.scale) < .04) shot.active = 0;
+        if (fp::real(shot.scale) < .04) shot.active = 0;
     }
 }
 inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
@@ -77,9 +75,9 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
         auto& option = options.options[group];
         for (std::size_t index = 19; index != 0; --index) {
             auto& trail = option.trail;
-            trail.x[index] = copied_bits(trail.x[index - 1]);
-            trail.y[index] = copied_bits(trail.y[index - 1]);
-            trail.angle[index] = copied_bits(trail.angle[index - 1]);
+            trail.x[index] = fp::stored(trail.x[index - 1]);
+            trail.y[index] = fp::stored(trail.y[index - 1]);
+            trail.angle[index] = fp::stored(trail.angle[index - 1]);
         }
         bool have_head = false;
         for (std::size_t index = 0; index < 20; ++index) {
@@ -87,9 +85,9 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
             if (shot.active != 1) continue;
             if (shot.phase != 0) { shot.phase = shot.phase - 1u; continue; }
             if (have_head) {
-                shot.position.x = copied_bits(option.trail.x[index]);
-                shot.position.y = copied_bits(option.trail.y[index]);
-                shot.angle = copied_bits(option.trail.angle[index]);
+                shot.position.x = fp::stored(option.trail.x[index]);
+                shot.position.y = fp::stored(option.trail.y[index]);
+                shot.angle = fp::stored(option.trail.angle[index]);
                 continue;
             }
             have_head = true;
@@ -102,10 +100,10 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
             }
             shot.position.x = m.store(m.add(m.mul(trig::cosine(shot.angle), m.load(shot.speed)), m.load(shot.position.x)));
             shot.position.y = m.store(m.add(m.mul(trig::sine(shot.angle), m.load(shot.speed)), m.load(shot.position.y)));
-            option.trail.x[0] = copied_bits(shot.position.x);
-            option.trail.y[0] = copied_bits(shot.position.y);
-            option.trail.angle[0] = copied_bits(shot.angle);
-            const auto x = crt_sse2::real(shot.position.x), y = crt_sse2::real(shot.position.y);
+            option.trail.x[0] = fp::stored(shot.position.x);
+            option.trail.y[0] = fp::stored(shot.position.y);
+            option.trail.angle[0] = fp::stored(shot.angle);
+            const auto x = fp::real(shot.position.x), y = fp::real(shot.position.y);
             if (x < -20. || x > 404. || y < -20. || y > 468.) shot.active = 0;
         }
     }

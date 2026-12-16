@@ -1,5 +1,7 @@
 // 完整65e330/65d7b0炸弹更新和65d470初始化，原屏震、速度及屏内筛选依赖同序执行。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
@@ -20,12 +22,12 @@ inline void reset_player_bomb_speed(PlayerState& player, std::uint32_t character
     player.fastSpeed = m.store(m.mul(m.constant(character == 1 ? 5. : 4.5), m.load(multiplier)));
     player.slowSpeed = m.store(m.mul(m.constant(2.), m.load(multiplier)));
     player.fastDiagonal =
-        m.store(m.div(m.load(player.fastSpeed), finite_square_root(crt_sse2::bits(2.), precision)));
+        m.store(m.div(m.load(player.fastSpeed), finite_square_root(fp::bits(2.), precision)));
     player.slowDiagonal =
-        m.store(m.div(m.load(player.slowSpeed), finite_square_root(crt_sse2::bits(2.), precision)));
+        m.store(m.div(m.load(player.slowSpeed), finite_square_root(fp::bits(2.), precision)));
 }
 inline bool player_bomb_enemy_visible(const Enemy& enemy) {
-    const auto x = crt_sse2::real(enemy.position.x), y = crt_sse2::real(enemy.position.y);
+    const auto x = fp::real(enemy.position.x), y = fp::real(enemy.position.y);
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
 inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, const OptionsContext& loadout,
@@ -35,58 +37,58 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     player.bombs = player.bombs - 1u;
     player.state = 0;
     player.bombTicks = player_bomb_durations.at(loadout.character * 3u + loadout.weapon);
-    player.bombCaption.x = crt_sse2::bits(-384.);
-    player.bombCaption.y = crt_sse2::bits(128.);
+    player.bombCaption.x = fp::bits(-384.);
+    player.bombCaption.y = fp::bits(128.);
     boss.usedBomb = 1;
     const auto selector = loadout.character * 10u + loadout.weapon;
     const auto at_player = [&]() {
-        b.position.x = options_detail::stored_bits(player.position.x);
-        b.position.y = options_detail::stored_bits(player.position.y);
+        b.position.x = fp::stored(player.position.x);
+        b.position.y = fp::stored(player.position.y);
     };
     if (selector == 0) {
         player.invincibility = player.bombTicks + 20u;
         at_player();
-        b.scale = crt_sse2::bits(0.);
-        b.radius = crt_sse2::bits(.1);
-        b.phase = crt_sse2::bits(0.);
-        b.rotation = crt_sse2::bits(14.);
-        b.intensity = crt_sse2::bits(255.);
+        b.scale = fp::bits(0.);
+        b.radius = fp::bits(.1);
+        b.phase = fp::bits(0.);
+        b.rotation = fp::bits(14.);
+        b.intensity = fp::bits(255.);
         b.spin = m.store(m.mul(trig::sine(b.phase), m.load(b.rotation)));
     } else if (selector == 1) {
         player.invincibility = player.bombTicks + 20u;
-        b.center.x = options_detail::stored_bits(player.position.x);
-        b.center.y = options_detail::stored_bits(player.position.y);
-        b.scale = 0x3fe921fb54442d28ull;
-        b.radius = crt_sse2::bits(128.);
-        b.phase = crt_sse2::bits(10.);
-        b.rotation = crt_sse2::bits(0.);
-        b.intensity = crt_sse2::bits(10.);
-        b.spin = crt_sse2::bits(.18);
-        b.orbScale = crt_sse2::bits(1.);
+        b.center.x = fp::stored(player.position.x);
+        b.center.y = fp::stored(player.position.y);
+        b.scale = fp::bits(angle::quarterPi);
+        b.radius = fp::bits(128.);
+        b.phase = fp::bits(10.);
+        b.rotation = fp::bits(0.);
+        b.intensity = fp::bits(10.);
+        b.spin = fp::bits(.18);
+        b.orbScale = fp::bits(1.);
     } else if (selector == 2) {
         player.invincibility = player.bombTicks + 20u;
         at_player();
-        b.scale = crt_sse2::bits(0.);
-        b.radius = crt_sse2::bits(0.);
+        b.scale = fp::bits(0.);
+        b.radius = fp::bits(0.);
     } else if (selector == 10) {
         player.invincibility = player.bombTicks + 20u;
-        b.scale = crt_sse2::bits(0.);
-        pool.bombs[1].scale = crt_sse2::bits(2.);
-        b.phase = crt_sse2::bits(0.);
-        b.rotation = crt_sse2::bits(0.);
-        b.intensity = crt_sse2::bits(0.);
-        b.spin = crt_sse2::bits(0.);
+        b.scale = fp::bits(0.);
+        pool.bombs[1].scale = fp::bits(2.);
+        b.phase = fp::bits(0.);
+        b.rotation = fp::bits(0.);
+        b.intensity = fp::bits(0.);
+        b.spin = fp::bits(0.);
     } else if (selector == 11 || selector == 12 || selector == 20) {
         player.invincibility = player.bombTicks + 60u;
-        reset_player_bomb_speed(player, loadout.character, crt_sse2::bits(selector == 11 ? .1 : .3), precision);
+        reset_player_bomb_speed(player, loadout.character, fp::bits(selector == 11 ? .1 : .3), precision);
         set_effect_screen_shake(shake, 4, player_bomb_durations[selector == 11 ? 4 : selector == 12 ? 5 : 6]);
     } else if (selector == 21)
         player.invincibility = player.bombTicks + 20u;
     else if (selector == 22) {
         player.invincibility = player.bombTicks + 20u;
         at_player();
-        b.scale = crt_sse2::bits(0.);
-        b.radius = crt_sse2::bits(0.);
+        b.scale = fp::bits(0.);
+        b.radius = fp::bits(0.);
         b.strength = 32;
     }
 }
@@ -106,14 +108,14 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
     if (signedWord(damage.duration - damage.secondsRemaining) > signedWord(damage.graceSeconds)) boss.usedBomb = 1;
     if (signedWord(player.bombTicks) < 30)
         player.bombCaption.x =
-            easeToward(player.bombCaption.x, crt_sse2::bits(-384.), crt_sse2::bits(20.), precision);
-    else if (crt_sse2::real(player.bombCaption.y) < 428.) {
-        if (crt_sse2::real(player.bombCaption.x) < 0.)
+            easeToward(player.bombCaption.x, fp::bits(-384.), fp::bits(20.), precision);
+    else if (fp::real(player.bombCaption.y) < 428.) {
+        if (fp::real(player.bombCaption.x) < 0.)
             player.bombCaption.x =
-                easeToward(player.bombCaption.x, crt_sse2::bits(1.), crt_sse2::bits(12.), precision);
+                easeToward(player.bombCaption.x, fp::bits(1.), fp::bits(12.), precision);
         else
             player.bombCaption.y =
-                easeToward(player.bombCaption.y, crt_sse2::bits(429.), crt_sse2::bits(12.), precision);
+                easeToward(player.bombCaption.y, fp::bits(429.), fp::bits(12.), precision);
     }
     const auto duration = player_bomb_durations.at(loadout.character * 3u + loadout.weapon);
     if (signedWord(player.bombTicks) > signedWord(duration - 32u))
@@ -155,7 +157,7 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             }
         for (std::uint32_t i = 0; i < 8; ++i) {
             const auto angle = m.store(
-                m.add(m.div(m.mul(m.integer(i), m.load(0x400921fb54442d28ull)), m.constant(4.)), m.load(b.scale)));
+                m.add(m.div(m.mul(m.integer(i), m.constant(angle::pi)), m.constant(4.)), m.load(b.scale)));
             const auto radius = m.store(m.mul(trig::sine(b.rotation), m.load(b.radius)));
             pool.bombs[i].position.x =
                 m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(b.center.x)));
@@ -190,16 +192,16 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                 add(v.position.y, m.constant(-32.));
                 add(v.scale, m.load(v.radius));
                 v.radius = m.store(m.mul(m.load(v.radius), m.constant(.6)));
-                if (crt_sse2::real(v.position.y) < -256.) v.active = 0;
+                if (fp::real(v.position.y) < -256.) v.active = 0;
             }
         if (timer >= 20)
             for (auto& v : pool.bombs)
                 if (v.active == 0) {
                     v.active = 1;
-                    v.position.x = options_detail::stored_bits(player.position.x);
-                    v.position.y = options_detail::stored_bits(player.position.y);
-                    v.scale = crt_sse2::bits(.6);
-                    v.radius = crt_sse2::bits(.4);
+                    v.position.x = fp::stored(player.position.x);
+                    v.position.y = fp::stored(player.position.y);
+                    v.scale = fp::bits(.6);
+                    v.radius = fp::bits(.4);
                     return;
                 }
     } else if (selector == 12) {
@@ -211,44 +213,44 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             if (v.active == 1) {
                 add(v.position.x, m.load(v.radius));
                 add(v.position.y, m.load(v.phase));
-                if (crt_sse2::real(v.position.x) < -32.) v.active = 0;
+                if (fp::real(v.position.x) < -32.) v.active = 0;
             }
         if (timer >= 40)
             for (auto& v : pool.bombs)
                 if (v.active == 0) {
                     v.active = 1;
-                    v.position.x = crt_sse2::bits(416.);
+                    v.position.x = fp::bits(416.);
                     const auto offset = m.store(
-                        m.sub(random.real_number(crt_sse2::bits(128.), static_cast<RandomPrecision>(precision)),
+                        m.sub(random.real_number(fp::bits(128.), static_cast<RandomPrecision>(precision)),
                               m.constant(64.)));
                     v.position.y = m.store(m.add(m.load(player.position.y), m.load(offset)));
                     const auto angle = m.store(m.mul(m.integer(player.bombTicks), m.constant(.1)));
                     v.scale =
-                        m.store(m.add(m.mul(trig::sine(angle), m.constant(.2)), m.load(0x400921fb54442d28ull)));
+                        m.store(m.add(m.mul(trig::sine(angle), m.constant(.2)), m.constant(angle::pi)));
                     v.radius = m.store(m.mul(trig::cosine(v.scale), m.constant(16.)));
                     v.phase = m.store(m.mul(trig::sine(v.scale), m.constant(16.)));
                     v.rotation = m.store(
-                        m.sub(m.constant(255.), m.mul(m.load(offset & 0x7fffffffffffffffull), m.constant(3.))));
+                        m.sub(m.constant(255.), m.mul(m.load(offset & fp::magnitudeMask), m.constant(3.))));
                     return;
                 }
     } else if (selector == 21) {
         for (auto& v : pool.bombs)
             if (v.active == 1) {
                 add(v.position.y, m.load(v.scale));
-                if (crt_sse2::real(v.position.y) < -90.) v.active = 0;
+                if (fp::real(v.position.y) < -90.) v.active = 0;
             }
         if (timer >= 20 && player.bombTicks % 4u != 0)
             for (auto& v : pool.bombs)
                 if (v.active == 0) {
                     v.active = 1;
                     v.position.x = m.store(
-                        m.add(random.real_number(crt_sse2::bits(400.), static_cast<RandomPrecision>(precision)),
+                        m.add(random.real_number(fp::bits(400.), static_cast<RandomPrecision>(precision)),
                               m.constant(-8.)));
-                    v.position.y = crt_sse2::bits(538.);
+                    v.position.y = fp::bits(538.);
                     v.scale = m.store(
                         m.sub(m.mul(m.integer(player.bombTicks - player_bomb_durations[7]), m.constant(.07)),
                               m.constant(17.)));
-                    v.radius = crt_sse2::bits(90.);
+                    v.radius = fp::bits(90.);
                     return;
                 }
     } else if (selector == 22) {

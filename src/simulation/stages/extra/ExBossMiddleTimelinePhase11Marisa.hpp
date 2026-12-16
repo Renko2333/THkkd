@@ -1,8 +1,8 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/stages/extra/ExBossMiddleTimelineEngine.hpp"
 #include "simulation/stages/extra/ExBossMiddleTimelineGrid.hpp"
@@ -10,20 +10,20 @@ namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase11_marisa(){
     if(stage.frame==1)target(120.0,30.0);
     else if(stage.frame==100){
-        effect(12,{{255,255,255}});integer(0)=0;integer(1)=0;integer(2)=0;bullet(1000).values[9] = crt_sse2::bits(-48.0);
+        effect(12,{{255,255,255}});integer(0)=0;integer(1)=0;integer(2)=0;bullet(1000).values[9] = fp::bits(-48.0);
         for(unsigned x=0;x<8;++x)for(unsigned y=0;y<12;++y)for(unsigned side=0;side<2;++side){const auto slot=y*10u+x+(side?0u:200u);auto& b=bullet(slot);
-            b.state = 1;b.age = 0;b.transitionTicks = 0;b.grazeCooldown = 0;b.kind = side?27u:28u;b.blend = 0;b.opacity = 255;b.clearProtected = 1;b.contactDisabled = side?0u:1u;b.scale = 0x3ff0000000000000ull;b.slot = slot;
+            b.state = 1;b.age = 0;b.transitionTicks = 0;b.grazeCooldown = 0;b.kind = side?27u:28u;b.blend = 0;b.opacity = 255;b.clearProtected = 1;b.contactDisabled = side?0u:1u;b.scale = fp::bits(1.0);b.slot = slot;
             const auto shade=side?0u:254u;ex_boss_middle_timeline_color(pool,slot,shade,shade,shade);b.gridCell() = 0;b.counters[0] = x;b.counters[1] = y;
             b.position.x = m.store(m.integer(b.counters[0]*48u-2976u));b.position.y = m.store(m.add(m.add(m.load(bullet(1000).values[9]),m.constant(24.0)),m.integer(b.counters[1]*48u)));b.behavior = side?154u:155u;
         }
-    }else if(stage.frame==240){actions.beginAttack(90,stage.bossHpMultiplier*24000u,spells::ReversibleUniverse);enemy().parameters.values[0] = crt_sse2::bits(614.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
+    }else if(stage.frame==240){actions.beginAttack(90,stage.bossHpMultiplier*24000u,spells::ReversibleUniverse);enemy().parameters.values[0] = fp::bits(614.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = fp::bits(60.0);enemy().parameters.values[3] = fp::bits(30.0);}
     if(frame()<140)return;
     if(frame()>=320){
-        if(stage.frame==700){enemy().parameters.values[0] = crt_sse2::bits(172.0);enemy().parameters.values[1] = crt_sse2::bits(72.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
-        else if(stage.frame==960){effect(12,{{0,0,255}});enemy().parameters.values[0] = crt_sse2::bits(192.0);costume(3);}
+        if(stage.frame==700){enemy().parameters.values[0] = fp::bits(172.0);enemy().parameters.values[1] = fp::bits(72.0);enemy().parameters.values[2] = fp::bits(100.0);enemy().parameters.values[3] = fp::bits(30.0);}
+        else if(stage.frame==960){effect(12,{{0,0,255}});enemy().parameters.values[0] = fp::bits(192.0);costume(3);}
         else if(frame()>=1000&&signedRemainder(stage.frame,60)==0)for(unsigned i=0;i<2;++i){
-            emit_projectiles(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(1.2))),crt_sse2::bits(angle::pi),0,0},player,stage,random,precision);
-            emit_projectiles(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,crt_sse2::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(2.4))),0,0,0},player,stage,random,precision);
+            emit_projectiles(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,fp::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(1.2))),fp::bits(angle::pi),0,0},player,stage,random,precision);
+            emit_projectiles(pool,{{12,2,{{0,0,255}},0,255,1,41},enemy().position.x,m.store(m.add(q(enemy().position.y),m.constant(20.0))),9,fp::bits(0.6981317007977333),m.store(m.add(m.mul(m.integer(i),m.constant(0.4)),m.constant(2.4))),0,0,0},player,stage,random,precision);
         }
         bullet(1000).values[9] = m.store(m.add(m.load(bullet(1000).values[9]),m.constant(0.8)));
         if(compare(m.integer(0),m.load(bullet(1000).values[9]))<=0){

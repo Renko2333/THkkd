@@ -1,5 +1,6 @@
 // 原675630..675C43；背景计算先于Boss槽缓存，阶段服务之后按原位置重读字段。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -8,7 +9,6 @@
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/background/State.hpp"
 #include "simulation/math/TurnRate.hpp"
@@ -50,7 +50,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    actions.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().parameters.counters[0] = 1;
    enemy().parameters.counters[1] = selectRank<std::uint32_t>(stage.difficulty,{{22,22,14,12,0,0}});
    enemy().parameters.counters[2] = selectRank<std::uint32_t>(stage.difficulty,{{28,28,20,14,0,0}});
-   enemy().parameters.values[0] = crt_sse2::bits(-angle::halfPi);enemy().parameters.values[1] = crt_sse2::bits(-angle::halfPi);
+   enemy().parameters.values[0] = fp::bits(-angle::halfPi);enemy().parameters.values[1] = fp::bits(-angle::halfPi);
   }
   break;
  case 2:
@@ -59,17 +59,17 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
    const auto hp=selectRank<std::uint32_t>(stage.difficulty,{{16000,18000,18000,18000,0,0}});
    actions.beginAttack(48,hp,spells::Chorus(stage.difficulty));enemy().behavior = 86;
    enemy().parameters.counters[0] = selectRank<std::uint32_t>(stage.difficulty,{{220,190,160,150,0,0}});
-   enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);
-   enemy().parameters.values[2] = selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(-0.016),crt_sse2::bits(-0.017),crt_sse2::bits(-0.018),crt_sse2::bits(-0.019),0,0}});
+   enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(90.0);
+   enemy().parameters.values[2] = selectRank<std::uint64_t>(stage.difficulty,{{fp::bits(-0.016),fp::bits(-0.017),fp::bits(-0.018),fp::bits(-0.019),0,0}});
    stage.integers[0]=selectRank<std::uint32_t>(stage.difficulty,{{1,1,1,3,0,0}});
-   stage.reals[0]=selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(0.6),crt_sse2::bits(0.8),0x3ff0000000000000ull,0x3ff0000000000000ull,0,0}});
+   stage.reals[0]=selectRank<std::uint64_t>(stage.difficulty,{{fp::bits(0.6),fp::bits(0.8),fp::bits(1.0),fp::bits(1.0),0,0}});
    stage.reals[1]=turnStep(stage.integers[0],precision);
-   background.reals[10]=0x3ff0000000000000ull;background.reals[11]=crt_sse2::bits(0.2);background.reals[12]=crt_sse2::bits(0.2);
+   background.reals[10]=fp::bits(1.0);background.reals[11]=fp::bits(0.2);background.reals[12]=fp::bits(0.2);
   }
   break;
  case 3:
-  enemy().position.x = easeToward(enemy().position.x,background.reals[5],crt_sse2::bits(30.0),precision);
-  enemy().position.y = easeToward(enemy().position.y,background.reals[6],crt_sse2::bits(30.0),precision);
+  enemy().position.x = easeToward(enemy().position.x,background.reals[5],fp::bits(30.0),precision);
+  enemy().position.y = easeToward(enemy().position.y,background.reals[6],fp::bits(30.0),precision);
   if(stage.frame==1)presentation.entryState=3;
   else if(stage.frame==160)actions.retireBoss(2);
   else if(stage.frame==220){++stage.part;stage.subphase=0;stage.frame=0;}

@@ -1,8 +1,8 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/projectile/ProjectilePool.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 namespace kaikeidou {
 inline std::uint32_t markBubbleContacts(ProjectilePools& pools, const PlayerState& player, unsigned precision) {
     using namespace binary_float;
@@ -20,7 +20,7 @@ inline std::uint32_t markBubbleContacts(ProjectilePools& pools, const PlayerStat
         const auto square = to_binary64(add(multiply(binary64(dx), binary64(dx), precision),
                                             multiply(binary64(dy), binary64(dy), precision), precision));
         const auto distance = to_binary64(finite_square_root(square, precision));
-        if (crt_sse2::real(circle.radius) > crt_sse2::real(distance)) {
+        if (fp::real(circle.radius) > fp::real(distance)) {
             circle.touching = 1;
             ++count;
         }

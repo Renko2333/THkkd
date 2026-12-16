@@ -1,6 +1,7 @@
 // 从 0x006425f0 恢复一面第二批敌人，保持共享发弹参数、分支优先级及随机调用顺序。
 // 坐标加法与瞄准沿用既有有限数接口；年龄和入场阈值按原 32 位指令解释。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
@@ -18,8 +19,8 @@ inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         add_to(enemy.position.x, enemy.velocity.x);
         add_to(enemy.position.y, enemy.velocity.y);
     } else if (age == 50) {
-        parameters.reals[0] = crt_sse2::bits(2.);
-        parameters.reals[1] = crt_sse2::bits(.95);
+        parameters.reals[0] = fp::bits(2.);
+        parameters.reals[1] = fp::bits(.95);
         const std::array<std::uint32_t, 6> counts{{2, 3, 9, 11, 0, 0}};
         const std::array<double, 6> spacings{{.7, .45, .22, .2, 0., 0.}};
         const std::array<double, 6> speeds{{1.1, 1.3, 2., 2.2, 0., 0.}};
@@ -30,14 +31,14 @@ inline void update_second_enemy(Enemy& enemy, ProjectilePools& projectiles, std:
         emission.allocation.blend = 0; emission.allocation.opacity = 255;
         emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y;
-        emission.count = counts[difficulty]; emission.spacing = crt_sse2::bits(spacings[difficulty]);
-        emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
+        emission.count = counts[difficulty]; emission.spacing = fp::bits(spacings[difficulty]);
+        emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 1;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     } else if (age >= 160) {
         add_to(enemy.position.x, enemy.parameters.values[0]);
-        add_to(enemy.position.y, crt_sse2::bits(1.));
-        const auto x = crt_sse2::real(enemy.position.x);
+        add_to(enemy.position.y, fp::bits(1.));
+        const auto x = fp::real(enemy.position.x);
         if (x <= -20. || x >= 404.) enemy.active = 0;
     }
     random.integer_bits(1, precision, true);

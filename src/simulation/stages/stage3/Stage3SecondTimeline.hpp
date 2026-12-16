@@ -1,11 +1,11 @@
 // 三面中Boss完整679360..679750，缓存入口Boss槽并保留服务后的字段重读。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/effects/EffectPool.hpp"
 namespace kaikeidou {
@@ -22,8 +22,8 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
     switch(stage.subphase){
     case 0:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(2));enemy().behavior = 14;
-            enemy().position.x = crt_sse2::bits(414.0);enemy().position.y = crt_sse2::bits(83.0);
-            enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(140.0);}
+            enemy().position.x = fp::bits(414.0);enemy().position.y = fp::bits(83.0);
+            enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(140.0);}
         else if(stage.frame==60)actions.startDialogue(4);
         break;
     case 1:
@@ -37,11 +37,11 @@ inline void stage3_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         break;
     case 3:
         if(stage.frame==1){enemy().behavior = 14;enemy().parameters.counters[0] = 1;
-            enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = crt_sse2::bits(120.0);}
+            enemy().parameters.values[0] = integer(enemy().parameters.counters[0]*120u+192u);enemy().parameters.values[1] = fp::bits(120.0);}
         else if(stage.frame==140){effect(0,255,255);
 
             actions.beginAttack(40,11000,spells::BottomlessLadle(stage.difficulty));enemy().position.x = integer(enemy().parameters.counters[0]*120u+192u);
-            enemy().position.y = crt_sse2::bits(120.0);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
+            enemy().position.y = fp::bits(120.0);enemy().behavior = 52;enemy().parameters.counters[1] = pick({{230,220,210,210,0,0}});}
         break;
     case 4:
         if(stage.frame==32)actions.retireBoss(1);

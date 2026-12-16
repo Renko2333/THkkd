@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/Position.hpp"
@@ -90,7 +91,7 @@ inline std::int32_t allocate_projectile(ProjectilePools& pools, const Projectile
         bullet.kind = input.kind;
         bullet.blend = input.blend; bullet.opacity = input.opacity;
         bullet.clearProtected = 0; bullet.contactDisabled = 0;
-        bullet.scale = 0x3ff0000000000000ull;
+        bullet.scale = fp::bits(1.0);
         bullet.slot = index;
         pools.cursors[group] = index + 1;
         if (pools.cursors[group] == end) {

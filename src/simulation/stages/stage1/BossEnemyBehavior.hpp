@@ -1,5 +1,7 @@
 // 完整恢复敌人行为14..17；行为0对应61f690空函数，计时及动画由原调用方另行推进。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -18,22 +20,22 @@ inline void ease(std::uint64_t& field,std::uint64_t target,std::uint64_t divisor
 inline void move(Enemy& enemy,const StageState& parameters,std::uint64_t divisor,RandomPrecision precision){
     ease(enemy.position.x,parameters.reals[0],divisor,precision);ease(enemy.position.y,parameters.reals[1],divisor,precision);
 }
-inline std::uint64_t to_degrees(std::uint64_t angle,unsigned bits){using namespace binary_float;return to_binary64(divide(multiply(binary64(angle),integer(180),bits),binary64(0x400921fb54442d28ull),bits));}
-inline std::uint64_t to_radians(std::uint64_t angle,unsigned bits){using namespace binary_float;return to_binary64(divide(multiply(binary64(angle),binary64(0x400921fb54442d28ull),bits),integer(180),bits));}
+inline std::uint64_t to_degrees(std::uint64_t angle,unsigned bits){using namespace binary_float;return to_binary64(divide(multiply(binary64(angle),integer(180),bits),binary64(fp::bits(angle::pi)),bits));}
+inline std::uint64_t to_radians(std::uint64_t angle,unsigned bits){using namespace binary_float;return to_binary64(divide(multiply(binary64(angle),binary64(fp::bits(angle::pi)),bits),integer(180),bits));}
 inline void choose_target(Enemy& enemy,std::uint64_t player_x,StageState& parameters,Random& random,RandomPrecision precision,bool sixteenth){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     enemy.age = 0;
-    const auto px=crt_sse2::real(player_x);const auto clamped=px<120.?120.:(px>264.?264.:px);
-    if(crt_sse2::real(enemy.position.x)>clamped){
-        const auto shift=random.real_number(crt_sse2::bits(80.),precision);
+    const auto px=fp::real(player_x);const auto clamped=px<120.?120.:(px>264.?264.:px);
+    if(fp::real(enemy.position.x)>clamped){
+        const auto shift=random.real_number(fp::bits(80.),precision);
         parameters.reals[0]=to_binary64(add(subtract(binary64(enemy.position.x),shift,bits),integer(20),bits));
     }else{
-        const auto shift=random.real_number(crt_sse2::bits(80.),precision);
+        const auto shift=random.real_number(fp::bits(80.),precision);
         parameters.reals[0]=to_binary64(subtract(add(shift,binary64(enemy.position.x),bits),integer(20),bits));
     }
-    if(crt_sse2::real(parameters.reals[0])<60.)parameters.reals[0]=to_binary64(add(random.real_number(crt_sse2::bits(30.),precision),integer(60),bits));
-    else if(crt_sse2::real(parameters.reals[0])>324.)parameters.reals[0]=to_binary64(subtract(integer(324),random.real_number(crt_sse2::bits(30.),precision),bits));
-    parameters.reals[1]=to_binary64(add(random.real_number(crt_sse2::bits(sixteenth?40.:70.),precision),integer(sixteenth?35u:40u),bits));
+    if(fp::real(parameters.reals[0])<60.)parameters.reals[0]=to_binary64(add(random.real_number(fp::bits(30.),precision),integer(60),bits));
+    else if(fp::real(parameters.reals[0])>324.)parameters.reals[0]=to_binary64(subtract(integer(324),random.real_number(fp::bits(30.),precision),bits));
+    parameters.reals[1]=to_binary64(add(random.real_number(fp::bits(sixteenth?40.:70.),precision),integer(sixteenth?35u:40u),bits));
 }
 inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     const StageState& parameters,RandomPrecision precision,bool sixteenth){
@@ -56,18 +58,18 @@ inline void fire(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_
             const auto angle=to_radians(to_binary64(add(offset,binary64(degrees),bits)),bits);
             bullet.angle = angle;
             const auto cos=trig::cosine(angle);
-            bullet.velocity.x = to_binary64(sixteenth?multiply(cos,binary64(crt_sse2::bits(3.5)),bits):add(cos,cos,bits));
+            bullet.velocity.x = to_binary64(sixteenth?multiply(cos,binary64(fp::bits(3.5)),bits):add(cos,cos,bits));
             const auto sin=trig::sine(angle);
-            bullet.velocity.y = to_binary64(sixteenth?multiply(sin,binary64(crt_sse2::bits(3.5)),bits):add(sin,sin,bits));
+            bullet.velocity.y = to_binary64(sixteenth?multiply(sin,binary64(fp::bits(3.5)),bits):add(sin,sin,bits));
             bullet.values[0] = vx;bullet.values[1] = vy;bullet.values[2] = aim;
-            bullet.values[3] = sixteenth?(ring?0x3fef851eb851eb85ull:0x3fedc28f5c28f5c3ull):0x3fefae147ae147aeull;bullet.age = 0;
+            bullet.values[3] = sixteenth?(ring?fp::bits(0.985):fp::bits(0.93)):fp::bits(0.99);bullet.age = 0;
         }
     }
 }
 }
 inline void update_fourteenth_enemy(Enemy& enemy,RandomPrecision precision){
-    boss_enemy_detail::ease(enemy.position.x,enemy.parameters.values[0],crt_sse2::bits(20.),precision);
-    boss_enemy_detail::ease(enemy.position.y,enemy.parameters.values[1],crt_sse2::bits(20.),precision);
+    boss_enemy_detail::ease(enemy.position.x,enemy.parameters.values[0],fp::bits(20.),precision);
+    boss_enemy_detail::ease(enemy.position.y,enemy.parameters.values[1],fp::bits(20.),precision);
 }
 inline void update_seventeenth_enemy(Enemy& enemy,RandomPrecision precision){
     boss_enemy_detail::ease(enemy.position.x,enemy.parameters.values[0],enemy.parameters.values[2],precision);
@@ -75,7 +77,7 @@ inline void update_seventeenth_enemy(Enemy& enemy,RandomPrecision precision){
 }
 inline void update_fifteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     StageState& parameters,Random& random,RandomPrecision precision){
-    boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(30.),precision);
+    boss_enemy_detail::move(enemy,parameters,fp::bits(30.),precision);
     const auto age=enemy.age;
     if(age==parameters.integers[0]||age==parameters.integers[1]||age==parameters.integers[2])
         boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,false);
@@ -84,13 +86,13 @@ inline void update_fifteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
 inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
-    boss_enemy_detail::move(enemy,parameters,crt_sse2::bits(signedWord(enemy.age)>=150?18.:30.),precision);
+    boss_enemy_detail::move(enemy,parameters,fp::bits(signedWord(enemy.age)>=150?18.:30.),precision);
     const auto age=enemy.age;
     if(age==150||age==200)boss_enemy_detail::fire(enemy,projectiles,player_x,player_y,parameters,precision,true);
     else if(age==155){
-        if(crt_sse2::real(parameters.reals[0])<=192.)parameters.reals[0]=to_binary64(add(random.real_number(crt_sse2::bits(80.),precision),integer(242),bits));
-        else parameters.reals[0]=to_binary64(binary_float::subtract(integer(142),random.real_number(crt_sse2::bits(80.),precision),bits));
-        parameters.reals[1]=to_binary64(add(random.real_number(crt_sse2::bits(40.),precision),integer(35),bits));
+        if(fp::real(parameters.reals[0])<=192.)parameters.reals[0]=to_binary64(add(random.real_number(fp::bits(80.),precision),integer(242),bits));
+        else parameters.reals[0]=to_binary64(binary_float::subtract(integer(142),random.real_number(fp::bits(80.),precision),bits));
+        parameters.reals[1]=to_binary64(add(random.real_number(fp::bits(40.),precision),integer(35),bits));
     }else if(age==270)boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,true);
 }
 inline void update_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,

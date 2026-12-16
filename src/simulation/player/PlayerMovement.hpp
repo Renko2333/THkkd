@@ -1,10 +1,10 @@
 // 依据 0x006604c0 恢复移动、动画标志与边界处理；输入计数由平台层或 Replay 提供。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/BinaryFloat.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include <array>
 #include <cstdint>
-#include <cstring>
 
 namespace kaikeidou {
 struct MovementInput {
@@ -39,11 +39,11 @@ inline void update_movement(PlayerState& player, MovementInput input, unsigned p
     };
     if (horizontal) player.position.x = move(player.position.x, speed, horizontal);
     if (vertical) player.position.y = move(player.position.y, speed, vertical);
-    const auto real = [](std::uint64_t bits) { double value; std::memcpy(&value, &bits, 8); return value; };
-    if (real(player.position.x) < 8.) player.position.x = 0x4020000000000000ull;
-    else if (real(player.position.x) > 376.) player.position.x = 0x4077800000000000ull;
-    if (real(player.position.y) < 16.) player.position.y = 0x4030000000000000ull;
+    using fp::real;
+    if (real(player.position.x) < 8.) player.position.x = fp::bits(8.0);
+    else if (real(player.position.x) > 376.) player.position.x = fp::bits(376.0);
+    if (real(player.position.y) < 16.) player.position.y = fp::bits(16.0);
     else if (real(player.position.y) > 432. && (player.state != 2 ||
-        (!(player.stateTicks >> 31) && player.stateTicks > 39))) player.position.y = 0x407b000000000000ull;
+        (!(player.stateTicks >> 31) && player.stateTicks > 39))) player.position.y = fp::bits(432.0);
 }
 }

@@ -1,6 +1,6 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/background/Mesh.hpp"
 #include "simulation/math/BinaryFloat32.hpp"
 #include "simulation/math/FiniteDivide.hpp"
@@ -17,7 +17,7 @@ inline void move(BackgroundMesh& mesh, unsigned precision) {
     const auto sum = [precision](Number a, Number b) { return add(a, b, precision); };
     const auto spacing = q(mesh.spacing);
     const auto offset = divide(spacing, integer(2), precision);
-    const auto half = mul(spacing, binary64(crt_sse2::bits(0.5)));
+    const auto half = mul(spacing, binary64(fp::bits(0.5)));
     const auto nearPlane = q(mesh.nearPlane), nearFade = q(mesh.nearFade);
     const auto farPlane = q(mesh.farPlane), farFade = q(mesh.farFade);
     const auto lower = sub(nearPlane, half), upper = sum(half, farPlane);

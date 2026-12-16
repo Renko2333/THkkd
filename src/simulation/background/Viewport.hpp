@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include <array>
 #include "simulation/math/BinaryFloat32.hpp"
 namespace kaikeidou {
@@ -7,7 +8,7 @@ inline std::array<std::uint32_t, 16> build_background_viewport_matrix(std::uint3
                                                                       unsigned precision) {
     using namespace binary_float;
     std::array<std::uint32_t, 16> result{};
-    const auto half = binary64(0x3fe0000000000000ull);
+    const auto half = binary64(fp::bits(0.5));
     result[0] = to_binary32(multiply(finite_binary32(width), half, precision));
     auto vertical = finite_binary32(height);
     vertical.negative = !vertical.negative;
@@ -21,8 +22,8 @@ inline std::array<std::uint32_t, 16> build_background_viewport_matrix(std::uint3
 }
 inline std::array<std::uint32_t, 16> backgroundViewport(std::uint64_t x, std::uint64_t y, unsigned precision) {
     using namespace binary_float;
-    const auto vertical = to_binary32(add(binary64(0x4030000000000000ull), binary64(y), precision));
-    const auto horizontal = to_binary32(add(binary64(0x4040000000000000ull), binary64(x), precision));
+    const auto vertical = to_binary32(add(binary64(fp::bits(16.0)), binary64(y), precision));
+    const auto horizontal = to_binary32(add(binary64(fp::bits(32.0)), binary64(x), precision));
     return build_background_viewport_matrix(horizontal, vertical, 0x44200000, 0x43f00000, precision);
 }
 }

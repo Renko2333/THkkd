@@ -1,11 +1,11 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/background/State.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/background/Viewport.hpp"
 #include "simulation/math/Random.hpp"
@@ -26,24 +26,24 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, bool cast
     const auto scroll = [&]() {
         sum(0, 2.5);
         sum(1, 2.5);
-        if (crt_sse2::real(c.reals[0]) >= 648.) sub(0, 848.);
-        if (crt_sse2::real(c.reals[1]) >= 648.) sub(1, 848.);
+        if (fp::real(c.reals[0]) >= 648.) sub(0, 848.);
+        if (fp::real(c.reals[1]) >= 648.) sub(1, 848.);
     };
     const auto sine = [&](unsigned angle, unsigned target) {
         sum(angle, .0065);
-        const auto value = trig::sine(options_detail::stored_bits(c.reals[angle]));
+        const auto value = trig::sine(fp::stored(c.reals[angle]));
         c.reals[target] = m.store(m.mul(value, m.constant(192.)));
     };
     const auto orbit = [&]() {
         sub(4, .002);
-        const auto cosine = trig::cosine(options_detail::stored_bits(c.reals[4]));
+        const auto cosine = trig::cosine(fp::stored(c.reals[4]));
         c.reals[2] = m.store(m.sub(m.add(m.mul(cosine, m.constant(500.)), m.constant(192.)), m.constant(1075.)));
-        const auto sine_value = trig::sine(options_detail::stored_bits(c.reals[4]));
+        const auto sine_value = trig::sine(fp::stored(c.reals[4]));
         c.reals[3] =
             m.store(m.sub(m.add(m.mul(sine_value, m.constant(500.)), m.constant(224.)), m.constant(1075.)));
     };
     const auto viewport = [&](unsigned x, unsigned y) {
-        const auto vy = options_detail::stored_bits(c.reals[y]), vx = options_detail::stored_bits(c.reals[x]);
+        const auto vy = fp::stored(c.reals[y]), vx = fp::stored(c.reals[x]);
         output.setViewport(backgroundViewport(vx, vy, bits));
     };
     switch (life.index) {
@@ -82,7 +82,7 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, bool cast
             sine(1, 2);
         else if (life.part == 0 && signedWord(frame) >= 450 && signedWord(frame) <= 949) {
             c.reals[0] = m.store(m.sub(q(0), divide(integer(frame - 450u), m.constant(2500.), bits)));
-        } else if (signedWord(frame) >= 950 && crt_sse2::real(c.reals[0]) > -1552.)
+        } else if (signedWord(frame) >= 950 && fp::real(c.reals[0]) > -1552.)
             sub(0, .2);
         break;
     case 4: viewport(5, 6); break;
@@ -92,12 +92,12 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, bool cast
         } else {
             const auto tx = m.store(m.sub(
                 m.constant(192.), m.mul(m.sub(m.load(player.position.x), m.constant(192.)), m.constant(1.2))));
-            c.reals[0] = easeToward(c.reals[0], tx, crt_sse2::bits(40.), bits);
-            c.reals[1] = easeToward(c.reals[1], options_detail::stored_bits(c.reals[0]), crt_sse2::bits(40.), bits);
+            c.reals[0] = easeToward(c.reals[0], tx, fp::bits(40.), bits);
+            c.reals[1] = easeToward(c.reals[1], fp::stored(c.reals[0]), fp::bits(40.), bits);
             const auto ty =
                 m.store(m.sub(q(4), m.mul(m.sub(m.load(player.position.y), m.constant(224.)), m.constant(.02))));
-            c.reals[2] = easeToward(c.reals[2], ty, crt_sse2::bits(40.), bits);
-            c.reals[3] = easeToward(c.reals[3], options_detail::stored_bits(c.reals[2]), crt_sse2::bits(40.), bits);
+            c.reals[2] = easeToward(c.reals[2], ty, fp::bits(40.), bits);
+            c.reals[3] = easeToward(c.reals[3], fp::stored(c.reals[2]), fp::bits(40.), bits);
             viewport(1, 3);
         }
         break;
@@ -106,7 +106,7 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, bool cast
             orbit();
         else if (signedWord(life.part) <= 1 && signedWord(life.subphase) <= 3) {
             for (unsigned i = 0; i < 2; ++i) {
-                if (crt_sse2::real(c.reals[i]) < 768.)
+                if (fp::real(c.reals[i]) < 768.)
                     sum(i, 1.2);
                 else {
                     sub(i, 1536.);
@@ -125,7 +125,7 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, bool cast
         } else {
             sum(5, .0039);
             sum(6, .0055);
-            const auto wave = trig::sine(options_detail::stored_bits(c.reals[5]));
+            const auto wave = trig::sine(fp::stored(c.reals[5]));
             const auto amplitude = m.store(m.add(m.mul(wave, m.constant(40.)), m.constant(50.)));
             const auto dx = m.sub(m.load(player.position.x), m.constant(192.)),
                        dy = m.sub(m.load(player.position.y), m.constant(224.));
@@ -136,11 +136,11 @@ inline void advanceScenery(BackgroundState& c, const StageState& life, bool cast
             const auto angle = m.store(trig::atan2(ay, ax));
             const auto sa = trig::sine(angle);
             const auto base_y = m.store(m.add(m.mul(sa, m.load(radius)), m.constant(224.)));
-            const auto sy = trig::sine(options_detail::stored_bits(c.reals[6]));
+            const auto sy = trig::sine(fp::stored(c.reals[6]));
             const auto y = m.store(m.add(m.mul(sy, m.load(amplitude)), m.load(base_y)));
             const auto ca = trig::cosine(angle);
             const auto base_x = m.store(m.add(m.mul(ca, m.load(radius)), m.constant(192.)));
-            const auto cx = trig::cosine(options_detail::stored_bits(c.reals[6]));
+            const auto cx = trig::cosine(fp::stored(c.reals[6]));
             const auto x = m.store(m.add(m.mul(cx, m.load(amplitude)), m.load(base_x)));
             output.setViewport(backgroundViewport(x, y, bits));
         }

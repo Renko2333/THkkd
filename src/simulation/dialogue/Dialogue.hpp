@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
@@ -13,7 +14,7 @@
 
 namespace kaikeidou::dialogue {
 inline std::uint64_t quiet(std::uint64_t bits) {
-    if ((bits & 0x7fffffffffffffffull) > 0x7ff0000000000000ull) bits |= 0x8000000000000ull;
+    if ((bits & fp::magnitudeMask) > fp::infinity) bits |= 0x8000000000000ull;
     return bits;
 }
 inline const Position& projectile_position(const ProjectilePools& pool, std::uint32_t slot) {
@@ -37,17 +38,17 @@ inline void item_at_projectile(ItemPool& items, ProjectilePools& projectiles, St
     item.age = 0;
     item.homing = 0;
     item.position.x = quiet(projectile_position(projectiles, parameters.integers[source]).x);
-    const auto x = crt_sse2::real(item.position.x);
+    const auto x = fp::real(item.position.x);
     if (x < 0)
         item.position.x = 0;
-    else if (x > crt_sse2::real(crt_sse2::bits(384.0)))
-        item.position.x = crt_sse2::bits(384.0);
+    else if (x > fp::real(fp::bits(384.0)))
+        item.position.x = fp::bits(384.0);
     item.position.y = quiet(projectile_position(projectiles, parameters.integers[source]).y);
     item.drift.x = binary_float::to_binary64(
         binary_float::multiply(trig::cosine(angle), binary_float::binary64(speed), precision));
     item.drift.y = binary_float::to_binary64(
         binary_float::multiply(trig::sine(angle), binary_float::binary64(speed), precision));
-    item.fallSpeed = crt_sse2::bits(-3.0);
+    item.fallSpeed = fp::bits(-3.0);
 }
 inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState& parameters, Random& random,
                        unsigned precision) {
@@ -55,18 +56,18 @@ inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState
     for (unsigned source = 0; source < 2; ++source) {
         for (std::uint32_t ring = 0; ring < 2; ++ring) {
             const auto base = to_binary64(
-                multiply(random.real_number(crt_sse2::bits(6283.0), static_cast<RandomPrecision>(precision)),
-                         binary64(crt_sse2::bits(0.001)), precision));
+                multiply(random.real_number(fp::bits(6283.0), static_cast<RandomPrecision>(precision)),
+                         binary64(fp::bits(0.001)), precision));
             for (std::uint32_t element = 0; element < 20; ++element) {
 
                 const auto slot = find_free_item(items);
                 if (slot == -1) continue;
-                const auto half = multiply(integer(element), binary64(crt_sse2::bits(3.1415926535898)), precision);
+                const auto half = multiply(integer(element), binary64(fp::bits(3.1415926535898)), precision);
                 const auto angle =
-                    to_binary64(add(divide(add(half, half, precision), binary64(crt_sse2::bits(20.0)), precision),
+                    to_binary64(add(divide(add(half, half, precision), binary64(fp::bits(20.0)), precision),
                                     binary64(base), precision));
                 const auto speed =
-                    to_binary64(divide(integer(ring * 12u + 48u), binary64(crt_sse2::bits(20.0)), precision));
+                    to_binary64(divide(integer(ring * 12u + 48u), binary64(fp::bits(20.0)), precision));
                 item_at_projectile(items, projectiles, parameters, slot, source, source ? 4u : 0u, angle, speed,
                                    precision);
             }
@@ -78,8 +79,8 @@ inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState
 }
 
 inline bool animate(DialogueState& state, StageState& context, unsigned precision) {
-    using crt_sse2::bits;
-    using crt_sse2::real;
+    using fp::bits;
+    using fp::real;
     auto& f = state.fields;
     animatePortraits(f, precision);
     if (f.speaker == 3) {
@@ -117,7 +118,7 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
 inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, BossActor& allocation,
                    ProjectilePools& projectiles, const PlayerState& player, BattleActions& actions,
                    unsigned precision, StageState& parameters, ItemPool& items, Random& random) {
-    using crt_sse2::bits;
+    using fp::bits;
     auto& f = state.fields;
     if (!f.line || !animate(state, parameters, precision)) return;
     const auto character = parameters.character;
@@ -161,14 +162,14 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     } else if (line.event == Event::ExtraTrio) {
         const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& a = enemies.slot(left);
-        initialize_boss_pose(a, crt_sse2::bits(232.0), crt_sse2::bits(-30.0), crt_sse2::bits(272.0),
-                             crt_sse2::bits(50.0));
+        initialize_boss_pose(a, fp::bits(232.0), fp::bits(-30.0), fp::bits(272.0),
+                             fp::bits(50.0));
         a.parameters.counters[0] = (character + 1) % 3;
         parameters.integers[3] = left;
         const auto right = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& b = enemies.slot(right);
-        initialize_boss_pose(b, crt_sse2::bits(152.0), crt_sse2::bits(-30.0), crt_sse2::bits(112.0),
-                             crt_sse2::bits(50.0));
+        initialize_boss_pose(b, fp::bits(152.0), fp::bits(-30.0), fp::bits(112.0),
+                             fp::bits(50.0));
         b.parameters.counters[0] = (character + 2) % 3;
         parameters.integers[4] = right;
         const auto center = static_cast<std::uint32_t>(actions.spawnBoss(7));
@@ -191,9 +192,9 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
             bullet.counters[0] = (character + side + 1) % 3;
             bullet.counters[1] = 0;
             bullet.position.x = bits(side ? 152.0 : 232.0);
-            bullet.position.y = crt_sse2::bits(478.0);
+            bullet.position.y = fp::bits(478.0);
             bullet.values[0] = bits(side ? 112.0 : 272.0);
-            bullet.values[1] = crt_sse2::bits(224.0);
+            bullet.values[1] = fp::bits(224.0);
             bullet.behavior = 189;
             bullet.clearProtected = 1;
             bullet.contactDisabled = 1;

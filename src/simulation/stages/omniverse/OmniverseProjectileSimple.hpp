@@ -1,6 +1,6 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
@@ -8,10 +8,10 @@ inline void Engine::bubble() {
     auto& bubble=pool.secondary[index];
     if(!bubble.phase || bubble.phase==1){
         if(bubble.phase==1) bubble.position.y=m.store(m.sub(m.load(bubble.position.y),m.constant(0.1)));
-        ease(bubble.radius,bubble.targetRadius,crt_sse2::bits(20.0));
+        ease(bubble.radius,bubble.targetRadius,fp::bits(20.0));
     }else if(bubble.phase==0xffffffffu){
-        ease(bubble.radius,0,crt_sse2::bits(20.0));
-        if(ge(m.load(0x3ff0000000000000ull),m.load(bubble.radius))) bubble.active=0;
+        ease(bubble.radius,0,fp::bits(20.0));
+        if(ge(m.constant(1.0),m.load(bubble.radius))) bubble.active=0;
     }
 }
 inline void Engine::simple_projectile(){

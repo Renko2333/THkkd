@@ -1,6 +1,6 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/Position.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include <array>
 
 namespace kaikeidou {
@@ -24,7 +24,7 @@ struct DialogueState {
 };
 
 inline void initialize_dialogue(DialogueState& state, std::uint32_t mode) noexcept {
-    using crt_sse2::bits;
+    using fp::bits;
     auto& f = state.fields;
     f.mode = mode;
     f.line = 1;

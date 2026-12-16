@@ -1,16 +1,16 @@
 // 二面part0完整67C8F0..67D0D1，保留失败分配后的参数推进和字段写入次序。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/background/State.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
     BackgroundState& resources,BattleActions& actions,unsigned precision){
-    using namespace binary_float;const auto c=[](double a){return crt_sse2::bits(a);};
+    using namespace binary_float;const auto c=[](double a){return fp::bits(a);};
     const auto n=[&](double a){return binary64(c(a));};
     const auto add=[&](Number a,Number b){return binary_float::add(a,b,precision);};
     const auto sub=[&](Number a,Number b){b.negative=!b.negative;return add(a,b);};

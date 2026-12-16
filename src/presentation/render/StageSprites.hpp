@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "game/session/GameState.hpp"
 #include "simulation/boss/BossSprite.hpp"
 #include "presentation/render/RenderQueue.hpp"
@@ -14,7 +15,7 @@ struct StageSprites {
     double horizontal, vertical;
 
     StageSprites(RenderQueue& q, const EffectShake& shake)
-        : queue(q), horizontal(crt_sse2::real(shake.y)), vertical(crt_sse2::real(shake.x)) {}
+        : queue(q), horizontal(fp::real(shake.y)), vertical(fp::real(shake.x)) {}
 
     void draw(double x, double y, double scale, double angle, std::uint32_t image, int transparent = 1,
               int flip = 0) const {
@@ -28,7 +29,7 @@ inline void drawBoss(const StageSprites& sprites, const GameState& world, const 
     if (kind >= 8) return;
     double scale = 1.0;
     if (kind == 4 && world.stage.index == 3 && world.stage.part == 3 && world.stage.subphase == 6)
-        scale = crt_sse2::real(world.stage.reals[0]);
+        scale = fp::real(world.stage.reals[0]);
     unsigned bank = 0, frame = enemy.animationFrame;
     bool flip = false;
     if (kind == 5 && enemy.animation >= 3 && enemy.animation <= 5) {
@@ -45,13 +46,13 @@ inline void drawBoss(const StageSprites& sprites, const GameState& world, const 
     }
     const auto handle = world.assets.bosses[kind][bank * 4 + frame];
     sprites.queue.set_blend(1, world.boss.actor.opacity);
-    sprites.draw(crt_sse2::real(enemy.position.x), crt_sse2::real(enemy.position.y), scale, 0, handle, 1, flip);
+    sprites.draw(fp::real(enemy.position.x), fp::real(enemy.position.y), scale, 0, handle, 1, flip);
     sprites.queue.set_blend(0, 255);
 }
 
 inline void drawEnemy(const StageSprites& sprites, const GameAssets& assets, const Enemy& enemy, unsigned kind) {
     constexpr std::array<unsigned, 6> colors{0xff4040, 0x4040ff, 0x40ff40, 0x40ffff, 0xffff40, 0xff40ff};
-    const auto x = crt_sse2::real(enemy.position.x), y = crt_sse2::real(enemy.position.y);
+    const auto x = fp::real(enemy.position.x), y = fp::real(enemy.position.y);
     sprites.draw(x, y, 1.0, 0, assets.enemies[kind][enemy.sprite], 1, enemy.facing == 1);
     const auto width =
         pixel((static_cast<float>(static_cast<int>(enemy.hp)) / static_cast<float>(static_cast<int>(enemy.maxHp))) *

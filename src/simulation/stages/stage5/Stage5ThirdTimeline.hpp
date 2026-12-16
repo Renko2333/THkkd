@@ -1,10 +1,10 @@
 // 原674F90..67562C；背景先更新，池满后仍推进两个角度缓存。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/background/State.hpp"
@@ -24,9 +24,9 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
         e.kind = kind;e.maxHp = stage.difficulty*20u+hp_base;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;
     };
     if(stage.frame==1){
-        stage.reals[0]=crt_sse2::bits(-angle::halfPi);
-        stage.reals[1]=selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(2.0),crt_sse2::bits(2.3),crt_sse2::bits(2.6),crt_sse2::bits(3.0),0,0}});
-        stage.reals[2]=crt_sse2::bits(-0.3);stage.integers[0]=100;stage.integers[1]=220;
+        stage.reals[0]=fp::bits(-angle::halfPi);
+        stage.reals[1]=selectRank<std::uint64_t>(stage.difficulty,{{fp::bits(2.0),fp::bits(2.3),fp::bits(2.6),fp::bits(3.0),0,0}});
+        stage.reals[2]=fp::bits(-0.3);stage.integers[0]=100;stage.integers[1]=220;
         stage.integers[2]=selectRank<std::uint32_t>(stage.difficulty,{{50,45,40,35,0,0}});stage.integers[3]=80;
     }else if((frame()>=100&&frame()<=800)||(frame()>=1200&&frame()<=1900)){
         const bool first=frame()<=800;
@@ -44,7 +44,7 @@ inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,Projectile
     }else if(frame()>=2300&&frame()<=3200){
         if(signedRemainder(stage.frame,20)==0){
             if(auto* e=spawn()){
-                header(*e,0,80,2,89);e->parameters.values[0] = stage.reals[2];e->parameters.values[1] = crt_sse2::bits(420.0);
+                header(*e,0,80,2,89);e->parameters.values[0] = stage.reals[2];e->parameters.values[1] = fp::bits(420.0);
                 cosine=trig::cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(cosine,m.load(e->parameters.values[1])),m.load(bg[5])));
                 sine=trig::sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(sine,m.load(e->parameters.values[1])),m.load(bg[6])));
                 e->age = stage.frame;

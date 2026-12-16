@@ -1,5 +1,6 @@
 // 恢复 0x00642870 的一面开场敌人行为，以及 0x006446c0 的通常敌人动画更新段。
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -29,7 +30,7 @@ inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         emission.allocation.color = left_side ? std::array<std::uint32_t, 3>{{255, 0, 0}} : std::array<std::uint32_t, 3>{{0, 204, 0}};
         emission.allocation.blend = 0; emission.allocation.opacity = 255; emission.allocation.delayed = 1; emission.allocation.sound = 41;
         emission.x = enemy.position.x; emission.y = enemy.position.y; emission.count = counts[difficulty];
-        emission.spacing = crt_sse2::bits(.2); emission.speed = crt_sse2::bits(speeds[difficulty]); emission.angle = 0;
+        emission.spacing = fp::bits(.2); emission.speed = fp::bits(speeds[difficulty]); emission.angle = 0;
         emission.absolute = 0; emission.configuration = 0;
         emit_projectiles(projectiles, emission, player_x, player_y, parameters, random, precision);
     } else if (age > 169) {
@@ -38,7 +39,7 @@ inline void update_opening_enemy(Enemy& enemy, ProjectilePools& projectiles, std
         enemy.position.x = math.store(math.add(binary_float::binary64(enemy.position.x), horizontal));
         enemy.position.y = math.store(math.sub(binary_float::binary64(enemy.position.y), math.constant(.7)));
         enemy.velocity.x = math.store(math.add(binary_float::binary64(enemy.velocity.x), math.constant(.09)));
-        const auto x = crt_sse2::real(enemy.position.x);
+        const auto x = fp::real(enemy.position.x);
         if (x > 404. || x < -20.) enemy.active = 0;
     }
     random.integer_bits(1, precision, true);
@@ -50,10 +51,10 @@ inline void update_enemy_animation(Enemy& enemy, RandomPrecision precision) {
     if (kind >= 10 && kind <= 99) return;
     const auto current = enemy.position.x, previous = enemy.previousX;
     const auto phase = binary_float::multiply(binary_float::integer(enemy.age),
-        binary_float::binary64(crt_sse2::bits(.1)), static_cast<unsigned>(precision));
-    const auto animation = static_cast<std::int64_t>(std::floor(crt_sse2::real(binary_float::to_binary64(phase)))) % 2;
-    if (!std::isnan(crt_sse2::real(current)) && !std::isnan(crt_sse2::real(previous)) && crt_sse2::real(current) != crt_sse2::real(previous)) {
-        enemy.facing = crt_sse2::real(previous) <= crt_sse2::real(current) ? 2u : 1u;
+        binary_float::binary64(fp::bits(.1)), static_cast<unsigned>(precision));
+    const auto animation = static_cast<std::int64_t>(std::floor(fp::real(binary_float::to_binary64(phase)))) % 2;
+    if (!std::isnan(fp::real(current)) && !std::isnan(fp::real(previous)) && fp::real(current) != fp::real(previous)) {
+        enemy.facing = fp::real(previous) <= fp::real(current) ? 2u : 1u;
         enemy.sprite = static_cast<std::uint32_t>(animation) + 2u;
     } else {
         enemy.facing = 0; enemy.sprite = static_cast<std::uint32_t>(animation);

@@ -1,8 +1,8 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/menu/TitleState.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
 namespace menu_title_return_detail {
@@ -40,8 +40,8 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, unsigned precis
     title.strips[3].x = integer_bits(value + 740u);
     value = api.platform_random(400);
     title.strips[3].y = integer_bits(580u - value);
-    title.strips[4].x = crt_sse2::bits(320.0);
-    title.strips[4].y = crt_sse2::bits(240.0);
+    title.strips[4].x = fp::bits(320.0);
+    title.strips[4].y = fp::bits(240.0);
     for (unsigned i = 0; i < 4; ++i) {
         value = api.platform_random(64);
         title.strips[i].red = value;
@@ -57,32 +57,32 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, unsigned precis
         auto& r = title.particles[i];
         value = api.platform_random(20);
         r.scale =
-            m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.025))), m.load(crt_sse2::bits(0.3))));
+            m.store(m.add(m.mul(m.integer(value), m.load(fp::bits(0.025))), m.load(fp::bits(0.3))));
         value = api.platform_random(740);
         r.position.x = integer_bits(value - 50u);
         value = api.platform_random(580);
         r.position.y = integer_bits(value - 50u);
         value = api.platform_random(20);
         r.velocity.x =
-            m.store(m.sub(m.mul(m.integer(value), m.load(crt_sse2::bits(0.05))), m.load(crt_sse2::bits(0.5))));
+            m.store(m.sub(m.mul(m.integer(value), m.load(fp::bits(0.05))), m.load(fp::bits(0.5))));
         auto negative = m.load(r.scale);
         negative.negative = !negative.negative;
-        r.velocity.y = m.store(m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(crt_sse2::bits(6.0))),
-                                     m.load(crt_sse2::bits(0.2))));
+        r.velocity.y = m.store(m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(fp::bits(6.0))),
+                                     m.load(fp::bits(0.2))));
     }
     for (std::uint32_t i = 0; i < 5; ++i) {
         auto& r = title.objects[i];
         r.position.x = integer_bits(i * 100u + 120u);
-        r.position.y = crt_sse2::bits(-70.0);
+        r.position.y = fp::bits(-70.0);
         value = api.platform_random(30);
         r.speed =
-            m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.1))), m.load(crt_sse2::bits(20.0))));
-        r.acceleration = crt_sse2::bits(-0.8);
+            m.store(m.add(m.mul(m.integer(value), m.load(fp::bits(0.1))), m.load(fp::bits(20.0))));
+        r.acceleration = fp::bits(-0.8);
         value = api.platform_random(314);
         r.angle = integer_bits(static_cast<std::uint32_t>(signedWord(value) / 100));
         value = api.platform_random(120);
         const auto quotient = static_cast<std::uint32_t>(signedWord(value) / 2000);
-        r.rotation = m.store(m.add(m.integer(quotient), m.load(crt_sse2::bits(0.03))));
+        r.rotation = m.store(m.add(m.integer(quotient), m.load(fp::bits(0.03))));
         r.settled = 0;
     }
     api.playMenuMusic(0);

@@ -1,5 +1,7 @@
 // 二面part1完整67BF50..67C8C2，保留Boss槽缓存、难度重读及交替弹幕顺序。
 #pragma once
+#include "simulation/math/Angles.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
@@ -29,7 +31,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
     switch(stage.subphase){
     case 0:
         if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(1));
-            enemy().position.x = 0x4068000000000000ull;enemy().position.y = 0xc03e000000000000ull;
+            enemy().position.x = fp::bits(192.0);enemy().position.y = fp::bits(-30.0);
             enemy().behavior = 29;enemy().parameters.counters[0] = 0;
         }else if(stage.frame==10)actions.beginBossEffect();
         else if(stage.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
@@ -38,45 +40,45 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         break;
     case 1:
         if(stage.frame==1){enemy().parameters.counters[0] = 1;actions.beginAttack(30,9000);
-            enemy().parameters.values[1] = 0xbff921fb54442d28ull;enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
-            stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=0x4008000000000000ull;stage.reals[1]=0x3fe6666666666666ull;
-            const auto numerator=real({{0x4030000000000000ull,0x402c000000000000ull,0x4010000000000000ull,0x400599999999999aull,0,0}});
+            enemy().parameters.values[1] = fp::bits(-angle::halfPi);enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
+            stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=fp::bits(3.0);stage.reals[1]=fp::bits(0.7);
+            const auto numerator=real({{fp::bits(16.0),fp::bits(14.0),fp::bits(4.0),fp::bits(2.7),0,0}});
             stage.reals[2]=stage2_boss_turn_rate(numerator,stage.integers[1],bits);
-            stage.reals[3]=real({{0x4000cccccccccccdull,0x4003333333333333ull,0x400599999999999aull,0x4008000000000000ull,0,0}});
+            stage.reals[3]=real({{fp::bits(2.1),fp::bits(2.4),fp::bits(2.7),fp::bits(3.0),0,0}});
         }break;
     case 2:
         if(stage.frame==32){
             const auto hp=pick({{12000,12000,11500,11500,0,0}});actions.beginAttack(40,hp,spells::MagneticWhirlpool(stage.difficulty));
-            enemy().behavior = 14;enemy().parameters.values[0] = 0x4068000000000000ull;enemy().parameters.values[1] = 0x4057000000000000ull;
+            enemy().behavior = 14;enemy().parameters.values[0] = fp::bits(192.0);enemy().parameters.values[1] = fp::bits(92.0);
             stage.integers[0]=0;stage.integers[1]=pick({{100,80,60,50,0,0}});stage.integers[2]=pick({{9,10,11,12,0,0}});
-            stage.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});
-            stage.reals[1]=real({{0x3ff4cccccccccccdull,0x3ff8000000000000ull,0x3ffccccccccccccdull,0x4000000000000000ull,0,0}});
-            stage.reals[2]=real({{0x3f554c985f06f694ull,0x3f5d7dbf487fcb92ull,0x3f5e4f765fd8adacull,0x3f6205bc01a36e2full,0,0}});
+            stage.reals[0]=real({{fp::bits(75.0),fp::bits(65.0),fp::bits(60.0),fp::bits(55.0),0,0}});
+            stage.reals[1]=real({{fp::bits(1.3),fp::bits(1.5),fp::bits(1.8),fp::bits(2.0),0,0}});
+            stage.reals[2]=real({{fp::bits(0.0013),fp::bits(0.0018),fp::bits(0.00185),fp::bits(0.0022),0,0}});
             stage.integers[3]=stage.difficulty==3?10u:8u;stage.reals[3]=m.store(m.integer(stage.difficulty==3?60u:80u));
         }else if(signedWord(stage.frame)>=60){
             if(signedRemainder(stage.frame,stage.integers[1])==0){
-                const auto offset=m.store(m.sub(divide(random.real_number(0x4082c00000000000ull,precision),m.constant(10.),bits),m.constant(50.)));
+                const auto offset=m.store(m.sub(divide(random.real_number(fp::bits(600.0),precision),m.constant(10.),bits),m.constant(50.)));
                 const bool negative=stage.integers[0]==0;stage.integers[0]=1u-stage.integers[0];
                 const auto shoot=[&](bool horizontal,bool reverse,std::uint64_t shift){
                     for(std::uint32_t i=0xffffffffu;signedWord(i)<=signedWord(stage.integers[horizontal?3:2]);++i){
                         const auto slot=allocate_projectile(projectiles,{0,0,reverse?std::array<std::uint32_t,3>{{0,16,255}}:std::array<std::uint32_t,3>{{235,0,0}},0,255,1,41});
                         if(slot==-1)continue;auto& bullet=projectiles.bullets[static_cast<std::size_t>(slot)];
-                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.integer(i),q(stage.reals[3])),q(shift)));bullet.position.y = 0xc018000000000000ull;}
-                        else{bullet.position.x = 0xc018000000000000ull;bullet.position.y = m.store(m.add(m.mul(m.integer(i),q(stage.reals[0])),q(shift)));}
-                        bullet.values[0] = stage.reals[2]^(reverse?0x8000000000000000ull:0ull);bullet.behavior = horizontal?23u:22u;
+                        if(horizontal){bullet.position.x = m.store(m.add(m.mul(m.integer(i),q(stage.reals[3])),q(shift)));bullet.position.y = fp::bits(-6.0);}
+                        else{bullet.position.x = fp::bits(-6.0);bullet.position.y = m.store(m.add(m.mul(m.integer(i),q(stage.reals[0])),q(shift)));}
+                        bullet.values[0] = stage.reals[2]^(reverse?fp::signMask:0ull);bullet.behavior = horizontal?23u:22u;
                     }
                 };
                 shoot(false,negative,offset);
-                if(signedWord(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(0x407a400000000000ull,precision),m.constant(10.),bits),m.constant(21.)));shoot(true,stage.integers[0]==0,x);}
+                if(signedWord(stage.difficulty)>=2){const auto x=m.store(m.sub(divide(random.real_number(fp::bits(420.0),precision),m.constant(10.),bits),m.constant(21.)));shoot(true,stage.integers[0]==0,x);}
             }
             if(signedWord(stage.frame)%220==210){
-                enemy().parameters.values[0] = m.store(m.sub(m.add(random.real_number(0x4064000000000000ull,precision),m.constant(192.)),m.constant(80.)));
-                enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(0x404e000000000000ull,precision),m.constant(140.)),m.constant(30.)));
+                enemy().parameters.values[0] = m.store(m.sub(m.add(random.real_number(fp::bits(160.0),precision),m.constant(192.)),m.constant(80.)));
+                enemy().parameters.values[1] = m.store(m.sub(m.add(random.real_number(fp::bits(60.0),precision),m.constant(140.)),m.constant(30.)));
             }
         }break;
     case 3:
-        if(stage.frame==32){const auto x=crt_sse2::real(enemy().position.x);enemy().parameters.values[0] = x<192.?0xc059000000000000ull:0x407e400000000000ull;
-            enemy().parameters.values[1] = 0xc064000000000000ull;enemy().parameters.values[2] = 0x4046800000000000ull;enemy().parameters.values[3] = 0x4041800000000000ull;
+        if(stage.frame==32){const auto x=fp::real(enemy().position.x);enemy().parameters.values[0] = x<192.?fp::bits(-100.0):fp::bits(484.0);
+            enemy().parameters.values[1] = fp::bits(-160.0);enemy().parameters.values[2] = fp::bits(45.0);enemy().parameters.values[3] = fp::bits(35.0);
             enemy().age = 0;enemy().behavior = 17;
         }else if(stage.frame==114)actions.retireBoss(2);
         else if(stage.frame==128){++stage.part;stage.subphase=0;stage.frame=0;}

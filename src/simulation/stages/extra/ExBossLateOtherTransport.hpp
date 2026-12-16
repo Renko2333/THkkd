@@ -1,9 +1,9 @@
 #pragma once
-#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/extra/ExBossLateOtherEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_other_detail {
 inline void Engine::transport(){
-    if(b().counters[0]==1){b().opacity = b().opacity-25u;if(b().age==10){b().counters[0] = 2;b().position.x = crt_sse2::bits(9000.0);b().position.y = crt_sse2::bits(9000.0);b().opacity = 0;}}
+    if(b().counters[0]==1){b().opacity = b().opacity-25u;if(b().age==10){b().counters[0] = 2;b().position.x = fp::bits(9000.0);b().position.y = fp::bits(9000.0);b().opacity = 0;}}
     else if(b().counters[0]==2){const auto parent=b().counters[1];if(at(parent).counters[0]==2&&at(parent).age==b().counters[2]){b().counters[0] = 3;b().position.x = m.store(m.add(m.load(at(parent).position.x),m.load(b().values[0])));b().position.y = m.store(m.add(m.load(at(parent).position.y),m.load(b().values[1])));b().age = 0;}}
     else if(b().counters[0]==3){b().opacity = b().opacity+25u;if(b().age==10){b().counters[0] = 0;b().contactDisabled = 0;b().clearProtected = 0;b().blend = 0;b().opacity = 255;}}
 }

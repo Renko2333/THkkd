@@ -1,9 +1,9 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/BattleWorld.hpp"
-#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/math/ExtendedMath.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/math/CircleCollision.hpp"
@@ -18,7 +18,7 @@ struct Engine {
  StageState& p(){return s.stage;}std::uint32_t frame(){return p().frame;}
  Number sine(std::uint64_t angle){return extended::sine(angle);}Number cosine(std::uint64_t angle){return extended::cosine(angle);}
  Number atan2(std::uint64_t y,std::uint64_t x){return extended::atan2(y,x);}
- Number rnd(double amount){return random.real_number(crt_sse2::bits(amount),precision);}std::uint32_t random_integer(std::uint32_t max){return random.integer_bits(max,precision,true);}
+ Number rnd(double amount){return random.real_number(fp::bits(amount),precision);}std::uint32_t random_integer(std::uint32_t max){return random.integer_bits(max,precision,true);}
  std::int32_t allocate(std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend=0,std::uint32_t delayed=0){return allocate_projectile(pool,{kind,group,color,blend,255,delayed,41});}
  void emit(const ProjectileEmission& emission){emit_projectiles(pool,emission,s.player,p(),random,precision);}
  void ease(std::uint64_t& value,std::uint64_t target,std::uint64_t divisor) {

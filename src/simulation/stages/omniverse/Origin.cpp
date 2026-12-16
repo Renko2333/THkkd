@@ -199,7 +199,7 @@ void Challenges::treeOfKnowledge() {
                            : stage.integers[0] == 1 ? Color{{0, 0, 255}}
                                                     : Color{{0, 255, 0}};
         const auto y = fp::bits(-20.0), x = world.player.position.x;
-        emit({{9, 2, color, 2, 255, 0, 41},
+        emit({{9, 2, color, 2, 255, 0},
               x,
               y,
               1,
@@ -227,7 +227,7 @@ void Challenges::treeOfKnowledge() {
                 value = extended::cosine(angle);
                 const auto x = arithmetic.store(arithmetic.add(arithmetic.mul(value, arithmetic.constant(60.0)),
                                                                arithmetic.load(item->position.x)));
-                emit({{1, 2, color, 2, 255, 0, 41},
+                emit({{1, 2, color, 2, 255, 0},
                       x,
                       y,
                       1,
@@ -240,7 +240,7 @@ void Challenges::treeOfKnowledge() {
                     arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.6981317007977333)));
             }
             const auto y = item->position.y, x = item->position.x;
-            emit({{2, 2, color, 2, 255, 0, 41},
+            emit({{2, 2, color, 2, 255, 0},
                   x,
                   y,
                   1,
@@ -255,7 +255,7 @@ void Challenges::treeOfKnowledge() {
     auto speed = fp::bits(2.0);
     while (signedWord(stage.integers[1]) >= 1) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        emit({{10, 1, {{255, 0, 127}}, 0, 255, 0, 41},
+        emit({{10, 1, {{255, 0, 127}}, 0, 255, 0},
               x,
               y,
               4,
@@ -270,7 +270,7 @@ void Challenges::treeOfKnowledge() {
     speed = fp::bits(1.7);
     while (signedWord(stage.integers[3]) >= 1) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        emit({{11, 1, {{127, 0, 255}}, 0, 255, 0, 41},
+        emit({{11, 1, {{127, 0, 255}}, 0, 255, 0},
               x,
               y,
               3,

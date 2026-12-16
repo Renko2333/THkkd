@@ -39,7 +39,7 @@ struct GameAssets {
     std::array<std::array<Handle, 5>, 3> endings{};
     std::array<Handle, 5> menuObjects{};
     std::array<Handle, 6> difficulties{};
-    std::array<Handle, SoundRequests::channels> sounds{};
+    std::array<Handle, unsigned(SoundCue::Count)> sounds{};
     std::array<Handle, 17> fonts{};
 };
 }

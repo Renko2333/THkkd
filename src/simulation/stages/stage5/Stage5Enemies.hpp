@@ -64,11 +64,11 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         const auto y = enemy.position.y, x = enemy.position.x;
         emit_projectiles(
             projectiles,
-            {{kind, 2, color, blend, 255, delayed, 41}, x, y, count, spacing, speed, angle, absolute, pattern},
+            {{kind, 2, color, blend, 255, delayed}, x, y, count, spacing, speed, angle, absolute, pattern},
             player, stage, random, battlePrecision);
     };
     const auto spawn69 = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t last) {
-        auto index = allocate_projectile(projectiles, {kind, 1, color, 0, 255, 1, 41});
+        auto index = allocate_projectile(projectiles, {kind, 1, color, 0, 255, 1});
         if (index != -1) {
             auto& b = projectiles.bullets[static_cast<std::size_t>(index)];
             b.position.x = enemy.position.x;
@@ -92,8 +92,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
                      {{enemy.parameters.counters[0], enemy.parameters.counters[1], enemy.parameters.counters[2]}},
                      2,
                      255,
-                     1,
-                     41});
+                     1});
                 if (index != -1) {
                     auto& b = projectiles.bullets[static_cast<std::size_t>(index)];
                     b.position.x = enemy.position.x;
@@ -216,7 +215,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
         if (enemy.parameters.counters[0] != 1) return;
         if (!signedRemainder(enemy.age, 120))
             for (const auto& point : spray) {
-                const auto index = allocate_projectile(projectiles, {1, 1, point.color, 0, 255, 1, 41});
+                const auto index = allocate_projectile(projectiles, {1, 1, point.color, 0, 255, 1});
                 if (index >= 0) {
                     auto& b = projectiles.bullets[static_cast<std::size_t>(index)];
                     b.position.x = enemy.position.x;
@@ -229,7 +228,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
         if (signedWord(stage.difficulty) >= 1) {
             if (!signedRemainder(enemy.age, enemy.parameters.counters[1]))
                 emit_projectiles(projectiles,
-                                 {{0, 2, {{0, 0, 0}}, 0, 255, 1, 41},
+                                 {{0, 2, {{0, 0, 0}}, 0, 255, 1},
                                   enemy.position.x,
                                   enemy.position.y,
                                   5,
@@ -241,7 +240,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                                  player.position.x, player.position.y, stage, random, battlePrecision);
             if (!signedRemainder(enemy.age, enemy.parameters.counters[2]))
                 emit_projectiles(projectiles,
-                                 {{0, 2, {{200, 200, 200}}, 0, 255, 1, 41},
+                                 {{0, 2, {{200, 200, 200}}, 0, 255, 1},
                                   enemy.position.x,
                                   enemy.position.y,
                                   5,
@@ -274,7 +273,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
             color[i % 3] = 255;
             const auto direction =
                 m.store(m.add(m.mul(m.integer(i), m.constant(0.6981317007977333)), m.load(angle)));
-            const auto index = allocate_projectile(projectiles, {2, 1, color, 2, 255, 1, 41});
+            const auto index = allocate_projectile(projectiles, {2, 1, color, 2, 255, 1});
             if (index < 0) continue;
             auto& b = projectiles.bullets[static_cast<std::size_t>(index)];
             b.values[0] = player.position.x;
@@ -321,7 +320,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                           std::uint32_t absolute) {
         const auto y = enemy.position.y, x = enemy.position.x;
         emit_projectiles(projectiles,
-                         {{kind, group, color, 0, 255, 1, 41},
+                         {{kind, group, color, 0, 255, 1},
                           x,
                           y,
                           count,
@@ -434,7 +433,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     enemy.parameters.values[3] = fp::bits(phase.nextVertical);
     enemy.age = 0;
     if (phase.spawn) {
-        const auto child = allocate_projectile(projectiles, {0, 0, {{0, 0, 0}}, 0, 255, 0, 41});
+        const auto child = allocate_projectile(projectiles, {0, 0, {{0, 0, 0}}, 0, 255, 0});
         if (child >= 0)
             spawnWave(index, projectiles.bullets[static_cast<std::size_t>(child)], random, battlePrecision, m);
     }
@@ -454,7 +453,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
                           std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute,
                           std::uint32_t delayed, std::uint64_t x, std::uint64_t y) {
         emit_projectiles(projectiles,
-                         {{kind, 0, color, 0, 255, delayed, 41},
+                         {{kind, 0, color, 0, 255, delayed},
                           x,
                           y,
                           count,
@@ -479,7 +478,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
             const auto angle =
                 m.store(m.mul(random.real_number(fp::bits(6283.0), battlePrecision), m.constant(0.001)));
             for (unsigned side = 0; side < 2; ++side) {
-                const auto slot = allocate_projectile(projectiles, {0, 0, {{128, 255, 128}}, 0, 255, 0, 41});
+                const auto slot = allocate_projectile(projectiles, {0, 0, {{128, 255, 128}}, 0, 255, 0});
                 if (slot == -1) continue;
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 b.values[0] = side ? m.store(m.add(m.load(angle), m.constant(angle::pi))) : angle;
@@ -503,7 +502,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
         put(enemy.position.y, m.sub(m.constant(224.0), m.mul(direction, m.constant(180.0))));
         put(enemy.parameters.values[0], m.add(q(enemy.parameters.values[0]), m.constant(0.01512)));
         if (signedRemainder(enemy.age, 3) == 0) {
-            const auto slot = allocate_projectile(projectiles, {3, 2, {{255, 255, 0}}, 0, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {3, 2, {{255, 255, 0}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 b.position.x = enemy.position.x;
@@ -545,7 +544,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
         if (value(enemy.parameters.values[2]) < 1.)
             put(enemy.parameters.values[2], m.add(q(enemy.parameters.values[2]), m.constant(0.0015)));
         if (signedRemainder(enemy.age, 3) == 0) {
-            const auto slot = allocate_projectile(projectiles, {12, 0, {{255, 64, 64}}, 0, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {12, 0, {{255, 64, 64}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 b.position.x = enemy.position.x;

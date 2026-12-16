@@ -151,7 +151,7 @@ struct Waves final : StageScript {
                                 projectiles, {0, 0,
                                               reverse ? std::array<std::uint32_t, 3>{{0, 16, 255}}
                                                       : std::array<std::uint32_t, 3>{{235, 0, 0}},
-                                              0, 255, 1, 41});
+                                              0, 255, 1});
                             if (slot == -1) continue;
                             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                             if (horizontal) {

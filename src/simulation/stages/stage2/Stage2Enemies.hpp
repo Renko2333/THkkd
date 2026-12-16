@@ -34,7 +34,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
     const auto fire = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint32_t n, std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle,
                           std::uint32_t absolute, LaunchPattern pattern) {
-        ProjectileEmission input{{kind, group, color, 0, 255, 1, 41},
+        ProjectileEmission input{{kind, group, color, 0, 255, 1},
                                  enemy.position.x,
                                  enemy.position.y,
                                  n,
@@ -173,7 +173,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
         {{{0, 0, 255}}, {{255, 0, 255}}, {{255, 0, 0}}, {{255, 255, 0}}, {{0, 255, 0}}, {{0, 255, 255}}}};
     const auto fire = [&](unsigned color, std::uint64_t angle, std::uint64_t speed, bool first) {
         ProjectileEmission input{
-            {first ? 11u : 1u, first ? 2 : 1, colors[color], first ? 2u : 0u, 255, first ? 0u : 1u, 41},
+            {first ? 11u : 1u, first ? 2 : 1, colors[color], first ? 2u : 0u, 255, first ? 0u : 1u},
             enemy.position.x,
             enemy.position.y,
             1,
@@ -234,7 +234,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
     const auto fire = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t n,
                           std::uint64_t spacing, std::uint64_t speed, std::uint32_t absolute) {
         ProjectileEmission in{
-            {kind, 0, color, 0, 255, 1, 41}, enemy.position.x, enemy.position.y,       n, spacing, speed,
+            {kind, 0, color, 0, 255, 1}, enemy.position.x, enemy.position.y,       n, spacing, speed,
             enemy.parameters.values[1],      absolute,         LaunchPattern::Straight};
         emit_projectiles(projectiles, in, playerX, playerY, stage, random, battlePrecision);
     };
@@ -335,7 +335,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                 : behavior == EnemyBehavior::SpiralEntrance ? std::array<std::uint32_t, 3>{{255, 255, 0}}
                 : ring                                      ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                                             : std::array<std::uint32_t, 3>{{255, 0, 0}};
-            const auto slot = allocate_projectile(projectiles, {9, 0, color, 2, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {9, 0, color, 2, 255, 1});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[slot];
             if (behavior == EnemyBehavior::SpiralEntrance) {
@@ -441,7 +441,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                     emit({10, 2,
                           flip ? std::array<std::uint32_t, 3>{{0, 255, 96}}
                                : std::array<std::uint32_t, 3>{{255, 96, 0}},
-                          d == 1 && !flip ? 1u : 0u, 255, 1, 41},
+                          d == 1 && !flip ? 1u : 0u, 255, 1},
                          x, y, 1, 0, fp::bits(d ? 1.7 : 1.1), angle, 1, LaunchPattern::Ramp);
                     stage.reals[1] =
                         to_binary64(flip ? subtract(binary64(stage.reals[1]), c(d ? 0.122 : 0.1586), bits)
@@ -465,7 +465,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                                                         : std::array<std::uint32_t, 3>{{255, 255, 0}})
                                                 : (side ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                                                         : std::array<std::uint32_t, 3>{{255, 0, 0}});
-                        emit({10, 2, color, 1, 255, 1, 41}, x, y, 1, 0, fp::bits(2.0), angle, 1,
+                        emit({10, 2, color, 1, 255, 1}, x, y, 1, 0, fp::bits(2.0), angle, 1,
                              LaunchPattern::Ramp);
                     }
                     stage.reals[0] = to_binary64(add(binary64(stage.reals[0]), c(2.45), bits));
@@ -508,7 +508,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                         ? to_binary64(divide(c(angle::twoPi), integer(enemy.parameters.counters[6]), bits))
                         : fp::infinity;
                 const auto n = enemy.parameters.counters[6];
-                emit({0, 0, color, 0, 255, 0, 41}, enemy.position.x, enemy.position.y, n, spacing, speed, angle, 1,
+                emit({0, 0, color, 0, 255, 0}, enemy.position.x, enemy.position.y, n, spacing, speed, angle, 1,
                      LaunchPattern::SpiralPulse);
                 angle = to_binary64(subtract(
                     binary64(angle), multiply(integer(stage.integers[2]), binary64(stage.reals[4]), bits), bits));
@@ -521,12 +521,12 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
             for (std::uint32_t i = 0; i <= 11; ++i) {
                 const auto angle =
                     to_binary64(multiply(integer(i + enemy.parameters.counters[5]), c(0.5235987755983), bits));
-                emit({1, 0, spectrum[i], 2, 255, 1, 41}, enemy.position.x, enemy.position.y, 1, 0, fp::bits(1.8),
+                emit({1, 0, spectrum[i], 2, 255, 1}, enemy.position.x, enemy.position.y, 1, 0, fp::bits(1.8),
                      angle, 0, LaunchPattern::Straight);
                 if (signedWord(stage.difficulty) >= 2) {
                     const auto second =
                         to_binary64(multiply(integer(i + enemy.parameters.counters[5]), c(0.5235987755983), bits));
-                    emit({1, 0, spectrum[i], 2, 255, 1, 41}, enemy.position.x, enemy.position.y, 1, 0,
+                    emit({1, 0, spectrum[i], 2, 255, 1}, enemy.position.x, enemy.position.y, 1, 0,
                          fp::bits(2.5), second, 0, LaunchPattern::Straight);
                 }
             }
@@ -561,7 +561,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                     allocate_projectile(projectiles, {9, 0,
                                                       first ? std::array<std::uint32_t, 3>{{0, 255, 96}}
                                                             : std::array<std::uint32_t, 3>{{0, 96, 255}},
-                                                      2, 255, 1, 41});
+                                                      2, 255, 1});
                 if (slot == -1) continue;
                 auto& bullet = projectiles.bullets[slot];
                 if (easy && fp::real(enemy.position.x) < 192.)
@@ -635,7 +635,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                     for (std::uint32_t i = 0; i <= 4; ++i)
                         for (unsigned side = 0; side < 2; ++side) {
                             const auto slot =
-                                allocate_projectile(projectiles, {1, 1, {{255, 128, 0}}, 0, 255, 1, 41});
+                                allocate_projectile(projectiles, {1, 1, {{255, 128, 0}}, 0, 255, 1});
                             if (slot == -1) continue;
                             auto& bullet = projectiles.bullets[slot];
                             bullet.behavior = ProjectileBehavior::WhirlpoolY;
@@ -673,7 +673,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
         const auto y = to_binary64(add(multiply(trig::sine(angle), binary64(radius), bits), binary64(base), bits));
         const auto x =
             to_binary64(add(multiply(trig::cosine(angle), binary64(radius), bits), r(enemy.position.x), bits));
-        emit({4, 2, {{0, 255, 255}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(1.1), firing, 1, LaunchPattern::Straight);
+        emit({4, 2, {{0, 255, 255}}, 0, 255, 1}, x, y, 1, 0, fp::bits(1.1), firing, 1, LaunchPattern::Straight);
         return;
     }
     if (behavior == EnemyBehavior::BubbleRingLunatic) {
@@ -698,7 +698,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
         const auto slot = allocate_projectile(
             projectiles,
             {4, 0, second ? std::array<std::uint32_t, 3>{{0, 255, 96}} : std::array<std::uint32_t, 3>{{0, 96, 255}},
-             0, 255, 1, 41});
+             0, 255, 1});
         if (slot == -1) return;
         auto& bullet = projectiles.bullets[slot];
         bullet.behavior = ProjectileBehavior::BubbleSeed;
@@ -722,7 +722,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
             const auto angle =
                 to_binary64(multiply(random.real_number(fp::bits(314.0), battlePrecision), c(0.01), bits));
             const bool easy = stage.difficulty == 0;
-            emit({1, 0, {{0, 255, 255}}, 0, 255, 1, 41}, enemy.position.x, enemy.position.y, easy ? 6 : 8,
+            emit({1, 0, {{0, 255, 255}}, 0, 255, 1}, enemy.position.x, enemy.position.y, easy ? 6 : 8,
                  fp::bits(easy ? 1.0471975511966 : angle::quarterPi), fp::bits(1.5), angle, 1,
                  LaunchPattern::BubbleOrbit);
             enemy.animation = 3;
@@ -740,7 +740,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                         enemy.parameters.counters[0]
                             ? to_binary64(divide(c(angle::twoPi), integer(enemy.parameters.counters[0]), bits))
                             : fp::infinity;
-                    emit({11, 0, {{255, 0, 0}}, 2, 255, 1, 41}, enemy.position.x, enemy.position.y,
+                    emit({11, 0, {{255, 0, 0}}, 2, 255, 1}, enemy.position.x, enemy.position.y,
                          enemy.parameters.counters[0], spacing, fp::bits(3.0), angle, 1,
                          LaunchPattern::NarutoWhirlpool);
                 }
@@ -771,7 +771,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
         for (std::uint32_t color = 0; color <= 11; ++color) {
             const auto angle = to_binary64(add(multiply(integer(color), c(0.5235987755983), bits),
                                                binary64(enemy.parameters.values[1]), bits));
-            ProjectileEmission input{{11, 0, colors[color], 2, 255, 0, 41},
+            ProjectileEmission input{{11, 0, colors[color], 2, 255, 0},
                                      enemy.position.x,
                                      enemy.position.y,
                                      1,

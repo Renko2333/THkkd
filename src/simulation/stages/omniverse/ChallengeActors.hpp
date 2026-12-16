@@ -30,7 +30,7 @@ struct ChallengeActors {
     std::uint32_t randomInteger(std::uint32_t max) { return world.random.integer_bits(max, battlePrecision, true); }
     std::int32_t allocate(std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint32_t blend = 0, std::uint32_t delayed = 0) {
-        return allocate_projectile(world.projectiles, {kind, group, color, blend, 255, delayed, 41});
+        return allocate_projectile(world.projectiles, {kind, group, color, blend, 255, delayed});
     }
     void emit(const ProjectileEmission& emission) {
         emit_projectiles(world.projectiles, emission, world.player, stage, world.random, battlePrecision);
@@ -360,7 +360,7 @@ inline void ChallengeActors::enemyDefyingFateFan() {
     b.position.x = math.store(math.add(math.load(b.position.x), math.load(b.velocity.x)));
     b.position.y = math.store(math.add(math.load(b.position.y), math.load(b.velocity.y)));
     if (signedRemainder(b.age, 45) != 40) return;
-    emit({{11, 2, {{0, 0, 0}}, 0, 255, 1, 41},
+    emit({{11, 2, {{0, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           5,
@@ -371,7 +371,7 @@ inline void ChallengeActors::enemyDefyingFateFan() {
           LaunchPattern::Straight});
     const auto value = randomReal(6283.0);
     const auto angle = math.store(math.mul(value, math.constant(0.001)));
-    emit({{10, 3, {{0, 0, 0}}, 0, 255, 1, 41},
+    emit({{10, 3, {{0, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           5,
@@ -388,7 +388,7 @@ inline void ChallengeActors::enemyLifeAndDeath() {
     const auto previous = b.parameters.counters[1], limit = b.parameters.counters[0];
     b.parameters.counters[1] = b.parameters.counters[1] + 1u;
     if (previous != limit) return;
-    emit({{2, 2, {{0, 0, 0}}, 0, 255, 1, 41},
+    emit({{2, 2, {{0, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           7,
@@ -407,7 +407,7 @@ inline void ChallengeActors::lightEmitters() {
         signedRemainder(b.age, 100) == 0) {
         if (world.enemies.enemies[index].behavior == EnemyBehavior::LightRing ||
             world.enemies.enemies[index].behavior == EnemyBehavior::LightOffsetRing)
-            emit({{35, 1, {{0, 0, 0}}, 0, 255, 0, 41},
+            emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
                   b.position.x,
                   b.position.y,
                   15,
@@ -420,7 +420,7 @@ inline void ChallengeActors::lightEmitters() {
         else if (world.enemies.enemies[index].behavior == EnemyBehavior::LightRandomRing) {
             const auto value = randomReal(6283.0);
             const auto angle = math.store(math.mul(value, math.constant(0.001)));
-            emit({{35, 1, {{0, 0, 0}}, 0, 255, 0, 41},
+            emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
                   b.position.x,
                   b.position.y,
                   7,
@@ -431,7 +431,7 @@ inline void ChallengeActors::lightEmitters() {
                   LaunchPattern::Straight});
         } else if (world.enemies.enemies[index].behavior == EnemyBehavior::LightStream) {
             for (auto speed : {1.5, 2.0, 2.5, 3.0})
-                emit({{35, 1, {{0, 0, 0}}, 0, 255, 0, 41},
+                emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
                       b.position.x,
                       b.position.y,
                       1,
@@ -442,7 +442,7 @@ inline void ChallengeActors::lightEmitters() {
                       LaunchPattern::Straight});
         } else {
             for (auto angle : {0.15, -0.15})
-                emit({{35, 1, {{0, 0, 0}}, 0, 255, 0, 41},
+                emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
                       b.position.x,
                       b.position.y,
                       2,
@@ -570,7 +570,7 @@ inline void ChallengeActors::enemyTanukiSlumber() {
     }
     if (signedRemainder(b.age, 300) < 140 || signedRemainder(b.age, 300) > 239 || signedRemainder(b.age, 3) != 0)
         return;
-    emit({{11, 0, {{255, b.parameters.counters[0], 0}}, 0, 255, 1, 41},
+    emit({{11, 0, {{255, b.parameters.counters[0], 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           3,
@@ -579,7 +579,7 @@ inline void ChallengeActors::enemyTanukiSlumber() {
           0,
           0,
           LaunchPattern::Straight});
-    emit({{11, 0, {{255, 0, 0}}, 0, 255, 1, 41},
+    emit({{11, 0, {{255, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           10,

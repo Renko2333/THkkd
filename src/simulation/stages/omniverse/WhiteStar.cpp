@@ -206,7 +206,7 @@ void Challenges::moveGeometry() {
             const auto value = randomExtended(6283.0);
             const auto angle = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
             auto y = enemy().position.y, x = enemy().position.x;
-            emit({{2, 0, {{255, 255, 255}}, 2, 255, 1, 41},
+            emit({{2, 0, {{255, 255, 255}}, 2, 255, 1},
                   x,
                   y,
                   10,
@@ -219,7 +219,7 @@ void Challenges::moveGeometry() {
                 arithmetic.store(arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.31415926535898003)));
             y = enemy().position.y;
             x = enemy().position.x;
-            emit({{2, 0, {{255, 255, 255}}, 2, 255, 1, 41},
+            emit({{2, 0, {{255, 255, 255}}, 2, 255, 1},
                   x,
                   y,
                   10,
@@ -333,7 +333,7 @@ void Challenges::intersectGeometry() {
                     ge(arithmetic.constant(384.0), arithmetic.load(xs[k])) &&
                     ge(arithmetic.load(ys[k]), arithmetic.constant(0.0)) &&
                     ge(arithmetic.constant(448.0), arithmetic.load(ys[k])))
-                    emit({{4, 0, {{255, 255, 255}}, 0, 255, 1, 41},
+                    emit({{4, 0, {{255, 255, 255}}, 0, 255, 1},
                           xs[k],
                           ys[k],
                           1,

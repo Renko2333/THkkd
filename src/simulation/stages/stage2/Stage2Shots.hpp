@@ -266,7 +266,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
         if (fp::real(p.values[1]) <= 320.) p.values[1] = to_binary64(add(binary64(p.values[1]), c(1.0), bits));
         if (signedRemainder(p.age, stage.integers[0])) return;
         for (std::uint32_t i = 0; i <= 4; ++i) {
-            const auto slot = allocate_projectile(projectiles, {11, 0, {{0, 96, 255}}, 2, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {11, 0, {{0, 96, 255}}, 2, 255, 1});
             if (slot == -1) continue;
             auto& child = projectiles.bullets[slot];
             child.behavior = ProjectileBehavior::BubbleBurst;

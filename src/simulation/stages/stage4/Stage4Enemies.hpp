@@ -31,7 +31,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
                           std::uint32_t blend, std::uint32_t count, std::uint64_t spacing, std::uint64_t speed,
                           std::uint64_t angle, std::uint32_t absolute, LaunchPattern pattern) {
         emit_projectiles(projectiles,
-                         {{kind, group, color, blend, 255, 1, 41},
+                         {{kind, group, color, blend, 255, 1},
                           enemy.position.x,
                           enemy.position.y,
                           count,
@@ -213,7 +213,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     enemy.parameters.values[1] = m.store(m.add(q(enemy.parameters.values[1]), m.constant(0.006)));
     const auto emit = [&](const std::uint32_t* color, std::uint32_t group) {
         const auto index =
-            allocate_projectile(projectiles, {21, 0, {{color[0], color[1], color[2]}}, 0, 255, 1, 41});
+            allocate_projectile(projectiles, {21, 0, {{color[0], color[1], color[2]}}, 0, 255, 1});
         if (index < 0) return;
         auto& b = projectiles.bullets[static_cast<std::size_t>(index)];
         const auto r = random.real_number(fp::bits(3840.0), battlePrecision);
@@ -256,7 +256,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                           std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute, LaunchPattern pattern) {
         emit_projectiles(
             projectiles,
-            {{kind, 0, color, blend, 255, 1, 41}, x, y, count, spacing, speed, angle, absolute, pattern}, playerX,
+            {{kind, 0, color, blend, 255, 1}, x, y, count, spacing, speed, angle, absolute, pattern}, playerX,
             playerY, stage, random, battlePrecision);
     };
     if (behavior == EnemyBehavior::RotatingVolley) {
@@ -350,7 +350,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     const auto q = [&](std::uint64_t o) { return m.load(o); };
     const auto put = [&](std::uint64_t& o, binary_float::Number v) { o = m.store(v); };
     const auto make = [&](std::uint32_t group) {
-        return allocate_projectile(projectiles, {21, 0, stage4::patternColor(stage, group), 0, 255, 1, 41});
+        return allocate_projectile(projectiles, {21, 0, stage4::patternColor(stage, group), 0, 255, 1});
     };
     const auto vertical = [&](std::uint64_t speed) {
         return fp::real(enemy.position.y) <= fp::real(playerY) ? speed : speed ^ fp::signMask;

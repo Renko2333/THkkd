@@ -35,7 +35,7 @@ inline void openingEarly(BattleWorld& world, Enemy& enemy) {
     const auto fire = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t n,
                           std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle) {
         ProjectileEmission in{
-            {kind, 0, color, 0, 255, 1, 41}, enemy.position.x, enemy.position.y, n, spacing, speed, angle, 1,
+            {kind, 0, color, 0, 255, 1}, enemy.position.x, enemy.position.y, n, spacing, speed, angle, 1,
             LaunchPattern::Straight};
         emit_projectiles(projectiles, in, playerX, playerY, stage, random, battlePrecision);
     };
@@ -158,7 +158,7 @@ inline void openingLate(BattleWorld& world, Enemy& enemy) {
                           std::uint32_t blend, std::uint32_t n, std::uint64_t spacing, std::uint64_t speed,
                           std::uint64_t angle, std::uint32_t absolute, LaunchPattern pattern) {
         emit_projectiles(projectiles,
-                         {{kind, group, color, blend, 255, 1, 41},
+                         {{kind, group, color, blend, 255, 1},
                           enemy.position.x,
                           enemy.position.y,
                           n,
@@ -292,7 +292,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     const auto q = [&](std::uint64_t o) { return binary64(o); };
     const auto spawn = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                            std::uint32_t blend, std::uint32_t delayed) {
-        return allocate_projectile(projectiles, {kind, group, color, blend, 255, delayed, 41});
+        return allocate_projectile(projectiles, {kind, group, color, blend, 255, delayed});
     };
     if (behavior == EnemyBehavior::LadleRings) {
         enemy.position.x = easeToward(enemy.position.x, enemy.parameters.values[0], fp::bits(15.0), bits);
@@ -427,7 +427,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                 const auto spacing = pick({{fp::bits(0.5), fp::bits(0.4), fp::bits(0.2), fp::bits(0.2), 0, 0}});
                 const auto n = count({{3, 5, 7, 7, 0, 0}});
                 emit_projectiles(projectiles,
-                                 {{11, 0, {{96, 64, 255}}, 0, 255, 1, 41},
+                                 {{11, 0, {{96, 64, 255}}, 0, 255, 1},
                                   enemy.position.x,
                                   enemy.position.y,
                                   n,
@@ -461,7 +461,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
     const auto fire = [&](std::uint32_t kind, std::uint32_t green, std::uint32_t blue, std::uint64_t x,
                           std::uint64_t speed) {
         emit_projectiles(projectiles,
-                         {{kind, 0, {{255, green, blue}}, 0, 255, 1, 41},
+                         {{kind, 0, {{255, green, blue}}, 0, 255, 1},
                           x,
                           enemy.position.y,
                           1,
@@ -551,7 +551,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
         enemy.parameters.values[1] =
             to_binary64(divide(subtract(add(ry, c(70.0), bits), q(enemy.position.y), bits), c(40.0), bits));
     };
-    const auto spawn = [&]() { return allocate_projectile(projectiles, {2, 1, {{64, 64, 64}}, 2, 255, 1, 41}); };
+    const auto spawn = [&]() { return allocate_projectile(projectiles, {2, 1, {{64, 64, 64}}, 2, 255, 1}); };
     const auto velocity = [&](Projectile& b, std::uint64_t angle) {
         b.velocity.x = to_binary64(multiply(trig::cosine(angle), c(2.5), bits));
         b.velocity.y = to_binary64(multiply(trig::sine(angle), c(2.5), bits));
@@ -644,7 +644,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
     const auto set_real = [&](unsigned i, std::uint64_t value) { stage.reals[i] = value; };
     const auto fire = [&](std::uint32_t count, double spacing, std::uint64_t angle) {
         emit_projectiles(projectiles,
-                         {{12, 0, {{0, 0, 180}}, 0, 255, 1, 41},
+                         {{12, 0, {{0, 0, 180}}, 0, 255, 1},
                           stage.reals[1],
                           fp::bits(448.0),
                           count,
@@ -738,7 +738,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
                 random.integer_bits(side ? 30u : 60u, battlePrecision, true) + (side ? 15u : 0u);
             const auto height = m.store(m.integer(height_bits));
             const auto shade = 250u - truncateBits(height) * 4u;
-            const auto slot = allocate_projectile(projectiles, {5, 2, {{shade, shade, shade}}, 0, 255, 0, 41});
+            const auto slot = allocate_projectile(projectiles, {5, 2, {{shade, shade, shade}}, 0, 255, 0});
             if (slot == -1) continue;
             auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
             b.behavior = ProjectileBehavior::SwallowForecast;
@@ -764,8 +764,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
                                                                 {{255, 255, 200}},
                                                                 2,
                                                                 visible ? 255u : 128u,
-                                                                0,
-                                                                41});
+                                                                0});
             if (slot == -1) continue;
             auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
             b.behavior = behavior;

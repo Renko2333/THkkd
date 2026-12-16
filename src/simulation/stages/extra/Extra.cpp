@@ -193,7 +193,7 @@ struct Waves final : StageScript {
             } else if (stage.frame == 200) {
                 enemy().position.y = fp::bits(90.0);
                 stage.reals[0] = fp::bits(328.0);
-                const auto slot = allocate_projectile(projectiles, {18, 0, {{0, 0, 255}}, 2, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {18, 0, {{0, 0, 255}}, 2, 255, 1});
                 if (slot != -1) {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = enemy().position.x;
@@ -230,7 +230,7 @@ struct Waves final : StageScript {
                         break;
                     }
                 stage.reals[0] = fp::bits(140.0);
-                const auto slot = allocate_projectile(projectiles, {18, 0, {{255, 0, 0}}, 2, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {18, 0, {{255, 0, 0}}, 2, 255, 1});
                 if (slot != -1) {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = enemy().position.x;
@@ -298,8 +298,7 @@ struct Waves final : StageScript {
                                        {{stage.integers[1], stage.integers[2], stage.integers[3]}},
                                        second ? 2u : 0u,
                                        255,
-                                       0,
-                                       41},
+                                       0},
                                       x,
                                       fp::bits(second ? -35.0 : -8.0),
                                       1,

@@ -92,7 +92,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
     if (signedWord(stage.difficulty) >= 2) {
         if (signedRemainder(b.age, 900) == signedWord(b.counters[0]))
             emit_projectiles(projectiles,
-                             {{12, 2, {{b.counters[1], b.counters[2], b.counters[3]}}, 0, 255, 1, 41},
+                             {{12, 2, {{b.counters[1], b.counters[2], b.counters[3]}}, 0, 255, 1},
                               b.values[0],
                               b.values[1],
                               stage.integers[0],
@@ -146,7 +146,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                           std::uint64_t x, std::uint64_t y, std::uint64_t velocity, std::uint64_t angle) {
         emit_projectiles(
             projectiles,
-            {{kind, group, color, 0, 255, 1, 41}, x, y, 1, 0, velocity, angle, 1, LaunchPattern::Accelerating},
+            {{kind, group, color, 0, 255, 1}, x, y, 1, 0, velocity, angle, 1, LaunchPattern::Accelerating},
             player.position.x, player.position.y, stage, random, battlePrecision);
     };
     const auto phase_step = [&](double first, double second) {

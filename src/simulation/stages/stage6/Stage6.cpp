@@ -175,7 +175,7 @@ struct Waves final : StageScript {
                     effect({{255, 0, 255}});
                     costume(3);
                 } else if (stage.frame == 140) {
-                    const auto slot = allocate_projectile(projectiles, {18, 2, {{255, 255, 255}}, 0, 255, 1, 41});
+                    const auto slot = allocate_projectile(projectiles, {18, 2, {{255, 255, 255}}, 0, 255, 1});
                     if (slot != -1) {
                         auto& b = projectiles.bullets[slot];
                         b.position.x = fp::bits(192.0);
@@ -305,7 +305,7 @@ struct Waves final : StageScript {
             if (!signedRemainder(stage.frame, stage.integers[1])) {
                 const auto spawn = [&](bool second) {
                     const auto slot =
-                        allocate_projectile(projectiles, {second ? 4u : 0u, 0, {{255, 255, 255}}, 0, 255, 0, 40});
+                        allocate_projectile(projectiles, {second ? 4u : 0u, 0, {{255, 255, 255}}, 0, 255, 0, SoundCue::Burst});
                     if (slot == -1) return;
                     auto& b = projectiles.bullets[slot];
                     const auto x = world.random.real_number(fp::bits(4440.0), battlePrecision);

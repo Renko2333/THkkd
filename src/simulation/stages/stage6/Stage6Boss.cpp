@@ -63,7 +63,7 @@ struct Boss final : BossScript {
             const auto index = allocate_projectile(
                 projectiles,
                 {18, 0, red ? std::array<std::uint32_t, 3>{{255, 0, 0}} : std::array<std::uint32_t, 3>{{0, 0, 255}},
-                 2, 255, 0, 41});
+                 2, 255, 0});
             if (index == -1) return;
             auto& b = links[static_cast<std::uint32_t>(index)];
             b.counters[0] = direction;
@@ -140,7 +140,7 @@ struct Boss final : BossScript {
                         allocate_projectile(projectiles, {18, 0,
                                                           vertical ? std::array<std::uint32_t, 3>{{255, 0, 0}}
                                                                    : std::array<std::uint32_t, 3>{{0, 0, 255}},
-                                                          2, 255, 0, 41});
+                                                          2, 255, 0});
                     if (index == -1) continue;
                     auto& b = links[static_cast<std::uint32_t>(index)];
                     b.counters[0] = vertical ? 1u : 0u;
@@ -195,7 +195,7 @@ struct Boss final : BossScript {
                     allocate_projectile(projectiles, {18, 0,
                                                       side == 0 ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                                                 : std::array<std::uint32_t, 3>{{255, 0, 0}},
-                                                      2, 255, 0, 41});
+                                                      2, 255, 0});
                 if (index == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(index)];
                 b.counters[0] = side == 0 ? 1u : 0xffffffffu;
@@ -211,7 +211,7 @@ struct Boss final : BossScript {
             flash({{0, 255, 0}});
             castPose();
         } else if (stage.frame == 390) {
-            const auto index = allocate_projectile(projectiles, {18, 0, {{0, 255, 0}}, 2, 255, 0, 41});
+            const auto index = allocate_projectile(projectiles, {18, 0, {{0, 255, 0}}, 2, 255, 0});
             if (index != -1) {
                 auto& b = links[static_cast<std::uint32_t>(index)];
                 b.position.x = enemy().position.x;
@@ -276,7 +276,7 @@ struct Boss final : BossScript {
                     const auto count = stage.integers[1];
                     const auto origin_y = world.enemies.slot(index).position.y,
                                origin_x = world.enemies.slot(index).position.x;
-                    emit({{15, 1, colors[selected], 0, 255, 0, 41},
+                    emit({{15, 1, colors[selected], 0, 255, 0},
                           origin_x,
                           origin_y,
                           count,
@@ -295,7 +295,7 @@ struct Boss final : BossScript {
                         math.sub(math.constant(-16.0), math.mul(randomReal(400.0), math.constant(0.01))));
                     const auto origin_x = math.store(
                         math.add(math.mul(randomReal(4240.0), math.constant(0.1)), math.constant(-20.0)));
-                    emit({{4, 2, {{255, 255, 255}}, 0, 255, 0, 41},
+                    emit({{4, 2, {{255, 255, 255}}, 0, 255, 0},
                           origin_x,
                           origin_y,
                           1,
@@ -381,7 +381,7 @@ struct Boss final : BossScript {
                         const auto count = stage.integers[2];
                         const auto origin_y = world.enemies.slot(world.boss.attack.enemyIndex).position.y,
                                    origin_x = world.enemies.slot(world.boss.attack.enemyIndex).position.x;
-                        emit({{11, 0, color, 0, 255, 0, 41},
+                        emit({{11, 0, color, 0, 255, 0},
                               origin_x,
                               origin_y,
                               count,
@@ -429,7 +429,7 @@ struct Boss final : BossScript {
                 if (signedRemainder(stage.frame, 100) == 0) {
                     if (mode == 0) {
                         const auto y = enemy().position.y, x = enemy().position.x;
-                        emit({{11, 2, {{220, 0, 255}}, 0, 255, 1, 41},
+                        emit({{11, 2, {{220, 0, 255}}, 0, 255, 1},
                               x,
                               y,
                               7,
@@ -445,7 +445,7 @@ struct Boss final : BossScript {
                                        math.sub(math.load(world.player.position.y), math.load(enemy().position.y)));
                         const auto aim = math.store(trig::atan2(dy, dx));
                         const auto y = enemy().position.y, x = enemy().position.x;
-                        emit({{11, 2, {{220, 0, 255}}, 0, 255, 1, 41},
+                        emit({{11, 2, {{220, 0, 255}}, 0, 255, 1},
                               x,
                               y,
                               1,
@@ -470,7 +470,7 @@ struct Boss final : BossScript {
                                 const auto co = trig::cosine(offset);
                                 const auto origin_x = math.store(math.add(
                                     math.mul(co, math.constant(radii_pair[1])), math.load(enemy().position.x)));
-                                emit({{11, 2, {{220, 0, 255}}, 0, 255, 1, 41},
+                                emit({{11, 2, {{220, 0, 255}}, 0, 255, 1},
                                       origin_x,
                                       origin_y,
                                       1,
@@ -485,7 +485,7 @@ struct Boss final : BossScript {
             } else if (signedRemainder(stage.frame, mode == 2 ? 16u : 8u) == 0) {
                 const auto y = math.store(math.sub(math.load(enemy().position.y), math.constant(8.0))),
                            x = math.store(math.sub(math.load(enemy().position.x), math.constant(6.0)));
-                emit({{10, 2, {{0, 220, 0}}, 0, 255, 1, 41},
+                emit({{10, 2, {{0, 220, 0}}, 0, 255, 1},
                       x,
                       y,
                       1,
@@ -566,7 +566,7 @@ struct Boss final : BossScript {
             std::uint64_t angle = 0;
             for (unsigned i = 0; i < 12; ++i) {
                 const auto index = static_cast<std::uint32_t>(
-                    allocate_projectile(projectiles, {1, 0, {{255, 0, 0}}, 2, 255, 1, 41}));
+                    allocate_projectile(projectiles, {1, 0, {{255, 0, 0}}, 2, 255, 1}));
                 if (index != 0xffffffffu) {
                     auto& b = links[index];
                     b.behavior = ProjectileBehavior::Animal;
@@ -609,7 +609,7 @@ struct Boss final : BossScript {
                 const auto spacing = math.divideByInteger(math.constant(angle::twoPi), stage.integers[19]);
                 const auto count = stage.integers[19];
                 const auto y = enemy().position.y, x = enemy().position.x;
-                emit({{2, 0, {{255, 0, 0}}, 2, 255, 1, 43},
+                emit({{2, 0, {{255, 0, 0}}, 2, 255, 1, SoundCue::Shot},
                       x,
                       y,
                       count,
@@ -647,7 +647,7 @@ struct Boss final : BossScript {
                 rankedBits({{fp::bits(0.0045), fp::bits(0.0059), fp::bits(-0.007), fp::bits(-0.0081), 0, 0}});
             for (unsigned i = 0; i < 8; ++i) {
                 const auto index = static_cast<std::uint32_t>(
-                    allocate_projectile(projectiles, {2, 0, {{0, 0, 255}}, 2, 255, 1, 41}));
+                    allocate_projectile(projectiles, {2, 0, {{0, 0, 255}}, 2, 255, 1}));
                 if (index != 0xffffffffu) {
                     auto& b = links[index];
                     b.position.x = fp::bits(192.0);
@@ -679,7 +679,7 @@ struct Boss final : BossScript {
             for (auto edge : edges)
                 for (std::uint32_t j = 1; signedWord(j) < signedWord(convert(math.load(stage.reals[6]))); ++j) {
                     const auto index = static_cast<std::uint32_t>(
-                        allocate_projectile(projectiles, {9, 0, {{0, 0, 255}}, 2, 255, 1, 41}));
+                        allocate_projectile(projectiles, {9, 0, {{0, 0, 255}}, 2, 255, 1}));
                     if (index == 0xffffffffu) continue;
                     auto& b = links[index];
                     b.behavior = ProjectileBehavior::Mineral;
@@ -742,7 +742,7 @@ struct Boss final : BossScript {
                 if (greater(math.load(stage.reals[1]), math.integer(stage.integers[2]))) stage.integers[2] += 12;
                 const auto leaf = [&](bool right) {
                     const auto index = static_cast<std::uint32_t>(
-                        allocate_projectile(projectiles, {11, 1, {{0, 255, 0}}, 0, 255, 0, 41}));
+                        allocate_projectile(projectiles, {11, 1, {{0, 255, 0}}, 0, 255, 0}));
                     if (index == 0xffffffffu) return;
                     auto& b = links[index];
                     b.behavior = ProjectileBehavior::PlantSeed;
@@ -764,7 +764,7 @@ struct Boss final : BossScript {
                 const auto blue = randomInteger(127) + 128u;
                 const auto red = randomInteger(127) + 128u;
                 const auto index = static_cast<std::uint32_t>(
-                    allocate_projectile(projectiles, {2, 2, {{red, 0, blue}}, 2, 255, 1, 41}));
+                    allocate_projectile(projectiles, {2, 2, {{red, 0, blue}}, 2, 255, 1}));
                 if (index != 0xffffffffu) {
                     auto& b = links[index];
                     b.behavior = ProjectileBehavior::PlantLeaf;
@@ -900,7 +900,7 @@ struct Boss final : BossScript {
                                            : cycle == 120 ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                                                           : std::array<std::uint32_t, 3>{{255, 0, 0}};
                         const auto y = enemy().position.y, x = enemy().position.x;
-                        emit({{11, 0, color, 0, 255, 1, 41},
+                        emit({{11, 0, color, 0, 255, 1},
                               x,
                               y,
                               9,

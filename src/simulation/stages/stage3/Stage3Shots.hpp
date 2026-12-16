@@ -51,7 +51,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
                     allocate_projectile(projectiles, {behavior == ProjectileBehavior::LadleRing ? 1u : 0u, 0,
                                                       b.counters[0] ? std::array<std::uint32_t, 3>{{255, 0, 0}}
                                                                     : std::array<std::uint32_t, 3>{{0, 255, 0}},
-                                                      0, 255, 0, 41});
+                                                      0, 255, 0});
                 if (slot == -1) continue;
                 auto& child = projectiles.bullets[slot];
                 child.behavior = behavior == ProjectileBehavior::LadleRing ? ProjectileBehavior::LadleFork
@@ -200,7 +200,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.values[0] = to_binary64(multiply(binary64(b.values[0]), c(0.97), bits));
     }
     if (!signedRemainder(b.age, stage.integers[2])) {
-        ProjectileEmission in{{12, 2, {{128, 128, 128}}, 0, 255, 1, 41},
+        ProjectileEmission in{{12, 2, {{128, 128, 128}}, 0, 255, 1},
                               b.position.x,
                               b.position.y,
                               2,
@@ -233,7 +233,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     const auto emit = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute, std::uint32_t delayed) {
         emit_projectiles(projectiles,
-                         {{kind, group, color, 0, 255, delayed, 41},
+                         {{kind, group, color, 0, 255, delayed},
                           b.position.x,
                           b.position.y,
                           1,

@@ -119,7 +119,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         if (signedRemainder(b.age, stage.integers[3])) return;
         const bool easy = signedWord(stage.difficulty) <= 1;
         const auto child =
-            allocate_projectile(projectiles, {21, 2, stage4::patternColor(stage, b.counters[1]), 0, 255, 1, 41});
+            allocate_projectile(projectiles, {21, 2, stage4::patternColor(stage, b.counters[1]), 0, 255, 1});
         if (child < 0) return;
         auto& c = projectiles.bullets[static_cast<std::size_t>(child)];
         const auto cosine = trig::cosine(b.values[0]);
@@ -195,13 +195,13 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                           LaunchPattern pattern, std::uint32_t delayed) {
         emit_projectiles(
             projectiles,
-            {{kind, group, color, blend, 255, delayed, 41}, x, y, count, spacing, speed, angle, absolute, pattern},
+            {{kind, group, color, blend, 255, delayed}, x, y, count, spacing, speed, angle, absolute, pattern},
             playerX, playerY, stage, random, battlePrecision);
     };
     if (behavior == ProjectileBehavior::SensoryEmitter) {
         if (!signedRemainder(b.age, stage.integers[3])) {
             const auto color = colors();
-            const auto child = allocate_projectile(projectiles, {21, 3, color, 0, 255, 1, 41});
+            const auto child = allocate_projectile(projectiles, {21, 3, color, 0, 255, 1});
             if (child != -1) {
                 auto& c = projectiles.bullets[child];
                 c.position.x = b.position.x;

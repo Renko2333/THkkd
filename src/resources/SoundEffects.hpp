@@ -22,4 +22,10 @@ inline constexpr SoundSource effectSounds[] = {{SoundCue::Confirm, "dat/se/ok.wa
                                                {SoundCue::BossDeath, "dat/se/bDeath.wav"},
                                                {SoundCue::Shot, "dat/se/qShot02.wav"},
                                                {SoundCue::Switch, "dat/se/maborosiKirikae.wav"}};
+
+inline constexpr auto effectMask = [] {
+    std::uint32_t mask = 0;
+    for (const auto& effect : effectSounds) mask |= soundBit(effect.cue);
+    return mask;
+}();
 }

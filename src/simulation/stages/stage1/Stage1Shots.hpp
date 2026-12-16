@@ -184,7 +184,7 @@ inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehav
         if (age() >= signedWord(p.counters[1])) {
             move(p.position.x, p.velocity.x);
             if (age() % signedWord(stage.integers[2]) == signedWord(p.counters[3])) {
-                const auto slot = allocate_projectile(projectiles, {0, 2, {{128, 32, 0}}, 0, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {0, 2, {{128, 32, 0}}, 0, 255, 1});
                 if (slot != -1) {
                     auto& child = projectiles.bullets[slot];
                     child.position.x =

@@ -86,7 +86,8 @@ struct ProjectileAllocation {
     std::uint32_t kind = 0;
     std::int32_t group = 0;
     std::array<std::uint32_t, 3> color{};
-    std::uint32_t blend = 0, opacity = 0, delayed = 0, sound = 0;
+    std::uint32_t blend = 0, opacity = 0, delayed = 0;
+    SoundCue sound = SoundCue::Volley;
 };
 
 inline std::int32_t allocate_projectile(ProjectilePools& pools, const ProjectileAllocation& input) {

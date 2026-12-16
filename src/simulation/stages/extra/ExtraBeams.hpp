@@ -39,7 +39,7 @@ struct Beam {
         c.scale = fp::bits(1.0);
         c.slot = slot;
         final_projectile_recolor(world.projectiles, slot, shot.color[0], shot.color[1], shot.color[2]);
-        world.projectiles.sounds.raise(41);
+        world.projectiles.sounds.raise(SoundCue::Volley);
     }
     void verticalLine() {
         const auto color = packedColor(shot.color[0], shot.color[1], shot.color[2]);

@@ -148,7 +148,7 @@ inline void Satellite::future() {
         if (signedRemainder(world.stage.integers[2], 80) > 44 || signedRemainder(world.stage.integers[2], 2) != 0)
             return;
     }
-    const auto slot = allocate_projectile(world.projectiles, {9, 0, {{255, 0, 0}}, 2, 255, 1, 41});
+    const auto slot = allocate_projectile(world.projectiles, {9, 0, {{255, 0, 0}}, 2, 255, 1});
     if (slot == -1) return;
     auto& c = links[static_cast<std::uint32_t>(slot)];
     c.counters[0] = index;
@@ -310,7 +310,7 @@ inline void Satellite::past() {
         return;
     }
     if (shot.counters[0] != 1 || signedRemainder(shot.age, 2) != 0) return;
-    const auto slot = allocate_projectile(world.projectiles, {9, 0, {{0, 0, 255}}, 2, 255, 1, 41});
+    const auto slot = allocate_projectile(world.projectiles, {9, 0, {{0, 0, 255}}, 2, 255, 1});
     if (slot != -1) {
         auto& c = links[static_cast<std::uint32_t>(slot)];
         c.position.x = shot.position.x;
@@ -325,7 +325,7 @@ inline void Satellite::past() {
     const auto emit = [&](std::uint32_t count, double spacing, double speed, std::uint64_t angle,
                           std::uint32_t absolute) {
         emit_projectiles(world.projectiles,
-                         {{16, 0, {{0, 0, 255}}, 0, 255, 1, 41},
+                         {{16, 0, {{0, 0, 255}}, 0, 255, 1},
                           shot.position.x,
                           shot.position.y,
                           count,
@@ -371,7 +371,7 @@ inline void Satellite::present() {
         return;
     }
     if (shot.counters[0] == 1 && signedRemainder(shot.age, 8) == 0) {
-        const auto slot = allocate_projectile(world.projectiles, {9, 0, {{0, 255, 0}}, 2, 255, 1, 41});
+        const auto slot = allocate_projectile(world.projectiles, {9, 0, {{0, 255, 0}}, 2, 255, 1});
         if (slot != -1) {
             auto& c = links[static_cast<std::uint32_t>(slot)];
             c.values[0] = angle;

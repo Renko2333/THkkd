@@ -124,7 +124,7 @@ void Challenges::defyingFate() {
         effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(376.0), fp::bits(440.0));
     } else if (signedRemainder(stage.frame, 300) == 140) {
         for (unsigned corner = 0; corner < 4; ++corner)
-            emit({{2, 0, {{0, 0, 255}}, 2, 255, 1, 41},
+            emit({{2, 0, {{0, 0, 255}}, 2, 255, 1},
                   fp::bits(corner < 2 ? 8.0 : 376.0),
                   fp::bits(corner % 2 ? 440.0 : 8.0),
                   1,

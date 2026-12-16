@@ -11,7 +11,7 @@ namespace kaikeidou::stages {
 std::uint32_t ExtraBoss::orbitChild(std::uint32_t parent, unsigned i, Color color, ExtraAttack variant, bool second,
                                     unsigned delayed, unsigned kind, double initialRadius) {
     const auto slot =
-        static_cast<std::uint32_t>(allocate_projectile(projectiles, {kind, 2, color, 0, 255, delayed, 41}));
+        static_cast<std::uint32_t>(allocate_projectile(projectiles, {kind, 2, color, 0, 255, delayed}));
     if (slot == 0xffffffffu) return slot;
     auto& b = links[slot];
     b.counters[0] = parent;
@@ -38,7 +38,7 @@ std::uint32_t ExtraBoss::orbitChild(std::uint32_t parent, unsigned i, Color colo
 
 void ExtraBoss::link(std::uint32_t first, std::uint32_t second, unsigned numerator, double divisor, Color color,
                      unsigned delayed) {
-    const auto slot = allocate_projectile(projectiles, {0, 3, color, 0, 255, delayed, 41});
+    const auto slot = allocate_projectile(projectiles, {0, 3, color, 0, 255, delayed});
     if (slot == -1) return;
     auto& b = links[static_cast<std::uint32_t>(slot)];
     b.counters[0] = first;
@@ -80,7 +80,7 @@ void ExtraBoss::openingNonspell(ExtraAttack variant) {
                                   ? 18u + 8u * (side ? stage.integers[0] == 1 : stage.integers[0] != 1)
                                   : 18u;
             parents[side] =
-                static_cast<std::uint32_t>(allocate_projectile(projectiles, {kind, 1, color, 2, 255, 1, 41}));
+                static_cast<std::uint32_t>(allocate_projectile(projectiles, {kind, 1, color, 2, 255, 1}));
             if (parents[side] == 0xffffffffu) continue;
             auto& b = links[parents[side]];
             b.position.x = enemy().position.x;
@@ -141,7 +141,7 @@ void ExtraBoss::fourthNonspell() {
     const Color yellow{{255, 255, 0}};
     const auto anchor = [&](double y) {
         const auto slot =
-            static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, yellow, 2, 255, 0, 41}));
+            static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, yellow, 2, 255, 0}));
         if (slot == 0xffffffffu) return slot;
         auto& b = links[slot];
         b.position.x = math.store(math.integer(stage.integers[0] == 1 ? 20u : 364u));
@@ -200,7 +200,7 @@ void ExtraBoss::fifthNonspell() {
         std::array<std::uint32_t, 2> parents{};
         for (unsigned side = 0; side < 2; ++side) {
             parents[side] =
-                static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, {{255, 0, 0}}, 2, 255, 1, 41}));
+                static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, {{255, 0, 0}}, 2, 255, 1}));
             if (parents[side] == 0xffffffffu) continue;
             auto& b = links[parents[side]];
             b.position.x = enemy().position.x;
@@ -239,7 +239,7 @@ void ExtraBoss::sixthNonspell() {
     if (signedFrame() < 80) return;
     if (signedRemainder(stage.frame, 150) == 80) {
         const auto parent =
-            static_cast<std::uint32_t>(allocate_projectile(projectiles, {26, 1, {{255, 0, 255}}, 2, 255, 0, 41}));
+            static_cast<std::uint32_t>(allocate_projectile(projectiles, {26, 1, {{255, 0, 255}}, 2, 255, 0}));
         if (parent != 0xffffffffu) {
             auto& b = links[parent];
             b.position.x = math.store(math.integer(stage.integers[0] * 90u + 192u));
@@ -254,7 +254,7 @@ void ExtraBoss::sixthNonspell() {
         }
         for (unsigned i = 0; i < 8; ++i)
             for (unsigned j = 0; j < 3; ++j) {
-                const auto slot = allocate_projectile(projectiles, {1, 2, {{255, 0, 255}}, 0, 255, 0, 41});
+                const auto slot = allocate_projectile(projectiles, {1, 2, {{255, 0, 255}}, 0, 255, 0});
                 if (slot == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.counters[0] = parent;
@@ -295,7 +295,7 @@ void ExtraBoss::seventhNonspell() {
         std::array<std::uint32_t, 2> parents{};
         for (unsigned side = 0; side < 2; ++side) {
             parents[side] = static_cast<std::uint32_t>(
-                allocate_projectile(projectiles, {26, 1, {{64, 64, 64}}, 0, 255, 1, 41}));
+                allocate_projectile(projectiles, {26, 1, {{64, 64, 64}}, 0, 255, 1}));
             if (parents[side] == 0xffffffffu) continue;
             auto& b = links[parents[side]];
             b.position.x = fp::bits(side ? 334.0 : 50.0);
@@ -342,7 +342,7 @@ void ExtraBoss::seventhNonspell() {
                                                             math.load(links[stage.integers[1]].position.x)),
                                                    math.constant(2.0)));
                 const auto blue = randomInteger(255), green = randomInteger(255), red = randomInteger(255);
-                StageScript::emit({{k == 2 ? 4u : 0u, k == 2 ? 3 : 2, {{red, green, blue}}, 0, 255, 0, 41},
+                StageScript::emit({{k == 2 ? 4u : 0u, k == 2 ? 3 : 2, {{red, green, blue}}, 0, 255, 0},
                                    x,
                                    y,
                                    2,
@@ -362,7 +362,7 @@ void ExtraBoss::eighthNonspell() {
                                 bool track) {
         for (std::uint32_t i = 0; signedWord(i) < signedWord(stage.integers[count_index]); ++i)
             for (unsigned j = 0; j < layers; ++j) {
-                const auto slot = allocate_projectile(projectiles, {kind, group, color, 0, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {kind, group, color, 0, 255, 1});
                 if (slot == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.counters[0] = parent;
@@ -428,7 +428,7 @@ void ExtraBoss::eighthNonspell() {
         effectAt(EffectKind::Charge, {{32, 32, 32}}, fp::bits(192.0), fp::bits(224.0));
         costume(3);
     } else if (stage.frame == 80) {
-        StageScript::emit({{2, 3, {{0, 0, 0}}, 0, 255, 1, 41},
+        StageScript::emit({{2, 3, {{0, 0, 0}}, 0, 255, 1},
                            fp::bits(192.0),
                            fp::bits(224.0),
                            16,
@@ -442,7 +442,7 @@ void ExtraBoss::eighthNonspell() {
         costume(3);
     } else if (stage.frame == 210) {
         const auto parent =
-            static_cast<std::uint32_t>(allocate_projectile(projectiles, {26, 1, {{255, 255, 255}}, 2, 255, 1, 41}));
+            static_cast<std::uint32_t>(allocate_projectile(projectiles, {26, 1, {{255, 255, 255}}, 2, 255, 1}));
         if (parent != 0xffffffffu) {
             auto& b = links[parent];
             b.position.x = fp::bits(192.0);
@@ -475,7 +475,7 @@ void ExtraBoss::eighthNonspell() {
             const auto angle = math.store(
                 math.add(math.mul(math.integer(i), math.constant(2.0943951023932)), math.constant(-angle::halfPi)));
             const auto parent =
-                static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, colors[i], 2, 255, 1, 41}));
+                static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, colors[i], 2, 255, 1}));
             if (parent != 0xffffffffu) {
                 auto& b = links[parent];
                 auto value = trig::cosine(angle);
@@ -492,7 +492,7 @@ void ExtraBoss::eighthNonspell() {
             satellites(parent, 1, 3, 20.0, 50.0, 1, 2, colors[i], false);
         }
         auto parent =
-            static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, {{0, 0, 0}}, 0, 255, 1, 41}));
+            static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 1, {{0, 0, 0}}, 0, 255, 1}));
         if (parent != 0xffffffffu) {
             auto& b = links[parent];
             b.position.x = fp::bits(192.0);
@@ -503,7 +503,7 @@ void ExtraBoss::eighthNonspell() {
         }
         satellites(parent, 1, 4, 20.0, 50.0, 1, 2, {{0, 0, 0}}, true);
         parent =
-            static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 2, {{0, 255, 255}}, 0, 255, 1, 41}));
+            static_cast<std::uint32_t>(allocate_projectile(projectiles, {18, 2, {{0, 255, 255}}, 0, 255, 1}));
         if (parent != 0xffffffffu) {
             auto& b = links[parent];
             b.position.x = outerPosition(false, false);
@@ -514,7 +514,7 @@ void ExtraBoss::eighthNonspell() {
         }
         satellites(parent, 1, 3, 20.0, 50.0, 1, 3, {{0, 255, 255}}, false);
         parent =
-            static_cast<std::uint32_t>(allocate_projectile(projectiles, {2, 2, {{255, 255, 0}}, 0, 255, 1, 41}));
+            static_cast<std::uint32_t>(allocate_projectile(projectiles, {2, 2, {{255, 255, 0}}, 0, 255, 1}));
         if (parent != 0xffffffffu) {
             auto& b = links[parent];
             b.position.x = outerPosition(false, true);
@@ -526,7 +526,7 @@ void ExtraBoss::eighthNonspell() {
         satellites(parent, 1, 3, 10.0, 30.0, 0, 3, {{255, 255, 0}}, false);
         for (unsigned side = 0; side < 2; ++side)
             for (unsigned i = 1; i < 12; ++i) {
-                const auto slot = allocate_projectile(projectiles, {0, 3, {{255, 0, 255}}, 0, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {0, 3, {{255, 0, 255}}, 0, 255, 1});
                 if (slot == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.counters[0] = stage.integers[3u + side];

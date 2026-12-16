@@ -133,7 +133,7 @@ inline void update(BattleActions& actions, BattleInput& input) {
         }
     } else if (line.event == Event::ExtraOrbs) {
         for (unsigned side = 0; side < 2; ++side) {
-            const auto slot = allocate_projectile(projectiles, {32, 1, {{0, 0, 0}}, 0, 255, 0, 41});
+            const auto slot = allocate_projectile(projectiles, {32, 1, {{0, 0, 0}}, 0, 255, 0});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
             bullet.counters[0] = (character + side + 1) % 3;

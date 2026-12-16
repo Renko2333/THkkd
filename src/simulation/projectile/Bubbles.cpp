@@ -66,7 +66,7 @@ void sirenBubble(Bubble& bubble, BattleWorld& world) {
                 const auto green = colorInteger(math.mul(math.load(bubble.color[1]), math.constant(255.0)));
                 const auto red = colorInteger(math.mul(math.load(bubble.color[0]), math.constant(255.0)));
                 emit_projectiles(pool,
-                                 {{4, 0, {{red, green, blue}}, 0, 255, 0, 40},
+                                 {{4, 0, {{red, green, blue}}, 0, 255, 0, SoundCue::Burst},
                                   x,
                                   y,
                                   count,
@@ -135,7 +135,7 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
                     const auto green = colorInteger(math.mul(math.load(bubble.color[1]), math.constant(255.0)));
                     const auto red = colorInteger(math.mul(math.load(bubble.color[0]), math.constant(255.0)));
                     emit_projectiles(pool,
-                                     {{0, 0, {{red, green, blue}}, 0, 255, 0, 41},
+                                     {{0, 0, {{red, green, blue}}, 0, 255, 0},
                                       x,
                                       y,
                                       bullets,
@@ -172,7 +172,7 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
                 for (unsigned i = 0; i < 3; ++i) {
                     const auto y = bubble.position.y, x = bubble.position.x;
                     emit_projectiles(pool,
-                                     {{0, 0, {{255, 255, 255}}, 0, 255, 0, 41},
+                                     {{0, 0, {{255, 255, 255}}, 0, 255, 0},
                                       x,
                                       y,
                                       21,

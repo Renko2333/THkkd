@@ -39,7 +39,7 @@ struct Boss final : BossScript {
     }
 
     int spawn(std::uint32_t kind, std::int32_t group, Color color, std::uint32_t delayed) {
-        return allocate_projectile(projectiles, {kind, group, color, 0, 255, delayed, 41});
+        return allocate_projectile(projectiles, {kind, group, color, 0, 255, delayed});
     }
 
     void spawnArrow(Color color, std::uint64_t heading) {
@@ -434,7 +434,7 @@ struct Boss final : BossScript {
                 stage.reals[1] = fp::bits(24.0);
                 stage.reals[2] = fp::bits(-32.0);
                 stage.reals[3] = fp::bits(-angle::halfPi);
-                const auto index = allocate_projectile(projectiles, {2, 0, {{255, 255, 0}}, 2, 255, 1, 41});
+                const auto index = allocate_projectile(projectiles, {2, 0, {{255, 255, 0}}, 2, 255, 1});
                 if (index != -1) {
                     auto& b = projectiles.bullets[index];
                     b.behavior = ProjectileBehavior::Stationary;
@@ -488,7 +488,7 @@ struct Boss final : BossScript {
 
     void rain() {
         if (signedFrame() >= 181 && signedRemainder(stage.frame, 12) == 0) {
-            const auto index = allocate_projectile(projectiles, {21, 0, {{255, 255, 255}}, 1, 128, 0, 40});
+            const auto index = allocate_projectile(projectiles, {21, 0, {{255, 255, 255}}, 1, 128, 0, SoundCue::Burst});
             if (index != -1) {
                 auto& b = projectiles.bullets[index];
                 const auto x = randomReal(4440.0);

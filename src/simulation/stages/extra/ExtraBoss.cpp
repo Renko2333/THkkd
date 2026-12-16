@@ -248,7 +248,7 @@ void ExtraBoss::split() {
                 color[i] = colorInteger(math.load(world.background.pilotTint[i])) * 255u;
         }
         for (unsigned i = 0; i < 32; ++i) {
-            const auto slot = allocate_projectile(projectiles, {31, 3, color, 0, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {31, 3, color, 0, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             const auto initial =

@@ -28,7 +28,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
                           LaunchPattern pattern) {
         const auto y = enemy.position.y, x = enemy.position.x;
         emit_projectiles(projectiles,
-                         {{kind, 0, color, 0, 255, 1, 41}, x, y, count, spacing, speed, angle, absolute, pattern},
+                         {{kind, 0, color, 0, 255, 1}, x, y, count, spacing, speed, angle, absolute, pattern},
                          player, stage, random, battlePrecision);
     };
     if (behavior == EnemyBehavior::SixthStageGuard) {
@@ -54,7 +54,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
             }
             put(enemy.parameters.values[0], m.add(q(enemy.parameters.values[0]), q(enemy.parameters.values[1])));
             for (std::uint32_t i = 0; signedWord(i) < signedWord(enemy.parameters.counters[0]); ++i) {
-                const auto slot = allocate_projectile(projectiles, {1, 0, {{64, 64, 255}}, 0, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {1, 0, {{64, 64, 255}}, 0, 255, 1});
                 if (slot == -1) continue;
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 b.values[0] = enemy.position.x;
@@ -192,7 +192,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                 if (real(x) > real(fp::bits(392.0))) x = m.store(m.sub(m.load(x), m.constant(400.0)));
                 if (real(x) < real(fp::bits(-8.0))) x = m.store(m.add(m.load(x), m.constant(400.0)));
                 for (unsigned j = 0; j < 12; ++j) {
-                    const auto slot = allocate_projectile(projectiles, {21, 0, colors[j], 0, 255, 0, 41});
+                    const auto slot = allocate_projectile(projectiles, {21, 0, colors[j], 0, 255, 0});
                     if (slot != -1) {
                         auto& b = projectiles.bullets[slot];
                         b.position.x = x;
@@ -243,7 +243,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                         allocate_projectile(projectiles, {21, 0,
                                                           reverse ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                                                   : std::array<std::uint32_t, 3>{{255, 0, 0}},
-                                                          0, 255, 0, 41});
+                                                          0, 255, 0});
                     if (slot != -1) {
                         auto& b = projectiles.bullets[slot];
                         b.counters[1] = reverse ? 0xffffffffu : 1;
@@ -291,7 +291,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     stage.reals[2] = m.store(m.mul(m.load(stage.reals[2]), m.constant(0.97)));
     if (!signedRemainder(enemy.age, 10))
         for (unsigned j = 0; j < 12; ++j) {
-            const auto slot = allocate_projectile(projectiles, {0, 1, colors[(j + 11) % 12], 0, 255, 0, 41});
+            const auto slot = allocate_projectile(projectiles, {0, 1, colors[(j + 11) % 12], 0, 255, 0});
             if (slot == -1) continue;
             auto& b = projectiles.bullets[slot];
             const auto base =
@@ -352,7 +352,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
         };
         const auto shot = [&](bool blue, bool dynamic_sign) {
             const auto slot =
-                allocate_projectile(projectiles, {18, 0, {{blue ? 0u : 255u, 0, blue ? 255u : 0u}}, 2, 255, 0, 41});
+                allocate_projectile(projectiles, {18, 0, {{blue ? 0u : 255u, 0, blue ? 255u : 0u}}, 2, 255, 0});
             if (slot == -1) return;
             auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
             b.counters[0] = dynamic_sign ? enemy.parameters.counters[0] : blue ? 1u : 0xffffffffu;
@@ -440,7 +440,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
             const auto speed = fp::bits(signedWord(stage.difficulty) <= 1 ? 2.5 : 2.7);
             const auto y = enemy.position.y, x = enemy.position.x;
             emit_projectiles(projectiles,
-                             {{12, 0, {{230, 20, 255}}, 0, 255, 1, 41},
+                             {{12, 0, {{230, 20, 255}}, 0, 255, 1},
                               x,
                               y,
                               3,
@@ -456,7 +456,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     if (behavior == EnemyBehavior::TrenchVertical) {
         put(enemy.position.y, m.add(q(enemy.position.y), m.constant(2.0)));
         if (signedRemainder(enemy.age, enemy.parameters.counters[0]) == 0) {
-            const auto slot = allocate_projectile(projectiles, {0, 1, {{0, 64, 255}}, 0, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {0, 1, {{0, 64, 255}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 const auto x = m.store(m.add(q(enemy.position.x), m.constant(16.0)));
@@ -490,7 +490,7 @@ inline void finalBoss(BattleActions& actions, Enemy& enemy, std::uint32_t index)
     if (behavior == EnemyBehavior::TrenchHorizontal) {
         put(enemy.position.x, m.sub(q(enemy.position.x), m.constant(2.0)));
         if (!signedRemainder(enemy.age, enemy.parameters.counters[0])) {
-            const auto slot = allocate_projectile(projectiles, {0, 1, {{0, 64, 255}}, 0, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {0, 1, {{0, 64, 255}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[slot];
                 const auto x = m.store(m.add(q(enemy.position.x), m.constant(16.0)));
@@ -534,7 +534,7 @@ inline void finalBoss(BattleActions& actions, Enemy& enemy, std::uint32_t index)
         put(enemy.position.y, m.add(q(enemy.position.y), q(enemy.parameters.values[0])));
         if (signedRemainder(enemy.age, 80) == 10)
             emit_projectiles(projectiles,
-                             {{2, 0, {{255, 0, 255}}, 2, 255, 1, 41},
+                             {{2, 0, {{255, 0, 255}}, 2, 255, 1},
                               enemy.position.x,
                               enemy.position.y,
                               1,

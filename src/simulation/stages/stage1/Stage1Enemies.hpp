@@ -47,7 +47,6 @@ inline void openingCurve(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = counts[difficulty];
@@ -98,7 +97,6 @@ inline void pausedFormation(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = counts[difficulty];
@@ -154,7 +152,6 @@ inline void verticalSine(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = low_difficulty ? (red ? 1u : 2u) : (red ? 7u : 6u);
@@ -204,7 +201,6 @@ inline void wideVerticalSine(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = low_difficulty ? (nonpositive ? 2u : 1u) : (nonpositive ? 6u : 7u);
@@ -276,7 +272,6 @@ inline void horizontalSine(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = low ? 2u : 5u;
@@ -312,7 +307,6 @@ inline void crossingShot(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.speed = fp::bits(speeds[difficulty]);
         emission.spacing = fp::bits(spacings[difficulty]);
         emission.count = counts[difficulty];
@@ -361,7 +355,6 @@ inline void parabolaRight(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = counts[index];
@@ -415,7 +408,6 @@ inline void parabolaLeft(BattleWorld& world, Enemy& enemy) {
     emission.allocation.blend = 0;
     emission.allocation.opacity = 255;
     emission.allocation.delayed = 1;
-    emission.allocation.sound = 41;
     emission.speed = speed;
     emission.spacing = spacing;
     emission.count = count;
@@ -448,7 +440,6 @@ inline void verticalReversal(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 0;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = 1;
@@ -496,7 +487,6 @@ inline void cornerRight(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 0;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = counts[index];
@@ -554,7 +544,6 @@ inline void cornerLeft(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 0;
-        emission.allocation.sound = 41;
         emission.speed = fp::bits(speeds[difficulty]);
         emission.spacing = fp::bits(spacings[difficulty]);
         emission.count = counts[difficulty];
@@ -596,7 +585,6 @@ inline void fallingVolley(BattleWorld& world, Enemy& enemy) {
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
         emission.allocation.delayed = 1;
-        emission.allocation.sound = 41;
         emission.x = enemy.position.x;
         emission.y = enemy.position.y;
         emission.count = 2;
@@ -669,7 +657,7 @@ inline void fire(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t playe
     const auto degrees = to_degrees(aim, bits);
     for (unsigned ring = 0; ring < (sixteenth ? 2u : 1u); ++ring) {
         for (std::uint32_t i = 0; signedWord(i) <= signedWord(parameters.integers[sixteenth ? 0 : 4]); ++i) {
-            const auto slot = allocate_projectile(projectiles, {10, 0, {{0, 255, 10}}, 0, 255, 1, 41});
+            const auto slot = allocate_projectile(projectiles, {10, 0, {{0, 255, 10}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
             bullet.behavior = ProjectileBehavior::GambleCharge;
@@ -760,7 +748,6 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
         e.allocation.blend = behavior == EnemyBehavior::StationaryGuard ? 0 : 2;
         e.allocation.opacity = opacity;
         e.allocation.delayed = delayed;
-        e.allocation.sound = 41;
         e.x = enemy.position.x;
         e.y = enemy.position.y;
         e.count = count;
@@ -885,7 +872,7 @@ inline void tanukiWar(BattleWorld& world, Enemy& enemy) {
     constexpr std::array<std::uint64_t, 6> spacing{
         {fp::bits(0.52), fp::bits(0.52), fp::bits(0.2), fp::bits(0.2), 0, 0}};
     ProjectileEmission emission;
-    emission.allocation = {1, 2, {{0, 0, 255}}, 0, 255, 1, 41};
+    emission.allocation = {1, 2, {{0, 0, 255}}, 0, 255, 1};
     emission.x = fp::stored(enemy.position.x);
     emission.y = fp::stored(enemy.position.y);
     emission.count = counts[difficulty];

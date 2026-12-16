@@ -1,31 +1,38 @@
 #pragma once
-#include <bitset>
+#include <cstdint>
+
 namespace kaikeidou {
 enum class SoundCue : unsigned {
-    Confirm = 0,
-    Cancel = 1,
-    Select = 2,
-    PlayerShot = 10,
-    PlayerDeath = 11,
-    Graze = 14,
-    PowerUp = 15,
-    Oxygen = 16,
-    Hydrogen = 17,
-    Bubble = 18,
-    EnemyDeath = 21,
-    EnemyHit = 22,
-    Charge = 23,
-    BossDeath = 30,
-    Shot = 43,
-    Switch = 44
+    Confirm,
+    Cancel,
+    Select,
+    PlayerDeath,
+    Graze,
+    PowerUp,
+    Oxygen,
+    Hydrogen,
+    Bubble,
+    EnemyDeath,
+    EnemyHit,
+    Charge,
+    BossDeath,
+    Shot,
+    Switch,
+    PlayerShot,
+    Burst,
+    Volley,
+    Count
 };
 
-struct SoundRequests {
-    static constexpr unsigned channels = 100;
-    std::bitset<channels> pending;
+constexpr std::uint32_t soundBit(SoundCue cue) { return 1u << static_cast<unsigned>(cue); }
 
-    void raise(unsigned channel) { pending[channel] = true; }
-    void raise(SoundCue cue) { raise(static_cast<unsigned>(cue)); }
-    bool contains(SoundCue cue) const { return pending[static_cast<unsigned>(cue)]; }
+class SoundRequests {
+    std::uint32_t pending = 0;
+
+public:
+    void raise(SoundCue cue) { pending |= soundBit(cue); }
+    void reset() { pending = 0; }
+    bool contains(SoundCue cue) const { return pending & soundBit(cue); }
+    bool anyOf(std::uint32_t mask) const { return pending & mask; }
 };
 }

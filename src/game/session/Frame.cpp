@@ -8,7 +8,7 @@
 namespace kaikeidou {
 void GameSession::play_effects() {
     const auto& requests = world_.projectiles.sounds;
-    if (host_.silent || requests.pending.none()) return;
+    if (host_.silent || !requests.anyOf(effectMask)) return;
     for (const auto& effect : effectSounds)
         if (requests.contains(effect.cue)) host_.playEffect(effect.cue);
 }
@@ -51,7 +51,7 @@ bool GameSession::step() {
     const bool replayFrame = playing() && world_.stage.running();
     world_.controls.sample(replayFrame ? (input_.down(Control::Pause) ? controlBit(Control::Pause) : 0)
                                        : input_.actions());
-    world_.projectiles.sounds.pending.reset();
+    world_.projectiles.sounds.reset();
     if (world_.screen == Screen::Battle) {
         if (!world_.stage.running()) {
             if (!update_pause()) return false;

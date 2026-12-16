@@ -31,7 +31,7 @@ inline void opening(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
                              std::uint32_t absolute, LaunchPattern pattern) {
         emit_projectiles(
             projectiles,
-            {{kind, group, rgb, blend, 255, 1, 41}, x, y, count, spacing, speed, angle, absolute, pattern}, player,
+            {{kind, group, rgb, blend, 255, 1}, x, y, count, spacing, speed, angle, absolute, pattern}, player,
             stage, random, battlePrecision);
     };
     const auto emit = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> rgb,
@@ -83,7 +83,7 @@ inline void opening(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
             const auto green =
                 truncateAt53(m.mul(m.div(q(enemy.parameters.values[0]), m.constant(450.0)), m.constant(255.0)));
             const auto slot = allocate_projectile(
-                projectiles, {4, 0, {{red ? 255u : 0u, green, red ? 0u : 255u}}, 0, 255, 1, 41});
+                projectiles, {4, 0, {{red ? 255u : 0u, green, red ? 0u : 255u}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[slot];
                 b.position.x = enemy.position.x;
@@ -217,7 +217,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
         const auto y = enemy.position.y, x = enemy.position.x;
         emit_projectiles(
             projectiles,
-            {{kind, group, color, blend, 255, 1, 41}, x, y, count, spacing, speed, angle, absolute, pattern},
+            {{kind, group, color, blend, 255, 1}, x, y, count, spacing, speed, angle, absolute, pattern},
             player, stage, random, battlePrecision);
     };
     if (behavior == EnemyBehavior::ExtraSweeper) {
@@ -243,7 +243,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                 const std::array<std::uint32_t, 3> rgb = j < 6    ? std::array<std::uint32_t, 3>{{255, 255, 0}}
                                                          : j < 12 ? std::array<std::uint32_t, 3>{{0, 255, 255}}
                                                                   : std::array<std::uint32_t, 3>{{255, 0, 255}};
-                const auto slot = allocate_projectile(projectiles, {3, 0, rgb, 0, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {3, 0, rgb, 0, 255, 1});
                 if (slot == -1) continue;
                 auto& b = projectiles.bullets[slot];
                 b.position.x = enemy.position.x;
@@ -299,7 +299,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                 }
                 const auto blue = enemy.parameters.counters[2], green = enemy.parameters.counters[1],
                            red = enemy.parameters.counters[0];
-                const auto slot = allocate_projectile(projectiles, {11, 0, {{red, green, blue}}, 0, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {11, 0, {{red, green, blue}}, 0, 255, 1});
                 if (slot != -1) {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = horizontal ? enemy.position.x : branch == 1 ? 0 : fp::bits(384.0);
@@ -406,7 +406,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                 const std::array<std::uint32_t, 3> rgb = j == 0   ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                                          : j == 1 ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                                                                   : std::array<std::uint32_t, 3>{{255, 0, 0}};
-                const auto slot = allocate_projectile(projectiles, {18, 0, rgb, 2, 255, 1, 41});
+                const auto slot = allocate_projectile(projectiles, {18, 0, rgb, 2, 255, 1});
                 if (slot == -1) continue;
                 auto& b = projectiles.bullets[slot];
                 b.position.x = enemy.position.x;
@@ -485,7 +485,7 @@ inline void summons(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
         stage.integers[0] = 0;
         stage.integers[1] = 120;
         emit_projectiles(projectiles,
-                         {{9, 0, {{0, 0, 255}}, 2, 255, 1, 41},
+                         {{9, 0, {{0, 0, 255}}, 2, 255, 1},
                           e.position.x,
                           e.position.y,
                           11,
@@ -498,7 +498,7 @@ inline void summons(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
         stage.integers[0] = 0;
         stage.integers[1] = 40;
         emit_projectiles(projectiles,
-                         {{9, 0, {{255, 0, 0}}, 2, 255, 1, 41},
+                         {{9, 0, {{255, 0, 0}}, 2, 255, 1},
                           e.position.x,
                           e.position.y,
                           8,
@@ -520,8 +520,8 @@ inline void summons(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
         const bool early = signedWord(clock.secondsRemaining) >= 30;
         for (unsigned j = 0; j < (early ? 42u : 72u); ++j) {
             const auto slot =
-                allocate_projectile(projectiles, early ? ProjectileAllocation{1, 2, {{255, 0, 0}}, 2, 255, 0, 41}
-                                                       : ProjectileAllocation{33, 2, {{0, 0, 0}}, 0, 255, 0, 41});
+                allocate_projectile(projectiles, early ? ProjectileAllocation{1, 2, {{255, 0, 0}}, 2, 255, 0}
+                                                       : ProjectileAllocation{33, 2, {{0, 0, 0}}, 0, 255, 0});
             if (slot != -1) {
                 auto& b = projectiles.bullets[static_cast<std::uint32_t>(slot)];
                 b.position.x = e.position.x;

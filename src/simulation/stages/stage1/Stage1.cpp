@@ -2,7 +2,7 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/stage1/Stage1BossTimeline.hpp"
+#include "simulation/stages/stage1/Stage1Boss.hpp"
 #include "simulation/stages/stage1/Stage1Timeline.hpp"
 #include "simulation/stages/stage1/Stage1SecondTimeline.hpp"
 #include "simulation/stages/stage1/Stage1ThirdTimeline.hpp"
@@ -19,10 +19,7 @@ void stepStage1(BattleWorld& world, BattleActions& actions) {
                               battlePrecision, actions);
         break;
     case 2: stage1_third_segment(stage, world.enemies, actions, battleBits); break;
-    case 3:
-        stage1_boss_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss.attack,
-                            random, battlePrecision, actions);
-        break;
+    case 3: stepStage1Boss(actions); break;
     }
 }
 }

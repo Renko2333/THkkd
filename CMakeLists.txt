@@ -21,12 +21,17 @@ add_library(thkkd_simulation OBJECT
     src/simulation/stages/extra/Extra.cpp
     src/simulation/stages/omniverse/Omniverse.cpp
     src/simulation/stages/stage1/Stage1.cpp
+    src/simulation/stages/stage1/Stage1Boss.cpp
     src/simulation/stages/stage2/Stage2.cpp
+    src/simulation/stages/stage2/Stage2Boss.cpp
     src/simulation/stages/stage3/Stage3.cpp
+    src/simulation/stages/stage3/Stage3Boss.cpp
     src/simulation/stages/stage4/Stage4.cpp
+    src/simulation/stages/stage4/Stage4Boss.cpp
     src/simulation/stages/stage5/Stage5.cpp
     src/simulation/stages/stage5/Stage5Boss.cpp
     src/simulation/stages/stage6/Stage6.cpp
+    src/simulation/stages/stage6/Stage6Boss.cpp
 )
 target_include_directories(thkkd_simulation PUBLIC src)
 

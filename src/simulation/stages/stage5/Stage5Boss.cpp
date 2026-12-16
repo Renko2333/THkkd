@@ -1,21 +1,13 @@
 #include "simulation/stages/stage5/Stage5Boss.hpp"
-#include "simulation/BattleActions.hpp"
-#include "simulation/BattleWorld.hpp"
-#include "simulation/Rules.hpp"
-#include "simulation/Color.hpp"
+#include "simulation/stages/BossScript.hpp"
 #include "simulation/math/Angles.hpp"
-#include "simulation/math/Integer.hpp"
-#include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
-#include "simulation/stages/Selection.hpp"
 
 namespace kaikeidou::stages {
 namespace {
 using Color = std::array<std::uint32_t, 3>;
-using Number = binary_float::Number;
-constexpr PreciseMath math{battleBits};
 
 struct Nonspell {
     Color color;
@@ -26,40 +18,10 @@ constexpr Nonspell first{{255, 0, 0}, 120, 40, 13000, {48, 40, 32, 32}, {6, 7, 9
 constexpr Nonspell second{{0, 255, 0}, 140, 40, 8000, {32, 28, 24, 24}, {6, 8, 10, 12}};
 constexpr Nonspell third{{0, 0, 255}, 140, 50, 6500, {70, 50, 40, 30}, {6, 8, 9, 10}};
 
-struct Boss {
-    BattleActions& actions;
-    BattleWorld& world = actions.world;
-    StageState& stage = world.stage;
-    EnemyPool& enemies = world.enemies;
-    ProjectilePools& projectiles = world.projectiles;
-    const PlayerState& player = world.player;
-    EffectPool& effects = world.effects;
-    BossClock& clock = world.boss.clock;
-    BossActor& actor = world.boss.actor;
-    BossAnimation& animation = world.boss.animation;
-    Random& random = world.random;
+struct Boss final : BossScript {
+    using BossScript::BossScript;
     decltype(BackgroundState::reals)& bg = world.background.reals;
-    std::uint32_t boss = world.boss.attack.enemyIndex;
     const Stage5Attack route = stage.phase<Stage5Attack>();
-
-    Enemy& enemy() { return enemies.slot(boss); }
-    unsigned pick(std::array<unsigned, 6> values) const { return selectRank(stage.difficulty, values); }
-    std::uint64_t rankedBits(std::array<std::uint64_t, 6> values) const {
-        return selectRank(stage.difficulty, values);
-    }
-    auto signedFrame() const { return signedWord(stage.frame); }
-    Number randomReal(double range) { return random.real_number(fp::bits(range), battlePrecision); }
-    void effect(Color color) {
-        const auto y = enemy().position.y, x = enemy().position.x;
-        const auto value = packedColor(color[0], color[1], color[2]);
-        allocate_effect(effects, projectiles.sounds, {12, value, x, y});
-    }
-
-    void castPose() {
-        enemy().animation = 3;
-        enemy().animationTicks = 0;
-        enemy().animationFrame = 0;
-    }
 
     void trackBoss() {
         bg[5] = enemy().position.x;
@@ -74,8 +36,8 @@ struct Boss {
     }
 
     Number aim() {
-        const auto dx = math.store(math.sub(math.load(player.position.x), math.load(enemy().position.x))),
-                   dy = math.store(math.sub(math.load(player.position.y), math.load(enemy().position.y)));
+        const auto dx = math.store(math.sub(math.load(world.player.position.x), math.load(enemy().position.x))),
+                   dy = math.store(math.sub(math.load(world.player.position.y), math.load(enemy().position.y)));
         return trig::atan2(dy, dx);
     }
 
@@ -158,10 +120,10 @@ struct Boss {
             enemy().position.x = bg[5];
             enemy().position.y = bg[6];
             enemy().parameters.counters[0] = 0;
-            actor.opacity = 0;
+            world.boss.actor.opacity = 0;
         } else if (stage.frame == 200)
             actions.startDialogue(10);
-        if (signedWord(actor.opacity) <= 254) ++actor.opacity;
+        if (signedWord(world.boss.actor.opacity) <= 254) ++world.boss.actor.opacity;
     }
 
     void nonspell(const Nonspell& pattern) {
@@ -191,8 +153,8 @@ struct Boss {
             }
         } else if (stage.frame == pattern.start - 39u) {
             actions.beginAttack(pattern.duration, stage.bossHpMultiplier * pattern.hp);
-            effect(color);
-            if (opening) actor.opacity = 255;
+            flash(color);
+            if (opening) world.boss.actor.opacity = 255;
             castPose();
         } else if (stage.frame == start) {
             if (swing) {
@@ -229,7 +191,7 @@ struct Boss {
 
     void prepareBubble() {
         trackBoss();
-        random.real_number(0, battlePrecision);
+        world.random.real_number(0, battlePrecision);
     }
 
     void showBubble(Position position, std::uint64_t target, unsigned behavior, double red, double green,
@@ -257,7 +219,7 @@ struct Boss {
         const auto margin =
             math.sub(math.add(math.load(circle.targetRadius), math.constant(1.0)), math.load(circle.radius));
         if (margin.negative || !margin.mantissa) return;
-        if (!markBubbleContacts(projectiles, player, battleBits)) {
+        if (!markBubbleContacts(projectiles, world.player, battleBits)) {
             if (stage.frame == hintFrame) actions.startDialogue(hint);
             return;
         }
@@ -292,7 +254,7 @@ struct Boss {
         prepareBubble();
         if (stage.frame == 1) {
             move(192.0, 90.0, 210.0);
-            clock.immunity = 2;
+            world.boss.clock.immunity = 2;
         } else if (stage.frame == 60) {
             auto radius = math.store(math.integer(pick({128, 128, 96, 96, 0, 0})));
             showBubble({fp::bits(192.0), fp::bits(284.0)}, radius, 75, 0.5, 1.0, 1.0);
@@ -317,7 +279,7 @@ struct Boss {
             enemy().parameters.values[1] =
                 rankedBits({{fp::bits(100.0), fp::bits(44.0), y2, fp::bits(100.0), 0, 0}});
             enemy().parameters.values[2] = fp::bits(210.0);
-            clock.immunity = 2;
+            world.boss.clock.immunity = 2;
         }
 
         else if (stage.frame == 60) {
@@ -340,7 +302,7 @@ struct Boss {
         prepareBubble();
         if (stage.frame == 1) {
             move(192.0, 408.0, 210.0);
-            clock.immunity = 2;
+            world.boss.clock.immunity = 2;
         } else if (stage.frame == 60) {
             for (std::uint32_t row = 0; row <= 3; ++row) {
                 const auto limit = 2u + (row % 2 != 0);
@@ -374,7 +336,7 @@ struct Boss {
     void kaguraBubbles() {
         prepareBubble();
         if (stage.frame == 0)
-            clock.immunity = 2;
+            world.boss.clock.immunity = 2;
         else if (stage.frame == 60)
             move(192.0, 224.0, 280.0);
         else if (stage.frame == 180) {
@@ -407,7 +369,7 @@ struct Boss {
             const auto hp = pick({{11000, 11000, 9000, 7500, 0, 0}}) * stage.bossHpMultiplier;
             actions.beginAttack(50, hp, spells::WaterDance(stage.difficulty));
         } else if (stage.frame == 61) {
-            effect({{0, 255, 255}});
+            flash({{0, 255, 255}});
             castPose();
         } else if (stage.frame == 101)
             move(30.0, 30.0, 10.0);
@@ -432,7 +394,7 @@ struct Boss {
         }
         if (stage.difficulty == 0) {
             if (stage.frame == 61) {
-                effect({{0, 255, 0}});
+                flash({{0, 255, 0}});
                 castPose();
             } else if (stage.frame == 101) {
                 enemy().behavior = 94;
@@ -442,7 +404,7 @@ struct Boss {
             }
         } else if (stage.difficulty == 1) {
             if (stage.frame == 61) {
-                effect({{255, 255, 0}});
+                flash({{255, 255, 0}});
                 castPose();
             } else if (stage.frame == 101) {
                 enemy().behavior = 95;
@@ -459,7 +421,7 @@ struct Boss {
             }
         } else if (stage.difficulty == 2) {
             if (stage.frame == 61) {
-                effect({{255, 128, 128}});
+                flash({{255, 128, 128}});
                 castPose();
             } else if (stage.frame == 101) {
                 enemy().behavior = 96;
@@ -481,7 +443,7 @@ struct Boss {
             }
         } else {
             if (stage.frame == 61) {
-                effect({{0, 0, 255}});
+                flash({{0, 0, 255}});
                 castPose();
             } else if (stage.frame == 101) {
                 enemy().behavior = 97;
@@ -496,7 +458,7 @@ struct Boss {
         if (stage.frame == 1) {
             actions.beginAttack(49, stage.bossHpMultiplier * 8000u, spells::Cider(stage.difficulty));
         } else if (stage.frame == 61) {
-            effect({{255, 255, 255}});
+            flash({{255, 255, 255}});
             castPose();
         } else if (stage.frame == 101) {
             enemy().behavior = 98;
@@ -514,8 +476,8 @@ struct Boss {
 
     void updateCenterRadius() {
         auto& central = projectiles.secondary[10];
-        const auto dx = math.store(math.sub(math.constant(192.0), math.load(player.position.x))),
-                   dy = math.store(math.sub(math.constant(224.0), math.load(player.position.y)));
+        const auto dx = math.store(math.sub(math.constant(192.0), math.load(world.player.position.x))),
+                   dy = math.store(math.sub(math.constant(224.0), math.load(world.player.position.y)));
         const auto sum =
             math.store(math.add(math.mul(math.load(dx), math.load(dx)), math.mul(math.load(dy), math.load(dy))));
         const auto root = finite_square_root(sum, battleBits);
@@ -763,9 +725,9 @@ struct Boss {
             enemy().animation = 4;
             enemy().animationTicks = 0;
             enemy().animationFrame = 0;
-            animation.ring.x = fp::bits(192.0);
-            animation.ring.y = fp::bits(-70.0);
-            actor.opacity = 0;
+            world.boss.animation.ring.x = fp::bits(192.0);
+            world.boss.animation.ring.y = fp::bits(-70.0);
+            world.boss.actor.opacity = 0;
             centralBubble(false, false);
         } else {
             const Number reverseLimit{limit.mantissa, limit.exponent, !limit.negative};
@@ -810,7 +772,7 @@ struct Boss {
             item.radius = bubbleRadius;
         }
         updateCenterRadius();
-        if (signedWord(actor.opacity) <= 254) ++actor.opacity;
+        if (signedWord(world.boss.actor.opacity) <= 254) ++world.boss.actor.opacity;
     }
     void kagura() {
         if (stage.frame == 1) {
@@ -839,20 +801,8 @@ struct Boss {
         case Stage5Attack::Cider: cider(); break;
         case Stage5Attack::KaguraBubbles: kaguraBubbles(); break;
         case Stage5Attack::Kagura: kagura(); break;
-        case Stage5Attack::Defeat:
-            if (stage.frame == 32)
-                actions.retireBoss(0);
-            else if (stage.frame == 196)
-                actions.startDialogue(11);
-            break;
-        case Stage5Attack::Clear:
-            if (stage.frame == 1)
-                actions.awardStageClear();
-            else if (stage.frame == 200) {
-                stage.advanceStage();
-                actions.output.changeStage();
-            }
-            break;
+        case Stage5Attack::Defeat: defeat(11); break;
+        case Stage5Attack::Clear: clearStage(); break;
         }
     }
 };

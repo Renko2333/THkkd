@@ -3,7 +3,7 @@
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/FiniteDivide.hpp"
 namespace kaikeidou {
-inline std::uint64_t stage2_boss_opening_turn_rate(std::uint64_t numerator,std::uint32_t denominator,unsigned precision) {
+inline std::uint64_t openingTurnRate(std::uint64_t numerator,std::uint32_t denominator,unsigned precision) {
     using namespace binary_float;
     constexpr auto exponent=fp::infinity;
     constexpr auto fraction=fp::fractionMask;

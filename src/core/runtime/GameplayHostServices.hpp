@@ -163,14 +163,11 @@ public:
         h_.platform.draw_line(x1, y1, x2, y2, ink, width);
     }
 };
-class GameplayHostEnemies final : public PlayerBombHitServices, public EnemyDamageServices {
+class GameplayHostEnemies final : public PlayerShotHitServices, public EnemyDamageServices {
     GameplayHostServices& h_;
 
 public:
     explicit GameplayHostEnemies(GameplayHostServices& h) : h_(h) {}
-    std::uint32_t overflow_row_word() override {
-        THKKD_THROW((std::runtime_error("Marisa C row7 requires a registered original stack boundary")));
-    }
     void damage(std::uint32_t slot, std::uint32_t amount) override {
         apply_enemy_damage(h_.game.enemies, h_.game.player, h_.game.projectiles.sound_triggers, h_.game.protection,
                            slot, amount, *this);

@@ -44,7 +44,6 @@
 #include "core/entities/EnemyLaterBehavior.hpp"
 #include "core/entities/LaterProjectileBehavior.hpp"
 #include "core/player/PlayerBomb.hpp"
-#include "core/player/PlayerBombHitServices.hpp"
 #include "core/player/PlayerBombHit.hpp"
 #include "core/stages/Stage1BossTimeline.hpp"
 #include "core/entities/EnemyBossNextBehavior.hpp"

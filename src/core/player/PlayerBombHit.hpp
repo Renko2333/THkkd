@@ -3,7 +3,7 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/player/PlayerBomb.hpp"
-#include "core/player/PlayerBombHitServices.hpp"
+#include "core/player/PlayerShotHit.hpp"
 #include "core/shared/PolygonCircleCollision.hpp"
 namespace kaikeidou {
 inline bool player_bomb_projectile_visible(const Projectile& projectile) {
@@ -11,7 +11,7 @@ inline bool player_bomb_projectile_visible(const Projectile& projectile) {
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
 inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& player, const OptionsContext& loadout,
-                             EnemyPool& enemies, ProjectilePools& projectiles, PlayerBombHitServices& services,
+                             EnemyPool& enemies, ProjectilePools& projectiles, PlayerShotHitServices& services,
                              GameMath& math, unsigned precision) {
     if (player.bombTicks == 0) return;
     using player_shot_hit_detail::distance;
@@ -48,19 +48,19 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
         return;
     }
     if (selector == 12) {
-        std::array<std::uint32_t, 7> columns{}, rows{};
-        const auto absolute = [](std::uint32_t v) { return v >> 31 ? 0u - v : v; };
-        for (std::uint32_t i = 0; i < 7; ++i) {
-            columns[i] = 7u - absolute(pool.bombs[0].column() - i);
-            rows[i] = 7u - absolute(pool.bombs[0].row - i);
-        }
+        const auto centerColumn = pool.bombs[0].column();
+        const auto centerRow = pool.bombs[0].row;
+        const auto strength = [](std::uint32_t center, std::uint32_t cell) {
+            const auto difference = center - cell;
+            return 7u - (difference >> 31 ? 0u - difference : difference);
+        };
         for (std::uint32_t i = 0; i < enemies.enemies.size(); ++i) {
             const auto& e = enemies.enemies[i];
             if (e.active != 1 || !player_bomb_enemy_visible(e)) continue;
             const auto column =
                 floor_to_int32(m.store(m.div(m.add(m.load(e.position.x), m.constant(32.)), m.constant(64.))));
             const auto row = floor_to_int32(m.store(m.div(m.load(e.position.y), m.constant(64.))));
-            services.damage(i, columns.at(column) + (row == 7 ? services.overflow_row_word() : rows.at(row)));
+            services.damage(i, strength(centerColumn, column) + strength(centerRow, row));
         }
         clear_projectiles(projectiles, 0);
         return;

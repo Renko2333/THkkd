@@ -21,7 +21,7 @@ inline void Engine::ring_waves(){
 }
 inline void Engine::ring_fade(){
  auto& b=pool.bullets[index];if(b.age==60){const auto y=b.position.y,x=b.position.x;ring_effect(255,x,y);}else if(b.age==103){const auto y=b.position.y,x=b.position.x;ring_effect(127,x,y);}else if(b.age==147){const auto y=b.position.y,x=b.position.x;ring_effect(0,x,y);for(auto a:{30.0,354.0,192.0})ring_effect(0,crt_sse2::bits(a),crt_sse2::bits(428.0));}
- if(signedWord(b.age)<60)return;const auto shade=255u-(b.age*2u-120u);s.resources.reals[7]=m.store(m.add(m.load(s.resources.reals[7]),m.constant(0.0011811023622047244)));s.resources.reals[8]=m.store(m.add(m.load(s.resources.reals[8]),m.constant(0.00039370078740157496)));s.resources.reals[9]=m.store(m.add(m.load(s.resources.reals[9]),m.constant(0.00039370078740157496)));
+ if(signedWord(b.age)<60)return;const auto shade=255u-(b.age*2u-120u);s.background.reals[7]=m.store(m.add(m.load(s.background.reals[7]),m.constant(0.0011811023622047244)));s.background.reals[8]=m.store(m.add(m.load(s.background.reals[8]),m.constant(0.00039370078740157496)));s.background.reals[9]=m.store(m.add(m.load(s.background.reals[9]),m.constant(0.00039370078740157496)));
  if(b.age==187){b.color[0] = 0;b.color[1] = 0;b.color[2] = 0;b.age = 0xffffffffu;b.counters[0] = 3;}else{b.color[0] = shade;b.color[1] = shade;b.color[2] = shade;}
 }
 }

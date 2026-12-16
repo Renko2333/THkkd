@@ -8,7 +8,7 @@ namespace training {
 inline constexpr char signature[] = "THKTRAIN";
 inline constexpr unsigned version = 1;
 inline constexpr unsigned headerBytes = 24;
-inline constexpr unsigned entryBytes = (5 + MediaPosition::slots.size()) * 4;
+inline constexpr unsigned entryBytes = (5 + movieLayers.size()) * 4;
 
 constexpr std::uint32_t key(const RunSpec& spec) {
     const auto route = (spec.difficulty * 3 + spec.character) * 3 + spec.weapon;

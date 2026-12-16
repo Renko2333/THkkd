@@ -4,10 +4,10 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/ProjectilePool.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void update_stage5_first_projectile(std::uint32_t behavior,ProjectilePools& pool,std::size_t index,const StageResourceContext& background,
+inline void update_stage5_first_projectile(std::uint32_t behavior,ProjectilePools& pool,std::size_t index,const BackgroundState& background,
  const std::uint32_t& frame,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets.at(index);
  if(behavior==68){if(signedWord(b.age)<signedWord(b.counters[0])){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.values[0])));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.values[1])));if(b.age==b.counters[0]-1u){b.values[0] = m.store(m.sub(m.load(b.position.x),m.load(background.reals[5])));b.values[1] = m.store(m.sub(m.load(b.position.y),m.load(background.reals[6])));}}else{b.position.x = m.store(m.add(m.load(background.reals[5]),m.load(b.values[0])));b.position.y = m.store(m.add(m.load(background.reals[6]),m.load(b.values[1])));}if(frame==b.counters[1])remove_projectile(pool,index,100);return;}

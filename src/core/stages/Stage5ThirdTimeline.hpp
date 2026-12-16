@@ -7,11 +7,11 @@
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage5_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    StageResourceContext& background,Random&,RandomPrecision precision){
+    BackgroundState& background,Random&,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& bg=background.reals;
     const auto frame=[&](){return signedWord(stage.frame);};
     auto sine=trig::sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));

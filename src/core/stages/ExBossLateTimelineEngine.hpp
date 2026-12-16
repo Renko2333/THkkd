@@ -17,7 +17,7 @@
 #include "core/entities/EnemyDamage.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 #include "core/entities/BossPresentationContext.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
 #include "core/shared/EffectUpdate.hpp"
 #include "core/player/ItemPool.hpp"
@@ -29,7 +29,7 @@ struct Engine{
     BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
     const std::uint32_t& character;
     Random& random;RandomPrecision precision;BattleActions& actions;
-    ItemPool& items;BossPresentationContext& presentation;StageResourceContext& background;EffectShake& shake;Stage6RuntimeContext& runtime;
+    ItemPool& items;BossPresentationContext& presentation;BackgroundState& background;EffectShake& shake;Stage6RuntimeContext& runtime;
     const BattleInput& input;
     std::uint32_t boss;PreciseMath m;
     Enemy& enemy_at(std::uint32_t slot){ return stageEnemy(enemies,context,slot); }

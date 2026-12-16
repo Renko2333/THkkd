@@ -20,7 +20,7 @@ GameSession::~GameSession() = default;
 
 void GameSession::open_title(bool offer_save) {
     world_.stage.scene_phase = 0;
-    return_and_initialize_menu_title(world_.menu, world_.scene.title, world_.resources, world_.music,
+    return_and_initialize_menu_title(world_.menu, world_.scene.title, world_.music,
                                      world_.stage.scene, world_.savedata, 24, host_,
                                      offer_save);
 }
@@ -185,8 +185,7 @@ bool GameSession::restore_start(bool restart) {
     host_.music.restore(p.music, p.position.music != 0);
     checkpoint::restore(world_, p);
 
-    world_.resources.part = world_.stage.part;
-    if (p.stage == 1 && world_.resources.integers[0] >= 2) host_.delete_graph(world_.resources.handles[2], 0);
+    host_.restoreScenery();
     host_.direct_motion.seek_motion(p.cursor);
     host_.platform_seed = p.platformSeed;
     host_.position(p.position);

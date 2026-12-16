@@ -167,7 +167,7 @@ inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         }break;
     }
     case 5:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(1);break;
-    case 6:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;set_frame(0);actions.output.changeStage(stage.index);actions.output.controlMovies(1);}break;
+    case 6:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;set_frame(0);actions.output.changeStage();actions.output.controlMovies(true);}break;
     default:break;
     }
 }

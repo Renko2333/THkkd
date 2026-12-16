@@ -204,9 +204,7 @@ bool GameSession::start_section() {
         MediaPosition media;
         std::uint32_t track;
         if (!entries_.restore(spec, world_, media, host_.platform_seed, track)) return fail("练习入口数据无效");
-        world_.resources.part = world_.stage.part;
-        if (world_.stage.index == 1 && world_.resources.integers[0] >= 2)
-            host_.delete_graph(world_.resources.handles[2], 0);
+        host_.restoreScenery();
         host_.music.restore(track, false);
         host_.position(media);
         host_.sync_video();

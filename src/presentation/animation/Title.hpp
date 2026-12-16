@@ -32,7 +32,7 @@ inline void drawTitleLetters(MenuTitleReturnContext& title, const GameAssets& as
     }
     q.set_blend(0, 255);
 }
-inline void drawBubbles(MenuTitleReturnContext& title, const StageResourceContext& resources, GameHost& host,
+inline void drawBubbles(MenuTitleReturnContext& title, const GameAssets& assets, GameHost& host,
                         RenderQueue& q) {
     const PreciseMath m{24};
     q.set_blend(2, 160);
@@ -53,7 +53,7 @@ inline void drawBubbles(MenuTitleReturnContext& title, const StageResourceContex
             r.velocity.y = m.store(
                 m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(crt_sse2::bits(6.0))), m.load(crt_sse2::bits(0.2))));
         }
-        const auto graph = resources.handles[2];
+        const auto graph = assets.backdrop(Scenery::Bubble);
         const auto scale = r.scale;
         const auto y = titleCoordinate(r.position.y);
         const auto x = titleCoordinate(r.position.x);
@@ -61,13 +61,13 @@ inline void drawBubbles(MenuTitleReturnContext& title, const StageResourceContex
     }
     q.set_blend(0, 255);
 }
-inline void drawTitleBackground(const MenuTitleReturnContext& title, const StageResourceContext& resources,
+inline void drawTitleBackground(const MenuTitleReturnContext& title, const GameAssets& assets,
                                 RenderQueue& q) {
-    q.draw_graph(0, 0, resources.handles[0], 0);
+    q.draw_graph(0, 0, assets.backdrop(Scenery::Title), 0);
     q.set_blend(2, 96);
     for (const auto& r : title.strips) {
         q.set_bright(r.red, r.green, r.blue);
-        const auto graph = resources.handles[1];
+        const auto graph = assets.backdrop(Scenery::Light);
         const auto y = titleCoordinate(r.y);
         const auto x = titleCoordinate(r.x);
         q.draw_rota_graph_f(x, y, 8.0, 0, graph, 0, 0);

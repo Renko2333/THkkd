@@ -23,10 +23,9 @@ void GameHost::present_gameplay() {
     if (skip_pixels) return;
     const auto& life = world_.stage;
     if (life.index == 2 && life.boss_state != 2 && !life.scene && world_.savedata.options.backgrounds) {
-        const auto handle = world_.resources.handles[0];
+        const auto handle = world_.layers[0];
         if (!backend_.moviePlaying(handle)) {
-            movie_seek(handle, 0);
-            movie_play(handle, 1, 0);
+            playMovie(MovieSlot::Stage, true);
         }
     }
     paintGameplay(*this, world_, render_queue, motion_, high_refresh);
@@ -46,7 +45,8 @@ void GameHost::position(const MediaPosition& value) {
     music_start_ = step - value.music;
     for (unsigned i = 0; i < movies_.size(); ++i) {
         const U ticks = value.movies[i];
-        movies_[i] = ticks == MediaPosition::inactive ? VideoClock{} : VideoClock{step - ticks, true};
+        movies_[i].origin = ticks == MediaPosition::inactive ? 0 : step - ticks;
+        movies_[i].playing = ticks != MediaPosition::inactive;
     }
 }
 
@@ -62,18 +62,16 @@ void GameHost::sync_media(bool restore) {
 
 void GameHost::sync_video() {
     auto ms = [](U ticks) { return U(std::uint64_t(ticks) * 1000 / 60); };
-    if (world_.resources.stage <= 2) {
-        const auto position = this->position();
-        for (unsigned i = 0; i < movies_.size(); ++i) {
-            if ((world_.resources.stage == 1) != (i != 0)) continue;
-            const auto handle = world_.resources.handles[MediaPosition::slots[i]];
-            const auto ticks = position.movies[i];
-            if (ticks == MediaPosition::inactive) {
-                backend_.pauseMovie(handle);
-            } else {
-                backend_.seekMovie(handle, ms(ticks));
-                backend_.playMovie(handle, 1);
-            }
+    const auto position = this->position();
+    for (unsigned i = 0; i < movies_.size(); ++i) {
+        if (!movies_[i].loaded) continue;
+        const auto handle = world_.layers[movieLayers[i]];
+        const auto ticks = position.movies[i];
+        if (ticks == MediaPosition::inactive) {
+            backend_.pauseMovie(handle);
+        } else {
+            backend_.seekMovie(handle, ms(ticks));
+            backend_.playMovie(handle, 1);
         }
     }
 }
@@ -96,45 +94,10 @@ std::uint32_t GameHost::platform_random(U maximum) {
     return limit ? platform_seed % limit : 0;
 }
 
-int GameHost::delete_graph(U graph, U) {
-    for (unsigned i = 0; i < movies_.size(); ++i)
-        if (world_.resources.handles[MediaPosition::slots[i]] == graph) movies_[i] = {};
-    backend_.releaseGraph(graph);
-    return 0;
-}
-
-int GameHost::movie_seek(U handle, U position) {
-    for (unsigned i = 0; i < movies_.size(); ++i) {
-        if (world_.resources.handles[MediaPosition::slots[i]] != handle) continue;
-        movies_[i].origin = world_.replay.cursor - U(std::uint64_t(position) * 60 / 1000);
-        break;
-    }
-    if (!silent) backend_.seekMovie(handle, position);
-    return 0;
-}
-int GameHost::movie_play(U handle, U mode, U) {
-    for (unsigned i = 0; i < movies_.size(); ++i) {
-        if (world_.resources.handles[MediaPosition::slots[i]] != handle) continue;
-        movies_[i].playing = true;
-        break;
-    }
-    if (!silent) backend_.playMovie(handle, mode);
-    return 0;
-}
-int GameHost::movie_pause(U handle, U) {
-    for (unsigned i = 0; i < movies_.size(); ++i) {
-        if (world_.resources.handles[MediaPosition::slots[i]] != handle) continue;
-        movies_[i].playing = false;
-        break;
-    }
-    if (!silent) backend_.pauseMovie(handle);
-    return 0;
-}
-int GameHost::set_viewport_matrix(const std::array<U, 16>& matrix) {
+void GameHost::setViewport(const std::array<U, 16>& matrix) {
     float values[16];
     std::memcpy(values, matrix.data(), sizeof(values));
     render_queue.set_viewport(values);
-    return 0;
 }
 
 int GameHost::play_sound(U handle, U type, U restart) {

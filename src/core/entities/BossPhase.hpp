@@ -10,7 +10,7 @@ namespace kaikeidou {
 inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerState& player, ItemPool& items,
                                EffectPool& effects, EffectShake& shake, ProjectilePools& projectiles,
                                StageState& stage, BossPhaseContext& context, Random& random, RandomPrecision precision, BattleActions& actions) {
-    if (stage.boss_state == 2) actions.output.controlMovies(0);
+    if (stage.boss_state == 2) actions.output.controlMovies(false);
     ++stage.subphase;
     stage.frame = 0;
     enemies.enemies[context.boss_index].behavior = 0;

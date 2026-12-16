@@ -71,7 +71,7 @@ void GameSession::run_ending() {
             const auto y =
                 m.store(m.add(m.mul(m.integer(state.frame), m.load(0x3fb999999999999aull)), m.load(0x405f000000000000ull)));
             q.draw_rota_graph_f(320, static_cast<float>(crt_sse2::real(y)) + 16.0f, 1.0, 0,
-                                world_.assets.creditsBackground, 1, 0);
+                                world_.assets.backdrop(Scenery::Credits), 1, 0);
             whiteScreen(q, 64);
             for (unsigned i = 0; i < starts.size(); ++i) {
                 const auto elapsed = state.frame - starts[i];

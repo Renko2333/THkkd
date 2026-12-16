@@ -6,7 +6,6 @@
 #include "game/input/DirectMovement.hpp"
 #include "GameState.hpp"
 #include "simulation/math/Trigonometry.hpp"
-#include "core/stages/StageBackgroundServices.hpp"
 #include "presentation/audio/MusicController.hpp"
 #include "game/input/DirectInput.hpp"
 #include "presentation/render/RenderQueue.hpp"
@@ -16,7 +15,7 @@
 
 namespace kaikeidou {
 
-class GameHost final : public BattleEvents, public StageBackgroundServices, public MusicPresentationServices {
+class GameHost final : public BattleEvents, public MusicPresentationServices {
     using U = std::uint32_t;
     GameState& world_;
     const std::vector<std::uint8_t>& samples_;
@@ -24,9 +23,9 @@ class GameHost final : public BattleEvents, public StageBackgroundServices, publ
     IPlatformBackend& backend_;
     struct VideoClock {
         U origin = 0;
-        bool playing = false;
+        bool playing = false, loaded = false;
     };
-    std::array<VideoClock, MediaPosition::slots.size()> movies_{};
+    std::array<VideoClock, movieLayers.size()> movies_{};
     U music_start_ = 0;
     MotionTracker motion_{};
 
@@ -47,7 +46,10 @@ public:
     void reset_music_clock() { music_start_ = world_.replay.cursor; }
     std::vector<std::uint8_t> trainingData() { return backend_.trainingData(); }
     void reset_media() {
-        movies_ = {};
+        for (auto& movie : movies_) {
+            movie.origin = 0;
+            movie.playing = false;
+        }
         reset_music_clock();
     }
     static constexpr U initial_seed = 0x6d2b79f5u;
@@ -68,13 +70,17 @@ public:
         return (world_.input.recorded >> bit) & 1u;
     }
     U text_width(U font, std::string_view text) { return backend_.textWidth(font, text); }
-    U platform_random(U maximum) override;
-    U load_graph(std::string_view path, U) override { return backend_.loadGraph(path); }
-    int delete_graph(U graph, U) override;
-    int movie_seek(U handle, U position) override;
-    int movie_play(U handle, U mode, U flag) override;
-    int movie_pause(U handle, U) override;
-    int set_viewport_matrix(const std::array<U, 16>& matrix) override;
+    U platform_random(U maximum);
+    void resetScenery();
+    void enterTitle() { resetScenery(); }
+    void bindLayer(unsigned index, Scenery image);
+    U meshImage(Scenery image) const { return world_.assets.backdrop(image); }
+    void openMovie(MovieSlot slot, VideoClip clip);
+    void closeMovie(MovieSlot slot) override;
+    void playMovie(MovieSlot slot, bool restart) override;
+    void pauseMovie(MovieSlot slot) override;
+    void restoreScenery();
+    void setViewport(const std::array<U, 16>& matrix) override;
     int set_create_sound_data_type(U) override { return 0; }
     int load_sound(std::string_view path, U, U) override { return static_cast<int>(backend_.loadSound(path)); }
     int delete_sound(U handle, U) override {
@@ -108,12 +114,11 @@ public:
     }
     void advanceMusic() override;
     void startTitle() override { world_.title.start(); }
-    StageBackgroundServices& background() override;
     void playMusic(U track, U mode) override { play_track(track, mode); }
     void stopMusic() override { stop_sound(world_.music.audio_handle); }
     void pauseBackground() override;
-    void controlMovies(U mode) override;
-    void changeStage(U stage) override;
+    void controlMovies(bool restart) override;
+    void changeStage() override;
     void announceSpell(SpellCard) override { pauseBackground(); }
     void recordSpell(bool timeout, bool captured) override;
     void stageCleared() override;

@@ -25,7 +25,7 @@ inline void stepStage6(BattleWorld& world, BattleActions& actions) {
     case 3:
         stage6_boss_segment(stage, world.enemies, world.projectiles, world.effects, world.items, player,
                             world.boss_phase, world.boss_allocation, world.protection, world.boss_stage,
-                            world.runtime, world.resources, stage.character, random, battlePrecision, actions);
+                            world.runtime, world.background, stage.character, random, battlePrecision, actions);
         break;
     }
 }

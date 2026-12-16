@@ -14,7 +14,7 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/stages/Stage6BossTimelineEmitter.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
@@ -27,7 +27,7 @@ namespace kaikeidou {
 inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,ItemPool& items,
  const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& protection,
  BossStageContext& context,Stage6RuntimeContext& runtime,
- StageResourceContext& background,const std::uint32_t& character,Random& random,RandomPrecision precision,BattleActions& actions){
+ BackgroundState& background,const std::uint32_t& character,Random& random,RandomPrecision precision,BattleActions& actions){
  using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.boss_index;
  const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return slot==0xffffffffu?context.enemy_prefix:enemies.enemies.at(slot);};const auto enemy=[&]()->Enemy&{return enemy_at(boss);};
  const auto c=[](double value){return crt_sse2::bits(value);};const auto frame=[&](){return signedWord(stage.frame);};

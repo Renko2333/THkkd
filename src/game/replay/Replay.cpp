@@ -17,7 +17,7 @@ using Word = std::uint32_t;
 constexpr char signature[] = "THKKDREP";
 constexpr Word version = 1;
 constexpr Word headerSize = 8 + 18 * 4 + 8;
-constexpr Word recordSize = (6 + MediaPosition::slots.size()) * 4;
+constexpr Word recordSize = (6 + movieLayers.size()) * 4;
 
 constexpr Word replay_checksum(Word accumulator, Word name0, Word name1) {
     return accumulator % 119u + (name0 + name1) % 119u;

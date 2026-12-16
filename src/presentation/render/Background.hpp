@@ -7,7 +7,7 @@ class StageBackground {
     const GameState& world;
     RenderQueue& queue;
     const StageSprites sprites;
-    const StageResourceContext& images;
+    const BackgroundState& images;
     const unsigned stage, part, phase;
     const int frame;
     const int brightness;
@@ -15,10 +15,10 @@ class StageBackground {
 
     double real(unsigned index) const { return crt_sse2::real(images.reals[index]); }
     void tile(unsigned index, int x = 0, int y = 0, bool transparent = false) const {
-        queue.draw_graph(left + x, top + y, images.handles[index], transparent);
+        queue.draw_graph(left + x, top + y, world.layers[index], transparent);
     }
     void sprite(unsigned index, double x, double y, double scale, double angle, bool transparent = false) const {
-        sprites.draw(x, y, scale, angle, images.handles[index], transparent);
+        sprites.draw(x, y, scale, angle, world.layers[index], transparent);
     }
     void restoreBrightness() const { queue.set_bright(brightness, brightness, brightness); }
     void tint(double red, double green, double blue) const {
@@ -240,7 +240,7 @@ class StageBackground {
 
 public:
     StageBackground(const GameState& state, RenderQueue& output)
-        : world(state), queue(output), sprites(output, state.shake), images(state.resources),
+        : world(state), queue(output), sprites(output, state.shake), images(state.background),
           stage(state.stage.index), part(state.stage.part), phase(state.stage.subphase),
           frame(state.stage.frame), brightness(static_cast<std::uint8_t>(state.stage.flash)),
           left(32 + pixel(sprites.horizontal)), top(16 + pixel(sprites.vertical)) {}

@@ -234,18 +234,18 @@ inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case 82:
         case 83:
         case 84:
-            update_stage5_first_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.resources,
+            update_stage5_first_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.background,
                                       random, battlePrecision);
             break;
         case 85:
         case 86:
             update_stage5_midboss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
-                                        world.resources, random, battlePrecision);
+                                        world.background, random, battlePrecision);
             break;
         case 87:
         case 88:
         case 89:
-            update_stage5_third_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.resources,
+            update_stage5_third_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.background,
                                       random, battlePrecision);
             break;
         case 90:

@@ -17,6 +17,7 @@ endif()
 add_library(thkkd_core STATIC
     src/simulation/BattleStep.cpp
     src/game/session/SessionEvents.cpp
+    src/game/session/Scenery.cpp
     src/game/session/GameHost.cpp
     src/resources/GameAssets.cpp
     src/game/session/GameRunner.cpp

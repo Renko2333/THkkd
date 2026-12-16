@@ -1,6 +1,5 @@
 #include "game/input/Bindings.hpp"
 #include "game/session/Runtime.hpp"
-#include "core/shared/BackgroundMoviePause.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -55,7 +54,7 @@ void GameSession::enter_pause(bool finished) {
     life.scene_phase = 0;
     life.scene_selection = playing();
     world_.replay.ended = finished;
-    pause_stage_background(world_.resources, static_cast<StageBackgroundServices&>(host_));
+    host_.pauseBackground();
     host_.music.pause();
     host_.present_gameplay();
 }
@@ -125,7 +124,7 @@ bool GameSession::update_pause() {
     const auto& page = options(life.scene);
     const bool instant = training() && (pausing || state() == SessionState::Defeated);
     if (!pausing && !phase && !instant) {
-        if (!timer) pause_stage_background(w.resources, static_cast<StageBackgroundServices&>(host_));
+        if (!timer) host_.pauseBackground();
         host_.present_gameplay();
         draw_pause();
         if (++timer == 90) {
@@ -163,7 +162,7 @@ bool GameSession::update_pause() {
             w.projectiles.sound_triggers[2] = 1;
         }
         if (pausing && !first && (pressed(7) || (pressed(4) && page.choices[cursor] == Choice::Resume))) {
-            control_stage_movies(0, w.resources, host_);
+            host_.controlMovies(false);
             host_.music.resume();
             life.scene = 0;
         } else if (pressed(4)) {

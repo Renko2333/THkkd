@@ -5,11 +5,11 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
-    StageResourceContext& resources,BattleActions& actions,unsigned precision){
+    BackgroundState& resources,BattleActions& actions,unsigned precision){
     using namespace binary_float;const auto c=[](double a){return crt_sse2::bits(a);};
     const auto n=[&](double a){return binary64(c(a));};
     const auto add=[&](Number a,Number b){return binary_float::add(a,b,precision);};

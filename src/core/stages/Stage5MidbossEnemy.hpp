@@ -1,4 +1,4 @@
-// 原敌85/86，背景坐标使用StageResourceContext的槽5/6，52次固定分配逐次重读原字段。
+// 原敌85/86，背景坐标使用BackgroundState的槽5/6，52次固定分配逐次重读原字段。
 #pragma once
 #include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -10,12 +10,12 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/shared/EffectPool.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_midboss_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,
- StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision){
+ StageState& p,const BackgroundState& background,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};
  if(behavior==85){e.position.x = background.reals[5];e.position.y = background.reals[6];if(e.parameters.counters[0]!=1)return;
   if(!signedRemainder(e.age,120))for(const auto& point:stage5_midboss_dependencies_detail::points){const auto index=allocate_projectile(pool,{1,1,point.color,0,255,1,41});if(index>=0){auto& b=pool.bullets[static_cast<std::size_t>(index)];b.position.x = e.position.x;b.position.y = e.position.y;b.behavior = 71;b.values[0] = point.x;b.values[1] = point.y;}}

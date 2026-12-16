@@ -2,7 +2,6 @@
 #pragma once
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
-#include "core/stages/StageBackgroundServices.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Integer.hpp"
@@ -11,14 +10,14 @@
 #include "core/stages/Stage2BossTarget.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/stages/Stage2BossOpeningMath.hpp"
 namespace kaikeidou {
 inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BossStageContext& context,
-    StageResourceContext& resources,
+    BackgroundState& resources,
     RandomPrecision precision,BattleActions& actions){
     const auto bits=static_cast<unsigned>(precision);
     const auto boss=phase.boss_index;
@@ -39,7 +38,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
     switch(stage.subphase){
     case 0:
         if(stage.frame==1){actions.startDialogue(2);resources.integers[0]=1;resources.integers[1]=255;
-            auto& platform=actions.output.background();platform.movie_seek(resources.handles[3],0);platform.movie_play(resources.handles[3],1,0);}
+            actions.output.playMovie(MovieSlot::OceanA,true);}
         break;
     case 1:
         if(stage.frame==1)actions.beginBossEffect();
@@ -101,7 +100,7 @@ inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
         }
         break;
     case 6:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(3);break;
-    case 7:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage(stage.index);}break;
+    case 7:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
     }
 }
 }

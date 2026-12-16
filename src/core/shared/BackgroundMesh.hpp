@@ -1,7 +1,7 @@
 #pragma once
 #include "simulation/math/Integer.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/Mesh.hpp"
 #include "core/math/BinaryFloat32.hpp"
 #include "core/math/FiniteDivide.hpp"
 namespace kaikeidou {

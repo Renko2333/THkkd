@@ -11,11 +11,11 @@
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/entities/BossStageContext.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage5_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
- BossStageContext& context,StageResourceContext& background,const PlayerState& player,Random& random,RandomPrecision precision,BattleActions& actions){
+ BossStageContext& context,BackgroundState& background,const PlayerState& player,Random& random,RandomPrecision precision,BattleActions& actions){
  (void)random;const PreciseMath m{static_cast<unsigned>(precision)};const auto c=[](double a){return crt_sse2::bits(a);};
  const auto frame=[&](){return signedWord(stage.frame);};const auto pick=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(stage.difficulty,v);};
  auto& bg=background.reals;auto sine=trig::sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));sine=trig::sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));sine=trig::sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));auto cosine=trig::cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.load(bg[4])),m.constant(192.0)));sine=trig::sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.load(bg[4])),m.constant(224.0)));

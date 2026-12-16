@@ -50,8 +50,8 @@ void resetObjects(GameState& world) {
     world.stage.reals.fill(0);
     world.stage.frame = 0;
     world.stage.bossHpMultiplier = 1;
-    world.resources.integers.fill(0);
-    world.resources.reals.fill(0);
+    world.background.integers.fill(0);
+    world.background.reals.fill(0);
     resetBoss(world);
 }
 
@@ -109,12 +109,8 @@ void GameSession::start_stage() {
     life.subphase = 0;
     resetObjects(world_);
     configurePlayer(world_);
-    world_.resources.stage = life.index;
-    world_.resources.character = life.character;
-    world_.resources.part = life.part;
-    change_stage_resources(life.index, world_.resources, world_.meshes, world_.player, world_.random,
-                           RandomPrecision::bits24, host_);
-    control_stage_movies(1, world_.resources, host_);
+    host_.changeStage();
+    host_.controlMovies(true);
     life.flash = 255;
 }
 }

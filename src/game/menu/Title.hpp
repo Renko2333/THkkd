@@ -1,5 +1,4 @@
 #pragma once
-#include "core/stages/StageResourceContext.hpp"
 #include "game/progression/Progress.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -12,28 +11,19 @@ namespace menu_title_return_detail {
 inline std::uint64_t integer_bits(std::uint32_t value) {
     return binary_float::to_binary64(binary_float::integer(value));
 }
-template<class Platform> inline void title_resources(StageResourceContext& context, Platform& api) {
-    for (unsigned i = 0; i < 8; ++i)
-        api.delete_graph(context.handles[i], 0);
-    const auto first = api.load_graph("dat/img/back/back000.jpg", 0);
-    context.handles[0] = first;
-    const auto second = api.load_graph("dat/img/back/back001.png", 0);
-    context.handles[1] = second;
-    const auto third = api.load_graph("dat/img/back/back002.png", 0);
-    context.handles[2] = third;
 }
-}
-template<class Platform> inline void return_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
-                              StageResourceContext& resources, Platform& api,
+template <class Platform>
+inline void return_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title, Platform& api,
                               bool offerSave = false) {
     menu.phase = 0;
     menu.timer = 0;
     const bool offer = offerSave && !title.replay_mode && !title.save_disabled;
     menu.outer_scene = offer ? 16 : 10;
     if (!offer) title.replay_mode = 0;
-    menu_title_return_detail::title_resources(resources, api);
+    api.enterTitle();
 }
-template<class Platform> inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContext& menu,
+template <class Platform>
+inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContext& menu,
                                   MusicPresentationContext& music, const std::uint32_t& game_scene,
                                   const Progress& save, unsigned precision, Platform& api) {
     using namespace menu_title_return_detail;
@@ -101,12 +91,12 @@ template<class Platform> inline void initialize_menu_title(MenuTitleReturnContex
     }
     switch_music(0, 1, music, menu.outer_scene, game_scene, save.options.musicVolume, precision, api);
 }
-template<class Platform> inline void return_and_initialize_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
-                                             StageResourceContext& resources, MusicPresentationContext& music,
-                                             const std::uint32_t& game_scene, const Progress& save,
-                                             unsigned precision, Platform& api,
+template <class Platform>
+inline void return_and_initialize_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
+                                             MusicPresentationContext& music, const std::uint32_t& game_scene,
+                                             const Progress& save, unsigned precision, Platform& api,
                                              bool offerSave = false) {
-    return_menu_title(menu, title, resources, api, offerSave);
+    return_menu_title(menu, title, api, offerSave);
     initialize_menu_title(title, menu, music, game_scene, save, precision, api);
 }
 }

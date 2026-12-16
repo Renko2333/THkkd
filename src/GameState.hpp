@@ -14,6 +14,7 @@ struct ReplayState {
 struct GameState : BattleWorld {
     MusicPresentationContext music;
     GameAssets assets;
+    std::array<std::uint32_t, 7> layers{};
     StageTitle title;
     Progress savedata;
     MenuStartContext menu;

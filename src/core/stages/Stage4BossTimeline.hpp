@@ -12,7 +12,6 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/stages/StageResourceContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/shared/EffectPool.hpp"
@@ -147,7 +146,7 @@ inline void stage4_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
   }
   break;
  case 9:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(8);break;
- case 10:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage(stage.index);}break;
+ case 10:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
  default:break;
  }
 }

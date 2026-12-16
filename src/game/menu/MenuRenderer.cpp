@@ -394,8 +394,8 @@ void MenuController::draw() {
     auto& q = host.render_queue;
     q.begin_frame();
     if (!busy()) {
-        drawTitleBackground(w.scene.title,w.resources,q);
-        drawBubbles(w.scene.title,w.resources,host,q);
+        drawTitleBackground(w.scene.title,w.assets,q);
+        drawBubbles(w.scene.title,w.assets,host,q);
     } else {
         q.draw_box(0,0,640,480,0x07051c);
     }

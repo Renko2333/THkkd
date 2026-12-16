@@ -39,7 +39,7 @@ inline void stepExtra(BattleWorld& world, BattleActions& actions) {
         else
             ex_boss_late_segment(stage, world.enemies, world.projectiles, world.effects, player, world.boss_phase,
                                  world.boss_allocation, world.protection, world.boss_stage, stage.character, random,
-                                 battlePrecision, actions, world.items, world.boss_presentation, world.resources,
+                                 battlePrecision, actions, world.items, world.boss_presentation, world.background,
                                  world.shake, world.runtime, input);
         break;
     }

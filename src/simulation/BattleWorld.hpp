@@ -7,7 +7,8 @@
 #include "core/player/PlayerShotPools.hpp"
 #include "core/player/PlayerLifecycle.hpp"
 #include "simulation/dialogue/State.hpp"
-#include "core/stages/StageResources.hpp"
+#include "simulation/background/State.hpp"
+#include "simulation/background/Mesh.hpp"
 #include "core/stages/Stage6RuntimeContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
@@ -36,7 +37,7 @@ struct BattleWorld {
     BossStageContext boss_stage;
     EnemyDamageContext protection;
     Stage6RuntimeContext runtime;
-    StageResourceContext resources;
+    BackgroundState background;
     BackgroundMeshPool meshes;
     ExtraPoints ex_vectors;
     Random random{0};

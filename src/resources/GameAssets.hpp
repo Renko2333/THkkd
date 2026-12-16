@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/background/Scenery.hpp"
 #include <array>
 #include <cstdint>
 
@@ -10,7 +11,8 @@ struct GameAssets {
     std::array<Handle, 2> spellResult{};
     Handle dialoguePanel{};
     Handle enemyMarker{};
-    Handle creditsBackground{};
+    std::array<Handle, static_cast<unsigned>(Scenery::Count)> scenery{};
+    Handle backdrop(Scenery image) const { return scenery[static_cast<unsigned>(image)]; }
     std::array<Handle, 10> staff{};
     std::array<Handle, 7> stageTitles{};
     std::array<Handle, 6> stageThreeTitle{};

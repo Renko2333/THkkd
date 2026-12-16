@@ -11,7 +11,7 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
@@ -22,7 +22,7 @@
 namespace kaikeidou {
 inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
  const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,
- BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,StageResourceContext& background,Random& random,
+ BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,BackgroundState& background,Random& random,
  RandomPrecision precision,BattleActions& actions){
  using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.boss_index;const auto route=stage.subphase;
  const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -151,7 +151,7 @@ inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
 
 
  case 12:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(11);break;
- case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage(stage.index);}break;
+ case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
  default:break;
  }
 }

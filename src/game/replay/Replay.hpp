@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/background/Video.hpp"
 #include "game/input/DirectInput.hpp"
 #include "game/session/Run.hpp"
 #include <array>
@@ -7,10 +8,9 @@
 
 namespace kaikeidou {
 struct MediaPosition {
-    static constexpr std::array<unsigned,4> slots{0,2,3,4};
     static constexpr std::uint32_t inactive = 0xffffffffu;
     std::uint32_t music = 0;
-    std::array<std::uint32_t,slots.size()> movies{};
+    std::array<std::uint32_t,movieLayers.size()> movies{};
 };
 
 struct GameCheckpoint {

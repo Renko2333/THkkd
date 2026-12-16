@@ -9,10 +9,10 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5FirstEmitter.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 namespace kaikeidou {
 inline void update_stage5_first_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
- StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision){
+ StageState& p,const BackgroundState& background,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto c=[](double a){return crt_sse2::bits(a);};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number n){o = m.store(n);};
  const auto age=[&](){return signedWord(e.age);};const auto pick=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(p.difficulty,v);};const auto real=[&](std::array<std::uint64_t,6> v){return selectRank<std::uint64_t>(p.difficulty,v);};
  const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t config,std::uint32_t delayed){const auto y=e.position.y,x=e.position.x;stage5_first_emit(pool,{{kind,2,color,blend,255,delayed,41},x,y,count,spacing,speed,angle,absolute,config},player,p,random,precision);};

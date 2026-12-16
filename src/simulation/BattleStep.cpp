@@ -25,7 +25,7 @@
 #include "core/player/PlayerBombHit.hpp"
 #include "core/stages/StageClear.hpp"
 #include "core/stages/StageClearPresentation.hpp"
-#include "core/stages/StageBackground.hpp"
+#include "simulation/background/Animation.hpp"
 #include "core/entities/ProjectilePresentation.hpp"
 #include "core/shared/BackgroundMeshPresentation.hpp"
 #include "simulation/dialogue/Dialogue.hpp"
@@ -132,8 +132,7 @@ inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchle
 
 inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgrounds) {
     auto& stage = world.stage;
-    update_stage_background(world.resources, stage, stage.frame, world.player, world.random, battlePrecision,
-                            actions.output.background());
+    advanceScenery(world.background, stage, world.player, world.random, battlePrecision, actions.output);
     if (background_mesh_presentation_enabled(backgrounds, stage.index, stage.part, stage.subphase,
                                              stage.boss_state))
         advanceBackgroundMeshes(world.meshes, stage.scene, battleBits);

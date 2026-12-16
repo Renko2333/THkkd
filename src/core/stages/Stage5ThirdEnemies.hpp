@@ -9,10 +9,10 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage5ThirdEmitter.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 namespace kaikeidou {
 inline void update_stage5_third_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
-    StageState& p,const StageResourceContext& background,Random& random,RandomPrecision precision){
+    StageState& p,const BackgroundState& background,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
     const auto q=[&](std::uint64_t at){return m.load(at);};const auto put=[&](std::uint64_t& at,binary_float::Number value){at = m.store(value);};
     const auto age=[&](){return signedWord(e.age);};

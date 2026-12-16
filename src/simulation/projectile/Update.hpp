@@ -131,12 +131,12 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 68:
         case 69:
         case 70:
-            update_stage5_first_projectile(behavior, world.projectiles, index, world.resources, stage.frame,
+            update_stage5_first_projectile(behavior, world.projectiles, index, world.background, stage.frame,
                                            battlePrecision);
             break;
         case 71:
         case 72:
-            update_stage5_midboss_projectile(world.projectiles, index, behavior, player, stage, world.resources,
+            update_stage5_midboss_projectile(world.projectiles, index, behavior, player, stage, world.background,
                                              random, battlePrecision);
             break;
         case 73:

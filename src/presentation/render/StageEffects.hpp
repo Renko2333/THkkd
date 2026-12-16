@@ -19,7 +19,7 @@ inline void drawRearEffects(const GameState& world, RenderQueue& queue) {
         if (bubble.active != 1) continue;
         queue.set_blend(2, 255);
         sprites.draw(crt_sse2::real(bubble.position.x), crt_sse2::real(bubble.position.y),
-                     static_cast<float>(crt_sse2::real(bubble.radius) * 0.0196), 1.0, world.resources.handles[1],
+                     static_cast<float>(crt_sse2::real(bubble.radius) * 0.0196), 1.0, world.layers[1],
                      0);
     }
     queue.set_blend(0, 255);
@@ -62,7 +62,7 @@ inline void drawFrontEffects(const GameState& world, RenderQueue& queue) {
         queue.set_bright(channel(bubble.color[0]), channel(bubble.color[1]), channel(bubble.color[2]));
         sprites.draw(crt_sse2::real(bubble.position.x), crt_sse2::real(bubble.position.y),
                      static_cast<float>(crt_sse2::real(bubble.radius) * 0.01),
-                     static_cast<int>(world.stage.frame), world.resources.handles[2]);
+                     static_cast<int>(world.stage.frame), world.layers[2]);
     }
     queue.set_bright(254, 254, 254);
 }

@@ -1,10 +1,10 @@
 #pragma once
+#include "simulation/background/Video.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include <cstdint>
 
 namespace kaikeidou {
 struct BattleWorld;
-struct StageBackgroundServices;
 
 struct BattleEvents {
     using U = std::uint32_t;
@@ -13,12 +13,15 @@ struct BattleEvents {
     virtual void present() = 0;
     virtual void advanceMusic() = 0;
     virtual void startTitle() = 0;
-    virtual StageBackgroundServices& background() = 0;
+    virtual void playMovie(MovieSlot slot, bool restart) = 0;
+    virtual void pauseMovie(MovieSlot slot) = 0;
+    virtual void closeMovie(MovieSlot slot) = 0;
+    virtual void setViewport(const std::array<U, 16>& matrix) = 0;
     virtual void playMusic(U track, U mode) = 0;
     virtual void stopMusic() = 0;
     virtual void pauseBackground() = 0;
-    virtual void controlMovies(U mode) = 0;
-    virtual void changeStage(U stage) = 0;
+    virtual void controlMovies(bool restart) = 0;
+    virtual void changeStage() = 0;
     virtual void announceSpell(SpellCard spell) = 0;
     virtual void recordSpell(bool timeout, bool captured) = 0;
     virtual void stageCleared() = 0;

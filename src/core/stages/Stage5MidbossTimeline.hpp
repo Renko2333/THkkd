@@ -12,13 +12,13 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
-#include "core/stages/StageResourceContext.hpp"
+#include "simulation/background/State.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
- BossPresentationContext& presentation,StageResourceContext& background,
+ BossPresentationContext& presentation,BackgroundState& background,
  BattleActions& actions,unsigned precision){
  const PreciseMath m{precision};
  {

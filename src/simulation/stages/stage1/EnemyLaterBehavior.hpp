@@ -13,7 +13,7 @@ namespace kaikeidou {
 struct EnemyLaterDivisionByZero : std::domain_error {
     EnemyLaterDivisionByZero() : std::domain_error("Enemy 21 firing period is zero") {}
 };
-inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectilePools& projectiles,
+inline void update_later_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectilePools& projectiles,
     std::uint64_t player_x, std::uint64_t player_y, StageState& parameters,
     Random& random, RandomPrecision precision) {
     using namespace binary_float;
@@ -26,14 +26,14 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
         std::uint32_t configuration, std::uint32_t delayed) {
         ProjectileEmission e;
         e.allocation.kind = kind; e.allocation.group = 0; e.allocation.color = color;
-        e.allocation.blend = behavior == 21 ? 0 : 2; e.allocation.opacity = opacity;
+        e.allocation.blend = behavior == EnemyBehavior::StationaryGuard ? 0 : 2; e.allocation.opacity = opacity;
         e.allocation.delayed = delayed; e.allocation.sound = 41;
         e.x = enemy.position.x; e.y = enemy.position.y; e.count = count;
         e.spacing = fp::bits(spacing); e.speed = fp::bits(speed); e.angle = angle;
         e.absolute = absolute; e.configuration = configuration;
         emit_projectiles(projectiles, e, player_x, player_y, parameters, random, precision);
     };
-    if (behavior == 21) {
+    if (behavior == EnemyBehavior::StationaryGuard) {
         if (age <= 30 || age >= 900) {
             enemy.position.y = easeToward(enemy.position.y, fp::bits(age <= 30 ? 120. : -40.), fp::bits(20.), working);
             if (age >= 900 && fp::real(enemy.position.y) < -30.) enemy.active = 0;
@@ -48,14 +48,14 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
         }
         return;
     }
-    if (behavior < 18 || behavior > 20) THKKD_THROW((std::out_of_range("Enemy behavior outside 18..21")));
+    if (behavior < EnemyBehavior::CrossingFormation || behavior > EnemyBehavior::DepartingFormation) THKKD_THROW((std::out_of_range("Enemy behavior outside 18..21")));
     enemy.position.x = to_binary64(add(binary64(enemy.position.x), binary64(enemy.velocity.x), working));
-    if (age < (behavior == 18 ? 8 : 20)) return;
+    if (age < (behavior == EnemyBehavior::CrossingFormation ? 8 : 20)) return;
     const auto opacity = [&](std::uint32_t i) {
         auto value = subtract(integer(255), divide(integer(i * 255u), integer(7), working));
         return truncate(rounded(value, 0, 53));
     };
-    if (behavior == 18 && age == 8 && enemy.parameters.counters[0] != 0) {
+    if (behavior == EnemyBehavior::CrossingFormation && age == 8 && enemy.parameters.counters[0] != 0) {
         constexpr std::array<double, 6> speed{{1.3, 1.6, 2.7, 3.2, 0., 0.}};
         parameters.reals[0] = to_binary64(multiply(subtract(random.real_number(fp::bits(100.), precision), integer(50)), binary64(fp::bits(.001)), working));
         for (std::uint32_t i = 0; i < 8; ++i) {
@@ -63,7 +63,7 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
             emit(10, enemy.kind == 1 ? std::array<std::uint32_t, 3>{{0, 0, 255}} : std::array<std::uint32_t, 3>{{0, 255, 0}},
                 opacity(i), 1, 0., speed[difficulty], fp::bits(angle::halfPi), 1, 15, 0);
         }
-    } else if (behavior == 19 && enemy.parameters.counters[1] == 0 && fp::real(enemy.position.x) >= 192.) {
+    } else if (behavior == EnemyBehavior::CenterVolley && enemy.parameters.counters[1] == 0 && fp::real(enemy.position.x) >= 192.) {
         enemy.parameters.counters[1] = 1;
         constexpr std::array<double, 6> speed{{1.5, 1.9, 4., 5., 0., 0.}}, spacing{{.25, .2, .14, .1, 0., 0.}};
         constexpr std::array<std::uint32_t, 6> counts{{1, 1, 5, 7, 0, 0}};
@@ -72,7 +72,7 @@ inline void update_later_enemy(std::uint32_t behavior, Enemy& enemy, ProjectileP
             parameters.integers[0] = 0u - i;
             emit(10, {{255, 0, 0}}, opacity(i), counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0, 15, 0);
         }
-    } else if (behavior == 20 && age == 30 && ((parameters.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(parameters.difficulty) + 1) || parameters.difficulty == 3)) {
+    } else if (behavior == EnemyBehavior::DepartingFormation && age == 30 && ((parameters.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(parameters.difficulty) + 1) || parameters.difficulty == 3)) {
         constexpr std::array<double, 6> speed{{1.5, 1.9, 3., 3.8, 0., 0.}};
         constexpr std::array<std::uint32_t, 6> counts{{4, 8, 18, 28, 0, 0}};
         parameters.reals[0] = random.integer_bits(1, precision, true) == 0 ? fp::bits(angle::pi) : 0;

@@ -15,7 +15,7 @@
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 namespace kaikeidou {
-inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, ProjectilePools& projectiles,
+inline void update_stage2_boss_enemy(EnemyBehavior behavior, Enemy& enemy, ProjectilePools& projectiles,
                                      EffectPool& effects, std::uint64_t player_x, std::uint64_t player_y,
                                      StageState& parameters, Random& random, RandomPrecision precision,
                                      const Stage2BossTarget& destination) {
@@ -43,7 +43,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
                                                                      {{0, 255, 128}},
                                                                      {{0, 255, 255}},
                                                                      {{0, 128, 255}}}};
-    if (behavior == 37) {
+    if (behavior == EnemyBehavior::Ammonite) {
         if (enemy.parameters.counters[0] == 0) {
             enemy.position.x = easeToward(enemy.position.x, enemy.parameters.values[0], fp::bits(20.0), bits);
             enemy.position.y = easeToward(enemy.position.y, enemy.parameters.values[1], fp::bits(20.0), bits);
@@ -129,7 +129,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
         }
         return;
     }
-    if (behavior == 38) {
+    if (behavior == EnemyBehavior::WhirlpoolOrbit) {
         w(enemy.position.x, add(multiply(trig::cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
         w(enemy.parameters.values[0], add(r(enemy.parameters.values[0]), c(0.017), bits));
         if (signedRemainder(enemy.age, parameters.integers[1]) == 0) {
@@ -174,10 +174,10 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
         const auto color = packedColor(red, green, blue);
         allocate_effect(effects, projectiles.sounds, {12, color, x, y});
     };
-    if (behavior == 39) {
+    if (behavior == EnemyBehavior::BubbleRing) {
         if (enemy.parameters.counters[0] == 0) {
-            enemy.position.x = easeToward(enemy.position.x, destination.x.read(), fp::bits(20.0), bits);
-            enemy.position.y = easeToward(enemy.position.y, destination.y.read(), fp::bits(20.0), bits);
+            enemy.position.x = easeToward(enemy.position.x, destination.x(), fp::bits(20.0), bits);
+            enemy.position.y = easeToward(enemy.position.y, destination.y(), fp::bits(20.0), bits);
             if (enemy.age == 20)
                 effect(0, 255, 255);
             else if (enemy.age == 59) {
@@ -245,16 +245,16 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
             enemy.age = 0xffffffffu;
             w(enemy.parameters.values[0],
               multiply(random.real_number(fp::bits(6283.0), precision), c(0.001), bits));
-            destination.x.set(to_binary64(integer(fp::real(destination.x.read()) < 192. ? 242 : 142)));
-            destination.x.set(
+            destination.setX(to_binary64(integer(fp::real(destination.x()) < 192. ? 242 : 142)));
+            destination.setX(
                 to_binary64(add(add(random.real_number(fp::bits(20.0), precision), c(-10.0), bits),
-                                binary64(destination.x.read()), bits)));
-            destination.y.set(
+                                binary64(destination.x()), bits)));
+            destination.setY(
                 to_binary64(add(random.real_number(fp::bits(40.0), precision), c(120.0), bits)));
         }
         return;
     }
-    if (behavior == 40) {
+    if (behavior == EnemyBehavior::BubbleRingHard) {
         if (enemy.parameters.counters[0] == 0) {
             enemy.position.x = easeToward(enemy.position.x, fp::bits(192.0), fp::bits(20.0), bits);
             enemy.position.y = easeToward(enemy.position.y, fp::bits(35.0), fp::bits(20.0), bits);
@@ -313,7 +313,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
         emit({4, 2, {{0, 255, 255}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(1.1), firing, 1, 0);
         return;
     }
-    if (behavior == 41) {
+    if (behavior == EnemyBehavior::BubbleRingLunatic) {
         if (enemy.parameters.counters[0] == 0) {
             enemy.position.x = easeToward(enemy.position.x, fp::bits(192.0), fp::bits(20.0), bits);
             enemy.position.y = easeToward(enemy.position.y, fp::bits(428.0), fp::bits(20.0), bits);
@@ -353,7 +353,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
             subtract(c(456.0), multiply(random.real_number(fp::bits(240.0), precision), c(0.1), bits), bits));
         return;
     }
-    if (behavior == 42) {
+    if (behavior == EnemyBehavior::NarutoWhirlpool) {
         if (enemy.age == 40) {
             const auto angle =
                 to_binary64(multiply(random.real_number(fp::bits(314.0), precision), c(0.01), bits));
@@ -383,7 +383,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
         parameters.reals[0] = to_binary64(add(binary64(parameters.reals[0]), c(0.0001), bits));
         return;
     }
-    if (behavior != 36) THKKD_THROW((std::out_of_range("Stage2 boss enemy not implemented")));
+    if (behavior != EnemyBehavior::SecondBossEntrance) THKKD_THROW((std::out_of_range("Stage2 boss enemy not implemented")));
     enemy.position.x =
         to_binary64(add(multiply(trig::cosine(enemy.parameters.values[0]), c(50.0), bits), c(192.0), bits));
     enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]), c(0.017), bits));

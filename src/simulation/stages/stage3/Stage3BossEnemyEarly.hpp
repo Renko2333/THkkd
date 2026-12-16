@@ -11,7 +11,7 @@
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
+inline void update_stage3_boss_enemy_early(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& pools,
  std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
  using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(fp::bits(a));};const auto q=[&](std::uint64_t o){return binary64(o);};
@@ -26,18 +26,18 @@ inline void update_stage3_boss_enemy_early(std::uint32_t behavior,Enemy& enemy,P
  };
  const auto spawn=[&](){return allocate_projectile(pools,{2,1,{{64,64,64}},2,255,1,41});};
  const auto velocity=[&](Projectile& b,std::uint64_t angle){b.velocity.x = to_binary64(multiply(trig::cosine(angle),c(2.5),bits));b.velocity.y = to_binary64(multiply(trig::sine(angle),c(2.5),bits));b.values[0] = 0;b.values[1] = enemy.parameters.values[2];b.values[2] = angle;b.clearProtected = 1;};
- if(behavior==55){move();return;}
- if(behavior<56||behavior>58)THKKD_THROW((std::out_of_range("Stage3 early boss enemy outside 55..58")));
- if(behavior==58&&enemy.age==10)pose();
+ if(behavior == EnemyBehavior::SwallowEntrance){move();return;}
+ if(behavior < EnemyBehavior::SwallowFirstNonspell||behavior > EnemyBehavior::SwallowThirdNonspell)THKKD_THROW((std::out_of_range("Stage3 early boss enemy outside 55..58")));
+ if(behavior == EnemyBehavior::SwallowThirdNonspell&&enemy.age==10)pose();
  if(signedWord(enemy.age)<=39)move();
- if(behavior==56){
+ if(behavior == EnemyBehavior::SwallowFirstNonspell){
   if(enemy.age==26)pose();
   if(enemy.age==56){
    const auto dx=to_binary64(subtract(binary64(player_x),q(enemy.position.x),bits)),dy=to_binary64(subtract(binary64(player_y),q(enemy.position.y),bits));auto angle=to_binary64(trig::atan2(dy,dx));
    for(unsigned i=0;i<=3;++i){const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 42;b.position.x = enemy.position.x;b.position.y = enemy.position.y;velocity(b,angle);}angle=to_binary64(add(binary64(angle),c(angle::halfPi),bits));}
   }else if(enemy.age==enemy.parameters.counters[0])reset();return;
  }
- if(behavior==57){
+ if(behavior == EnemyBehavior::SwallowSecondNonspell){
   const auto rem=signedRemainder(parameters.frame,60);
   if(rem==0||rem==30){
    const auto slot=spawn();if(slot!=-1){auto& b=pools.bullets[slot];b.behavior = 43;

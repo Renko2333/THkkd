@@ -18,7 +18,10 @@ struct Waves final : StageScript {
             actions.output.playMusic(5);
         else if (stage.frame == 20) {
             for (std::uint32_t i = 0; i <= 9; ++i)
-                if (auto* e = world.enemies.spawn(i <= 1 ? 2u : i <= 3 ? 1u : 0u, 80, 1, 43)) {
+                if (auto* e = world.enemies.spawn(i <= 1   ? 2u
+                                                  : i <= 3 ? 1u
+                                                           : 0u,
+                                                  80, 1, EnemyBehavior::ThirdStageVolley)) {
                     e->position.x = fp::bits(192.0);
                     e->position.y = fp::bits(-20.0);
                     const auto half = binary_float::integer(i / 2), twice = math.add(half, half);
@@ -31,7 +34,10 @@ struct Waves final : StageScript {
         else if (stage.frame == 400 || stage.frame == 520) {
             const bool right = stage.frame == 520;
             for (std::uint32_t i = 0; i <= 9; ++i)
-                if (auto* e = world.enemies.spawn(i <= 1 ? 2u : i <= 3 ? 1u : 0u, 80, 1, 44)) {
+                if (auto* e = world.enemies.spawn(i <= 1   ? 2u
+                                                  : i <= 3 ? 1u
+                                                           : 0u,
+                                                  80, 1, EnemyBehavior::ColorVolley)) {
                     e->position.x = fp::bits(right ? 352.0 : 32.0);
                     e->position.y = fp::bits(-20.0);
                     e->parameters.values[0] = math.store(math.integer(right ? 0u - (9u - i) * 2u : (9u - i) * 2u));
@@ -62,10 +68,10 @@ struct Waves final : StageScript {
                 e.position.y =
                     math.store(math.add(math.mul(sine, math.constant(100.0)), binary64(e.parameters.values[1])));
                 e.parameters.counters[0] = period;
-                e.behavior = 45;
+                e.behavior = EnemyBehavior::CircularFormation;
             }
         } else if (stage.frame == 900) {
-            if (auto* e = world.enemies.spawn(5, 2800, 1, 46)) {
+            if (auto* e = world.enemies.spawn(5, 2800, 1, EnemyBehavior::ThirdStageGuard)) {
                 e->position.x = fp::bits(192.0);
                 e->position.y = fp::bits(-20.0);
                 e->velocity.y = fp::bits(12.0);
@@ -86,7 +92,7 @@ struct Waves final : StageScript {
                     stage.integers[1] = 200;
                     stage.integers[2] = 0;
                 }
-                if (auto* e = world.enemies.spawn(0, 60, 1, 47)) {
+                if (auto* e = world.enemies.spawn(0, 60, 1, EnemyBehavior::RisingWave)) {
                     e->position.x = math.store(math.integer(stage.integers[2] * 300u + 42u));
                     e->position.y = fp::bits(468.0);
                     e->velocity.x = math.store(math.integer(2u - stage.integers[2] * 4u));
@@ -104,7 +110,7 @@ struct Waves final : StageScript {
                     e->maxHp = signedWord(stage.integers[2]) < 3 ? 150u : 300u;
                     e->hp = e->maxHp;
                     e->drops = signedWord(stage.integers[2]) < 3 ? 2u : 1u;
-                    e->behavior = 48;
+                    e->behavior = EnemyBehavior::DriftingWave;
                     e->position.x = fp::bits(384.0);
                     e->position.y = fp::bits(-20.0);
                     e->velocity.x = math.store(math.sub(
@@ -134,7 +140,7 @@ struct Waves final : StageScript {
                         e->parameters.counters[4] = color[1];
                         e->parameters.counters[5] = color[2];
                     }
-                    e->behavior = 49;
+                    e->behavior = EnemyBehavior::GroupDescent;
                     e->position.x = fp::bits(192.0);
                     e->position.y =
                         i ? math.store(math.sub(math.constant(-35.0), binary_float::integer((i + 1) / 2)))
@@ -159,7 +165,7 @@ struct Waves final : StageScript {
                     e->parameters.values[1] = e->parameters.values[0];
                 }
         } else if (stage.frame == 3000) {
-            if (auto* e = world.enemies.spawn(5, 11000, 1, 50)) {
+            if (auto* e = world.enemies.spawn(5, 11000, 1, EnemyBehavior::ThirdStageSentinel)) {
                 e->position.x = fp::bits(232.0);
                 e->position.y = fp::bits(-30.0);
                 e->parameters.counters[0] = pick({{11, 9, 7, 5, 0, 0}});
@@ -193,7 +199,7 @@ struct Waves final : StageScript {
         case Stage3Midboss::Entrance:
             if (stage.frame == 1) {
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(2));
-                enemy().behavior = 14;
+                enemy().behavior = EnemyBehavior::ApproachCenter;
                 enemy().position.x = fp::bits(414.0);
                 enemy().position.y = fp::bits(83.0);
                 enemy().parameters.values[0] = fp::bits(192.0);
@@ -212,7 +218,7 @@ struct Waves final : StageScript {
         case Stage3Midboss::Nonspell:
             if (stage.frame == 1) {
                 actions.beginAttack(30, stage.bossHpMultiplier * 13000u);
-                enemy().behavior = 51;
+                enemy().behavior = EnemyBehavior::LadleRings;
                 enemy().parameters.counters[0] = 0;
                 stage.integers[0] = pick({{3, 4, 5, 6, 0, 0}});
                 stage.integers[1] = pick({{3, 3, 4, 5, 0, 0}});
@@ -221,7 +227,7 @@ struct Waves final : StageScript {
             break;
         case Stage3Midboss::BottomlessLadle:
             if (stage.frame == 1) {
-                enemy().behavior = 14;
+                enemy().behavior = EnemyBehavior::ApproachCenter;
                 enemy().parameters.counters[0] = 1;
                 enemy().parameters.values[0] = integer(enemy().parameters.counters[0] * 120u + 192u);
                 enemy().parameters.values[1] = fp::bits(120.0);
@@ -231,7 +237,7 @@ struct Waves final : StageScript {
                 actions.beginAttack(40, 11000, spells::BottomlessLadle(stage.difficulty));
                 enemy().position.x = integer(enemy().parameters.counters[0] * 120u + 192u);
                 enemy().position.y = fp::bits(120.0);
-                enemy().behavior = 52;
+                enemy().behavior = EnemyBehavior::BottomlessLadle;
                 enemy().parameters.counters[1] = pick({{230, 220, 210, 210, 0, 0}});
             }
             break;
@@ -251,7 +257,7 @@ struct Waves final : StageScript {
 
         if (signedFrame() >= 60 && signedFrame() <= 250) {
             if (signedFrame() % 30 == 0)
-                if (auto* e = world.enemies.spawn(1, 80, 2, 53)) {
+                if (auto* e = world.enemies.spawn(1, 80, 2, EnemyBehavior::PausedFan)) {
                     const auto cosine =
                         trig::cosine(math.store(math.mul(math.integer(stage.frame), math.constant(1.2))));
                     e->position.x =
@@ -263,7 +269,7 @@ struct Waves final : StageScript {
         } else if (signedFrame() >= 400 && signedFrame() <= 700) {
             if (stage.frame == 400) stage.integers[2] = 1;
             if (signedFrame() % 12 == 0) {
-                if (auto* e = world.enemies.spawn(stage.integers[2], 120, 1, 54)) {
+                if (auto* e = world.enemies.spawn(stage.integers[2], 120, 1, EnemyBehavior::PausedStream)) {
                     const auto angle = [&]() {
                         return math.store(math.mul(world.random.real_number(fp::bits(6283.0), battlePrecision),
                                                    math.constant(0.001)));
@@ -287,8 +293,9 @@ struct Waves final : StageScript {
             const std::uint32_t count = first ? 16u : 18u;
             const auto period = first ? pick({{52, 39, 30, 25, 0, 0}}) : pick({{64, 47, 36, 25, 0, 0}});
             for (std::uint32_t i = 0; i < count; ++i)
-                if (auto* e = world.enemies.spawn(first ? (i % 4 ? 3u : 4u) : (i % 3 ? 1u : 0u),
-                                                  first ? 500u : 130u, first ? 1u : 2u, 45)) {
+                if (auto* e =
+                        world.enemies.spawn(first ? (i % 4 ? 3u : 4u) : (i % 3 ? 1u : 0u), first ? 500u : 130u,
+                                            first ? 1u : 2u, EnemyBehavior::CircularFormation)) {
                     e->parameters.values[0] = fp::bits(-256.0);
                     e->parameters.values[1] = fp::bits(128.0);
                     e->parameters.values[2] = math.store(divide(

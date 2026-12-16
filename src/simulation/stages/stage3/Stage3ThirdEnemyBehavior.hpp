@@ -8,14 +8,14 @@
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pool,
+inline void update_stage3_third_enemy(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& pool,
     std::uint64_t player_x,std::uint64_t player_y,StageState& p,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const auto c=[](double a){return binary64(fp::bits(a));};
     const auto pick=[&](std::array<std::uint64_t,6> values){return selectRank<std::uint64_t>(p.difficulty,values);};
     const auto count=[&](std::array<std::uint32_t,6> values){return selectRank<std::uint32_t>(p.difficulty,values);};
     const auto age=[&](){return signedWord(enemy.age);};
     const auto cull=[&](){const auto x=fp::real(enemy.position.x);if(x< -20.||x>404.)enemy.active = 0;};
-    if(behavior==53){
+    if(behavior == EnemyBehavior::PausedFan){
         if(age()>=20&&age()<=100){
             if(!signedRemainder(enemy.age,count({{50,30,22,14,0,0}}))){
                 const auto speed=pick({{fp::bits(1.3),fp::bits(1.8),fp::bits(2.0),fp::bits(2.3),0,0}});
@@ -30,7 +30,7 @@ inline void update_stage3_third_enemy(std::uint32_t behavior,Enemy& enemy,Projec
         }
         return;
     }
-    if(behavior!=54)THKKD_THROW((std::out_of_range("Stage3 third enemy outside 53..54")));
+    if(behavior != EnemyBehavior::PausedStream)THKKD_THROW((std::out_of_range("Stage3 third enemy outside 53..54")));
     if(age()<=50){enemy.position.y = to_binary64(add(binary64(enemy.position.y),binary64(enemy.parameters.values[0]),bits));return;}
     if(age()>90){enemy.position.x = to_binary64(add(binary64(enemy.position.x),binary64(enemy.parameters.values[1]),bits));cull();return;}
     const auto angle=fp::bits(fp::real(enemy.position.y)>fp::real(player_y)?-angle::halfPi:angle::halfPi);

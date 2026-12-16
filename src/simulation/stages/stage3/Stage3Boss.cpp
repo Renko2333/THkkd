@@ -21,7 +21,7 @@ struct Boss final : BossScript {
     }
 
     void move(double target_y, double divisor) {
-        enemy().behavior = 55;
+        enemy().behavior = EnemyBehavior::SwallowEntrance;
         enemy().parameters.values[0] = math.store(
             math.div(math.sub(math.constant(192.0), math.load(enemy().position.x)), math.constant(divisor)));
         enemy().parameters.values[1] = math.store(
@@ -35,7 +35,7 @@ struct Boss final : BossScript {
     void entrance() {
         if (stage.frame == 1) {
             boss = static_cast<std::uint32_t>(actions.spawnBoss(3));
-            enemy().behavior = 55;
+            enemy().behavior = EnemyBehavior::SwallowEntrance;
             enemy().position.x = fp::bits(414.0);
             enemy().position.y = fp::bits(90.0);
             enemy().parameters.values[0] = fp::bits(-2.775);
@@ -43,7 +43,7 @@ struct Boss final : BossScript {
         } else if (stage.frame == 40)
             actions.beginBossEffect();
         else if (stage.frame == 80)
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
         else if (stage.frame == 130) {
             stage.enter(Stage3Attack::FirstNonspell);
         }
@@ -52,7 +52,7 @@ struct Boss final : BossScript {
     void firstNonspell() {
         if (stage.frame == 10) {
             actions.beginAttack(30, stage.bossHpMultiplier * 12000u);
-            enemy().behavior = 56;
+            enemy().behavior = EnemyBehavior::SwallowFirstNonspell;
             enemy().parameters.counters[0] = pick({{200, 170, 200, 180, 0, 0}});
             enemy().parameters.values[0] = 0;
             enemy().parameters.values[1] = 0;
@@ -77,7 +77,7 @@ struct Boss final : BossScript {
             effect(255, 255, 255);
 
             actions.beginAttack(40, stage.bossHpMultiplier * 12000u, spells::SwallowForecast(stage.difficulty));
-            enemy().behavior = 59;
+            enemy().behavior = EnemyBehavior::SwallowForecast;
             enemy().age = 70;
             enemy().parameters.counters[0] = pick({{300, 280, 250, 250, 0, 0}});
             enemy().parameters.counters[1] = pick({{14, 11, 7, 5, 0, 0}});
@@ -93,7 +93,7 @@ struct Boss final : BossScript {
             move(90.0, 50.0);
         else if (stage.frame == 51) {
             actions.beginAttack(30, stage.bossHpMultiplier * 12000u);
-            enemy().behavior = 57;
+            enemy().behavior = EnemyBehavior::SwallowSecondNonspell;
             enemy().age = 40;
             stage.integers[0] = 10;
             stage.integers[1] = 60;
@@ -128,7 +128,7 @@ struct Boss final : BossScript {
         } else if (stage.frame == 51) {
             const auto hp = pick({{23000, 23000, 17000, 17000, 0, 0}}) * stage.bossHpMultiplier;
             actions.beginAttack(50, hp, spells::Storm(stage.difficulty));
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             const auto color = rgb();
             effect(color[0], color[1], color[2]);
         } else if (stage.frame == 60) {
@@ -271,7 +271,7 @@ struct Boss final : BossScript {
             move(90.0, 50.0);
         else if (stage.frame == 51) {
             actions.beginAttack(30, stage.bossHpMultiplier * 12000u);
-            enemy().behavior = 58;
+            enemy().behavior = EnemyBehavior::SwallowThirdNonspell;
             stage.integers[0] = 10;
             stage.integers[1] = 60;
             stage.integers[2] = pick({{17, 15, 13, 12, 0, 0}});
@@ -292,7 +292,7 @@ struct Boss final : BossScript {
             enemy().animationFrame = 0;
         } else if (stage.frame == 101) {
             actions.beginAttack(50, 26000, spells::Biwa(stage.difficulty));
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(140.0);
             stage.integers[0] = pick({{160, 100, 80, 65, 0, 0}});

@@ -11,7 +11,7 @@ void Challenges::finish() {
             world.boss.actor.opacity = 255;
             world.boss.clock.immunity = 0;
             if (enemy().kind - 10u == 7 && stage.character == 1) {
-                world.enemies.slot(stage.integers[0]).behavior = 0;
+                world.enemies.slot(stage.integers[0]).behavior = EnemyBehavior::Idle;
                 world.enemies.slot(stage.integers[0]).contactDisabled = 1;
                 world.enemies.slot(stage.integers[0]).animation = 0;
             }
@@ -40,7 +40,7 @@ void Challenges::finish() {
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Retreat) return;
     if (stage.frame == 32) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         if (lt(arithmetic.constant(214.0), arithmetic.load(enemy().position.y)) &&
             gt(arithmetic.constant(234.0), arithmetic.load(enemy().position.y)) &&
             lt(arithmetic.constant(182.0), arithmetic.load(enemy().position.x)) &&
@@ -104,7 +104,7 @@ void Challenges::tanukiSlumber() {
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack || stage.frame != 0) return;
     actions.beginAttack(60, 6000, spells::TanukiSlumber);
     enemy().animation = 0;
-    enemy().behavior = 139;
+    enemy().behavior = EnemyBehavior::TanukiSlumber;
     enemy().age = 260;
     stage.integers[0] = 0;
 }
@@ -136,7 +136,7 @@ void Challenges::motherAndDaughter() {
     }
     if (signedFrame() < 100) return;
     if (stage.frame == 100) {
-        enemy().behavior = 140;
+        enemy().behavior = EnemyBehavior::MotherAndDaughter;
         enemy().parameters.values[0] = 0;
     }
     switch (stage.integers[0]) {
@@ -208,7 +208,7 @@ void Challenges::flood() {
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack || stage.frame != 0) return;
     actions.beginAttack(60, 37000, spells::Flood);
-    enemy().behavior = 141;
+    enemy().behavior = EnemyBehavior::Flood;
     enemy().parameters.values[0] = fp::bits(192.0);
     enemy().parameters.values[1] = fp::bits(1.2);
     enemy().parameters.counters[0] = 0;

@@ -43,7 +43,7 @@ void openingWaves(BattleActions& actions) {
         actions.output.playMusic(9);
     else if (stage.frame == 30) {
         for (unsigned i = 0; i < 3; ++i)
-            if (auto* e = enemies.spawn(5, 5100, 1, 79)) {
+            if (auto* e = enemies.spawn(5, 5100, 1, EnemyBehavior::VortexTrio)) {
                 e->position = {bg[5], bg[6]};
                 e->parameters.values[0] = fp::bits(i == 0 ? 40.0 : i == 1 ? 344.0 : 192.0);
                 e->parameters.values[1] = fp::bits(i == 2 ? 70.0 : 150.0);
@@ -65,7 +65,7 @@ void openingWaves(BattleActions& actions) {
         actions.output.startTitle();
     else if (stage.frame == 2400) {
         for (unsigned side = 0; side < 2; ++side)
-            if (auto* e = enemies.spawn(3, 1600, 1, 80)) {
+            if (auto* e = enemies.spawn(3, 1600, 1, EnemyBehavior::VortexPair)) {
                 e->position = {bg[5], bg[6]};
                 e->parameters.values[0] = 0;
                 e->parameters.counters[0] = pick({{34, 32, 30, 28, 0, 0}});
@@ -75,7 +75,7 @@ void openingWaves(BattleActions& actions) {
         const auto kind = time <= 3100 ? 1u : 0u;
         if (signedRemainder(stage.frame, 41) == 0)
             for (unsigned side = 0; side < 2; ++side)
-                if (auto* e = enemies.spawn(kind, 100, 1, 81)) {
+                if (auto* e = enemies.spawn(kind, 100, 1, EnemyBehavior::VortexDrift)) {
                     e->position.x = m.store(side ? m.sub(m.load(bg[5]), m.constant(30.0))
                                                  : m.add(m.load(bg[5]), m.constant(30.0)));
                     e->position.y = bg[6];
@@ -83,7 +83,7 @@ void openingWaves(BattleActions& actions) {
                 }
     } else if (stage.frame == 3500) {
         for (std::uint32_t i = 0; i < 10; ++i)
-            if (auto* e = enemies.spawn(4, stage.difficulty * 50u + 360u, 1, 82)) {
+            if (auto* e = enemies.spawn(4, stage.difficulty * 50u + 360u, 1, EnemyBehavior::VortexRing)) {
                 e->position = {bg[5], bg[6]};
                 auto angle =
                     m.store(m.add(m.mul(m.integer(i), m.constant(0.6283185307179601)), m.constant(-angle::halfPi)));
@@ -102,7 +102,7 @@ void openingWaves(BattleActions& actions) {
                        dy = m.store(m.sub(m.load(player.position.y), m.load(bg[6])));
             const auto base = m.store(trig::atan2(dy, dx));
             for (std::uint32_t i = 0; i < 5; ++i)
-                if (auto* e = enemies.spawn(1, stage.difficulty * 50u + 360u, 1, 83)) {
+                if (auto* e = enemies.spawn(1, stage.difficulty * 50u + 360u, 1, EnemyBehavior::VortexFan)) {
                     e->position = {bg[5], bg[6]};
                     auto angle = m.store(m.add(m.mul(m.integer(i), m.constant(1.2566370614359201)), m.load(base)));
                     const auto cosine = trig::cosine(angle);
@@ -117,7 +117,7 @@ void openingWaves(BattleActions& actions) {
                 }
         }
     } else if (stage.frame == 5000) {
-        if (auto* e = enemies.spawn(5, 4000, 1, 84)) {
+        if (auto* e = enemies.spawn(5, 4000, 1, EnemyBehavior::VortexGuard)) {
             e->position = {bg[5], bg[6]};
             const auto dx = m.store(m.sub(m.load(player.position.x), m.load(e->position.x))),
                        dy = m.store(m.sub(m.load(player.position.y), m.load(e->position.y)));
@@ -146,7 +146,7 @@ void midboss(BattleActions& actions) {
     case Stage5Midboss::Entrance:
         if (stage.frame == 1) {
             boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
-            enemy().behavior = 85;
+            enemy().behavior = EnemyBehavior::FollowVortex;
             enemy().position.x = bg[5];
             enemy().position.y = bg[6];
             enemy().parameters.counters[0] = 0;
@@ -179,7 +179,7 @@ void midboss(BattleActions& actions) {
         if (stage.frame == 41) {
             const auto hp = selectRank<std::uint32_t>(stage.difficulty, {{16000, 18000, 18000, 18000, 0, 0}});
             actions.beginAttack(48, hp, spells::Chorus(stage.difficulty));
-            enemy().behavior = 86;
+            enemy().behavior = EnemyBehavior::Chorus;
             enemy().parameters.counters[0] =
                 selectRank<std::uint32_t>(stage.difficulty, {{220, 190, 160, 150, 0, 0}});
             enemy().parameters.values[0] = fp::bits(192.0);
@@ -234,7 +234,8 @@ void secondHalf(BattleWorld& world) {
         const bool first = time <= 800;
         if (signedRemainder(stage.frame, first ? 22u : 26u) == 0) {
             for (std::uint32_t i = 0; i < 3; ++i)
-                if (auto* e = enemies.spawn(first ? 1u : 2u, stage.difficulty * 20u + 100, 1, first ? 87u : 88u)) {
+                if (auto* e = enemies.spawn(first ? 1u : 2u, stage.difficulty * 20u + 100, 1,
+                                            first ? EnemyBehavior::VortexCross : EnemyBehavior::VortexSpray)) {
                     const auto angle =
                         m.store(m.add(m.mul(m.integer(i), m.constant(2.0943951023932)), m.load(stage.reals[0])));
                     const auto cosine = trig::cosine(angle);
@@ -250,7 +251,7 @@ void secondHalf(BattleWorld& world) {
         }
     } else if (time >= 2300 && time <= 3200) {
         if (signedRemainder(stage.frame, 20) == 0) {
-            if (auto* e = enemies.spawn(0, stage.difficulty * 20u + 80, 2, 89)) {
+            if (auto* e = enemies.spawn(0, stage.difficulty * 20u + 80, 2, EnemyBehavior::VortexSpiral)) {
                 e->parameters.values[0] = stage.reals[2];
                 e->parameters.values[1] = fp::bits(420.0);
                 const auto cosine = trig::cosine(e->parameters.values[0]);

@@ -10,8 +10,8 @@ struct Boss final : BossScript {
     using BossScript::BossScript;
     void setLinkedTarget(std::uint64_t x, std::uint64_t y) {
         auto target = Stage2BossTarget::after(boss, world.enemies, world.player);
-        target.x.set(x);
-        target.y.set(y);
+        target.setX(x);
+        target.setY(y);
     }
 
     std::uint64_t integerBits(std::uint32_t value) {
@@ -56,14 +56,14 @@ struct Boss final : BossScript {
 
     void ammonite() {
         if (stage.frame == 1) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = integerBits(signedWord(stage.difficulty) > 1 ? 100u : 160u);
         } else if (stage.frame == 60) {
             const auto hp = pick({{18000, 18000, 12000, 12000, 0, 0}}) * stage.bossHpMultiplier;
             actions.beginAttack(40, hp, spells::Ammonite(stage.difficulty));
             enemy().age = 0xffffffd8u;
-            enemy().behavior = 37;
+            enemy().behavior = EnemyBehavior::Ammonite;
             enemy().parameters.counters[0] = 0;
             enemy().parameters.counters[1] = 0;
             enemy().parameters.values[0] = fp::bits(192.0);
@@ -82,7 +82,7 @@ struct Boss final : BossScript {
 
     void secondNonspell() {
         if (stage.frame == 20) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = fp::bits(142.0);
             enemy().parameters.values[1] = fp::bits(140.0);
         } else if (stage.frame == 120)
@@ -91,7 +91,7 @@ struct Boss final : BossScript {
             actions.beginAttack(30, stage.bossHpMultiplier * 9000u);
             enemy().position.x = fp::bits(142.0);
             enemy().position.y = fp::bits(140.0);
-            enemy().behavior = 38;
+            enemy().behavior = EnemyBehavior::WhirlpoolOrbit;
             enemy().parameters.values[0] = fp::bits(angle::pi);
             enemy().parameters.values[1] = fp::bits(-angle::halfPi);
             enemy().parameters.counters[1] = 0;
@@ -113,7 +113,7 @@ struct Boss final : BossScript {
 
     void bubbleRing() {
         if (stage.frame == 1) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = integerBits(pick({{242, 242, 192, 192, 0, 0}}));
             enemy().parameters.values[1] = integerBits(pick({{140, 140, 35, 428, 0, 0}}));
         } else if (stage.frame == 60) {
@@ -121,18 +121,18 @@ struct Boss final : BossScript {
             const auto seconds = pick({{40, 40, 48, 48, 0, 0}});
             actions.beginAttack(seconds, hp, spells::BubbleRing(stage.difficulty));
             if (signedWord(stage.difficulty) <= 1) {
-                enemy().behavior = 39;
+                enemy().behavior = EnemyBehavior::BubbleRing;
                 enemy().parameters.counters[0] = 0;
                 enemy().parameters.counters[1] = pick({{40, 90, 20, 20, 0, 0}});
                 enemy().parameters.values[0] = fp::bits(-angle::halfPi);
                 setLinkedTarget(fp::bits(242.0), fp::bits(140.0));
             } else if (stage.difficulty == 2) {
-                enemy().behavior = 40;
+                enemy().behavior = EnemyBehavior::BubbleRingHard;
                 enemy().parameters.counters[0] = 0;
                 enemy().parameters.values[0] = 0;
                 enemy().parameters.values[1] = 0;
             } else {
-                enemy().behavior = 41;
+                enemy().behavior = EnemyBehavior::BubbleRingLunatic;
                 enemy().parameters.counters[0] = 0;
                 enemy().parameters.values[0] = 0;
             }
@@ -141,7 +141,7 @@ struct Boss final : BossScript {
 
     void narutoWhirlpool() {
         if (stage.frame == 1) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(224.0);
         } else if (stage.frame == 200) {
@@ -150,7 +150,7 @@ struct Boss final : BossScript {
             actions.beginAttack(40, 24000, spells::NarutoWhirlpool(stage.difficulty));
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);
-            enemy().behavior = 42;
+            enemy().behavior = EnemyBehavior::NarutoWhirlpool;
             enemy().parameters.counters[0] = pick({{8, 8, 10, 15, 0, 0}});
             stage.reals[0] = fp::bits(-0.034);
             stage.reals[1] =

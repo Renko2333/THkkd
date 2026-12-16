@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/enemy/EnemyBehavior.hpp"
 #include "simulation/Position.hpp"
 #include <array>
 
@@ -9,7 +10,9 @@ struct EnemyParameters {
 };
 
 struct Enemy {
-    std::uint32_t active = 0, kind = 0, behavior = 0, age = 0;
+    std::uint32_t active = 0, kind = 0;
+    EnemyBehavior behavior = EnemyBehavior::Idle;
+    std::uint32_t age = 0;
     std::uint32_t facing = 0, hp = 0, maxHp = 0, drops = 0;
     std::uint32_t sprite = 0, id = 0, contactDisabled = 0;
     std::uint32_t animation = 0, animationTicks = 0, animationFrame = 0;
@@ -21,7 +24,7 @@ struct Enemy {
     std::uint64_t bossPreviousX = 0, previousX = 0;
     EnemyParameters parameters;
 
-    void setup(std::uint32_t type, std::uint32_t health, std::uint32_t items, std::uint32_t pattern) {
+    void setup(std::uint32_t type, std::uint32_t health, std::uint32_t items, EnemyBehavior pattern) {
         kind = type;
         maxHp = health;
         hp = health;
@@ -41,7 +44,7 @@ struct EnemyPool {
     std::uint32_t indexOf(const Enemy* enemy) const { return static_cast<std::uint32_t>(enemy - enemies.data()); }
 
     Enemy* spawn();
-    Enemy* spawn(std::uint32_t kind, std::uint32_t hp, std::uint32_t drops, std::uint32_t behavior) {
+    Enemy* spawn(std::uint32_t kind, std::uint32_t hp, std::uint32_t drops, EnemyBehavior behavior) {
         auto* enemy = spawn();
         if (enemy) enemy->setup(kind, hp, drops, behavior);
         return enemy;
@@ -50,7 +53,8 @@ struct EnemyPool {
     void reset() {
         enemies.fill({});
         next_id = 0;
-        overflow.active = overflow.kind = overflow.behavior = overflow.age = 0;
+        overflow.active = overflow.kind = overflow.age = 0;
+        overflow.behavior = EnemyBehavior::Idle;
     }
 };
 inline std::int32_t allocate_enemy(EnemyPool& pool) {

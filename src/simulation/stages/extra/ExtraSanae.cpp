@@ -245,8 +245,8 @@ void ExtraBoss::coldEquations() {
         if (stage.integers[2] == 40)
             effectAt(15, {{255, 0, 255}}, s.position.x, s.position.y);
         else if (stage.integers[2] == 0) {
-            const auto source =
-                spawnColoredEffect(world.effects, projectiles.sounds, 5, 99999999, 136, s.position.x, s.position.y);
+            const auto source = spawnColoredEffect(world.effects, projectiles.sounds, 5, 99999999,
+                                                   EnemyBehavior::ColdEquations, s.position.x, s.position.y);
             const auto slot = allocate_enemy(world.enemies);
             if (slot != -1) {
                 auto& b = world.enemies.enemies.at(static_cast<std::uint32_t>(slot));
@@ -477,7 +477,7 @@ void ExtraBoss::spaceTimeWeapon() {
         easeInPlace(stage.reals[1], fp::bits(-250.0), stage.reals[4], math.precision);
         easeInPlace(stage.reals[4], fp::bits(160.0), fp::bits(50.0), math.precision);
     } else if (stage.frame == 300) {
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         enemy().position.x = fp::bits(90000.0);
         enemy().position.y = fp::bits(90000.0);
     } else if (stage.frame == 350) {
@@ -744,7 +744,7 @@ void ExtraBoss::rainbow() {
     };
     if (stage.frame == 200) {
         actions.beginAttack(62, 0, spells::Rainbow);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         stage.integers[1] = randomInteger(5);
     } else if (stage.frame == 300) {
         effectAt(10, {{254, 254, 254}}, fp::bits(20.0), fp::bits(20.0));
@@ -841,7 +841,7 @@ void ExtraBoss::rainbow() {
 void ExtraBoss::present() {
     if (stage.frame == 200) {
         actions.beginAttack(90, stage.bossHpMultiplier * 35000u, spells::Present);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         stage.integers[0] = 0;
         stage.integers[1] = 90000;
     }

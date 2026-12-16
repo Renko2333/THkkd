@@ -14,7 +14,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
                                BattleActions& actions) {
     if (context.casting()) actions.output.controlMovies(false);
     stage.advancePhase();
-    enemies.enemies[context.enemyIndex].behavior = 0;
+    enemies.enemies[context.enemyIndex].behavior = EnemyBehavior::Idle;
     enemies.enemies[context.enemyIndex].contactDisabled = 1;
     enemies.enemies[context.enemyIndex].animation = 0;
     if (context.casting()) --context.remainingSpells;

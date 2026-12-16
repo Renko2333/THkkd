@@ -11,7 +11,7 @@
 namespace kaikeidou::stages {
 void ExtraBoss::surpriseGarden() {
     if (stage.frame == 1) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         enemy().parameters.values[0] = fp::bits(192.0);
         enemy().parameters.values[1] = fp::bits(90.0);
         enemy().parameters.values[2] = fp::bits(30.0);
@@ -183,7 +183,7 @@ void ExtraBoss::higherSelf() {
 
 void ExtraBoss::akashicRecord() {
     if (stage.frame == 1) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         enemy().parameters.values[0] = fp::bits(344.0);
         enemy().parameters.values[1] = fp::bits(80.0);
         enemy().parameters.values[2] = fp::bits(30.0);
@@ -203,7 +203,7 @@ void ExtraBoss::akashicRecord() {
             b.behavior = 140;
             b.clearProtected = 1;
         }
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
     }
 }
 
@@ -528,7 +528,7 @@ void ExtraBoss::skylark() {
         stage.reals[0] = enemy().position.x;
         stage.reals[1] = enemy().position.y;
         stage.reals[2] = fp::bits(200.0);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         enemy().position.x = fp::bits(90000.0);
         enemy().position.y = fp::bits(90000.0);
         return;
@@ -642,7 +642,7 @@ void ExtraBoss::skylark() {
 void ExtraBoss::white() {
     if (stage.frame == 200) {
         actions.beginAttack(62, 0, spells::White);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
     } else if (stage.frame == 300) {
         effectAt(10, {{254, 254, 254}}, fp::bits(192.0), fp::bits(224.0));
         stage.reals[0] = fp::bits(0.05);

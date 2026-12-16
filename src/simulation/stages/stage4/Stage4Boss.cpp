@@ -58,7 +58,7 @@ struct Boss final : BossScript {
         } else if (stage.frame == 101) {
             world.boss.actor.opacity = 255;
             actions.beginAttack(40, stage.bossHpMultiplier * 12000u);
-            enemy().behavior = 74;
+            enemy().behavior = EnemyBehavior::MirageFirstNonspell;
             enemy().parameters.values[0] = 0;
             enemy().parameters.values[1] = 0;
             enemy().parameters.counters[0] = pick({{90, 80, 70, 60, 0, 0}});
@@ -71,7 +71,7 @@ struct Boss final : BossScript {
         if (stage.frame == 1)
             moveToCenter(70.0);
         else if (stage.frame == 21) {
-            enemy().behavior = 77;
+            enemy().behavior = EnemyBehavior::Mirage;
             castPose();
             const bool easy = signedWord(stage.difficulty) <= 1;
             auto slot = spawn(10);
@@ -136,7 +136,7 @@ struct Boss final : BossScript {
             actions.beginAttack(40, stage.bossHpMultiplier * 9000u);
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(100.0);
-            enemy().behavior = 75;
+            enemy().behavior = EnemyBehavior::MirageSecondNonspell;
             enemy().parameters.values[0] = 0;
             enemy().parameters.values[1] = 0;
             enemy().parameters.values[2] =
@@ -161,7 +161,7 @@ struct Boss final : BossScript {
         else if (stage.frame == 81) {
             effect(20);
             castPose();
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);
             for (unsigned side = 0; side < 2; ++side) {
@@ -257,7 +257,7 @@ struct Boss final : BossScript {
             actions.beginAttack(40, stage.bossHpMultiplier * 8000u);
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);
-            enemy().behavior = 76;
+            enemy().behavior = EnemyBehavior::MirageThirdNonspell;
             enemy().parameters.values[0] = 0;
             enemy().parameters.values[1] = fp::bits(angle::pi);
             enemy().parameters.counters[0] = pick({{15, 14, 13, 12, 0, 0}});
@@ -289,7 +289,7 @@ struct Boss final : BossScript {
         else if (stage.frame == 81) {
             effect(20);
             castPose();
-            enemy().behavior = 78;
+            enemy().behavior = EnemyBehavior::Perspective;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(60.0);
             for (unsigned side = 0; side < 2; ++side) {
@@ -333,7 +333,7 @@ struct Boss final : BossScript {
             moveToCenter(50.0);
         else if (stage.frame == 81) {
             actions.beginAttack(60, 20000, spells::DreamSeal(stage.difficulty));
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(50.0);
             effect(0);
@@ -424,7 +424,7 @@ struct Boss final : BossScript {
             moveToCenter(170.0);
         else if (stage.frame == 81) {
             actions.beginAttack(60, 17000, spells::AstralProjection(stage.difficulty));
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(170.0);
             effect(0);
@@ -543,7 +543,7 @@ struct Boss final : BossScript {
             castPose();
         else if (stage.frame == 81) {
             actions.beginAttack(60, 22000, spells::PhantomMirror(stage.difficulty));
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(100.0);
             stage.integers[3] = 40;

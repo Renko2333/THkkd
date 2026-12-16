@@ -10,7 +10,7 @@
 #include "simulation/stages/stage5/Stage5BossEarlyEnemyPhases.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 namespace kaikeidou {
-inline void update_stage5_boss_early_enemy(std::uint32_t behavior, Enemy& e, ProjectilePools& pool,
+inline void update_stage5_boss_early_enemy(EnemyBehavior behavior, Enemy& e, ProjectilePools& pool,
                                            const PlayerState&, StageState& p, Random& random,
                                            RandomPrecision precision) {
     using namespace stage5_boss_early_detail;
@@ -20,13 +20,13 @@ inline void update_stage5_boss_early_enemy(std::uint32_t behavior, Enemy& e, Pro
     const auto approach = [&](std::uint64_t& o, std::uint64_t target, std::uint64_t divisor) {
         o = easeAllowZero(o, target, divisor, m.precision);
     };
-    if (behavior == 90) {
+    if (behavior == EnemyBehavior::ApproachWithDamping) {
         approach(e.position.x, e.parameters.values[0], e.parameters.values[2]);
         approach(e.position.y, e.parameters.values[1], e.parameters.values[2]);
         approach(e.parameters.values[2], fp::bits(20.0), fp::bits(30.0));
         return;
     }
-    if (behavior == 91) {
+    if (behavior == EnemyBehavior::SwingAroundCenter) {
         const auto first = trig::cosine(e.parameters.values[0]);
         const auto x_angle = m.store(m.add(m.mul(first, m.constant(1.5)), m.constant(-angle::halfPi)));
         const auto x_cosine = trig::cosine(x_angle);
@@ -38,7 +38,7 @@ inline void update_stage5_boss_early_enemy(std::uint32_t behavior, Enemy& e, Pro
         put(e.parameters.values[0], m.add(q(e.parameters.values[0]), m.constant(0.02)));
         return;
     }
-    if (behavior == 92) {
+    if (behavior == EnemyBehavior::StepAroundCenter) {
         const auto cosine = trig::cosine(e.parameters.values[0]);
         put(e.position.x, m.add(m.mul(cosine, m.constant(160.0)), m.constant(192.0)));
         const auto sine = trig::sine(e.parameters.values[0]);
@@ -48,7 +48,7 @@ inline void update_stage5_boss_early_enemy(std::uint32_t behavior, Enemy& e, Pro
             put(e.parameters.values[1], m.sub(q(e.parameters.values[1]), m.constant(0.6283185307179601)));
         return;
     }
-    if (behavior != 93) THKKD_THROW((std::out_of_range("Stage5 early enemy outside90..93")));
+    if (behavior != EnemyBehavior::WaterDance) THKKD_THROW((std::out_of_range("Stage5 early enemy outside90..93")));
     const bool low = signedWord(p.difficulty) <= 1;
     const auto state = e.parameters.counters[0];
     if (state >= (low ? 4u : 8u)) return;

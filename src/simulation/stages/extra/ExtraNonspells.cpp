@@ -55,7 +55,7 @@ void ExtraBoss::openingNonspell(ExtraAttack variant) {
                         : variant == ExtraAttack::SecondNonspell ? Color{{0, 255, 255}}
                                                                  : Color{{0, 255, 0}};
     if (variant == ExtraAttack::FirstNonspell && stage.frame == 1) {
-        enemy().behavior = 14;
+        enemy().behavior = EnemyBehavior::ApproachCenter;
         enemy().parameters.values[0] = fp::bits(192.0);
         enemy().parameters.values[1] = fp::bits(80.0);
         actions.beginBossEffect();

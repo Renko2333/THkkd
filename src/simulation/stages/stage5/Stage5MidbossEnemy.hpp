@@ -13,14 +13,14 @@
 #include "simulation/background/State.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage5_midboss_enemy(std::uint32_t behavior, Enemy& e, ProjectilePools& pool,
+inline void update_stage5_midboss_enemy(EnemyBehavior behavior, Enemy& e, ProjectilePools& pool,
                                         EffectPool& effects, const PlayerState& player, StageState& p,
                                         const BackgroundState& background, Random& random,
                                         RandomPrecision precision) {
     const PreciseMath m{static_cast<unsigned>(precision)};
     const auto q = [&](std::uint64_t o) { return m.load(o); };
     const auto put = [&](std::uint64_t& o, binary_float::Number v) { o = m.store(v); };
-    if (behavior == 85) {
+    if (behavior == EnemyBehavior::FollowVortex) {
         e.position.x = background.reals[5];
         e.position.y = background.reals[6];
         if (e.parameters.counters[0] != 1) return;
@@ -66,7 +66,7 @@ inline void update_stage5_midboss_enemy(std::uint32_t behavior, Enemy& e, Projec
         put(e.parameters.values[1], m.add(q(e.parameters.values[1]), m.constant(0.016)));
         return;
     }
-    if (behavior != 86) THKKD_THROW((std::out_of_range("Stage5 midboss enemy outside85..86")));
+    if (behavior != EnemyBehavior::Chorus) THKKD_THROW((std::out_of_range("Stage5 midboss enemy outside85..86")));
     e.position.x = easeToward(e.position.x, e.parameters.values[0], fp::bits(20.0), m.precision);
     e.position.y = easeToward(e.position.y, e.parameters.values[1], fp::bits(20.0), m.precision);
     if (e.age == 40) {

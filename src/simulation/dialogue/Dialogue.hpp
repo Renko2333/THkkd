@@ -22,7 +22,7 @@ inline const Position& projectile_position(const ProjectilePools& pool, std::uin
 }
 inline void initialize_boss_pose(Enemy& enemy, std::uint64_t x, std::uint64_t y, std::uint64_t target_x,
                                  std::uint64_t target_y) {
-    enemy.behavior = 14;
+    enemy.behavior = EnemyBehavior::ApproachCenter;
     enemy.position.x = x;
     enemy.position.y = y;
     enemy.parameters.values[0] = target_x;
@@ -131,7 +131,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         }
         if (number == 3) f.line = 2;
     }
-    const auto spawn = [&](unsigned kind, unsigned behavior) -> Enemy& {
+    const auto spawn = [&](unsigned kind, EnemyBehavior behavior) -> Enemy& {
         const auto slot = static_cast<std::uint32_t>(actions.spawnBoss(kind));
         auto& e = enemies.slot(slot);
         const auto pose = entrance(line.event);
@@ -142,22 +142,22 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         return e;
     };
     if (line.event == Event::Stage1) {
-        spawn(0, 14);
+        spawn(0, EnemyBehavior::ApproachCenter);
     } else if (line.event == Event::Stage2) {
-        spawn(1, 36).parameters.counters[0] = 0;
+        spawn(1, EnemyBehavior::SecondBossEntrance).parameters.counters[0] = 0;
     } else if (line.event == Event::Stage4) {
-        auto& e = spawn(4, 73);
+        auto& e = spawn(4, EnemyBehavior::FourthBossEntrance);
         e.parameters.values[2] = bits(160.0);
         e.parameters.values[3] = bits(40.0);
         allocation.opacity = 0;
     } else if (line.event == Event::Stage6) {
-        spawn(6, 14);
+        spawn(6, EnemyBehavior::ApproachCenter);
     } else if (line.event == Event::Title && !line.music) {
         state.titleTicks = 400;
         state.titleOpacity = 0;
     }
     if (line.event == Event::Extra) {
-        spawn(7, 14);
+        spawn(7, EnemyBehavior::ApproachCenter);
     } else if (line.event == Event::ExtraTrio) {
         const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& a = enemies.slot(left);

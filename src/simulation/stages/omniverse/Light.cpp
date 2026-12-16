@@ -13,9 +13,9 @@ void Challenges::light() {
             const auto y = extended::byPilot(stage.character, {{0u - 30u, 0u - 999999u, 0u - 30u}});
             enemy().position.y = arithmetic.store(arithmetic.integer(y));
             if (stage.character == 1)
-                enemy().behavior = 0;
+                enemy().behavior = EnemyBehavior::Idle;
             else {
-                enemy().behavior = 14;
+                enemy().behavior = EnemyBehavior::ApproachCenter;
                 enemy().parameters.values[0] = fp::bits(192.0);
                 const auto target = extended::byPilot(stage.character, {{80, 80, 224}});
                 enemy().parameters.values[1] = arithmetic.store(arithmetic.integer(target));
@@ -73,7 +73,7 @@ void Challenges::blackStar() {
                                                                      arithmetic.constant(arm < 3 ? 35.0 : 80.0)));
             emit({{11, 0, {{240, 240, 240}}, 0, 255, 1, 41}, x, y, 1, 0, speed, 0, 0, 0});
         }
-    enemy().behavior = 0;
+    enemy().behavior = EnemyBehavior::Idle;
     enemy().position.x = fp::bits(999999.0);
     enemy().position.y = fp::bits(-999999.0);
 }
@@ -108,7 +108,7 @@ void Challenges::lifeAndDeath() {
         effectAt(14, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
         const auto slot = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& e = world.enemies.slot(slot);
-        e.behavior = 144;
+        e.behavior = EnemyBehavior::LifeAndDeath;
         e.position.x = fp::bits(192.0);
         e.position.y = fp::bits(140.0);
         e.maxHp = 50;
@@ -317,7 +317,7 @@ void Challenges::moreLight() {
                 }
             }
         }
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         enemy().position.x = fp::bits(999999.0);
         enemy().position.y = fp::bits(-999999.0);
         stage.integers[0] = 10;
@@ -333,7 +333,10 @@ void Challenges::moreLight() {
             enemy().maxHp = 120;
             enemy().hp = 120;
             enemy().drops = 0;
-            enemy().behavior = kind + 146u;
+            constexpr EnemyBehavior patterns[]{EnemyBehavior::LightRing, EnemyBehavior::LightOffsetRing,
+                                               EnemyBehavior::LightRandomRing, EnemyBehavior::LightStream,
+                                               EnemyBehavior::LightPairs};
+            enemy().behavior = patterns[kind];
             if (stage.integers[2] != 0) {
                 enemy().position.x = fp::bits(-20.0);
                 enemy().velocity.x = fp::bits(1.0);

@@ -10,13 +10,13 @@
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 namespace kaikeidou {
-inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
+inline void update_stage3_midboss_enemy(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& pools,
  std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
  using namespace binary_float;(void)player_y;(void)random;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(fp::bits(a));};
  const auto q=[&](std::uint64_t o){return binary64(o);};
  const auto spawn=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend,std::uint32_t delayed){return allocate_projectile(pools,{kind,group,color,blend,255,delayed,41});};
- if(behavior==51){
+ if(behavior == EnemyBehavior::LadleRings){
   enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(15.0),bits);
   if(signedRemainder(enemy.age,parameters.integers[2])==40){
    const auto slot=spawn(2,0,enemy.parameters.counters[0]?std::array<std::uint32_t,3>{{255,0,0}}:std::array<std::uint32_t,3>{{0,255,0}},2,1);
@@ -29,7 +29,7 @@ inline void update_stage3_midboss_enemy(std::uint32_t behavior,Enemy& enemy,Proj
    enemy.parameters.values[0] = to_binary64(divide(add(binary64(player_x),q(enemy.position.x),bits),c(2.0),bits));
   return;
  }
- if(behavior!=52)THKKD_THROW((std::out_of_range("Stage3 midboss enemy outside 51..52")));
+ if(behavior != EnemyBehavior::BottomlessLadle)THKKD_THROW((std::out_of_range("Stage3 midboss enemy outside 51..52")));
  const auto age=signedWord(enemy.age);
  if(age<=39){enemy.position.x = easeToward(enemy.position.x,enemy.parameters.values[0],fp::bits(12.0),bits);return;}
  const auto ring=[&](std::uint32_t delay,double right,double left,std::int32_t group){

@@ -9,7 +9,7 @@ void Challenges::stars() {
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(12);
             boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().position.x = fp::bits(192.0);
             const auto y = extended::byPilot(stage.character, {{0u - 30u, 0u - 30u, 478}});
             enemy().position.y = arithmetic.store(arithmetic.integer(y));
@@ -69,8 +69,8 @@ void Challenges::defyingFate() {
             value = randomExtended(200.0);
             const auto x = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)), arithmetic.constant(182.0)));
-            const auto effect_index =
-                spawnColoredEffect(world.effects, projectiles.sounds, 1, 0x540be3ff, 142, x, y);
+            const auto effect_index = spawnColoredEffect(world.effects, projectiles.sounds, 1, 0x540be3ff,
+                                                         EnemyBehavior::DefyingFatePair, x, y);
             for (unsigned i = 0; i < 2; ++i) {
                 const auto angle = stage.reals[0];
                 value = randomExtended(100.0);
@@ -108,8 +108,8 @@ void Challenges::defyingFate() {
     } else if (signedFrame() >= 2700 && signedRemainder(stage.frame, 50) == 0) {
         const auto color = randomInteger(4);
         const auto y = enemy().position.y, x = enemy().position.x;
-        const auto effect_index =
-            spawnColoredEffect(world.effects, projectiles.sounds, color, 0x540be3ff, 143, x, y);
+        const auto effect_index = spawnColoredEffect(world.effects, projectiles.sounds, color, 0x540be3ff,
+                                                     EnemyBehavior::DefyingFateFan, x, y);
         auto angle = stage.reals[0];
         for (unsigned i = 0; i < 5; ++i) {
             clone(static_cast<std::uint32_t>(effect_index), angle, fp::bits(1.0));

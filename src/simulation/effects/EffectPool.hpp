@@ -1,5 +1,6 @@
 // 恢复 0x0065ca60..0x0065cb41 的 50 槽效果分配，复用时保留其余旧字节。
 #pragma once
+#include "simulation/enemy/EnemyBehavior.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/Position.hpp"
 #include <array>
@@ -12,7 +13,8 @@ struct EffectShake {
 static_assert(sizeof(EffectShake) == 32);
 struct Effect {
     std::uint32_t active = 0, age = 0, color = 0, kind = 0;
-    std::uint32_t enemyKind = 0, enemyHp = 0, enemyBehavior = 0;
+    std::uint32_t enemyKind = 0, enemyHp = 0;
+    EnemyBehavior enemyBehavior = EnemyBehavior::Idle;
     std::array<std::uint32_t, 17> parameters{};
     Position position;
 };

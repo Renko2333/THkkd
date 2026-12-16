@@ -41,7 +41,7 @@ void ExtraBoss::physicsBubble() {
     const auto who = stage.character;
     auto& s = projectiles.secondary[0];
     if (stage.frame == 1) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         enemy().parameters.values[0] = fp::bits(who == 2 ? 40.0 : 192.0);
         enemy().parameters.values[1] = fp::bits(who == 1 ? 80.0 : 60.0);
         enemy().parameters.values[2] = fp::bits(30.0);
@@ -227,7 +227,7 @@ void ExtraBoss::light() {
     if (stage.frame == 1) {
         enemy().position.x = fp::bits(90000.0);
         enemy().position.y = fp::bits(90000.0);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         world.boss.animation.entryState = 2;
     }
     switch (stage.character) {
@@ -335,7 +335,7 @@ void ExtraBoss::time() {
             item.fallSpeed = fp::bits(-3.0);
         }
     } else if (stage.frame == 130) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         const auto side = randomInteger(1) ? 20u : 364u;
         const auto x = selectPilot<std::uint32_t>(stage.character, {{192, side, 192}});
         enemy().parameters.values[0] = math.store(math.integer(x));
@@ -387,7 +387,7 @@ void ExtraBoss::spaceTime() {
         world.enemies.slot(stage.integers[4]).hp = 13000;
     } else if (stage.frame == 160) {
         for (unsigned i = 2; i <= 4; ++i) {
-            world.enemies.slot(stage.integers[i]).behavior = 137;
+            world.enemies.slot(stage.integers[i]).behavior = EnemyBehavior::SpaceTime;
             world.enemies.slot(stage.integers[i]).parameters.counters[1] = 0;
             world.enemies.slot(stage.integers[i]).parameters.counters[2] = 1;
             auto value = randomReal(6283.0);
@@ -412,7 +412,7 @@ void ExtraBoss::spaceTime() {
 void ExtraBoss::collapse() {
     if (stage.frame == 1) {
         for (unsigned i = 2; i <= 4; ++i)
-            world.enemies.slot(stage.integers[i]).behavior = 0;
+            world.enemies.slot(stage.integers[i]).behavior = EnemyBehavior::Idle;
         clear_projectiles(projectiles, 100);
     } else if (stage.frame == 32) {
         world.boss.actor.active = 0;

@@ -3,25 +3,41 @@
 #include "simulation/player/PlayerState.hpp"
 
 namespace kaikeidou {
-struct Stage2BossTarget {
-    struct Coordinate {
-        std::uint32_t& low;
-        std::uint32_t& high;
+class Stage2BossTarget {
+    Enemy* next;
+    PlayerState& player;
+    Stage2BossTarget(Enemy* next, PlayerState& player) : next(next), player(player) {}
+    static std::uint64_t pair(std::uint32_t low, std::uint32_t high) { return low | (std::uint64_t(high) << 32); }
 
-        std::uint64_t read() const { return low | (std::uint64_t(high) << 32); }
-        void set(std::uint64_t value) const {
-            low = std::uint32_t(value);
-            high = std::uint32_t(value >> 32);
-        }
-    };
-    Coordinate x, y;
-
+public:
     static Stage2BossTarget after(std::uint32_t boss, EnemyPool& enemies, PlayerState& player) {
-        const std::uint32_t slot = boss + 1;
-        if (slot == enemies.enemies.size())
-            return {{player.state, player.stateTicks}, {player.power, player.bossTargetYHigh}};
-        auto& e = enemies.enemies[slot];
-        return {{e.active, e.kind}, {e.behavior, e.age}};
+        const auto slot = boss + 1;
+        return {slot == enemies.enemies.size() ? nullptr : &enemies.enemies[slot], player};
+    }
+    std::uint64_t x() const {
+        return next ? pair(next->active, next->kind) : pair(player.state, player.stateTicks);
+    }
+    std::uint64_t y() const {
+        return next ? pair(static_cast<std::uint32_t>(next->behavior), next->age)
+                    : pair(player.power, player.bossTargetYHigh);
+    }
+    void setX(std::uint64_t value) const {
+        if (next) {
+            next->active = std::uint32_t(value);
+            next->kind = std::uint32_t(value >> 32);
+        } else {
+            player.state = std::uint32_t(value);
+            player.stateTicks = std::uint32_t(value >> 32);
+        }
+    }
+    void setY(std::uint64_t value) const {
+        if (next) {
+            next->behavior = static_cast<EnemyBehavior>(std::uint32_t(value));
+            next->age = std::uint32_t(value >> 32);
+        } else {
+            player.power = std::uint32_t(value);
+            player.bossTargetYHigh = std::uint32_t(value >> 32);
+        }
     }
 };
 }

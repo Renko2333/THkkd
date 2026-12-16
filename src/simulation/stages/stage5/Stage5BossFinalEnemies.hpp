@@ -11,12 +11,12 @@
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
+inline void update_stage5_boss_final_enemy(EnemyBehavior behavior,Enemy& e,ProjectilePools& pool,const PlayerState& player,
  StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,binary_float::Number v){off = m.store(v);};const auto value=[&](std::uint64_t off){return fp::real(off);};
  const auto emit=[&](std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t delayed,std::uint64_t x,std::uint64_t y){emit_projectiles(pool,{{kind,0,color,0,255,delayed,41},x,y,count,spacing,speed,angle,absolute,0},player,p,random,precision);};
- if(behavior==94){
+ if(behavior == EnemyBehavior::SeasonalDanceEasy){
   auto sine=trig::sine(e.parameters.values[2]);put(e.position.x,m.add(m.mul(sine,m.constant(170.0)),m.constant(192.0)));
   sine=trig::sine(e.parameters.values[1]);put(e.position.y,m.add(m.mul(sine,m.constant(80.0)),m.constant(100.0)));
   put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.002)));sine=trig::sine(e.parameters.values[0]);put(e.parameters.values[2],m.add(m.add(m.mul(sine,m.constant(0.0045)),m.constant(0.007)),q(e.parameters.values[2])));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.008)));
@@ -24,11 +24,11 @@ inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,Proje
    for(unsigned side=0;side<2;++side){const auto slot=allocate_projectile(pool,{0,0,{{128,255,128}},0,255,0,41});if(slot==-1)continue;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.values[0] = side?m.store(m.add(m.load(angle),m.constant(angle::pi))):angle;b.values[1] = m.store(m.add(random.real_number(fp::bits(512.0),precision),m.constant(-64.0)));sine=trig::sine(b.values[0]);b.position.x = m.store(m.mul(sine,m.constant(64.0)));b.position.y = fp::bits(-8.0);b.behavior = 79;}
   }return;
  }
- if(behavior==95){
+ if(behavior == EnemyBehavior::SeasonalDanceNormal){
   auto direction=trig::sine(e.parameters.values[0]);auto angle_value=m.mul(direction,m.constant(angle::pi));const auto angle=m.store(m.add(angle_value,angle_value));direction=trig::sine(angle);put(e.position.x,m.add(m.mul(direction,m.constant(180.0)),m.constant(192.0)));direction=trig::cosine(angle);put(e.position.y,m.sub(m.constant(224.0),m.mul(direction,m.constant(180.0))));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.01512)));
   if(signedRemainder(e.age,3)==0){const auto slot=allocate_projectile(pool,{3,2,{{255,255,0}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.position.x = e.position.x;b.position.y = e.position.y;const auto dx=m.store(m.sub(m.constant(192.0),m.load(b.position.x))),dy=m.store(m.sub(m.constant(224.0),m.load(b.position.y)));const auto target=m.store(trig::atan2(dy,dx));direction=trig::cosine(target);b.velocity.x = m.store(m.mul(direction,m.constant(1.2)));direction=trig::sine(target);b.velocity.y = m.store(m.mul(direction,m.constant(1.2)));b.counters[0] = 120;b.counters[1] = 180;b.behavior = 81;}}return;
  }
- if(behavior==96){
+ if(behavior == EnemyBehavior::SeasonalDanceHard){
   auto direction=trig::cosine(e.parameters.values[0]);auto base=m.store(m.add(m.mul(direction,m.add(m.load(p.reals[0]),m.load(p.reals[1]))),m.constant(192.0)));auto angle=m.store(m.mul(m.div(m.add(m.load(p.reals[0]),m.load(p.reals[1])),m.load(p.reals[1])),q(e.parameters.values[1])));direction=trig::cosine(angle);put(e.position.x,m.sub(m.load(base),m.mul(direction,m.load(p.reals[2]))));
   direction=trig::sine(e.parameters.values[0]);base=m.store(m.add(m.mul(direction,m.add(m.load(p.reals[0]),m.load(p.reals[1]))),m.constant(112.0)));angle=m.store(m.mul(m.div(m.add(m.load(p.reals[0]),m.load(p.reals[1])),m.load(p.reals[1])),q(e.parameters.values[1])));direction=trig::sine(angle);put(e.position.y,m.sub(m.load(base),m.mul(direction,m.load(p.reals[2]))));
   put(e.parameters.values[0],m.add(m.mul(m.constant(0.011),q(e.parameters.values[2])),q(e.parameters.values[0])));put(e.parameters.values[1],m.add(m.mul(m.constant(0.024),q(e.parameters.values[2])),q(e.parameters.values[1])));if(value(e.parameters.values[2])<1.)put(e.parameters.values[2],m.add(q(e.parameters.values[2]),m.constant(0.0015)));
@@ -36,7 +36,7 @@ inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,Proje
   p.reals[3]=m.store(m.sub(m.load(p.reals[3]),m.constant(0.06)));
   if(signedWord(e.age)>=300&&signedRemainder(e.age,40)==0)emit(10,{{0,200,30}},5,fp::bits(1.2566370614359201),fp::bits(2.0),0,0,1,fp::bits(192.0),fp::bits(112.0));return;
  }
- if(behavior==97){
+ if(behavior == EnemyBehavior::SeasonalDanceLunatic){
   const auto random_shot=[&](double maximum,double bias,std::array<std::uint32_t,3> color,std::uint32_t absolute){const auto angle=m.store(m.add(m.mul(random.real_number(fp::bits(maximum),precision),m.constant(0.01)),m.constant(bias)));const auto speed=m.store(m.add(m.mul(random.real_number(fp::bits(200.0),precision),m.constant(0.001)),m.constant(1.0)));const auto y=e.position.y,x=e.position.x;emit(4,color,1,fp::bits(0.2),speed,angle,absolute,1,x,y);};
   if(e.parameters.counters[0]==0){put(e.position.y,m.sub(q(e.position.y),q(e.parameters.values[1])));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.08)));random_shot(200.0,-1.0,{{0,0,255}},0);random_shot(160.0,-0.8,{{0,0,255}},0);if(value(e.position.y)< -150.){e.parameters.counters[0] = 1;e.position.x = fp::bits(534.0);e.position.y = fp::bits(20.0);e.parameters.values[0] = fp::bits(2.5);e.parameters.values[1] = 0;}return;}
   if(e.parameters.counters[0]==1||e.parameters.counters[0]==2){const bool left=e.parameters.counters[0]==1;put(e.position.x,left?m.sub(q(e.position.x),q(e.parameters.values[0])):m.add(q(e.position.x),q(e.parameters.values[0])));put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.032)));put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.05)));const std::array<std::uint32_t,3> color=left?std::array<std::uint32_t,3>{{0,255,0}}:std::array<std::uint32_t,3>{{255,0,0}};
@@ -46,7 +46,7 @@ inline void update_stage5_boss_final_enemy(std::uint32_t behavior,Enemy& e,Proje
   }
   if(e.parameters.counters[0]==3){put(e.position.y,m.add(q(e.position.y),q(e.parameters.values[1])));put(e.parameters.values[1],m.mul(q(e.parameters.values[1]),m.constant(0.96)));if(value(e.parameters.values[1])<=.02){e.parameters.counters[0] = 0;e.parameters.values[0] = 0;e.parameters.values[1] = 0;}}return;
  }
- if(behavior==98){
+ if(behavior == EnemyBehavior::Cider){
   const auto phase=e.parameters.counters[0];
   const auto approach=[&](std::uint64_t target,double divisor){e.position.x = easeToward(e.position.x, target, fp::bits(divisor), m.precision);};
   const auto signal=[&](std::uint32_t column){auto& target=pool.secondary[e.parameters.counters[1]*4u+column];target.phase = 2;};

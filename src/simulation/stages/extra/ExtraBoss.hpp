@@ -20,7 +20,7 @@ private:
         enemy().animationFrame = 0;
     }
     void target(double y = 80.0, double rate = 40.0) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         enemy().parameters.values[0] = fp::bits(192.0);
         enemy().parameters.values[1] = fp::bits(y);
         enemy().parameters.values[2] = fp::bits(rate);

@@ -5,7 +5,7 @@
 
 namespace kaikeidou {
 inline std::int32_t spawnColoredEffect(EffectPool& effects, SoundRequests& sounds, std::uint32_t color,
-                                       std::uint32_t hp, std::uint32_t behavior, std::uint64_t x, std::uint64_t y) {
+                                       std::uint32_t hp, EnemyBehavior behavior, std::uint64_t x, std::uint64_t y) {
     constexpr std::array colors{packedColor(255, 0, 0),   packedColor(0, 0, 255),   packedColor(0, 255, 0),
                                 packedColor(0, 128, 128), packedColor(128, 128, 0), packedColor(128, 0, 128)};
     const auto index = allocate_effect(effects, sounds, {14, colors[color], x, y});

@@ -9,7 +9,7 @@
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,
+inline void update_stage3_first_enemy_late(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& projectiles,
     std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double value){return binary64(fp::bits(value));};
@@ -22,7 +22,7 @@ inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,P
         emit_projectiles(projectiles,{{kind,group,color,blend,255,1,41},enemy.position.x,enemy.position.y,n,spacing,speed,angle,absolute,configuration},player_x,player_y,parameters,random,precision);
     };
     const auto age=signedWord(enemy.age);
-    if(behavior==47){
+    if(behavior == EnemyBehavior::RisingWave){
         if(age<=220)w(enemy.position.y,subtract(r(enemy.position.y),c(2.0),bits));
         else{w(enemy.position.x,add(r(enemy.position.x),r(enemy.velocity.x),bits));if(fp::real(enemy.position.x)< -20.||fp::real(enemy.position.x)>404.)enemy.active = 0;}
         if(age>=100&&signedRemainder(enemy.age,enemy.parameters.counters[0])==signedWord(enemy.parameters.counters[1])){
@@ -33,7 +33,7 @@ inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,P
             fire(1,0,positive?std::array<std::uint32_t,3>{{255,0,64}}:std::array<std::uint32_t,3>{{64,0,255}},2,n,spacing,speed,0,0,2);
         }return;
     }
-    if(behavior==48){
+    if(behavior == EnemyBehavior::DriftingWave){
         w(enemy.position.x,add(r(enemy.position.x),r(enemy.velocity.x),bits));w(enemy.position.y,add(r(enemy.position.y),r(enemy.velocity.y),bits));w(enemy.velocity.y,multiply(r(enemy.velocity.y),c(0.98),bits));
         const auto d=signedWord(parameters.difficulty);
         const bool periodic=age>=170&&d>1&&age%80==10;
@@ -49,7 +49,7 @@ inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,P
         if(fp::real(enemy.position.x)< -20.||fp::real(enemy.position.y)>468.0)enemy.active = 0;
         return;
     }
-    if(behavior==49){
+    if(behavior == EnemyBehavior::GroupDescent){
         if(age<=50){w(enemy.position.y,add(r(enemy.position.y),r(enemy.velocity.y),bits));w(enemy.velocity.y,multiply(r(enemy.velocity.y),c(0.98),bits));return;}
         if(age<=450){
             if(age<=150){w(enemy.position.x,add(add(r(enemy.parameters.values[0]),r(enemy.parameters.values[0]),bits),r(enemy.position.x),bits));w(enemy.parameters.values[0],multiply(r(enemy.parameters.values[0]),c(0.91),bits));}
@@ -70,7 +70,7 @@ inline void update_stage3_first_enemy_late(std::uint32_t behavior,Enemy& enemy,P
         if(age>=500){w(enemy.position.x,subtract(r(enemy.position.x),r(enemy.parameters.values[1]),bits));w(enemy.parameters.values[1],multiply(r(enemy.parameters.values[1]),c(0.978),bits));w(enemy.position.y,subtract(r(enemy.position.y),c(1.1),bits));if(fp::real(enemy.position.y)< -20.)enemy.active = 0;}
         return;
     }
-    if(behavior==50){
+    if(behavior == EnemyBehavior::ThirdStageSentinel){
         if(age<=50){enemy.position.x = easeToward(enemy.position.x,fp::bits(192.0),fp::bits(20.0),bits);enemy.position.y = easeToward(enemy.position.y,fp::bits(224.0),fp::bits(20.0),bits);return;}
         if(age<=650){
             if(signedRemainder(enemy.age,enemy.parameters.counters[0])==0){

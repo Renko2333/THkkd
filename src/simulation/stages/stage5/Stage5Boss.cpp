@@ -29,7 +29,7 @@ struct Boss final : BossScript {
     }
 
     void move(double x, double y, double divisor) {
-        enemy().behavior = 90;
+        enemy().behavior = EnemyBehavior::ApproachWithDamping;
         enemy().parameters.values[0] = fp::bits(x);
         enemy().parameters.values[1] = fp::bits(y);
         enemy().parameters.values[2] = fp::bits(divisor);
@@ -116,7 +116,7 @@ struct Boss final : BossScript {
     void entrance() {
         if (stage.frame == 1) {
             boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
-            enemy().behavior = 85;
+            enemy().behavior = EnemyBehavior::FollowVortex;
             enemy().position.x = bg[5];
             enemy().position.y = bg[6];
             enemy().parameters.counters[0] = 0;
@@ -142,7 +142,7 @@ struct Boss final : BossScript {
                 move(192.0, 80.0, 210.0);
                 actions.beginBossEffect();
             } else {
-                enemy().behavior = 90;
+                enemy().behavior = EnemyBehavior::ApproachWithDamping;
                 auto cosine = trig::cosine(fp::bits(swing ? -0.07079632679490011 : -angle::halfPi));
                 enemy().parameters.values[0] =
                     math.store(math.add(math.mul(cosine, math.constant(160.0)), math.constant(192.0)));
@@ -158,10 +158,10 @@ struct Boss final : BossScript {
             castPose();
         } else if (stage.frame == start) {
             if (swing) {
-                enemy().behavior = 91;
+                enemy().behavior = EnemyBehavior::SwingAroundCenter;
                 enemy().parameters.values[0] = 0;
             } else if (route == Stage5Attack::ThirdNonspell) {
-                enemy().behavior = 92;
+                enemy().behavior = EnemyBehavior::StepAroundCenter;
                 enemy().age = 1;
                 enemy().parameters.values[0] = fp::bits(-angle::halfPi);
                 enemy().parameters.values[1] = fp::bits(-angle::halfPi);
@@ -265,7 +265,7 @@ struct Boss final : BossScript {
     void seasonalDanceBubble() {
         prepareBubble();
         if (stage.frame == 1) {
-            enemy().behavior = 90;
+            enemy().behavior = EnemyBehavior::ApproachWithDamping;
             auto cosine = trig::cosine(fp::bits(-angle::halfPi));
             const auto x = math.store(math.add(math.mul(cosine, math.constant(56.0)), math.constant(192.0)));
             cosine = trig::cosine(fp::bits(-3.6651914291881007));
@@ -374,7 +374,7 @@ struct Boss final : BossScript {
         } else if (stage.frame == 101)
             move(30.0, 30.0, 10.0);
         else if (stage.frame == 151) {
-            enemy().behavior = 93;
+            enemy().behavior = EnemyBehavior::WaterDance;
             enemy().age = 0;
             enemy().parameters.counters[0] = 0;
             enemy().parameters.values[2] = fp::bits(40.0);
@@ -397,7 +397,7 @@ struct Boss final : BossScript {
                 flash({{0, 255, 0}});
                 castPose();
             } else if (stage.frame == 101) {
-                enemy().behavior = 94;
+                enemy().behavior = EnemyBehavior::SeasonalDanceEasy;
                 enemy().parameters.values[0] = 0;
                 enemy().parameters.values[2] = 0;
                 enemy().parameters.values[1] = 0;
@@ -407,7 +407,7 @@ struct Boss final : BossScript {
                 flash({{255, 255, 0}});
                 castPose();
             } else if (stage.frame == 101) {
-                enemy().behavior = 95;
+                enemy().behavior = EnemyBehavior::SeasonalDanceNormal;
                 enemy().parameters.values[0] = fp::bits(-angle::halfPi);
                 auto sine = trig::sine(enemy().parameters.values[0]);
                 auto product = math.mul(sine, math.constant(angle::pi));
@@ -424,7 +424,7 @@ struct Boss final : BossScript {
                 flash({{255, 128, 128}});
                 castPose();
             } else if (stage.frame == 101) {
-                enemy().behavior = 96;
+                enemy().behavior = EnemyBehavior::SeasonalDanceHard;
                 enemy().parameters.values[0] = fp::bits(-angle::halfPi);
                 enemy().parameters.values[1] = fp::bits(-angle::halfPi);
                 enemy().parameters.values[2] = 0;
@@ -446,7 +446,7 @@ struct Boss final : BossScript {
                 flash({{0, 0, 255}});
                 castPose();
             } else if (stage.frame == 101) {
-                enemy().behavior = 97;
+                enemy().behavior = EnemyBehavior::SeasonalDanceLunatic;
                 enemy().parameters.counters[0] = 0;
                 enemy().parameters.values[0] = 0;
                 enemy().parameters.values[1] = 0;
@@ -461,7 +461,7 @@ struct Boss final : BossScript {
             flash({{255, 255, 255}});
             castPose();
         } else if (stage.frame == 101) {
-            enemy().behavior = 98;
+            enemy().behavior = EnemyBehavior::Cider;
             enemy().parameters.counters[0] = 0;
             enemy().parameters.counters[1] = 0;
         }
@@ -779,7 +779,7 @@ struct Boss final : BossScript {
             const auto hp = pick({{20000, 0, 0, 0, 0, 0}});
             const auto seconds = pick({{60, 44, 57, 60, 0, 0}});
             actions.beginAttack(seconds, hp, spells::Kagura(stage.difficulty));
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
         }
         if (stage.difficulty == 0)
             pulseBubbles();

@@ -22,7 +22,7 @@ struct Boss final : BossScript {
         return stored.exponent >= 31 ? 0x80000000u : binary_float::truncate(stored);
     }
 
-    std::int32_t coloredEffect(std::uint32_t color, std::uint32_t hp, std::uint32_t behavior, std::uint64_t x,
+    std::int32_t coloredEffect(std::uint32_t color, std::uint32_t hp, EnemyBehavior behavior, std::uint64_t x,
                                std::uint64_t y) {
         return spawnColoredEffect(world.effects, projectiles.sounds, color, hp, behavior, x, y);
     }
@@ -58,7 +58,8 @@ struct Boss final : BossScript {
             stage.integers[3] = pick({{220, 210, 200, 190, 0, 0}});
             stage.reals[0] = rankedBits({{fp::bits(2.0), fp::bits(2.3), fp::bits(2.5), fp::bits(2.6), 0, 0}});
             actions.beginAttack(40, stage.bossHpMultiplier * 15000u);
-            enemy().behavior = 109u + (signedWord(stage.difficulty) > 1 ? 1u : 0u);
+            enemy().behavior =
+                signedWord(stage.difficulty) > 1 ? EnemyBehavior::DoubleSpray : EnemyBehavior::AlternatingSpray;
             enemy().parameters.counters[0] = 1;
         }
     }
@@ -84,7 +85,7 @@ struct Boss final : BossScript {
             b.clearProtected = 1;
         };
         if (stage.frame == 1) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = math.store(math.integer(pick({{100, 100, 100, 224, 0, 0}})));
         } else if (stage.frame == 81) {
@@ -242,7 +243,7 @@ struct Boss final : BossScript {
 
     void birth() {
         if (stage.frame == 1) {
-            enemy().behavior = 17;
+            enemy().behavior = EnemyBehavior::ApproachPoint;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(120.0);
             enemy().parameters.values[2] = fp::bits(40.0);
@@ -271,8 +272,8 @@ struct Boss final : BossScript {
                     if (greater(finite_square_root(squared, battleBits), math.constant(140.0))) break;
                 }
                 const auto color = randomInteger(4u + (signedWord(stage.difficulty) > 2 ? 1u : 0u));
-                const auto effect_index =
-                    static_cast<std::uint32_t>(coloredEffect(color, color == 5 ? 200u : 30u, 111, x, y));
+                const auto effect_index = static_cast<std::uint32_t>(
+                    coloredEffect(color, color == 5 ? 200u : 30u, EnemyBehavior::Birth, x, y));
                 const auto index = static_cast<std::uint32_t>(allocate_enemy(world.enemies));
                 if (index != 0xffffffffu) spawnFromEffect(index, effect_index);
                 const auto selected = world.enemies.slot(index).kind - 100u;
@@ -351,8 +352,8 @@ struct Boss final : BossScript {
                 if (old_counter == 40) {
                     stage.integers[0] = 0;
                     const auto y = enemy().position.y, x = enemy().position.x;
-                    const auto effect_index =
-                        static_cast<std::uint32_t>(coloredEffect(1, high ? 100u : 120u, 112, x, y));
+                    const auto effect_index = static_cast<std::uint32_t>(
+                        coloredEffect(1, high ? 100u : 120u, EnemyBehavior::Evolution, x, y));
                     for (std::uint32_t i = 0; signedWord(i) <= signedWord(stage.integers[1]); ++i) {
                         const auto angle = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
                         const auto speed = math.store(
@@ -367,7 +368,7 @@ struct Boss final : BossScript {
                             child.maxHp = i == 0 ? (1000u + (stage.difficulty != 0 ? 200u : 0u))
                                                  : (80u + (stage.difficulty != 0 ? 10u : 0u));
                             child.hp = child.maxHp;
-                            child.behavior = 112;
+                            child.behavior = EnemyBehavior::Evolution;
                             child.age = 1000;
                             child.position.x = world.effects.slot(effect_index).position.x;
                             child.position.y = world.effects.slot(effect_index).position.y;
@@ -483,7 +484,7 @@ struct Boss final : BossScript {
                 emit({{10, 2, {{0, 220, 0}}, 0, 255, 1, 41}, x, y, 1, 0, fp::bits(1.4), 0, 0, 0});
             }
             if (signedRemainder(stage.frame, 60) == 0) {
-                const auto spawn_child = [&](std::uint32_t behavior, std::uint32_t hp, double originX,
+                const auto spawn_child = [&](EnemyBehavior behavior, std::uint32_t hp, double originX,
                                              double originY, unsigned phase_real, double amplitude, double center,
                                              double displacement, bool minus, double target_y, double divisor,
                                              std::uint32_t grid) {
@@ -510,18 +511,22 @@ struct Boss final : BossScript {
                     const auto amplitude = mode == 0 ? 90.0 : 100.0, displacement = mode == 0 ? 45.0 : 40.0,
                                divisor = mode == 0 ? 65.0 : 80.0;
                     const auto grid = mode == 0 ? 8u : 7u;
-                    spawn_child(113, 500, 12.0, -30.0, 0, amplitude, 192.0, displacement, true, 20.0, divisor,
-                                grid);
-                    spawn_child(113, 500, 372.0, -30.0, 0, amplitude, 192.0, displacement, false, 20.0, divisor,
-                                grid);
+                    spawn_child(EnemyBehavior::TrenchVertical, 500, 12.0, -30.0, 0, amplitude, 192.0, displacement,
+                                true, 20.0, divisor, grid);
+                    spawn_child(EnemyBehavior::TrenchVertical, 500, 372.0, -30.0, 0, amplitude, 192.0, displacement,
+                                false, 20.0, divisor, grid);
                 } else {
                     const auto target = mode == 2 ? 60.0 : 70.0, divisor = mode == 2 ? 190.0 : 250.0;
                     const auto grid = mode == 2 ? 12u : 25u;
-                    spawn_child(113, 500, 6.0, -30.0, 0, 60.0, 192.0, 0.0, false, target, divisor, grid);
-                    spawn_child(113, 500, 378.0, -30.0, 0, 60.0, 192.0, 0.0, false, target, divisor, grid);
+                    spawn_child(EnemyBehavior::TrenchVertical, 500, 6.0, -30.0, 0, 60.0, 192.0, 0.0, false, target,
+                                divisor, grid);
+                    spawn_child(EnemyBehavior::TrenchVertical, 500, 378.0, -30.0, 0, 60.0, 192.0, 0.0, false,
+                                target, divisor, grid);
                     if (mode != 2) {
-                        spawn_child(114, 100, 414.0, 10.0, 1, 60.0, 224.0, 0.0, false, 70.0, 250.0, 25);
-                        spawn_child(114, 100, 414.0, 440.0, 1, 60.0, 224.0, 0.0, false, 70.0, 250.0, 25);
+                        spawn_child(EnemyBehavior::TrenchHorizontal, 100, 414.0, 10.0, 1, 60.0, 224.0, 0.0, false,
+                                    70.0, 250.0, 25);
+                        spawn_child(EnemyBehavior::TrenchHorizontal, 100, 414.0, 440.0, 1, 60.0, 224.0, 0.0, false,
+                                    70.0, 250.0, 25);
                     }
                 }
             }
@@ -533,7 +538,7 @@ struct Boss final : BossScript {
         if (stage.frame == 70) {
             actions.beginAttack(60, 16000, spells::Animal(stage.difficulty));
         } else if (stage.frame == 160) {
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);
             flash({{255, 0, 0}});
@@ -601,7 +606,7 @@ struct Boss final : BossScript {
         if (stage.frame == 70) {
             actions.beginAttack(60, 23000, spells::Mineral(stage.difficulty));
         } else if (stage.frame == 160) {
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);
             flash({{0, 0, 255}});
@@ -700,7 +705,7 @@ struct Boss final : BossScript {
         if (stage.frame == 70) {
             actions.beginAttack(60, 14000, spells::Plant(stage.difficulty));
         } else if (stage.frame == 160) {
-            enemy().behavior = 0;
+            enemy().behavior = EnemyBehavior::Idle;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(80.0);
             flash({{0, 255, 0}});
@@ -845,7 +850,7 @@ struct Boss final : BossScript {
             world.boss.clock.immunity = 0;
             world.boss.actor.showMarker = 1;
         }
-        const auto create_enemy = [&](std::uint32_t color, std::uint32_t hp, std::uint32_t behavior, double originX,
+        const auto create_enemy = [&](std::uint32_t color, std::uint32_t hp, EnemyBehavior behavior, double originX,
                                       double originY) -> std::uint32_t {
             const auto source_index = static_cast<std::uint32_t>(
                 coloredEffect(color, hp, behavior, fp::bits(originX), fp::bits(originY)));
@@ -873,10 +878,10 @@ struct Boss final : BossScript {
             const auto distance = finite_square_root(squared, battleBits);
             if (!greater(distance, math.constant(70.0))) {
                 if (signedRemainder(stage.frame, 50) == 0) {
-                    const auto index = create_enemy(5, 1, 138, 40.0, 20.0);
+                    const auto index = create_enemy(5, 1, EnemyBehavior::MarineBenefitEdge, 40.0, 20.0);
                     if (index != 0xffffffffu) world.enemies.slot(index).parameters.values[0] = fp::bits(2.0);
                 } else if (signedRemainder(stage.frame, 50) == 25) {
-                    const auto index = create_enemy(5, 1, 138, 344.0, 20.0);
+                    const auto index = create_enemy(5, 1, EnemyBehavior::MarineBenefitEdge, 344.0, 20.0);
                     if (index != 0xffffffffu) world.enemies.slot(index).parameters.values[0] = fp::bits(2.0);
                 }
             }
@@ -920,7 +925,10 @@ struct Boss final : BossScript {
                 }
                 const auto cycle = signedRemainder(stage.frame, 42);
                 const auto spawn_lane = [&](unsigned lane, std::uint32_t hp) {
-                    constexpr std::array<std::uint32_t, 6> behavior{{116, 117, 116, 117, 116, 117}};
+                    constexpr std::array<EnemyBehavior, 6> behavior{
+                        {EnemyBehavior::MarineBenefitForward, EnemyBehavior::MarineBenefitReverse,
+                         EnemyBehavior::MarineBenefitForward, EnemyBehavior::MarineBenefitReverse,
+                         EnemyBehavior::MarineBenefitForward, EnemyBehavior::MarineBenefitReverse}};
                     constexpr std::array<double, 6> y{{120.0, 100.0, 80.0, 60.0, 40.0, 20.0}};
                     constexpr std::array<double, 6> distance{{40.0, 60.0, 80.0, 100.0, 120.0, 140.0}};
                     constexpr std::array<std::uint32_t, 6> period{{336, 336, 336, 420, 462, 504}};
@@ -975,7 +983,7 @@ struct Boss final : BossScript {
 
     void transition() {
         if (stage.frame == 1) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = math.store(math.integer(byPilot({{224, 224, 80}})));
             stage.enter(Stage6Attack::PilotSpell);
@@ -988,7 +996,7 @@ struct Boss final : BossScript {
         if (stage.frame == 0)
             world.boss.clock.immunity = 2;
         else if (stage.frame == 60) {
-            enemy().behavior = 90;
+            enemy().behavior = EnemyBehavior::ApproachWithDamping;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(160.0);
             enemy().parameters.values[2] = fp::bits(210.0);

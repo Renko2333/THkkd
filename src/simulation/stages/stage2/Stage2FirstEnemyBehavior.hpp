@@ -11,7 +11,7 @@
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage2_first_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,
+inline void update_stage2_first_enemy(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& projectiles,
     std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double a){return binary64(fp::bits(a));};
@@ -22,7 +22,7 @@ inline void update_stage2_first_enemy(std::uint32_t behavior,Enemy& enemy,Projec
         emit_projectiles(projectiles,input,player_x,player_y,parameters,random,precision);
     };
     switch(behavior){
-    case 24:{
+    case EnemyBehavior::SecondStageDescent:{
         enemy.position.y = to_binary64(add(binary64(enemy.position.y),binary64(enemy.velocity.y),bits));
         enemy.velocity.y = to_binary64(subtract(binary64(enemy.velocity.y),c(0.03),bits));
         if(fp::real(enemy.position.y)<=-20.)enemy.active = 0;
@@ -35,7 +35,7 @@ inline void update_stage2_first_enemy(std::uint32_t behavior,Enemy& enemy,Projec
         const auto n=count(odd?std::array<std::uint32_t,6>{{5,7,9,11,0,0}}:std::array<std::uint32_t,6>{{6,8,10,12,0,0}});
         fire(0,0,odd?std::array<std::uint32_t,3>{{255,96,32}}:std::array<std::uint32_t,3>{{240,140,0}},n,spacing,speed,0,0,0);return;
     }
-    case 25:{
+    case EnemyBehavior::WideSway:{
         enemy.position.x = to_binary64(add(multiply(trig::sine(enemy.parameters.values[0]),c(128.0),bits),c(192.0),bits));
         enemy.position.y = to_binary64(add(binary64(enemy.position.y),c(1.5),bits));
         enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]),c(0.03),bits));
@@ -48,12 +48,12 @@ inline void update_stage2_first_enemy(std::uint32_t behavior,Enemy& enemy,Projec
             fire(10,2,{{255,0,255}},n,spacing,fp::bits(2.0),fp::bits(angle::halfPi),1,0);
         }return;
     }
-    case 26:case 27:{
+    case EnemyBehavior::RisingArc:case EnemyBehavior::SideArc:{
         enemy.parameters.values[0] = to_binary64(add(binary64(enemy.parameters.values[0]),binary64(enemy.parameters.values[1]),bits));
         const auto angle=radians(enemy.parameters.values[0],bits);
         const auto cosine=trig::cosine(angle);enemy.position.x = to_binary64(add(multiply(cosine,c(128.0),bits),binary64(enemy.parameters.values[2]),bits));
         enemy.position.y = to_binary64(add(multiply(trig::sine(angle),c(128.0),bits),c(-10.0),bits));
-        if(enemy.age==(behavior==26?28u:68u)||(signedWord(parameters.difficulty)>=2&&enemy.age==(behavior==26?56u:120u))){
+        if(enemy.age==(behavior == EnemyBehavior::RisingArc?28u:68u)||(signedWord(parameters.difficulty)>=2&&enemy.age==(behavior == EnemyBehavior::RisingArc?56u:120u))){
             for(std::uint32_t i=0;signedWord(i)<=signedWord(count({0,2,3,4,0,0}));++i){
                 parameters.integers[0]=0;parameters.integers[1]=10;
                 std::array<std::uint64_t,6> values{};
@@ -62,14 +62,14 @@ inline void update_stage2_first_enemy(std::uint32_t behavior,Enemy& enemy,Projec
                 values[1]=to_binary64(subtract(c(2.0),multiply(integer(i),c(0.5),bits),bits));
                 values[0]=to_binary64(subtract(c(1.3),multiply(integer(i),c(0.4),bits),bits));
                 const auto speed=pick(values);
-                fire(10,0,behavior==26?std::array<std::uint32_t,3>{{0,i<<6,255u-(i<<5)}}:std::array<std::uint32_t,3>{{i<<6,255u-(i<<5),0}},3,fp::bits(0.25),speed,0,0,2);
+                fire(10,0,behavior == EnemyBehavior::RisingArc?std::array<std::uint32_t,3>{{0,i<<6,255u-(i<<5)}}:std::array<std::uint32_t,3>{{i<<6,255u-(i<<5),0}},3,fp::bits(0.25),speed,0,0,2);
             }
         }
-        if(behavior==26){if(fp::real(enemy.position.y)<=-20.)enemy.active = 0;}
+        if(behavior == EnemyBehavior::RisingArc){if(fp::real(enemy.position.y)<=-20.)enemy.active = 0;}
         else if(fp::real(enemy.position.x)< -20.||fp::real(enemy.position.x)>404.)enemy.active = 0;
         return;
     }
-    case 28:{
+    case EnemyBehavior::SecondStageGuard:{
         if(signedWord(enemy.age)<=100){
             enemy.position.y = to_binary64(add(binary64(enemy.position.y),binary64(enemy.parameters.values[0]),bits));
             enemy.parameters.values[0] = to_binary64(multiply(binary64(enemy.parameters.values[0]),c(0.95),bits));

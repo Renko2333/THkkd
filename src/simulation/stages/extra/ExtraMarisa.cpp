@@ -66,7 +66,7 @@ void claimGridLines(ProjectilePools& pool, std::uint32_t column, std::uint32_t r
 
 void ExtraBoss::pandoraTurtle() {
     if (stage.frame == 1) {
-        enemy().behavior = 17;
+        enemy().behavior = EnemyBehavior::ApproachPoint;
         enemy().parameters.values[0] = fp::bits(192.0);
         enemy().parameters.values[1] = fp::bits(150.0);
         enemy().parameters.values[2] = fp::bits(30.0);
@@ -670,7 +670,7 @@ void ExtraBoss::maelstrom() {
         return;
     }
     if (stage.frame == 245) {
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         enemy().position.x = fp::bits(90000.0);
         enemy().position.y = fp::bits(90000.0);
         return;
@@ -815,7 +815,7 @@ void ExtraBoss::maelstrom() {
 void ExtraBoss::black() {
     if (stage.frame == 200) {
         actions.beginAttack(62, 0, spells::Black);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
     } else if (stage.frame == 300) {
         effectAt(13, {{0, 0, 0}}, world.player.position.x, world.player.position.y);
         stage.integers[0] = 1;
@@ -899,7 +899,7 @@ void ExtraBoss::black() {
 void ExtraBoss::past() {
     if (stage.frame == 200) {
         actions.beginAttack(90, stage.bossHpMultiplier * 33000u, spells::Past);
-        enemy().behavior = 0;
+        enemy().behavior = EnemyBehavior::Idle;
         stage.integers[1] = 90000;
     }
     if (signedFrame() < 300) return;

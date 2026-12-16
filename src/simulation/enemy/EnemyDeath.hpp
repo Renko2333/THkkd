@@ -210,7 +210,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
         ++stage.integers[5];
         if (stage.integers[5] == 3) {
             for (unsigned field = 2; field <= 4; ++field)
-                enemies.enemies[stage.integers[field]].behavior = 0;
+                enemies.enemies[stage.integers[field]].behavior = EnemyBehavior::Idle;
             for (unsigned field = 2; field <= 4; ++field)
                 enemies.enemies[stage.integers[field]].contactDisabled = 1;
             for (unsigned field = 2; field <= 4; ++field)

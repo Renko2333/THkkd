@@ -11,7 +11,8 @@ struct Waves final : StageScript {
     using StageScript::StageScript;
     void openingWaves() {
         const auto curve = [&](Enemy& e, bool right, std::uint32_t items, std::uint32_t hp, std::uint32_t period) {
-            e.setup(right ? 1u : 0u, hp, items, right ? 121u : 120u);
+            e.setup(right ? 1u : 0u, hp, items,
+                    right ? EnemyBehavior::ExtraCurveRight : EnemyBehavior::ExtraCurveLeft);
             e.position.x = fp::bits(right ? -30.0 : 414.0);
             e.position.y = fp::bits(10.0);
             e.parameters.values[0] = fp::bits(1.9);
@@ -25,7 +26,8 @@ struct Waves final : StageScript {
             e.parameters.counters[0] = period;
         };
         const auto orbit = [&](bool second, unsigned group) {
-            if (auto* e = world.enemies.spawn(second ? 2u : 0u, stage.bossHpMultiplier * 150u, 2, 122)) {
+            if (auto* e = world.enemies.spawn(second ? 2u : 0u, stage.bossHpMultiplier * 150u, 2,
+                                              EnemyBehavior::ExtraOrbit)) {
                 e->parameters.values[0] = group == 0   ? fp::bits(angle::pi)
                                           : group == 1 ? fp::bits(4.7123889803847)
                                           : group == 2 ? 0
@@ -49,7 +51,7 @@ struct Waves final : StageScript {
             actions.output.playMusic(13);
         else if (stage.frame == 30) {
             for (unsigned j = 0; j < 3; ++j)
-                if (auto* e = world.enemies.spawn(j ? 3u : 4u, 8500, 1, 118)) {
+                if (auto* e = world.enemies.spawn(j ? 3u : 4u, 8500, 1, EnemyBehavior::ExtraFormation)) {
                     e->position.x = fp::bits(j == 0 ? 192.0 : j == 1 ? 404.0 : -20.0);
                     e->position.y = fp::bits(j ? 60.0 : -20.0);
                     e->velocity.x = fp::bits(j == 0 ? 192.0 : j == 1 ? 252.0 : 132.0);
@@ -74,7 +76,8 @@ struct Waves final : StageScript {
         } else if (signedFrame() >= 2300 && signedFrame() <= 2700) {
             if (signedRemainder(stage.frame, 40) == 0) {
                 for (unsigned j = 0; j < 2; ++j)
-                    if (auto* e = world.enemies.spawn(j ? 4u : 3u, stage.bossHpMultiplier * 300u, 2, 119)) {
+                    if (auto* e = world.enemies.spawn(j ? 4u : 3u, stage.bossHpMultiplier * 300u, 2,
+                                                      EnemyBehavior::ExtraDescent)) {
                         const auto c = trig::cosine(stage.reals[0]);
                         e->position.x = math.store(
                             math.add(math.mul(c, math.constant(80.0)), math.constant(j ? 112.0 : 272.0)));
@@ -116,7 +119,8 @@ struct Waves final : StageScript {
             if (stage.frame == 5200 || stage.frame == 5700 || stage.frame == 6200 || stage.frame == 6700)
                 stage.frame = stage.frame + 100u;
         } else if (stage.frame == 7050) {
-            if (auto* e = world.enemies.spawn(5, stage.bossHpMultiplier * 5000u, 1, 123)) {
+            if (auto* e =
+                    world.enemies.spawn(5, stage.bossHpMultiplier * 5000u, 1, EnemyBehavior::ExtraOrbitGuard)) {
                 e->position.x = fp::bits(224.0);
                 e->position.y = fp::bits(-40.0);
                 e->parameters.values[0] = 0;
@@ -125,7 +129,8 @@ struct Waves final : StageScript {
         } else if (signedFrame() >= 7200 && signedFrame() <= 7800) {
             const auto rem = signedRemainder(stage.frame, 40);
             if (rem == 0 || rem == 20)
-                if (auto* e = world.enemies.spawn(rem == 20 ? 1u : 0u, stage.bossHpMultiplier * 100u, 1, 124)) {
+                if (auto* e = world.enemies.spawn(rem == 20 ? 1u : 0u, stage.bossHpMultiplier * 100u, 1,
+                                                  EnemyBehavior::ExtraDrift)) {
                     e->position.x = fp::bits(rem == 20 ? -20.0 : 404.0);
                     e->position.y = 0;
                     e->parameters.values[0] = rem == 20 ? fp::bits(1.0) : fp::bits(-1.0);
@@ -148,7 +153,7 @@ struct Waves final : StageScript {
             enemy().animationFrame = 0;
         };
         const auto target = [&](double y) {
-            enemy().behavior = 17;
+            enemy().behavior = EnemyBehavior::ApproachPoint;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(y);
             enemy().parameters.values[2] = fp::bits(40.0);
@@ -171,7 +176,7 @@ struct Waves final : StageScript {
         case ExtraMidboss::Entrance:
             if (stage.frame == 1) {
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
-                enemy().behavior = 14;
+                enemy().behavior = EnemyBehavior::ApproachCenter;
                 enemy().position.x = fp::bits(192.0);
                 enemy().position.y = fp::bits(-30.0);
                 enemy().parameters.values[0] = fp::bits(192.0);
@@ -331,7 +336,7 @@ struct Waves final : StageScript {
 
     void secondHalf() {
         if (stage.frame == 100) {
-            if (auto* e = world.enemies.spawn(5, stage.bossHpMultiplier * 3000u, 8, 125)) {
+            if (auto* e = world.enemies.spawn(5, stage.bossHpMultiplier * 3000u, 8, EnemyBehavior::ExtraSweeper)) {
                 e->position.x = fp::bits(-30.0);
                 e->position.y = fp::bits(100.0);
                 e->parameters.counters[0] = 0;
@@ -340,7 +345,7 @@ struct Waves final : StageScript {
             stage.reals[0] = 0;
         } else if (signedFrame() >= 660 && signedFrame() <= 1200) {
             if (signedRemainder(stage.frame, 20) == 0) {
-                if (auto* e = world.enemies.spawn(0, stage.bossHpMultiplier * 10u, 1, 126)) {
+                if (auto* e = world.enemies.spawn(0, stage.bossHpMultiplier * 10u, 1, EnemyBehavior::ExtraFlyby)) {
                     auto v = trig::cosine(stage.reals[0]);
                     e->position.x = math.store(math.add(math.mul(v, math.constant(30.0)), math.constant(434.0)));
                     e->position.y = fp::bits(432.0);
@@ -351,12 +356,14 @@ struct Waves final : StageScript {
                 stage.reals[0] = math.store(math.add(math.load(stage.reals[0]), math.constant(0.5)));
             }
             if (stage.frame == 790)
-                if (auto* e = world.enemies.spawn(4, stage.bossHpMultiplier * 2300u, 2, 127)) {
+                if (auto* e = world.enemies.spawn(4, stage.bossHpMultiplier * 2300u, 2,
+                                                  EnemyBehavior::ExtraPairedVolley)) {
                     e->position.x = fp::bits(-30.0);
                     e->position.y = fp::bits(20.0);
                 }
         } else if (stage.frame == 1400 || stage.frame == 1520 || stage.frame == 1640 || stage.frame == 1760) {
-            if (auto* e = world.enemies.spawn(5, stage.bossHpMultiplier * 4000u, 1, 128)) {
+            if (auto* e =
+                    world.enemies.spawn(5, stage.bossHpMultiplier * 4000u, 1, EnemyBehavior::ExtraRectangle)) {
                 e->position.x = fp::bits(414.0);
                 e->position.y = fp::bits(10.0);
                 e->parameters.counters[3] = 0;
@@ -382,8 +389,9 @@ struct Waves final : StageScript {
                    (signedFrame() >= 2400 && signedFrame() <= 2800)) {
             const bool right = signedFrame() >= 2400;
             if (signedRemainder(stage.frame, 8) == 0)
-                if (auto* e = world.enemies.spawn(right ? 1u : 0u, stage.bossHpMultiplier * 80u, 1,
-                                                  right ? 130u : 129u)) {
+                if (auto* e =
+                        world.enemies.spawn(right ? 1u : 0u, stage.bossHpMultiplier * 80u, 1,
+                                            right ? EnemyBehavior::ExtraArcLeft : EnemyBehavior::ExtraArcRight)) {
                     auto v =
                         math.mul(world.random.real_number(fp::bits(100.0), battlePrecision), math.constant(0.1));
                     e->position.x =
@@ -394,8 +402,9 @@ struct Waves final : StageScript {
                 }
         } else if (signedFrame() >= 2900 && signedFrame() <= 3300) {
             if (signedRemainder(stage.frame, 8) == 0)
-                if (auto* e = world.enemies.spawn(signedRemainder(stage.frame, 16) != 0 ? 1u : 0u,
-                                                  stage.bossHpMultiplier * 100u, 1, 131)) {
+                if (auto* e =
+                        world.enemies.spawn(signedRemainder(stage.frame, 16) != 0 ? 1u : 0u,
+                                            stage.bossHpMultiplier * 100u, 1, EnemyBehavior::ExtraSlowingArc)) {
                     auto v =
                         math.mul(world.random.real_number(fp::bits(500.0), battlePrecision), math.constant(0.1));
                     e->position.x = math.store(math.sub(math.add(v, math.constant(192.0)), math.constant(25.0)));
@@ -409,7 +418,8 @@ struct Waves final : StageScript {
         } else if (signedFrame() >= 3500 && signedFrame() <= 3900) {
             const auto rem = signedRemainder(stage.frame, 36);
             if (rem == 0 || rem == 18)
-                if (auto* e = world.enemies.spawn(1, stage.bossHpMultiplier * 100u, 2, 132)) {
+                if (auto* e =
+                        world.enemies.spawn(1, stage.bossHpMultiplier * 100u, 2, EnemyBehavior::ExtraDiagonal)) {
                     e->position.x = fp::bits(192.0);
                     e->position.y = fp::bits(-20.0);
                     e->parameters.values[0] = fp::bits(rem == 0 ? 3.4 : -3.4);
@@ -417,8 +427,9 @@ struct Waves final : StageScript {
                 }
         } else if (stage.frame == 4000 || stage.frame == 5000) {
             const bool final = stage.frame == 5000;
-            if (auto* e = world.enemies.spawn(5, stage.bossHpMultiplier * (final ? 10000u : 5000u), 1,
-                                              final ? 134u : 133u)) {
+            if (auto* e =
+                    world.enemies.spawn(5, stage.bossHpMultiplier * (final ? 10000u : 5000u), 1,
+                                        final ? EnemyBehavior::ExtraFinalGuard : EnemyBehavior::ExtraWaveGuard)) {
                 e->position.x = fp::bits(192.0);
                 e->position.y = fp::bits(-30.0);
                 e->parameters.values[0] = fp::bits(5.0);

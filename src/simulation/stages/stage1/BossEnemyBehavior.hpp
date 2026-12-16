@@ -95,9 +95,9 @@ inline void update_sixteenth_enemy(Enemy& enemy,ProjectilePools& projectiles,std
         parameters.reals[1]=to_binary64(add(random.real_number(fp::bits(40.),precision),integer(35),bits));
     }else if(age==270)boss_enemy_detail::choose_target(enemy,player_x,parameters,random,precision,true);
 }
-inline void update_boss_enemy(std::uint32_t behavior,Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
+inline void update_boss_enemy(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& projectiles,std::uint64_t player_x,std::uint64_t player_y,
     StageState& parameters,Random& random,RandomPrecision precision){
-    switch(behavior){case 0:return;case 14:update_fourteenth_enemy(enemy,precision);return;case 15:update_fifteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;
-    case 16:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;case 17:update_seventeenth_enemy(enemy,precision);return;default:THKKD_THROW((std::out_of_range("Boss enemy behavior outside recovered range")));}
+    switch(behavior){case EnemyBehavior::Idle:return;case EnemyBehavior::ApproachCenter:update_fourteenth_enemy(enemy,precision);return;case EnemyBehavior::MidbossWander:update_fifteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;
+    case EnemyBehavior::Gamble:update_sixteenth_enemy(enemy,projectiles,player_x,player_y,parameters,random,precision);return;case EnemyBehavior::ApproachPoint:update_seventeenth_enemy(enemy,precision);return;default:THKKD_THROW((std::out_of_range("Boss enemy behavior outside recovered range")));}
 }
 }

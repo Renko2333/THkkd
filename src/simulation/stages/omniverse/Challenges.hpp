@@ -16,7 +16,7 @@ private:
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(track);
             boss = static_cast<std::uint32_t>(actions.spawnBoss(kind));
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(-30.0);
             enemy().parameters.values[0] = fp::bits(192.0);

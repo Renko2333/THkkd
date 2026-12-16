@@ -28,7 +28,7 @@ protected:
     auto flash(Color color) { return effect(12, color); }
     void moveToCenter(double y) {
         auto& actor = enemy();
-        actor.behavior = 14;
+        actor.behavior = EnemyBehavior::ApproachCenter;
         actor.parameters.values[0] = fp::bits(192.0);
         actor.parameters.values[1] = fp::bits(y);
     }

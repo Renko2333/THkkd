@@ -92,7 +92,7 @@ struct Boss final : BossScript {
                 stage.frame = pick({{229, 179, 79, 51, 0, 0}});
                 stage.integers[0] = 0;
                 actions.beginAttack(30, stage.bossHpMultiplier * 11000u);
-                enemy().behavior = 14;
+                enemy().behavior = EnemyBehavior::ApproachCenter;
                 enemy().age = 40;
                 enemy().animation = 0;
             }
@@ -136,7 +136,7 @@ struct Boss final : BossScript {
             enemy().parameters.counters[0] = 0;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(90.0);
-            enemy().behavior = 22;
+            enemy().behavior = EnemyBehavior::MudBoat;
             stage.integers[4] = 10;
             stage.integers[5] = pick({{20, 20, 32, 32, 0, 0}}) + 1;
             stage.integers[6] = pick({{40, 30, 19, 16, 0, 0}});
@@ -219,7 +219,7 @@ struct Boss final : BossScript {
     void secondNonspell() {
         const auto remainder = signedWord(stage.frame - 40) % signedWord(pick({{195, 155, 87, 64, 0, 0}}));
         if (stage.frame == 1) {
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(140.0);
         } else if (stage.frame == 60)
@@ -230,7 +230,7 @@ struct Boss final : BossScript {
             stage.integers[3] = 0xffffffe2u;
             actions.beginAttack(30, stage.bossHpMultiplier * 11000u);
             enemy().age = 40;
-            enemy().behavior = 14;
+            enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().parameters.values[0] = enemy().position.x;
             enemy().parameters.values[1] = enemy().position.y;
             enemy().animation = 0;
@@ -259,7 +259,7 @@ struct Boss final : BossScript {
             enemy().age = 0;
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = fp::bits(60.0);
-            enemy().behavior = stage.difficulty == 3 ? 14u : 23u;
+            enemy().behavior = stage.difficulty == 3 ? EnemyBehavior::ApproachCenter : EnemyBehavior::TanukiWar;
             stage.integers[1] = pick({{660, 660, 380, 380, 0, 0}});
         }
         if (stage.difficulty == 0) {

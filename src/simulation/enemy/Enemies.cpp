@@ -57,281 +57,281 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         auto& enemy = world.enemies.enemies[slot];
         if (enemy.active != 1) continue;
         switch (enemy.behavior) {
-        case 0: break;
-        case 1:
+        case EnemyBehavior::Idle: break;
+        case EnemyBehavior::OpeningCurve:
             update_opening_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                  battlePrecision);
             break;
-        case 2:
+        case EnemyBehavior::PausedFormation:
             update_second_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                 battlePrecision);
             break;
-        case 3:
+        case EnemyBehavior::VerticalSine:
             update_third_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                battlePrecision);
             break;
-        case 4:
+        case EnemyBehavior::WideVerticalSine:
             update_fourth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                 battlePrecision);
             break;
-        case 5: update_fifth_enemy(enemy, battleBits); break;
-        case 6:
+        case EnemyBehavior::LateralOscillation: update_fifth_enemy(enemy, battleBits); break;
+        case EnemyBehavior::HorizontalSine:
             update_sixth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                battlePrecision);
             break;
-        case 7:
+        case EnemyBehavior::CrossingShot:
             update_seventh_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                  battlePrecision);
             break;
-        case 8:
+        case EnemyBehavior::ParabolaRight:
             update_eighth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                 battlePrecision);
             break;
-        case 9:
+        case EnemyBehavior::ParabolaLeft:
             update_ninth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                battlePrecision);
             break;
-        case 10:
+        case EnemyBehavior::VerticalReversal:
             update_tenth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                battlePrecision);
             break;
-        case 11:
+        case EnemyBehavior::CornerRight:
             update_eleventh_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                   battlePrecision);
             break;
-        case 12:
+        case EnemyBehavior::CornerLeft:
             update_twelfth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                  battlePrecision);
             break;
-        case 13:
+        case EnemyBehavior::FallingVolley:
             update_thirteenth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
                                     battlePrecision);
             break;
-        case 14:
-        case 15:
-        case 16:
-        case 17:
+        case EnemyBehavior::ApproachCenter:
+        case EnemyBehavior::MidbossWander:
+        case EnemyBehavior::Gamble:
+        case EnemyBehavior::ApproachPoint:
             update_boss_enemy(enemy.behavior, enemy, world.projectiles, player.position.x, player.position.y, stage,
                               random, battlePrecision);
             break;
-        case 18:
-        case 19:
-        case 20:
-        case 21:
+        case EnemyBehavior::CrossingFormation:
+        case EnemyBehavior::CenterVolley:
+        case EnemyBehavior::DepartingFormation:
+        case EnemyBehavior::StationaryGuard:
             update_later_enemy(enemy.behavior, enemy, world.projectiles, player.position.x, player.position.y,
                                stage, random, battlePrecision);
             break;
-        case 22: update_twenty_second_enemy(enemy, battlePrecision); break;
-        case 23:
+        case EnemyBehavior::MudBoat: update_twenty_second_enemy(enemy, battlePrecision); break;
+        case EnemyBehavior::TanukiWar:
             update_twenty_third_enemy(enemy, world.projectiles, world.effects, player.position.x, player.position.y,
                                       stage, random, battlePrecision);
             break;
-        case 24:
-        case 25:
-        case 26:
-        case 27:
-        case 28:
+        case EnemyBehavior::SecondStageDescent:
+        case EnemyBehavior::WideSway:
+        case EnemyBehavior::RisingArc:
+        case EnemyBehavior::SideArc:
+        case EnemyBehavior::SecondStageGuard:
             update_stage2_first_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
                                       player.position.y, stage, random, battlePrecision);
             break;
-        case 29:
+        case EnemyBehavior::MagneticWhirlpool:
             update_stage2_midboss_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage,
                                         random, battlePrecision);
             break;
-        case 30:
-        case 31:
-        case 32:
-        case 33:
-        case 34:
-        case 35:
+        case EnemyBehavior::AccelerateRight:
+        case EnemyBehavior::AccelerateLeft:
+        case EnemyBehavior::DownwardBurst:
+        case EnemyBehavior::AimedEntrance:
+        case EnemyBehavior::SpiralEntrance:
+        case EnemyBehavior::FanEntrance:
             update_stage2_third_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
                                       player.position.y, stage, random, battlePrecision);
             break;
-        case 36:
-        case 37:
-        case 38:
-        case 39:
-        case 40:
-        case 41:
-        case 42: {
+        case EnemyBehavior::SecondBossEntrance:
+        case EnemyBehavior::Ammonite:
+        case EnemyBehavior::WhirlpoolOrbit:
+        case EnemyBehavior::BubbleRing:
+        case EnemyBehavior::BubbleRingHard:
+        case EnemyBehavior::BubbleRingLunatic:
+        case EnemyBehavior::NarutoWhirlpool: {
             const auto target = Stage2BossTarget::after(slot, world.enemies, player);
             update_stage2_boss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player.position.x,
                                      player.position.y, stage, random, battlePrecision, target);
         } break;
-        case 43:
-        case 44:
-        case 45:
-        case 46:
+        case EnemyBehavior::ThirdStageVolley:
+        case EnemyBehavior::ColorVolley:
+        case EnemyBehavior::CircularFormation:
+        case EnemyBehavior::ThirdStageGuard:
             update_stage3_first_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
                                             player.position.y, stage, random, battlePrecision);
             break;
-        case 47:
-        case 48:
-        case 49:
-        case 50:
+        case EnemyBehavior::RisingWave:
+        case EnemyBehavior::DriftingWave:
+        case EnemyBehavior::GroupDescent:
+        case EnemyBehavior::ThirdStageSentinel:
             update_stage3_first_enemy_late(enemy.behavior, enemy, world.projectiles, player.position.x,
                                            player.position.y, stage, random, battlePrecision);
             break;
-        case 51:
-        case 52:
+        case EnemyBehavior::LadleRings:
+        case EnemyBehavior::BottomlessLadle:
             update_stage3_midboss_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
                                         player.position.y, stage, random, battlePrecision);
             break;
-        case 53:
-        case 54:
+        case EnemyBehavior::PausedFan:
+        case EnemyBehavior::PausedStream:
             update_stage3_third_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
                                       player.position.y, stage, random, battlePrecision);
             break;
-        case 55:
-        case 56:
-        case 57:
-        case 58:
+        case EnemyBehavior::SwallowEntrance:
+        case EnemyBehavior::SwallowFirstNonspell:
+        case EnemyBehavior::SwallowSecondNonspell:
+        case EnemyBehavior::SwallowThirdNonspell:
             update_stage3_boss_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
                                            player.position.y, stage, random, battlePrecision);
             break;
-        case 59:
+        case EnemyBehavior::SwallowForecast:
             update_stage3_boss_enemy_final(enemy, world.projectiles, world.effects, player.position.x,
                                            player.position.y, stage, random, battlePrecision);
             break;
-        case 60:
-        case 61:
-        case 62:
-        case 63:
-        case 64:
-        case 65:
-        case 66:
-        case 67:
+        case EnemyBehavior::FourthStageFormation:
+        case EnemyBehavior::OrbitGuard:
+        case EnemyBehavior::SineDescent:
+        case EnemyBehavior::StraightDescent:
+        case EnemyBehavior::DiagonalVolley:
+        case EnemyBehavior::SideGuard:
+        case EnemyBehavior::DownwardGuard:
+        case EnemyBehavior::CenterGuard:
             update_stage4_first_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
                                       player.position.y, stage, random, battlePrecision);
             break;
-        case 68:
+        case EnemyBehavior::FourthMidboss:
             update_stage4_midboss_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage,
                                         random, battlePrecision);
             break;
-        case 69:
-        case 70:
-        case 71:
-        case 72:
+        case EnemyBehavior::RotatingVolley:
+        case EnemyBehavior::BurstCycle:
+        case EnemyBehavior::DivingWave:
+        case EnemyBehavior::SidePair:
             update_stage4_third_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
                                       player.position.y, stage, random, battlePrecision);
             break;
-        case 73:
-        case 74:
-        case 75:
-        case 76:
+        case EnemyBehavior::FourthBossEntrance:
+        case EnemyBehavior::MirageFirstNonspell:
+        case EnemyBehavior::MirageSecondNonspell:
+        case EnemyBehavior::MirageThirdNonspell:
             update_stage4_boss_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
                                            player.position.y, stage, world.boss.actor, random, battlePrecision);
             break;
-        case 77:
-        case 78:
+        case EnemyBehavior::Mirage:
+        case EnemyBehavior::Perspective:
             update_stage4_boss_enemy_final(enemy.behavior, enemy, world.projectiles, player.position.x,
                                            player.position.y, stage, random, battlePrecision);
             break;
-        case 79:
-        case 80:
-        case 81:
-        case 82:
-        case 83:
-        case 84:
+        case EnemyBehavior::VortexTrio:
+        case EnemyBehavior::VortexPair:
+        case EnemyBehavior::VortexDrift:
+        case EnemyBehavior::VortexRing:
+        case EnemyBehavior::VortexFan:
+        case EnemyBehavior::VortexGuard:
             update_stage5_first_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.background,
                                       random, battlePrecision);
             break;
-        case 85:
-        case 86:
+        case EnemyBehavior::FollowVortex:
+        case EnemyBehavior::Chorus:
             update_stage5_midboss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
                                         world.background, random, battlePrecision);
             break;
-        case 87:
-        case 88:
-        case 89:
+        case EnemyBehavior::VortexCross:
+        case EnemyBehavior::VortexSpray:
+        case EnemyBehavior::VortexSpiral:
             update_stage5_third_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.background,
                                       random, battlePrecision);
             break;
-        case 90:
-        case 91:
-        case 92:
-        case 93:
+        case EnemyBehavior::ApproachWithDamping:
+        case EnemyBehavior::SwingAroundCenter:
+        case EnemyBehavior::StepAroundCenter:
+        case EnemyBehavior::WaterDance:
             update_stage5_boss_early_enemy(enemy.behavior, enemy, world.projectiles, player, stage, random,
                                            battlePrecision);
             break;
-        case 94:
-        case 95:
-        case 96:
-        case 97:
-        case 98:
+        case EnemyBehavior::SeasonalDanceEasy:
+        case EnemyBehavior::SeasonalDanceNormal:
+        case EnemyBehavior::SeasonalDanceHard:
+        case EnemyBehavior::SeasonalDanceLunatic:
+        case EnemyBehavior::Cider:
             update_stage5_boss_final_enemy(enemy.behavior, enemy, world.projectiles, player, stage, random,
                                            battlePrecision);
             break;
-        case 99:
-        case 100:
-        case 101:
-        case 102:
-        case 103:
+        case EnemyBehavior::SixthStageGuard:
+        case EnemyBehavior::SixthStageCross:
+        case EnemyBehavior::SixthStageDive:
+        case EnemyBehavior::CurveLeft:
+        case EnemyBehavior::CurveRight:
             update_stage6_first_enemy(enemy.behavior, enemy, world.projectiles, player, stage, random,
                                       battlePrecision);
             break;
-        case 106:
-        case 107:
-        case 108:
+        case EnemyBehavior::RedAndPurple:
+        case EnemyBehavior::BlueAndRed:
+        case EnemyBehavior::GreenAndPurple:
             update_stage6_midboss_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.boss.actor,
                                         world.boss.clock, input.down(BattleKey::Focus), random, battlePrecision);
             break;
-        case 109:
-        case 110:
-        case 111:
-        case 112:
-        case 113:
+        case EnemyBehavior::AlternatingSpray:
+        case EnemyBehavior::DoubleSpray:
+        case EnemyBehavior::Birth:
+        case EnemyBehavior::Evolution:
+        case EnemyBehavior::TrenchVertical:
             update_stage6_boss_early_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
                                            random, battlePrecision);
             break;
-        case 114:
-        case 116:
-        case 117:
-        case 138:
+        case EnemyBehavior::TrenchHorizontal:
+        case EnemyBehavior::MarineBenefitForward:
+        case EnemyBehavior::MarineBenefitReverse:
+        case EnemyBehavior::MarineBenefitEdge:
             update_stage6_boss_final_enemy(enemy.behavior, enemy, slot, world.projectiles, player, stage, random,
                                            battlePrecision, actions);
             break;
-        case 118:
-        case 119:
-        case 120:
-        case 121:
-        case 122:
-        case 123:
-        case 124:
+        case EnemyBehavior::ExtraFormation:
+        case EnemyBehavior::ExtraDescent:
+        case EnemyBehavior::ExtraCurveLeft:
+        case EnemyBehavior::ExtraCurveRight:
+        case EnemyBehavior::ExtraOrbit:
+        case EnemyBehavior::ExtraOrbitGuard:
+        case EnemyBehavior::ExtraDrift:
             update_ex_first_enemy(enemy.behavior, enemy, slot, world.projectiles, player, stage, random,
                                   battlePrecision, actions);
             break;
-        case 125:
-        case 126:
-        case 127:
-        case 128:
-        case 129:
-        case 130:
-        case 131:
-        case 132:
-        case 133:
-        case 134:
-        case 135:
+        case EnemyBehavior::ExtraSweeper:
+        case EnemyBehavior::ExtraFlyby:
+        case EnemyBehavior::ExtraPairedVolley:
+        case EnemyBehavior::ExtraRectangle:
+        case EnemyBehavior::ExtraArcRight:
+        case EnemyBehavior::ExtraArcLeft:
+        case EnemyBehavior::ExtraSlowingArc:
+        case EnemyBehavior::ExtraDiagonal:
+        case EnemyBehavior::ExtraWaveGuard:
+        case EnemyBehavior::ExtraFinalGuard:
+        case EnemyBehavior::ExtraTrajectory:
             update_ex_third_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage, random,
                                   battlePrecision);
             break;
-        case 136:
-        case 137:
+        case EnemyBehavior::ColdEquations:
+        case EnemyBehavior::SpaceTime:
             update_ex_boss_enemy(enemy.behavior, slot, world.enemies, world.projectiles, player, stage,
                                  world.boss.clock, random, battlePrecision, actions);
             break;
-        case 139:
-        case 140:
-        case 141:
-        case 142:
-        case 143:
-        case 144:
-        case 145:
-        case 146:
-        case 147:
-        case 148:
-        case 149:
-        case 150:
+        case EnemyBehavior::TanukiSlumber:
+        case EnemyBehavior::MotherAndDaughter:
+        case EnemyBehavior::Flood:
+        case EnemyBehavior::DefyingFatePair:
+        case EnemyBehavior::DefyingFateFan:
+        case EnemyBehavior::LifeAndDeath:
+        case EnemyBehavior::RevolvingEmitter:
+        case EnemyBehavior::LightRing:
+        case EnemyBehavior::LightOffsetRing:
+        case EnemyBehavior::LightRandomRing:
+        case EnemyBehavior::LightStream:
+        case EnemyBehavior::LightPairs:
             update_omniverse_enemy(world.enemies, slot, enemy.behavior, world.projectiles, world, random,
                                    battlePrecision, actions);
             break;

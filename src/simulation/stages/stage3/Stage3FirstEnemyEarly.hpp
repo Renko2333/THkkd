@@ -9,7 +9,7 @@
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 namespace kaikeidou {
-inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,ProjectilePools& pools,
+inline void update_stage3_first_enemy_early(EnemyBehavior behavior,Enemy& enemy,ProjectilePools& pools,
  std::uint64_t player_x,std::uint64_t player_y,StageState& parameters,Random& random,RandomPrecision precision){
  using namespace binary_float;const auto bits=static_cast<unsigned>(precision);
  const auto c=[](double a){return binary64(fp::bits(a));};
@@ -22,31 +22,31 @@ inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,
   emit_projectiles(pools,in,player_x,player_y,parameters,random,precision);
  };
  const auto age=signedWord(enemy.age);
- if(behavior==43||behavior==44){
+ if(behavior == EnemyBehavior::ThirdStageVolley||behavior == EnemyBehavior::ColorVolley){
   if(age<=17){put(enemy.position.y,add(q(enemy.position.y),c(4.5),bits));return;}
   if(age>=22&&age<=42){
    put(enemy.position.x,add(add(q(enemy.parameters.values[0]),q(enemy.parameters.values[0]),bits),q(enemy.position.x),bits));
    put(enemy.parameters.values[0],multiply(q(enemy.parameters.values[0]),c(0.9),bits));
-   if(behavior==44&&signedRemainder(enemy.age,enemy.parameters.counters[0]))return;
+   if(behavior == EnemyBehavior::ColorVolley&&signedRemainder(enemy.age,enemy.parameters.counters[0]))return;
    const auto base=fp::real(player_y)>=fp::real(enemy.position.y)?fp::bits(angle::halfPi):fp::bits(-angle::halfPi);
-   if(behavior==44||age%4==0){
+   if(behavior == EnemyBehavior::ColorVolley||age%4==0){
     const auto angle=to_binary64(subtract(binary64(base),multiply(q(enemy.parameters.values[0]),c(0.3),bits),bits));
     const auto speed=pick({fp::bits(1.2),fp::bits(1.4),fp::bits(1.4),fp::bits(1.4),0,0});
-    const auto n=count(behavior==43?std::array<std::uint32_t,6>{{1,2,2,2,0,0}}:std::array<std::uint32_t,6>{{1,1,3,3,0,0}});
+    const auto n=count(behavior == EnemyBehavior::ThirdStageVolley?std::array<std::uint32_t,6>{{1,2,2,2,0,0}}:std::array<std::uint32_t,6>{{1,1,3,3,0,0}});
     std::array<std::uint32_t,3> color{{96,96,96}};
-    if(behavior==44){color[2]=random.integer_bits(255,precision,true);color[1]=random.integer_bits(255,precision,true);color[0]=random.integer_bits(255,precision,true);}
+    if(behavior == EnemyBehavior::ColorVolley){color[2]=random.integer_bits(255,precision,true);color[1]=random.integer_bits(255,precision,true);color[0]=random.integer_bits(255,precision,true);}
     fire(12,color,n,fp::bits(0.35),speed,angle);
    }else if(age%4==2&&(parameters.difficulty==2||parameters.difficulty==3)){
     const auto angle=to_binary64(subtract(binary64(base),multiply(q(enemy.parameters.values[0]),c(parameters.difficulty==3?0.3:0.25),bits),bits));
     fire(12,{{0,0,0}},parameters.difficulty==3?2u:1u,fp::bits(0.35),fp::bits(1.1),angle);
    }
-  }else if(age>=(behavior==43?320:160)){
+  }else if(age>=(behavior == EnemyBehavior::ThirdStageVolley?320:160)){
    put(enemy.position.x,add(q(enemy.position.x),q(enemy.parameters.values[1]),bits));put(enemy.position.y,subtract(q(enemy.position.y),c(1.7),bits));
    if(fp::real(enemy.position.y)<-20.0)enemy.active = 0;
   }
   return;
  }
- if(behavior==45){
+ if(behavior == EnemyBehavior::CircularFormation){
   put(enemy.position.x,add(multiply(trig::cosine(enemy.parameters.values[2]),c(100.0),bits),q(enemy.parameters.values[0]),bits));
   put(enemy.position.y,add(multiply(trig::sine(enemy.parameters.values[2]),c(100.0),bits),q(enemy.parameters.values[1]),bits));
   if(signedWord(enemy.kind)>=3){
@@ -67,7 +67,7 @@ inline void update_stage3_first_enemy_early(std::uint32_t behavior,Enemy& enemy,
   if(fp::real(enemy.parameters.values[0])>640.0)enemy.active = 0;
   return;
  }
- if(behavior==46){
+ if(behavior == EnemyBehavior::ThirdStageGuard){
   if(age<=29){put(enemy.position.y,add(q(enemy.position.y),q(enemy.velocity.y),bits));put(enemy.velocity.y,multiply(q(enemy.velocity.y),c(0.95),bits));}
   else if(age>=300){
    put(enemy.position.x,subtract(q(enemy.position.x),c(1.0),bits));put(enemy.position.y,subtract(q(enemy.position.y),c(2.5),bits));

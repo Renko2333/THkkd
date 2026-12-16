@@ -6,13 +6,13 @@
 #include "simulation/ThrowGuard.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 namespace kaikeidou {
-inline void update_stage4_boss_enemy_final(std::uint32_t behavior,Enemy& e,ProjectilePools&,std::uint64_t px,std::uint64_t,
+inline void update_stage4_boss_enemy_final(EnemyBehavior behavior,Enemy& e,ProjectilePools&,std::uint64_t px,std::uint64_t,
     StageState&,Random& random,RandomPrecision precision){
     const PreciseMath m{static_cast<unsigned>(precision)};
-    if(behavior!=77&&behavior!=78)THKKD_THROW((std::out_of_range("Stage4 final enemy outside77/78")));
-    e.position.x = easeToward(e.position.x,e.parameters.values[0],fp::bits(behavior==77?40.0:60.0),m.precision);
+    if(behavior != EnemyBehavior::Mirage&&behavior != EnemyBehavior::Perspective)THKKD_THROW((std::out_of_range("Stage4 final enemy outside77/78")));
+    e.position.x = easeToward(e.position.x,e.parameters.values[0],fp::bits(behavior == EnemyBehavior::Mirage?40.0:60.0),m.precision);
     e.position.y = easeToward(e.position.y,e.parameters.values[1],fp::bits(20.0),m.precision);
-    if(behavior==77){
+    if(behavior == EnemyBehavior::Mirage){
         if(signedRemainder(e.age,200)==199){
             const auto x=random.real_number(fp::bits(60.0),precision);
             e.parameters.values[0] = m.store(fp::real(px)>=192.?m.add(x,m.constant(212.0)):m.sub(m.constant(172.0),x));

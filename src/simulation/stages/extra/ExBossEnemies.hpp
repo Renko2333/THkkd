@@ -16,11 +16,11 @@
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/enemy/EnemyDamage.hpp"
 namespace kaikeidou {
-inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
+inline void update_ex_boss_enemy(EnemyBehavior behavior,std::uint32_t index,EnemyPool& enemies,
     ProjectilePools& pool,PlayerState& player,StageState& p,const BossClock& protection,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];
-    if(behavior==136){
+    if(behavior == EnemyBehavior::ColdEquations){
         auto& center=pool.secondary[0];
         const auto dx=m.store(m.sub(m.load(center.position.x),m.load(e.position.x)));
         const auto dy=m.store(m.sub(m.load(center.position.y),m.load(e.position.y)));
@@ -47,7 +47,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         e.parameters.values[0] = m.store(m.add(m.load(e.parameters.values[0]),m.constant(0.2855993321445273)));
         e.parameters.values[1] = m.store(m.add(m.load(e.parameters.values[1]),m.constant(0.392699081698725)));return;
     }
-    if(behavior==137){
+    if(behavior == EnemyBehavior::SpaceTime){
         if(e.parameters.counters[1]||signedRemainder(e.age,120)!=0)return;
         auto angle=m.store(m.mul(random.real_number(fp::bits(6283.0),precision),m.constant(0.001)));
         const bool early=signedWord(protection.secondsRemaining)>=30;

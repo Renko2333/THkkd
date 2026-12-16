@@ -1,5 +1,7 @@
 #pragma once
+#include "presentation/audio/TrackNames.hpp"
 #include "presentation/audio/MusicState.hpp"
+#include <array>
 
 namespace kaikeidou {
 class IPlatformBackend;
@@ -9,6 +11,7 @@ class MusicController {
     MusicState& state_;
     IPlatformBackend& audio_;
     const U& volume_;
+    std::array<U, std::size(tracks)> sources_{};
     U handle_ = 0;
     bool training_ = false;
     bool paused_ = false;
@@ -19,6 +22,7 @@ public:
     MusicController(MusicState& state, IPlatformBackend& audio, const U& volume)
         : state_(state), audio_(audio), volume_(volume) {}
 
+    void prepare();
     void start_session(bool liveTraining) {
         training_ = liveTraining;
         paused_ = false;

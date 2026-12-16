@@ -3,12 +3,16 @@
 #include "game/session/PlatformBackend.hpp"
 
 namespace kaikeidou {
+void MusicController::prepare() {
+    for (unsigned i = 0; i < sources_.size(); ++i)
+        sources_[i] = audio_.loadSound(tracks[i].file);
+}
+
 void MusicController::start(U track, bool announce) {
     if (handle_) audio_.stopSound(handle_);
     if (track != state_.current_track) {
-        if (handle_) audio_.releaseSound(handle_);
         if (announce) state_.banner.announce(track);
-        handle_ = audio_.loadSound(tracks[track].file);
+        handle_ = sources_[track];
         updateVolume();
     }
     audio_.playSound(handle_, 3, true);

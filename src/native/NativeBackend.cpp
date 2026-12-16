@@ -45,11 +45,7 @@ void NativeBackend::clear_runtime_resources() {
     for (const auto& [path, image] : images_)
         renderer_.delete_texture(image.texture);
     images_.clear();
-    for (auto& [dx_h, au_h] : sound_map_) {
-        (void)dx_h;
-        audio_.delete_sound(au_h);
-    }
-    sound_map_.clear();
+    audio_.clear();
     fonts_.clear();
     fonts_[0] = FontStyle{16, 400, 0, false, false};
     fonts_[0xffffffffu] = FontStyle{12, 400, 1, true, false};
@@ -114,10 +110,7 @@ void NativeBackend::update_media() {
 
 void NativeBackend::transport(bool seeking, std::uint32_t handle, std::uint32_t music) {
     seeking_ = seeking;
-    if (!seeking) {
-        const auto it = sound_map_.find(handle);
-        audio_.seek_music(it == sound_map_.end() ? 0 : it->second, music);
-    }
+    if (!seeking) audio_.seekMusic(handle, music);
     update_media();
 }
 
@@ -207,35 +200,25 @@ unsigned NativeBackend::textWidth(Handle font, std::string_view text) {
 }
 
 std::uint32_t NativeBackend::loadSound(std::string_view path) {
-    const std::string name(path);
-    const AssetEntry* entry = assets_.find(name);
-    if (!entry || (entry->kind != AssetKind::Effect && entry->kind != AssetKind::Music)) return -1;
+    const auto* entry = assets_.find(std::string(path));
+    if (!entry) {
+        error_ = "Missing audio: " + std::string(path);
+        return 0;
+    }
+    if (entry->kind == AssetKind::Music) return audio_.addMusic(assets_, *entry);
     std::vector<std::uint8_t> bytes;
-    if (!assets_.read(*entry, bytes, error_)) return -1;
-    const auto au_h = audio_.load_sound(std::move(bytes), entry->kind == AssetKind::Music);
-    if (au_h == 0) return -1;
-    const std::uint32_t handle = next_handle_++;
-    sound_map_[handle] = au_h;
-    return handle;
+    if (entry->kind != AssetKind::Effect || !assets_.read(*entry, bytes, error_)) return 0;
+    return audio_.addEffect(bytes);
 }
 
-void NativeBackend::releaseSound(Handle sound) {
-    auto it = sound_map_.find(sound);
-    if (it == sound_map_.end()) return;
-    audio_.delete_sound(it->second);
-    sound_map_.erase(it);
-}
 void NativeBackend::setVolume(Handle sound, unsigned volume) {
-    auto it = sound_map_.find(sound);
-    if (it != sound_map_.end()) audio_.set_volume(it->second, volume);
+    audio_.setVolume(sound, volume);
 }
 void NativeBackend::stopSound(Handle sound) {
-    auto it = sound_map_.find(sound);
-    if (it != sound_map_.end()) audio_.stop_sound(it->second);
+    audio_.stop(sound);
 }
-void NativeBackend::playSound(Handle sound, unsigned type, bool restart) {
-    auto it = sound_map_.find(sound);
-    if (it != sound_map_.end()) audio_.play_sound(it->second, type, restart);
+void NativeBackend::playSound(Handle sound, unsigned, bool restart) {
+    audio_.play(sound, restart);
 }
 void NativeBackend::seekMovie(Handle movie, unsigned milliseconds) {
     auto it = movies_.find(movie);

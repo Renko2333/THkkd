@@ -34,7 +34,6 @@ public:
     Handle createFont(unsigned, unsigned, unsigned) override { return ++next; }
     unsigned textWidth(Handle, std::string_view) override { return 0; }
     Handle loadSound(std::string_view) override { return ++next; }
-    void releaseSound(Handle) override {}
     void setVolume(Handle, unsigned) override {}
     void stopSound(Handle) override {}
     void playSound(Handle, unsigned, bool) override {}

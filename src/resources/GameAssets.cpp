@@ -274,6 +274,7 @@ void GameHost::load_assets() {
             assets.scenery[i] = backend_.loadGraph(sourcePath(static_cast<Scenery>(i)));
     }
 
+    music.prepare();
     const U se = soundVolume(world_.savedata.options.effectVolume);
     for (const auto handle : assets.sounds) if (handle) backend_.setVolume(handle,se);
     world_.stage.difficulty = 1;

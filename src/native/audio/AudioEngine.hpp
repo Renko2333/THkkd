@@ -2,12 +2,11 @@
 #include <SDL3/SDL_audio.h>
 #include <cstdint>
 #include <memory>
-#include <mutex>
-#include <string>
-#include <unordered_map>
 #include <vector>
 
 namespace thkkd {
+struct AssetEntry;
+class AssetStore;
 
 class AudioEngine {
 public:
@@ -16,31 +15,21 @@ public:
 
     bool init();
     void shutdown();
-
+    void clear();
     void suspend();
     void resume();
-    void seek_music(std::uint32_t handle, std::uint32_t ms);
-    void set_music_enabled(bool enabled);
-    bool music_enabled() const noexcept { return music_enabled_; }
-
-    std::uint32_t load_sound(std::vector<std::uint8_t> data, bool is_bgm);
-    void delete_sound(std::uint32_t handle);
-    void set_volume(std::uint32_t handle, std::uint32_t vol_0_255);
-    void play_sound(std::uint32_t handle, std::uint32_t mode, std::uint32_t top_pos);
-    void stop_sound(std::uint32_t handle);
-
-    void mix(float* out_stereo, int frame_count);
+    void seekMusic(std::uint32_t handle, std::uint32_t ms);
+    void setMusicEnabled(bool enabled);
+    std::uint32_t addMusic(AssetStore& store, const AssetEntry& entry);
+    std::uint32_t addEffect(const std::vector<std::uint8_t>& bytes);
+    void setVolume(std::uint32_t handle, unsigned level);
+    void play(std::uint32_t handle, bool restart);
+    void stop(std::uint32_t handle);
 
 private:
-    struct SoundEntry;
-    static void SDLCALL sdl_audio_cb(void* userdata, SDL_AudioStream* stream, int additional_amount, int total_amount);
-
+    struct Mixer;
+    std::unique_ptr<Mixer> mixer_;
     SDL_AudioStream* stream_ = nullptr;
-    std::mutex mu_;
-    std::unordered_map<std::uint32_t, std::shared_ptr<SoundEntry>> sounds_;
-    std::uint32_t next_handle_ = 1;
-    bool music_enabled_ = true;
-    std::vector<float> mix_scratch_;
+    static void SDLCALL supply(void*, SDL_AudioStream*, int, int);
 };
-
-} // namespace thkkd
+}

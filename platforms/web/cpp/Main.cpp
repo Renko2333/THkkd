@@ -25,9 +25,6 @@ EM_JS(unsigned, web_textWidth, (unsigned font, const char* text, unsigned length
 EM_JS(unsigned, web_loadSound, (const char* path, unsigned length), {
     return Module.thkkdPlatform.loadSound(UTF8ToString(path, length));
 });
-EM_JS(void, web_releaseSound, (unsigned sound), {
-    Module.thkkdPlatform.releaseSound(sound);
-});
 EM_JS(void, web_setVolume, (unsigned sound, unsigned volume), {
     Module.thkkdPlatform.setVolume(sound, volume);
 });
@@ -81,7 +78,6 @@ public:
     Handle createFont(unsigned size, unsigned thickness, unsigned style) override { return web_createFont(size, thickness, style); }
     unsigned textWidth(Handle font, std::string_view text) override { return web_textWidth(font, text.data(), text.size()); }
     Handle loadSound(std::string_view path) override { return web_loadSound(path.data(), path.size()); }
-    void releaseSound(Handle sound) override { web_releaseSound(sound); }
     void setVolume(Handle sound, unsigned volume) override { web_setVolume(sound, volume); }
     void stopSound(Handle sound) override { web_stopSound(sound); }
     void playSound(Handle sound, unsigned type, bool restart) override { web_playSound(sound, type, restart); }

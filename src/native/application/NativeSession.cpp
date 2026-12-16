@@ -11,8 +11,7 @@ NativeSession::NativeSession(SDL_Window* window, std::string assets, std::string
 }
 
 NativeSession::~NativeSession() {
-    backend_.clear_runtime_resources();
-    core_.stop();
+    unload();
     renderer_.shutdown();
     audio_.shutdown();
     if (context_) SDL_GL_DestroyContext(context_);
@@ -37,7 +36,7 @@ void NativeSession::configure() {
     revision_ = core_.settings_revision();
     core_.set_high_refresh(options[S::Smooth] != 0);
     core_.set_always_hitbox(options[S::Hitbox] != 0);
-    audio_.set_music_enabled(options[S::Music] != 0);
+    audio_.setMusicEnabled(options[S::Music] != 0);
     input_.configure(options);
     renderer_.set_screen_size(width_, height_, input_.viewport());
 }
@@ -77,6 +76,7 @@ void NativeSession::unload() {
 }
 
 bool NativeSession::start() {
+    if (running_) unload();
     std::string error;
     bool mounted = assets_.mount(assets_dir_, error);
 #ifdef _WIN32
@@ -91,7 +91,6 @@ bool NativeSession::start() {
         input_.configure(saved);
         return false;
     }
-    backend_.clear_runtime_resources();
     input_.clear_transient();
     renderer_.invalidate_serial();
     running_ = core_.start(saves_, backend_) == 0;

@@ -144,6 +144,7 @@ export class Platform {
   playSound(sound, mode, restart) {
     if (!sound) return -1;
     if (sound.bgm) {
+      this.activateMusic(sound);
       sound.audio.loop = !!(mode & 2);
       if (restart) sound.audio.currentTime = 0;
       sound.playing = true;
@@ -247,18 +248,9 @@ export class Platform {
     this.missingMusic?.delete(name);
     const handle = this.next++;
     if (bgm) {
-      const audio = new Audio(asset.url);
-      audio.preload = 'auto';
       const gain = this.context.createGain();
       gain.connect(this.bgmGain);
-      const sound = { bgm: true, audio, playing: false, gain };
-      audio.addEventListener('ended', () => { sound.playing = false; });
-      audio.addEventListener('error', () => {
-        sound.failure = { state: 'error', error: '音乐资源解码失败：' + path };
-        this.emit('audio-health', this.audioHealth());
-      });
-      try { const media = this.context.createMediaElementSource(audio); media.connect(gain); sound.media = media; } catch {}
-      this.sounds.set(handle, sound);
+      this.sounds.set(handle, { bgm: true, url: asset.url, path, gain, playing: false });
     } else {
       const gain = this.context.createGain();
       gain.connect(this.sfxGain);
@@ -267,15 +259,34 @@ export class Platform {
     return handle;
   }
 
-  releaseSound(handle) {
-    const s = this.sounds.get(handle);
-    if (s) {
-      this.stopSound(s);
-      s.media?.disconnect();
-      if (s.gain && s.gain !== this.bgmGain && s.gain !== this.sfxGain) s.gain.disconnect();
-      if (s.audio) { s.audio.removeAttribute('src'); s.audio.load(); }
-      this.sounds.delete(handle);
-    }
+  activateMusic(sound) {
+    if (this.activeMusic === sound) return;
+    if (this.activeMusic) this.releaseMusic(this.activeMusic);
+    this.activeMusic = sound;
+    const audio = sound.audio = new Audio(sound.url);
+    audio.preload = 'auto';
+    audio.addEventListener('ended', () => {
+      if (sound.audio === audio) sound.playing = false;
+    });
+    audio.addEventListener('error', () => {
+      if (sound.audio !== audio) return;
+      sound.failure = { state: 'error', error: '音乐资源解码失败：' + sound.path };
+      this.emit('audio-health', this.audioHealth());
+    });
+    sound.media = this.context.createMediaElementSource(audio);
+    sound.media.connect(sound.gain);
+  }
+
+  releaseMusic(sound) {
+    const audio = sound.audio;
+    this.stopSound(sound);
+    sound.audio = null;
+    sound.media.disconnect();
+    sound.media = null;
+    this.activeMusic = null;
+    delete sound.failure;
+    audio.removeAttribute('src');
+    audio.load();
   }
 
   setVolume(handle, volume) {
@@ -297,7 +308,7 @@ export class Platform {
     this.seeking = !!seeking;
     if (seeking) {
       this.sfxGain.gain.value = 0;
-      for (const sound of this.sounds.values()) if (sound.audio) sound.audio.pause();
+      this.activeMusic?.audio.pause();
     } else {
       const bgm = this.sounds.get(handle);
       if (bgm?.audio && bgm.playing) {
@@ -313,7 +324,11 @@ export class Platform {
   async suspend() {
     this.suspended = true;
     this.mediaEpoch = (this.mediaEpoch || 0) + 1;
-    for (const sound of this.sounds.values()) if (sound.audio) { sound.playSerial = (sound.playSerial || 0) + 1; sound.audio.pause(); }
+    const sound = this.activeMusic;
+    if (sound) {
+      sound.playSerial = (sound.playSerial || 0) + 1;
+      sound.audio.pause();
+    }
     this.movies.syncPlayback();
     if (this.context.state !== 'closed') await this.context.suspend();
   }
@@ -325,15 +340,14 @@ export class Platform {
     if (this.context.state === 'closed') return;
     await this.context.resume();
     if (epoch !== this.mediaEpoch || this.suspended) return;
-    for (const sound of this.sounds.values()) if (sound.audio && sound.playing) this.playMedia(sound);
+    if (this.activeMusic?.playing) this.playMedia(this.activeMusic);
   }
 
   resetGame() {
+    if (this.activeMusic) this.releaseMusic(this.activeMusic);
     for (const s of this.sounds.values()) {
-      this.stopSound(s);
-      s.media?.disconnect();
+      if (!s.bgm) this.stopSound(s);
       s.gain.disconnect();
-      if (s.audio) { s.audio.removeAttribute('src'); s.audio.load(); }
     }
     this.sounds.clear();
     this.missingMusic?.clear();

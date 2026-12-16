@@ -20,7 +20,6 @@ public:
     virtual Handle createFont(unsigned size, unsigned thickness, unsigned style) = 0;
     virtual unsigned textWidth(Handle font, std::string_view text) = 0;
     virtual Handle loadSound(std::string_view path) = 0;
-    virtual void releaseSound(Handle sound) = 0;
     virtual void setVolume(Handle sound, unsigned volume) = 0;
     virtual void stopSound(Handle sound) = 0;
     virtual void playSound(Handle sound, unsigned type, bool restart) = 0;

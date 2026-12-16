@@ -27,7 +27,6 @@ public:
     Handle createFont(unsigned size, unsigned thickness, unsigned style) override;
     unsigned textWidth(Handle font, std::string_view text) override;
     Handle loadSound(std::string_view path) override;
-    void releaseSound(Handle sound) override;
     void setVolume(Handle sound, unsigned volume) override;
     void stopSound(Handle sound) override;
     void playSound(Handle sound, unsigned type, bool restart) override;
@@ -68,7 +67,6 @@ private:
     std::unordered_map<std::string, Image> images_;
     std::unordered_map<std::uint32_t, Movie> movies_;
     std::unordered_map<std::uint32_t, FontStyle> fonts_;
-    std::unordered_map<std::uint32_t, std::uint32_t> sound_map_; // dx_handle -> audio_engine handle
 
     std::uint32_t next_handle_ = 1;
     bool seeking_ = false, suspended_ = false;

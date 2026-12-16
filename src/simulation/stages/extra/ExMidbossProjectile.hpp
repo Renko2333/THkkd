@@ -76,7 +76,7 @@ inline void update_ex_midboss_projectile(ProjectilePools& pool,std::uint32_t ind
             const auto x=m.store(m.sub(m.load(other.position.x),m.load(b.position.x)));
             const auto y=m.store(m.sub(m.load(other.position.y),m.load(b.position.y)));
             const auto s=m.store(m.add(m.mul(m.load(x),m.load(x)),m.mul(m.load(y),m.load(y))));
-            if(compare(finite_square_root(s,m.precision),m.constant(96.0))<=0)remove_projectile(pool,i,100);
+            if(compare(finite_square_root(s,m.precision),m.constant(96.0))<=0)pool.bullets[i].clear(BulletClear::All);
         }
         return;
     }

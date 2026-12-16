@@ -93,7 +93,7 @@ struct Waves final : StageScript {
                     e->age = world.random.integer_bits(e->parameters.counters[0] - 1u, battlePrecision, true);
                 }
         } else if (stage.frame == 6200)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 6250) {
             stage.advancePart();
         }

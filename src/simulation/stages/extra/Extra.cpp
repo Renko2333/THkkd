@@ -137,7 +137,7 @@ struct Waves final : StageScript {
                     e->parameters.values[1] = fp::bits(rem == 20 ? 0.06 : -0.06);
                 }
         } else if (stage.frame == 8000)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 8100) {
             stage.advancePart();
         }
@@ -440,7 +440,7 @@ struct Waves final : StageScript {
         } else if (signedFrame() >= 5001 && signedFrame() <= 6999) {
             if (!world.enemies.slot(stage.integers[0]).active) stage.frame = 7000;
         } else if (stage.frame == 7050)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 7300) {
             stage.advancePart();
         }

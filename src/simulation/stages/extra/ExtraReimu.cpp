@@ -565,7 +565,7 @@ void ExtraBoss::skylark() {
                 break;
             }
         if (stage.frame == 1999) {
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
             stage.reals[10] = fp::bits(-60.0);
             stage.reals[11] = fp::bits(444.0);
         }
@@ -599,7 +599,7 @@ void ExtraBoss::skylark() {
             stage.reals[11] = math.store(math.add(math.load(stage.reals[11]), math.constant(504.0)));
         if (signedRemainder(stage.frame, 200) == 100 && signedFrame() <= 3860) pulse(1, 140.0);
         if (stage.frame == 3999) {
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
             stage.integers[0] = 0;
         }
         follow(false, 50.0);
@@ -797,11 +797,11 @@ void ExtraBoss::future() {
     }
     if (signedWord(enemy().hp) <= 9000) {
         if (signedWord(stage.integers[1]) > 9000) {
-            clear_projectiles(projectiles, 0);
+            projectiles.clearBullets(BulletClear::RespectProtection);
             stage.integers[2] = 0;
         }
     } else if (signedWord(enemy().hp) <= 18000 && signedWord(stage.integers[1]) > 18000) {
-        clear_projectiles(projectiles, 0);
+        projectiles.clearBullets(BulletClear::RespectProtection);
         stage.integers[2] = 0;
     }
     stage.integers[1] = enemy().hp;

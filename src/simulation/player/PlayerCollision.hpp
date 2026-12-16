@@ -74,7 +74,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
             }
         }
         if (overlap(bullet.position.x, bullet.position.y, fp::bits(radii.hit))) {
-            remove_projectile(projectiles, index, 0);
+            projectiles.bullets[index].clear(BulletClear::RespectProtection);
             if (player.state == 0 && player.invincibility == 0) {
                 hit();
                 return;

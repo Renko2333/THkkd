@@ -44,7 +44,6 @@ struct BattleActions {
     void beginBossEffect();
     void retireBoss(U mode);
     void startDialogue(U mode);
-    void clearProjectiles(std::int32_t mode);
     void awardStageClear();
     void dropItems();
     void effect(U kind, U ink, std::uint64_t x, std::uint64_t y);

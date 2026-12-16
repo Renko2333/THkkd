@@ -61,7 +61,7 @@ inline void update_stage4_boss_projectile_final(ProjectilePools& pool,std::uint3
             const auto increment=m.load(p.reals[-rotation-1]);
             b.values[0] = m.store(m.add(m.add(increment,increment),m.load(b.values[0])));b.values[2] = m.store(m.add(m.load(b.values[2]),m.constant(0.015)));
         }
-        if(b.age==700)remove_projectile(pool,index,100);
+        if(b.age==700)pool.bullets[index].clear(BulletClear::All);
         return;
     }
     if(behavior==59||behavior==61){

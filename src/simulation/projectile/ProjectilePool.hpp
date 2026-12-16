@@ -9,6 +9,8 @@
 #include <stdexcept>
 
 namespace kaikeidou {
+enum class BulletClear { RespectProtection, All };
+
 struct Projectile {
     std::uint32_t state = 0, kind = 0, behavior = 0, age = 0;
     std::uint32_t transitionTicks = 0, grazeCooldown = 0;
@@ -21,6 +23,14 @@ struct Projectile {
     std::uint32_t animationTicks = 0, animationFrame = 0;
     std::array<std::uint64_t, 10> values{};
 
+    void clear(BulletClear mode) {
+        if (state != 1 && state != 2) return;
+        if (mode == BulletClear::RespectProtection && clearProtected) return;
+        state = 3;
+        transitionTicks = 0;
+        behavior = 0;
+        if (!blend) blend = 1;
+    }
     std::uint32_t& gridCell() { return animationFrame; }
     std::uint32_t& linkedSlot() { return animationFrame; }
     std::uint32_t& beamOrigin() { return animationFrame; }
@@ -44,6 +54,15 @@ struct ProjectilePools {
     std::array<SecondaryProjectile, 32> secondary{};
     std::array<std::uint32_t, 4> cursors{};
     SoundRequests sounds{};
+
+    void clearBullets(BulletClear mode) {
+        for (auto& bullet : bullets)
+            bullet.clear(mode);
+    }
+    void clearBubbles() {
+        for (auto& bubble : secondary)
+            bubble.phase = UINT32_MAX;
+    }
 };
 class ProjectileLinks {
     ProjectilePools& pools;
@@ -87,10 +106,14 @@ inline std::int32_t allocate_projectile(ProjectilePools& pools, const Projectile
     const auto initialize = [&](std::uint32_t index) {
         auto& bullet = pools.bullets[index];
         bullet.state = input.delayed ? 2u : 1u;
-        bullet.age = 0; bullet.transitionTicks = 0; bullet.grazeCooldown = 0;
+        bullet.age = 0;
+        bullet.transitionTicks = 0;
+        bullet.grazeCooldown = 0;
         bullet.kind = input.kind;
-        bullet.blend = input.blend; bullet.opacity = input.opacity;
-        bullet.clearProtected = 0; bullet.contactDisabled = 0;
+        bullet.blend = input.blend;
+        bullet.opacity = input.opacity;
+        bullet.clearProtected = 0;
+        bullet.contactDisabled = 0;
         bullet.scale = fp::bits(1.0);
         bullet.slot = index;
         pools.cursors[group] = index + 1;
@@ -102,47 +125,14 @@ inline std::int32_t allocate_projectile(ProjectilePools& pools, const Projectile
         pools.sounds.raise(input.sound);
         return static_cast<std::int32_t>(index);
     };
-    for (auto i = begin; i < end; ++i) if (!pools.bullets[i].state) return initialize(i);
-    for (auto i = start; i < begin; ++i) if (!pools.bullets[i].state) return initialize(i);
+    for (auto i = begin; i < end; ++i)
+        if (!pools.bullets[i].state) return initialize(i);
+    for (auto i = start; i < begin; ++i)
+        if (!pools.bullets[i].state) return initialize(i);
     return -1;
 }
 
-// 同时恢复返回寄存器结果，包含调用方未使用的偏移与商值。
-inline std::int32_t remove_projectile(ProjectilePools& pools, std::size_t index, std::int32_t mode) {
-    if (index >= pools.bullets.size()) THKKD_THROW((std::out_of_range("Invalid projectile index")));
-    auto& bullet = pools.bullets[index];
-    auto result = static_cast<std::int32_t>(index * 0xf0);
-    if (mode > 99 || !bullet.clearProtected) {
-        result = mode / 100;
-        if (mode % 100 == 0) {
-            if (bullet.state == 1 || bullet.state == 2) {
-                bullet.state = 3; bullet.transitionTicks = 0; bullet.behavior = 0;
-                if (!bullet.blend) bullet.blend = 1;
-            }
-            result = static_cast<std::int32_t>(index * 0xf0);
-        } else if (mode % 100 == 1) {
-            if (index >= pools.secondary.size()) THKKD_THROW((std::out_of_range("Invalid secondary projectile index")));
-            pools.secondary[index].phase = 0xffffffffu;
-            result = static_cast<std::int32_t>(index * 0xc0);
-        }
-    }
-    return result;
-}
-inline std::int32_t clear_projectiles(ProjectilePools& pools, std::int32_t mode) {
-    auto result = mode / 100;
-    if (mode % 100 == 0) {
-        for (std::size_t i = 0; i < pools.bullets.size(); ++i) {
-            result = static_cast<std::int32_t>(i * 0xf0);
-            if (pools.bullets[i].state == 1 || pools.bullets[i].state == 2)
-                result = remove_projectile(pools, i, mode);
-        }
-    } else if (mode % 100 == 1) {
-        for (std::size_t i = 0; i < pools.secondary.size(); ++i) result = remove_projectile(pools, i, mode);
-    }
-    return result;
-}
-
-template<class Dispatch> void update_projectiles(ProjectilePools& pools, Dispatch&& dispatch) {
+template <class Dispatch> void update_projectiles(ProjectilePools& pools, Dispatch&& dispatch) {
     for (std::size_t i = 0; i < pools.bullets.size(); ++i) {
         auto& bullet = pools.bullets[i];
         const auto state = bullet.state;
@@ -156,7 +146,8 @@ template<class Dispatch> void update_projectiles(ProjectilePools& pools, Dispatc
             if (state == 2) {
                 const auto boundary = kind == 22 ? 89u : (kind == 18 || kind == 26 || kind == 30 ? 29u : 9u);
                 if (time == boundary) bullet.state = 1;
-            } else if (time == (kind == 22 ? 90u : 10u)) bullet.state = 0;
+            } else if (time == (kind == 22 ? 90u : 10u))
+                bullet.state = 0;
         }
     }
     for (std::size_t i = 0; i < pools.secondary.size(); ++i) {

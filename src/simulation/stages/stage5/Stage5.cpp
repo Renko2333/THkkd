@@ -130,7 +130,7 @@ void openingWaves(BattleActions& actions) {
             stage.frame = 9000;
         }
     } else if (stage.frame == 9400)
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     else if (stage.frame == 9500) {
         stage.advancePart();
     }
@@ -263,7 +263,7 @@ void secondHalf(BattleWorld& world) {
             stage.reals[2] = m.store(m.sub(m.load(stage.reals[2]), m.constant(0.5)));
         }
     } else if (stage.frame == 3650)
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     else if (stage.frame == 3750) {
         stage.advancePart();
     }

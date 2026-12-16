@@ -69,10 +69,6 @@ void BattleActions::retireBoss(U mode) {
 void BattleActions::startDialogue(U mode) {
     initialize_dialogue(world.dialogue, mode);
 }
-void BattleActions::clearProjectiles(std::int32_t mode) {
-    clear_projectiles(world.projectiles, mode);
-}
-
 void BattleActions::awardStageClear() {
     awardClearBonus(world.player, world.stage.index);
     if (!world.stage.practice) output.stageCleared();

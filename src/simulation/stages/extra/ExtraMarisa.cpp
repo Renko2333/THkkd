@@ -945,9 +945,9 @@ void ExtraBoss::past() {
             spawn(2, 600.0, 1.2707963267949);
     }
     if (signedWord(enemy().hp) <= 11000) {
-        if (signedWord(stage.integers[1]) > 11000) clear_projectiles(projectiles, 100);
+        if (signedWord(stage.integers[1]) > 11000) projectiles.clearBullets(BulletClear::All);
     } else if (signedWord(enemy().hp) <= 22000 && signedWord(stage.integers[1]) > 22000)
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     stage.integers[1] = enemy().hp;
 }
 

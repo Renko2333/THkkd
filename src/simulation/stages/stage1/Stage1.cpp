@@ -127,7 +127,7 @@ struct Waves final : StageScript {
                 enemy->velocity.y = fp::bits(speeds[stage.difficulty]);
             }
         } else if (frame == 3300) {
-            actions.clearProjectiles(100);
+            projectiles.clearBullets(BulletClear::All);
             stage.advancePart();
         }
     }
@@ -391,7 +391,7 @@ struct Waves final : StageScript {
                 stage.frame = 2400;
             }
         } else if (frame == 2560)
-            actions.clearProjectiles(100);
+            projectiles.clearBullets(BulletClear::All);
         else if (frame == 2600) {
             stage.advancePart();
         }

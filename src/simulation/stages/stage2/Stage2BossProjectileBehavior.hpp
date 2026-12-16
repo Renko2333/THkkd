@@ -79,7 +79,7 @@ inline void update_stage2_boss_projectile(ProjectilePools& pool,std::uint32_t in
             child.behavior = 35;child.age = 0u-i*2u;child.values[0] = p.values[0];child.values[1] = p.values[1];child.values[2] = fp::bits(0.0026);child.values[3] = parameters.reals[1];stage2_boss_dependencies_detail::orbit_step(child,bits);
         }return;
     }
-    case 35:{if(age<0)return;stage2_boss_dependencies_detail::orbit_step(p,bits);if(fp::real(p.values[1])<=0.)remove_projectile(pool,index,0);return;}
+    case 35:{if(age<0)return;stage2_boss_dependencies_detail::orbit_step(p,bits);if(fp::real(p.values[1])<=0.)pool.bullets[index].clear(BulletClear::RespectProtection);return;}
     case 36:{
         if(age<0)return;
         if(age>=signedWord(p.counters[0]+80u)){

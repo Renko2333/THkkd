@@ -413,7 +413,7 @@ void ExtraBoss::collapse() {
     if (stage.frame == 1) {
         for (unsigned i = 2; i <= 4; ++i)
             world.enemies.slot(stage.integers[i]).behavior = EnemyBehavior::Idle;
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     } else if (stage.frame == 32) {
         world.boss.actor.active = 0;
         world.boss.animation.entryState = 0;
@@ -425,9 +425,9 @@ void ExtraBoss::collapse() {
                 allocate_effect(world.effects, projectiles.sounds, {1, color, x, y});
                 world.enemies.slot(i).active = 0;
             }
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     } else if (stage.frame == 33)
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     else if (stage.frame == 196) {
         stage.advancePhase();
     }

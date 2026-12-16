@@ -587,10 +587,10 @@ void ExtraBoss::spaceTimeFinale() {
             if (b.state == 1 && b.kind == 21 && b.color[2] == 255 &&
                 compare(math.integer((4800u - stage.frame) * 2u),
                         math.add(math.load(b.position.x), math.constant(20.0))) <= 0)
-                remove_projectile(projectiles, i, 100);
+                projectiles.bullets[i].clear(BulletClear::All);
         }
     if (stage.frame == 4800) {
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
         randomReal(6283.0);
         randomReal(6283.0);
         stage.integers[0] = 0;
@@ -849,10 +849,10 @@ void ExtraBoss::present() {
     const auto tier = signedWord(enemy().hp) > 21000 ? 0u : signedWord(enemy().hp) > 14000 ? 1u : 2u;
     if (tier == 1 && signedWord(stage.integers[1]) > 21000) {
         stage.integers[0] = 0;
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     } else if (tier == 2 && signedWord(stage.integers[1]) > 14000) {
         stage.integers[0] = 0;
-        clear_projectiles(projectiles, 100);
+        projectiles.clearBullets(BulletClear::All);
     }
     const auto flash = [&](bool burst) {
         effect(burst ? 14u : 12u, {{0, 255, 0}});

@@ -47,7 +47,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
             if (bullet.state != 1 || !player_bomb_projectile_visible(bullet)) continue;
             if (polygon_circle_overlap(vertices, fp::stored(bullet.position.x),
                                        fp::stored(bullet.position.y), 0, precision))
-                remove_projectile(projectiles, i, 0);
+                projectiles.bullets[i].clear(BulletClear::RespectProtection);
         }
         return;
     }
@@ -66,7 +66,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
             const auto row = floor_to_int32(m.store(m.div(m.load(e.position.y), m.constant(64.))));
             actions.damage(i, strength(centerColumn, column) + strength(centerRow, row));
         }
-        clear_projectiles(projectiles, 0);
+        projectiles.clearBullets(BulletClear::RespectProtection);
         return;
     }
     std::size_t count = 0;
@@ -141,7 +141,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
             const auto d = distance(m, b.position.x, b.position.y, bullet.position.x, bullet.position.y);
             const auto radius =
                 selector == 21 ? m.load(b.*radiusField) : m.mul(m.load(b.*radiusField), m.constant(factor));
-            if (m.lessEqual(m.load(d), radius)) remove_projectile(projectiles, i, 0);
+            if (m.lessEqual(m.load(d), radius)) projectiles.bullets[i].clear(BulletClear::RespectProtection);
         }
     }
 }

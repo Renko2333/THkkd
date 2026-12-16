@@ -178,7 +178,7 @@ struct Waves final : StageScript {
                 e->parameters.values[3] = fp::bits(0.1);
             }
         } else if (stage.frame == 3800) {
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
             stage.advancePart();
         }
     }
@@ -310,7 +310,7 @@ struct Waves final : StageScript {
                     e->parameters.counters[0] = period;
                 }
         } else if (stage.frame == 2400)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 2440) {
             stage.advancePart();
         }

@@ -77,7 +77,7 @@ struct Waves final : StageScript {
                 e->position.y = fp::bits(-15.0);
             }
         } else if (frame == 1300) {
-            actions.clearProjectiles(100);
+            projectiles.clearBullets(BulletClear::All);
             stage.advancePart();
         }
     }
@@ -272,7 +272,7 @@ struct Waves final : StageScript {
                     rankedBits({{fp::bits(1.5), fp::bits(1.7), fp::bits(1.9), fp::bits(2.1), 0, 0}});
             }
         } else if (stage.frame == 2200)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 2240) {
             stage.advancePart();
         }

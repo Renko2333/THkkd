@@ -49,7 +49,7 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
    emit_projectiles(pool,{{9,0,{{blue?32u:255u,32,blue?255u:32u}},2,255,1,41},x,y,1,0,speed,direction,1,2},player,p,random,precision);
   }
   if(p.difficulty==2||p.difficulty==3){const bool third=p.difficulty==3;const bool blue=b.counters[0]==0;const auto y=b.position.y,x=b.position.x;emit_projectiles(pool,{{1,0,{{blue?0u:255u,0,blue?255u:0u}},2,255,1,41},x,y,third?13u:5u,fp::bits(third?0.4833219467061231:0.6981317007977333),fp::bits(1.0),0,0,2},player,p,random,precision);}
-  remove_projectile(pool,index,100);return;
+  pool.bullets[index].clear(BulletClear::All);return;
  }
  if(behavior==96){
   if(signedWord(b.age)>=signedWord(b.counters[1])){b.position.x = m.store(m.add(m.load(b.position.x),m.load(b.velocity.x)));b.position.y = m.store(m.add(m.load(b.position.y),m.load(b.velocity.y)));}
@@ -70,7 +70,7 @@ inline void update_stage6_boss_early_projectile(ProjectilePools& pool,std::uint3
   const auto cosine=trig::cosine(angle);b.position.x = m.store(m.add(m.mul(cosine,m.load(speed)),m.load(b.position.x)));const auto sine=trig::sine(angle);b.position.y = m.store(m.add(m.mul(sine,m.load(speed)),m.load(b.position.y)));
   if(p.difficulty==0)return;if(signedRemainder(b.age,p.integers[2])==0)random_shot(true);if(signedRemainder(b.age,p.integers[3])==0)random_shot(true);return;
  }
- if(behavior==99){b.position.x = easeToward(b.position.x,b.values[0],b.values[1],m.precision);if(compare(m.integer(b.age),m.load(b.values[2]))==0)remove_projectile(pool,index,100);const auto absolute=magnitudeBits(m.store(m.sub(m.load(b.position.x),m.load(b.values[0]))));if(fp::real(absolute)<=30.)b.color = {255,0,0};return;}
+ if(behavior==99){b.position.x = easeToward(b.position.x,b.values[0],b.values[1],m.precision);if(compare(m.integer(b.age),m.load(b.values[2]))==0)pool.bullets[index].clear(BulletClear::All);const auto absolute=magnitudeBits(m.store(m.sub(m.load(b.position.x),m.load(b.values[0]))));if(fp::real(absolute)<=30.)b.color = {255,0,0};return;}
  THKKD_THROW((std::out_of_range("Stage6 boss early projectile outside93..99")));
 }
 }

@@ -169,7 +169,7 @@ struct Waves final : StageScript {
                 stage.frame = 8800;
             }
         } else if (stage.frame == 9000)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 9040) {
             stage.advancePart();
         }
@@ -324,7 +324,7 @@ struct Waves final : StageScript {
                     e->parameters.counters[1] = static_cast<std::uint32_t>(side);
                 }
         } else if (stage.frame == 3500)
-            clear_projectiles(projectiles, 100);
+            projectiles.clearBullets(BulletClear::All);
         else if (stage.frame == 3540) {
             stage.advancePart();
         }

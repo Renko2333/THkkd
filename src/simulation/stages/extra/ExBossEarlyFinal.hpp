@@ -87,7 +87,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
    auto velocity=b.velocity.x^fp::signMask;auto number=random.real_number(fp::bits(400.0),precision);target.velocity.x = m.store(m.mul(m.add(m.mul(number,m.constant(0.0012)),m.constant(0.2)),m.load(velocity)));
    velocity=b.velocity.y^fp::signMask;number=random.real_number(fp::bits(400.0),precision);target.velocity.y = m.store(m.mul(m.add(m.mul(number,m.constant(0.0012)),m.constant(0.2)),m.load(velocity)));target.angle = b.angle;target.behavior = 145;
   }
-  remove_projectile(pool,index,100);return;
+  pool.bullets[index].clear(BulletClear::All);return;
  }
  THKKD_THROW((std::out_of_range("EX early final projectile closure")));
 }

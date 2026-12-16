@@ -23,15 +23,15 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
     };
     const auto clear = [&]() {
         if (stage.index == 6 && stage.part == 1 && stage.phase<ExtraMidboss>() == ExtraMidboss::LowTide) {
-            clear_projectiles(projectiles, 0);
+            projectiles.clearBullets(BulletClear::RespectProtection);
             for (auto& bullet : projectiles.bullets)
                 if (bullet.kind == 18) {
                     bullet.behavior = 25;
                     break;
                 }
         } else {
-            clear_projectiles(projectiles, 100);
-            clear_projectiles(projectiles, 101);
+            projectiles.clearBullets(BulletClear::All);
+            projectiles.clearBubbles();
         }
     };
     if (mode == 0) {

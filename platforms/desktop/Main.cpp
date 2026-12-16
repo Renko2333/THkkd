@@ -1,5 +1,6 @@
 #include "DataPaths.hpp"
 #include "Display.hpp"
+#include "storage/ProgressStore.hpp"
 #include <SDL3/SDL_main.h>
 #include <filesystem>
 namespace desktop {
@@ -44,6 +45,10 @@ int main(int argc, char* argv[]) {
     kaikeidou::RuntimeSettings config;
     if (root.empty() || error) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建游戏目录，请检查目录写入权限和可用空间", nullptr);
+#ifdef _WIN32
+    } else if (!kaikeidou::ensureProgressFile(paths.saves)) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, title, "无法创建存档，请检查游戏目录写入权限和可用空间", nullptr);
+#endif
     } else if (!desktop::startup(config, paths.saves.u8string())) {
         result = 0;
     } else {

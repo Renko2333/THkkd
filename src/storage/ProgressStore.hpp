@@ -5,6 +5,7 @@
 
 namespace kaikeidou {
 inline constexpr char progressName[] = "scorethkkd.dat";
+bool ensureProgressFile(const std::filesystem::path& root);
 bool readProgress(const std::filesystem::path& path, Progress& progress);
 class ProgressStore {
 public:

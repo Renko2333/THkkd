@@ -62,6 +62,13 @@ bool writeProgress(const fs::path& file, const Progress& data) {
 }
 }
 
+bool ensureProgressFile(const fs::path& root) {
+    const auto file = root / progressName;
+    std::error_code ec;
+    if (fs::exists(file, ec)) return true;
+    return !ec && writeProgress(file, Progress{});
+}
+
 bool readProgress(const fs::path& path, Progress& data) {
     Encoded bytes;
     std::ifstream input(path, std::ios::binary | std::ios::ate);

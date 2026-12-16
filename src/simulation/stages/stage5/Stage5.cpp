@@ -50,7 +50,7 @@ void openingWaves(BattleActions& actions) {
                 e->parameters.counters[0] = i == 0 ? 255u : 0u;
                 e->parameters.counters[1] = i == 2 ? 255u : 0u;
                 e->parameters.counters[2] = i == 1 ? 255u : 0u;
-                stage.integers[i] = static_cast<std::uint32_t>(e - enemies.enemies.data());
+                stage.integers[i] = enemies.indexOf(e);
             }
         stage.integers[3] = pick({{90, 80, 70, 60, 0, 0}});
         stage.integers[4] = pick({{180, 160, 140, 120, 0, 0}});
@@ -123,7 +123,7 @@ void openingWaves(BattleActions& actions) {
                        dy = m.store(m.sub(m.load(player.position.y), m.load(e->position.y)));
             const auto angle = trig::atan2(dy, dx);
             e->parameters.values[0] = m.store(m.add(angle, m.constant(angle::pi)));
-            stage.integers[0] = static_cast<std::uint32_t>(e - enemies.enemies.data());
+            stage.integers[0] = enemies.indexOf(e);
         }
     } else if (time >= 5001 && time <= 8999) {
         if (!enemies.slot(stage.integers[0]).active) {
@@ -177,7 +177,6 @@ void midboss(BattleActions& actions) {
         break;
     case Stage5Midboss::Chorus:
         if (stage.frame == 41) {
-
             const auto hp = selectRank<std::uint32_t>(stage.difficulty, {{16000, 18000, 18000, 18000, 0, 0}});
             actions.beginAttack(48, hp, spells::Chorus(stage.difficulty));
             enemy().behavior = 86;
@@ -271,15 +270,16 @@ void secondHalf(BattleWorld& world) {
 
 }
 
-void stepStage5(BattleWorld& world, BattleActions& actions) {
+void stepStage5(BattleActions& actions) {
+    auto& world = actions.world;
     auto& stage = world.stage;
     if (stage.part < 3 || (stage.part == 3 && stage.phase<Stage5Attack>() == Stage5Attack::Entrance))
         animateVortex(world.background);
-    switch (stage.part) {
-    case 0: openingWaves(actions); break;
-    case 1: midboss(actions); break;
-    case 2: secondHalf(world); break;
-    case 3: stepStage5Boss(actions); break;
+    switch (stage.section()) {
+    case StagePart::FirstHalf: openingWaves(actions); break;
+    case StagePart::Midboss: midboss(actions); break;
+    case StagePart::SecondHalf: secondHalf(world); break;
+    case StagePart::Boss: stepStage5Boss(actions); break;
     }
 }
 }

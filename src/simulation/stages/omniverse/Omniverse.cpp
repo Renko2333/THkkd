@@ -5,7 +5,8 @@
 #include "simulation/stages/omniverse/OmniverseTimeline.hpp"
 
 namespace kaikeidou::stages {
-void stepOmniverse(BattleWorld& world, BattleActions& actions) {
+void stepOmniverse(BattleActions& actions) {
+    auto& world = actions.world;
     update_omniverse_timeline(world, world.random, battlePrecision, actions, world.input);
 }
 }

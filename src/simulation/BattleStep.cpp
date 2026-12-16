@@ -96,14 +96,14 @@ void BattleActions::resetSpeed(std::uint64_t scale) {
 
 inline void updateStage(BattleWorld& world, BattleActions& actions) {
     switch (world.stage.index) {
-    case 0: stages::stepStage1(world, actions); break;
-    case 1: stages::stepStage2(world, actions); break;
-    case 2: stages::stepStage3(world, actions); break;
-    case 3: stages::stepStage4(world, actions); break;
-    case 4: stages::stepStage5(world, actions); break;
-    case 5: stages::stepStage6(world, actions); break;
-    case 6: stages::stepExtra(world, actions); break;
-    case 7: stages::stepOmniverse(world, actions); break;
+    case 0: stages::stepStage1(actions); break;
+    case 1: stages::stepStage2(actions); break;
+    case 2: stages::stepStage3(actions); break;
+    case 3: stages::stepStage4(actions); break;
+    case 4: stages::stepStage5(actions); break;
+    case 5: stages::stepStage6(actions); break;
+    case 6: stages::stepExtra(actions); break;
+    case 7: stages::stepOmniverse(actions); break;
     }
 }
 

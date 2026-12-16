@@ -126,7 +126,6 @@ struct Boss final : BossScript {
             enemy().animationTicks = 0;
             enemy().animationFrame = 0;
         } else if (stage.frame == 51) {
-
             const auto hp = pick({{23000, 23000, 17000, 17000, 0, 0}}) * stage.bossHpMultiplier;
             actions.beginAttack(50, hp, spells::Storm(stage.difficulty));
             enemy().behavior = 0;
@@ -292,7 +291,6 @@ struct Boss final : BossScript {
             enemy().animationTicks = 0;
             enemy().animationFrame = 0;
         } else if (stage.frame == 101) {
-
             actions.beginAttack(50, 26000, spells::Biwa(stage.difficulty));
             enemy().behavior = 0;
             enemy().position.x = fp::bits(192.0);

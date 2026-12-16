@@ -1,4 +1,3 @@
-// 从 0x00643ad0 恢复普通敌人分配，复用槽位时保留未被原函数写入的字段。
 #pragma once
 #include "simulation/Position.hpp"
 #include <array>
@@ -21,6 +20,14 @@ struct Enemy {
     } transition;
     std::uint64_t bossPreviousX = 0, previousX = 0;
     EnemyParameters parameters;
+
+    void setup(std::uint32_t type, std::uint32_t health, std::uint32_t items, std::uint32_t pattern) {
+        kind = type;
+        maxHp = health;
+        hp = health;
+        drops = items;
+        behavior = pattern;
+    }
 };
 static_assert(sizeof(Enemy) == 248);
 struct EnemyPool {
@@ -31,16 +38,12 @@ struct EnemyPool {
     Enemy& slot(std::uint32_t index) { return index == UINT32_MAX ? overflow : enemies[index]; }
     const Enemy& slot(std::uint32_t index) const { return index == UINT32_MAX ? overflow : enemies[index]; }
 
+    std::uint32_t indexOf(const Enemy* enemy) const { return static_cast<std::uint32_t>(enemy - enemies.data()); }
+
     Enemy* spawn();
     Enemy* spawn(std::uint32_t kind, std::uint32_t hp, std::uint32_t drops, std::uint32_t behavior) {
         auto* enemy = spawn();
-        if (enemy) {
-            enemy->kind = kind;
-            enemy->maxHp = hp;
-            enemy->hp = hp;
-            enemy->drops = drops;
-            enemy->behavior = behavior;
-        }
+        if (enemy) enemy->setup(kind, hp, drops, behavior);
         return enemy;
     }
 

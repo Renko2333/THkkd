@@ -60,7 +60,6 @@ struct Boss final : BossScript {
             enemy().parameters.values[0] = fp::bits(192.0);
             enemy().parameters.values[1] = integerBits(signedWord(stage.difficulty) > 1 ? 100u : 160u);
         } else if (stage.frame == 60) {
-
             const auto hp = pick({{18000, 18000, 12000, 12000, 0, 0}}) * stage.bossHpMultiplier;
             actions.beginAttack(40, hp, spells::Ammonite(stage.difficulty));
             enemy().age = 0xffffffd8u;
@@ -118,7 +117,6 @@ struct Boss final : BossScript {
             enemy().parameters.values[0] = integerBits(pick({{242, 242, 192, 192, 0, 0}}));
             enemy().parameters.values[1] = integerBits(pick({{140, 140, 35, 428, 0, 0}}));
         } else if (stage.frame == 60) {
-
             const auto hp = pick({{10000, 10000, 8500, 9000, 0, 0}}) * stage.bossHpMultiplier;
             const auto seconds = pick({{40, 40, 48, 48, 0, 0}});
             actions.beginAttack(seconds, hp, spells::BubbleRing(stage.difficulty));

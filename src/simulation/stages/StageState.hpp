@@ -4,6 +4,8 @@
 #include <cstdint>
 
 namespace kaikeidou {
+enum class StagePart : std::uint32_t { FirstHalf, Midboss, SecondHalf, Boss };
+
 struct StageState {
     std::uint32_t index = 0, part = 0, subphase = 0, frame = 0;
     std::uint32_t difficulty = 0, character = 0, practice = 0;
@@ -13,6 +15,7 @@ struct StageState {
     std::array<std::uint32_t, 40> integers{};
     std::array<std::uint64_t, 30> reals{};
 
+    constexpr StagePart section() const { return static_cast<StagePart>(part); }
     template <class Phase> constexpr Phase phase() const { return static_cast<Phase>(subphase); }
     template <class Phase> void enter(Phase target) {
         subphase = static_cast<std::uint32_t>(target);

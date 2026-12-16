@@ -530,7 +530,6 @@ struct Boss final : BossScript {
     }
 
     void animal() {
-
         if (stage.frame == 70) {
             actions.beginAttack(60, 16000, spells::Animal(stage.difficulty));
         } else if (stage.frame == 160) {
@@ -599,7 +598,6 @@ struct Boss final : BossScript {
     }
 
     void mineral() {
-
         if (stage.frame == 70) {
             actions.beginAttack(60, 23000, spells::Mineral(stage.difficulty));
         } else if (stage.frame == 160) {
@@ -699,7 +697,6 @@ struct Boss final : BossScript {
     }
 
     void plant() {
-
         if (stage.frame == 70) {
             actions.beginAttack(60, 14000, spells::Plant(stage.difficulty));
         } else if (stage.frame == 160) {

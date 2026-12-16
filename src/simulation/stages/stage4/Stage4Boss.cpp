@@ -329,7 +329,6 @@ struct Boss final : BossScript {
     }
 
     void dreamSeal() {
-
         if (stage.frame == 1)
             moveToCenter(50.0);
         else if (stage.frame == 81) {
@@ -421,7 +420,6 @@ struct Boss final : BossScript {
     }
 
     void astralProjection() {
-
         if (stage.frame == 1)
             moveToCenter(170.0);
         else if (stage.frame == 81) {
@@ -539,7 +537,6 @@ struct Boss final : BossScript {
     }
 
     void phantomMirror() {
-
         if (stage.frame == 1)
             moveToCenter(100.0);
         else if (stage.frame == 60)

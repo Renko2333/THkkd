@@ -11,7 +11,7 @@ namespace kaikeidou {
 
 struct GameRunner::Impl {
     RenderQueue queue;
-    DirectMotionState input;
+    DirectInputBuffer input;
     std::unique_ptr<GameSession> session;
     std::unique_ptr<MenuController> menu;
 };
@@ -256,7 +256,7 @@ const RenderQueue& GameRunner::render_queue() const noexcept {
 }
 
 DirectInputBuffer& GameRunner::direct_input() noexcept {
-    return impl_->input.buf;
+    return impl_->input;
 }
 
 void GameRunner::set_graph_meta(std::uint32_t handle, std::uint32_t tex_id, float w, float h, float u0, float v0,

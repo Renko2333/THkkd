@@ -119,7 +119,8 @@ bool GameSession::continue_game() {
     player.lives = stage == 6 ? 2 : 4;
     player.bombs = stage == 6 ? 2 : 4;
     captured_ = 0;
-    host_.direct_motion.reset_recording();
+    input_.motion.reset();
+    tape_.motion.clear();
     host_.reset_motion();
     return true;
 }

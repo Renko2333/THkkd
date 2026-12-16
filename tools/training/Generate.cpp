@@ -24,7 +24,7 @@ using U = std::uint32_t;
 struct Run {
     HeadlessBackend backend;
     RenderQueue queue;
-    DirectMotionState input;
+    DirectInputBuffer input;
     GameSession session{"", backend, queue, input};
     GameState& world = session.world();
     Run() {
@@ -148,7 +148,7 @@ void generate(Route& route) {
     start.power = 200;
     start.matchless = true;
     if (!session.record(start)) throw std::runtime_error(session.error());
-    auto& keys = run->input.buf.keys;
+    auto& keys = run->input.keys;
     for (auto& entry : route.entries) {
         const auto& spec = entry.spec;
         if (!spec.section) continue;
@@ -245,7 +245,7 @@ void check(Route& route, const Bytes& bytes) {
     run->backend.catalog = &bytes;
     auto& world = run->world;
     auto& session = run->session;
-    auto& keys = run->input.buf.keys;
+    auto& keys = run->input.keys;
     for (const auto& entry : route.entries) {
         auto spec = entry.spec;
         spec.lives = 3;

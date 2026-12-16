@@ -7,10 +7,9 @@
 
 namespace kaikeidou {
 
-GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue,
-                   DirectMotionState& input, const std::vector<std::uint8_t>& samples)
-    : world_(state), samples_(samples), progress_(save_root), backend_(backend), render_queue(queue),
-      direct_motion(input), music(state.music, backend, state.savedata.options.musicVolume) {
+GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue)
+    : world_(state), progress_(save_root), backend_(backend), render_queue(queue),
+      music(state.music, backend, state.savedata.options.musicVolume) {
 }
 
 namespace {

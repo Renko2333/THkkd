@@ -16,6 +16,7 @@ endif()
 
 add_library(thkkd_simulation OBJECT
     src/simulation/BattleStep.cpp
+    src/simulation/player/AnalogMotion.cpp
     src/simulation/enemy/Enemies.cpp
     src/simulation/projectile/Bubbles.cpp
     src/simulation/projectile/ProjectileLinks.cpp
@@ -53,7 +54,6 @@ add_library(thkkd_core STATIC
     src/resources/GameAssets.cpp
     src/game/session/GameRunner.cpp
     src/game/input/TouchControls.cpp
-    src/game/input/DirectMovement.cpp
     src/game/session/Session.cpp
     src/game/session/Frame.cpp
     src/game/session/Start.cpp

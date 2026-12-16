@@ -466,8 +466,8 @@ bool MenuController::close_page(Transition reason) {
 }
 
 int MenuController::frame() {
-    const auto& keys = host.direct_motion.buf.keys;
-    const auto buttons = host.direct_motion.buf.pad_state;
+    const auto& keys = session.input().keys;
+    const auto buttons = session.input().pad_state;
     auto pressed = [&](int n) { return keys[RuntimeSettings::keys[n]] || (buttons & (1u << logicalBindings[n])); };
     unsigned input=0;
     for (int i=0;i<6;++i) if (pressed(i)) input |= 1u << i;

@@ -1,5 +1,7 @@
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleStep.hpp"
+#include "simulation/player/PlayerMovement.hpp"
+#include "simulation/player/AnalogMotion.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -103,14 +105,16 @@ inline void updateStage(BattleWorld& world, BattleActions& actions) {
     }
 }
 
-inline void updatePlayer(BattleWorld& world, BattleActions& actions) {
+inline void updatePlayer(BattleWorld& world, BattleActions& actions, AnalogMotion* motion) {
     auto& player = world.player;
     auto& stage = world.stage;
     auto& input = world.input;
     const auto& loadout = world.stage.loadout;
     update_player_lifecycle(player, stage, world.boss.attack, world.projectiles.bubbles[0].targetRadius,
                             world.random, battlePrecision, actions);
-    actions.output.movePlayer();
+    const auto previous = player.position;
+    movePlayer(player, input);
+    if (motion) motion->apply(player, input, previous);
     const bool locked = world.dialogue.fields.line != 0;
     update_player_options(world.options, player, loadout, input, battleBits);
     update_player_shots(world.shots, world.options, world.enemies, loadout, battlePrecision, player);
@@ -128,8 +132,8 @@ inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchle
                      world.boss.attack, world.input, actions, battlePrecision);
     update_player_collision(player, world.enemies, world.projectiles, world.stage, world.boss.attack.casting(),
                             matchless, battleBits);
-    update_item_pickup(world.items, player, world.options, world.stage,
-                       world.projectiles.bubbles[0].targetRadius, world.projectiles.sounds, battlePrecision);
+    update_item_pickup(world.items, player, world.options, world.stage, world.projectiles.bubbles[0].targetRadius,
+                       world.projectiles.sounds, battlePrecision);
     update_effect_frame(world.effects, world.shake, world.random, battlePrecision);
     update_boss_timer(world.boss.attack, world.boss.clock, world.boss.animation, actions, battleBits);
     update_item_motion(world.items, player, world.input.down(BattleKey::Focus), battlePrecision);
@@ -156,9 +160,9 @@ inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgr
     actions.output.advanceMusic();
 }
 
-std::uint32_t stepBattle(BattleWorld& world, BattleEvents& events, BattleRules rules) {
+std::uint32_t stepBattle(BattleWorld& world, BattleEvents& events, BattleRules rules, AnalogMotion* motion) {
     BattleActions actions{world, events};
-    updatePlayer(world, actions);
+    updatePlayer(world, actions, motion);
     updateStage(world, actions);
     updateEnemies(world, actions);
     updateProjectiles(world, actions);

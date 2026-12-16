@@ -1,6 +1,5 @@
 #pragma once
 #include "simulation/background/Video.hpp"
-#include "game/input/DirectInput.hpp"
 #include "game/session/Run.hpp"
 #include <array>
 #include <string>
@@ -10,7 +9,7 @@ namespace kaikeidou {
 struct MediaPosition {
     static constexpr std::uint32_t inactive = 0xffffffffu;
     std::uint32_t music = 0;
-    std::array<std::uint32_t,movieLayers.size()> movies{};
+    std::array<std::uint32_t, movieLayers.size()> movies{};
 };
 
 struct GameCheckpoint {
@@ -26,6 +25,11 @@ struct ReplayInfo {
     std::array<char, 8> name{};
     std::uint32_t count = 0, lastStage = 0;
     ReplayFormat format = ReplayFormat::Invalid;
+};
+
+struct ReplayMotionEntry {
+    std::uint32_t cursor;
+    float x, y;
 };
 
 struct ReplayData : ReplayInfo {

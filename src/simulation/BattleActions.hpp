@@ -9,7 +9,6 @@ struct BattleWorld;
 struct BattleEvents {
     using U = std::uint32_t;
     virtual ~BattleEvents() = default;
-    virtual void movePlayer() = 0;
     virtual void present() = 0;
     virtual void advanceMusic() = 0;
     virtual void startTitle() = 0;

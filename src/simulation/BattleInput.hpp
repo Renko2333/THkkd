@@ -19,6 +19,10 @@ struct BattleInput {
     std::uint32_t recorded = 0;
 
     bool down(BattleKey key) const { return (buttons & static_cast<std::uint32_t>(key)) != 0; }
+    void move(BattleKey key) {
+        buttons |= static_cast<std::uint32_t>(key);
+        recorded |= static_cast<std::uint32_t>(key);
+    }
     bool record(BattleKey key) {
         const auto bit = buttons & static_cast<std::uint32_t>(key);
         recorded |= bit;

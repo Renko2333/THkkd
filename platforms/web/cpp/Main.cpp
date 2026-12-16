@@ -118,7 +118,7 @@ EMSCRIPTEN_KEEPALIVE const char* thkkd_error() { return runner.last_error().c_st
 EMSCRIPTEN_KEEPALIVE void* thkkd_alloc(unsigned size) { return std::malloc(size); }
 EMSCRIPTEN_KEEPALIVE void thkkd_free(void* p) { std::free(p); }
 EMSCRIPTEN_KEEPALIVE const RenderFrameHeader* thkkd_render_header() { return &runner.render_header(); }
-EMSCRIPTEN_KEEPALIVE DirectInputBuffer* thkkd_input_ptr() { return &runner.direct_input(); }
+EMSCRIPTEN_KEEPALIVE std::uint8_t* thkkd_input_ptr() { return runner.direct_input().keys.data(); }
 EMSCRIPTEN_KEEPALIVE void thkkd_set_graph_meta(unsigned h, unsigned id, float w, float height, float u, float v, float du, float dv, int alpha, int video) {
     runner.set_graph_meta(h, id, w, height, u, v, du, dv, alpha, video);
 }

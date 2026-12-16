@@ -1,49 +1,43 @@
-// 依据 0x006604c0 恢复移动、动画标志与边界处理；输入计数由平台层或 Replay 提供。
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/BinaryFloat.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include <array>
+#include "simulation/BattleInput.hpp"
+#include "simulation/Rules.hpp"
 #include <cstdint>
 
 namespace kaikeidou {
-struct MovementInput {
-    // 原输入层返回按住的帧数；四项依次为左、右、上、下。
-    std::array<std::uint32_t, 4> directions{};
-    std::uint32_t slow = 0;
-};
 inline void faceMovement(PlayerState& player, bool left, bool right) {
-    if (left) player.sprite += 8u;
-    else if (right) player.sprite += 4u;
+    if (left)
+        player.sprite += 8u;
+    else if (right)
+        player.sprite += 4u;
 }
 
-inline void update_movement(PlayerState& player, MovementInput input, unsigned precision) {
+inline void movePlayer(PlayerState& player, const BattleInput& input) {
     if (player.state == 1) return;
-    auto& left = input.directions[0];
-    auto& right = input.directions[1];
-    auto& up = input.directions[2];
-    auto& down = input.directions[3];
-    if (left && right) left = right = 0;
-    if (up && down) up = down = 0;
-    const auto positive = [](std::uint32_t value) { return value && !(value >> 31); };
-    faceMovement(player, positive(left), positive(right));
-    const auto horizontal = left ? -1 : (right ? 1 : 0);
-    const auto vertical = up ? -1 : (down ? 1 : 0);
+    const int horizontal = int(input.down(BattleKey::Right)) - int(input.down(BattleKey::Left));
+    const int vertical = int(input.down(BattleKey::Down)) - int(input.down(BattleKey::Up));
+    faceMovement(player, horizontal < 0, horizontal > 0);
     const bool diagonal = horizontal && vertical;
-    const auto speed = positive(input.slow) ? (diagonal ? player.slowDiagonal : player.slowSpeed) :
-                                             (diagonal ? player.fastDiagonal : player.fastSpeed);
-    const auto move = [precision](std::uint64_t position, std::uint64_t delta, int direction) {
+    const auto speed = input.down(BattleKey::Focus) ? (diagonal ? player.slowDiagonal : player.slowSpeed)
+                                                    : (diagonal ? player.fastDiagonal : player.fastSpeed);
+    const auto move = [](std::uint64_t position, std::uint64_t delta, int direction) {
         if (direction < 0) delta ^= std::uint64_t(1) << 63;
-        return binary_float::to_binary64(binary_float::add(
-            binary_float::binary64(position), binary_float::binary64(delta), precision));
+        return binary_float::to_binary64(
+            binary_float::add(binary_float::binary64(position), binary_float::binary64(delta), battleBits));
     };
     if (horizontal) player.position.x = move(player.position.x, speed, horizontal);
     if (vertical) player.position.y = move(player.position.y, speed, vertical);
     using fp::real;
-    if (real(player.position.x) < 8.) player.position.x = fp::bits(8.0);
-    else if (real(player.position.x) > 376.) player.position.x = fp::bits(376.0);
-    if (real(player.position.y) < 16.) player.position.y = fp::bits(16.0);
-    else if (real(player.position.y) > 432. && (player.state != 2 ||
-        (!(player.stateTicks >> 31) && player.stateTicks > 39))) player.position.y = fp::bits(432.0);
+    if (real(player.position.x) < 8.)
+        player.position.x = fp::bits(8.0);
+    else if (real(player.position.x) > 376.)
+        player.position.x = fp::bits(376.0);
+    if (real(player.position.y) < 16.)
+        player.position.y = fp::bits(16.0);
+    else if (real(player.position.y) > 432. &&
+             (player.state != 2 || (!(player.stateTicks >> 31) && player.stateTicks > 39)))
+        player.position.y = fp::bits(432.0);
 }
 }

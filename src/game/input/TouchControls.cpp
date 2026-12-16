@@ -5,7 +5,9 @@
 namespace thkkd {
 namespace {
 using Button = TouchLayout::Button;
-constexpr unsigned bit(Button key) { return 1u << static_cast<unsigned>(key); }
+constexpr unsigned bit(Button key) {
+    return 1u << static_cast<unsigned>(key);
+}
 constexpr int fire = 44, bomb = 45, pause_key = 1, focus = 42;
 constexpr int limited = 0, joystick = 2;
 constexpr double tap_radius = 8, double_tap_radius = 38.4, swipe = 31.2;
@@ -56,9 +58,12 @@ void TouchControls::press(Finger id, Button button) {
     held_ |= bit(button);
     switch (button) {
     case Button::Fire:
-        if (!gameplay()) pulse(fire);
-        else if (options_.hold_fire) held_fire_ = true;
-        else if (first) fire_latch_ = !fire_latch_;
+        if (!gameplay())
+            pulse(fire);
+        else if (options_.hold_fire)
+            held_fire_ = true;
+        else if (first)
+            fire_latch_ = !fire_latch_;
         break;
     case Button::Slow:
         if (first && options_.slow_toggle && !(scene_ & kaikeidou::GameRunner::Replay)) slow_latch_ = !slow_latch_;
@@ -70,9 +75,9 @@ void TouchControls::press(Finger id, Button button) {
 }
 
 void TouchControls::anchor(const kaikeidou::DirectInputBuffer& input) {
-    target_x_ = std::clamp(input.player_x, 8., 376.);
-    target_y_ = std::clamp(input.player_y, 16., 432.);
-    target_ = input.player_x != 0 || input.player_y != 0;
+    target_x_ = std::clamp(input.motion.playerX, 8., 376.);
+    target_y_ = std::clamp(input.motion.playerY, 16., 432.);
+    target_ = input.motion.playerX != 0 || input.motion.playerY != 0;
 }
 
 void TouchControls::down(Finger id, double x, double y, Time now, const kaikeidou::DirectInputBuffer& input) {
@@ -81,7 +86,8 @@ void TouchControls::down(Finger id, double x, double y, Time now, const kaikeido
         menu_back_ = false;
         if (moving() && options_.mode != joystick) anchor(input);
     } else {
-        for (auto& finger : contacts_) finger.multi = true;
+        for (auto& finger : contacts_)
+            finger.multi = true;
     }
     Contact contact{id, x, y, x, y, now};
     contact.multi = !first;
@@ -107,13 +113,14 @@ void TouchControls::move(Finger id, double x, double y, Time now, kaikeidou::Dir
     p.moved |= dx * dx + dy * dy > tap_radius * tap_radius;
     if (moving()) {
         if (it == contacts_.begin() && options_.mode != joystick) {
-            if (!target_ || input.reanchor_touch) {
+            if (!target_ || input.motion.reanchor) {
                 anchor(input);
-                input.reanchor_touch = 0;
+                input.motion.reanchor = false;
             }
             double scale = gain_;
-            if (options_.mode == limited && (slow() || shift || (pad_ & 4u)) && input.fast_speed > 0 && input.slow_speed > 0)
-                scale *= input.slow_speed / input.fast_speed;
+            if (options_.mode == limited && (slow() || shift || (pad_ & 4u)) && input.motion.fastSpeed > 0 &&
+                input.motion.slowSpeed > 0)
+                scale *= input.motion.slowSpeed / input.motion.fastSpeed;
             target_x_ = std::clamp(target_x_ + (x - p.x) * scale, 8., 376.);
             target_y_ = std::clamp(target_y_ + (y - p.y) * scale, 16., 432.);
         }
@@ -149,7 +156,8 @@ void TouchControls::release(Finger id, double x, double y, Time now, bool cancel
     tap_time_ = 0;
     if (cancel || p.moved || std::hypot(x - p.start_x, y - p.start_y) > tap_radius) return;
     if (!gameplay()) {
-        if (!p.multi) pulse(fire);
+        if (!p.multi)
+            pulse(fire);
         else if (!moving() && !menu_back_) {
             menu_back_ = true;
             pulse(bomb);
@@ -175,19 +183,20 @@ unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time n
     pad_ = pad;
     if ((scene_ & kaikeidou::GameRunner::Replay) && (held_ & bit(Button::Fast))) keys[29] = 1;
     const bool enabled = options_.enabled && !(scene_ & kaikeidou::GameRunner::Replay);
-    input.touch_enabled = enabled;
-    input.touch_mode = static_cast<std::uint8_t>(options_.mode);
-    input.pointer_active = enabled && moving() && target_;
-    if (input.pointer_active) {
-        input.target_x = target_x_;
-        input.target_y = target_y_;
+    input.touchEnabled = enabled;
+    input.motion.mode = static_cast<kaikeidou::AnalogMotion::Mode>(options_.mode);
+    input.motion.pointer = enabled && moving() && target_;
+    if (input.motion.pointer) {
+        input.motion.targetX = target_x_;
+        input.motion.targetY = target_y_;
     }
     if (options_.mode == joystick) {
         if (enabled && moving() && !contacts_.empty()) {
             const auto& stick = contacts_.front();
-            input.joystick_x = std::clamp((stick.x - stick.start_x) / 57.6, -1., 1.);
-            input.joystick_y = std::clamp((stick.y - stick.start_y) / 57.6, -1., 1.);
-        } else input.joystick_x = input.joystick_y = 0;
+            input.motion.joystickX = std::clamp((stick.x - stick.start_x) / 57.6, -1., 1.);
+            input.motion.joystickY = std::clamp((stick.y - stick.start_y) / 57.6, -1., 1.);
+        } else
+            input.motion.joystickX = input.motion.joystickY = 0;
     }
     if (enabled) {
         if (gameplay() && (options_.hold_fire ? held_fire_ : fire_latch_)) keys[fire] = 1;
@@ -206,8 +215,10 @@ unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time n
             ++it;
         } else {
             keys[it->scan] = 1;
-            if (--it->ticks == 0) it = pulses_.erase(it);
-            else ++it;
+            if (--it->ticks == 0)
+                it = pulses_.erase(it);
+            else
+                ++it;
         }
     }
     game.route_input(pad, release_confirm, scene_);

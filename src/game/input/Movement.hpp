@@ -1,28 +1,19 @@
 #pragma once
 #include "simulation/BattleInput.hpp"
-#include "simulation/player/PlayerMovement.hpp"
 
 namespace kaikeidou {
-inline MovementInput replay_movement(std::uint32_t buttons) {
-    return {{{(buttons >> 1) & 1u, (buttons >> 2) & 1u, (buttons >> 3) & 1u, buttons & 1u}}, (buttons >> 7) & 1u};
-}
-
-inline MovementInput live_movement(const std::array<std::uint32_t, 16>& counters,
-                                   const std::array<std::uint32_t, 9>& bindings, std::uint32_t& buttons) {
-    MovementInput result;
-    for (unsigned i = 0; i < 4; ++i)
-        result.directions[i] = counters[bindings[i]] != 0;
-    result.slow = counters[bindings[6]] != 0;
-    const auto& d = result.directions;
-    buttons = d[3] | (d[0] << 1) | (d[1] << 2) | (d[2] << 3) | (result.slow << 7);
-    return result;
-}
-
-inline void sampleActions(BattleInput& input, const std::array<std::uint32_t, 16>& counters,
-                          const std::array<std::uint32_t, 9>& bindings) {
-    input.buttons = input.recorded;
-    if (counters[bindings[4]]) input.buttons |= static_cast<std::uint32_t>(BattleKey::Shoot);
-    if (counters[bindings[5]]) input.buttons |= static_cast<std::uint32_t>(BattleKey::Bomb);
-    if (counters[bindings[8]] == 1) input.buttons |= static_cast<std::uint32_t>(BattleKey::Advance);
+inline BattleInput liveInput(const std::array<std::uint32_t, 16>& counts,
+                             const std::array<std::uint32_t, 9>& bindings) {
+    BattleInput input;
+    const auto held = [&](unsigned action) { return counts[bindings[action]] != 0; };
+    if (held(0)) input.move(BattleKey::Left);
+    if (held(1)) input.move(BattleKey::Right);
+    if (held(2)) input.move(BattleKey::Up);
+    if (held(3)) input.move(BattleKey::Down);
+    if (held(6)) input.move(BattleKey::Focus);
+    if (held(4)) input.buttons |= static_cast<unsigned>(BattleKey::Shoot);
+    if (held(5)) input.buttons |= static_cast<unsigned>(BattleKey::Bomb);
+    if (counts[bindings[8]] == 1) input.buttons |= static_cast<unsigned>(BattleKey::Advance);
+    return input;
 }
 }

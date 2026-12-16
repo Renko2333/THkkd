@@ -1,13 +1,7 @@
 #include "game/session/GameHost.hpp"
 #include "game/menu/Title.hpp"
-#include "game/input/Bindings.hpp"
 
 namespace kaikeidou {
-void GameHost::movePlayer() {
-    move_player(direct_motion, world_.player, world_.controls.buttons, logicalBindings, world_.input, samples_,
-                world_.replay.cursor, world_.replay.playing());
-}
-
 void GameHost::advanceMusic() {
     world_.music.banner.advance();
 }

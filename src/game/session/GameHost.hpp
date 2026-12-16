@@ -3,11 +3,9 @@
 #include "storage/ProgressStore.hpp"
 #include "game/session/PlatformBackend.hpp"
 #include "game/replay/Replay.hpp"
-#include "game/input/DirectMovement.hpp"
 #include "game/session/GameState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "presentation/audio/MusicController.hpp"
-#include "game/input/DirectInput.hpp"
 #include "presentation/render/RenderQueue.hpp"
 #include "presentation/render/MotionTracker.hpp"
 #include <memory>
@@ -18,7 +16,6 @@ namespace kaikeidou {
 class GameHost final : public BattleEvents {
     using U = std::uint32_t;
     GameState& world_;
-    const std::vector<std::uint8_t>& samples_;
     ProgressStore progress_;
     IPlatformBackend& backend_;
     struct VideoClock {
@@ -35,7 +32,6 @@ public:
     bool high_refresh = false;
     bool always_hitbox = false;
     RenderQueue& render_queue;
-    DirectMotionState& direct_motion;
     MusicController music;
     bool isolated = false;
     bool skip_pixels = false;
@@ -59,8 +55,7 @@ public:
     void finish_frame();
     void saved(const std::string& path) { backend_.on_file_saved(path.c_str()); }
 
-    GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue,
-             DirectMotionState& input, const std::vector<std::uint8_t>& samples);
+    GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue);
 
     U physical_input_count(U binding) const { return world_.controls.buttons[binding]; }
     int input_count(U binding) const {
@@ -91,7 +86,6 @@ public:
     bool flushProgress() { return progress_.flush(); }
     void load_assets();
     void present_gameplay();
-    void movePlayer() override;
     void present() override {
         world_.title.advance();
         present_gameplay();

@@ -99,7 +99,7 @@ void MenuController::finish_job(std::string message) {
 int MenuController::advance(unsigned micros) {
     using Clock=std::chrono::steady_clock;
     const auto end=Clock::now()+std::chrono::microseconds(micros);
-    auto& input = host.direct_motion.buf;
+    auto& input = session.input();
     input.keys.fill(0);
     input.pad_state = 0;
     host.skip_pixels = true;

@@ -4,5 +4,7 @@
 namespace kaikeidou {
 struct BattleWorld;
 struct BattleEvents;
-std::uint32_t stepBattle(BattleWorld& world, BattleEvents& events, BattleRules rules);
+struct AnalogMotion;
+std::uint32_t stepBattle(BattleWorld& world, BattleEvents& events, BattleRules rules,
+                         AnalogMotion* motion = nullptr);
 }

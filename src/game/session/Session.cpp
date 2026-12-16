@@ -4,8 +4,8 @@
 namespace kaikeidou {
 
 GameSession::GameSession(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
-                         DirectMotionState& input)
-    : host_(world_, root, backend, queue, input, tape_.inputs) {
+                         DirectInputBuffer& input)
+    : host_(world_, root, backend, queue), input_(input) {
 }
 
 SessionState GameSession::state() const noexcept {
@@ -30,8 +30,9 @@ void GameSession::reset_progress() {
     world_.controls.keyboard.fill(0);
     world_.controls.buttons.fill(0);
     restart_requested_ = false;
-    host_.direct_motion.reset_recording();
-    host_.direct_motion.seek_motion(0);
+    input_.motion.reset();
+    nextMotion_ = 0;
+    if (!playing()) tape_.motion.clear();
     host_.reset_motion();
 }
 
@@ -105,7 +106,6 @@ bool GameSession::play(const std::string& path, unsigned index) {
     if (!load_replay(path, tape_, int(index))) return fail("录像格式或校验无效");
     world_.replay.source = InputSource::Replay;
     selected_ = index;
-    host_.direct_motion.replay_entries = std::move(tape_.motion);
     if (tape_.format == ReplayFormat::Structured) return restore_start(false);
 
     const auto& start = tape_.run;
@@ -153,7 +153,12 @@ bool GameSession::restore_start(bool restart) {
     checkpoint::restore(world_, p);
 
     host_.restoreScenery();
-    host_.direct_motion.seek_motion(p.cursor);
+    if (!tape_.motion.empty()) {
+        nextMotion_ = std::lower_bound(
+                          tape_.motion.begin(), tape_.motion.end(), p.cursor,
+                          [](const ReplayMotionEntry& sample, unsigned cursor) { return sample.cursor < cursor; }) -
+                      tape_.motion.begin();
+    }
     host_.platform_seed = p.platformSeed;
     host_.position(p.position);
     if (training())
@@ -174,9 +179,7 @@ void GameSession::leave() {
         world_.stage.status = BattleStatus::Playing;
         world_.pause = {};
         host_.isolated = false;
-        host_.direct_motion.replay_entries.clear();
-        host_.direct_motion.reset_recording();
-        host_.direct_motion.seek_motion(0);
+        input_.motion.reset();
     }
     host_.music.start_session(false);
     world_.replay.source = InputSource::Live;
@@ -223,12 +226,10 @@ unsigned GameSession::progress() const {
 std::string GameSession::write(const std::string& path, const std::array<char, 8>& name) {
     tape_.inputs.resize(world_.replay.cursor + 1);
     tape_.inputs.back() = 0;
-    tape_.motion = std::move(host_.direct_motion.recorded_entries);
     tape_.count = unsigned(tape_.inputs.size());
     tape_.checkpoints.resize(captured_);
     tape_.name = name;
     auto result = save_replay(path, tape_);
-    if (!result.empty()) host_.direct_motion.recorded_entries = std::move(tape_.motion);
     if (result.empty()) host_.saved(path);
     return result;
 }

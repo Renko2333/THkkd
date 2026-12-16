@@ -1,5 +1,6 @@
 #pragma once
 #include "game/session/GameHost.hpp"
+#include "game/input/DirectInput.hpp"
 #include "game/training/Archive.hpp"
 #include "game/replay/Replay.hpp"
 
@@ -7,11 +8,12 @@ namespace kaikeidou {
 
 class GameSession {
 public:
-    GameSession(const std::string& root, IPlatformBackend&, RenderQueue&, DirectMotionState&);
+    GameSession(const std::string& root, IPlatformBackend&, RenderQueue&, DirectInputBuffer&);
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;
     const GameState& world() const { return world_; }
     GameState& world() { return world_; }
+    DirectInputBuffer& input() { return input_; }
     GameHost& host() { return host_; }
     bool step();
     void request_retry();
@@ -59,6 +61,8 @@ private:
     ReplayData tape_;
     GameState world_;
     GameHost host_;
+    DirectInputBuffer& input_;
+    std::size_t nextMotion_ = 0;
     ReplayData indexed_;
     Progress previous_{};
     std::uint32_t previous_seed_ = 0;

@@ -187,7 +187,7 @@ struct Boss final : BossScript {
                                                                                   : difficulty == 1 ? 0.011
                                                                                                     : 0.013)));
                 if (difficulty == 3 && signedRemainder(stage.frame, 90) == 0) {
-                    emit({{10, 0, {{255, 16, 0}}, 2, 255, 1},
+                    emit({{BulletKind::Rice, 0, {{255, 16, 0}}, 2, 255, 1},
                           enemy().position.x,
                           enemy().position.y,
                           7,
@@ -228,7 +228,8 @@ struct Boss final : BossScript {
                             const auto distance = math.store(finite_square_root(square, battleBits));
                             for (unsigned side = 0; side < 2; ++side) {
                                 if (side) angle = math.store(math.add(math.load(angle), math.constant(angle::pi)));
-                                const auto index = allocate_projectile(projectiles, {18, 0, rgb(), 2, 255, 1});
+                                const auto index =
+                                    allocate_projectile(projectiles, {BulletKind::LargeOrb, 0, rgb(), 2, 255, 1});
                                 if (index == -1) continue;
                                 auto& bullet = projectiles.bullets[static_cast<std::size_t>(index)];
                                 bullet.behavior = ProjectileBehavior::Storm;
@@ -310,7 +311,7 @@ struct Boss final : BossScript {
                             x = math.sub(x, math.constant(30.0));
                         else if (position == 2)
                             x = math.add(x, math.constant(30.0));
-                        emit({{14, 2, {{255, 255, 255}}, 0, 255, 0},
+                        emit({{BulletKind::SolidRice, 2, {{255, 255, 255}}, 0, 255, 0},
                               math.store(x),
                               fp::bits(-8.0),
                               1,
@@ -325,7 +326,8 @@ struct Boss final : BossScript {
             if (stage.frame == 200) {
                 stage.reals[0] = fp::bits(-260.0);
                 for (unsigned side = 0; side < 2; ++side) {
-                    const auto index = allocate_projectile(projectiles, {19, 1, {{255, 100, 0}}, 2, 255, 0});
+                    const auto index =
+                        allocate_projectile(projectiles, {BulletKind::ColossalOrb, 1, {{255, 100, 0}}, 2, 255, 0});
                     if (index == -1) continue;
                     auto& bullet = projectiles.bullets[static_cast<std::size_t>(index)];
                     bullet.behavior = ProjectileBehavior::Biwa;
@@ -355,7 +357,7 @@ struct Boss final : BossScript {
                     effect(255, 255, 255);
                 } else if (signedRemainder(stage.frame, stage.integers[0]) == 40) {
                     const auto spacing = turnStep(stage.integers[1], battleBits);
-                    emit({{12, 3, {{0, 0, 0}}, 0, 255, 1},
+                    emit({{BulletKind::Petal, 3, {{0, 0, 0}}, 0, 255, 1},
                           enemy().position.x,
                           enemy().position.y,
                           stage.integers[1],

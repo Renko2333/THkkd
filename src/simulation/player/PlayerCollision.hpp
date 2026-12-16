@@ -34,9 +34,9 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
         auto& bullet = projectiles.bullets[index];
         if (!bullet.flying() || bullet.contactDisabled != 0) continue;
         const auto kind = bullet.kind;
-        const auto& radii = projectileRadii[kind];
+        const auto& radii = projectileRadii[unsigned(kind)];
         if (!overlap(bullet.position.x, bullet.position.y, fp::bits(radii.graze))) continue;
-        if (kind == 34) {
+        if (kind == BulletKind::Oxygen) {
             if (bullet.animationFrame == 0) {
                 bullet.animationFrame = 1;
                 player.graze = player.graze + 1u;

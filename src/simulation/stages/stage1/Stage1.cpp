@@ -225,7 +225,8 @@ struct Waves final : StageScript {
                 const auto remainder = signedWord(stage.frame) % 180;
                 if (remainder >= 60 && remainder <= 86) {
                     if (remainder == 86) {
-                        const auto slot = allocate_projectile(projectiles, {2, 2, {{255, 0, 0}}, 2, 255, 0});
+                        const auto slot =
+                            allocate_projectile(projectiles, {BulletKind::Orb, 2, {{255, 0, 0}}, 2, 255, 0});
                         if (slot != -1) {
                             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                             bullet.behavior = ProjectileBehavior::GambleSelector;
@@ -243,7 +244,8 @@ struct Waves final : StageScript {
                             bullet.clearProtected = 1;
                         }
                     } else {
-                        const auto slot = allocate_projectile(projectiles, {1, 1, {{0, 0, 255}}, 0, 255, 0});
+                        const auto slot =
+                            allocate_projectile(projectiles, {BulletKind::Round, 1, {{0, 0, 255}}, 0, 255, 0});
                         if (slot != -1) {
                             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                             bullet.position.x = enemyAt(boss).position.x;
@@ -260,8 +262,8 @@ struct Waves final : StageScript {
                 if (stage.difficulty == 2) {
                     if (remainder == 150)
                         for (std::uint32_t i = 0; i <= 20; ++i) {
-                            const auto slot =
-                                allocate_projectile(projectiles, {0, 3, {{255, 0, 255}}, 0, 255, 1});
+                            const auto slot = allocate_projectile(
+                                projectiles, {BulletKind::Pellet, 3, {{255, 0, 255}}, 0, 255, 1});
                             if (slot == -1) continue;
                             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                             bullet.position.x = enemyAt(boss).position.x;
@@ -273,7 +275,8 @@ struct Waves final : StageScript {
                             bullet.behavior = ProjectileBehavior::StraightDownRight;
                         }
                 } else if (signedWord(stage.frame) % 17 == 0) {
-                    const auto slot = allocate_projectile(projectiles, {0, 3, {{255, 0, 255}}, 0, 255, 0});
+                    const auto slot =
+                        allocate_projectile(projectiles, {BulletKind::Pellet, 3, {{255, 0, 255}}, 0, 255, 0});
                     if (slot != -1) {
                         auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                         bullet.position.x = fp::bits(192.0);

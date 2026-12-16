@@ -1,15 +1,16 @@
 #pragma once
+#include "simulation/projectile/BulletKind.hpp"
 #include <array>
 namespace kaikeidou {
 struct ProjectileRadii {
     double graze;
     double hit;
 };
-inline constexpr std::array<ProjectileRadii, 40> projectileRadii{{
+inline constexpr std::array<ProjectileRadii, unsigned(BulletKind::Count)> projectileRadii{{
     {37.0, 5.0}, {39.5, 7.5},  {48.0, 16.0},  {37.0, 5.0},    {35.5, 3.5}, {46.0, 14.0}, {37.0, 5.0},  {62.0, 30.0},
     {37.0, 5.0}, {37.0, 5.0},  {36.0, 4.0},   {38.0, 6.0},    {36.0, 4.0}, {37.0, 5.0},  {36.0, 4.0},  {38.0, 6.0},
     {38.0, 6.0}, {0.0, 0.0},   {72.0, 40.0},  {140.0, 108.0}, {37.0, 5.0}, {37.0, 5.0},  {38.0, 6.0},  {37.0, 5.0},
     {37.0, 5.0}, {42.0, 10.0}, {110.0, 78.0}, {58.0, 26.0},   {32.0, 0.0}, {32.0, 0.0},  {85.0, 53.0}, {32.0, 0.0},
-    {32.0, 0.0}, {39.5, 7.5},  {37.0, 5.0},   {37.0, 5.0},    {35.5, 3.5}, {32.0, 0.0},  {0.0, 0.0},   {0.0, 0.0},
+    {32.0, 0.0}, {39.5, 7.5},  {37.0, 5.0},   {37.0, 5.0},    {35.5, 3.5}, {32.0, 0.0},
 }};
 }

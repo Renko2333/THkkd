@@ -23,7 +23,8 @@ void checkField(Projectile& projectile) {
     const auto quadrant = static_cast<std::uint32_t>(projectile.behavior) & 3u;
     const auto x = fp::real(projectile.position.x);
     const auto y = fp::real(projectile.position.y);
-    if ((quadrant < 2 ? x < -32. : x > 416.) || (quadrant % 2 == 0 ? y < -32. : y > 480.)) projectile.phase = BulletPhase::Free;
+    if ((quadrant < 2 ? x < -32. : x > 416.) || (quadrant % 2 == 0 ? y < -32. : y > 480.))
+        projectile.phase = BulletPhase::Free;
 }
 
 void translate(Projectile& projectile) {
@@ -345,12 +346,18 @@ void updateProjectiles(BattleWorld& world, BattleActions& actions) {
             break;
         case BulletPhase::Appearing: {
             const auto kind = bullet.kind;
-            const auto boundary = kind == 22 ? 89u : (kind == 18 || kind == 26 || kind == 30 ? 29u : 9u);
+            const auto boundary =
+                kind == BulletKind::Familiar
+                    ? 89u
+                    : (kind == BulletKind::LargeOrb || kind == BulletKind::GiantOrb || kind == BulletKind::HeavyOrb
+                           ? 29u
+                           : 9u);
             if (++bullet.transitionTicks == boundary) bullet.phase = BulletPhase::Flying;
             break;
         }
         case BulletPhase::Clearing:
-            if (++bullet.transitionTicks == (bullet.kind == 22 ? 90u : 10u)) bullet.phase = BulletPhase::Free;
+            if (++bullet.transitionTicks == (bullet.kind == BulletKind::Familiar ? 90u : 10u))
+                bullet.phase = BulletPhase::Free;
             break;
         }
     }

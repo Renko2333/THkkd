@@ -118,8 +118,8 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.values[0] = m.store(m.add(m.load(b.values[0]), m.load(b.values[3])));
         if (signedRemainder(b.age, stage.integers[3])) return;
         const bool easy = signedWord(stage.difficulty) <= 1;
-        const auto child =
-            allocate_projectile(projectiles, {21, 2, stage4::patternColor(stage, b.counters[1]), 0, 255, 1});
+        const auto child = allocate_projectile(
+            projectiles, {BulletKind::Core, 2, stage4::patternColor(stage, b.counters[1]), 0, 255, 1});
         if (child < 0) return;
         auto& c = projectiles.bullets[static_cast<std::size_t>(child)];
         const auto cosine = trig::cosine(b.values[0]);
@@ -189,7 +189,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
 
     const auto age = [&]() { return signedWord(b.age); };
     const auto colors = [&]() { return stage4::patternColor(stage, b.counters[1]); };
-    const auto emit = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
+    const auto emit = [&](BulletKind kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint32_t blend, std::uint64_t x, std::uint64_t y, std::uint32_t count,
                           std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute,
                           LaunchPattern pattern, std::uint32_t delayed) {
@@ -201,7 +201,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     if (behavior == ProjectileBehavior::SensoryEmitter) {
         if (!signedRemainder(b.age, stage.integers[3])) {
             const auto color = colors();
-            const auto child = allocate_projectile(projectiles, {21, 3, color, 0, 255, 1});
+            const auto child = allocate_projectile(projectiles, {BulletKind::Core, 3, color, 0, 255, 1});
             if (child != -1) {
                 auto& c = projectiles.bullets[child];
                 c.position.x = b.position.x;
@@ -282,7 +282,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         }
         if (signedRemainder(b.age, stage.integers[3])) return;
         const bool first = behavior == ProjectileBehavior::DreamSeal;
-        const auto kind = first ? 23u : 24u;
+        const auto kind = first ? BulletKind::SmallCore : BulletKind::LargeCore;
         const auto pattern = first ? LaunchPattern::DreamShot : LaunchPattern::DreamShotHard;
         if (b.counters[0] == 0) {
             const auto angle =
@@ -331,7 +331,8 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
         const bool first = behavior == ProjectileBehavior::DreamShot;
         const auto lower = first ? -8.0 : -60.0;
-        if (y > (first ? 456.0 : 508.0) || x < lower || x > (first ? 392.0 : 444.0) || y < lower) b.phase = BulletPhase::Free;
+        if (y > (first ? 456.0 : 508.0) || x < lower || x > (first ? 392.0 : 444.0) || y < lower)
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::AstralProjection) {
@@ -378,8 +379,8 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                     const auto y = m.store(m.add(m.mul(sine, m.load(b.values[1])), m.load(b.position.y)));
                     const auto cosine = trig::cosine(angle);
                     const auto x = m.store(m.add(m.mul(cosine, m.load(b.values[1])), m.load(b.position.x)));
-                    emit(9, 2, {{0, 255, 200}}, 2, x, y, 1, 0, speed, direction, 1, LaunchPattern::SecondaryRamp,
-                         1);
+                    emit(BulletKind::Pearl, 2, {{0, 255, 200}}, 2, x, y, 1, 0, speed, direction, 1,
+                         LaunchPattern::SecondaryRamp, 1);
                 }
                 b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(24.0)));
                 b.values[3] = m.store(m.add(m.load(b.values[3]), m.constant(0.2)));

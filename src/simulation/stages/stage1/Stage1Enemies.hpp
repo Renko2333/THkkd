@@ -40,7 +40,7 @@ inline void openingCurve(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> speeds{{1.1, 1.3, 1.6, 1.6, 0., 0.}};
         const auto difficulty = stage.difficulty < 6 ? stage.difficulty : 3;
         ProjectileEmission emission;
-        emission.allocation.kind = 0;
+        emission.allocation.kind = BulletKind::Pellet;
         emission.allocation.group = 0;
         emission.allocation.color =
             left_side ? std::array<std::uint32_t, 3>{{255, 0, 0}} : std::array<std::uint32_t, 3>{{0, 204, 0}};
@@ -91,7 +91,7 @@ inline void pausedFormation(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> speeds{{1.1, 1.3, 2., 2.2, 0., 0.}};
         const auto difficulty = stage.difficulty < 6 ? stage.difficulty : 3;
         ProjectileEmission emission;
-        emission.allocation.kind = 0;
+        emission.allocation.kind = BulletKind::Pellet;
         emission.allocation.group = 0;
         emission.allocation.color = {{221, 34, 0}};
         emission.allocation.blend = 0;
@@ -145,7 +145,7 @@ inline void verticalSine(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> high_spacings{{0., 0., .2, .18, 0., 0.}};
         const bool red = enemy.kind == 0;
         ProjectileEmission emission;
-        emission.allocation.kind = 3;
+        emission.allocation.kind = BulletKind::Stud;
         emission.allocation.group = 0;
         emission.allocation.color =
             red ? std::array<std::uint32_t, 3>{{255, 34, 34}} : std::array<std::uint32_t, 3>{{34, 34, 255}};
@@ -194,7 +194,7 @@ inline void wideVerticalSine(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> high_spacing{{0., 0., .2, .18, 0., 0.}};
         const auto difficulty = stage.difficulty < 6 ? stage.difficulty : 3;
         ProjectileEmission emission;
-        emission.allocation.kind = 0;
+        emission.allocation.kind = BulletKind::Pellet;
         emission.allocation.group = 0;
         emission.allocation.color =
             nonpositive ? std::array<std::uint32_t, 3>{{34, 255, 34}} : std::array<std::uint32_t, 3>{{255, 119, 0}};
@@ -265,7 +265,7 @@ inline void horizontalSine(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> low_spacings{{.55, .4, 0., 0., 0., 0.}};
         const std::array<double, 6> high_spacings{{0., 0., .2, .18, 0., 0.}};
         ProjectileEmission emission;
-        emission.allocation.kind = 10;
+        emission.allocation.kind = BulletKind::Rice;
         emission.allocation.group = 0;
         emission.allocation.color = enemy.kind == 0 ? std::array<std::uint32_t, 3>{{255, 34, 34}}
                                                     : std::array<std::uint32_t, 3>{{0, 255, 0}};
@@ -301,7 +301,7 @@ inline void crossingShot(BattleWorld& world, Enemy& enemy) {
     const auto emit = [&](LaunchPattern pattern, const std::array<std::uint32_t, 6>& counts) {
         const auto difficulty = stage.difficulty < 6 ? stage.difficulty : 3;
         ProjectileEmission emission;
-        emission.allocation.kind = 3;
+        emission.allocation.kind = BulletKind::Stud;
         emission.allocation.group = 0;
         emission.allocation.color = {{0, 204, 204}};
         emission.allocation.blend = 0;
@@ -349,7 +349,7 @@ inline void parabolaRight(BattleWorld& world, Enemy& enemy) {
         const std::array<std::uint32_t, 6> counts{{9, 13, 31, 39, 0, 0}};
         const std::array<double, 6> speeds{{1.3, 1.6, 2.2, 2.5, 0., 0.}};
         ProjectileEmission emission;
-        emission.allocation.kind = 10;
+        emission.allocation.kind = BulletKind::Rice;
         emission.allocation.group = 0;
         emission.allocation.color = {{255, 17, 119}};
         emission.allocation.blend = 0;
@@ -402,7 +402,7 @@ inline void parabolaLeft(BattleWorld& world, Enemy& enemy) {
         divisor ? to_binary64(divide(binary64(fp::bits(angle::twoPi)), integer(divisor), working)) : fp::infinity;
     const auto count = leftParabola::count(stage.difficulty);
     ProjectileEmission emission;
-    emission.allocation.kind = 10;
+    emission.allocation.kind = BulletKind::Rice;
     emission.allocation.group = 0;
     emission.allocation.color = {{17, 119, 255}};
     emission.allocation.blend = 0;
@@ -434,7 +434,7 @@ inline void verticalReversal(BattleWorld& world, Enemy& enemy) {
     if (!descending && fp::real(enemy.position.y) < -20.) enemy.active = 0;
     if (age == 80 && stage.difficulty >= 2 && stage.difficulty < 0x80000000u) {
         ProjectileEmission emission;
-        emission.allocation.kind = 10;
+        emission.allocation.kind = BulletKind::Rice;
         emission.allocation.group = 2;
         emission.allocation.color = {{0, 0, 255}};
         emission.allocation.blend = 0;
@@ -481,7 +481,7 @@ inline void cornerRight(BattleWorld& world, Enemy& enemy) {
     const std::array<double, 6> speeds{{1.1, 1.5, 2., 2., 0., 0.}};
     const auto fire = [&](LaunchPattern pattern) {
         ProjectileEmission emission;
-        emission.allocation.kind = 0;
+        emission.allocation.kind = BulletKind::Pellet;
         emission.allocation.group = 1;
         emission.allocation.color = {{0, 255, 255}};
         emission.allocation.blend = 0;
@@ -538,7 +538,7 @@ inline void cornerLeft(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> spacings{{.3, .25, .2, .18, 0., 0.}};
         const std::array<std::uint32_t, 6> counts{{1, 1, 5, 7, 0, 0}};
         ProjectileEmission emission;
-        emission.allocation.kind = 0;
+        emission.allocation.kind = BulletKind::Pellet;
         emission.allocation.group = 1;
         emission.allocation.color = {{255, 128, 0}};
         emission.allocation.blend = 0;
@@ -579,7 +579,7 @@ inline void fallingVolley(BattleWorld& world, Enemy& enemy) {
     if (signedRemainder(enemy.age, period) != 0 || y >= 454.) return;
     const auto emit = [&](std::array<std::uint32_t, 3> color, std::uint64_t spacing, std::uint64_t angle) {
         ProjectileEmission emission;
-        emission.allocation.kind = 0;
+        emission.allocation.kind = BulletKind::Pellet;
         emission.allocation.group = 0;
         emission.allocation.color = color;
         emission.allocation.blend = 0;
@@ -657,7 +657,7 @@ inline void fire(Enemy& enemy, ProjectilePools& projectiles, std::uint64_t playe
     const auto degrees = to_degrees(aim, bits);
     for (unsigned ring = 0; ring < (sixteenth ? 2u : 1u); ++ring) {
         for (std::uint32_t i = 0; signedWord(i) <= signedWord(parameters.integers[sixteenth ? 0 : 4]); ++i) {
-            const auto slot = allocate_projectile(projectiles, {10, 0, {{0, 255, 10}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Rice, 0, {{0, 255, 10}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
             bullet.behavior = ProjectileBehavior::GambleCharge;
@@ -738,7 +738,7 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
     };
     const auto age = signedWord(enemy.age);
     const auto difficulty = stage.difficulty < 6 ? stage.difficulty : 3;
-    const auto emit = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t opacity,
+    const auto emit = [&](BulletKind kind, std::array<std::uint32_t, 3> color, std::uint32_t opacity,
                           std::uint32_t count, double spacing, double speed, std::uint64_t angle,
                           std::uint32_t absolute, LaunchPattern pattern, std::uint32_t delayed) {
         ProjectileEmission e;
@@ -768,8 +768,8 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
                 constexpr std::array<std::uint32_t, 6> counts{{5, 7, 15, 19, 0, 0}};
                 constexpr std::array<double, 6> spacing{{.31, .25, .11, .08, 0., 0.}},
                     speed{{1.1, 1.4, 2., 2.2, 0., 0.}};
-                emit(10, {{0, 0, 255}}, 255, counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0,
-                     LaunchPattern::Accelerating, 1);
+                emit(BulletKind::Rice, {{0, 0, 255}}, 255, counts[difficulty], spacing[difficulty],
+                     speed[difficulty], 0, 0, LaunchPattern::Accelerating, 1);
             }
         }
         return;
@@ -787,7 +787,7 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
                                  binary64(fp::bits(.001)), working));
         for (std::uint32_t i = 0; i < 8; ++i) {
             stage.integers[0] = 0u - i * 2u;
-            emit(10,
+            emit(BulletKind::Rice,
                  enemy.kind == 1 ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                  : std::array<std::uint32_t, 3>{{0, 255, 0}},
                  opacity(i), 1, 0., speed[difficulty], fp::bits(angle::halfPi), 1, LaunchPattern::CurvingShot, 0);
@@ -800,8 +800,8 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
         stage.reals[0] = 0;
         for (std::uint32_t i = 0; i < 8; ++i) {
             stage.integers[0] = 0u - i;
-            emit(10, {{255, 0, 0}}, opacity(i), counts[difficulty], spacing[difficulty], speed[difficulty], 0, 0,
-                 LaunchPattern::CurvingShot, 0);
+            emit(BulletKind::Rice, {{255, 0, 0}}, opacity(i), counts[difficulty], spacing[difficulty],
+                 speed[difficulty], 0, 0, LaunchPattern::CurvingShot, 0);
         }
     } else if (behavior == EnemyBehavior::DepartingFormation && age == 30 &&
                ((stage.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(stage.difficulty) + 1) ||
@@ -811,7 +811,8 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
         stage.reals[0] = random.integer_bits(1, battlePrecision, true) == 0 ? fp::bits(angle::pi) : 0;
         for (std::uint32_t i = 0; i <= counts[difficulty]; ++i) {
             stage.integers[0] = 0u - i;
-            emit(15, {{255, 32, 255}}, 255, 1, 0., speed[difficulty], 0, 0, LaunchPattern::SineShot, 0);
+            emit(BulletKind::SolidOval, {{255, 32, 255}}, 255, 1, 0., speed[difficulty], 0, 0,
+                 LaunchPattern::SineShot, 0);
         }
     }
     const auto x = fp::real(enemy.position.x);
@@ -872,7 +873,7 @@ inline void tanukiWar(BattleWorld& world, Enemy& enemy) {
     constexpr std::array<std::uint64_t, 6> spacing{
         {fp::bits(0.52), fp::bits(0.52), fp::bits(0.2), fp::bits(0.2), 0, 0}};
     ProjectileEmission emission;
-    emission.allocation = {1, 2, {{0, 0, 255}}, 0, 255, 1};
+    emission.allocation = {BulletKind::Round, 2, {{0, 0, 255}}, 0, 255, 1};
     emission.x = fp::stored(enemy.position.x);
     emission.y = fp::stored(enemy.position.y);
     emission.count = counts[difficulty];

@@ -49,7 +49,7 @@ private:
     }
 
     std::uint32_t orbitChild(std::uint32_t parent, unsigned i, Color color, ExtraAttack variant, bool second,
-                             unsigned delayed = 1, unsigned kind = 1, double initialRadius = 0.0);
+                             unsigned delayed = 1, BulletKind kind = BulletKind::Round, double initialRadius = 0.0);
     void link(std::uint32_t first, std::uint32_t second, unsigned numerator, double divisor, Color color,
               unsigned delayed = 1);
     void openingNonspell(ExtraAttack variant);

@@ -25,14 +25,14 @@ class ProjectilePainter {
         sprite(p, highlight, scale, angle);
     }
     void standard(const Projectile& p, double scale, double angle) const {
-        if (p.kind < assets.projectiles.size()) {
-            const auto& images = assets.projectiles[p.kind];
+        if (unsigned(p.kind) < assets.projectiles.size()) {
+            const auto& images = assets.projectiles[unsigned(p.kind)];
             layers(p, images[0], images[1], scale, angle);
         } else {
             switch (p.kind) {
-            case 30: layers(p, world.stage.part, assets.items[0], scale, angle); break;
-            case 31: layers(p, assets.items[3], assets.items[4], scale, angle); break;
-            case 32: layers(p, assets.items[7], 0, scale, angle); break;
+            case BulletKind::HeavyOrb: layers(p, world.stage.part, assets.items[0], scale, angle); break;
+            case BulletKind::Halo: layers(p, assets.items[3], assets.items[4], scale, angle); break;
+            case BulletKind::PlayerImage: layers(p, assets.items[7], 0, scale, angle); break;
             default: neutral(); break;
             }
         }
@@ -124,48 +124,51 @@ public:
         const auto angle = fp::real(p.angle);
         const auto& t = assets.projectiles;
         switch (p.kind) {
-        case 1:
-        case 33: needle(p, angle, p.kind == 33); break;
-        case 5: colored(p, t[5][0], 1, angle); break;
-        case 14:
-        case 15: colored(p, t[p.kind - 4][0], 1, angle); break;
-        case 17: layers(p, t[17][0], t[17][1], fp::real(p.scale), angle); break;
-        case 18: ball(p, 1.5, angle, 1.5); break;
-        case 19: ball(p, 4, 0, 4.3); break;
-        case 20:
+        case BulletKind::Round:
+        case BulletKind::InvertedRound: needle(p, angle, p.kind == BulletKind::InvertedRound); break;
+        case BulletKind::Disc: colored(p, t[5][0], 1, angle); break;
+        case BulletKind::SolidRice:
+        case BulletKind::SolidOval: colored(p, t[p.kind == BulletKind::SolidRice ? 10 : 11][0], 1, angle); break;
+        case BulletKind::Panel: layers(p, t[17][0], t[17][1], fp::real(p.scale), angle); break;
+        case BulletKind::LargeOrb: ball(p, 1.5, angle, 1.5); break;
+        case BulletKind::ColossalOrb: ball(p, 4, 0, 4.3); break;
+        case BulletKind::InsetPellet:
             neutral();
             sprite(p, t[0][0], 1, 0);
             colored(p, t[0][1], 0.8, 0);
             break;
-        case 21:
-        case 23:
-        case 24: {
-            const auto size = !p.contactDisabled ? 1.0 : p.kind == 23 ? 0.5 : p.kind == 24 ? 4.0 : 1.0;
-            if (p.kind != 21 || !p.contactDisabled) {
+        case BulletKind::Core:
+        case BulletKind::SmallCore:
+        case BulletKind::LargeCore: {
+            const auto size = !p.contactDisabled                ? 1.0
+                              : p.kind == BulletKind::SmallCore ? 0.5
+                              : p.kind == BulletKind::LargeCore ? 4.0
+                                                                : 1.0;
+            if (p.kind != BulletKind::Core || !p.contactDisabled) {
                 neutral();
                 sprite(p, t[0][1], size, 0);
             }
             colored(p, t[2][1], size * 0.25, 0);
             break;
         }
-        case 22: {
+        case BulletKind::Familiar: {
             const auto enlarged = world.stage.index == 3 && world.stage.part == 3 &&
                                   world.stage.phase<Stage4Attack>() == Stage4Attack::Perspective;
             familiar(p, enlarged ? static_cast<float>(fp::real(world.stage.reals[0])) : 1.0);
             break;
         }
-        case 25: star(p); break;
-        case 26: ball(p, 3, angle, 3); break;
-        case 27:
-        case 28: orb(p, 1, angle, p.kind == 27); break;
-        case 29: ring(p); break;
-        case 30: ball(p, 2, angle, 2); break;
-        case 31:
+        case BulletKind::Hexagram: star(p); break;
+        case BulletKind::GiantOrb: ball(p, 3, angle, 3); break;
+        case BulletKind::InnerOrb:
+        case BulletKind::OuterOrb: orb(p, 1, angle, p.kind == BulletKind::InnerOrb); break;
+        case BulletKind::PulseRing: ring(p); break;
+        case BulletKind::HeavyOrb: ball(p, 2, angle, 2); break;
+        case BulletKind::Halo:
             tint(p);
             sprite(p, t[18][0], 1, angle);
             break;
-        case 32: sprite(p, assets.players[p.counters[0]][0], 1, 0); break;
-        case 34:
+        case BulletKind::PlayerImage: sprite(p, assets.players[p.counters[0]][0], 1, 0); break;
+        case BulletKind::Oxygen:
             if (p.animationFrame) {
                 neutral();
                 sprite(p, assets.items[6], 1, 0);
@@ -176,19 +179,19 @@ public:
             black();
             sprite(p, t[0][1], 1.1, angle);
             break;
-        case 35:
+        case BulletKind::DarkPellet:
             tint(p);
             sprite(p, t[0][0], 1, angle);
             black();
             sprite(p, t[0][1], 1.1, angle);
             break;
-        case 36:
+        case BulletKind::DarkBead:
             tint(p);
             sprite(p, t[4][0], 1, angle);
             black();
             sprite(p, t[4][1], 1, angle);
             break;
-        case 37:
+        case BulletKind::DarkHalo:
             black();
             sprite(p, t[18][0], 1, angle);
             break;
@@ -203,37 +206,41 @@ public:
         q.set_blend(p.blend, pixel(static_cast<int>(p.opacity) * (ticks / 10.0f)));
         const auto& t = assets.projectiles;
         switch (p.kind) {
-        case 0:
-        case 3:
-        case 10:
-        case 12:
-        case 16:
-        case 21:
-        case 23:
-        case 24: layers(p, t[0][0], t[0][1], size, angle); break;
-        case 1:
-        case 11:
-        case 25: layers(p, t[1][1], t[1][2], size, angle); break;
-        case 5: colored(p, t[5][0], size, angle); break;
-        case 14:
-        case 15: colored(p, t[p.kind - 14][0], size, angle); break;
-        case 17: layers(p, t[17][0], t[17][1], fp::real(p.scale), angle); break;
-        case 18:
-        case 26:
-        case 30: {
-            const auto rate = p.kind == 18 ? 0.05 : p.kind == 26 ? 0.1 : 0.06667;
+        case BulletKind::Pellet:
+        case BulletKind::Stud:
+        case BulletKind::Rice:
+        case BulletKind::Petal:
+        case BulletKind::Tile:
+        case BulletKind::Core:
+        case BulletKind::SmallCore:
+        case BulletKind::LargeCore: layers(p, t[0][0], t[0][1], size, angle); break;
+        case BulletKind::Round:
+        case BulletKind::Oval:
+        case BulletKind::Hexagram: layers(p, t[1][1], t[1][2], size, angle); break;
+        case BulletKind::Disc: colored(p, t[5][0], size, angle); break;
+        case BulletKind::SolidRice:
+        case BulletKind::SolidOval: colored(p, t[p.kind == BulletKind::SolidRice ? 0 : 1][0], size, angle); break;
+        case BulletKind::Panel: layers(p, t[17][0], t[17][1], fp::real(p.scale), angle); break;
+        case BulletKind::LargeOrb:
+        case BulletKind::GiantOrb:
+        case BulletKind::HeavyOrb: {
+            const auto rate = p.kind == BulletKind::LargeOrb   ? 0.05
+                              : p.kind == BulletKind::GiantOrb ? 0.1
+                                                               : 0.06667;
             const auto growth = static_cast<float>(ticks * rate);
             ball(p, growth, angle, growth);
             break;
         }
-        case 22:
+        case BulletKind::Familiar:
             q.set_blend(1, pixel((ticks / 90.0f) * 255.0f));
             familiar(p, 1);
             break;
-        case 27:
-        case 28: orb(p, static_cast<float>(ticks * 0.05), angle, p.kind == 27); break;
-        case 29: break;
-        case 31: colored(p, t[18][0], static_cast<float>(ticks * 0.05), angle); break;
+        case BulletKind::InnerOrb:
+        case BulletKind::OuterOrb:
+            orb(p, static_cast<float>(ticks * 0.05), angle, p.kind == BulletKind::InnerOrb);
+            break;
+        case BulletKind::PulseRing: break;
+        case BulletKind::Halo: colored(p, t[18][0], static_cast<float>(ticks * 0.05), angle); break;
         default: standard(p, size, angle); break;
         }
     }
@@ -246,40 +253,40 @@ public:
         };
         const auto& t = assets.projectiles;
         switch (p.kind) {
-        case 1:
-        case 33:
+        case BulletKind::Round:
+        case BulletKind::InvertedRound:
             fade();
-            needle(p, angle, p.kind == 33);
+            needle(p, angle, p.kind == BulletKind::InvertedRound);
             break;
-        case 2:
+        case BulletKind::Orb:
             q.set_blend(p.blend, p.opacity);
             layers(p, t[2][0], t[2][1], size, angle);
             break;
-        case 14: colored(p, t[10][0], size, angle); break;
-        case 18: ball(p, 1.5f * size, 0, 1.5f * size); break;
-        case 19: ball(p, 4 * size, 0, static_cast<float>(4.3 * size)); break;
-        case 20:
+        case BulletKind::SolidRice: colored(p, t[10][0], size, angle); break;
+        case BulletKind::LargeOrb: ball(p, 1.5f * size, 0, 1.5f * size); break;
+        case BulletKind::ColossalOrb: ball(p, 4 * size, 0, static_cast<float>(4.3 * size)); break;
+        case BulletKind::InsetPellet:
             neutral();
             sprite(p, t[0][0], size, 0);
             colored(p, t[0][1], static_cast<float>(0.8 * size), 0);
             break;
-        case 21:
-        case 23:
-        case 24:
+        case BulletKind::Core:
+        case BulletKind::SmallCore:
+        case BulletKind::LargeCore:
             fade();
-            colored(p, t[2][1], p.kind == 23 ? 0.125 : 0.25, 0);
+            colored(p, t[2][1], p.kind == BulletKind::SmallCore ? 0.125 : 0.25, 0);
             break;
-        case 22:
+        case BulletKind::Familiar:
             q.set_blend(1, pixel((1.0f - ticks / 90.0f) * 255.0f));
             familiar(p, 1);
             break;
-        case 25:
+        case BulletKind::Hexagram:
             fade();
             star(p);
             break;
-        case 27:
-        case 28: orb(p, size, 0, p.kind == 27); break;
-        case 29: break;
+        case BulletKind::InnerOrb:
+        case BulletKind::OuterOrb: orb(p, size, 0, p.kind == BulletKind::InnerOrb); break;
+        case BulletKind::PulseRing: break;
         default: standard(p, size, angle); break;
         }
     }
@@ -305,7 +312,7 @@ inline void drawProjectiles(const GameState& world, RenderQueue& q, MotionTracke
                 motion.bullets[i].valid = 0;
                 continue;
             }
-            const std::uint32_t kind = b.kind;
+            const auto kind = static_cast<unsigned>(b.kind);
             const std::uint32_t id = b.slot;
             const double bx = fp::real(b.position.x);
             const double by = fp::real(b.position.y);

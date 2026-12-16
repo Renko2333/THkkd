@@ -27,7 +27,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
     const auto real = [&](std::array<std::uint64_t, 6> v) {
         return selectRank<std::uint64_t>(stage.difficulty, v);
     };
-    const auto emit = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
+    const auto emit = [&](BulletKind kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint32_t blend, std::uint32_t count, std::uint64_t spacing, std::uint64_t speed,
                           std::uint64_t angle, std::uint32_t absolute, LaunchPattern pattern) {
         emit_projectiles(projectiles,
@@ -50,8 +50,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         put(enemy.position.x, m.add(q(enemy.position.x), q(enemy.parameters.values[0])));
         put(enemy.position.y, m.add(q(enemy.position.y), q(enemy.parameters.values[1])));
         if (!signedRemainder(enemy.age, stage.integers[0])) {
-            emit(3, 0, {{255, 0, 255}}, 0, 3, fp::bits(2.0943951023932), stage.reals[2], enemy.parameters.values[2],
-                 1, LaunchPattern::Accelerating);
+            emit(BulletKind::Stud, 0, {{255, 0, 255}}, 0, 3, fp::bits(2.0943951023932), stage.reals[2],
+                 enemy.parameters.values[2], 1, LaunchPattern::Accelerating);
             put(enemy.parameters.values[2], m.add(q(enemy.parameters.values[2]), m.constant(0.35)));
         }
         cull_x();
@@ -72,7 +72,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
                                               q(enemy.parameters.values[2])));
         put(enemy.parameters.values[3], m.add(q(enemy.parameters.values[3]), m.constant(0.009)));
         if (fp::real(enemy.parameters.values[0]) > 0. && !signedRemainder(enemy.age, enemy.parameters.counters[0]))
-            emit(2, 0, {{210, 16, 230}}, 2, 1, 0, fp::bits(1.2), fp::bits(angle::halfPi), 1,
+            emit(BulletKind::Orb, 0, {{210, 16, 230}}, 2, 1, 0, fp::bits(1.2), fp::bits(angle::halfPi), 1,
                  LaunchPattern::Straight);
         if (signedWord(stage.frame) >= 3600) {
             put(enemy.parameters.values[1], m.sub(q(enemy.parameters.values[1]), m.constant(2.0)));
@@ -87,8 +87,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         put(enemy.parameters.values[0], m.add(q(enemy.parameters.values[0]), m.constant(1.6)));
         put(enemy.parameters.values[1], m.add(q(enemy.parameters.values[1]), m.constant(0.05)));
         if (!signedRemainder(enemy.age, stage.integers[0])) {
-            emit(1, 0, {{255, 0, 0}}, 0, 4, fp::bits(angle::pi), stage.reals[2], enemy.parameters.values[2], 1,
-                 LaunchPattern::Accelerating);
+            emit(BulletKind::Round, 0, {{255, 0, 0}}, 0, 4, fp::bits(angle::pi), stage.reals[2],
+                 enemy.parameters.values[2], 1, LaunchPattern::Accelerating);
             put(enemy.parameters.values[2], m.add(q(enemy.parameters.values[2]), m.constant(0.3)));
         }
         if (fp::real(enemy.position.x) > 424.) enemy.active = 0;
@@ -98,7 +98,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         put(enemy.position.y, m.add(q(enemy.position.y), m.constant(2.0)));
         if (!signedRemainder(enemy.age, stage.integers[0]) && fp::real(enemy.position.y) < 268.) {
             const auto count = num({{3, 5, 7, 7, 0, 0}});
-            emit(10, 0, {{16, 16, 255}}, 0, count, fp::bits(0.35), stage.reals[0], 0, 0, LaunchPattern::Straight);
+            emit(BulletKind::Rice, 0, {{16, 16, 255}}, 0, count, fp::bits(0.35), stage.reals[0], 0, 0,
+                 LaunchPattern::Straight);
         }
         if (fp::real(enemy.position.y) > 478.) enemy.active = 0;
         return;
@@ -113,7 +114,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
             const auto spacing = real({{fp::bits(angle::pi), fp::bits(angle::pi), fp::bits(angle::halfPi),
                                         fp::bits(angle::halfPi), 0, 0}});
             const auto count = num({{2, 2, 4, 4, 0, 0}});
-            emit(16, 0, {{100, 200, 0}}, 0, count, spacing, speed, angle, 1, LaunchPattern::Ramp);
+            emit(BulletKind::Tile, 0, {{100, 200, 0}}, 0, count, spacing, speed, angle, 1, LaunchPattern::Ramp);
         }
         cull_x();
         return;
@@ -131,7 +132,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
                 const auto blue = truncateTowardZero(enemy.parameters.values[4]),
                            green = truncateTowardZero(enemy.parameters.values[3]),
                            red = truncateTowardZero(enemy.parameters.values[2]);
-                emit(11, 0, {{red, green, blue}}, 0, 5, fp::bits(0.32), fp::bits(1.1), 0, 0, LaunchPattern::Ramp);
+                emit(BulletKind::Oval, 0, {{red, green, blue}}, 0, 5, fp::bits(0.32), fp::bits(1.1), 0, 0,
+                     LaunchPattern::Ramp);
             }
         } else {
             put(enemy.position.x, m.add(q(enemy.position.x), q(enemy.parameters.values[0])));
@@ -149,19 +151,19 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
                 if (!signedRemainder(enemy.age, enemy.parameters.counters[0])) {
                     const auto angle = enemy.parameters.values[0];
                     const auto speed = real({{fp::bits(2.4), fp::bits(2.7), fp::bits(3.0), fp::bits(3.3), 0, 0}});
-                    emit(1, 1, {{255, 0, 0}}, 0, 5, fp::bits(1.2566370614359201), speed, angle, 1,
+                    emit(BulletKind::Round, 1, {{255, 0, 0}}, 0, 5, fp::bits(1.2566370614359201), speed, angle, 1,
                          LaunchPattern::Straight);
                     const auto second_angle =
                         m.store(m.add(q(enemy.parameters.values[0]), q(enemy.parameters.values[0])));
                     const auto second_speed =
                         real({{fp::bits(2.1), fp::bits(2.4), fp::bits(2.7), fp::bits(3.0), 0, 0}});
-                    emit(0, 3, {{0, 255, 255}}, 0, 5, fp::bits(1.2566370614359201), second_speed, second_angle, 1,
-                         LaunchPattern::Straight);
+                    emit(BulletKind::Pellet, 3, {{0, 255, 255}}, 0, 5, fp::bits(1.2566370614359201), second_speed,
+                         second_angle, 1, LaunchPattern::Straight);
                     put(enemy.parameters.values[0], m.sub(q(enemy.parameters.values[0]), m.constant(0.15)));
                 }
                 if (!signedRemainder(enemy.age, enemy.parameters.counters[1])) {
                     const auto speed = real({{fp::bits(3.1), fp::bits(3.4), fp::bits(3.7), fp::bits(4.0), 0, 0}});
-                    emit(11, 2, {{170, 0, 255}}, 0, 1, 0, speed, 0, 0, LaunchPattern::Straight);
+                    emit(BulletKind::Oval, 2, {{170, 0, 255}}, 0, 1, 0, speed, 0, 0, LaunchPattern::Straight);
                 }
             }
         } else {
@@ -178,7 +180,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         } else if (age() <= 1200) {
             enemy.position.x = easeToward(enemy.position.x, playerX, fp::bits(40.0), m.precision);
             if (age() >= 100 && !signedRemainder(enemy.age, enemy.parameters.counters[0])) {
-                emit(3, 0, {{128, 0, 0}}, 0, 5, fp::bits(1.2566370614359201), fp::bits(1.5),
+                emit(BulletKind::Stud, 0, {{128, 0, 0}}, 0, 5, fp::bits(1.2566370614359201), fp::bits(1.5),
                      enemy.parameters.values[0], 0, LaunchPattern::FourthStageWave);
                 put(enemy.parameters.values[0], m.sub(q(enemy.parameters.values[0]), m.constant(0.3)));
             }
@@ -213,7 +215,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     enemy.parameters.values[1] = m.store(m.add(q(enemy.parameters.values[1]), m.constant(0.006)));
     const auto emit = [&](const std::uint32_t* color, std::uint32_t group) {
         const auto index =
-            allocate_projectile(projectiles, {21, 0, {{color[0], color[1], color[2]}}, 0, 255, 1});
+            allocate_projectile(projectiles, {BulletKind::Core, 0, {{color[0], color[1], color[2]}}, 0, 255, 1});
         if (index < 0) return;
         auto& b = projectiles.bullets[static_cast<std::size_t>(index)];
         const auto r = random.real_number(fp::bits(3840.0), battlePrecision);
@@ -251,13 +253,12 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
     const auto q = [&](std::uint64_t offset) { return m.load(offset); };
     const auto put = [&](std::uint64_t& offset, binary_float::Number value) { offset = m.store(value); };
     const auto age = [&]() { return signedWord(enemy.age); };
-    const auto emit = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t blend,
-                          std::uint64_t x, std::uint64_t y, std::uint32_t count, std::uint64_t spacing,
-                          std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute, LaunchPattern pattern) {
-        emit_projectiles(
-            projectiles,
-            {{kind, 0, color, blend, 255, 1}, x, y, count, spacing, speed, angle, absolute, pattern}, playerX,
-            playerY, stage, random, battlePrecision);
+    const auto emit = [&](BulletKind kind, std::array<std::uint32_t, 3> color, std::uint32_t blend, std::uint64_t x,
+                          std::uint64_t y, std::uint32_t count, std::uint64_t spacing, std::uint64_t speed,
+                          std::uint64_t angle, std::uint32_t absolute, LaunchPattern pattern) {
+        emit_projectiles(projectiles,
+                         {{kind, 0, color, blend, 255, 1}, x, y, count, spacing, speed, angle, absolute, pattern},
+                         playerX, playerY, stage, random, battlePrecision);
     };
     if (behavior == EnemyBehavior::RotatingVolley) {
         if (!signedRemainder(enemy.age, enemy.parameters.counters[0])) {
@@ -266,8 +267,8 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                 stage.difficulty,
                 {{0, fp::bits(angle::halfPi), fp::bits(angle::quarterPi), fp::bits(angle::quarterPi), 0, 0}});
             const auto count = selectRank<std::uint32_t>(stage.difficulty, {{1, 3, 5, 5, 0, 0}});
-            emit(2, {{210, 16, 230}}, 2, enemy.position.x, enemy.position.y, count, spacing, fp::bits(1.2), angle,
-                 1, LaunchPattern::Straight);
+            emit(BulletKind::Orb, {{210, 16, 230}}, 2, enemy.position.x, enemy.position.y, count, spacing,
+                 fp::bits(1.2), angle, 1, LaunchPattern::Straight);
         }
         if (signedWord(stage.frame) >= 3300) {
             if (fp::real(enemy.position.x) < 192.) {
@@ -285,8 +286,8 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
         const auto cycle = signedRemainder(enemy.age, enemy.parameters.counters[0]);
         if (cycle <= 30) {
             if (cycle % 10 == 0 && enemy.parameters.counters[1] == 1)
-                emit(10, {{255, 255, 0}}, 0, enemy.position.x, enemy.position.y, 1, 0, enemy.parameters.values[2],
-                     0, 0, LaunchPattern::Straight);
+                emit(BulletKind::Rice, {{255, 255, 0}}, 0, enemy.position.x, enemy.position.y, 1, 0,
+                     enemy.parameters.values[2], 0, 0, LaunchPattern::Straight);
         } else {
             put(enemy.position.x, m.add(q(enemy.position.x), q(enemy.parameters.values[0])));
             put(enemy.position.y, m.add(q(enemy.position.y), q(enemy.parameters.values[1])));
@@ -300,8 +301,8 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
         put(enemy.parameters.values[0], m.mul(q(enemy.parameters.values[0]), m.constant(0.97)));
         if (!signedRemainder(enemy.age, enemy.parameters.counters[0]) && age() < 418) {
             const auto count = selectRank<std::uint32_t>(stage.difficulty, {{1, 2, 3, 3, 0, 0}});
-            emit(0, {{255, 0, 0}}, 0, enemy.position.x, enemy.position.y, count, fp::bits(0.32), fp::bits(2.0),
-                 fp::bits(angle::pi), 0, LaunchPattern::FourthStageWave);
+            emit(BulletKind::Pellet, {{255, 0, 0}}, 0, enemy.position.x, enemy.position.y, count, fp::bits(0.32),
+                 fp::bits(2.0), fp::bits(angle::pi), 0, LaunchPattern::FourthStageWave);
         }
         if (fp::real(enemy.position.y) > 478.) enemy.active = 0;
         return;
@@ -324,7 +325,8 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
                     const auto x = m.store(m.add(m.mul(cosine, m.constant(64.0)), q(enemy.position.x)));
                     const auto blue = enemy.parameters.counters[1] == 0xffffffffu ? 255u : 0u;
                     const auto red = enemy.parameters.counters[1] == 0xffffffffu ? 0u : 255u;
-                    emit(1, {{red, 255, blue}}, 0, x, y, 1, 0, fp::bits(1.2), 0, 0, LaunchPattern::SecondaryRamp);
+                    emit(BulletKind::Round, {{red, 255, blue}}, 0, x, y, 1, 0, fp::bits(1.2), 0, 0,
+                         LaunchPattern::SecondaryRamp);
                 }
             }
             put(enemy.parameters.values[0], m.add(q(enemy.parameters.values[0]), q(enemy.parameters.values[1])));
@@ -350,7 +352,8 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     const auto q = [&](std::uint64_t o) { return m.load(o); };
     const auto put = [&](std::uint64_t& o, binary_float::Number v) { o = m.store(v); };
     const auto make = [&](std::uint32_t group) {
-        return allocate_projectile(projectiles, {21, 0, stage4::patternColor(stage, group), 0, 255, 1});
+        return allocate_projectile(projectiles,
+                                   {BulletKind::Core, 0, stage4::patternColor(stage, group), 0, 255, 1});
     };
     const auto vertical = [&](std::uint64_t speed) {
         return fp::real(enemy.position.y) <= fp::real(playerY) ? speed : speed ^ fp::signMask;

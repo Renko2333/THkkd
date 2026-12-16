@@ -12,8 +12,8 @@ inline void advanceProjectileAnimation(ProjectilePools& pools, Random& random, R
         for (unsigned i = base; i < base + groupSize; ++i) {
             auto& shot = pools.bullets[i];
             if (!shot.occupied()) continue;
-            if (shot.kind == 37 && shot.flying()) shot.opacity = 255;
-            if (shot.kind != 22 || ++shot.animationTicks != 10) continue;
+            if (shot.kind == BulletKind::DarkHalo && shot.flying()) shot.opacity = 255;
+            if (shot.kind != BulletKind::Familiar || ++shot.animationTicks != 10) continue;
             if (++shot.animationFrame == 4) shot.animationFrame = 0;
             switch (shot.layer()) {
             case BulletLayer::Base: restart(shot); break;

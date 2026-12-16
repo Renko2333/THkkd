@@ -47,7 +47,7 @@ void Challenges::blackStar() {
     }
     if (stage.frame != 140) return;
     effect(EffectKind::Flash, {{255, 255, 255}});
-    const auto slot = allocate(18, 0, {{255, 255, 255}}, 0, 1);
+    const auto slot = allocate(BulletKind::LargeOrb, 0, {{255, 255, 255}}, 0, 1);
     if (slot != -1) {
         auto& b = links[static_cast<std::uint32_t>(slot)];
         b.position.x = enemy().position.x;
@@ -71,7 +71,15 @@ void Challenges::blackStar() {
                                                                      arithmetic.constant(arm < 3 ? 35.0 : 80.0))
                                                     : arithmetic.sub(arithmetic.load(enemy().position.x),
                                                                      arithmetic.constant(arm < 3 ? 35.0 : 80.0)));
-            emit({{11, 0, {{240, 240, 240}}, 0, 255, 1}, x, y, 1, 0, speed, 0, 0, LaunchPattern::Straight});
+            emit({{BulletKind::Oval, 0, {{240, 240, 240}}, 0, 255, 1},
+                  x,
+                  y,
+                  1,
+                  0,
+                  speed,
+                  0,
+                  0,
+                  LaunchPattern::Straight});
         }
     enemy().behavior = EnemyBehavior::Idle;
     enemy().position.x = fp::bits(999999.0);
@@ -89,7 +97,7 @@ void Challenges::lifeAndDeath() {
         effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
     else if (stage.frame == 140) {
         effectAt(EffectKind::Flash, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
-        const auto slot = allocate(30, 0, {{255, 255, 255}}, 0, 1);
+        const auto slot = allocate(BulletKind::HeavyOrb, 0, {{255, 255, 255}}, 0, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = fp::bits(192.0);
@@ -308,7 +316,7 @@ void Challenges::moreLight() {
             const auto value = randomExtended(6283.0);
             enemy().parameters.values[0] = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
             for (unsigned i = 0; i < 30; ++i) {
-                const auto slot = allocate(37, group == 0 ? 3 : 2, {{0, 0, 0}}, 1, 0);
+                const auto slot = allocate(BulletKind::DarkHalo, group == 0 ? 3 : 2, {{0, 0, 0}}, 1, 0);
                 if (slot != -1) {
                     const auto angle = arithmetic.store(
                         arithmetic.add(arithmetic.mul(arithmetic.integer(i), arithmetic.constant(0.20943951023932)),
@@ -356,7 +364,7 @@ void Challenges::moreLight() {
         const auto value = randomExtended(6283.0);
         enemy().parameters.values[0] = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
         for (std::uint32_t i = 0; signedWord(i) < signedWord(stage.integers[0]); ++i) {
-            const auto slot = allocate(37, 3, {{0, 0, 0}}, 1, 0);
+            const auto slot = allocate(BulletKind::DarkHalo, 3, {{0, 0, 0}}, 1, 0);
             if (slot != -1) {
                 const auto angle = arithmetic.store(
                     arithmetic.add(arithmetic.mul(arithmetic.div(arithmetic.constant(angle::twoPi),
@@ -371,7 +379,7 @@ void Challenges::moreLight() {
         const auto value = randomExtended(6283.0);
         enemy().parameters.values[0] = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
         for (std::uint32_t i = 0; signedWord(i) < signedWord(stage.integers[1]); ++i) {
-            const auto slot = allocate(37, 2, {{0, 0, 0}}, 1, 0);
+            const auto slot = allocate(BulletKind::DarkHalo, 2, {{0, 0, 0}}, 1, 0);
             if (slot != -1) {
                 const auto angle = arithmetic.store(
                     arithmetic.add(arithmetic.mul(arithmetic.div(arithmetic.constant(angle::twoPi),

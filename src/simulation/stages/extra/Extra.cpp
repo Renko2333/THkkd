@@ -193,7 +193,8 @@ struct Waves final : StageScript {
             } else if (stage.frame == 200) {
                 enemy().position.y = fp::bits(90.0);
                 stage.reals[0] = fp::bits(328.0);
-                const auto slot = allocate_projectile(projectiles, {18, 0, {{0, 0, 255}}, 2, 255, 1});
+                const auto slot =
+                    allocate_projectile(projectiles, {BulletKind::LargeOrb, 0, {{0, 0, 255}}, 2, 255, 1});
                 if (slot != -1) {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = enemy().position.x;
@@ -224,13 +225,14 @@ struct Waves final : StageScript {
                 costume(3);
             } else if (stage.frame == 300) {
                 for (auto& b : projectiles.bullets)
-                    if (b.kind == 18 && b.behavior == ProjectileBehavior::Stationary) {
+                    if (b.kind == BulletKind::LargeOrb && b.behavior == ProjectileBehavior::Stationary) {
                         b.behavior = ProjectileBehavior::LowTide;
                         b.values[1] = fp::bits(0.1);
                         break;
                     }
                 stage.reals[0] = fp::bits(140.0);
-                const auto slot = allocate_projectile(projectiles, {18, 0, {{255, 0, 0}}, 2, 255, 1});
+                const auto slot =
+                    allocate_projectile(projectiles, {BulletKind::LargeOrb, 0, {{255, 0, 0}}, 2, 255, 1});
                 if (slot != -1) {
                     auto& b = projectiles.bullets[slot];
                     b.position.x = enemy().position.x;
@@ -293,7 +295,7 @@ struct Waves final : StageScript {
                     const auto x = math.store(math.add(math.mul(trig::cosine(stage.reals[0]), math.constant(192.0)),
                                                        math.constant(192.0)));
                     emit_projectiles(projectiles,
-                                     {{second ? 2u : 4u,
+                                     {{second ? BulletKind::Orb : BulletKind::Bead,
                                        second ? 1 : 2,
                                        {{stage.integers[1], stage.integers[2], stage.integers[3]}},
                                        second ? 2u : 0u,

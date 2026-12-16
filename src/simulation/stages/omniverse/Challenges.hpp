@@ -24,7 +24,7 @@ private:
             stage.enter(ChallengePhase::Attack, UINT32_MAX);
         }
     }
-    std::int32_t allocate(std::uint32_t kind, std::int32_t group, Color color, std::uint32_t blend = 0,
+    std::int32_t allocate(BulletKind kind, std::int32_t group, Color color, std::uint32_t blend = 0,
                           std::uint32_t delayed = 0) {
         return allocate_projectile(projectiles, {kind, group, color, blend, 255, delayed});
     }

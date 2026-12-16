@@ -15,7 +15,7 @@ std::uint64_t trailSample(const ProjectilePools& projectiles, std::uint32_t sequ
     const auto channel = sample % 30;
     const auto pair = [](std::uint32_t low, std::uint32_t high) { return low | (std::uint64_t(high) << 32); };
     switch (channel) {
-    case 0: return pair(static_cast<unsigned>(source.phase), source.kind);
+    case 0: return pair(static_cast<unsigned>(source.phase), static_cast<unsigned>(source.kind));
     case 1: return pair(static_cast<unsigned>(source.behavior), source.age);
     case 2: return pair(source.transitionTicks, source.grazeCooldown);
     case 3: return pair(source.color[0], source.color[1]);
@@ -84,7 +84,7 @@ void ExtraBoss::pandoraTurtle() {
         costume(3);
     } else if (stage.frame == 280) {
         for (unsigned i = 0; i < 6; ++i) {
-            const auto slot = allocate_projectile(projectiles, {1, 3, {{0, 127, 255}}, 2, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Round, 3, {{0, 127, 255}}, 2, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.counters[0] = i;
@@ -100,7 +100,8 @@ void ExtraBoss::pandoraTurtle() {
         }
         for (unsigned i = 0; i < 6; ++i)
             for (unsigned j = 1; j <= 4; ++j) {
-                const auto slot = allocate_projectile(projectiles, {9, 2, {{0, 127, 255}}, 2, 255, 1});
+                const auto slot =
+                    allocate_projectile(projectiles, {BulletKind::Pearl, 2, {{0, 127, 255}}, 2, 255, 1});
                 if (slot == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.counters[0] = i;
@@ -122,7 +123,7 @@ void ExtraBoss::pandoraTurtle() {
                 b.behavior = ProjectileBehavior::PandoraChild;
                 b.clearProtected = 1;
             }
-        const auto slot = allocate_projectile(projectiles, {9, 3, {{64, 255, 64}}, 2, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::Pearl, 3, {{64, 255, 64}}, 2, 255, 1});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.values[0] = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
@@ -144,7 +145,7 @@ void ExtraBoss::pandoraTurtle() {
     if (signedWord(stage.integers[6]) >= 320 && signedWord(stage.integers[6]) <= 559) {
         if (signedRemainder(stage.integers[6], 4) == 0) {
             const auto vertex = static_cast<std::uint32_t>(signedWord(stage.integers[6] - 320u) / 40);
-            const auto slot = allocate_projectile(projectiles, {9, 0, {{255, 0, 0}}, 2, 255, 0});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Pearl, 0, {{255, 0, 0}}, 2, 255, 0});
             if (slot == -1) return;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = links[stage.integers[vertex]].position.x;
@@ -166,7 +167,7 @@ void ExtraBoss::pandoraTurtle() {
         easeInPlace(stage.reals[3], speeding ? fp::bits(0.05) : 0, fp::bits(speeding ? 40.0 : 30.0),
                     math.precision);
         if (signedRemainder(stage.integers[6], 40) < 20 && signedRemainder(stage.integers[6], 3) == 0) {
-            const auto slot = allocate_projectile(projectiles, {9, 1, {{200, 0, 250}}, 2, 255, 0});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Pearl, 1, {{200, 0, 250}}, 2, 255, 0});
             if (slot == -1) return;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = links[stage.integers[0]].position.x;
@@ -206,7 +207,7 @@ void ExtraBoss::projection() {
     }
     if (signedFrame() < 290) return;
     if (signedRemainder(stage.frame, 2) == 0) {
-        const auto slot = allocate_projectile(projectiles, {12, 1, {{0, 0, 255}}, 0, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::Petal, 1, {{0, 0, 255}}, 0, 255, 1});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.behavior = ProjectileBehavior::Projection;
@@ -285,7 +286,7 @@ void ExtraBoss::broomStar() {
         actions.output.drawPixel(x, y, color);
     }
     if (stage.integers[0] == 0) {
-        const auto slot = allocate_projectile(projectiles, {26, 1, {{0, 0, 255}}, 2, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::GiantOrb, 1, {{0, 0, 255}}, 2, 255, 1});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.values[0] = fp::bits(angle::pi);
@@ -328,7 +329,7 @@ void ExtraBoss::chickenAndEgg() {
         stage.integers[11] = 60;
     } else if (stage.frame == 200) {
         for (unsigned i = 0; i < 5; ++i) {
-            const auto slot = allocate_projectile(projectiles, {2, 1, {{255, 0, 0}}, 2, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Orb, 1, {{255, 0, 0}}, 2, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             const auto angle = math.mul(math.integer(i), math.constant(angle::pi));
@@ -344,7 +345,7 @@ void ExtraBoss::chickenAndEgg() {
             b.counters[1] = 0;
             stage.integers[i] = static_cast<std::uint32_t>(slot);
         }
-        const auto slot = allocate_projectile(projectiles, {18, 1, {{255, 240, 0}}, 0, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::LargeOrb, 1, {{255, 240, 0}}, 0, 255, 1});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = fp::bits(192.0);
@@ -393,7 +394,7 @@ void ExtraBoss::reversibleUniverse() {
                     b.age = 0;
                     b.transitionTicks = 0;
                     b.grazeCooldown = 0;
-                    b.kind = side ? 27u : 28u;
+                    b.kind = side ? BulletKind::InnerOrb : BulletKind::OuterOrb;
                     b.blend = 0;
                     b.opacity = 255;
                     b.clearProtected = 1;
@@ -432,7 +433,7 @@ void ExtraBoss::reversibleUniverse() {
         } else if (signedFrame() >= 1000 && signedRemainder(stage.frame, 60) == 0)
             for (unsigned i = 0; i < 2; ++i) {
                 StageScript::emit(
-                    {{12, 2, {{0, 0, 255}}, 0, 255, 1},
+                    {{BulletKind::Petal, 2, {{0, 0, 255}}, 0, 255, 1},
                      enemy().position.x,
                      math.store(math.add(math.load(enemy().position.y), math.constant(20.0))),
                      9,
@@ -442,7 +443,7 @@ void ExtraBoss::reversibleUniverse() {
                      0,
                      LaunchPattern::Straight});
                 StageScript::emit(
-                    {{12, 2, {{0, 0, 255}}, 0, 255, 1},
+                    {{BulletKind::Petal, 2, {{0, 0, 255}}, 0, 255, 1},
                      enemy().position.x,
                      math.store(math.add(math.load(enemy().position.y), math.constant(20.0))),
                      9,
@@ -547,7 +548,7 @@ void ExtraBoss::danseMacabre() {
     if (stage.integers[3]) --stage.integers[3];
     ++stage.integers[2];
     if (signedRemainder(stage.integers[2], 8) <= 5 && stage.integers[3] == 0) {
-        const auto slot = allocate_projectile(projectiles, {2, 1, {{0, 0, 255}}, 2, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::Orb, 1, {{0, 0, 255}}, 2, 255, 1});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             auto value = trig::cosine(stage.reals[0]);
@@ -574,7 +575,7 @@ void ExtraBoss::danseMacabre() {
     }
     if (signedRemainder(stage.frame, 20) == 0)
         for (unsigned i = 0; i < 3; ++i) {
-            const auto slot = allocate_projectile(projectiles, {3, 2, {{255, 127, 255}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Stud, 2, {{255, 127, 255}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             const auto dx = math.store(math.sub(math.load(world.player.position.x), math.load(enemy().position.x))),
@@ -594,7 +595,8 @@ void ExtraBoss::danseMacabre() {
 }
 
 void ExtraBoss::maelstrom() {
-    const auto initialize = [&](std::uint32_t slot, BulletPhase phase, unsigned kind, unsigned blend, Color color) {
+    const auto initialize = [&](std::uint32_t slot, BulletPhase phase, BulletKind kind, unsigned blend,
+                                Color color) {
         auto& b = links[slot];
         b.phase = phase;
         b.age = 0;
@@ -652,7 +654,7 @@ void ExtraBoss::maelstrom() {
     }
     if (stage.frame == 240) {
         constexpr std::array<double, 6> speeds{{4.8, 4.6, 4.3, 3.9, 3.4, 2.8}};
-        for (unsigned kind : {2u, 1u})
+        for (const auto kind : {BulletKind::Orb, BulletKind::Round})
             for (auto speed : speeds)
                 StageScript::emit({{kind, 0, {{0, 255, 255}}, 2, 255, 1},
                                    fp::bits(192.0),
@@ -684,7 +686,7 @@ void ExtraBoss::maelstrom() {
         return;
     }
     if (stage.frame == 390) {
-        initialize(0, BulletPhase::Appearing, 30, 2, {{0, 127, 127}});
+        initialize(0, BulletPhase::Appearing, BulletKind::HeavyOrb, 2, {{0, 127, 127}});
         for (unsigned i = 0; i < 6; ++i) {
             links[0].counters[i] = 0;
             links[1].counters[i] = 0;
@@ -718,7 +720,7 @@ void ExtraBoss::maelstrom() {
         if (signedRemainder(stage.frame, 50) == 0) {
             ++stage.integers[0];
             const auto slot = stage.integers[0];
-            initialize(slot, BulletPhase::Flying, 2, 2, {{32, 200, 0}});
+            initialize(slot, BulletPhase::Flying, BulletKind::Orb, 2, {{32, 200, 0}});
             tracked(slot);
             constexpr std::array<double, 8> radii{{60.0, -60.0, 53.0, -53.0, 49.0, -42.0, 42.0, -35.0}};
             for (unsigned i = 0; i < 8; ++i)
@@ -739,7 +741,7 @@ void ExtraBoss::maelstrom() {
             if (signedRemainder(stage.frame, 6) == 0) {
                 ++stage.integers[0];
                 const auto slot = stage.integers[0];
-                initialize(slot, BulletPhase::Appearing, 3, 0, {{255, 0, 0}});
+                initialize(slot, BulletPhase::Appearing, BulletKind::Stud, 0, {{255, 0, 0}});
                 tracked(slot);
                 links[slot].values[1] = fp::bits(-100.0);
                 links[slot].position.x = stage.reals[0];
@@ -751,7 +753,7 @@ void ExtraBoss::maelstrom() {
         else if (signedFrame() >= 2140 && signedFrame() <= 2399 && signedRemainder(stage.frame, 6) == 0) {
             ++stage.integers[0];
             const auto slot = stage.integers[0];
-            initialize(slot, BulletPhase::Appearing, 3, 0, {{0, 0, 255}});
+            initialize(slot, BulletPhase::Appearing, BulletKind::Stud, 0, {{0, 0, 255}});
             tracked(slot);
             links[slot].values[1] = fp::bits(120.0);
             links[slot].position.x = stage.reals[0];
@@ -789,7 +791,7 @@ void ExtraBoss::maelstrom() {
             if (i) angle = math.store(math.add(math.load(angle), math.constant(2.0943951023932)));
             ++stage.integers[0];
             const auto slot = stage.integers[0];
-            initialize(slot, BulletPhase::Appearing, 1, 0, {{127, 0, 127}});
+            initialize(slot, BulletPhase::Appearing, BulletKind::Round, 0, {{127, 0, 127}});
             auto& b = links[slot];
             b.counters[0] = 0xffffffffu;
             b.counters[1] = ring;
@@ -833,7 +835,7 @@ void ExtraBoss::black() {
         std::uint32_t last = 0;
         for (unsigned i = 0; i < 4; ++i) {
             const auto radius = math.store(math.integer(i * 30u + 160u));
-            const auto slot = allocate_projectile(projectiles, {14, 2, {{0, 0, 0}}, 0, 255, 0});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::SolidRice, 2, {{0, 0, 0}}, 0, 255, 0});
             last = static_cast<std::uint32_t>(slot);
             if (slot != -1) {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
@@ -858,7 +860,7 @@ void ExtraBoss::black() {
             stage.integers[0] = 0u - stage.integers[0];
         }
         for (unsigned i = 0; i < 3; ++i) {
-            const auto slot = allocate_projectile(projectiles, {31, 1, {{0, 0, 0}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Halo, 1, {{0, 0, 0}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.behavior = ProjectileBehavior::BlackFragment;
@@ -918,7 +920,7 @@ void ExtraBoss::past() {
         enemy().position.x = math.store(math.add(math.load(enemy().position.x), math.load(stage.reals[0])));
         enemy().position.y = easeToward(enemy().position.y, stage.reals[1], fp::bits(80.0), math.precision);
         const auto spawn = [&](unsigned level, double angle_max, double angle_base) {
-            const auto slot = allocate_projectile(projectiles, {1, 0, {{0, 0, 255}}, 2, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Round, 0, {{0, 0, 255}}, 2, 255, 1});
             if (slot == -1) return;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.counters[0] = 0;

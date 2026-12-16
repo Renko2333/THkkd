@@ -81,7 +81,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         const auto cosine = trig::cosine(position_angle);
         const auto x = m.store(m.add(m.mul(cosine, m.load(radius)), m.load(b.position.x)));
         emit_projectiles(projectiles,
-                         {{9,
+                         {{BulletKind::Pearl,
                            0,
                            {{green  ? 32u
                              : blue ? 32u
@@ -149,7 +149,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             const bool blue = b.counters[0] == 0;
             const auto angle = b.values[2], speed = b.values[4], y = b.position.y, x = b.position.x;
             emit_projectiles(projectiles,
-                             {{9, 0, {{blue ? 32u : 255u, 32, blue ? 255u : 32u}}, 2, 255, 1},
+                             {{BulletKind::Pearl, 0, {{blue ? 32u : 255u, 32, blue ? 255u : 32u}}, 2, 255, 1},
                               x,
                               y,
                               1,
@@ -175,7 +175,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             const auto cosine = trig::cosine(angle);
             const auto x = m.store(m.add(m.mul(cosine, m.constant(40.0)), m.load(b.position.x)));
             emit_projectiles(projectiles,
-                             {{9, 0, {{blue ? 32u : 255u, 32, blue ? 255u : 32u}}, 2, 255, 1},
+                             {{BulletKind::Pearl, 0, {{blue ? 32u : 255u, 32, blue ? 255u : 32u}}, 2, 255, 1},
                               x,
                               y,
                               1,
@@ -191,7 +191,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             const bool blue = b.counters[0] == 0;
             const auto y = b.position.y, x = b.position.x;
             emit_projectiles(projectiles,
-                             {{1, 0, {{blue ? 0u : 255u, 0, blue ? 255u : 0u}}, 2, 255, 1},
+                             {{BulletKind::Round, 0, {{blue ? 0u : 255u, 0, blue ? 255u : 0u}}, 2, 255, 1},
                               x,
                               y,
                               third ? 13u : 5u,
@@ -287,10 +287,17 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     if (behavior == ProjectileBehavior::Animal) {
         if (!signedRemainder(b.age, b.counters[0])) {
             const auto angle = b.values[1], speed = b.values[0], y = b.position.y, x = b.position.x;
-            emit_projectiles(
-                projectiles,
-                {{9, 0, {{255, 0, 0}}, 2, 255, 1}, x, y, 1, 0, speed, angle, 1, LaunchPattern::Ramp}, player,
-                stage, random, battlePrecision);
+            emit_projectiles(projectiles,
+                             {{BulletKind::Pearl, 0, {{255, 0, 0}}, 2, 255, 1},
+                              x,
+                              y,
+                              1,
+                              0,
+                              speed,
+                              angle,
+                              1,
+                              LaunchPattern::Ramp},
+                             player, stage, random, battlePrecision);
             b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(0.111)));
         }
         return;
@@ -311,24 +318,32 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     }
     if (behavior == ProjectileBehavior::PlantSeed) {
         b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
-        if (real(b.position.x) > real(fp::bits(414.0)) || real(b.position.x) < real(fp::bits(-30.0))) b.phase = BulletPhase::Free;
+        if (real(b.position.x) > real(fp::bits(414.0)) || real(b.position.x) < real(fp::bits(-30.0)))
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::PlantLeaf) {
         b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
         for (auto& other : projectiles.bullets) {
-            if (!other.flying() || other.kind != 11) continue;
+            if (!other.flying() || other.kind != BulletKind::Oval) continue;
             const auto dx = magnitudePreservingNaN(m.store(m.sub(m.load(b.position.x), m.load(other.position.x))));
             if (real(dx) > real(fp::bits(8.0))) continue;
             const auto dy = magnitudePreservingNaN(m.store(m.sub(m.load(b.position.y), m.load(other.position.y))));
             if (real(dy) > real(fp::bits(8.0))) continue;
             const auto speed = m.store(m.add(m.load(stage.reals[0]), m.constant(0.1)));
             const auto y = b.position.y, x = b.position.x;
-            emit_projectiles(
-                projectiles,
-                {{9, 2, {{0, 255, 0}}, 2, 255, 1}, x, y, 1, 0, speed, 0, 0, LaunchPattern::Straight}, player,
-                stage, random, battlePrecision);
+            emit_projectiles(projectiles,
+                             {{BulletKind::Pearl, 2, {{0, 255, 0}}, 2, 255, 1},
+                              x,
+                              y,
+                              1,
+                              0,
+                              speed,
+                              0,
+                              0,
+                              LaunchPattern::Straight},
+                             player, stage, random, battlePrecision);
             projectiles.bullets[index].clear(BulletClear::All);
         }
         if (real(b.position.y) > real(fp::bits(480.0))) b.phase = BulletPhase::Free;

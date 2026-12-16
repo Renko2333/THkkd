@@ -165,7 +165,7 @@ void Challenges::motherAndDaughter() {
     default: break;
     }
     if (signedRemainder(stage.frame, 5) == 0) {
-        auto slot = allocate(0, 0, {{stage.integers[1], stage.integers[2], stage.integers[3]}});
+        auto slot = allocate(BulletKind::Pellet, 0, {{stage.integers[1], stage.integers[2], stage.integers[3]}});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             auto value = extended::sine(stage.reals[0]);
@@ -177,7 +177,7 @@ void Challenges::motherAndDaughter() {
             b.values[1] = signedRemainder(stage.frame, 80) <= signedWord(stage.integers[4]) ? 0 : stage.reals[4];
             b.counters[0] = 1;
         }
-        slot = allocate(0, 0, {{stage.integers[1], stage.integers[2], stage.integers[3]}});
+        slot = allocate(BulletKind::Pellet, 0, {{stage.integers[1], stage.integers[2], stage.integers[3]}});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             auto value = extended::sine(stage.reals[0] ^ fp::signMask);
@@ -239,7 +239,7 @@ void Challenges::creation() {
         constexpr double speeds[6]{40.0, 115.0, 190.0, 265.0, 280.0, 355.0};
         constexpr double limits[4]{0.0465, 0.031, 1.85, 0.9};
         for (unsigned i = 0; i < 6; ++i) {
-            const auto slot = allocate(18, 1,
+            const auto slot = allocate(BulletKind::LargeOrb, 1,
                                        i < 2   ? Color{{0, 255, 0}}
                                        : i < 4 ? Color{{0, 0, 255}}
                                                : Color{{255, 0, 0}},
@@ -295,7 +295,7 @@ void Challenges::creation() {
         stage.reals[1] = arithmetic.store(trig::atan2(dy, dx));
     }
     stage.reals[0] = arithmetic.store(arithmetic.add(arithmetic.load(stage.reals[0]), arithmetic.constant(0.1)));
-    const auto slot = allocate(15, 3, {{64, 64, 0}}, 2, 0);
+    const auto slot = allocate(BulletKind::SolidOval, 3, {{64, 64, 0}}, 2, 0);
     if (slot == -1) return;
     auto& b = links[static_cast<std::uint32_t>(slot)];
     b.values[0] = stage.reals[0];
@@ -369,7 +369,7 @@ void Challenges::samsara() {
             auto position = arithmetic.store(
                 arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.01)), arithmetic.constant(-8.0)));
             while (ge(arithmetic.constant(lane == 1 ? 392.0 : 456.0), arithmetic.load(position))) {
-                const auto slot = allocate(21, 0,
+                const auto slot = allocate(BulletKind::Core, 0,
                                            lane == 0   ? Color{{0, 0, 255}}
                                            : lane == 1 ? Color{{0, 255, 0}}
                                                        : Color{{255, 0, 0}});
@@ -398,7 +398,7 @@ void Challenges::samsara() {
         auto y = fp::bits(458.0);
         while (side == 0 ? ge(arithmetic.constant(392.0), arithmetic.load(x))
                          : le(arithmetic.constant(-8.0), arithmetic.load(x))) {
-            const auto slot = allocate(21, 0, {{255, 0, 255}});
+            const auto slot = allocate(BulletKind::Core, 0, {{255, 0, 255}});
             if (slot != -1) {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.position.x = x;

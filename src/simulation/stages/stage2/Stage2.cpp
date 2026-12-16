@@ -148,7 +148,7 @@ struct Waves final : StageScript {
                         for (std::uint32_t i = 0xffffffffu;
                              signedWord(i) <= signedWord(stage.integers[horizontal ? 3 : 2]); ++i) {
                             const auto slot = allocate_projectile(
-                                projectiles, {0, 0,
+                                projectiles, {BulletKind::Pellet, 0,
                                               reverse ? std::array<std::uint32_t, 3>{{0, 16, 255}}
                                                       : std::array<std::uint32_t, 3>{{235, 0, 0}},
                                               0, 255, 1});

@@ -70,7 +70,8 @@ void ExtraBoss::surpriseGarden() {
                 compare(math.load(x), math.constant(0.)) < 0 || compare(math.load(x), math.constant(384.0)) > 0 ||
                 compare(math.load(y), math.constant(0.)) < 0 || compare(math.load(y), math.constant(448.0)) > 0);
             const auto slot = allocate_projectile(
-                projectiles, {4, 0, {{stage.integers[2], stage.integers[3], stage.integers[4]}}, 0, 255, 1});
+                projectiles,
+                {BulletKind::Bead, 0, {{stage.integers[2], stage.integers[3], stage.integers[4]}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = x;
@@ -88,7 +89,7 @@ void ExtraBoss::surpriseGarden() {
                    {{255u - stage.integers[2], 255u - stage.integers[3], 255u - stage.integers[4]}});
     } else if (stage.integers[0] == 60) {
         const auto slot = allocate_projectile(
-            projectiles, {18,
+            projectiles, {BulletKind::LargeOrb,
                           0,
                           {{255u - stage.integers[2], 255u - stage.integers[3], 255u - stage.integers[4]}},
                           2,
@@ -125,8 +126,8 @@ void ExtraBoss::higherSelf() {
     } else if (period == 290 || period == 390 || period == 490 || period == 590) {
         const auto start = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
         for (unsigned i = 0; i < 32; ++i) {
-            const auto slot =
-                allocate_projectile(projectiles, {1, period >= 490 ? 3 : 2, {{255, 0, 0}}, 0, 255, 0});
+            const auto slot = allocate_projectile(
+                projectiles, {BulletKind::Round, period >= 490 ? 3 : 2, {{255, 0, 0}}, 0, 255, 0});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.behavior = ProjectileBehavior::HigherSelf;
@@ -151,7 +152,7 @@ void ExtraBoss::higherSelf() {
         const auto dy = math.store(math.sub(math.load(world.player.position.y), math.load(enemy().position.y)));
         const auto start = math.store(math.sub(trig::atan2(dy, dx), math.constant(angle::pi)));
         for (unsigned i = 0; i < 48; ++i) {
-            const auto slot = allocate_projectile(projectiles, {2, 1, {{255, 0, 255}}, 2, 255, 0});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Orb, 1, {{255, 0, 255}}, 2, 255, 0});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.behavior = ProjectileBehavior::HigherSelf;
@@ -186,7 +187,7 @@ void ExtraBoss::akashicRecord() {
         stage.reals[0] = fp::bits(0.02);
         costume(3);
     } else if (stage.frame == 250) {
-        const auto slot = allocate_projectile(projectiles, {26, 1, {{255, 0, 0}}, 2, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::GiantOrb, 1, {{255, 0, 0}}, 2, 255, 1});
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
@@ -227,8 +228,8 @@ void ExtraBoss::brane() {
         s.values[0] = 0;
         for (unsigned i = 1; i <= 9; ++i)
             for (unsigned j = 0; j <= 9; ++j) {
-                const auto slot =
-                    allocate_projectile(projectiles, {9, 0, {{255u - i * 25u, 0, i * 25u}}, 2, 255, 1});
+                const auto slot = allocate_projectile(
+                    projectiles, {BulletKind::Pearl, 0, {{255u - i * 25u, 0, i * 25u}}, 2, 255, 1});
                 if (slot == -1) continue;
                 auto value = trig::cosine(math.store(math.mul(math.integer(j), math.constant(0.6283185307179601))));
                 const auto cx = math.store(value);
@@ -252,8 +253,8 @@ void ExtraBoss::brane() {
                 links[i * 10u + j].linkedSlot() = static_cast<std::uint32_t>(slot);
             }
         for (unsigned i = 0; i < 2; ++i) {
-            const auto slot =
-                allocate_projectile(projectiles, {1, 0, {{255u - i * 255u, 0, i * 255u}}, 2, 255, 1});
+            const auto slot = allocate_projectile(
+                projectiles, {BulletKind::Round, 0, {{255u - i * 255u, 0, i * 255u}}, 2, 255, 1});
             if (slot == -1) continue;
             world.ex_vectors[i].x = 0;
             world.ex_vectors[i].y = 0;
@@ -332,7 +333,7 @@ void ExtraBoss::parallelMaze() {
             enemy().parameters.values[0] = fp::bits(192.0);
             costume(3);
         } else if (signedFrame() >= 1200 && signedRemainder(stage.frame, 6) == 0) {
-            StageScript::emit({{12, 2, {{255, 0, 0}}, 0, 255, 1},
+            StageScript::emit({{BulletKind::Petal, 2, {{255, 0, 0}}, 0, 255, 1},
                                enemy().position.x,
                                math.store(math.sub(math.load(enemy().position.y), math.constant(50.0))),
                                2,
@@ -343,7 +344,7 @@ void ExtraBoss::parallelMaze() {
                                LaunchPattern::Straight});
             auto negative = math.load(stage.reals[0]);
             negative.negative = !negative.negative;
-            StageScript::emit({{12, 2, {{255, 0, 0}}, 0, 255, 1},
+            StageScript::emit({{BulletKind::Petal, 2, {{255, 0, 0}}, 0, 255, 1},
                                enemy().position.x,
                                math.store(math.sub(math.load(enemy().position.y), math.constant(50.0))),
                                2,
@@ -364,7 +365,8 @@ void ExtraBoss::parallelMaze() {
             const auto top = randomInteger(24), bottom = randomInteger(24);
             const auto spawn = [&](unsigned i, std::uint64_t y) {
                 const auto slot = allocate_projectile(
-                    projectiles, {21, 1, reverse ? Color{{0, 255, 0}} : Color{{0, 0, 255}}, 0, 255, 1});
+                    projectiles,
+                    {BulletKind::Core, 1, reverse ? Color{{0, 255, 0}} : Color{{0, 0, 255}}, 0, 255, 1});
                 if (slot == -1) return;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.position.x = math.store(
@@ -443,7 +445,7 @@ void ExtraBoss::cosmicDance() {
     }
     if (signedFrame() >= 580 && signedRemainder(stage.frame, 20) == 0) {
         for (unsigned i = 0; i < 12; ++i) {
-            const auto slot = allocate_projectile(projectiles, {0, 0, {{200, 0, 240}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Pellet, 0, {{200, 0, 240}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.values[0] = math.store(
@@ -465,7 +467,8 @@ void ExtraBoss::cosmicDance() {
 
 void ExtraBoss::skylark() {
     const auto pulse = [&](unsigned mode, double radius, bool initial = false) {
-        const auto slot = allocate_projectile(projectiles, {29, 3, {{255, 255, 255}}, 0, 255, 1});
+        const auto slot =
+            allocate_projectile(projectiles, {BulletKind::PulseRing, 3, {{255, 255, 255}}, 0, 255, 1});
         if (slot == -1) return;
         auto& b = links[static_cast<std::uint32_t>(slot)];
         b.counters[0] = 0;
@@ -490,7 +493,7 @@ void ExtraBoss::skylark() {
         effectAt(EffectKind::Charge, color, fp::bits(384.0), fp::bits(448.0));
     };
     const auto radial = [&](std::uint64_t angle, double speed, Number radius, Color color) {
-        const auto slot = allocate_projectile(projectiles, {12, 0, color, 0, 255, 0});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::Petal, 0, color, 0, 255, 0});
         if (slot == -1) return;
         auto& b = links[static_cast<std::uint32_t>(slot)];
         b.counters[0] = 0;
@@ -535,7 +538,7 @@ void ExtraBoss::skylark() {
     }
     if (signedFrame() >= 420 && signedFrame() <= 1999) {
         if (signedRemainder(stage.frame, 2) != 0) {
-            const auto slot = allocate_projectile(projectiles, {0, 0, {{255, 127, 0}}, 0, 255, 0});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Pellet, 0, {{255, 127, 0}}, 0, 255, 0});
             if (slot != -1) {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.counters[0] = 0;
@@ -571,7 +574,7 @@ void ExtraBoss::skylark() {
         if (signedRemainder(stage.frame, 3) == 0 && signedFrame() <= 3860)
             for (unsigned side = 0; side < 2; ++side) {
                 const auto color = side ? Color{{230, 0, 0}} : Color{{0, 200, 40}};
-                const auto slot = allocate_projectile(projectiles, {16, 0, color, 0, 255, 0});
+                const auto slot = allocate_projectile(projectiles, {BulletKind::Tile, 0, color, 0, 255, 0});
                 if (slot == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.counters[0] = 0;
@@ -647,7 +650,8 @@ void ExtraBoss::white() {
     enemy().parameters.values[1] = math.store(math.mul(value, math.constant(0.001)));
     for (unsigned i = 0; i < 16; ++i) {
         for (unsigned j = 0; j < 10; ++j) {
-            const auto slot = allocate_projectile(projectiles, {14, 2, {{254, 254, 254}}, 0, 255, 0});
+            const auto slot =
+                allocate_projectile(projectiles, {BulletKind::SolidRice, 2, {{254, 254, 254}}, 0, 255, 0});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.behavior = ProjectileBehavior::White;
@@ -670,7 +674,7 @@ void ExtraBoss::white() {
     value = randomReal(6283.0);
     enemy().parameters.values[0] = math.store(math.mul(value, math.constant(0.001)));
     for (std::uint32_t i = 0; signedWord(i) < signedWord(stage.integers[0]); ++i) {
-        const auto slot = allocate_projectile(projectiles, {31, 1, {{254, 254, 254}}, 0, 255, 1});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::Halo, 1, {{254, 254, 254}}, 0, 255, 1});
         if (slot == -1) continue;
         auto& b = links[static_cast<std::uint32_t>(slot)];
         const auto angle = math.store(math.add(
@@ -721,8 +725,8 @@ void ExtraBoss::future() {
         value = randomReal(6283.0);
         const auto angle1 = math.store(math.mul(value, math.constant(0.001)));
         for (unsigned i = 0; i < 16; ++i) {
-            const auto parent =
-                static_cast<std::uint32_t>(allocate_projectile(projectiles, {1, 0, {{255, 0, 0}}, 2, 255, 1}));
+            const auto parent = static_cast<std::uint32_t>(
+                allocate_projectile(projectiles, {BulletKind::Round, 0, {{255, 0, 0}}, 2, 255, 1}));
             if (parent != 0xffffffffu) {
                 auto& b = links[parent];
                 b.values[0] = math.store(
@@ -737,7 +741,7 @@ void ExtraBoss::future() {
                 b.behavior = ProjectileBehavior::FutureOrbit;
                 b.clearProtected = 1;
             }
-            const auto slot = allocate_projectile(projectiles, {1, 0, {{255, 0, 0}}, 2, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Round, 0, {{255, 0, 0}}, 2, 255, 1});
             if (slot == -1) continue;
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.counters[0] = parent;
@@ -759,7 +763,7 @@ void ExtraBoss::future() {
     easeInPlace(stage.reals[2], enemy().position.x, fp::bits(150.0), math.precision);
     easeInPlace(stage.reals[3], enemy().position.y, fp::bits(150.0), math.precision);
     if (signedRemainder(stage.frame, 50) == 0) {
-        StageScript::emit({{16, 0, {{255, 0, 0}}, 0, 255, 1},
+        StageScript::emit({{BulletKind::Tile, 0, {{255, 0, 0}}, 0, 255, 1},
                            enemy().position.x,
                            enemy().position.y,
                            16,
@@ -768,7 +772,7 @@ void ExtraBoss::future() {
                            0,
                            0,
                            LaunchPattern::Straight});
-        StageScript::emit({{16, 0, {{255, 0, 0}}, 0, 255, 1},
+        StageScript::emit({{BulletKind::Tile, 0, {{255, 0, 0}}, 0, 255, 1},
                            enemy().position.x,
                            enemy().position.y,
                            16,

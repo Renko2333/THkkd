@@ -38,7 +38,7 @@ struct Boss final : BossScript {
         return trig::atan2(dy, dx);
     }
 
-    int spawn(std::uint32_t kind, std::int32_t group, Color color, std::uint32_t delayed) {
+    int spawn(BulletKind kind, std::int32_t group, Color color, std::uint32_t delayed) {
         return allocate_projectile(projectiles, {kind, group, color, 0, 255, delayed});
     }
 
@@ -58,7 +58,7 @@ struct Boss final : BossScript {
             b.clearProtected = 1;
         };
         for (const auto& pair : constants) {
-            auto index = spawn(11, 1, color, 0);
+            auto index = spawn(BulletKind::Oval, 1, color, 0);
             if (index != -1) {
                 auto& b = projectiles.bullets[index];
                 b.values[0] = fp::bits(pair[0]);
@@ -67,7 +67,7 @@ struct Boss final : BossScript {
             }
         }
         for (std::int32_t i = -2; i <= 3; ++i) {
-            auto index = spawn(11, 1, color, 0);
+            auto index = spawn(BulletKind::Oval, 1, color, 0);
             if (index != -1) {
                 auto& b = projectiles.bullets[index];
                 b.values[0] = math.store(math.integer(static_cast<std::uint32_t>(i) * 26u));
@@ -81,7 +81,8 @@ struct Boss final : BossScript {
         const auto count = enemy().parameters.counters[1];
         const auto angle = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
         for (std::uint32_t i = 0; signedWord(i) < signedWord(count); ++i) {
-            auto index = spawn(0, 3, {{(color[0] + 1) / 2, (color[1] + 1) / 2, (color[2] + 1) / 2}}, 1);
+            auto index =
+                spawn(BulletKind::Pellet, 3, {{(color[0] + 1) / 2, (color[1] + 1) / 2, (color[2] + 1) / 2}}, 1);
             if (index != -1) {
                 auto& b = projectiles.bullets[index];
                 auto a = math.store(
@@ -100,7 +101,7 @@ struct Boss final : BossScript {
             }
         }
         if (stage.difficulty != 0) {
-            auto index = spawn(1, 2, color, 1);
+            auto index = spawn(BulletKind::Round, 2, color, 1);
             if (index != -1) {
                 auto& b = projectiles.bullets[index];
                 b.position.x = enemy().position.x;
@@ -434,7 +435,8 @@ struct Boss final : BossScript {
                 stage.reals[1] = fp::bits(24.0);
                 stage.reals[2] = fp::bits(-32.0);
                 stage.reals[3] = fp::bits(-angle::halfPi);
-                const auto index = allocate_projectile(projectiles, {2, 0, {{255, 255, 0}}, 2, 255, 1});
+                const auto index =
+                    allocate_projectile(projectiles, {BulletKind::Orb, 0, {{255, 255, 0}}, 2, 255, 1});
                 if (index != -1) {
                     auto& b = projectiles.bullets[index];
                     b.behavior = ProjectileBehavior::Stationary;
@@ -488,7 +490,8 @@ struct Boss final : BossScript {
 
     void rain() {
         if (signedFrame() >= 181 && signedRemainder(stage.frame, 12) == 0) {
-            const auto index = allocate_projectile(projectiles, {21, 0, {{255, 255, 255}}, 1, 128, 0, SoundCue::Burst});
+            const auto index = allocate_projectile(
+                projectiles, {BulletKind::Core, 0, {{255, 255, 255}}, 1, 128, 0, SoundCue::Burst});
             if (index != -1) {
                 auto& b = projectiles.bullets[index];
                 const auto x = randomReal(4440.0);

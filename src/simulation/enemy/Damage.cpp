@@ -36,7 +36,7 @@ void defeatSpaceTime(BattleActions& actions, Enemy& enemy) {
             enemies.enemies[stage.integers[field]].animation = 0;
         actions.endAttack(AttackEnd::Defeated);
     } else {
-        const auto slot = allocate_projectile(projectiles, {18, 1, {{0, 0, 0}}, 0, 255, 0});
+        const auto slot = allocate_projectile(projectiles, {BulletKind::LargeOrb, 1, {{0, 0, 0}}, 0, 255, 0});
         if (slot != -1) {
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
             bullet.position.x = enemy.position.x;
@@ -75,8 +75,9 @@ void defeatLight(BattleActions& actions, Enemy& enemy) {
         else
             radius = multiply(random.real_number(fp::bits(500.0), precision), binary64(fp::bits(0.1)), working);
         const auto distance = binary64(to_binary64(radius));
-        const auto slot =
-            allocate_projectile(projectiles, {iteration < 5 ? 35u : 36u, 3, {{255, 255, 255}}, 0, 255, 0});
+        const auto slot = allocate_projectile(
+            projectiles,
+            {iteration < 5 ? BulletKind::DarkPellet : BulletKind::DarkBead, 3, {{255, 255, 255}}, 0, 255, 0});
         if (slot == -1) continue;
         auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
         bullet.position.x =
@@ -163,7 +164,9 @@ void BattleActions::defeatEnemy(U index) {
                 const std::array<std::uint64_t, 6> spacing{{fp::bits(0.02), fp::bits(0.07), fp::bits(0.12),
                                                             fp::bits(0.05), fp::bits(0.05), fp::bits(0.75)}};
                 ProjectileEmission emission;
-                emission.allocation = {kind < 3 ? 4u : kind - 3u, 0, colors[kind], kind == 5 ? 2u : 0u, 255, 1};
+                constexpr BulletKind retaliation[]{BulletKind::Bead,   BulletKind::Bead,  BulletKind::Bead,
+                                                   BulletKind::Pellet, BulletKind::Round, BulletKind::Orb};
+                emission.allocation = {retaliation[kind], 0, colors[kind], kind == 5 ? 2u : 0u, 255, 1};
                 emission.x = enemy.position.x;
                 emission.y = enemy.position.y;
                 emission.count = kind < 3 ? stage.integers[2]

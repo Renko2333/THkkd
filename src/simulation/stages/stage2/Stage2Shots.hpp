@@ -167,7 +167,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
                 to_binary64(add(multiply(binary64(p.values[2]), c(1.4), bits), binary64(p.values[1]), bits));
             move(0.8);
             if (p.age == 80u - p.counters[0]) {
-                p.kind = 9;
+                p.kind = BulletKind::Pearl;
                 if (stage.difficulty < 4) {
                     constexpr double bases[]{2.3, 2.5, 2.8, 3.0};
                     p.speed = to_binary64(subtract(c(bases[stage.difficulty]),
@@ -266,7 +266,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
         if (fp::real(p.values[1]) <= 320.) p.values[1] = to_binary64(add(binary64(p.values[1]), c(1.0), bits));
         if (signedRemainder(p.age, stage.integers[0])) return;
         for (std::uint32_t i = 0; i <= 4; ++i) {
-            const auto slot = allocate_projectile(projectiles, {11, 0, {{0, 96, 255}}, 2, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Oval, 0, {{0, 96, 255}}, 2, 255, 1});
             if (slot == -1) continue;
             auto& child = projectiles.bullets[slot];
             child.behavior = ProjectileBehavior::BubbleBurst;
@@ -289,7 +289,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
         if (age < 0) return;
         if (age >= signedWord(p.counters[0] + 80u)) {
             if (p.age == p.counters[0] + 80u) {
-                p.kind = 9;
+                p.kind = BulletKind::Pearl;
                 const auto dx = to_binary64(subtract(binary64(p.position.x), c(192.0), bits)),
                            dy = to_binary64(subtract(binary64(p.position.y), c(224.0), bits));
                 p.angle = to_binary64(trig::atan2(dy, dx));

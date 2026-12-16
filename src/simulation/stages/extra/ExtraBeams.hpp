@@ -25,17 +25,17 @@ struct Beam {
         const auto color = packedColor(shot.color[0], shot.color[1], shot.color[2]);
         allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::Charge, color, x, y});
     }
-    void initialize(std::uint32_t slot, std::uint32_t kind, std::uint32_t delayed_age = 0) {
+    void initialize(std::uint32_t slot, BulletKind kind, std::uint32_t delayed_age = 0) {
         auto& c = links[slot];
         c.phase = BulletPhase::Flying;
         c.age = delayed_age;
         c.transitionTicks = 0;
         c.grazeCooldown = 0;
         c.kind = kind;
-        c.blend = kind == 9 ? 2u : 0u;
+        c.blend = kind == BulletKind::Pearl ? 2u : 0u;
         c.opacity = 255;
         c.clearProtected = 1;
-        if (kind != 9) c.contactDisabled = kind == 0 ? 0u : 1u;
+        if (kind != BulletKind::Pearl) c.contactDisabled = kind == BulletKind::Pellet ? 0u : 1u;
         c.scale = fp::bits(1.0);
         c.slot = slot;
         final_projectile_recolor(world.projectiles, slot, shot.color[0], shot.color[1], shot.color[2]);
@@ -116,7 +116,7 @@ inline void Beam::maelstrom() {
     }
     for (std::uint32_t i = 100; signedWord(i) <= signedWord(world.stage.integers[0]); ++i) {
         auto& c = links[i];
-        if (c.kind == 1 && c.counters[0] == 0xffffffffu) {
+        if (c.kind == BulletKind::Round && c.counters[0] == 0xffffffffu) {
             c.position.x = math.store(math.add(math.load(c.position.x), math.load(c.velocity.x)));
             c.position.y = math.store(math.add(math.load(c.position.y), math.load(c.velocity.y)));
             const auto dx = math.sub(math.load(world.stage.reals[0]), math.load(c.position.x)),
@@ -235,7 +235,7 @@ inline void Beam::verticalEmitter() {
             shot.values[0] = math.store(math.sub(math.mul(value, math.constant(0.1)), math.constant(80.0)));
         }
         const auto slot = shot.age + shot.counters[1] - 40u;
-        initialize(slot, 21);
+        initialize(slot, BulletKind::Core);
         auto& c = links[slot];
         c.counters[0] = shot.counters[2];
         c.counters[1] = 0;
@@ -255,7 +255,7 @@ inline void Beam::delayedVerticalEmitter() {
     }
     if (age() < 190) return;
     const auto slot = shot.age + shot.counters[1] - 190u;
-    initialize(slot, 9, shot.age - 290u);
+    initialize(slot, BulletKind::Pearl, shot.age - 290u);
     auto& c = links[slot];
     c.counters[1] = slot - shot.counters[1] + shot.counters[3];
     c.counters[2] = slot - shot.counters[1] + shot.counters[4];
@@ -304,7 +304,7 @@ inline void Beam::horizontalEmitter() {
             shot.position.y = math.store(math.add(math.load(shot.position.y), math.constant(4.8)));
         const auto slot = signedWord(shot.counters[3]) > 0 ? shot.age + shot.counters[1] - 40u
                                                            : 83u - (shot.age - 40u) + shot.counters[1];
-        initialize(slot, 21);
+        initialize(slot, BulletKind::Core);
         auto& c = links[slot];
         c.counters[0] = shot.counters[2];
         c.counters[1] = 0;
@@ -325,7 +325,7 @@ inline void Beam::delayedHorizontalEmitter() {
     if (age() < 40) return;
     const auto slot = signedWord(shot.counters[6]) > 0 ? shot.age + shot.counters[1] - 40u
                                                        : 83u - (shot.age - 40u) + shot.counters[1];
-    initialize(slot, 9, shot.age - 140u);
+    initialize(slot, BulletKind::Pearl, shot.age - 140u);
     auto& c = links[slot];
     const auto prior = signedRemainder(shot.counters[7], 8);
     shot.counters[7] = shot.counters[7] + 1u;
@@ -350,7 +350,7 @@ inline void Beam::spiralEmitter() {
     if (age() < 40 || age() > signedWord(shot.counters[5] + 40u)) return;
     shot.position.y = math.store(math.add(math.load(shot.position.y), math.constant(4.8)));
     const auto slot = shot.age + shot.counters[1] - 40u;
-    initialize(slot, 0);
+    initialize(slot, BulletKind::Pellet);
     auto& c = links[slot];
     c.values[0] = shot.values[0];
     c.values[1] = 0;

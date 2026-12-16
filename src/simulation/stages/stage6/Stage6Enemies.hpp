@@ -23,7 +23,7 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
     const auto q = [&](std::uint64_t off) { return m.load(off); };
     const auto put = [&](std::uint64_t& off, binary_float::Number v) { off = m.store(v); };
     const auto value = [&](std::uint64_t off) { return fp::real(off); };
-    const auto emit = [&](std::uint32_t kind, std::array<std::uint32_t, 3> color, std::uint32_t count,
+    const auto emit = [&](BulletKind kind, std::array<std::uint32_t, 3> color, std::uint32_t count,
                           std::uint64_t spacing, std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute,
                           LaunchPattern pattern) {
         const auto y = enemy.position.y, x = enemy.position.x;
@@ -54,7 +54,8 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
             }
             put(enemy.parameters.values[0], m.add(q(enemy.parameters.values[0]), q(enemy.parameters.values[1])));
             for (std::uint32_t i = 0; signedWord(i) < signedWord(enemy.parameters.counters[0]); ++i) {
-                const auto slot = allocate_projectile(projectiles, {1, 0, {{64, 64, 255}}, 0, 255, 1});
+                const auto slot =
+                    allocate_projectile(projectiles, {BulletKind::Round, 0, {{64, 64, 255}}, 0, 255, 1});
                 if (slot == -1) continue;
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 b.values[0] = enemy.position.x;
@@ -81,10 +82,11 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
         if (signedWord(enemy.age) <= 20)
             put(enemy.parameters.values[0], m.mul(q(enemy.parameters.values[0]), m.constant(0.96)));
         if (enemy.age == 30) {
-            emit(10, {{96, 96, 255}}, stage.integers[2], stage.reals[2], stage.reals[1], 0, 0, LaunchPattern::Ramp);
+            emit(BulletKind::Rice, {{96, 96, 255}}, stage.integers[2], stage.reals[2], stage.reals[1], 0, 0,
+                 LaunchPattern::Ramp);
             const auto speed = m.store(m.sub(m.load(stage.reals[1]), m.constant(0.2)));
             const auto spacing = stage.reals[2] ^ fp::signMask;
-            emit(10, {{96, 96, 255}}, stage.integers[3], spacing, speed, 0, 0, LaunchPattern::Ramp);
+            emit(BulletKind::Rice, {{96, 96, 255}}, stage.integers[3], spacing, speed, 0, 0, LaunchPattern::Ramp);
         }
         if (value(enemy.position.x) < -20. || value(enemy.position.x) > 404.) enemy.active = 0;
         return;
@@ -96,27 +98,30 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
             enemy.parameters.counters[0] = 1;
             if (enemy.parameters.counters[1] == 0) {
                 if (stage.difficulty == 3)
-                    emit(1, {{0, 0, 255}}, 1, 0, fp::bits(1.0), 0, 0, LaunchPattern::Straight);
-                emit(1, {{64, 0, 255}}, 1, 0, fp::bits(1.5), 0, 0, LaunchPattern::Straight);
-                emit(1, {{128, 0, 255}}, 1, 0, fp::bits(2.0), 0, 0, LaunchPattern::Straight);
+                    emit(BulletKind::Round, {{0, 0, 255}}, 1, 0, fp::bits(1.0), 0, 0, LaunchPattern::Straight);
+                emit(BulletKind::Round, {{64, 0, 255}}, 1, 0, fp::bits(1.5), 0, 0, LaunchPattern::Straight);
+                emit(BulletKind::Round, {{128, 0, 255}}, 1, 0, fp::bits(2.0), 0, 0, LaunchPattern::Straight);
                 if (signedWord(stage.difficulty) >= 1) {
-                    emit(1, {{192, 0, 255}}, 1, 0, fp::bits(2.5), 0, 0, LaunchPattern::Straight);
+                    emit(BulletKind::Round, {{192, 0, 255}}, 1, 0, fp::bits(2.5), 0, 0, LaunchPattern::Straight);
                     if (signedWord(stage.difficulty) >= 2)
-                        emit(1, {{255, 0, 255}}, 1, 0, fp::bits(3.0), 0, 0, LaunchPattern::Straight);
+                        emit(BulletKind::Round, {{255, 0, 255}}, 1, 0, fp::bits(3.0), 0, 0,
+                             LaunchPattern::Straight);
                 }
             } else {
                 if (signedWord(stage.difficulty) >= 1) {
                     if (signedWord(stage.difficulty) >= 2) {
                         if (stage.difficulty == 3)
-                            emit(20, {{0, 255, 255}}, 2, fp::bits(1.2), fp::bits(3.02907079), 0, 0,
-                                 LaunchPattern::Straight);
-                        emit(20, {{0, 192, 255}}, 2, fp::bits(0.9), fp::bits(2.77639852), 0, 0,
+                            emit(BulletKind::InsetPellet, {{0, 255, 255}}, 2, fp::bits(1.2), fp::bits(3.02907079),
+                                 0, 0, LaunchPattern::Straight);
+                        emit(BulletKind::InsetPellet, {{0, 192, 255}}, 2, fp::bits(0.9), fp::bits(2.77639852), 0, 0,
                              LaunchPattern::Straight);
                     }
-                    emit(20, {{0, 128, 255}}, 2, fp::bits(0.6), fp::bits(2.616879), 0, 0, LaunchPattern::Straight);
+                    emit(BulletKind::InsetPellet, {{0, 128, 255}}, 2, fp::bits(0.6), fp::bits(2.616879), 0, 0,
+                         LaunchPattern::Straight);
                 }
-                emit(20, {{0, 64, 255}}, 2, fp::bits(0.3), fp::bits(2.52839111), 0, 0, LaunchPattern::Straight);
-                emit(20, {{0, 0, 255}}, 1, 0, fp::bits(2.5), 0, 0, LaunchPattern::Straight);
+                emit(BulletKind::InsetPellet, {{0, 64, 255}}, 2, fp::bits(0.3), fp::bits(2.52839111), 0, 0,
+                     LaunchPattern::Straight);
+                emit(BulletKind::InsetPellet, {{0, 0, 255}}, 1, 0, fp::bits(2.5), 0, 0, LaunchPattern::Straight);
             }
         }
         if (value(enemy.position.y) < -20.) enemy.active = 0;
@@ -132,11 +137,11 @@ inline void opening(BattleWorld& world, Enemy& enemy) {
             auto a = m.div(random.real_number(fp::bits(450.0), battlePrecision), m.constant(1000.0));
             auto angle =
                 m.store(right ? m.sub(m.constant(1.7207963267949), a) : m.add(a, m.constant(1.4207963267949002)));
-            emit(0, color, 1, 0, stage.reals[0], angle, 1, LaunchPattern::Straight);
+            emit(BulletKind::Pellet, color, 1, 0, stage.reals[0], angle, 1, LaunchPattern::Straight);
             a = m.div(random.real_number(fp::bits(450.0), battlePrecision), m.constant(1000.0));
             angle =
                 m.store(right ? m.add(a, m.constant(-1.7207963267949)) : m.sub(m.constant(-1.4207963267949002), a));
-            emit(0, color, 1, 0, stage.reals[0], angle, 1, LaunchPattern::Straight);
+            emit(BulletKind::Pellet, color, 1, 0, stage.reals[0], angle, 1, LaunchPattern::Straight);
         }
         if (right ? value(enemy.position.x) > 404. : value(enemy.position.x) < -20.) enemy.active = 0;
         return;
@@ -192,7 +197,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                 if (real(x) > real(fp::bits(392.0))) x = m.store(m.sub(m.load(x), m.constant(400.0)));
                 if (real(x) < real(fp::bits(-8.0))) x = m.store(m.add(m.load(x), m.constant(400.0)));
                 for (unsigned j = 0; j < 12; ++j) {
-                    const auto slot = allocate_projectile(projectiles, {21, 0, colors[j], 0, 255, 0});
+                    const auto slot = allocate_projectile(projectiles, {BulletKind::Core, 0, colors[j], 0, 255, 0});
                     if (slot != -1) {
                         auto& b = projectiles.bullets[slot];
                         b.position.x = x;
@@ -240,7 +245,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                                          : m.add(m.div(r, m.constant(100.0)), m.constant(-16.0)));
                 while (reverse ? real(x) >= -16.0 : real(x) <= 400.0) {
                     const auto slot =
-                        allocate_projectile(projectiles, {21, 0,
+                        allocate_projectile(projectiles, {BulletKind::Core, 0,
                                                           reverse ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                                                   : std::array<std::uint32_t, 3>{{255, 0, 0}},
                                                           0, 255, 0});
@@ -291,7 +296,8 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     stage.reals[2] = m.store(m.mul(m.load(stage.reals[2]), m.constant(0.97)));
     if (!signedRemainder(enemy.age, 10))
         for (unsigned j = 0; j < 12; ++j) {
-            const auto slot = allocate_projectile(projectiles, {0, 1, colors[(j + 11) % 12], 0, 255, 0});
+            const auto slot =
+                allocate_projectile(projectiles, {BulletKind::Pellet, 1, colors[(j + 11) % 12], 0, 255, 0});
             if (slot == -1) continue;
             auto& b = projectiles.bullets[slot];
             const auto base =
@@ -351,8 +357,8 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
             allocate_effect(effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
         };
         const auto shot = [&](bool blue, bool dynamic_sign) {
-            const auto slot =
-                allocate_projectile(projectiles, {18, 0, {{blue ? 0u : 255u, 0, blue ? 255u : 0u}}, 2, 255, 0});
+            const auto slot = allocate_projectile(
+                projectiles, {BulletKind::LargeOrb, 0, {{blue ? 0u : 255u, 0, blue ? 255u : 0u}}, 2, 255, 0});
             if (slot == -1) return;
             auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
             b.counters[0] = dynamic_sign ? enemy.parameters.counters[0] : blue ? 1u : 0xffffffffu;
@@ -440,7 +446,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
             const auto speed = fp::bits(signedWord(stage.difficulty) <= 1 ? 2.5 : 2.7);
             const auto y = enemy.position.y, x = enemy.position.x;
             emit_projectiles(projectiles,
-                             {{12, 0, {{230, 20, 255}}, 0, 255, 1},
+                             {{BulletKind::Petal, 0, {{230, 20, 255}}, 0, 255, 1},
                               x,
                               y,
                               3,
@@ -456,7 +462,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     if (behavior == EnemyBehavior::TrenchVertical) {
         put(enemy.position.y, m.add(q(enemy.position.y), m.constant(2.0)));
         if (signedRemainder(enemy.age, enemy.parameters.counters[0]) == 0) {
-            const auto slot = allocate_projectile(projectiles, {0, 1, {{0, 64, 255}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Pellet, 1, {{0, 64, 255}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[static_cast<std::size_t>(slot)];
                 const auto x = m.store(m.add(q(enemy.position.x), m.constant(16.0)));
@@ -490,7 +496,7 @@ inline void finalBoss(BattleActions& actions, Enemy& enemy, std::uint32_t index)
     if (behavior == EnemyBehavior::TrenchHorizontal) {
         put(enemy.position.x, m.sub(q(enemy.position.x), m.constant(2.0)));
         if (!signedRemainder(enemy.age, enemy.parameters.counters[0])) {
-            const auto slot = allocate_projectile(projectiles, {0, 1, {{0, 64, 255}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Pellet, 1, {{0, 64, 255}}, 0, 255, 1});
             if (slot != -1) {
                 auto& b = projectiles.bullets[slot];
                 const auto x = m.store(m.add(q(enemy.position.x), m.constant(16.0)));
@@ -534,7 +540,7 @@ inline void finalBoss(BattleActions& actions, Enemy& enemy, std::uint32_t index)
         put(enemy.position.y, m.add(q(enemy.position.y), q(enemy.parameters.values[0])));
         if (signedRemainder(enemy.age, 80) == 10)
             emit_projectiles(projectiles,
-                             {{2, 0, {{255, 0, 255}}, 2, 255, 1},
+                             {{BulletKind::Orb, 0, {{255, 0, 255}}, 2, 255, 1},
                               enemy.position.x,
                               enemy.position.y,
                               1,

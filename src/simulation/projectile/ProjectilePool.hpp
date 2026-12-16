@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/projectile/BulletKind.hpp"
 #include "simulation/projectile/ProjectileBehavior.hpp"
 #include "simulation/projectile/BubbleBehavior.hpp"
 #include "simulation/math/FloatBits.hpp"
@@ -15,7 +16,7 @@ enum class BulletPhase : std::uint32_t { Free, Flying, Appearing, Clearing };
 
 struct Projectile {
     BulletPhase phase = BulletPhase::Free;
-    std::uint32_t kind = 0;
+    BulletKind kind = BulletKind::Pellet;
     ProjectileBehavior behavior = ProjectileBehavior::StraightUpLeft;
     std::uint32_t age = 0;
     std::uint32_t transitionTicks = 0, grazeCooldown = 0;
@@ -99,7 +100,7 @@ public:
 };
 
 struct ProjectileAllocation {
-    std::uint32_t kind = 0;
+    BulletKind kind = BulletKind::Pellet;
     std::int32_t group = 0;
     std::array<std::uint32_t, 3> color{};
     std::uint32_t blend = 0, opacity = 0, delayed = 0;

@@ -28,7 +28,7 @@ struct ChallengeActors {
     ProjectileLinks links{world.projectiles};
     Number randomReal(double amount) { return world.random.real_number(fp::bits(amount), battlePrecision); }
     std::uint32_t randomInteger(std::uint32_t max) { return world.random.integer_bits(max, battlePrecision, true); }
-    std::int32_t allocate(std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
+    std::int32_t allocate(BulletKind kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint32_t blend = 0, std::uint32_t delayed = 0) {
         return allocate_projectile(world.projectiles, {kind, group, color, blend, 255, delayed});
     }
@@ -310,36 +310,37 @@ inline void ChallengeActors::enemyDefyingFatePair() {
     case 2500: b.kind = 105; break;
     default: break;
     }
-    std::uint32_t kind, limit, blend = 0;
+    BulletKind kind;
+    std::uint32_t limit, blend = 0;
     std::array<std::uint32_t, 3> color{};
     switch (b.kind) {
     case 103:
         if (signedRemainder(b.age, 110) > 12 || signedRemainder(b.age, 3) != 0) return;
-        kind = 4;
+        kind = BulletKind::Bead;
         limit = 120;
         color = {{0, 255, 255}};
         break;
     case 102:
         if (signedRemainder(b.age, 130) > 24 || signedRemainder(b.age, 3) != 0) return;
-        kind = 4;
+        kind = BulletKind::Bead;
         limit = 120;
         color = {{0, 255, 0}};
         break;
     case 104:
         if (signedRemainder(b.age, 80) != 0) return;
-        kind = 0;
+        kind = BulletKind::Pellet;
         limit = 180;
         color = {{255, 255, 0}};
         break;
     case 100:
         if (signedRemainder(b.age, 120) != 0 && signedRemainder(b.age, 120) != 6) return;
-        kind = 1;
+        kind = BulletKind::Round;
         limit = 180;
         color = {{255, 0, 0}};
         break;
     case 105:
         if (signedRemainder(b.age, 150) != 0) return;
-        kind = 2;
+        kind = BulletKind::Orb;
         limit = 16;
         blend = 2;
         color = {{255, 0, 255}};
@@ -360,7 +361,7 @@ inline void ChallengeActors::enemyDefyingFateFan() {
     b.position.x = math.store(math.add(math.load(b.position.x), math.load(b.velocity.x)));
     b.position.y = math.store(math.add(math.load(b.position.y), math.load(b.velocity.y)));
     if (signedRemainder(b.age, 45) != 40) return;
-    emit({{11, 2, {{0, 0, 0}}, 0, 255, 1},
+    emit({{BulletKind::Oval, 2, {{0, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           5,
@@ -371,7 +372,7 @@ inline void ChallengeActors::enemyDefyingFateFan() {
           LaunchPattern::Straight});
     const auto value = randomReal(6283.0);
     const auto angle = math.store(math.mul(value, math.constant(0.001)));
-    emit({{10, 3, {{0, 0, 0}}, 0, 255, 1},
+    emit({{BulletKind::Rice, 3, {{0, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           5,
@@ -388,7 +389,7 @@ inline void ChallengeActors::enemyLifeAndDeath() {
     const auto previous = b.parameters.counters[1], limit = b.parameters.counters[0];
     b.parameters.counters[1] = b.parameters.counters[1] + 1u;
     if (previous != limit) return;
-    emit({{2, 2, {{0, 0, 0}}, 0, 255, 1},
+    emit({{BulletKind::Orb, 2, {{0, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           7,
@@ -407,7 +408,7 @@ inline void ChallengeActors::lightEmitters() {
         signedRemainder(b.age, 100) == 0) {
         if (world.enemies.enemies[index].behavior == EnemyBehavior::LightRing ||
             world.enemies.enemies[index].behavior == EnemyBehavior::LightOffsetRing)
-            emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
+            emit({{BulletKind::DarkPellet, 1, {{0, 0, 0}}, 0, 255, 0},
                   b.position.x,
                   b.position.y,
                   15,
@@ -420,7 +421,7 @@ inline void ChallengeActors::lightEmitters() {
         else if (world.enemies.enemies[index].behavior == EnemyBehavior::LightRandomRing) {
             const auto value = randomReal(6283.0);
             const auto angle = math.store(math.mul(value, math.constant(0.001)));
-            emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
+            emit({{BulletKind::DarkPellet, 1, {{0, 0, 0}}, 0, 255, 0},
                   b.position.x,
                   b.position.y,
                   7,
@@ -431,7 +432,7 @@ inline void ChallengeActors::lightEmitters() {
                   LaunchPattern::Straight});
         } else if (world.enemies.enemies[index].behavior == EnemyBehavior::LightStream) {
             for (auto speed : {1.5, 2.0, 2.5, 3.0})
-                emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
+                emit({{BulletKind::DarkPellet, 1, {{0, 0, 0}}, 0, 255, 0},
                       b.position.x,
                       b.position.y,
                       1,
@@ -442,7 +443,7 @@ inline void ChallengeActors::lightEmitters() {
                       LaunchPattern::Straight});
         } else {
             for (auto angle : {0.15, -0.15})
-                emit({{35, 1, {{0, 0, 0}}, 0, 255, 0},
+                emit({{BulletKind::DarkPellet, 1, {{0, 0, 0}}, 0, 255, 0},
                       b.position.x,
                       b.position.y,
                       2,
@@ -489,7 +490,8 @@ inline void ChallengeActors::enemyFlood() {
     if (signedRemainder(b.age, 600) != 100) return;
     const auto spawn = [&](double target_x, double target_y) {
         const auto slot =
-            allocate(2, 0, {{b.parameters.counters[1], b.parameters.counters[2], b.parameters.counters[3]}}, 2, 1);
+            allocate(BulletKind::Orb, 0,
+                     {{b.parameters.counters[1], b.parameters.counters[2], b.parameters.counters[3]}}, 2, 1);
         if (slot == -1) return;
         auto& child = links[static_cast<std::uint32_t>(slot)];
         child.position.x = b.position.x;
@@ -537,7 +539,7 @@ inline void ChallengeActors::enemyTanukiSlumber() {
         constexpr double targets[5][2]{
             {192.0, 192.0}, {162.0, 222.0}, {122.0, 262.0}, {72.0, 312.0}, {12.0, 372.0}};
         for (unsigned side = 0; side < 2; ++side) {
-            const auto slot = allocate(2, 0, {{0, 255, 0}}, 2, 1);
+            const auto slot = allocate(BulletKind::Orb, 0, {{0, 255, 0}}, 2, 1);
             if (slot == -1) continue;
             auto& child = links[static_cast<std::uint32_t>(slot)];
             child.position.x = b.position.x;
@@ -570,7 +572,7 @@ inline void ChallengeActors::enemyTanukiSlumber() {
     }
     if (signedRemainder(b.age, 300) < 140 || signedRemainder(b.age, 300) > 239 || signedRemainder(b.age, 3) != 0)
         return;
-    emit({{11, 0, {{255, b.parameters.counters[0], 0}}, 0, 255, 1},
+    emit({{BulletKind::Oval, 0, {{255, b.parameters.counters[0], 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           3,
@@ -579,7 +581,7 @@ inline void ChallengeActors::enemyTanukiSlumber() {
           0,
           0,
           LaunchPattern::Straight});
-    emit({{11, 0, {{255, 0, 0}}, 0, 255, 1},
+    emit({{BulletKind::Oval, 0, {{255, 0, 0}}, 0, 255, 1},
           b.position.x,
           b.position.y,
           10,
@@ -619,7 +621,7 @@ inline void ChallengeActors::shotSaltAndLight() {
         const auto red = randomInteger(100);
         const auto blue = red + randomInteger(35) + 120u;
         const auto green = red + randomInteger(90) + 30u;
-        const auto slot = allocate(0, 0, {{red, green, blue}}, 0, 0);
+        const auto slot = allocate(BulletKind::Pellet, 0, {{red, green, blue}}, 0, 0);
         if (slot == -1) continue;
         auto& child = links[static_cast<std::uint32_t>(slot)];
         value = randomReal(6283.0);
@@ -680,7 +682,7 @@ inline void ChallengeActors::shotTreeOfKnowledge() {
     const auto dx = math.store(math.sub(math.load(world.player.position.x), math.load(b.position.x))),
                dy = math.store(math.sub(math.load(world.player.position.y), math.load(b.position.y)));
     const auto angle = math.store(extended::atan2(dy, dx));
-    const auto slot = allocate(1, 0, {{200, 0, 0}}, 0, 1);
+    const auto slot = allocate(BulletKind::Round, 0, {{200, 0, 0}}, 0, 1);
     if (slot == -1) return;
     auto& child = links[static_cast<std::uint32_t>(slot)];
     child.position.x = b.position.x;
@@ -732,7 +734,7 @@ inline void ChallengeActors::shotTanukiSlumber() {
             math.store(math.add(math.mul(math.load(b.values[5]), math.load(b.values[2])), math.load(b.position.y)));
         ease(b.values[2], fp::bits(6.0), fp::bits(20.0));
         if (static_cast<std::uint32_t>(signedRemainder(b.age, 4)) == b.counters[0]) {
-            const auto slot = allocate(9, 0, {{0, 0, 255}}, 2, 1);
+            const auto slot = allocate(BulletKind::Pearl, 0, {{0, 0, 255}}, 2, 1);
             if (slot != -1) {
                 auto& child = links[static_cast<std::uint32_t>(slot)];
                 child.position.x = b.position.x;
@@ -810,7 +812,7 @@ inline void ChallengeActors::creationTracks() {
                  : fp::bits(behavior == ProjectileBehavior::CreationSecond ? 0.013 : 0.022),
              fp::bits(100.0));
         const auto slot =
-            allocate(9, 0,
+            allocate(BulletKind::Pearl, 0,
                      behavior == ProjectileBehavior::CreationFirst    ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                      : behavior == ProjectileBehavior::CreationSecond ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                                                       : std::array<std::uint32_t, 3>{{255, 0, 0}},
@@ -849,7 +851,7 @@ inline void ChallengeActors::shotFlood() {
             math.store(math.add(math.mul(value, math.constant(0.001)), math.constant(-1.8707963267949002)));
         value = randomReal(149.0);
         const auto speed = math.store(math.add(math.mul(value, math.constant(0.001)), math.load(b.values[2])));
-        const auto slot = allocate(10, 0, {{b.color[0], b.color[1], b.color[2]}}, 0, 1);
+        const auto slot = allocate(BulletKind::Rice, 0, {{b.color[0], b.color[1], b.color[2]}}, 0, 1);
         if (slot == -1) return;
         auto& child = links[static_cast<std::uint32_t>(slot)];
         value = extended::cosine(direction);
@@ -944,7 +946,7 @@ inline void ChallengeActors::fireRingGroups(std::uint32_t phase) {
         auto angle = math.store(math.mul(value, math.constant(0.001)));
         for (unsigned i = 0; i < arms; ++i) {
             for (unsigned j = 0; j < radial; ++j) {
-                const auto slot = allocate(34, 0, {{0, 0, 0}});
+                const auto slot = allocate(BulletKind::Oxygen, 0, {{0, 0, 0}});
                 if (slot == -1) continue;
                 auto& child = links[static_cast<std::uint32_t>(slot)];
                 child.values[0] = b.position.x;
@@ -1007,7 +1009,7 @@ inline void ChallengeActors::finishRing() {
     if (signedWord(b.age) < 0 || signedRemainder(b.age, 8) != 0) return;
     auto angle = fp::bits(angle::halfPi);
     for (unsigned i = 0; i < 36; ++i) {
-        const auto slot = allocate(34, 0, {{0, 0, 0}});
+        const auto slot = allocate(BulletKind::Oxygen, 0, {{0, 0, 0}});
         if (slot != -1) {
             auto& child = links[static_cast<std::uint32_t>(slot)];
             child.values[0] = b.position.x;
@@ -1042,7 +1044,7 @@ inline void ChallengeActors::startRing() {
         math.sub(math.constant(40.0), math.mul(math.integer(static_cast<std::uint32_t>(signedRemainder(b.age, 40))),
                                                math.constant(1.3))));
     for (unsigned i = 0; i < 16; ++i) {
-        const auto slot = allocate(0, 0, {{240, 240, 240}});
+        const auto slot = allocate(BulletKind::Pellet, 0, {{240, 240, 240}});
         if (slot != -1) {
             auto& child = links[static_cast<std::uint32_t>(slot)];
             auto value = extended::cosine(angle);
@@ -1081,7 +1083,7 @@ inline void ChallengeActors::fireRing() {
         auto angle = math.store(math.mul(value, math.constant(0.001)));
         const auto radius = fp::bits(24.0);
         for (unsigned i = 0; i < 14; ++i) {
-            const auto slot = allocate(0, 0, {{240, 240, 240}});
+            const auto slot = allocate(BulletKind::Pellet, 0, {{240, 240, 240}});
             if (slot != -1) {
                 auto& child = links[static_cast<std::uint32_t>(slot)];
                 value = extended::cosine(angle);
@@ -1124,7 +1126,7 @@ inline void ChallengeActors::fireRing() {
         value = randomReal(100.0);
         b.values[1] = math.store(math.mul(value, math.constant(1e-05)));
     }
-    const auto slot = allocate(0, 0, {{240, 240, 240}});
+    const auto slot = allocate(BulletKind::Pellet, 0, {{240, 240, 240}});
     if (slot != -1) {
         auto& child = links[static_cast<std::uint32_t>(slot)];
         child.values[0] = b.values[0];
@@ -1193,7 +1195,7 @@ inline void ChallengeActors::shotLightAnchor() {
         for (unsigned arm = 0; arm < 7; ++arm) {
             for (unsigned j = 0; j < 8; ++j) {
                 const auto green = randomInteger(127);
-                const auto slot = allocate(9, 0, {{255, green, 0}}, 2, 0);
+                const auto slot = allocate(BulletKind::Pearl, 0, {{255, green, 0}}, 2, 0);
                 if (slot == -1) continue;
                 auto& child = links[static_cast<std::uint32_t>(slot)];
                 auto value = extended::cosine(angle);
@@ -1241,7 +1243,7 @@ inline void ChallengeActors::shotLifeAndDeath() {
     auto angle = math.store(math.mul(value, math.constant(0.001)));
     for (unsigned i = 0; i < 130; ++i) {
         if (i % 10 >= 3) {
-            const auto slot = allocate(1, 1, colors[color], 2, 0);
+            const auto slot = allocate(BulletKind::Round, 1, colors[color], 2, 0);
             if (slot != -1) {
                 auto& child = links[static_cast<std::uint32_t>(slot)];
                 child.values[0] = b.position.x;

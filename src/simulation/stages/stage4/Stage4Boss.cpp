@@ -29,7 +29,7 @@ struct Boss final : BossScript {
         effectAt(EffectKind::BossCharge, x, y, rgb);
     }
 
-    std::int32_t spawn(unsigned rgb, std::uint32_t kind = 22, std::uint32_t delayed = 1,
+    std::int32_t spawn(unsigned rgb, BulletKind kind = BulletKind::Familiar, std::uint32_t delayed = 1,
                        std::int32_t group = 1, std::uint32_t blend = 0) {
         return allocate_projectile(projectiles, {kind, group, colors(rgb), blend, 255, delayed});
     }
@@ -208,7 +208,7 @@ struct Boss final : BossScript {
         } else if (stage.frame == 121) {
             actions.beginAttack(50, stage.bossHpMultiplier * 24000u, spells::SensoryDeprivation(stage.difficulty));
             for (std::uint32_t i = 0; i <= 7; ++i) {
-                auto slot = spawn(10 + 10 * (i % 2), 2, 1, 2, 2);
+                auto slot = spawn(10 + 10 * (i % 2), BulletKind::Orb, 1, 2, 2);
                 if (slot != -1) {
                     auto& b = links[static_cast<std::uint32_t>(slot)];
                     auto a = math.store(math.mul(math.integer(i), math.constant(angle::quarterPi)));
@@ -295,7 +295,7 @@ struct Boss final : BossScript {
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(60.0);
             for (unsigned side = 0; side < 2; ++side) {
-                auto slot = spawn(side ? 20 : 10, 22, 1, 3);
+                auto slot = spawn(side ? 20 : 10, BulletKind::Familiar, 1, 3);
                 if (slot != -1) {
                     auto& b = links[static_cast<std::uint32_t>(slot)];
                     b.counters[0] = byPilot(side ? std::array<std::uint32_t, 3>{{2, 0, 1}}
@@ -406,7 +406,7 @@ struct Boss final : BossScript {
                                               : (alternate ? std::array<std::uint32_t, 3>{{220, 0, 220}}
                                                            : std::array<std::uint32_t, 3>{{255, 0, 0}});
                         const auto y = b.position.y, x = b.position.x;
-                        emit({{16, 2, rgb, 0, 255, 1},
+                        emit({{BulletKind::Tile, 2, rgb, 0, 255, 1},
                               x,
                               y,
                               1,
@@ -455,7 +455,7 @@ struct Boss final : BossScript {
             const std::array<std::array<std::uint32_t, 3>, 6> palette{
                 {{{255, 0, 255}}, {{255, 0, 0}}, {{255, 255, 0}}, {{0, 255, 0}}, {{0, 255, 255}}, {{0, 0, 255}}}};
             for (unsigned i = 0; i < 6; ++i) {
-                slot = allocate_projectile(projectiles, {25, 2, palette[i], 0, 255, 1});
+                slot = allocate_projectile(projectiles, {BulletKind::Hexagram, 2, palette[i], 0, 255, 1});
                 if (slot != -1) {
                     stage.integers[5 + i] = static_cast<std::uint32_t>(slot);
                     auto& b = links[static_cast<std::uint32_t>(slot)];
@@ -519,7 +519,7 @@ struct Boss final : BossScript {
                                                                            {{0, 255, 255}},
                                                                            {{0, 0, 255}}}};
                 for (unsigned i = 0; i < 6; ++i) {
-                    auto slot = allocate_projectile(projectiles, {25, 2, palette[i], 1, 128, 1});
+                    auto slot = allocate_projectile(projectiles, {BulletKind::Hexagram, 2, palette[i], 1, 128, 1});
                     if (slot != -1) {
                         auto& b = links[static_cast<std::uint32_t>(slot)];
                         b.position.x = links[stage.integers[5 + i]].position.x;
@@ -557,7 +557,7 @@ struct Boss final : BossScript {
         }
         if (signedWord(stage.difficulty) <= 1) {
             if (stage.frame == 100) {
-                auto slot = spawn(0, 22, 0);
+                auto slot = spawn(0, BulletKind::Familiar, 0);
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 if (slot != -1) {
                     b.counters[0] = 2;
@@ -575,7 +575,7 @@ struct Boss final : BossScript {
             }
         } else if (stage.frame == 100) {
             if (stage.difficulty == 3) {
-                auto slot = spawn(0, 22, 0);
+                auto slot = spawn(0, BulletKind::Familiar, 0);
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 if (slot != -1) {
                     b.counters[0] = 2;
@@ -592,7 +592,7 @@ struct Boss final : BossScript {
                 effectAt(EffectKind::Charge, x, y, 0);
             }
             for (unsigned side = 0; side < 2; ++side) {
-                auto slot = spawn(0, 22, 0);
+                auto slot = spawn(0, BulletKind::Familiar, 0);
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 if (slot != -1) {
                     b.counters[0] = 2;

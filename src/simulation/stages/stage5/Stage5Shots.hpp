@@ -92,7 +92,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
     if (signedWord(stage.difficulty) >= 2) {
         if (signedRemainder(b.age, 900) == signedWord(b.counters[0]))
             emit_projectiles(projectiles,
-                             {{12, 2, {{b.counters[1], b.counters[2], b.counters[3]}}, 0, 255, 1},
+                             {{BulletKind::Petal, 2, {{b.counters[1], b.counters[2], b.counters[3]}}, 0, 255, 1},
                               b.values[0],
                               b.values[1],
                               stage.integers[0],
@@ -142,7 +142,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         const auto second_sine = trig::sine(stage.reals[3]);
         return m.store(m.add(m.mul(second_sine, m.constant(second_scale)), m.load(first)));
     };
-    const auto emit = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
+    const auto emit = [&](BulletKind kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint64_t x, std::uint64_t y, std::uint64_t velocity, std::uint64_t angle) {
         emit_projectiles(
             projectiles,
@@ -165,7 +165,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                 odd = (b.counters[1] & 1u) != 0;
                 b.counters[1] = b.counters[1] + 1;
             }
-            emit(odd ? 0 : 1, odd ? 2 : 1,
+            emit(odd ? BulletKind::Pellet : BulletKind::Round, odd ? 2 : 1,
                  odd ? std::array<std::uint32_t, 3>{{0, 230, 230}} : std::array<std::uint32_t, 3>{{0, 255, 255}},
                  b.position.x, 0, velocity, fp::bits(angle::halfPi));
             phase_step(0.28, behavior == ProjectileBehavior::WaterDanceHorizontal ? 0.45 : 0.57);
@@ -173,7 +173,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         if ((behavior == ProjectileBehavior::WaterDanceStream || stage.difficulty == 1) &&
             !signedRemainder(stage.frame,
                              behavior == ProjectileBehavior::WaterDanceHorizontal ? 10u : b.counters[2])) {
-            emit(4, 3, {{255, 190, 64}}, b.position.x, 0, b.values[1], fp::bits(angle::halfPi));
+            emit(BulletKind::Bead, 3, {{255, 190, 64}}, b.position.x, 0, b.values[1], fp::bits(angle::halfPi));
             b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(0.037)));
         }
         const auto x = fp::real(b.position.x);
@@ -196,13 +196,13 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         const auto velocity = speed(0.55, 1.02, 0.45);
         const bool odd = (b.counters[1] & 1u) != 0;
         b.counters[1] = b.counters[1] + 1;
-        emit(odd ? 0 : 1, odd ? 2 : 1,
+        emit(odd ? BulletKind::Pellet : BulletKind::Round, odd ? 2 : 1,
              odd ? std::array<std::uint32_t, 3>{{0, 230, 230}} : std::array<std::uint32_t, 3>{{0, 255, 255}}, x(),
              y(), velocity, angle);
         phase_step(0.21, 0.52);
     }
     if (!signedRemainder(stage.frame, horizontal ? 8u : 7u)) {
-        emit(4, 3, {{255, 190, 64}}, x(), y(), b.values[1], angle);
+        emit(BulletKind::Bead, 3, {{255, 190, 64}}, x(), y(), b.values[1], angle);
         b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(0.037)));
     }
     const auto v = fp::real(coordinate);

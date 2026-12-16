@@ -86,7 +86,7 @@ void Challenges::defyingFate() {
         const auto value = randomExtended(6283.0);
         auto angle = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
         for (unsigned i = 0; i < 60; ++i) {
-            const auto slot = allocate(2, 1, {{0, 0, 0}}, 0, 1);
+            const auto slot = allocate(BulletKind::Orb, 1, {{0, 0, 0}}, 0, 1);
             if (slot != -1) {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.position.x = enemy().position.x;
@@ -124,7 +124,7 @@ void Challenges::defyingFate() {
         effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(376.0), fp::bits(440.0));
     } else if (signedRemainder(stage.frame, 300) == 140) {
         for (unsigned corner = 0; corner < 4; ++corner)
-            emit({{2, 0, {{0, 0, 255}}, 2, 255, 1},
+            emit({{BulletKind::Orb, 0, {{0, 0, 255}}, 2, 255, 1},
                   fp::bits(corner < 2 ? 8.0 : 376.0),
                   fp::bits(corner % 2 ? 440.0 : 8.0),
                   1,
@@ -145,7 +145,7 @@ void Challenges::saltAndLight() {
         stage.reals[0] = fp::bits(192.0);
         stage.reals[1] = fp::bits(0.05);
         stage.reals[2] = 0;
-        const auto slot = allocate(18, 0, {{0, 0, 255}}, 2, 1);
+        const auto slot = allocate(BulletKind::LargeOrb, 0, {{0, 0, 255}}, 2, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
@@ -177,7 +177,7 @@ void Challenges::saltAndLight() {
     } else if (stage.frame == 1660)
         effect(EffectKind::BossCharge, {{255, 0, 0}});
     else if (stage.frame == 1700) {
-        const auto slot = allocate(18, 0, {{255, 0, 0}}, 2, 1);
+        const auto slot = allocate(BulletKind::LargeOrb, 0, {{255, 0, 0}}, 2, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;
@@ -205,7 +205,7 @@ void Challenges::saltAndLight() {
     } else if (stage.frame == 2960)
         effect(EffectKind::BossCharge, {{0, 255, 0}});
     else if (stage.frame == 3000) {
-        const auto slot = allocate(18, 0, {{0, 255, 0}}, 2, 1);
+        const auto slot = allocate(BulletKind::LargeOrb, 0, {{0, 255, 0}}, 2, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.position.x = enemy().position.x;

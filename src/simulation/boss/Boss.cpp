@@ -20,7 +20,7 @@ void clearAttackProjectiles(const StageState& stage, ProjectilePools& projectile
     if (stage.index == 6 && stage.part == 1 && stage.phase<ExtraMidboss>() == ExtraMidboss::LowTide) {
         projectiles.clearBullets(BulletClear::RespectProtection);
         for (auto& bullet : projectiles.bullets)
-            if (bullet.kind == 18) {
+            if (bullet.kind == BulletKind::LargeOrb) {
                 bullet.behavior = ProjectileBehavior::Stationary;
                 break;
             }

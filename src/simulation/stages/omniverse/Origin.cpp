@@ -64,7 +64,7 @@ void Challenges::birthdayEve() {
     }
     if (signedFrame() < 100) return;
     if (signedRemainder(stage.frame, 5) == 0) {
-        const auto slot = allocate(9, 0, {{255, 0, 0}}, 2, 1);
+        const auto slot = allocate(BulletKind::Pearl, 0, {{255, 0, 0}}, 2, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             b.values[0] = stage.reals[2];
@@ -90,7 +90,7 @@ void Challenges::birthdayEve() {
             arithmetic.sub(arithmetic.load(stage.reals[2]), arithmetic.constant(0.4587989505128286)));
     }
     if (signedRemainder(stage.frame, 25) == 0) {
-        const auto slot = allocate(9, 0, {{255, 0, 255}}, 2, 1);
+        const auto slot = allocate(BulletKind::Pearl, 0, {{255, 0, 255}}, 2, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
             const auto dx = arithmetic.store(
@@ -199,7 +199,7 @@ void Challenges::treeOfKnowledge() {
                            : stage.integers[0] == 1 ? Color{{0, 0, 255}}
                                                     : Color{{0, 255, 0}};
         const auto y = fp::bits(-20.0), x = world.player.position.x;
-        emit({{9, 2, color, 2, 255, 0},
+        emit({{BulletKind::Pearl, 2, color, 2, 255, 0},
               x,
               y,
               1,
@@ -227,7 +227,7 @@ void Challenges::treeOfKnowledge() {
                 value = extended::cosine(angle);
                 const auto x = arithmetic.store(arithmetic.add(arithmetic.mul(value, arithmetic.constant(60.0)),
                                                                arithmetic.load(item->position.x)));
-                emit({{1, 2, color, 2, 255, 0},
+                emit({{BulletKind::Round, 2, color, 2, 255, 0},
                       x,
                       y,
                       1,
@@ -240,7 +240,7 @@ void Challenges::treeOfKnowledge() {
                     arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.6981317007977333)));
             }
             const auto y = item->position.y, x = item->position.x;
-            emit({{2, 2, color, 2, 255, 0},
+            emit({{BulletKind::Orb, 2, color, 2, 255, 0},
                   x,
                   y,
                   1,
@@ -255,7 +255,7 @@ void Challenges::treeOfKnowledge() {
     auto speed = fp::bits(2.0);
     while (signedWord(stage.integers[1]) >= 1) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        emit({{10, 1, {{255, 0, 127}}, 0, 255, 0},
+        emit({{BulletKind::Rice, 1, {{255, 0, 127}}, 0, 255, 0},
               x,
               y,
               4,
@@ -270,7 +270,7 @@ void Challenges::treeOfKnowledge() {
     speed = fp::bits(1.7);
     while (signedWord(stage.integers[3]) >= 1) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        emit({{11, 1, {{127, 0, 255}}, 0, 255, 0},
+        emit({{BulletKind::Oval, 1, {{127, 0, 255}}, 0, 255, 0},
               x,
               y,
               3,
@@ -332,7 +332,7 @@ void Challenges::lilith() {
                                   : group == 1 ? 0
                                                : fp::bits(2.0943951023932);
             for (unsigned shape = 0; shape < 10; ++shape) {
-                const auto slot = allocate(11, 1, color);
+                const auto slot = allocate(BulletKind::Oval, 1, color);
                 if (slot == -1) continue;
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.values[0] =
@@ -359,7 +359,7 @@ void Challenges::lilith() {
                                                         arithmetic.load(enemy().position.y)));
         auto angle = arithmetic.store(trig::atan2(dy, dx));
         for (unsigned i = 0; i < 12; ++i) {
-            const auto slot = allocate(1, 0, {{200, 0, 0}}, 0, 1);
+            const auto slot = allocate(BulletKind::Round, 0, {{200, 0, 0}}, 0, 1);
             if (slot != -1) {
                 auto& b = links[static_cast<std::uint32_t>(slot)];
                 b.position.x = enemy().position.x;
@@ -395,7 +395,7 @@ void Challenges::lilith() {
     const auto angle = first ? 0 : fp::bits(angle::pi);
     constexpr double rates[3]{0.2, 0.4, 0.3}, speeds[3]{3.5, 5.0, 8.0}, scales[3]{5.7, 5.6, 5.5};
     for (unsigned i = 0; i < 50; ++i) {
-        const auto slot = allocate(15, 0,
+        const auto slot = allocate(BulletKind::SolidOval, 0,
                                    group == 0   ? Color{{16, 32, 64}}
                                    : group == 1 ? Color{{32, 64, 16}}
                                                 : Color{{64, 16, 32}},

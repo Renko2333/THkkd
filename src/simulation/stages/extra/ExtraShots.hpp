@@ -68,7 +68,8 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             const auto red = random.integer_bits(100, battlePrecision, true);
             const auto blue = red + random.integer_bits(35, battlePrecision, true) + 120u;
             const auto green = red + random.integer_bits(90, battlePrecision, true) + 30u;
-            const auto slot = allocate_projectile(projectiles, {0, 0, {{red, green, blue}}, 0, 255, 0});
+            const auto slot =
+                allocate_projectile(projectiles, {BulletKind::Pellet, 0, {{red, green, blue}}, 0, 255, 0});
             if (slot == -1) continue;
             auto& spawned = projectiles.bullets[slot];
             const auto direction1 =
@@ -129,7 +130,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             b.values[0] = m.store(m.add(m.load(b.values[0]), m.constant(0.0001)));
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& other = projectiles.bullets[i];
-            if (!other.flying() || other.kind != 0) continue;
+            if (!other.flying() || other.kind != BulletKind::Pellet) continue;
             const auto x = m.store(m.sub(m.load(other.position.x), m.load(b.position.x)));
             const auto y = m.store(m.sub(m.load(other.position.y), m.load(b.position.y)));
             const auto s = m.store(m.add(m.mul(m.load(x), m.load(x)), m.mul(m.load(y), m.load(y))));
@@ -238,7 +239,7 @@ inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavi
         const auto y = b.position.y, x = b.position.x;
         const auto blue = b.counters[3], green = b.counters[2], red = b.counters[1];
         emit_projectiles(projectiles,
-                         {{12, 0, {{red, green, blue}}, 0, 255, 1},
+                         {{BulletKind::Petal, 0, {{red, green, blue}}, 0, 255, 1},
                           x,
                           y,
                           2,
@@ -344,7 +345,7 @@ inline void giftsAndAscension(BattleWorld& world, std::uint32_t index, Projectil
                     const auto blue = 255u - stage.integers[4], green = 255u - stage.integers[3],
                                red = 255u - stage.integers[2];
                     emit_projectiles(projectiles,
-                                     {{11, 1, {{red, green, blue}}, 2, 255, 0},
+                                     {{BulletKind::Oval, 1, {{red, green, blue}}, 2, 255, 0},
                                       fp::bits(192.0),
                                       fp::bits(224.0),
                                       1,
@@ -497,7 +498,8 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
         const auto ring = [&](std::uint64_t radius, bool red) {
             for (std::uint32_t j = 0; j < 6; ++j) {
                 const auto slot = allocate_projectile(
-                    projectiles, {10, 0, {{red ? 255u : 0u, red ? 0u : 255u, red ? 0u : 255u}}, 0, 255, 0});
+                    projectiles,
+                    {BulletKind::Rice, 0, {{red ? 255u : 0u, red ? 0u : 255u, red ? 0u : 255u}}, 0, 255, 0});
                 if (slot == -1) continue;
                 auto& target = projectiles.bullets[slot];
                 target.behavior = ProjectileBehavior::AkashicOrbit;
@@ -566,7 +568,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
             const auto dx = m.store(m.sub(m.load(b.position.x), m.load(enemy().position.x))),
                        dy = m.store(m.sub(m.load(b.position.y), m.load(enemy().position.y)));
             const auto angle = m.store(trig::atan2(dy, dx));
-            const auto emit = [&](std::uint32_t kind, std::uint32_t red, std::uint32_t green, std::uint32_t blue,
+            const auto emit = [&](BulletKind kind, std::uint32_t red, std::uint32_t green, std::uint32_t blue,
                                   double speed, std::uint64_t direction) {
                 const auto y = b.position.y, x = b.position.x;
                 emit_projectiles(projectiles,
@@ -584,14 +586,14 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
             if (signedRemainder(b.age, 4) == 0) {
                 constexpr double speeds[]{2.4, 3.0, 3.6, 4.2, 4.8};
                 for (unsigned j = 0; j < 5; ++j)
-                    emit(11, j * 32, j * 32, 255, speeds[j], angle);
+                    emit(BulletKind::Oval, j * 32, j * 32, 255, speeds[j], angle);
             } else if (signedRemainder(b.age, 4) == 2) {
                 constexpr double speeds[]{3.4, 4.1, 4.8, 5.5, 6.2};
                 for (unsigned j = 0; j < 5; ++j)
-                    emit(11, j * 32, j * 32, 255, speeds[j], angle);
+                    emit(BulletKind::Oval, j * 32, j * 32, 255, speeds[j], angle);
             }
             if (!signedRemainder(b.age, 3))
-                emit(4, 0, 255, 0, 2.0, m.store(m.add(m.load(angle), m.constant(angle::pi))));
+                emit(BulletKind::Bead, 0, 255, 0, 2.0, m.store(m.add(m.load(angle), m.constant(angle::pi))));
             if (b.age == 200) {
                 b.values[2] = b.position.x;
                 b.values[3] = b.position.y;
@@ -638,7 +640,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
         if (b.color[0] == 255) {
             for (std::uint32_t j = 0; j < 3000; ++j) {
                 auto& other = projectiles.bullets[j];
-                if (!other.flying() || other.kind != 9) continue;
+                if (!other.flying() || other.kind != BulletKind::Pearl) continue;
                 const auto dx = m.store(m.sub(m.load(other.position.x), m.load(b.position.x))),
                            dy = m.store(m.sub(m.load(other.position.y), m.load(b.position.y)));
                 const auto distance = finite_square_root(
@@ -653,7 +655,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
         b.color[0] = b.color[0] - 4;
         if (signedWord(b.color[0]) > 3) return;
         for (unsigned j = 0; j < 5; ++j) {
-            const auto slot = allocate_projectile(projectiles, {11, 0, {{0, 255, 0}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Oval, 0, {{0, 255, 0}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& target = projectiles.bullets[slot];
             target.counters[0] = 0;
@@ -738,7 +740,7 @@ inline void physicsAndDance(BattleWorld& world, std::uint32_t index, ProjectileB
                 trig = trig::cosine(angle);
                 const auto x = m.store(m.add(m.mul(trig, m.constant(120.0)), m.load(zero.position.x)));
                 emit_projectiles(projectiles,
-                                 {{10, 2, {{255, alternate ? 0u : 255u, 0}}, 0, 255, 1},
+                                 {{BulletKind::Rice, 2, {{255, alternate ? 0u : 255u, 0}}, 0, 255, 1},
                                   x,
                                   y,
                                   alternate ? 7u : 8u,
@@ -892,13 +894,13 @@ inline void spaceTime(BattleActions& actions, std::uint32_t index, ProjectileBeh
         actions.output.drawCircle(x, y, 50, 0xeeeeee, 0);
         for (std::uint32_t i = 0; i < 3000; ++i) {
             auto& other = projectiles.bullets[i];
-            if (!other.flying() || other.kind != 1) continue;
+            if (!other.flying() || other.kind != BulletKind::Round) continue;
             const auto dx = m.store(m.sub(m.load(other.position.x), m.load(b.position.x)));
             const auto dy = m.store(m.sub(m.load(other.position.y), m.load(b.position.y)));
             const auto square = m.store(m.add(m.mul(m.load(dx), m.load(dx)), m.mul(m.load(dy), m.load(dy))));
             const auto distance = finite_square_root(square, m.precision);
             if (compare(distance, m.constant(50.0)) <= 0) {
-                other.kind = 4;
+                other.kind = BulletKind::Bead;
                 other.blend = 0;
             }
         }
@@ -927,7 +929,8 @@ inline void spaceTime(BattleActions& actions, std::uint32_t index, ProjectileBeh
         if (signedRemainder(b.age, 180) != 0) return;
         auto angle = m.store(m.mul(random.real_number(fp::bits(6283.0), battlePrecision), m.constant(0.001)));
         for (unsigned i = 0; i < 16; ++i) {
-            const auto slot = allocate_projectile(projectiles, {20, 3, {{0, 0, 0}}, 0, 255, 0});
+            const auto slot =
+                allocate_projectile(projectiles, {BulletKind::InsetPellet, 3, {{0, 0, 0}}, 0, 255, 0});
             if (slot != -1) {
                 auto& child = projectiles.bullets[static_cast<std::uint32_t>(slot)];
                 child.position.x = b.position.x;

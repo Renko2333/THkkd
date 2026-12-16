@@ -57,7 +57,7 @@ struct Boss final : BossScript {
                                  math.constant(0.5), battleBits));
         const std::uint32_t group = remainder > 7 ? 1u : (second ? 2u : 0u);
         for (std::uint32_t i = 0; signedWord(i) <= signedWord(stage.integers[2]); ++i) {
-            const auto slot = allocate_projectile(projectiles, {10, 0, {{0, 255, 10}}, 0, 255, 1});
+            const auto slot = allocate_projectile(projectiles, {BulletKind::Rice, 0, {{0, 255, 10}}, 0, 255, 1});
             if (slot == -1) continue;
             auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
             const auto offset = to_binary64(
@@ -157,7 +157,8 @@ struct Boss final : BossScript {
             for (unsigned i = 10; i < 20; ++i) {
                 auto& count = stage.integers[i];
                 if (count && signedWord(--count) % signedWord(stage.integers[7]) == 0) {
-                    const auto slot = allocate_projectile(projectiles, {9, 0, {{0, 128, 255}}, 2, 255, 1});
+                    const auto slot =
+                        allocate_projectile(projectiles, {BulletKind::Pearl, 0, {{0, 128, 255}}, 2, 255, 1});
                     if (slot == -1) continue;
                     auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
                     bullet.position.x = stage.reals[i];
@@ -184,7 +185,7 @@ struct Boss final : BossScript {
                 for (unsigned i = 0; i <= 12; ++i) {
                     stage.integers[0] = i * 6;
                     stage.integers[1] = i * 6 + 1;
-                    emit({{11, 1, {{0, 255, 0}}, 2, 255, 0},
+                    emit({{BulletKind::Oval, 1, {{0, 255, 0}}, 2, 255, 0},
                           x,
                           y,
                           1,
@@ -202,7 +203,7 @@ struct Boss final : BossScript {
                     stage.integers[0] = i * 5;
                     stage.integers[1] = i * 5 + 1;
                     stage.integers[3] = static_cast<std::uint32_t>(signedWord(i * stage.integers[2]) / 6);
-                    emit({{11, 1, {{187, 51, 0}}, 2, 255, 0},
+                    emit({{BulletKind::Oval, 1, {{187, 51, 0}}, 2, 255, 0},
                           x,
                           fp::bits(92.0),
                           1,
@@ -277,7 +278,7 @@ struct Boss final : BossScript {
                 }
                 if (signedFrame() >= first + 40 && signedFrame() < first + 171 && (left || right)) {
                     const auto slot =
-                        allocate_projectile(projectiles, {2, 1,
+                        allocate_projectile(projectiles, {BulletKind::Orb, 1,
                                                           left ? std::array<std::uint32_t, 3>{{0, 255, 0}}
                                                                : std::array<std::uint32_t, 3>{{255, 0, 0}},
                                                           2, 255, 0});
@@ -312,8 +313,10 @@ struct Boss final : BossScript {
                     const bool selected = stage.difficulty == 1 ? ((i % 2) == (stage.frame == 128 ? 0u : 1u))
                                                                 : (stage.frame == 128 ? i < 8 : i > 7);
                     if (!selected) continue;
-                    const auto first = allocate_projectile(projectiles, {2, 1, {{255, 0, 0}}, 2, 255, 0});
-                    const auto second = allocate_projectile(projectiles, {2, 1, {{0, 255, 0}}, 2, 255, 0});
+                    const auto first =
+                        allocate_projectile(projectiles, {BulletKind::Orb, 1, {{255, 0, 0}}, 2, 255, 0});
+                    const auto second =
+                        allocate_projectile(projectiles, {BulletKind::Orb, 1, {{0, 255, 0}}, 2, 255, 0});
                     ProjectileLinks links(projectiles);
                     auto& a = links[first];
                     auto& b = links[second];
@@ -343,7 +346,7 @@ struct Boss final : BossScript {
         } else {
             const auto orbit = [&](bool second) {
                 const auto slot =
-                    allocate_projectile(projectiles, {10, 2,
+                    allocate_projectile(projectiles, {BulletKind::Rice, 2,
                                                       second ? std::array<std::uint32_t, 3>{{200, 0, 0}}
                                                              : std::array<std::uint32_t, 3>{{0, 200, 0}},
                                                       0, 255, 1});
@@ -375,7 +378,7 @@ struct Boss final : BossScript {
                 if (signedFrame() % 300 == 100)
                     effect(EffectKind::Charge, enemy().position.x, enemy().position.y);
                 else if (signedFrame() % 300 == 140)
-                    emit({{2, 1, {{0, 255, 0}}, 2, 255, 1},
+                    emit({{BulletKind::Orb, 1, {{0, 255, 0}}, 2, 255, 1},
                           enemy().position.x,
                           enemy().position.y,
                           1,

@@ -47,11 +47,12 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             for (std::uint32_t i = 0;
                  signedWord(i) <= signedWord(stage.integers[behavior == ProjectileBehavior::LadleRing ? 0 : 1]);
                  ++i) {
-                const auto slot =
-                    allocate_projectile(projectiles, {behavior == ProjectileBehavior::LadleRing ? 1u : 0u, 0,
-                                                      b.counters[0] ? std::array<std::uint32_t, 3>{{255, 0, 0}}
-                                                                    : std::array<std::uint32_t, 3>{{0, 255, 0}},
-                                                      0, 255, 0});
+                const auto slot = allocate_projectile(
+                    projectiles,
+                    {behavior == ProjectileBehavior::LadleRing ? BulletKind::Round : BulletKind::Pellet, 0,
+                     b.counters[0] ? std::array<std::uint32_t, 3>{{255, 0, 0}}
+                                   : std::array<std::uint32_t, 3>{{0, 255, 0}},
+                     0, 255, 0});
                 if (slot == -1) continue;
                 auto& child = projectiles.bullets[slot];
                 child.behavior = behavior == ProjectileBehavior::LadleRing ? ProjectileBehavior::LadleFork
@@ -107,7 +108,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             if (age == 30) {
                 final_projectile_recolor(projectiles, index, 0, 255, 255);
                 b.blend = 2;
-                b.kind = 9;
+                b.kind = BulletKind::Pearl;
                 const auto angle = final_projectile_degrees(
                     to_binary64(random.real_number(fp::bits(359.0), battlePrecision)), bits);
                 const auto distance =
@@ -200,7 +201,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.values[0] = to_binary64(multiply(binary64(b.values[0]), c(0.97), bits));
     }
     if (!signedRemainder(b.age, stage.integers[2])) {
-        ProjectileEmission in{{12, 2, {{128, 128, 128}}, 0, 255, 1},
+        ProjectileEmission in{{BulletKind::Petal, 2, {{128, 128, 128}}, 0, 255, 1},
                               b.position.x,
                               b.position.y,
                               2,
@@ -230,7 +231,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     const PreciseMath m{battleBits};
     auto& b = projectiles.bullets[index];
     const auto r = [&](std::int64_t n) { return stage.reals[static_cast<std::size_t>(n)]; };
-    const auto emit = [&](std::uint32_t kind, std::int32_t group, std::array<std::uint32_t, 3> color,
+    const auto emit = [&](BulletKind kind, std::int32_t group, std::array<std::uint32_t, 3> color,
                           std::uint64_t speed, std::uint64_t angle, std::uint32_t absolute, std::uint32_t delayed) {
         emit_projectiles(projectiles,
                          {{kind, group, color, 0, 255, delayed},
@@ -253,7 +254,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                     m.add(m.mul(trig::sine(r(0)), m.constant(0.45)), m.constant(angle::halfPi)), m.constant(0.2)));
                 const auto angle = m.store(m.add(
                     m.mul(random.real_number(fp::bits(400.0), battlePrecision), m.constant(0.001)), m.load(base)));
-                emit(10, 0, {{0, 255, 255}}, r(2), angle, 1, 0);
+                emit(BulletKind::Rice, 0, {{0, 255, 255}}, r(2), angle, 1, 0);
                 b.phase = BulletPhase::Free;
             }
             return;
@@ -281,7 +282,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             const auto color = colors[random.integer_bits(11, battlePrecision, true)];
             const auto speed = m.store(m.add(
                 m.mul(random.real_number(fp::bits(300.0), battlePrecision), m.constant(0.001)), m.integer(1)));
-            emit(20, 3, color, speed, 0, 0, 1);
+            emit(BulletKind::InsetPellet, 3, color, speed, 0, 0, 1);
             b.phase = BulletPhase::Free;
         }
         return;

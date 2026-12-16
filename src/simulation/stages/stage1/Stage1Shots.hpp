@@ -69,7 +69,7 @@ inline void gamble(BattleWorld& world, Projectile& projectile, ProjectileBehavio
             }
         } else if (behavior == ProjectileBehavior::GambleRelease && age == 200 &&
                    ((stage.integers[0] == 0 && x < 192.) || (stage.integers[0] != 0 && x >= 192.))) {
-            projectile.kind = 2;
+            projectile.kind = BulletKind::Orb;
             projectile.age = 201;
             projectile.blend = 2;
             projectile.behavior = ProjectileBehavior::GambleSelector;
@@ -184,7 +184,8 @@ inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehav
         if (age() >= signedWord(p.counters[1])) {
             move(p.position.x, p.velocity.x);
             if (age() % signedWord(stage.integers[2]) == signedWord(p.counters[3])) {
-                const auto slot = allocate_projectile(projectiles, {0, 2, {{128, 32, 0}}, 0, 255, 1});
+                const auto slot =
+                    allocate_projectile(projectiles, {BulletKind::Pellet, 2, {{128, 32, 0}}, 0, 255, 1});
                 if (slot != -1) {
                     auto& child = projectiles.bullets[slot];
                     child.position.x =
@@ -274,7 +275,7 @@ inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehav
                 auto sin = trig::sine(p.angle);
                 p.velocity.y = to_binary64(behavior == ProjectileBehavior::TanukiAimed ? multiply(sin, n(2.5), bits)
                                                                                        : add(sin, sin, bits));
-                p.kind = 11;
+                p.kind = BulletKind::Oval;
                 p.values[1] = 0;
             }
             if (fp::real(p.values[1]) < 1.) move(p.values[1], c(0.01));

@@ -12,10 +12,10 @@ template <bool load> void shareLink(Projectile& shot, ProjectilePools& pool) {
         else
             b = static_cast<std::remove_reference_t<decltype(b)>>(a);
     };
-    const auto pair = [](auto& low, std::uint32_t& high, std::uint64_t& value) {
+    const auto pair = [](auto& low, auto& high, std::uint64_t& value) {
         if constexpr (load) {
             low = static_cast<std::remove_reference_t<decltype(low)>>(std::uint32_t(value));
-            high = std::uint32_t(value >> 32);
+            high = static_cast<std::remove_reference_t<decltype(high)>>(value >> 32);
         } else
             value = std::uint32_t(low) | (std::uint64_t(high) << 32);
     };

@@ -12,10 +12,10 @@ private:
     static constexpr extended::ExtendedMath arithmetic{battleBits};
     ProjectileLinks links{projectiles};
     extended::Number randomExtended(double range) { return randomReal(range); }
-    void begin(std::uint32_t kind, std::uint32_t track, double target_y) {
+    void begin(BossId kind, std::uint32_t track, double target_y) {
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(track);
-            boss = static_cast<std::uint32_t>(actions.spawnBoss(kind));
+            boss = actions.spawnBoss(kind);
             enemy().position = {fp::bits(192.0), fp::bits(-30.0)};
             enemy().approach({fp::bits(192.0), fp::bits(target_y)});
         } else if (stage.frame == 10)

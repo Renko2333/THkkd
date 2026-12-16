@@ -1,4 +1,5 @@
 #pragma once
+#include "presentation/hud/BossNames.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "presentation/hud/SpellTitles.hpp"
 #include "game/session/GameHost.hpp"
@@ -111,16 +112,17 @@ class BattleHud {
             const auto& boss = world.boss.actor;
             auto left = fp::real(panel.portraitX);
             auto top = 224.0;
-            switch (boss.kind) {
-            case 4: left -= 70; break;
-            case 5: left -= 100; break;
-            case 7:
+            switch (boss.id) {
+            case BossId::Kasumi: left -= 70; break;
+            case BossId::Megumi: left -= 100; break;
+            case BossId::Kanpukugu:
                 left -= 35;
                 top = 174;
                 break;
+            default: break;
             }
             queue.set_blend(1, pixel(fp::real(panel.portraitOpacity)));
-            StageSprites(queue, world.shake).draw(left, top, 1, 0, assets.bossPortraits[boss.kind][0]);
+            StageSprites(queue, world.shake).draw(left, top, 1, 0, assets.bossPortraits[unsigned(boss.id)][0]);
         }
         fadeNearPlayer();
         const auto name = spellTitles[phase.spell];
@@ -129,7 +131,7 @@ class BattleHud {
         const int baseline = pixel(static_cast<float>(y + 20));
         constexpr unsigned gold = 0xffdca0;
         right(pixel(static_cast<float>(x - 42)), baseline, "History", 12, gold);
-        const auto& stats = world.savedata.spellHistory[world.stage.loadout.index()][phase.spell-1];
+        const auto& stats = world.savedata.spellHistory[world.stage.loadout.index()][phase.spell - 1];
         char history[12];
         auto end = std::to_chars(history, history + sizeof history, std::min(999u, stats.captures)).ptr;
         *end++ = '/';
@@ -173,7 +175,7 @@ public:
                                        : 2;
         queue.draw_box(40, 23, 40u + width, 25, 0xfff0f0, 1);
         queue.draw_box(40, 25, 40u + width, 26, 0, 1);
-        const std::string_view name(world.boss.animation.name.data());
+        const auto name = bossName(world.boss.actor.id);
         text(41, 27, name, 12, 0);
         text(40, 26, name, 12, 0xffff20);
         for (int i = 1; i <= static_cast<int>(world.boss.attack.remainingSpells); ++i)

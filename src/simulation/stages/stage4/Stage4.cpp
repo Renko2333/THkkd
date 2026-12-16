@@ -200,7 +200,7 @@ struct Waves final : StageScript {
                 stage.integers[20] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 255, 64}});
                 stage.integers[21] = selectPilot<std::uint32_t>(stage.loadout.character, {{255, 64, 64}});
                 stage.integers[22] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 64, 255}});
-                boss = static_cast<std::uint32_t>(actions.spawnBoss(4));
+                boss = actions.spawnBoss(BossId::Kasumi);
                 enemy().position = {fp::bits(192.0), fp::bits(488.0)};
                 enemy().approach({fp::bits(192.0), fp::bits(80.0)}, {fp::bits(100.0), fp::bits(100.0)});
                 world.boss.actor.opacity = 0;
@@ -241,7 +241,7 @@ struct Waves final : StageScript {
                 enemy().approach({fp::bits(192.0), 0}, {fp::bits(100.0), fp::bits(100.0)});
                 world.boss.actor.opacity = 255;
             } else if (stage.frame == 160)
-                actions.retireBoss(2);
+                actions.retireBoss(BossExit::Retreat);
             else if (stage.frame == 220) {
                 stage.advancePart();
             }

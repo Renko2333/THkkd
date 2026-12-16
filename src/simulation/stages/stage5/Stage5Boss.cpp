@@ -112,7 +112,7 @@ struct Boss final : BossScript {
 
     void entrance() {
         if (stage.frame == 1) {
-            boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
+            boss = actions.spawnBoss(BossId::Megumi);
             enemy().behavior = EnemyBehavior::FollowVortex;
             enemy().position.x = bg.center.x;
             enemy().position.y = bg.center.y;
@@ -249,7 +249,7 @@ struct Boss final : BossScript {
         prepareBubble();
         if (stage.frame == 1) {
             move(192.0, 90.0, 210.0);
-            world.boss.clock.immunity = 2;
+            world.boss.clock.guard = BossGuard::IgnoreHits;
         } else if (stage.frame == 60) {
             auto radius = math.store(math.integer(pick({128, 128, 96, 96, 0, 0})));
             showBubble({fp::bits(192.0), fp::bits(284.0)}, radius, BubbleBehavior::Tracking, 0.5, 1.0, 1.0);
@@ -272,7 +272,7 @@ struct Boss final : BossScript {
             const auto y2 = math.store(math.sub(math.load(y), math.mul(sine, math.constant(-32.0))));
             enemy().motion().targetY = rankedBits({{fp::bits(100.0), fp::bits(44.0), y2, fp::bits(100.0), 0, 0}});
             enemy().motion().divisorX = fp::bits(210.0);
-            world.boss.clock.immunity = 2;
+            world.boss.clock.guard = BossGuard::IgnoreHits;
         }
 
         else if (stage.frame == 60) {
@@ -304,7 +304,7 @@ struct Boss final : BossScript {
         prepareBubble();
         if (stage.frame == 1) {
             move(192.0, 408.0, 210.0);
-            world.boss.clock.immunity = 2;
+            world.boss.clock.guard = BossGuard::IgnoreHits;
         } else if (stage.frame == 60) {
             for (std::uint32_t row = 0; row <= 3; ++row) {
                 const auto limit = 2u + (row % 2 != 0);
@@ -338,7 +338,7 @@ struct Boss final : BossScript {
     void kaguraBubbles() {
         prepareBubble();
         if (stage.frame == 0)
-            world.boss.clock.immunity = 2;
+            world.boss.clock.guard = BossGuard::IgnoreHits;
         else if (stage.frame == 60)
             move(192.0, 224.0, 280.0);
         else if (stage.frame == 180) {

@@ -171,7 +171,7 @@ struct Waves final : StageScript {
         switch (stage.phase<ExtraMidboss>()) {
         case ExtraMidboss::Entrance:
             if (stage.frame == 1) {
-                boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
+                boss = actions.spawnBoss(BossId::Mikoto);
                 enemy().position = {fp::bits(192.0), fp::bits(-30.0)};
                 enemy().approach({fp::bits(192.0), fp::bits(140.0)});
             } else if (stage.frame == 10)
@@ -318,7 +318,7 @@ struct Waves final : StageScript {
             break;
         case ExtraMidboss::Retreat:
             if (stage.frame == 32)
-                actions.retireBoss(1);
+                actions.retireBoss(BossExit::Explode);
             else if (stage.frame == 64) {
                 stage.advancePart();
             }

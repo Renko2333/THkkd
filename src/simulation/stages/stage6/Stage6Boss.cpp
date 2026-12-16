@@ -870,10 +870,10 @@ struct Boss final : BossScript {
             return;
         }
         if (world.player.bombTicks != 0) {
-            world.boss.clock.immunity = 1;
+            world.boss.clock.guard = BossGuard::ScoreOnly;
             world.boss.actor.showMarker = 0;
         } else {
-            world.boss.clock.immunity = 0;
+            world.boss.clock.guard = BossGuard::Off;
             world.boss.actor.showMarker = 1;
         }
         const auto create_enemy = [&](std::uint32_t color, std::uint32_t hp, EnemyBehavior behavior, double originX,
@@ -1026,7 +1026,7 @@ struct Boss final : BossScript {
         (void)world.random.real_number(0, battlePrecision);
         auto& circle = projectiles.bubbles[0];
         if (stage.frame == 0)
-            world.boss.clock.immunity = 2;
+            world.boss.clock.guard = BossGuard::IgnoreHits;
         else if (stage.frame == 60) {
             enemy().approachDamped({fp::bits(192.0), fp::bits(160.0)}, fp::bits(210.0));
         } else if (stage.frame == 160) {
@@ -1054,7 +1054,7 @@ struct Boss final : BossScript {
 
     void defeat() {
         if (stage.frame == 32)
-            actions.retireBoss(0);
+            actions.retireBoss(BossExit::Collect);
         else if (stage.frame == 196) {
             stage.advancePhase();
         }

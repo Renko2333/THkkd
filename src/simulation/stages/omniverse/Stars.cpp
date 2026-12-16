@@ -8,7 +8,7 @@ void Challenges::stars() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(12);
-            boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
+            boss = actions.spawnBoss(BossId::Mikoto);
             enemy().behavior = EnemyBehavior::Approach;
             enemy().position.x = fp::bits(192.0);
             const auto y = extended::byPilot(stage.loadout.character, {{0u - 30u, 0u - 30u, 478}});

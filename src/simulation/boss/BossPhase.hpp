@@ -8,7 +8,7 @@
 #include "simulation/enemy/EnemyDeath.hpp"
 
 namespace kaikeidou {
-inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerState& player, ItemPool& items,
+inline void advance_boss_phase(AttackEnd reason, EnemyPool& enemies, PlayerState& player, ItemPool& items,
                                EffectPool& effects, ProjectilePools& projectiles, StageState& stage,
                                BossAttack& context, Random& random, RandomPrecision precision,
                                BattleActions& actions) {
@@ -34,7 +34,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
             projectiles.clearBubbles();
         }
     };
-    if (mode == 0) {
+    if (reason == AttackEnd::Defeated) {
         if (context.casting()) {
             context.resultTicks = 160;
             if (!context.playerHit && !context.usedBomb) {
@@ -42,7 +42,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
                 player.score = player.score + context.bonus;
             } else
                 context.result = 0;
-            actions.output.recordSpell(mode == 1, context.result != 0);
+            actions.output.recordSpell(reason == AttackEnd::Timeout, context.result != 0);
         }
         if (!context.playerHit) drop();
         const auto y = enemies.enemies[context.enemyIndex].position.y;
@@ -50,7 +50,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
         const auto color = packedColor(255, 255, 255);
         allocate_effect(effects, projectiles.sounds, {2, color, x, y});
         clear();
-    } else if (mode == 1) {
+    } else if (reason == AttackEnd::Timeout) {
         if (context.casting()) {
             if (!enemies.enemies[context.enemyIndex].maxHp) {
                 context.resultTicks = 160;
@@ -64,7 +64,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
                 context.resultTicks = 160;
                 context.result = 0;
             }
-            actions.output.recordSpell(mode == 1, context.result != 0);
+            actions.output.recordSpell(reason == AttackEnd::Timeout, context.result != 0);
         }
         clear();
     }

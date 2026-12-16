@@ -29,7 +29,7 @@ protected:
     void moveToCenter(double y) { enemy().approach({fp::bits(192.0), fp::bits(y)}); }
     void defeat(unsigned dialogue) {
         if (stage.frame == 32)
-            actions.retireBoss(0);
+            actions.retireBoss(BossExit::Collect);
         else if (stage.frame == 196)
             actions.startDialogue(dialogue);
     }

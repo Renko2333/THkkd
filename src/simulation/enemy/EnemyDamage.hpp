@@ -16,8 +16,8 @@ inline void apply_enemy_damage(EnemyPool& enemies, PlayerState& player, SoundReq
     const auto kind = enemy.kind;
     const auto elapsed = context.duration - context.secondsRemaining;
     if (kind >= 10 && kind <= 99 &&
-        (signedWord(elapsed) <= signedWord(context.graceSeconds) || signedWord(context.immunity) >= 1)) {
-        if (context.immunity != 2) player.score = player.score + 10u;
+        (signedWord(elapsed) <= signedWord(context.graceSeconds) || context.guard != BossGuard::Off)) {
+        if (context.guard != BossGuard::IgnoreHits) player.score = player.score + 10u;
         return;
     }
     enemy.hp = enemy.hp - damage;

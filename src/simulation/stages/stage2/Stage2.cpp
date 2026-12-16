@@ -90,7 +90,7 @@ struct Waves final : StageScript {
         switch (stage.phase<Stage2Midboss>()) {
         case Stage2Midboss::Entrance:
             if (stage.frame == 1) {
-                boss = static_cast<std::uint32_t>(actions.spawnBoss(1));
+                boss = actions.spawnBoss(BossId::Naruko);
                 enemy().position.x = fp::bits(192.0);
                 enemy().position.y = fp::bits(-30.0);
                 enemy().behavior = EnemyBehavior::MagneticWhirlpool;
@@ -194,7 +194,7 @@ struct Waves final : StageScript {
                                  {fp::bits(45.0), fp::bits(35.0)});
                 enemy().age = 0;
             } else if (stage.frame == 114)
-                actions.retireBoss(2);
+                actions.retireBoss(BossExit::Retreat);
             else if (stage.frame == 128) {
                 stage.advancePart();
             }

@@ -119,7 +119,7 @@ struct Waves final : StageScript {
                     stage.enter(Stage6Midboss::Entrance);
                     return;
                 }
-                boss = static_cast<std::uint32_t>(actions.spawnBoss(4));
+                boss = actions.spawnBoss(BossId::Kasumi);
                 enemy().position = {fp::bits(192.0), fp::bits(-20.0)};
                 enemy().approach({fp::bits(192.0), fp::bits(150.0)});
                 world.boss.actor.opacity = 0;
@@ -195,14 +195,14 @@ struct Waves final : StageScript {
             break;
         case Stage6Midboss::Retreat:
             if (stage.frame == 32)
-                actions.retireBoss(1);
+                actions.retireBoss(BossExit::Explode);
             else if (stage.frame == 128) {
                 stage.enter(Stage6Midboss::Entrance);
             }
             break;
         case Stage6Midboss::Entrance:
             if (stage.frame == 1) {
-                boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
+                boss = actions.spawnBoss(BossId::Megumi);
                 enemy().position = {fp::bits(40.0), fp::bits(-20.0)};
                 enemy().approach({fp::bits(344.0), fp::bits(60.0)}, {fp::bits(40.0), fp::bits(40.0)});
             } else if (stage.frame == 40) {
@@ -240,7 +240,7 @@ struct Waves final : StageScript {
                 s.phase = BubblePhase::Forming;
                 s.values[0] = fp::bits(30.0);
                 costume(3);
-                world.boss.clock.immunity = 2;
+                world.boss.clock.guard = BossGuard::IgnoreHits;
             }
             if (binary_float::compare(math.add(math.load(s.targetRadius), math.constant(1.0)),
                                       math.load(s.radius)) > 0 &&
@@ -327,7 +327,7 @@ struct Waves final : StageScript {
             break;
         case Stage6Midboss::Defeat:
             if (stage.frame == 32)
-                actions.retireBoss(1);
+                actions.retireBoss(BossExit::Explode);
             else if (stage.frame == 64) {
                 stage.part = 3;
                 stage.enter(Stage6Attack::Dialogue);

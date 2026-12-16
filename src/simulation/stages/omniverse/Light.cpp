@@ -7,7 +7,7 @@ void Challenges::light() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(14);
-            boss = static_cast<std::uint32_t>(actions.spawnBoss(7));
+            boss = actions.spawnBoss(BossId::Kanpukugu);
             const auto x = extended::byPilot(stage.loadout.character, {{192, 999999, 192}});
             enemy().position.x = arithmetic.store(arithmetic.integer(x));
             const auto y = extended::byPilot(stage.loadout.character, {{0u - 30u, 0u - 999999u, 0u - 30u}});
@@ -106,7 +106,7 @@ void Challenges::lifeAndDeath() {
         effectAt(10, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
     else if (stage.integers[2] == 0) {
         effectAt(14, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
-        const auto slot = static_cast<std::uint32_t>(actions.spawnBoss(7));
+        const auto slot = actions.spawnBoss(BossId::Kanpukugu);
         auto& e = world.enemies.slot(slot);
         e.behavior = EnemyBehavior::LifeAndDeath;
         e.position.x = fp::bits(192.0);

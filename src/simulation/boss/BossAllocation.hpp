@@ -6,21 +6,21 @@
 #include "simulation/enemy/EnemyPool.hpp"
 
 namespace kaikeidou {
-inline std::int32_t allocate_boss(EnemyPool& pool, BossActor& allocation, BossAttack& phase, StageState& death,
-                                  BossClock& damage, std::uint32_t id) {
+inline std::uint32_t allocate_boss(EnemyPool& pool, BossActor& allocation, BossAttack& phase, StageState& death,
+                                   BossClock& damage, BossId id) {
     for (std::size_t index = 0; index < pool.enemies.size(); ++index) {
         auto& enemy = pool.enemies[index];
         if (enemy.active != 0) continue;
         enemy.active = 1;
-        enemy.kind = id + 10u;
+        enemy.kind = unsigned(id) + 10u;
         enemy.age = 0;
         allocation.active = 1;
         phase.enemyIndex = static_cast<std::uint32_t>(index);
         allocation.showMarker = 1;
         allocation.opacity = 255;
         phase.kind = AttackKind::Inactive;
-        damage.immunity = 0;
-        allocation.kind = id;
+        damage.guard = BossGuard::Off;
+        allocation.id = id;
         enemy.id = 1000;
         enemy.contactDisabled = 1;
         enemy.animation = 0;
@@ -37,8 +37,8 @@ inline std::int32_t allocate_boss(EnemyPool& pool, BossActor& allocation, BossAt
         case 7: phase.remainingSpells = 0; break;
         default: break;
         }
-        return static_cast<std::int32_t>(index);
+        return static_cast<std::uint32_t>(index);
     }
-    return -1;
+    return UINT32_MAX;
 }
 }

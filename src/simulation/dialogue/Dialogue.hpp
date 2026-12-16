@@ -128,8 +128,8 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         }
         if (number == 3) f.line = 2;
     }
-    const auto spawn = [&](unsigned kind, EnemyBehavior behavior) -> Enemy& {
-        const auto slot = static_cast<std::uint32_t>(actions.spawnBoss(kind));
+    const auto spawn = [&](BossId kind, EnemyBehavior behavior) -> Enemy& {
+        const auto slot = actions.spawnBoss(kind);
         auto& e = enemies.slot(slot);
         const auto pose = entrance(line.event);
         e.behavior = behavior;
@@ -138,33 +138,33 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         return e;
     };
     if (line.event == Event::Stage1) {
-        spawn(0, EnemyBehavior::Approach);
+        spawn(BossId::Konoha, EnemyBehavior::Approach);
     } else if (line.event == Event::Stage2) {
-        spawn(1, EnemyBehavior::SecondBossEntrance).parameters.counters[0] = 0;
+        spawn(BossId::Naruko, EnemyBehavior::SecondBossEntrance).parameters.counters[0] = 0;
     } else if (line.event == Event::Stage4) {
-        auto& e = spawn(4, EnemyBehavior::FourthBossEntrance);
+        auto& e = spawn(BossId::Kasumi, EnemyBehavior::FourthBossEntrance);
         e.motion().easeBy({bits(160.0), bits(40.0)});
         allocation.opacity = 0;
     } else if (line.event == Event::Stage6) {
-        spawn(6, EnemyBehavior::Approach);
+        spawn(BossId::Mikoto, EnemyBehavior::Approach);
     } else if (line.event == Event::Title && !line.music) {
         state.titleTicks = 400;
         state.titleOpacity = 0;
     }
     if (line.event == Event::Extra) {
-        spawn(7, EnemyBehavior::Approach);
+        spawn(BossId::Kanpukugu, EnemyBehavior::Approach);
     } else if (line.event == Event::ExtraTrio) {
-        const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
+        const auto left = actions.spawnBoss(BossId::Kanpukugu);
         auto& a = enemies.slot(left);
         initialize_boss_pose(a, fp::bits(232.0), fp::bits(-30.0), fp::bits(272.0), fp::bits(50.0));
         a.parameters.counters[0] = (character + 1) % 3;
         parameters.integers[3] = left;
-        const auto right = static_cast<std::uint32_t>(actions.spawnBoss(7));
+        const auto right = actions.spawnBoss(BossId::Kanpukugu);
         auto& b = enemies.slot(right);
         initialize_boss_pose(b, fp::bits(152.0), fp::bits(-30.0), fp::bits(112.0), fp::bits(50.0));
         b.parameters.counters[0] = (character + 2) % 3;
         parameters.integers[4] = right;
-        const auto center = static_cast<std::uint32_t>(actions.spawnBoss(7));
+        const auto center = actions.spawnBoss(BossId::Kanpukugu);
         auto& c = enemies.slot(center);
         const auto pose = entrance(line.event);
         initialize_boss_pose(c, bits(pose.x), bits(pose.y), bits(pose.targetX), bits(pose.targetY));

@@ -211,7 +211,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                 projectiles.sounds.raise(SoundCue::Switch);
                 if (!stage.integers[3]) {
                     actor.opacity = 0;
-                    clock.immunity = 1;
+                    clock.guard = BossGuard::ScoreOnly;
                 }
             }
             if (stage.integers[3] == 1) {
@@ -225,7 +225,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
                     }
                 }
                 actor.opacity = safe ? 0 : 255;
-                clock.immunity = safe;
+                clock.guard = safe ? BossGuard::ScoreOnly : BossGuard::Off;
             }
             return;
         }
@@ -272,7 +272,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
         bool vulnerable = false;
         if (signedWord(enemy.age) >= 240) vulnerable = real(magnitudeBits(stage.reals[0])) <= real(fp::bits(4.0));
         actor.opacity = vulnerable ? 255 : 0;
-        clock.immunity = vulnerable ? 0 : 1;
+        clock.guard = vulnerable ? BossGuard::Off : BossGuard::ScoreOnly;
         return;
     }
     const auto cosine = trig::cosine(stage.reals[0]);
@@ -324,7 +324,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
     const auto absolute = magnitudeBits(diff);
     const bool vulnerable = real(absolute) <= real(fp::bits(0.5235987755983));
     actor.opacity = vulnerable ? 255 : 0;
-    clock.immunity = vulnerable ? 0 : 1;
+    clock.guard = vulnerable ? BossGuard::Off : BossGuard::ScoreOnly;
 }
 
 inline void earlyBoss(BattleWorld& world, Enemy& enemy) {

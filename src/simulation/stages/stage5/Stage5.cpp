@@ -146,7 +146,7 @@ void midboss(BattleActions& actions) {
     switch (stage.phase<Stage5Midboss>()) {
     case Stage5Midboss::Entrance:
         if (stage.frame == 1) {
-            boss = static_cast<std::uint32_t>(actions.spawnBoss(5));
+            boss = actions.spawnBoss(BossId::Megumi);
             enemy().behavior = EnemyBehavior::FollowVortex;
             enemy().position.x = bg.center.x;
             enemy().position.y = bg.center.y;
@@ -200,7 +200,7 @@ void midboss(BattleActions& actions) {
         if (stage.frame == 1)
             world.boss.animation.entryState = 3;
         else if (stage.frame == 160)
-            actions.retireBoss(2);
+            actions.retireBoss(BossExit::Retreat);
         else if (stage.frame == 220) {
             stage.advancePart();
         }

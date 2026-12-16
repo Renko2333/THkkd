@@ -47,8 +47,9 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
         c[1] > 1000 || c[2] < 1000 || c[2] > 2000 || c[3] < 2000 || c[3] > 3000 ||
         boss.enemyIndex >= w.enemies.enemies.size() || boss.spell > spells::MoreLight.number || boss.result > 1 ||
         (boss.remainingSpells != UINT32_MAX && boss.remainingSpells > 10) || w.boss.animation.entryState > 4 ||
-        ((w.boss.actor.active || w.boss.animation.portraitVisible) && w.boss.actor.kind >= 8) ||
-        w.music.banner.track > 17 || w.boss.animation.name.back())
+        ((w.boss.actor.active || w.boss.animation.portraitVisible || boss.active()) &&
+         w.boss.actor.id >= BossId::Count) ||
+        w.music.banner.track > 17 || w.boss.clock.guard > BossGuard::IgnoreHits)
         return false;
     if (spec.mode != GameMode::Training && point.stage < 7 && (life.part || life.subphase)) return false;
     if (point.stage == 7 && (life.part != spec.challenge || boss.spell < spells::TanukiSlumber.number))

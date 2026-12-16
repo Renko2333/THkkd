@@ -48,7 +48,7 @@ inline void update_boss_timer(BossAttack& phase, BossClock& damage, BossAnimatio
     if (old_tick == 59) {
         damage.frameInSecond = 0;
         const auto old_seconds = damage.secondsRemaining--;
-        if (old_seconds == 0) actions.advancePhase(1);
+        if (old_seconds == 0) actions.endAttack(AttackEnd::Timeout);
     }
 }
 }

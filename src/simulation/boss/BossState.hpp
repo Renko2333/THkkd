@@ -1,9 +1,9 @@
 #pragma once
-#include <array>
+#include "simulation/boss/BossId.hpp"
 #include <cstdint>
 namespace kaikeidou {
 struct BossActor {
-    std::uint32_t kind = UINT32_MAX;
+    BossId id = BossId::None;
     std::uint32_t active = 0, showMarker = 0, opacity = 0;
 };
 
@@ -21,7 +21,8 @@ struct BossAttack {
 };
 
 struct BossClock {
-    std::uint32_t immunity = 0, secondsRemaining = 0, duration = 0, graceSeconds = 0;
+    BossGuard guard = BossGuard::Off;
+    std::uint32_t secondsRemaining = 0, duration = 0, graceSeconds = 0;
     std::uint32_t frameInSecond = 0;
 };
 
@@ -37,7 +38,6 @@ struct SpellRing {
 
 struct BossAnimation {
     std::uint32_t portraitVisible = 0;
-    std::array<char, 32> name{};
     SpellPanel panel;
     std::uint32_t entryState = 0, entryTimer = 0;
     BossEntrance entrance;

@@ -9,7 +9,7 @@ void Challenges::finish() {
         if (stage.frame == 1) {
             if (world.boss.attack.result == 0) stage.subphase = static_cast<std::uint32_t>(ChallengePhase::Retreat);
             world.boss.actor.opacity = 255;
-            world.boss.clock.immunity = 0;
+            world.boss.clock.guard = BossGuard::Off;
             if (enemy().kind - 10u == 7 && stage.loadout.character == 1) {
                 world.enemies.slot(stage.integers[0]).behavior = EnemyBehavior::Idle;
                 world.enemies.slot(stage.integers[0]).contactDisabled = 1;
@@ -28,7 +28,7 @@ void Challenges::finish() {
                     effectAt(1, {{0, 0, 0}}, x, y);
                 }
             }
-            actions.retireBoss(0);
+            actions.retireBoss(BossExit::Collect);
         } else if (stage.frame == 256)
             world.ending.fade = 1;
         else if (stage.frame == 511) {
@@ -88,7 +88,7 @@ void Challenges::finish() {
         enemy().motion().divisorY = arithmetic.store(
             arithmetic.add(arithmetic.mul(value, arithmetic.constant(0.1)), arithmetic.constant(30.0)));
     } else if (stage.frame == 140)
-        actions.retireBoss(2);
+        actions.retireBoss(BossExit::Retreat);
     else if (stage.frame == 170) {
         stage.status = BattleStatus::ChallengeCleared;
     }
@@ -96,7 +96,7 @@ void Challenges::finish() {
 
 void Challenges::tanukiSlumber() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
-        begin(0, 2, 150.0);
+        begin(BossId::Konoha, 2, 150.0);
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack || stage.frame != 0) return;
@@ -109,7 +109,7 @@ void Challenges::tanukiSlumber() {
 
 void Challenges::motherAndDaughter() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
-        begin(1, 4, 50.0);
+        begin(BossId::Naruko, 4, 50.0);
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack) return;
@@ -201,7 +201,7 @@ void Challenges::motherAndDaughter() {
 
 void Challenges::flood() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
-        begin(2, 5, 100.0);
+        begin(BossId::Miyo, 5, 100.0);
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack || stage.frame != 0) return;
@@ -214,7 +214,7 @@ void Challenges::flood() {
 
 void Challenges::creation() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
-        begin(3, 6, 50.0);
+        begin(BossId::Tubame, 6, 50.0);
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack) return;
@@ -311,7 +311,7 @@ void Challenges::creation() {
 
 void Challenges::samsara() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
-        begin(4, 8, 80.0);
+        begin(BossId::Kasumi, 8, 80.0);
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack) return;
@@ -323,7 +323,7 @@ void Challenges::samsara() {
         stage.integers[3] = 120;
         stage.integers[4] = 1;
         world.boss.actor.opacity = 0;
-        world.boss.clock.immunity = 1;
+        world.boss.clock.guard = BossGuard::ScoreOnly;
         return;
     }
     if (stage.frame == 60) {
@@ -355,10 +355,10 @@ void Challenges::samsara() {
             stage.integers[1] -= 2;
             stage.integers[3] -= 2;
             world.boss.actor.opacity = 0;
-            world.boss.clock.immunity = 1;
+            world.boss.clock.guard = BossGuard::ScoreOnly;
         } else if (stage.integers[0] == 3) {
             world.boss.actor.opacity = 255;
-            world.boss.clock.immunity = 0;
+            world.boss.clock.guard = BossGuard::Off;
         }
     }
     --stage.integers[2];

@@ -13,7 +13,6 @@
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/player/PlayerOptions.hpp"
 #include "simulation/boss/BossPhaseMath.hpp"
-#include <cstring>
 
 namespace kaikeidou {
 inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, BossAttack& phase, StageState& stage,
@@ -33,7 +32,7 @@ inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, Boss
     damage.frameInSecond = 0;
     damage.duration = seconds;
     damage.graceSeconds = 2;
-    damage.immunity = 0;
+    damage.guard = BossGuard::Off;
     if (!spell.number)
         phase.kind = AttackKind::Nonspell;
     else {
@@ -55,13 +54,6 @@ inline void configure_boss_phase(EnemyPool& enemies, BossActor& allocation, Boss
                               ? 0u
                               : boss_spell_bonus_decrement(phase.bonus, damage.duration, precision);
     }
-    const auto kind = enemy.kind;
-    constexpr const char* names[]{"Susanomori Konoha", "Uzushima Naruko", "Amazu Miyo",   "Minazuki Tubame",
-                                  "Sindou Kasumi",     "Yaobi Megumi",    "Yaobi Mikoto", "Kanpukugu xxxx"};
-    if (kind >= 10 && kind <= 17) {
-        const auto name = names[kind - 10];
-        std::memcpy(presentation.name.data(), name, std::strlen(name) + 1);
-    }
 }
 inline void begin_boss_effect(BossAnimation& presentation) {
     presentation.entryState = 1;
@@ -72,19 +64,18 @@ inline void begin_boss_effect(BossAnimation& presentation) {
     presentation.entrance.size = 0;
     presentation.entryTimer = 0;
 }
-inline void retire_boss(std::uint32_t mode, EnemyPool& enemies, ItemPool& items, EffectPool& effects,
-                        EffectShake& shake, SoundRequests& sounds, BossActor& allocation, const BossAttack& phase,
+inline void retire_boss(BossExit mode, EnemyPool& enemies, ItemPool& items, EffectPool& effects, EffectShake& shake,
+                        SoundRequests& sounds, BossActor& allocation, const BossAttack& phase,
                         BossAnimation& presentation) {
     const auto index = phase.enemyIndex;
-    if (mode == 0) {
+    if (mode == BossExit::Collect) {
         for (auto& item : items.items)
             if (item.active != 0 && item.homing == 0) item.homing = 1;
-    } else if (mode != 1 && mode != 2)
-        return;
+    }
     allocation.active = 0;
     enemies.enemies[index].active = 0;
     presentation.entryState = 0;
-    if (mode == 2) return;
+    if (mode == BossExit::Retreat) return;
     set_effect_screen_shake(shake, 10, 8);
     const auto kind = enemies.enemies[index].kind;
     if (kind < 10 || kind > 17) return;

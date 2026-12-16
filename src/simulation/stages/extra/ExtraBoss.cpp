@@ -43,7 +43,7 @@ void ExtraBoss::physicsBubble() {
     if (stage.frame == 1) {
         enemy().approach({fp::bits(who == 2 ? 40.0 : 192.0), fp::bits(who == 1 ? 80.0 : 60.0)},
                          {fp::bits(30.0), fp::bits(30.0)});
-        world.boss.clock.immunity = 2;
+        world.boss.clock.guard = BossGuard::IgnoreHits;
     } else if (stage.frame == 60) {
         if (who == 2) stage.reals[1] = 0;
         s.active = 1;
@@ -93,7 +93,7 @@ void ExtraBoss::danceBubbles() {
     const auto who = stage.loadout.character;
     if (stage.frame == 1) {
         target(who == 0 ? 76.0 : 224.0, 30.0);
-        world.boss.clock.immunity = 2;
+        world.boss.clock.guard = BossGuard::IgnoreHits;
     } else if (who == 0 && stage.frame == 60) {
         auto& s = projectiles.bubbles[1];
         s.active = 1;
@@ -352,7 +352,7 @@ void ExtraBoss::time() {
 
 void ExtraBoss::defeat() {
     if (stage.frame == 32)
-        actions.retireBoss(0);
+        actions.retireBoss(BossExit::Collect);
     else if (stage.frame == 128)
         actions.startDialogue(14);
     for (unsigned key = 0; key < 5; ++key)

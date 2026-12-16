@@ -11,7 +11,7 @@ private:
     ProjectileLinks links{projectiles};
     void applyBombImmunity() {
         const bool active = world.player.bombTicks != 0;
-        world.boss.clock.immunity = active;
+        world.boss.clock.guard = active ? BossGuard::ScoreOnly : BossGuard::Off;
         world.boss.actor.showMarker = !active;
     }
     void costume(std::uint32_t kind) {

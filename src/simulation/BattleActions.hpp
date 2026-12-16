@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/boss/BossId.hpp"
 #include "simulation/background/Video.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include <cstdint>
@@ -37,11 +38,11 @@ struct BattleActions {
     BattleEvents& output;
     void damage(U slot, U amount);
     void defeatEnemy(U slot);
-    void advancePhase(U mode);
-    std::int32_t spawnBoss(U kind);
+    void endAttack(AttackEnd reason);
+    U spawnBoss(BossId id);
     void beginAttack(U seconds, U hp, SpellCard spell = {});
     void beginBossEffect();
-    void retireBoss(U mode);
+    void retireBoss(BossExit mode);
     void startDialogue(U mode);
     void awardStageClear();
     void dropItems();

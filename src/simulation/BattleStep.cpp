@@ -45,13 +45,13 @@ void BattleActions::defeatEnemy(U slot) {
                         world.player, world.stage, world.boss.attack, world.random, battlePrecision, *this);
 }
 
-void BattleActions::advancePhase(U mode) {
-    advance_boss_phase(mode, world.enemies, world.player, world.items, world.effects, world.projectiles,
+void BattleActions::endAttack(AttackEnd reason) {
+    advance_boss_phase(reason, world.enemies, world.player, world.items, world.effects, world.projectiles,
                        world.stage, world.boss.attack, world.random, battlePrecision, *this);
 }
 
-std::int32_t BattleActions::spawnBoss(U kind) {
-    return allocate_boss(world.enemies, world.boss.actor, world.boss.attack, world.stage, world.boss.clock, kind);
+std::uint32_t BattleActions::spawnBoss(BossId id) {
+    return allocate_boss(world.enemies, world.boss.actor, world.boss.attack, world.stage, world.boss.clock, id);
 }
 
 void BattleActions::beginAttack(U seconds, U hp, SpellCard spell) {
@@ -63,7 +63,7 @@ void BattleActions::beginBossEffect() {
     begin_boss_effect(world.boss.animation);
 }
 
-void BattleActions::retireBoss(U mode) {
+void BattleActions::retireBoss(BossExit mode) {
     retire_boss(mode, world.enemies, world.items, world.effects, world.shake, world.projectiles.sounds,
                 world.boss.actor, world.boss.attack, world.boss.animation);
 }

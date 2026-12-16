@@ -6,12 +6,12 @@ using namespace extended;
 void Challenges::origin() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
         if (stage.loadout.character != 0 && stage.loadout.character != 1) {
-            begin(5, 10, 54.0);
+            begin(BossId::Megumi, 10, 54.0);
             return;
         }
         const bool marisa = stage.loadout.character == 1;
         if (stage.frame == 1) {
-            begin(5, 10, marisa ? 120.0 : 224.0);
+            begin(BossId::Megumi, 10, marisa ? 120.0 : 224.0);
         } else if (stage.frame == 60) {
             auto& b = projectiles.bubbles[0];
             b.active = 1;

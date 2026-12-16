@@ -74,18 +74,17 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
 
 template <class IO, class State> void boss(IO& io, State& w) {
     auto& boss = w.boss.actor;
-    io(boss.active, boss.kind, boss.showMarker, boss.opacity);
+    io(boss.active, boss.id, boss.showMarker, boss.opacity);
     auto& phase = w.boss.attack;
     io(phase.kind, phase.enemyIndex, phase.playerHit, phase.usedBomb, phase.remainingSpells, phase.spell,
        phase.result, phase.resultTicks, phase.bonus, phase.ringPhase);
     auto& timer = w.boss.clock;
-    io(timer.immunity, timer.secondsRemaining, timer.duration, timer.graceSeconds);
+    io(timer.guard, timer.secondsRemaining, timer.duration, timer.graceSeconds);
     auto& visual = w.boss.animation;
-    io(timer.frameInSecond, visual.portraitVisible, visual.name, visual.panel.textX, visual.panel.textY,
-       visual.panel.portraitX, visual.panel.portraitOpacity, visual.entryState, visual.entryTimer,
-       visual.entrance.size, visual.entrance.angle, visual.entrance.pulse, visual.entrance.speed,
-       visual.entrance.damping, visual.ring.x, visual.ring.y, visual.ring.scale, visual.ring.decay,
-       phase.bonusLoss);
+    io(timer.frameInSecond, visual.portraitVisible, visual.panel.textX, visual.panel.textY, visual.panel.portraitX,
+       visual.panel.portraitOpacity, visual.entryState, visual.entryTimer, visual.entrance.size,
+       visual.entrance.angle, visual.entrance.pulse, visual.entrance.speed, visual.entrance.damping, visual.ring.x,
+       visual.ring.y, visual.ring.scale, visual.ring.decay, phase.bonusLoss);
     auto& fallback = w.enemies.overflow;
     io(fallback.active, fallback.kind, fallback.behavior, fallback.age);
 }

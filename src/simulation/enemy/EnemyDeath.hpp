@@ -215,7 +215,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
                 enemies.enemies[stage.integers[field]].contactDisabled = 1;
             for (unsigned field = 2; field <= 4; ++field)
                 enemies.enemies[stage.integers[field]].animation = 0;
-            actions.advancePhase(0);
+            actions.endAttack(AttackEnd::Defeated);
         } else {
             const auto slot = allocate_projectile(projectiles, {18, 1, {{0, 0, 0}}, 0, 255, 0, 41});
             if (slot != -1) {
@@ -294,6 +294,6 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
         effect(1, 0, 0, 0);
         enemy.active = 0;
     } else if (attack.active() && enemy.maxHp)
-        actions.advancePhase(0);
+        actions.endAttack(AttackEnd::Defeated);
 }
 }

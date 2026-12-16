@@ -34,7 +34,7 @@ struct Boss final : BossScript {
 
     void entrance() {
         if (stage.frame == 1) {
-            boss = static_cast<std::uint32_t>(actions.spawnBoss(3));
+            boss = actions.spawnBoss(BossId::Tubame);
             enemy().behavior = EnemyBehavior::SwallowEntrance;
             enemy().position.x = fp::bits(414.0);
             enemy().position.y = fp::bits(90.0);

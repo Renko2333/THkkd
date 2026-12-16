@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/OptionsPool.hpp"
 #include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"

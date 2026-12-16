@@ -5,7 +5,6 @@
 #include "simulation/projectile/PatternTools.hpp"
 #include "simulation/effects/ColoredEffect.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 
 namespace kaikeidou::stages {

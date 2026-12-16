@@ -49,5 +49,8 @@ struct BattleActions {
     void effect(U kind, U ink, std::uint64_t x, std::uint64_t y);
     void resetOptions(U first, U last);
     void resetSpeed(std::uint64_t scale);
+
+private:
+    void dropEnemyItems(U slot);
 };
 }

@@ -4,7 +4,6 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/effects/ColoredEffect.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/player/PlayerShotHit.hpp"
 #include "simulation/math/BinaryFloat32.hpp"
 #include "simulation/projectile/BubbleContact.hpp"

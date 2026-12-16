@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/math/BinaryFloat.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/dialogue/State.hpp"
 #include "simulation/dialogue/Script.hpp"

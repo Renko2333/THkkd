@@ -1,5 +1,7 @@
 #pragma once
+#include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/math/FloatBits.hpp"
+#include "simulation/math/FiniteDivide.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"

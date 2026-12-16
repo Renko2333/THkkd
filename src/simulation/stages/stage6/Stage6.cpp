@@ -3,7 +3,6 @@
 #include "simulation/stages/stage6/Stage6Boss.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 
 namespace kaikeidou::stages {

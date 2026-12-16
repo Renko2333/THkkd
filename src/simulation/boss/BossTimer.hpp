@@ -5,7 +5,6 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 #include "simulation/player/PlayerOptions.hpp"
 namespace kaikeidou {

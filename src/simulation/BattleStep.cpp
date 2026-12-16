@@ -16,11 +16,6 @@
 #include "simulation/player/PlayerShotUpdate.hpp"
 #include "simulation/player/PlayerShotFire.hpp"
 #include "simulation/player/PlayerShotHit.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
-#include "simulation/enemy/EnemyDeath.hpp"
-#include "simulation/boss/BossAllocation.hpp"
-#include "simulation/boss/BossPhase.hpp"
-#include "simulation/boss/BossPresentation.hpp"
 #include "simulation/boss/BossTimer.hpp"
 #include "simulation/boss/BossSprite.hpp"
 #include "simulation/boss/BossVisualUpdate.hpp"
@@ -35,39 +30,6 @@
 #include "simulation/Systems.hpp"
 
 namespace kaikeidou {
-void BattleActions::damage(U slot, U amount) {
-    apply_enemy_damage(world.enemies, world.player, world.projectiles.sounds, world.boss.clock, slot, amount,
-                       *this);
-}
-
-void BattleActions::defeatEnemy(U slot) {
-    resolve_enemy_death(world.enemies, slot, world.items, world.effects, world.shake, world.projectiles,
-                        world.player, world.stage, world.boss.attack, world.random, battlePrecision, *this);
-}
-
-void BattleActions::endAttack(AttackEnd reason) {
-    advance_boss_phase(reason, world.enemies, world.player, world.items, world.effects, world.projectiles,
-                       world.stage, world.boss.attack, world.random, battlePrecision, *this);
-}
-
-std::uint32_t BattleActions::spawnBoss(BossId id) {
-    return allocate_boss(world.enemies, world.boss.actor, world.boss.attack, world.stage, world.boss.clock, id);
-}
-
-void BattleActions::beginAttack(U seconds, U hp, SpellCard spell) {
-    configure_boss_phase(world.enemies, world.boss.actor, world.boss.attack, world.stage, world.boss.clock,
-                         world.boss.animation, *this, battlePrecision, seconds, hp, spell);
-}
-
-void BattleActions::beginBossEffect() {
-    begin_boss_effect(world.boss.animation);
-}
-
-void BattleActions::retireBoss(BossExit mode) {
-    retire_boss(mode, world.enemies, world.items, world.effects, world.shake, world.projectiles.sounds,
-                world.boss.actor, world.boss.attack, world.boss.animation);
-}
-
 void BattleActions::startDialogue(U mode) {
     initialize_dialogue(world.dialogue, mode);
 }

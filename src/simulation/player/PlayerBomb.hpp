@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
@@ -9,7 +10,6 @@
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/player/PlayerBombPool.hpp"
 #include "simulation/BattleInput.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 #include "simulation/player/PlayerOptions.hpp"

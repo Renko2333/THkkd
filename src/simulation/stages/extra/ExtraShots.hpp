@@ -5,7 +5,6 @@
 #include "simulation/Rules.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
 #include "simulation/effects/Sound.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"

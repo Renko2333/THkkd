@@ -4,7 +4,6 @@
 #include "simulation/Color.hpp"
 #include "simulation/Rules.hpp"
 #include "simulation/effects/Sound.hpp"
-#include "simulation/enemy/EnemyDamage.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/CircleCollision.hpp"
 #include "simulation/math/Integer.hpp"

@@ -39,6 +39,8 @@ struct Enemy {
     std::uint64_t bossPreviousX = 0, previousX = 0;
     EnemyParameters parameters;
 
+    bool isBoss() const { return kind >= 10 && kind < 100; }
+
     EnemyMotion motion() {
         auto& values = parameters.values;
         return {values[0], values[1], values[2], values[3]};

@@ -33,29 +33,25 @@ void clearAttackProjectiles(const StageState& stage, ProjectilePools& projectile
 std::uint32_t BattleActions::spawnBoss(BossId id) {
     auto& actor = world.boss.actor;
     auto& phase = world.boss.attack;
-    auto& pool = world.enemies.enemies;
-    for (std::size_t index = 0; index < pool.size(); ++index) {
-        auto& enemy = pool[index];
-        if (enemy.active != 0) continue;
-        enemy.active = 1;
-        enemy.kind = unsigned(id) + 10u;
-        enemy.age = 0;
-        actor.active = 1;
-        phase.enemyIndex = static_cast<std::uint32_t>(index);
-        actor.showMarker = 1;
-        actor.opacity = 255;
-        phase.kind = AttackKind::Inactive;
-        world.boss.clock.guard = BossGuard::Off;
-        actor.id = id;
-        enemy.id = 1000;
-        enemy.contactDisabled = 1;
-        enemy.animation = 0;
-        enemy.animationTicks = 0;
-        enemy.animationFrame = 0;
-        phase.remainingSpells = spellCount(world.stage);
-        return phase.enemyIndex;
-    }
-    return UINT32_MAX;
+    const auto index = world.enemies.claim();
+    if (index == UINT32_MAX) return index;
+    auto& enemy = world.enemies.enemies[index];
+    enemy.kind = bossKind(id);
+    enemy.age = 0;
+    actor.active = 1;
+    phase.enemyIndex = index;
+    actor.showMarker = 1;
+    actor.opacity = 255;
+    phase.kind = AttackKind::Inactive;
+    world.boss.clock.guard = BossGuard::Off;
+    actor.id = id;
+    enemy.id = 1000;
+    enemy.contactDisabled = 1;
+    enemy.animation = 0;
+    enemy.animationTicks = 0;
+    enemy.animationFrame = 0;
+    phase.remainingSpells = spellCount(world.stage);
+    return index;
 }
 
 void BattleActions::beginAttack(U seconds, U hp, SpellCard spell) {
@@ -121,8 +117,8 @@ void BattleActions::retireBoss(BossExit mode) {
     world.boss.animation.entryState = 0;
     if (mode == BossExit::Retreat) return;
     set_effect_screen_shake(world.shake, 10, 8);
-    const auto kind = enemy.kind;
-    if (kind < 10 || kind > 17) return;
+    const auto id = enemy.bossId();
+    if (id >= BossId::Count) return;
     constexpr std::array<std::array<std::uint32_t, 3>, unsigned(BossId::Count)> colors{{{{0, 221, 0}},
                                                                                         {{255, 128, 0}},
                                                                                         {{0, 255, 255}},
@@ -133,7 +129,7 @@ void BattleActions::retireBoss(BossExit mode) {
                                                                                         {{0, 0, 0}}}};
     const auto y = fp::stored(enemy.position.y);
     const auto x = fp::stored(enemy.position.x);
-    const auto& rgb = colors[kind - 10];
+    const auto& rgb = colors[unsigned(id)];
     const auto color = packedColor(rgb[0], rgb[1], rgb[2]);
     effect(EffectKind::BossBurst, color, x, y);
 }

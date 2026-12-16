@@ -49,12 +49,12 @@ inline void drawEnemies(const GameState& world, RenderQueue& queue, MotionTracke
         }
         const auto [dx, dy] =
             MotionTracker::step_coord(previous, fp::real(enemy.position.x), fp::real(enemy.position.y),
-                                      enemy.id, enemy.kind, continuous);
+                                      enemy.id, unsigned(enemy.kind), continuous);
         queue.set_motion(dx, dy);
-        if (enemy.kind >= 100 || enemy.kind < 10)
-            drawEnemy(sprites, world.assets, enemy, enemy.kind >= 100 ? enemy.kind - 100 : enemy.kind);
+        if (!enemy.isBoss())
+            drawEnemy(sprites, world.assets, enemy);
         else
-            drawBoss(sprites, world, enemy, enemy.kind - 10);
+            drawBoss(sprites, world, enemy);
     }
     queue.clear_motion();
 }

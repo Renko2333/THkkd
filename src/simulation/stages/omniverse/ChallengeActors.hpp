@@ -274,42 +274,42 @@ inline void ChallengeActors::enemyDefyingFatePair() {
     if (lt(math.load(b.position.y), math.constant(10.0)) || gt(math.load(b.position.y), math.constant(438.0)))
         b.velocity.y = math.store(math.mul(math.load(b.velocity.y), math.constant(-1.0)));
     switch (stage.frame) {
-    case 500: b.kind = 103; break;
-    case 1000: b.kind = 102; break;
-    case 1500: b.kind = 104; break;
-    case 2000: b.kind = 100; break;
-    case 2500: b.kind = 105; break;
+    case 500: b.kind = EnemyKind::SummonedCyan; break;
+    case 1000: b.kind = EnemyKind::SummonedGreen; break;
+    case 1500: b.kind = EnemyKind::SummonedOrange; break;
+    case 2000: b.kind = EnemyKind::SummonedRed; break;
+    case 2500: b.kind = EnemyKind::SummonedLarge; break;
     default: break;
     }
     BulletKind kind;
     std::uint32_t limit, blend = 0;
     std::array<std::uint32_t, 3> color{};
     switch (b.kind) {
-    case 103:
+    case EnemyKind::SummonedCyan:
         if (signedRemainder(b.age, 110) > 12 || signedRemainder(b.age, 3) != 0) return;
         kind = BulletKind::Bead;
         limit = 120;
         color = {{0, 255, 255}};
         break;
-    case 102:
+    case EnemyKind::SummonedGreen:
         if (signedRemainder(b.age, 130) > 24 || signedRemainder(b.age, 3) != 0) return;
         kind = BulletKind::Bead;
         limit = 120;
         color = {{0, 255, 0}};
         break;
-    case 104:
+    case EnemyKind::SummonedOrange:
         if (signedRemainder(b.age, 80) != 0) return;
         kind = BulletKind::Pellet;
         limit = 180;
         color = {{255, 255, 0}};
         break;
-    case 100:
+    case EnemyKind::SummonedRed:
         if (signedRemainder(b.age, 120) != 0 && signedRemainder(b.age, 120) != 6) return;
         kind = BulletKind::Round;
         limit = 180;
         color = {{255, 0, 0}};
         break;
-    case 105:
+    case EnemyKind::SummonedLarge:
         if (signedRemainder(b.age, 150) != 0) return;
         kind = BulletKind::Orb;
         limit = 16;

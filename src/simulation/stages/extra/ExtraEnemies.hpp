@@ -50,7 +50,7 @@ inline void opening(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
                 const auto dx = m.store(m.sub(m.load(player.position.x), q(enemy.position.x))),
                            dy = m.store(m.sub(m.load(player.position.y), q(enemy.position.y)));
                 const auto target = m.store(trig::atan2(dy, dx));
-                const bool large = enemy.kind == 4;
+                const bool large = enemy.kind == EnemyKind::Orange;
                 stage.integers[0] = 20;
                 stage.integers[1] = large ? 60u : 40u;
                 for (unsigned i = 0; i < (large ? 32u : 24u); ++i) {
@@ -78,7 +78,7 @@ inline void opening(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
             return;
         }
         if (signedRemainder(enemy.age, 4) == 0 && value(enemy.parameters.values[0]) < c(440.0)) {
-            const bool red = enemy.kind == 4;
+            const bool red = enemy.kind == EnemyKind::Orange;
             const auto green =
                 truncateAt53(m.mul(m.div(q(enemy.parameters.values[0]), m.constant(450.0)), m.constant(255.0)));
             const auto slot = allocate_projectile(
@@ -145,7 +145,7 @@ inline void opening(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
             value(enemy.position.x) < c(384.0) && value(enemy.position.y) > 0. &&
             value(enemy.position.y) < c(448.0)) {
             stage.integers[0] = 0;
-            const bool type2 = enemy.kind == 2;
+            const bool type2 = enemy.kind == EnemyKind::Green;
             for (unsigned j = 0; j < 3; ++j) {
                 stage.integers[1] = j * 10u + 1;
                 emit(BulletKind::Tile, 0,

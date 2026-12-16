@@ -37,20 +37,17 @@ void dampedApproach(Enemy& enemy) {
 void animateEnemy(Enemy& enemy) {
 
     enemy.age = enemy.age + 1u;
-    const auto kind_bits = enemy.kind;
-    const auto kind = kind_bits >> 31 ? static_cast<std::int64_t>(kind_bits) - 0x100000000ll
-                                      : static_cast<std::int64_t>(kind_bits);
-    if (kind >= 10 && kind <= 99) return;
+    if (enemy.isBoss()) return;
     const auto current = enemy.position.x, previous = enemy.previousX;
     const auto phase =
         binary_float::multiply(binary_float::integer(enemy.age), binary_float::binary64(fp::bits(.1)), battleBits);
     const auto animation = static_cast<std::int64_t>(std::floor(fp::real(binary_float::to_binary64(phase)))) % 2;
     if (!std::isnan(fp::real(current)) && !std::isnan(fp::real(previous)) &&
         fp::real(current) != fp::real(previous)) {
-        enemy.facing = fp::real(previous) <= fp::real(current) ? 2u : 1u;
+        enemy.facing = fp::real(previous) <= fp::real(current) ? EnemyFacing::Right : EnemyFacing::Left;
         enemy.sprite = static_cast<std::uint32_t>(animation) + 2u;
     } else {
-        enemy.facing = 0;
+        enemy.facing = EnemyFacing::Still;
         enemy.sprite = static_cast<std::uint32_t>(animation);
     }
     enemy.previousX = current;

@@ -12,7 +12,8 @@ struct EffectShake {
 };
 struct Effect {
     struct Summon {
-        std::uint32_t kind = 0, hp = 0;
+        EnemyKind kind = EnemyKind::Red;
+        std::uint32_t hp = 0;
         EnemyBehavior behavior = EnemyBehavior::Idle;
         void apply(Enemy& enemy) const {
             enemy.kind = kind;

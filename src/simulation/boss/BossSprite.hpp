@@ -15,10 +15,9 @@ inline unsigned bossDirection(const Enemy& e, unsigned precision) {
 inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned precision) {
     using namespace binary_float;
     for (auto& e : pool.enemies) {
-        if (e.active != 1 || signedWord(e.kind) < 10 || signedWord(e.kind) >= 100)
-            continue;
-        const auto kind = e.kind - 10u;
-        if (kind < 8) {
+        if (e.active != 1 || !e.isBoss()) continue;
+        const auto id = e.bossId();
+        if (id < BossId::Count) {
             const auto tick = [&](std::uint32_t limit) {
                 e.animationTicks = e.animationTicks + 1u;
                 return e.animationTicks == limit;
@@ -48,9 +47,9 @@ inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned prec
                     }
                 }
             };
-            if (kind == 2)
+            if (id == BossId::Miyo)
                 idle(10, true);
-            else if (kind == 5 && (e.animation == 3 || e.animation == 4 || e.animation == 5)) {
+            else if (id == BossId::Megumi && (e.animation == 3 || e.animation == 4 || e.animation == 5)) {
                 const auto pose = e.animation;
                 if (signedWord(e.animationFrame) < 3) {
                     if (tick(pose == 3 ? 8u : 10u)) {
@@ -63,9 +62,9 @@ inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned prec
                     e.animationTicks = 0;
                 }
             } else if (e.animation == 3) {
-                if (kind == 0)
+                if (id == BossId::Konoha)
                     saturating();
-                else if (kind == 6) {
+                else if (id == BossId::Mikoto) {
                     if (signedWord(e.animationFrame) < 2) {
                         if (tick(10)) {
                             advance();
@@ -80,10 +79,10 @@ inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned prec
                         e.animationFrame = 2;
                         e.animationTicks = 0;
                     }
-                } else if (tick(kind == 1 ? 8u : 10u)) {
+                } else if (tick(id == BossId::Naruko ? 8u : 10u)) {
                     advance();
                     if (e.animationFrame == 4) {
-                        if (kind != 1) e.animation = 0;
+                        if (id != BossId::Naruko) e.animation = 0;
                         e.animationFrame = 0;
                     }
                     e.animationTicks = 0;
@@ -103,7 +102,7 @@ inline void advanceBossAnimations(EnemyPool& pool, Random& random, unsigned prec
                         e.animationFrame = 0;
                     }
                     e.animation = 0;
-                    idle(kind == 1 || kind == 5 ? 8u : 10u, kind != 5);
+                    idle(id == BossId::Naruko || id == BossId::Megumi ? 8u : 10u, id != BossId::Megumi);
                 }
             }
         }

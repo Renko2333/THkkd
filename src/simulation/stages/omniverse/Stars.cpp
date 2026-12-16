@@ -34,15 +34,13 @@ void Challenges::stars() {
 
 void Challenges::defyingFate() {
     const auto clone = [&](std::uint32_t effect_index, std::uint64_t angle, std::uint64_t speed) {
-        const auto slot = allocate_enemy(world.enemies);
-        if (slot == -1) return;
-        auto& e = world.enemies.slot(static_cast<std::uint32_t>(slot));
-        auto& f = world.effects.slot(effect_index);
-        f.spawnEnemy(e);
+        auto* copy = world.enemies.spawn();
+        if (!copy) return;
+        world.effects.slot(effect_index).spawnEnemy(*copy);
         auto value = extended::cosine(angle);
-        e.velocity.x = arithmetic.store(arithmetic.mul(value, arithmetic.load(speed)));
+        copy->velocity.x = arithmetic.store(arithmetic.mul(value, arithmetic.load(speed)));
         value = extended::sine(angle);
-        e.velocity.y = arithmetic.store(arithmetic.mul(value, arithmetic.load(speed)));
+        copy->velocity.y = arithmetic.store(arithmetic.mul(value, arithmetic.load(speed)));
     };
     if (stage.frame == 0) {
         actions.beginAttack(60, 0, spells::DefyingFate);

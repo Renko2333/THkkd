@@ -4,13 +4,14 @@
 
 namespace kaikeidou {
 struct PlayerShotEnemyView {
-    std::uint32_t active = 0, kind = 0, id = 0;
+    std::uint32_t active = 0, id = 0;
+    EnemyKind kind = EnemyKind::Red;
     Position position;
 
     PlayerShotEnemyView(const EnemyPool& pool, std::uint32_t index, const PlayerState& player) {
         if (index == pool.enemies.size()) {
             active = unsigned(player.life);
-            kind = player.stateTicks;
+            kind = static_cast<EnemyKind>(player.stateTicks);
             id = player.continues;
             position.x = player.bombCaption.y;
             position.y = player.shotFallbackY;

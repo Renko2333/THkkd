@@ -86,7 +86,7 @@ inline void openingEarly(BattleWorld& world, Enemy& enemy) {
                                   q(enemy.parameters.values[0]), bits));
         put(enemy.position.y, add(multiply(trig::sine(enemy.parameters.values[2]), c(100.0), bits),
                                   q(enemy.parameters.values[1]), bits));
-        if (signedWord(enemy.kind) >= 3) {
+        if (signedWord(unsigned(enemy.kind)) >= unsigned(EnemyKind::Cyan)) {
             put(enemy.parameters.values[0],
                 add(q(enemy.parameters.values[0]), q(enemy.parameters.values[3]), bits));
             put(enemy.parameters.values[2], add(q(enemy.parameters.values[2]), c(0.034), bits));
@@ -102,16 +102,17 @@ inline void openingEarly(BattleWorld& world, Enemy& enemy) {
             const auto angle = fp::real(playerY) >= fp::real(enemy.position.y) ? fp::bits(1.3707963267949002)
                                                                                : fp::bits(-1.3707963267949002);
             const auto type = enemy.kind;
-            if (type <= 4) {
-                const auto speed = (type == 3 || type == 4)
+            if (type <= EnemyKind::Orange) {
+                const auto speed = (type == EnemyKind::Cyan || type == EnemyKind::Orange)
                                        ? pick({fp::bits(1.5), fp::bits(1.8), fp::bits(2.0), fp::bits(2.2), 0, 0})
                                        : pick({fp::bits(1.3), fp::bits(1.5), fp::bits(1.6), fp::bits(1.7), 0, 0});
                 const std::array<std::array<std::uint32_t, 3>, 5> colors{
                     {{{220, 0, 0}}, {{40, 40, 255}}, {{0, 180, 0}}, {{0, 240, 240}}, {{240, 150, 0}}}};
-                const auto kind = type == 3                                        ? BulletKind::Stud
-                                  : ((type == 1 || type == 4) && stage.difficulty) ? BulletKind::Round
-                                                                                   : BulletKind::Pellet;
-                fire(kind, colors[type], 1, 0, speed, angle);
+                const auto kind = type == EnemyKind::Cyan ? BulletKind::Stud
+                                  : ((type == EnemyKind::Blue || type == EnemyKind::Orange) && stage.difficulty)
+                                      ? BulletKind::Round
+                                      : BulletKind::Pellet;
+                fire(kind, colors[unsigned(type)], 1, 0, speed, angle);
             }
         }
         if (fp::real(enemy.parameters.values[0]) > 640.0) enemy.active = 0;
@@ -226,7 +227,7 @@ inline void openingLate(BattleWorld& world, Enemy& enemy) {
                                         r(enemy.position.x), bits));
                 w(enemy.parameters.values[0], multiply(r(enemy.parameters.values[0]), c(0.91), bits));
             }
-            if (enemy.kind == 5) {
+            if (enemy.kind == EnemyKind::Large) {
                 if (signedWord(stage.difficulty) >= 1 &&
                     signedRemainder(enemy.age, count({160, 90, 56, 40, 0, 0})) == 0) {
                     const auto speed = pick({fp::bits(1.4), fp::bits(2.1), fp::bits(2.5), fp::bits(2.9), 0, 0});

@@ -39,7 +39,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
             const auto& e = enemies.enemies[i];
             if (e.active != 1 || !player_bomb_enemy_visible(e)) continue;
             const auto x = fp::stored(e.position.x), y = fp::stored(e.position.y);
-            const auto radius = m.store(m.mul(m.integer(enemy_contact_radius(e.kind)), m.constant(.5)));
+            const auto radius = m.store(m.mul(m.integer(enemyContactRadius(e.kind)), m.constant(.5)));
             if (polygon_circle_overlap(vertices, x, y, radius, precision)) actions.damage(i, 24);
         }
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
@@ -131,7 +131,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
                                                    : m.mul(m.load(b.*radiusField), m.constant(factor));
             if (enemy_radius) {
                 radius = m.load(m.store(radius));
-                radius = m.add(m.mul(m.integer(enemy_contact_radius(e.kind)), m.constant(.5)), radius);
+                radius = m.add(m.mul(m.integer(enemyContactRadius(e.kind)), m.constant(.5)), radius);
             }
             if (m.lessEqual(m.load(d), radius)) actions.damage(i, type == ShotType::SanaeC ? b.strength : amount);
         }

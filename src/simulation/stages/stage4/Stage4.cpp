@@ -21,7 +21,8 @@ struct Waves final : StageScript {
         else if (stage.frame == 30 || stage.frame == 200) {
             const bool right = stage.frame == 200;
             for (std::uint32_t i = 0; i < 12; ++i)
-                if (auto* e = world.enemies.spawn(i % 3, 80, 1, EnemyBehavior::FourthStageFormation)) {
+                if (auto* e = world.enemies.spawn(static_cast<EnemyKind>(i % 3), 80, 1,
+                                                  EnemyBehavior::FourthStageFormation)) {
                     e->position.x = fp::bits(right ? 414.0 : -30.0);
                     e->position.y = fp::bits(right ? 150.0 : 80.0);
                     auto angle = math.mul(math.integer(i), math.constant(0.13));
@@ -43,7 +44,7 @@ struct Waves final : StageScript {
             actions.output.startTitle();
         else if (stage.frame == 550) {
             for (std::uint32_t i = 0; i < 3; ++i)
-                if (auto* e = world.enemies.spawn(5, 10000, 1, EnemyBehavior::OrbitGuard)) {
+                if (auto* e = world.enemies.spawn(EnemyKind::Large, 10000, 1, EnemyBehavior::OrbitGuard)) {
                     e->parameters.values[0] = fp::bits(192.0);
                     e->parameters.values[1] = fp::bits(-160.0);
                     e->parameters.values[2] = math.store(math.mul(math.integer(i), math.constant(2.0943951023932)));
@@ -68,7 +69,7 @@ struct Waves final : StageScript {
         } else if (static_cast<std::int32_t>(signedFrame()) >= 800 &&
                    static_cast<std::int32_t>(signedFrame()) <= 1100) {
             if (static_cast<std::int32_t>(signedFrame()) % 15 == 0) {
-                if (auto* e = world.enemies.spawn(0, 80, 2, EnemyBehavior::SineDescent)) {
+                if (auto* e = world.enemies.spawn(EnemyKind::Red, 80, 2, EnemyBehavior::SineDescent)) {
                     e->parameters.values[0] = fp::bits(-30.0);
                     e->parameters.values[1] = math.store(math.mul(math.integer(stage.frame), math.constant(0.3)));
                     e->parameters.values[2] = math.store(math.mul(math.integer(stage.frame), math.constant(0.1)));
@@ -88,7 +89,7 @@ struct Waves final : StageScript {
                    static_cast<std::int32_t>(signedFrame()) <= 1600) {
             if (static_cast<std::int32_t>(signedFrame()) % 35 == 0)
                 for (unsigned i = 0; i < 2; ++i)
-                    if (auto* e = world.enemies.spawn(1, 130, 2, EnemyBehavior::StraightDescent)) {
+                    if (auto* e = world.enemies.spawn(EnemyKind::Blue, 130, 2, EnemyBehavior::StraightDescent)) {
                         e->position.x = fp::bits(i ? 222.0 : 40.0);
                         e->position.y = fp::bits(-30.0);
                     }
@@ -100,7 +101,7 @@ struct Waves final : StageScript {
                    static_cast<std::int32_t>(signedFrame()) <= 2100) {
             if (static_cast<std::int32_t>(signedFrame()) % 35 == 0)
                 for (unsigned i = 0; i < 2; ++i)
-                    if (auto* e = world.enemies.spawn(1, 130, 2, EnemyBehavior::StraightDescent)) {
+                    if (auto* e = world.enemies.spawn(EnemyKind::Blue, 130, 2, EnemyBehavior::StraightDescent)) {
                         e->position.x = fp::bits(i ? 162.0 : 344.0);
                         e->position.y = fp::bits(-30.0);
                     }
@@ -108,7 +109,7 @@ struct Waves final : StageScript {
                    static_cast<std::int32_t>(signedFrame()) <= 2500) {
             if (static_cast<std::int32_t>(signedFrame()) % 30 == 0)
                 for (unsigned i = 0; i < 2; ++i)
-                    if (auto* e = world.enemies.spawn(2, 80, 2, EnemyBehavior::DiagonalVolley)) {
+                    if (auto* e = world.enemies.spawn(EnemyKind::Green, 80, 2, EnemyBehavior::DiagonalVolley)) {
                         e->position.x = fp::bits(i ? 414.0 : -30.0);
                         e->position.y = fp::bits(30.0);
                         e->parameters.values[0] = fp::bits(i ? -1.5 : 1.5);
@@ -128,7 +129,7 @@ struct Waves final : StageScript {
             if (r == 0 || r == 26 || r == 52)
                 if (auto* e = world.enemies.spawn()) {
                     const auto kind = static_cast<std::uint32_t>(r / 26);
-                    e->setup(kind, 99999999, 2, EnemyBehavior::SideGuard);
+                    e->setup(static_cast<EnemyKind>(kind), 99999999, 2, EnemyBehavior::SideGuard);
                     const auto rv = world.random.real_number(fp::bits(100.0), battlePrecision);
                     e->position.x = math.store(kind == 1 ? math.sub(math.constant(354.0), rv)
                                                          : math.add(rv, math.constant(kind == 0 ? 30.0 : 142.0)));
@@ -140,7 +141,7 @@ struct Waves final : StageScript {
                     e->parameters.values[4] = fp::bits(kind == 1 ? 255.0 : 32.0);
                 }
         } else if (stage.frame == 3700) {
-            if (auto* e = world.enemies.spawn(5, 9000, 1, EnemyBehavior::DownwardGuard)) {
+            if (auto* e = world.enemies.spawn(EnemyKind::Large, 9000, 1, EnemyBehavior::DownwardGuard)) {
                 e->position.x = fp::bits(192.0);
                 e->position.y = fp::bits(-30.0);
                 e->parameters.values[0] = 0;
@@ -154,7 +155,7 @@ struct Waves final : StageScript {
                 stage.frame = 5900;
             }
         } else if (stage.frame == 6000) {
-            if (auto* e = world.enemies.spawn(5, 9000, 1, EnemyBehavior::CenterGuard)) {
+            if (auto* e = world.enemies.spawn(EnemyKind::Large, 9000, 1, EnemyBehavior::CenterGuard)) {
                 e->position.x = fp::bits(-30.0);
                 e->position.y = fp::bits(50.0);
                 e->parameters.counters[0] = pick({{35, 25, 15, 10, 0, 0}});
@@ -260,7 +261,7 @@ struct Waves final : StageScript {
         const auto frame = signedWord(stage.frame);
         if (stage.frame == 50) {
             for (std::int32_t side = -1; side <= 1; side += 2)
-                if (auto* e = world.enemies.spawn(5, 8000, 1, EnemyBehavior::RotatingVolley)) {
+                if (auto* e = world.enemies.spawn(EnemyKind::Large, 8000, 1, EnemyBehavior::RotatingVolley)) {
                     e->position.x = math.store(math.integer(static_cast<std::uint32_t>(side * 185 + 192)));
                     e->position.y = fp::bits(-30.0);
                     e->parameters.values[0] = math.store(math.add(
@@ -272,7 +273,8 @@ struct Waves final : StageScript {
         } else if (stage.frame == 200 || stage.frame == 400) {
             const bool first = stage.frame == 200;
             for (std::uint32_t i = 0; i < 12; ++i)
-                if (auto* e = world.enemies.spawn(1, 160, first ? 1u : 2u, EnemyBehavior::BurstCycle)) {
+                if (auto* e =
+                        world.enemies.spawn(EnemyKind::Blue, 160, first ? 1u : 2u, EnemyBehavior::BurstCycle)) {
                     e->position.x = fp::bits(first ? -30.0 : 414.0);
                     e->position.y = first ? 0 : fp::bits(30.0);
                     const auto offset = math.mul(math.integer(i), math.constant(0.13));
@@ -291,7 +293,7 @@ struct Waves final : StageScript {
                 stage.reals[1] = fp::bits(192.0);
             }
             if (frame % 40 == 0) {
-                if (auto* e = world.enemies.spawn(0, 200, 2, EnemyBehavior::DivingWave)) {
+                if (auto* e = world.enemies.spawn(EnemyKind::Red, 200, 2, EnemyBehavior::DivingWave)) {
                     e->position.x = stage.reals[1];
                     e->position.y = fp::bits(-20.0);
                     e->parameters.values[0] = fp::bits(5.0);
@@ -305,7 +307,8 @@ struct Waves final : StageScript {
             stage.integers[3] = 60;
             stage.integers[4] = 90;
             for (std::int32_t side = -1; side <= 1; side += 2)
-                if (auto* e = world.enemies.spawn(side == -1 ? 3u : 4u, 6000, 3, EnemyBehavior::SidePair)) {
+                if (auto* e = world.enemies.spawn(side == -1 ? EnemyKind::Cyan : EnemyKind::Orange, 6000, 3,
+                                                  EnemyBehavior::SidePair)) {
                     e->position.x = fp::bits(192.0);
                     e->position.y = fp::bits(-30.0);
                     e->parameters.values[0] = fp::bits(-angle::halfPi);

@@ -49,7 +49,7 @@ class Attack final : public BossScript {
         auto* child = world.enemies.spawn();
         if (child) {
             auto& source = world.effects.slot(effect);
-            child->kind = source.summon.kind - 100u;
+            child->kind = static_cast<EnemyKind>(summonedColor(source.summon.kind));
             child->maxHp = source.summon.hp;
             child->hp = child->maxHp;
             child->behavior = source.summon.behavior;
@@ -285,13 +285,13 @@ void retaliate(BattleWorld& world, const Enemy& enemy) {
         {BulletKind::Bead, {255, 0, 0}, 0.02, 0},    {BulletKind::Bead, {0, 0, 255}, 0.07, 0},
         {BulletKind::Bead, {0, 255, 0}, 0.12, 0},    {BulletKind::Pellet, {0, 255, 255}, 0.05, 0},
         {BulletKind::Round, {255, 255, 0}, 0.05, 0}, {BulletKind::Orb, {255, 0, 255}, 0.75, 2}};
-    const auto& volley = volleys[enemy.kind];
+    const auto& volley = volleys[unsigned(enemy.kind)];
     const auto pattern = parameters(world.stage);
     ProjectileEmission emission;
     emission.allocation = {volley.kind, 0, volley.color, volley.blend, 255, 1};
     emission.x = enemy.position.x;
     emission.y = enemy.position.y;
-    emission.count = pattern.count(enemy.kind);
+    emission.count = pattern.count(unsigned(enemy.kind));
     emission.spacing = fp::bits(volley.spacing);
     emission.speed = pattern.speed;
     emit_projectiles(world.projectiles, emission, world.player, world.stage, world.random, battlePrecision);

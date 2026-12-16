@@ -433,16 +433,17 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
         if (value(enemy.position.y) < 20. || value(enemy.position.y) > 428.)
             put(enemy.velocity.y, m.mul(q(enemy.velocity.y), m.constant(-1.0)));
         if (enemy.age == 60)
-            enemy.kind = 103;
+            enemy.kind = EnemyKind::SummonedCyan;
         else if (enemy.age == 120)
-            enemy.kind = 102;
+            enemy.kind = EnemyKind::SummonedGreen;
         else if (enemy.age == 180)
-            enemy.kind = 104;
+            enemy.kind = EnemyKind::SummonedOrange;
         else if (enemy.age == 240)
-            enemy.kind = 100;
+            enemy.kind = EnemyKind::SummonedRed;
         else if (enemy.age == 300)
-            enemy.kind = 105;
-        if (enemy.kind == 105 && signedRemainder(enemy.age, enemy.parameters.counters[0]) == 0) {
+            enemy.kind = EnemyKind::SummonedLarge;
+        if (enemy.kind == EnemyKind::SummonedLarge &&
+            signedRemainder(enemy.age, enemy.parameters.counters[0]) == 0) {
             const auto speed = fp::bits(signedWord(stage.difficulty) <= 1 ? 2.5 : 2.7);
             const auto y = enemy.position.y, x = enemy.position.x;
             emit_projectiles(projectiles,

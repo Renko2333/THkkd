@@ -26,12 +26,6 @@ struct Boss final : BossScript {
         return spawnColoredEffect(world.effects, projectiles.sounds, color, hp, behavior, x, y);
     }
 
-    void spawnFromEffect(std::uint32_t index, std::uint32_t effect_index) {
-        auto& target = world.enemies.slot(index);
-        auto& source = world.effects.slot(effect_index);
-        source.spawnEnemy(target);
-    }
-
     void dialogue() {
         easeInPlace(world.background.camera().altitude, fp::bits(150.0), fp::bits(60.0), battleBits);
         if (stage.frame == 300) actions.startDialogue(12);
@@ -263,9 +257,10 @@ struct Boss final : BossScript {
                 const auto color = randomInteger(4u + (signedWord(stage.difficulty) > 2 ? 1u : 0u));
                 const auto effect_index = static_cast<std::uint32_t>(
                     coloredEffect(color, color == 5 ? 200u : 30u, EnemyBehavior::Birth, x, y));
-                const auto index = static_cast<std::uint32_t>(allocate_enemy(world.enemies));
-                if (index != 0xffffffffu) spawnFromEffect(index, effect_index);
-                const auto selected = world.enemies.slot(index).kind - 100u;
+                const auto index = world.enemies.spawnSlot();
+                auto& summoned = world.enemies.slot(index);
+                if (index != UINT32_MAX) world.effects.slot(effect_index).spawnEnemy(summoned);
+                const auto selected = summonedColor(summoned.kind);
                 if (selected <= 5) {
                     constexpr std::array<std::array<std::uint32_t, 3>, 6> colors{{{{255, 0, 0}},
                                                                                   {{0, 0, 255}},
@@ -275,8 +270,7 @@ struct Boss final : BossScript {
                                                                                   {{255, 0, 255}}}};
                     const auto spacing = math.divideByInteger(math.constant(angle::twoPi), stage.integers[1]);
                     const auto count = stage.integers[1];
-                    const auto origin_y = world.enemies.slot(index).position.y,
-                               origin_x = world.enemies.slot(index).position.x;
+                    const auto origin_y = summoned.position.y, origin_x = summoned.position.x;
                     emit({{BulletKind::SolidOval, 1, colors[selected], 0, 255, 0},
                           origin_x,
                           origin_y,
@@ -355,13 +349,14 @@ struct Boss final : BossScript {
                         const auto angle = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
                         const auto speed = math.store(
                             math.add(math.mul(randomReal(100.0), math.constant(0.01)), math.constant(1.2)));
-                        const auto index = static_cast<std::uint32_t>(allocate_enemy(world.enemies));
-                        if (index == 0xffffffffu) continue;
-                        auto& child = world.enemies.slot(index);
+                        auto* spawned = world.enemies.spawn();
+                        if (!spawned) continue;
+                        auto& child = *spawned;
                         if (high)
-                            spawnFromEffect(index, effect_index);
+                            world.effects.slot(effect_index).spawnEnemy(child);
                         else {
-                            child.kind = i == 0 ? 105u : static_cast<std::uint32_t>(signedRemainder(i, 5)) + 100u;
+                            child.kind = i == 0 ? EnemyKind::SummonedLarge
+                                                : summonedKind(static_cast<unsigned>(signedRemainder(i, 5)));
                             child.maxHp = i == 0 ? (1000u + (stage.difficulty != 0 ? 200u : 0u))
                                                  : (80u + (stage.difficulty != 0 ? 10u : 0u));
                             child.hp = child.maxHp;
@@ -501,9 +496,9 @@ struct Boss final : BossScript {
                                              double originY, unsigned phase_real, double amplitude, double center,
                                              double displacement, bool minus, double target_y, double divisor,
                                              std::uint32_t grid) {
-                    boss = static_cast<std::uint32_t>(allocate_enemy(world.enemies));
+                    boss = world.enemies.spawnSlot();
                     if (boss == 0xffffffffu) return;
-                    enemy().kind = randomInteger(4) + 100u;
+                    enemy().kind = summonedKind(randomInteger(4));
                     enemy().maxHp = hp;
                     enemy().hp = hp;
                     enemy().behavior = behavior;

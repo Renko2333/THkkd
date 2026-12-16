@@ -29,7 +29,7 @@ template <class Target>
 inline bool rectangle(const WeaponShot& shot, const Target& enemy, const std::array<std::uint32_t, 4>& extents,
                       unsigned precision) {
     const PreciseMath m{precision};
-    const auto radius = [&]() { return m.integer(enemy_contact_radius(enemy.kind)); };
+    const auto radius = [&]() { return m.integer(enemyContactRadius(enemy.kind)); };
     const auto left = m.store(m.sub(m.load(shot.position.x), m.integer(extents[0])));
     if (!m.lessEqual(m.load(left), m.add(radius(), m.load(enemy.position.x)))) return false;
     const auto right = m.store(m.add(m.integer(extents[1]), m.load(shot.position.x)));
@@ -54,7 +54,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
     const auto working = static_cast<unsigned>(precision);
     const PreciseMath m{working};
     const auto eligible = [](const auto& enemy) { return enemy.active == 1 && player_shot_target_in_view(enemy); };
-    const auto radius = [&](const Enemy& enemy) { return m.integer(enemy_contact_radius(enemy.kind)); };
+    const auto radius = [&](const Enemy& enemy) { return m.integer(enemyContactRadius(enemy.kind)); };
     for (auto& shot : pools.common)
         if (shot.active == 1) {
             for (std::uint32_t slot = 0; slot < 80; ++slot) {

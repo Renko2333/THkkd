@@ -32,10 +32,7 @@ inline void openingCurve(BattleWorld& world, Enemy& enemy) {
         const auto dy = math.integer(static_cast<std::uint32_t>(4 - age / 20));
         enemy.position.y = math.store(math.add(dy, binary_float::binary64(enemy.position.y)));
     } else if (age == 150) {
-        const auto kind_bits = enemy.kind;
-        const auto kind = kind_bits >> 31 ? static_cast<std::int64_t>(kind_bits) - 0x100000000ll
-                                          : static_cast<std::int64_t>(kind_bits);
-        if (stage.difficulty == 0 && kind > 1) return;
+        if (stage.difficulty == 0 && signedWord(unsigned(enemy.kind)) > unsigned(EnemyKind::Blue)) return;
         const std::array<std::uint32_t, 6> counts{{1, 1, 5, 7, 0, 0}};
         const std::array<double, 6> speeds{{1.1, 1.3, 1.6, 1.6, 0., 0.}};
         const auto difficulty = stage.difficulty < 6 ? stage.difficulty : 3;
@@ -143,7 +140,7 @@ inline void verticalSine(BattleWorld& world, Enemy& enemy) {
         const std::array<double, 6> speeds{{1.1, 1.3, 1.8, 2., 0., 0.}};
         const std::array<double, 6> low_spacings{{.8, .7, 0., 0., 0., 0.}};
         const std::array<double, 6> high_spacings{{0., 0., .2, .18, 0., 0.}};
-        const bool red = enemy.kind == 0;
+        const bool red = enemy.kind == EnemyKind::Red;
         ProjectileEmission emission;
         emission.allocation.kind = BulletKind::Stud;
         emission.allocation.group = 0;
@@ -267,7 +264,7 @@ inline void horizontalSine(BattleWorld& world, Enemy& enemy) {
         ProjectileEmission emission;
         emission.allocation.kind = BulletKind::Rice;
         emission.allocation.group = 0;
-        emission.allocation.color = enemy.kind == 0 ? std::array<std::uint32_t, 3>{{255, 34, 34}}
+        emission.allocation.color = enemy.kind == EnemyKind::Red ? std::array<std::uint32_t, 3>{{255, 34, 34}}
                                                     : std::array<std::uint32_t, 3>{{0, 255, 0}};
         emission.allocation.blend = 0;
         emission.allocation.opacity = 255;
@@ -788,7 +785,7 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
         for (std::uint32_t i = 0; i < 8; ++i) {
             stage.integers[0] = 0u - i * 2u;
             emit(BulletKind::Rice,
-                 enemy.kind == 1 ? std::array<std::uint32_t, 3>{{0, 0, 255}}
+                 enemy.kind == EnemyKind::Blue ? std::array<std::uint32_t, 3>{{0, 0, 255}}
                                  : std::array<std::uint32_t, 3>{{0, 255, 0}},
                  opacity(i), 1, 0., speed[difficulty], fp::bits(angle::halfPi), 1, LaunchPattern::CurvingShot, 0);
         }
@@ -804,7 +801,7 @@ inline void crossingWaves(BattleWorld& world, Enemy& enemy) {
                  speed[difficulty], 0, 0, LaunchPattern::CurvingShot, 0);
         }
     } else if (behavior == EnemyBehavior::DepartingFormation && age == 30 &&
-               ((stage.difficulty <= 2 && signedWord(enemy.kind) <= std::int64_t(stage.difficulty) + 1) ||
+               ((stage.difficulty <= 2 && signedWord(unsigned(enemy.kind)) <= std::int64_t(stage.difficulty) + 1) ||
                 stage.difficulty == 3)) {
         constexpr std::array<double, 6> speed{{1.5, 1.9, 3., 3.8, 0., 0.}};
         constexpr std::array<std::uint32_t, 6> counts{{4, 8, 18, 28, 0, 0}};

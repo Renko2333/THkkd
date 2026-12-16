@@ -10,7 +10,7 @@ inline std::int32_t spawnColoredEffect(EffectPool& effects, SoundRequests& sound
                                 packedColor(0, 128, 128), packedColor(128, 128, 0), packedColor(128, 0, 128)};
     const auto index = allocate_effect(effects, sounds, {EffectKind::Flash, colors[color], x, y});
     auto& effect = effects.slot(index);
-    effect.summon = {color + 100u, hp, behavior};
+    effect.summon = {summonedKind(color), hp, behavior};
     return index;
 }
 }

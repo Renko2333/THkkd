@@ -11,10 +11,10 @@
 #include "simulation/projectile/ProjectilePool.hpp"
 
 namespace kaikeidou {
-inline std::uint32_t enemy_contact_radius(std::uint32_t kind_bits) {
-    const auto kind = signedWord(kind_bits);
-    if (kind <= 4) return 16;
-    if (kind == 5) return 24;
+inline std::uint32_t enemyContactRadius(EnemyKind type) {
+    const auto kind = signedWord(unsigned(type));
+    if (kind <= unsigned(EnemyKind::Orange)) return 16;
+    if (type == EnemyKind::Large) return 24;
     if (kind <= 19) return 32;
     return 16;
 }
@@ -75,7 +75,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
     if (!player.vulnerable()) return;
     for (const auto& enemy : enemies.enemies) {
         if (enemy.active != 1 || enemy.contactDisabled != 0) continue;
-        const auto radius = binary_float::to_binary64(binary_float::integer(enemy_contact_radius(enemy.kind) - 8u));
+        const auto radius = binary_float::to_binary64(binary_float::integer(enemyContactRadius(enemy.kind) - 8u));
         if (overlap(enemy.position.x, enemy.position.y, radius)) {
             hit();
             return;

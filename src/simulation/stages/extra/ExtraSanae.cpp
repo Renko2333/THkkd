@@ -248,15 +248,12 @@ void ExtraBoss::coldEquations() {
         else if (stage.integers[2] == 0) {
             const auto source = spawnColoredEffect(world.effects, projectiles.sounds, 5, 99999999,
                                                    EnemyBehavior::ColdEquations, s.position.x, s.position.y);
-            const auto slot = allocate_enemy(world.enemies);
-            if (slot != -1) {
-                auto& b = world.enemies.enemies[static_cast<std::uint32_t>(slot)];
-                auto& a = world.effects.slot(source);
-                a.spawnEnemy(b);
-                b.parameters.counters[0] = 60;
-                b.parameters.counters[1] = b.parameters.counters[0];
-                b.parameters.values[0] = fp::bits(0.2855993321445273);
-                b.parameters.values[1] = fp::bits(0.392699081698725);
+            if (auto* child = world.enemies.spawn()) {
+                world.effects.slot(source).spawnEnemy(*child);
+                child->parameters.counters[0] = 60;
+                child->parameters.counters[1] = child->parameters.counters[0];
+                child->parameters.values[0] = fp::bits(0.2855993321445273);
+                child->parameters.values[1] = fp::bits(0.392699081698725);
             }
             enemy().parameters.values[0] =
                 fp::bits(compare(math.constant(192.0), math.load(s.position.x)) >= 0 ? 344.0 : 40.0);

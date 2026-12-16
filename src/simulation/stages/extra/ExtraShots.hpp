@@ -220,21 +220,15 @@ inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavi
         const auto dx = m.store(m.sub(m.load(player.position.x), m.load(b.position.x))),
                    dy = m.store(m.sub(m.load(player.position.y), m.load(b.position.y)));
         const auto angle = m.store(trig::atan2(dy, dx));
-        const auto slot = allocate_enemy(enemies);
-        if (slot != -1) {
-            auto& e = enemies.enemies[slot];
-            e.kind = b.counters[0];
-            e.maxHp = stage.bossHpMultiplier * 100u;
-            e.hp = e.maxHp;
-            e.drops = 1;
-            e.behavior = EnemyBehavior::ExtraTrajectory;
-            e.position.x = b.position.x;
-            e.position.y = b.position.y;
+        if (auto* child = enemies.spawn(static_cast<EnemyKind>(b.counters[0]), stage.bossHpMultiplier * 100u, 1,
+                                        EnemyBehavior::ExtraTrajectory)) {
+            child->position.x = b.position.x;
+            child->position.y = b.position.y;
             v = trig::cosine(angle);
-            e.parameters.values[0] = m.store(m.mul(v, m.constant(3.5)));
+            child->parameters.values[0] = m.store(m.mul(v, m.constant(3.5)));
             v = trig::sine(angle);
-            e.parameters.values[1] = m.store(m.mul(v, m.constant(3.5)));
-            e.parameters.values[2] = fp::bits(1.0);
+            child->parameters.values[1] = m.store(m.mul(v, m.constant(3.5)));
+            child->parameters.values[2] = fp::bits(1.0);
         }
         const auto y = b.position.y, x = b.position.x;
         const auto blue = b.counters[3], green = b.counters[2], red = b.counters[1];

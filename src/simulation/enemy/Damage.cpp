@@ -32,19 +32,18 @@ void BattleActions::damage(U slot, U amount) {
 
 void BattleActions::defeatEnemy(U index) {
     auto& enemy = world.enemies.enemies[index];
-    const auto kind = enemy.kind;
     auto& stage = world.stage;
     const auto& player = world.player;
-    if (signedWord(kind) >= 100) {
+    if (enemy.summoned()) {
         enemy.active = 0;
-        burst(*this, enemy.position, kind - 100u);
+        burst(*this, enemy.position, enemy.color());
         return;
     }
-    if (signedWord(kind) < 10) {
+    if (!enemy.isBoss()) {
         enemy.active = 0;
-        burst(*this, enemy.position, kind);
+        burst(*this, enemy.position, enemy.color());
         if (stage.marineBenefit() && enemy.drops) {
-            if (kind <= 5) stages::stage6::marineBenefit::retaliate(world, enemy);
+            if (enemy.kind <= EnemyKind::Large) stages::stage6::marineBenefit::retaliate(world, enemy);
             if (!player.bombTicks) dropEnemyItems(index);
         } else
             dropEnemyItems(index);

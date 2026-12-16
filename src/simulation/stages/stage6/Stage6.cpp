@@ -13,8 +13,8 @@ struct Waves final : StageScript {
         if (stage.frame == 1)
             actions.output.playMusic(11);
         else if (stage.frame == 30) {
-            if (auto* e =
-                    world.enemies.spawn(1, stage.bossHpMultiplier * 9000u, 16, EnemyBehavior::SixthStageGuard)) {
+            if (auto* e = world.enemies.spawn(EnemyKind::Blue, stage.bossHpMultiplier * 9000u, 16,
+                                              EnemyBehavior::SixthStageGuard)) {
                 e->position.x = fp::bits(112.0);
                 e->position.y = fp::bits(-20.0);
                 e->parameters.values[1] = fp::bits(0.02);
@@ -39,7 +39,7 @@ struct Waves final : StageScript {
             stage.integers[4] = 1;
         } else if (signedFrame() >= 2300 && signedFrame() <= 3500) {
             if (signedRemainder(stage.frame, 30) == 0) {
-                if (auto* e = world.enemies.spawn(1, 70, 1, EnemyBehavior::SixthStageCross)) {
+                if (auto* e = world.enemies.spawn(EnemyKind::Blue, 70, 1, EnemyBehavior::SixthStageCross)) {
                     e->position.x = math.store(math.integer(stage.integers[4] * 215u + 192u));
                     e->position.y = stage.reals[0];
                     e->parameters.values[0] =
@@ -56,7 +56,7 @@ struct Waves final : StageScript {
                    (signedFrame() >= 4300 && signedFrame() <= 4600)) {
             const bool second = signedFrame() >= 4300;
             if (signedRemainder(stage.frame, 4) == 0)
-                if (auto* e = world.enemies.spawn(1, 1, 2, EnemyBehavior::SixthStageDive)) {
+                if (auto* e = world.enemies.spawn(EnemyKind::Blue, 1, 2, EnemyBehavior::SixthStageDive)) {
                     e->position.x = math.store(math.div(
                         world.random.real_number(fp::bits(38400.0), battlePrecision), math.constant(100.0)));
                     e->position.y = fp::bits(-20.0);
@@ -74,7 +74,7 @@ struct Waves final : StageScript {
                 stage.reals[0] = selectRank<std::uint64_t>(
                     stage.difficulty, {{fp::bits(2.5), fp::bits(2.8), fp::bits(3.1), fp::bits(3.4), 0, 0}});
             if (signedRemainder(stage.frame, 2) == 0)
-                if (auto* e = world.enemies.spawn(second ? 0u : 1u, 30, 1,
+                if (auto* e = world.enemies.spawn(second ? EnemyKind::Red : EnemyKind::Blue, 30, 1,
                                                   second ? EnemyBehavior::CurveRight : EnemyBehavior::CurveLeft)) {
                     const auto random_x = world.random.real_number(fp::bits(2000.0), battlePrecision);
                     e->position.x = math.store(

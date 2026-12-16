@@ -292,9 +292,9 @@ void Challenges::moreLight() {
     }
     if (signedRemainder(stage.frame, 45) == 0) {
         const auto kind = randomInteger(signedFrame() <= 1800 ? 2u : 4u);
-        boss = static_cast<std::uint32_t>(allocate_enemy(world.enemies));
+        boss = world.enemies.spawnSlot();
         if (boss != 0xffffffffu) {
-            enemy().kind = kind + 100u;
+            enemy().kind = summonedKind(kind);
             enemy().maxHp = 120;
             enemy().hp = 120;
             enemy().drops = 0;

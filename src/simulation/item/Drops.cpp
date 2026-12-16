@@ -82,7 +82,7 @@ void BattleActions::dropEnemyItems(U index) {
     const auto& enemy = enemies.enemies[index];
     const auto kind = enemy.kind;
     const auto working = static_cast<unsigned>(precision);
-    if (signedWord(kind) >= 10) {
+    if (signedWord(unsigned(kind)) >= unsigned(EnemyKind::FirstBoss)) {
         auto x = enemy.position.x, y = enemy.position.y;
         if (stage.index == 6 && stage.part == 3 &&
             (stage.phase<ExtraAttack>() == ExtraAttack::Light ||
@@ -103,7 +103,7 @@ void BattleActions::dropEnemyItems(U index) {
         scatter(items, 20, ItemKind::Point, ItemReward::Normal, x, y, true, random, precision);
         scatter(items, 10, ItemKind::Power, ItemReward::Normal, x, y, true, random, precision);
     }
-    if (kind == 5) {
+    if (kind == EnemyKind::Large) {
         if (signedWord(enemy.drops) > 0)
             dropTrio(items, enemy.position.x, enemy.position.y,
                      stage.marineBenefit() ? ItemReward::Bubble : ItemReward::Normal, working);
@@ -111,13 +111,13 @@ void BattleActions::dropEnemyItems(U index) {
     }
     ItemKind itemKind;
     switch (kind) {
-    case 0:
+    case EnemyKind::Red:
         itemKind = stage.marineBenefit() || signedWord(player.power) < 400 ? ItemKind::Power : ItemKind::Hydrogen;
         break;
-    case 1: itemKind = ItemKind::Point; break;
-    case 2: itemKind = ItemKind::Hydrogen; break;
-    case 3: itemKind = ItemKind::LargeHydrogen; break;
-    case 4: itemKind = ItemKind::LargeOxygen; break;
+    case EnemyKind::Blue: itemKind = ItemKind::Point; break;
+    case EnemyKind::Green: itemKind = ItemKind::Hydrogen; break;
+    case EnemyKind::Cyan: itemKind = ItemKind::LargeHydrogen; break;
+    case EnemyKind::Orange: itemKind = ItemKind::LargeOxygen; break;
     default: return;
     }
     scatter(items, enemy.drops, itemKind, stage.marineBenefit() ? ItemReward::Bubble : ItemReward::Normal,

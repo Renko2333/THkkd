@@ -10,13 +10,13 @@ void Challenges::finish() {
             if (world.boss.attack.result == 0) stage.subphase = static_cast<std::uint32_t>(ChallengePhase::Retreat);
             world.boss.actor.opacity = 255;
             world.boss.clock.guard = BossGuard::Off;
-            if (enemy().kind - 10u == 7 && stage.loadout.character == 1) {
+            if (enemy().kind == bossKind(BossId::Kanpukugu) && stage.loadout.character == 1) {
                 world.enemies.slot(stage.integers[0]).behavior = EnemyBehavior::Idle;
                 world.enemies.slot(stage.integers[0]).contactDisabled = 1;
                 world.enemies.slot(stage.integers[0]).animation = 0;
             }
         } else if (stage.frame == 32) {
-            if (enemy().kind - 10u == 7) {
+            if (enemy().kind == bossKind(BossId::Kanpukugu)) {
                 if (stage.loadout.character == 0)
                     effectAt(EffectKind::BossBurst, {{0, 0, 0}}, fp::bits(192.0), fp::bits(80.0));
                 else if (stage.loadout.character == 1 && world.enemies.slot(stage.integers[0]).active == 1) {

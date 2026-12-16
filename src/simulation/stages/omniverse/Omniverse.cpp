@@ -18,14 +18,14 @@ void Challenges::finish() {
         } else if (stage.frame == 32) {
             if (enemy().kind - 10u == 7) {
                 if (stage.loadout.character == 0)
-                    effectAt(1, {{0, 0, 0}}, fp::bits(192.0), fp::bits(80.0));
+                    effectAt(EffectKind::BossBurst, {{0, 0, 0}}, fp::bits(192.0), fp::bits(80.0));
                 else if (stage.loadout.character == 1 && world.enemies.slot(stage.integers[0]).active == 1) {
                     world.enemies.slot(stage.integers[0]).hp = 0;
                     world.enemies.slot(stage.integers[0]).drops = 0;
                     world.enemies.slot(stage.integers[0]).active = 0;
                     const auto y = world.enemies.slot(stage.integers[0]).position.y,
                                x = world.enemies.slot(stage.integers[0]).position.x;
-                    effectAt(1, {{0, 0, 0}}, x, y);
+                    effectAt(EffectKind::BossBurst, {{0, 0, 0}}, x, y);
                 }
             }
             actions.retireBoss(BossExit::Collect);
@@ -119,7 +119,7 @@ void Challenges::motherAndDaughter() {
         return;
     }
     if (stage.frame == 60) {
-        effect(12, {{255, 255, 255}});
+        effect(EffectKind::BossCharge, {{255, 255, 255}});
         stage.reals[0] = fp::bits(0.5);
         stage.reals[1] = fp::bits(0.016);
         stage.reals[2] = fp::bits(0.03);
@@ -224,15 +224,15 @@ void Challenges::creation() {
         return;
     }
     if (stage.frame == 60) {
-        effect(12, {{0, 255, 0}});
+        effect(EffectKind::BossCharge, {{0, 255, 0}});
         return;
     }
     if (stage.frame == 80) {
-        effect(12, {{0, 0, 255}});
+        effect(EffectKind::BossCharge, {{0, 0, 255}});
         return;
     }
     if (stage.frame == 100) {
-        effect(12, {{255, 0, 0}});
+        effect(EffectKind::BossCharge, {{255, 0, 0}});
         return;
     }
     if (stage.frame == 140) {
@@ -281,7 +281,7 @@ void Challenges::creation() {
     }
     if (signedFrame() < 500) return;
     if (signedRemainder(stage.frame, 200) == 100) {
-        effect(12, {{255, 255, 0}});
+        effect(EffectKind::BossCharge, {{255, 255, 0}});
         return;
     }
     if (signedRemainder(stage.frame, 200) < 140 || signedRemainder(stage.frame, 200) > 169) return;
@@ -327,23 +327,23 @@ void Challenges::samsara() {
         return;
     }
     if (stage.frame == 60) {
-        effectAt(10, {{0, 0, 255}}, fp::bits(364.0), fp::bits(112.0));
-        effectAt(10, {{0, 0, 255}}, fp::bits(364.0), fp::bits(336.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(364.0), fp::bits(112.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(364.0), fp::bits(336.0));
         return;
     }
     if (stage.frame == 80) {
-        effectAt(10, {{0, 255, 0}}, fp::bits(96.0), fp::bits(20.0));
-        effectAt(10, {{0, 255, 0}}, fp::bits(288.0), fp::bits(20.0));
+        effectAt(EffectKind::Charge, {{0, 255, 0}}, fp::bits(96.0), fp::bits(20.0));
+        effectAt(EffectKind::Charge, {{0, 255, 0}}, fp::bits(288.0), fp::bits(20.0));
         return;
     }
     if (stage.frame == 100) {
-        effectAt(10, {{255, 0, 0}}, fp::bits(20.0), fp::bits(112.0));
-        effectAt(10, {{255, 0, 0}}, fp::bits(20.0), fp::bits(336.0));
+        effectAt(EffectKind::Charge, {{255, 0, 0}}, fp::bits(20.0), fp::bits(112.0));
+        effectAt(EffectKind::Charge, {{255, 0, 0}}, fp::bits(20.0), fp::bits(336.0));
         return;
     }
     if (stage.frame == 120) {
-        effectAt(10, {{255, 0, 255}}, fp::bits(96.0), fp::bits(428.0));
-        effectAt(10, {{255, 0, 255}}, fp::bits(288.0), fp::bits(428.0));
+        effectAt(EffectKind::Charge, {{255, 0, 255}}, fp::bits(96.0), fp::bits(428.0));
+        effectAt(EffectKind::Charge, {{255, 0, 255}}, fp::bits(288.0), fp::bits(428.0));
         return;
     }
     if (signedFrame() < 160) return;

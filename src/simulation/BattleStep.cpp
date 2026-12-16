@@ -38,7 +38,7 @@ void BattleActions::awardStageClear() {
     if (!world.stage.practice) output.stageCleared();
 }
 
-void BattleActions::effect(U kind, U ink, std::uint64_t x, std::uint64_t y) {
+void BattleActions::effect(EffectKind kind, U ink, std::uint64_t x, std::uint64_t y) {
     allocate_effect(world.effects, world.projectiles.sounds, {kind, ink, x, y});
 }
 

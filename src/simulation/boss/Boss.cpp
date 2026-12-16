@@ -135,7 +135,7 @@ void BattleActions::retireBoss(BossExit mode) {
     const auto x = fp::stored(enemy.position.x);
     const auto& rgb = colors[kind - 10];
     const auto color = packedColor(rgb[0], rgb[1], rgb[2]);
-    effect(1, color, x, y);
+    effect(EffectKind::BossBurst, color, x, y);
 }
 
 void BattleActions::endAttack(AttackEnd reason) {
@@ -159,7 +159,7 @@ void BattleActions::endAttack(AttackEnd reason) {
     }
     if (!timeout) {
         if (!phase.playerHit) dropEnemyItems(phase.enemyIndex);
-        effect(2, packedColor(255, 255, 255), boss.position.x, boss.position.y);
+        effect(EffectKind::AttackEnd, packedColor(255, 255, 255), boss.position.x, boss.position.y);
     }
     clearAttackProjectiles(world.stage, world.projectiles);
     phase.kind = AttackKind::Inactive;

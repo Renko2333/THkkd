@@ -64,7 +64,7 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
     for (auto& item : w.items.items)
         io(item.active, item.age, item.kind, item.homing, item.reward, item.position, item.drift, item.fallSpeed);
     const auto effect = [&](auto& e) {
-        io(e.active, e.age, e.color, e.kind, e.enemyKind, e.enemyHp, e.enemyBehavior, e.parameters, e.position);
+        io(e.active, e.age, e.color, e.kind, e.summon.kind, e.summon.hp, e.summon.behavior, e.position);
     };
     for (auto& e : w.effects.effects)
         effect(e);

@@ -186,7 +186,7 @@ struct Waves final : StageScript {
         const auto effect = [&](const std::uint32_t* color) {
             const auto y = enemy().position.y, x = enemy().position.x;
             const auto packed = packedColor(color[0], color[1], color[2]);
-            allocate_effect(world.effects, projectiles.sounds, {12, packed, x, y});
+            allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, packed, x, y});
         };
         switch (stage.phase<Stage4Midboss>()) {
         case Stage4Midboss::Entrance:

@@ -61,7 +61,7 @@ void ExtraBoss::openingNonspell(ExtraAttack variant) {
         actions.beginAttack(40, stage.bossHpMultiplier * (variant == ExtraAttack::FirstNonspell    ? 17000u
                                                           : variant == ExtraAttack::SecondNonspell ? 16000u
                                                                                                    : 15000u));
-        effect(12, color);
+        effect(EffectKind::BossCharge, color);
         stage.integers[0] = randomInteger(1) * 2u - 1u;
         if (variant == ExtraAttack::SecondNonspell) stage.integers[1] = randomInteger(3);
         costume(3);
@@ -134,7 +134,7 @@ void ExtraBoss::fourthNonspell() {
         stage.integers[0] = randomInteger(1) * 2u - 1u;
         stage.reals[0] = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
         const auto x = math.store(math.integer(stage.integers[0] == 1 ? 20u : 364u));
-        effectAt(10, {{255, 255, 0}}, x, fp::bits(20.0));
+        effectAt(EffectKind::Charge, {{255, 255, 0}}, x, fp::bits(20.0));
         costume(3);
     }
     if (signedFrame() < 80) return;
@@ -190,7 +190,7 @@ void ExtraBoss::fifthNonspell() {
     if (stage.frame == 40) {
         target();
         actions.beginAttack(40, stage.bossHpMultiplier * 17000u);
-        effect(12, {{255, 0, 0}});
+        effect(EffectKind::BossCharge, {{255, 0, 0}});
         stage.integers[0] = randomInteger(1) * 2u - 1u;
         costume(3);
     }
@@ -232,7 +232,8 @@ void ExtraBoss::sixthNonspell() {
         stage.integers[0] = randomInteger(1) * 2u - 1u;
         const auto a = randomReal(6283.0);
         stage.reals[0] = math.store(math.mul(a, math.constant(0.001)));
-        effectAt(10, {{255, 0, 255}}, math.store(math.integer(stage.integers[0] * 90u + 192u)), fp::bits(20.0));
+        effectAt(EffectKind::Charge, {{255, 0, 255}}, math.store(math.integer(stage.integers[0] * 90u + 192u)),
+                 fp::bits(20.0));
         costume(3);
     }
     if (signedFrame() < 80) return;
@@ -285,8 +286,8 @@ void ExtraBoss::seventhNonspell() {
     if (stage.frame == 40) {
         target(190.0);
         actions.beginAttack(60, stage.bossHpMultiplier * 18000u);
-        effectAt(10, {{64, 64, 64}}, fp::bits(50.0), fp::bits(90.0));
-        effectAt(10, {{64, 64, 64}}, fp::bits(334.0), fp::bits(90.0));
+        effectAt(EffectKind::Charge, {{64, 64, 64}}, fp::bits(50.0), fp::bits(90.0));
+        effectAt(EffectKind::Charge, {{64, 64, 64}}, fp::bits(334.0), fp::bits(90.0));
         costume(3);
     }
     if (signedFrame() < 80) return;
@@ -424,7 +425,7 @@ void ExtraBoss::eighthNonspell() {
                                                      math.integer(stage.integers[0])),
                                             math.integer(stage.integers[2]))));
         stage.reals[4] = 0;
-        effectAt(10, {{32, 32, 32}}, fp::bits(192.0), fp::bits(224.0));
+        effectAt(EffectKind::Charge, {{32, 32, 32}}, fp::bits(192.0), fp::bits(224.0));
         costume(3);
     } else if (stage.frame == 80) {
         StageScript::emit({{2, 3, {{0, 0, 0}}, 0, 255, 1, 41},
@@ -437,7 +438,7 @@ void ExtraBoss::eighthNonspell() {
                            0,
                            LaunchPattern::Straight});
     } else if (stage.frame == 170) {
-        effectAt(10, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
+        effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
         costume(3);
     } else if (stage.frame == 210) {
         const auto parent =
@@ -459,16 +460,16 @@ void ExtraBoss::eighthNonspell() {
             const auto y = math.store(math.add(math.mul(value, math.load(stage.reals[10])), math.constant(224.0)));
             value = trig::cosine(angle);
             const auto x = math.store(math.add(math.mul(value, math.load(stage.reals[10])), math.constant(192.0)));
-            effectAt(10, colors[i], x, y);
+            effectAt(EffectKind::Charge, colors[i], x, y);
         }
-        effectAt(10, {{0, 0, 0}}, fp::bits(192.0), fp::bits(224.0));
+        effectAt(EffectKind::Charge, {{0, 0, 0}}, fp::bits(192.0), fp::bits(224.0));
         auto y = outerPosition(true, false);
         auto x = outerPosition(false, false);
-        effectAt(10, {{0, 255, 255}}, x, y);
+        effectAt(EffectKind::Charge, {{0, 255, 255}}, x, y);
         y = outerPosition(true, true);
         x = outerPosition(false, true);
-        effectAt(10, {{255, 255, 0}}, x, y);
-        effectAt(10, {{255, 0, 255}}, fp::bits(317.0), fp::bits(164.0));
+        effectAt(EffectKind::Charge, {{255, 255, 0}}, x, y);
+        effectAt(EffectKind::Charge, {{255, 0, 255}}, fp::bits(317.0), fp::bits(164.0));
     } else if (stage.frame == 300) {
         for (unsigned i = 0; i < 3; ++i) {
             const auto angle = math.store(

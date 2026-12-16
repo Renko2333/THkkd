@@ -29,12 +29,7 @@ struct Boss final : BossScript {
     void spawnFromEffect(std::uint32_t index, std::uint32_t effect_index) {
         auto& target = world.enemies.slot(index);
         auto& source = world.effects.slot(effect_index);
-        target.kind = source.enemyKind;
-        target.maxHp = source.enemyHp;
-        target.hp = target.maxHp;
-        target.behavior = source.enemyBehavior;
-        target.position.x = source.position.x;
-        target.position.y = source.position.y;
+        source.spawnEnemy(target);
     }
 
     void dialogue() {
@@ -844,12 +839,11 @@ struct Boss final : BossScript {
             if (index == 0xffffffffu) return index;
             auto& target = world.enemies.slot(index);
             auto& source = world.effects.slot(source_index);
-            target.kind = source.enemyKind - 100u;
-            target.maxHp = source.enemyHp;
+            target.kind = source.summon.kind - 100u;
+            target.maxHp = source.summon.hp;
             target.hp = target.maxHp;
-            target.behavior = source.enemyBehavior;
-            target.position.x = source.position.x;
-            target.position.y = source.position.y;
+            target.behavior = source.summon.behavior;
+            target.position = source.position;
             return index;
         };
         if (signedWord(stage.difficulty) >= 1) {
@@ -887,7 +881,7 @@ struct Boss final : BossScript {
             const auto y = world.enemies.slot(world.boss.attack.enemyIndex).position.y,
                        x = world.enemies.slot(world.boss.attack.enemyIndex).position.x;
             const auto packed = packedColor(color[0], color[1], color[2]);
-            allocate_effect(world.effects, projectiles.sounds, {12, packed, x, y});
+            allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, packed, x, y});
         };
         const auto state = stage.integers[0];
         if (state <= 4) {

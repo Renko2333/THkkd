@@ -162,7 +162,7 @@ void midboss(BattleActions& actions) {
         else if (stage.frame == 41) {
             const auto y = enemy().position.y, x = enemy().position.x;
             const auto color = packedColor(255, 255, 255);
-            allocate_effect(world.effects, world.projectiles.sounds, {12, color, x, y});
+            allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::BossCharge, color, x, y});
             world.boss.actor.opacity = 255;
             enemy().animation = 3;
             enemy().animationTicks = 0;

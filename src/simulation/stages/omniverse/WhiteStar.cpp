@@ -104,7 +104,7 @@ void Challenges::whiteStar() {
         return;
     }
     if (stage.frame == 60) {
-        effect(12, {{255, 255, 255}});
+        effect(EffectKind::BossCharge, {{255, 255, 255}});
         return;
     }
     if (stage.frame == 110) {
@@ -141,7 +141,7 @@ void Challenges::lateGeometry() {
         return;
     }
     if (stage.frame == 2500) {
-        effect(12, {{255, 255, 255}});
+        effect(EffectKind::BossCharge, {{255, 255, 255}});
         burstInterval = 120;
         burstTimer = 1;
         return;
@@ -152,7 +152,7 @@ void Challenges::lateGeometry() {
     case 3800:
     case 4200: {
         const auto y = world.player.position.y, x = world.player.position.x;
-        effectAt(13, {{255, 255, 255}}, x, y);
+        effectAt(EffectKind::PlayerCharge, {{255, 255, 255}}, x, y);
         return;
     }
     case 2800:
@@ -160,7 +160,7 @@ void Challenges::lateGeometry() {
     case 3400:
     case 3700:
     case 4000:
-    case 4300: effect(12, {{255, 255, 255}}); return;
+    case 4300: effect(EffectKind::BossCharge, {{255, 255, 255}}); return;
     case 2840:
     case 3140:
     case 3440:

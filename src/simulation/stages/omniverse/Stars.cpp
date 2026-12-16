@@ -38,12 +38,7 @@ void Challenges::defyingFate() {
         if (slot == -1) return;
         auto& e = world.enemies.slot(static_cast<std::uint32_t>(slot));
         auto& f = world.effects.slot(effect_index);
-        e.kind = f.enemyKind;
-        e.maxHp = f.enemyHp;
-        e.hp = e.maxHp;
-        e.behavior = f.enemyBehavior;
-        e.position.x = f.position.x;
-        e.position.y = f.position.y;
+        f.spawnEnemy(e);
         auto value = extended::cosine(angle);
         e.velocity.x = arithmetic.store(arithmetic.mul(value, arithmetic.load(speed)));
         value = extended::sine(angle);
@@ -54,7 +49,7 @@ void Challenges::defyingFate() {
         stage.reals[0] = fp::bits(-1.4707963267949);
         stage.integers[0] = 0;
     } else if (stage.frame == 60)
-        effectAt(10, {{0, 0, 255}}, fp::bits(192.0), fp::bits(224.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(192.0), fp::bits(224.0));
     else if (stage.frame == 110)
         enemy().parameters.values[1] = fp::bits(-200.0);
     else if (signedFrame() >= 100 && signedFrame() <= 320) {
@@ -123,10 +118,10 @@ void Challenges::defyingFate() {
     }
     if (signedFrame() < 400 || signedFrame() > 2600) return;
     if (signedRemainder(stage.frame, 300) == 100) {
-        effectAt(10, {{0, 0, 255}}, fp::bits(8.0), fp::bits(8.0));
-        effectAt(10, {{0, 0, 255}}, fp::bits(8.0), fp::bits(440.0));
-        effectAt(10, {{0, 0, 255}}, fp::bits(376.0), fp::bits(8.0));
-        effectAt(10, {{0, 0, 255}}, fp::bits(376.0), fp::bits(440.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(8.0), fp::bits(8.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(8.0), fp::bits(440.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(376.0), fp::bits(8.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(376.0), fp::bits(440.0));
     } else if (signedRemainder(stage.frame, 300) == 140) {
         for (unsigned corner = 0; corner < 4; ++corner)
             emit({{2, 0, {{0, 0, 255}}, 2, 255, 1, 41},
@@ -145,7 +140,7 @@ void Challenges::saltAndLight() {
     if (stage.frame == 0) {
         actions.beginAttack(60, 0, spells::SaltAndLight);
     } else if (stage.frame == 60)
-        effect(12, {{0, 0, 255}});
+        effect(EffectKind::BossCharge, {{0, 0, 255}});
     else if (stage.frame == 100) {
         stage.reals[0] = fp::bits(192.0);
         stage.reals[1] = fp::bits(0.05);
@@ -180,7 +175,7 @@ void Challenges::saltAndLight() {
         world.boss.animation.ring.x = enemy().position.x;
         world.boss.animation.ring.y = enemy().position.y;
     } else if (stage.frame == 1660)
-        effect(12, {{255, 0, 0}});
+        effect(EffectKind::BossCharge, {{255, 0, 0}});
     else if (stage.frame == 1700) {
         const auto slot = allocate(18, 0, {{255, 0, 0}}, 2, 1);
         if (slot != -1) {
@@ -208,7 +203,7 @@ void Challenges::saltAndLight() {
         world.boss.animation.ring.x = enemy().position.x;
         world.boss.animation.ring.y = enemy().position.y;
     } else if (stage.frame == 2960)
-        effect(12, {{0, 255, 0}});
+        effect(EffectKind::BossCharge, {{0, 255, 0}});
     else if (stage.frame == 3000) {
         const auto slot = allocate(18, 0, {{0, 255, 0}}, 2, 1);
         if (slot != -1) {

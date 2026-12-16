@@ -17,15 +17,15 @@ protected:
         actor.animationTicks = 0;
         actor.animationFrame = 0;
     }
-    auto effectAt(std::uint32_t kind, Color color, std::uint64_t x, std::uint64_t y) {
+    auto effectAt(EffectKind kind, Color color, std::uint64_t x, std::uint64_t y) {
         return allocate_effect(world.effects, projectiles.sounds,
                                {kind, packedColor(color[0], color[1], color[2]), x, y});
     }
-    auto effect(std::uint32_t kind, Color color) {
+    auto effect(EffectKind kind, Color color) {
         const auto position = enemy().position;
         return effectAt(kind, color, position.x, position.y);
     }
-    auto flash(Color color) { return effect(12, color); }
+    auto flash(Color color) { return effect(EffectKind::BossCharge, color); }
     void moveToCenter(double y) { enemy().approach({fp::bits(192.0), fp::bits(y)}); }
     void defeat(unsigned dialogue) {
         if (stage.frame == 32)

@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/EffectKind.hpp"
 #include "simulation/item/ItemKind.hpp"
 #include "simulation/Position.hpp"
 #include "simulation/boss/BossId.hpp"
@@ -50,7 +51,7 @@ struct BattleActions {
     void dropItems();
     void dropRings(Position origin, U count, ItemKind outer, ItemKind center,
                    ItemReward reward = ItemReward::Normal);
-    void effect(U kind, U ink, std::uint64_t x, std::uint64_t y);
+    void effect(EffectKind kind, U ink, std::uint64_t x, std::uint64_t y);
     void resetOptions(U first, U last);
     void resetSpeed(std::uint64_t scale);
 

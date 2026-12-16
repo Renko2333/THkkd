@@ -39,7 +39,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
                     const auto effect_y = player.position.y;
                     const auto effect_x = player.position.x;
                     const auto color = packedColor(255, 255, 255);
-                    actions.effect(11, color, effect_x, effect_y);
+                    actions.effect(EffectKind::PlayerBurst, color, effect_x, effect_y);
                     player.power = 0;
                     actions.resetOptions(0, 0);
                     if (signedWord(player.bombs) < 2) player.bombs = 2;

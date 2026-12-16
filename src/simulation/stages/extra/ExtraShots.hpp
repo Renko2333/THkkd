@@ -325,16 +325,16 @@ inline void giftsAndAscension(BattleWorld& world, std::uint32_t index, Projectil
     if (behavior == ProjectileBehavior::SurpriseReturn) {
         b.position.x = easeToward(b.position.x, fp::bits(192.0), fp::bits(15.0), m.precision);
         b.position.y = easeToward(b.position.y, fp::bits(224.0), fp::bits(15.0), m.precision);
-        const auto effect = [&](std::uint32_t kind) {
+        const auto effect = [&](EffectKind kind) {
             const auto blue = 255u - stage.integers[4], green = 255u - stage.integers[3],
                        red = 255u - stage.integers[2];
             const auto color = packedColor(red, green, blue);
             allocate_effect(effects, projectiles.sounds, {kind, color, fp::bits(192.0), fp::bits(224.0)});
         };
         if (b.age == 60)
-            effect(10);
+            effect(EffectKind::Charge);
         else if (b.age == 100) {
-            effect(14);
+            effect(EffectKind::Flash);
             for (unsigned j = 0; j < 30; ++j) {
                 for (unsigned slow = 0; slow < 2; ++slow) {
                     const auto angle =
@@ -484,7 +484,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
             if (b.age == 160) {
                 const auto y = enemy().position.y, x = enemy().position.x;
                 const auto color = packedColor(255, 255, 255);
-                allocate_effect(effects, projectiles.sounds, {12, color, x, y});
+                allocate_effect(effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
             } else if (b.age == 200) {
                 b.position.x = fp::bits(-20.0);
                 b.position.y = fp::bits(224.0);

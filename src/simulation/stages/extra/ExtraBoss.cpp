@@ -379,7 +379,7 @@ void ExtraBoss::collapse() {
             if (world.enemies.slot(i).active == 1) {
                 const auto y = world.enemies.slot(i).position.y, x = world.enemies.slot(i).position.x;
                 const auto color = packedColor(0, 0, 0);
-                allocate_effect(world.effects, projectiles.sounds, {1, color, x, y});
+                allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossBurst, color, x, y});
                 world.enemies.slot(i).active = 0;
             }
         projectiles.clearBullets(BulletClear::All);

@@ -856,7 +856,7 @@ inline void tanukiWar(BattleWorld& world, Enemy& enemy) {
         if (age == stage.integers[1]) {
             const auto y = fp::stored(enemy.position.y), x = fp::stored(enemy.position.x);
             const auto color = packedColor(0, 0, 255);
-            allocate_effect(effects, projectiles.sounds, {12, color, x, y});
+            allocate_effect(effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
             enemy.animation = 3;
             enemy.animationTicks = 0;
             enemy.animationFrame = 0;

@@ -144,7 +144,7 @@ struct Waves final : StageScript {
         };
         const auto transitionEffect = [&](std::uint64_t y) {
             const auto color = packedColor(0, 255, 0);
-            allocate_effect(world.effects, projectiles.sounds, {12, color, fp::bits(192.0), y});
+            allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, color, fp::bits(192.0), y});
             auto& enemy = enemyAt(boss);
             enemy.animation = 3;
             enemy.animationTicks = 0;

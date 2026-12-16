@@ -398,7 +398,7 @@ inline void secondHalf(BattleWorld& world, Enemy& enemy) {
         if (enemy.age == 130) {
             const auto y = enemy.position.y, x = fp::bits(192.0);
             const auto color = packedColor(255, 255, 255);
-            allocate_effect(effects, projectiles.sounds, {10, color, x, y});
+            allocate_effect(effects, projectiles.sounds, {EffectKind::Charge, color, x, y});
         } else if (enemy.age == 170) {
             auto angle = fp::bits(0.5235987755983);
             for (unsigned j = 0; j < 3; ++j) {

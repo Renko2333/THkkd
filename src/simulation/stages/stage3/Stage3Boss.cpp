@@ -9,7 +9,7 @@ namespace kaikeidou::stages {
 namespace {
 struct Boss final : BossScript {
     using BossScript::BossScript;
-    void effectAt(std::uint32_t kind, std::uint64_t x, std::uint64_t y, std::uint32_t red, std::uint32_t green,
+    void effectAt(EffectKind kind, std::uint64_t x, std::uint64_t y, std::uint32_t red, std::uint32_t green,
                   std::uint32_t blue) {
         const auto color = packedColor(red, green, blue);
         allocate_effect(world.effects, projectiles.sounds, {kind, color, x, y});
@@ -17,7 +17,7 @@ struct Boss final : BossScript {
 
     void effect(std::uint32_t red, std::uint32_t green, std::uint32_t blue) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        effectAt(12, x, y, red, green, blue);
+        effectAt(EffectKind::BossCharge, x, y, red, green, blue);
     }
 
     void move(double target_y, double divisor) {
@@ -99,9 +99,9 @@ struct Boss final : BossScript {
             stage.integers[1] = 60;
             stage.integers[2] = pick({{60, 38, 14, 10, 0, 0}});
             stage.reals[0] = rankedBits({{fp::bits(1.1), fp::bits(1.2), fp::bits(1.3), fp::bits(1.4), 0, 0}});
-            effectAt(10, fp::bits(-16.0), fp::bits(150.0), 128, 128, 128);
+            effectAt(EffectKind::Charge, fp::bits(-16.0), fp::bits(150.0), 128, 128, 128);
         } else if (stage.frame == 20) {
-            effectAt(10, fp::bits(400.0), fp::bits(150.0), 128, 128, 128);
+            effectAt(EffectKind::Charge, fp::bits(400.0), fp::bits(150.0), 128, 128, 128);
             enemy().animation = 3;
             enemy().animationTicks = 0;
             enemy().animationFrame = 0;
@@ -119,8 +119,8 @@ struct Boss final : BossScript {
             stage.integers[12] = normal ? 200u : 10u;
             for (unsigned i = 0; i < 4; ++i) {
                 const auto color = rgb();
-                effectAt(10, i >= 2 ? fp::bits(448.0) : 0, i % 2 ? fp::bits(448.0) : 0, color[0], color[1],
-                         color[2]);
+                effectAt(EffectKind::Charge, i >= 2 ? fp::bits(448.0) : 0, i % 2 ? fp::bits(448.0) : 0, color[0],
+                         color[1], color[2]);
             }
             enemy().animation = 3;
             enemy().animationTicks = 0;
@@ -285,8 +285,10 @@ struct Boss final : BossScript {
             move(140.0, 100.0);
         else if (stage.frame == 90) {
             stage.reals[1] = math.store(math.integer(pick({{160, 150, 140, 130, 0, 0}})));
-            effectAt(10, math.store(math.sub(math.constant(192.0), math.load(stage.reals[1]))), 0, 255, 255, 255);
-            effectAt(10, math.store(math.add(math.constant(192.0), math.load(stage.reals[1]))), 0, 255, 255, 255);
+            effectAt(EffectKind::Charge, math.store(math.sub(math.constant(192.0), math.load(stage.reals[1]))), 0,
+                     255, 255, 255);
+            effectAt(EffectKind::Charge, math.store(math.add(math.constant(192.0), math.load(stage.reals[1]))), 0,
+                     255, 255, 255);
             enemy().animation = 3;
             enemy().animationTicks = 0;
             enemy().animationFrame = 0;

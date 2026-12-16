@@ -38,7 +38,9 @@ template <class Stream, class T> constexpr void fields(Stream& stream, T& v) {
         stream.skip(1);
         io(v.position, v.drift, v.fallSpeed);
     } else if constexpr (std::is_same_v<V, Effect>) {
-        io(v.active, v.age, v.color, v.kind, v.enemyKind, v.enemyHp, v.enemyBehavior, v.parameters, v.position);
+        io(v.active, v.age, v.color, v.kind, v.summon.kind, v.summon.hp, v.summon.behavior);
+        stream.skip(17);
+        io(v.position);
     } else if constexpr (std::is_same_v<V, EffectShake>) {
         io(v.active, v.ticks);
         stream.skip(1);

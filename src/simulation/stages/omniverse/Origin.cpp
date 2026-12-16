@@ -57,9 +57,9 @@ void Challenges::birthdayEve() {
         return;
     }
     if (stage.frame == 60) {
-        effect(12, {{255, 0, 0}});
+        effect(EffectKind::BossCharge, {{255, 0, 0}});
         const auto y = world.player.position.y, x = world.player.position.x;
-        effectAt(13, {{255, 0, 255}}, x, y);
+        effectAt(EffectKind::PlayerCharge, {{255, 0, 255}}, x, y);
         return;
     }
     if (signedFrame() < 100) return;
@@ -125,7 +125,7 @@ void Challenges::treeOfKnowledge() {
         return;
     }
     if (stage.frame == 60) {
-        effectAt(10, {{0, 0, 255}}, fp::bits(192.0), fp::bits(384.0));
+        effectAt(EffectKind::Charge, {{0, 0, 255}}, fp::bits(192.0), fp::bits(384.0));
         enemy().parameters.values[1] = fp::bits(-200.0);
         return;
     }
@@ -318,7 +318,7 @@ void Challenges::lilith() {
         return;
     }
     if (stage.frame == 60) {
-        effect(12, {{255, 255, 255}});
+        effect(EffectKind::BossCharge, {{255, 255, 255}});
         return;
     }
     if (stage.frame == 100) {
@@ -378,15 +378,15 @@ void Challenges::lilith() {
         return;
     }
     if (stage.frame == 130) {
-        effect(12, {{0, 127, 255}});
+        effect(EffectKind::BossCharge, {{0, 127, 255}});
         return;
     }
     if (stage.frame == 180) {
-        effect(12, {{127, 255, 0}});
+        effect(EffectKind::BossCharge, {{127, 255, 0}});
         return;
     }
     if (stage.frame == 230) {
-        effect(12, {{255, 0, 127}});
+        effect(EffectKind::BossCharge, {{255, 0, 127}});
         return;
     }
     if (stage.frame != 170 && stage.frame != 220 && stage.frame != 270) return;

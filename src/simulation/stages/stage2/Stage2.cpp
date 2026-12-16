@@ -100,7 +100,7 @@ struct Waves final : StageScript {
             else if (stage.frame == 20) {
                 const auto y = enemy().position.y, x = enemy().position.x;
                 const auto color = packedColor(0, 255, 255);
-                allocate_effect(world.effects, projectiles.sounds, {12, color, x, y});
+                allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
             } else if (stage.frame == 60) {
                 stage.enter(Stage2Midboss::Nonspell);
             }

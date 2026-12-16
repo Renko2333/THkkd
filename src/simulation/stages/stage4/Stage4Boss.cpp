@@ -18,7 +18,7 @@ struct Boss final : BossScript {
             {stage.integers[start], stage.integers[start + 1], stage.integers[start + 2]}};
     }
 
-    void effectAt(std::uint32_t kind, std::uint64_t x, std::uint64_t y, unsigned rgb) {
+    void effectAt(EffectKind kind, std::uint64_t x, std::uint64_t y, unsigned rgb) {
         auto color = colors(rgb);
         auto packed = packedColor(color[0], color[1], color[2]);
         allocate_effect(world.effects, projectiles.sounds, {kind, packed, x, y});
@@ -26,7 +26,7 @@ struct Boss final : BossScript {
 
     void effect(unsigned rgb) {
         const auto y = enemy().position.y, x = enemy().position.x;
-        effectAt(12, x, y, rgb);
+        effectAt(EffectKind::BossCharge, x, y, rgb);
     }
 
     std::int32_t spawn(unsigned rgb, std::uint32_t kind = 22, std::uint32_t sound = 41, std::uint32_t delayed = 1,
@@ -123,8 +123,8 @@ struct Boss final : BossScript {
             actions.beginAttack(50, stage.bossHpMultiplier * 12000u, spells::Mirage(stage.difficulty));
         } else if (stage.frame == 130) {
             const bool easy = signedWord(stage.difficulty) <= 1;
-            effectAt(10, fp::bits(easy ? 102.0 : 172.0), fp::bits(44.0), 10);
-            effectAt(10, fp::bits(easy ? 282.0 : 212.0), fp::bits(easy ? 404.0 : 44.0), 20);
+            effectAt(EffectKind::Charge, fp::bits(easy ? 102.0 : 172.0), fp::bits(44.0), 10);
+            effectAt(EffectKind::Charge, fp::bits(easy ? 282.0 : 212.0), fp::bits(easy ? 404.0 : 44.0), 20);
         }
     }
 
@@ -232,8 +232,8 @@ struct Boss final : BossScript {
                 }
             }
         } else if (stage.frame == 130) {
-            effectAt(10, fp::bits(282.0), fp::bits(224.0), 10);
-            effectAt(10, fp::bits(102.0), fp::bits(224.0), 20);
+            effectAt(EffectKind::Charge, fp::bits(282.0), fp::bits(224.0), 10);
+            effectAt(EffectKind::Charge, fp::bits(102.0), fp::bits(224.0), 20);
         }
         if (signedWord(stage.frame) >= 81) {
             auto saved = math.store(math.mul(math.load(stage.reals[4]), math.load(stage.reals[6])));
@@ -317,8 +317,8 @@ struct Boss final : BossScript {
         } else if (stage.frame == 121) {
             actions.beginAttack(50, stage.bossHpMultiplier * 16000u, spells::Perspective(stage.difficulty));
         } else if (stage.frame == 130) {
-            effectAt(10, fp::bits(92.0), fp::bits(100.0), 10);
-            effectAt(10, fp::bits(292.0), fp::bits(100.0), 20);
+            effectAt(EffectKind::Charge, fp::bits(92.0), fp::bits(100.0), 10);
+            effectAt(EffectKind::Charge, fp::bits(292.0), fp::bits(100.0), 20);
         }
         if (signedWord(stage.frame) >= 170)
             easeInPlace(stage.reals[0], fp::bits(signedWord(stage.difficulty) <= 1 ? 0.3 : 3.0), fp::bits(60.0),
@@ -571,7 +571,7 @@ struct Boss final : BossScript {
                     b.animationFrame = 0;
                 }
                 const auto y = b.values[0], x = b.position.x;
-                effectAt(10, x, y, 0);
+                effectAt(EffectKind::Charge, x, y, 0);
             }
         } else if (stage.frame == 100) {
             if (stage.difficulty == 3) {
@@ -589,7 +589,7 @@ struct Boss final : BossScript {
                     b.animationFrame = 0;
                 }
                 const auto y = b.values[0], x = b.position.x;
-                effectAt(10, x, y, 0);
+                effectAt(EffectKind::Charge, x, y, 0);
             }
             for (unsigned side = 0; side < 2; ++side) {
                 auto slot = spawn(0, 22, 41, 0);
@@ -607,7 +607,7 @@ struct Boss final : BossScript {
                     b.animationFrame = 0;
                 }
                 const auto y = b.values[0], x = b.position.x;
-                effectAt(10, x, y, 0);
+                effectAt(EffectKind::Charge, x, y, 0);
             }
         }
     }

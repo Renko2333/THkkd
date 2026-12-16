@@ -18,13 +18,13 @@ struct Boss final : BossScript {
         return divide(multiply(binary64(value), integer(180), battleBits), math.constant(angle::pi), battleBits);
     }
 
-    void effect(std::uint32_t kind, std::uint64_t x, std::uint64_t y, bool red = false) {
+    void effect(EffectKind kind, std::uint64_t x, std::uint64_t y, bool red = false) {
         const auto color = packedColor(red ? 255u : 0u, red ? 0u : 255u, 0);
         allocate_effect(world.effects, projectiles.sounds, {kind, color, x, y});
     }
 
     void transition(std::uint64_t x, std::uint64_t y) {
-        effect(12, x, y);
+        effect(EffectKind::BossCharge, x, y);
         castPose();
     }
 
@@ -273,7 +273,7 @@ struct Boss final : BossScript {
                 if (signedFrame() >= first && signedFrame() < first + 131 && (left || right)) {
                     const auto y =
                         to_binary64(multiply(integer(stage.frame - first), math.constant(3.4), battleBits));
-                    effect(10, left ? 0 : fp::bits(384.0), y, !left);
+                    effect(EffectKind::Charge, left ? 0 : fp::bits(384.0), y, !left);
                 }
                 if (signedFrame() >= first + 40 && signedFrame() < first + 171 && (left || right)) {
                     const auto slot =
@@ -304,8 +304,8 @@ struct Boss final : BossScript {
                                                                 : (stage.frame == 88 ? i < 8 : i > 7);
                     if (!selected) continue;
                     const auto y = to_binary64(integer(i * 34));
-                    effect(10, 0, y, true);
-                    effect(10, fp::bits(384.0), y);
+                    effect(EffectKind::Charge, 0, y, true);
+                    effect(EffectKind::Charge, fp::bits(384.0), y);
                 }
             } else if (stage.frame == 128 || stage.frame == stage.integers[0]) {
                 for (unsigned i = 0; i < 14; ++i) {
@@ -367,13 +367,13 @@ struct Boss final : BossScript {
                 b.angle = to_binary64(trig::atan2(b.velocity.y, b.velocity.x));
                 b.behavior = second ? ProjectileBehavior::TanukiReverse : ProjectileBehavior::TanukiAimed;
             };
-            if (stage.frame == 130) effect(10, enemy().position.x, enemy().position.y);
+            if (stage.frame == 130) effect(EffectKind::Charge, enemy().position.x, enemy().position.y);
             if (signedFrame() > 169 && signedFrame() % 4 == 0) orbit(false);
-            if (stage.frame == 290) effect(13, enemy().position.x, enemy().position.y, true);
+            if (stage.frame == 290) effect(EffectKind::PlayerCharge, enemy().position.x, enemy().position.y, true);
             if (signedFrame() > 329 && signedFrame() % 5 == 2) orbit(true);
             if (signedFrame() > 399) {
                 if (signedFrame() % 300 == 100)
-                    effect(10, enemy().position.x, enemy().position.y);
+                    effect(EffectKind::Charge, enemy().position.x, enemy().position.y);
                 else if (signedFrame() % 300 == 140)
                     emit({{2, 1, {{0, 255, 0}}, 2, 255, 1, 41},
                           enemy().position.x,

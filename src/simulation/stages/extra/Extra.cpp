@@ -187,7 +187,8 @@ struct Waves final : StageScript {
                 actions.beginAttack(60, 27000, spells::HighTide);
             } else if (stage.frame == 160) {
                 const auto color = packedColor(0, 0, 255);
-                allocate_effect(world.effects, projectiles.sounds, {10, color, fp::bits(192.0), fp::bits(90.0)});
+                allocate_effect(world.effects, projectiles.sounds,
+                                {EffectKind::Charge, color, fp::bits(192.0), fp::bits(90.0)});
                 costume(3);
             } else if (stage.frame == 200) {
                 enemy().position.y = fp::bits(90.0);
@@ -219,7 +220,7 @@ struct Waves final : StageScript {
             } else if (stage.frame == 260) {
                 const auto y = enemy().position.y, x = enemy().position.x;
                 const auto color = packedColor(255, 0, 0);
-                allocate_effect(world.effects, projectiles.sounds, {12, color, x, y});
+                allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
                 costume(3);
             } else if (stage.frame == 300) {
                 for (auto& b : projectiles.bullets)

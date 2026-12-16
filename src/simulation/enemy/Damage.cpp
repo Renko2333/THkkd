@@ -14,7 +14,7 @@ void burst(BattleActions& actions, Position position, unsigned color) {
     constexpr std::array<std::uint32_t, 6> colors{packedColor(255, 0, 0),   packedColor(0, 0, 255),
                                                   packedColor(0, 255, 0),   packedColor(0, 255, 255),
                                                   packedColor(255, 128, 0), packedColor(255, 0, 255)};
-    if (color < colors.size()) actions.effect(0, colors[color], position.x, position.y);
+    if (color < colors.size()) actions.effect(EffectKind::EnemyBurst, colors[color], position.x, position.y);
 }
 
 void defeatSpaceTime(BattleActions& actions, Enemy& enemy) {
@@ -53,7 +53,7 @@ void defeatSpaceTime(BattleActions& actions, Enemy& enemy) {
             bullet.clearProtected = 1;
         }
         set_effect_screen_shake(actions.world.shake, 10, 8);
-        actions.effect(1, packedColor(0, 0, 0), enemy.position.x, enemy.position.y);
+        actions.effect(EffectKind::BossBurst, packedColor(0, 0, 0), enemy.position.x, enemy.position.y);
         enemy.active = 0;
     }
 }
@@ -117,7 +117,7 @@ void defeatLight(BattleActions& actions, Enemy& enemy) {
     ++stage.integers[1];
     stage.integers[2] = 90;
     set_effect_screen_shake(actions.world.shake, 10, 8);
-    actions.effect(1, packedColor(0, 0, 0), enemy.position.x, enemy.position.y);
+    actions.effect(EffectKind::BossBurst, packedColor(0, 0, 0), enemy.position.x, enemy.position.y);
     enemy.active = 0;
 }
 

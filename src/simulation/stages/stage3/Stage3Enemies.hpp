@@ -662,7 +662,7 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
             stage.reals[1] = m.store(m.integer(!(fp::real(stage.reals[1]) <= 192.) ? 0u : 384u));
             const auto x = stage.reals[1];
             const auto color = packedColor(0, 0, 255);
-            allocate_effect(effects, projectiles.sounds, {10, color, x, fp::bits(448.0)});
+            allocate_effect(effects, projectiles.sounds, {EffectKind::Charge, color, x, fp::bits(448.0)});
         }
     } else if (enemy.age == 100) {
         const auto dx = m.store(m.sub(m.load(playerX), m.load(stage.reals[1]))),

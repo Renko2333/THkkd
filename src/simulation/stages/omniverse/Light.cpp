@@ -42,11 +42,11 @@ void Challenges::blackStar() {
         return;
     }
     if (stage.frame == 100) {
-        effect(12, {{255, 255, 255}});
+        effect(EffectKind::BossCharge, {{255, 255, 255}});
         return;
     }
     if (stage.frame != 140) return;
-    effect(14, {{255, 255, 255}});
+    effect(EffectKind::Flash, {{255, 255, 255}});
     const auto slot = allocate(18, 0, {{255, 255, 255}}, 0, 1);
     if (slot != -1) {
         auto& b = links[static_cast<std::uint32_t>(slot)];
@@ -86,9 +86,9 @@ void Challenges::lifeAndDeath() {
         stage.integers[2] = 41;
         stage.integers[3] = 1;
     } else if (stage.frame == 100)
-        effectAt(10, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
+        effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
     else if (stage.frame == 140) {
-        effectAt(14, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
+        effectAt(EffectKind::Flash, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
         const auto slot = allocate(30, 0, {{255, 255, 255}}, 0, 1);
         if (slot != -1) {
             auto& b = links[static_cast<std::uint32_t>(slot)];
@@ -99,13 +99,13 @@ void Challenges::lifeAndDeath() {
             b.angle = fp::bits(1.0);
         }
     } else if (stage.frame == 300)
-        effectAt(10, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
+        effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
     if (signedFrame() < 200 || signedWord(stage.integers[2]) < 1) return;
     --stage.integers[2];
     if (stage.integers[2] == 40)
-        effectAt(10, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
+        effectAt(EffectKind::Charge, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
     else if (stage.integers[2] == 0) {
-        effectAt(14, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
+        effectAt(EffectKind::Flash, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
         const auto slot = actions.spawnBoss(BossId::Kanpukugu);
         auto& e = world.enemies.slot(slot);
         e.behavior = EnemyBehavior::LifeAndDeath;
@@ -282,7 +282,7 @@ void Challenges::moreLight() {
     if (stage.frame == 0) {
         actions.beginAttack(60, 0, spells::MoreLight);
     } else if (stage.frame == 100)
-        effect(12, {{255, 255, 255}});
+        effect(EffectKind::BossCharge, {{255, 255, 255}});
     if (signedFrame() < 140) return;
     const auto initialize = [&](std::uint32_t slot, std::uint64_t angle, double speed) {
         auto& b = links[slot];

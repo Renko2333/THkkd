@@ -21,7 +21,7 @@ struct Boss final : BossScript {
     void effect(std::uint32_t r, std::uint32_t g, std::uint32_t b) {
         const auto y = enemy().position.y, x = enemy().position.x;
         const auto color = packedColor(r, g, b);
-        allocate_effect(world.effects, projectiles.sounds, {12, color, x, y});
+        allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
     }
 
     void dialogue() {

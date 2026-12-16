@@ -39,7 +39,7 @@ void ExtraBoss::surpriseGarden() {
             stage.integers[3] = 0;
             stage.integers[4] = 255;
         }
-        effect(12, {{stage.integers[2], stage.integers[3], stage.integers[4]}});
+        effect(EffectKind::BossCharge, {{stage.integers[2], stage.integers[3], stage.integers[4]}});
         stage.reals[0] = math.store(
             math.add(math.mul(randomReal(1200.0), math.constant(0.001)), math.constant(-2.1707963267949)));
         stage.reals[1] = stage.reals[0];
@@ -84,7 +84,8 @@ void ExtraBoss::surpriseGarden() {
         stage.reals[0] = math.store(math.add(math.load(stage.reals[0]), math.constant(0.03490658503988667)));
         stage.reals[1] = math.store(math.sub(math.load(stage.reals[1]), math.constant(0.03490658503988667)));
         if (stage.integers[0] == 20)
-            effect(12, {{255u - stage.integers[2], 255u - stage.integers[3], 255u - stage.integers[4]}});
+            effect(EffectKind::BossCharge,
+                   {{255u - stage.integers[2], 255u - stage.integers[3], 255u - stage.integers[4]}});
     } else if (stage.integers[0] == 60) {
         const auto slot = allocate_projectile(
             projectiles, {18,
@@ -120,7 +121,7 @@ void ExtraBoss::higherSelf() {
         value = math.mul(randomReal(200.0), math.constant(0.1));
         stage.reals[1] = math.store(period == 450 || period == 550 ? math.sub(math.constant(408.0), value)
                                                                    : math.add(value, math.constant(40.0)));
-        effectAt(10, {{255, 0, 0}}, stage.reals[0], stage.reals[1]);
+        effectAt(EffectKind::Charge, {{255, 0, 0}}, stage.reals[0], stage.reals[1]);
         if (period == 250) stage.integers[1] = 0u - stage.integers[1];
     } else if (period == 290 || period == 390 || period == 490 || period == 590) {
         const auto start = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
@@ -144,7 +145,7 @@ void ExtraBoss::higherSelf() {
             b.counters[1] = i;
         }
     } else if (period == 50) {
-        effect(12, {{255, 0, 255}});
+        effect(EffectKind::BossCharge, {{255, 0, 255}});
         costume(3);
     } else if (period == 90) {
         const auto dx = math.store(math.sub(math.load(world.player.position.x), math.load(enemy().position.y)));
@@ -182,7 +183,7 @@ void ExtraBoss::akashicRecord() {
     } else if (stage.frame == 150) {
         actions.beginAttack(60, stage.bossHpMultiplier * 20000u, spells::AkashicRecord);
     } else if (stage.frame == 210) {
-        effect(12, {{255, 0, 0}});
+        effect(EffectKind::BossCharge, {{255, 0, 0}});
         stage.reals[0] = fp::bits(0.02);
         costume(3);
     } else if (stage.frame == 250) {
@@ -204,7 +205,7 @@ void ExtraBoss::brane() {
         actions.beginAttack(76, stage.bossHpMultiplier * 25000u, spells::Brane);
         enemy().contactDisabled = 1;
     } else if (stage.frame == 60) {
-        effect(12, {{200, 0, 200}});
+        effect(EffectKind::BossCharge, {{200, 0, 200}});
         costume(3);
     } else if (stage.frame == 100) {
         s.targetRadius = fp::bits(180.0);
@@ -309,10 +310,10 @@ void ExtraBoss::parallelMaze() {
     if (stage.frame == 1)
         target(120.0, 30.0);
     else if (stage.frame == 80) {
-        effect(12, {{0, 0, 255}});
+        effect(EffectKind::BossCharge, {{0, 0, 255}});
         costume(3);
     } else if (stage.frame == 110) {
-        effect(12, {{0, 255, 0}});
+        effect(EffectKind::BossCharge, {{0, 255, 0}});
         stage.integers[3] = randomInteger(1);
         stage.reals[0] = fp::bits(-angle::halfPi);
     } else if (stage.frame == 150) {
@@ -328,7 +329,7 @@ void ExtraBoss::parallelMaze() {
             enemy().parameters.values[2] = fp::bits(100.0);
             enemy().parameters.values[3] = fp::bits(30.0);
         } else if (stage.frame == 1160) {
-            effect(12, {{255, 0, 0}});
+            effect(EffectKind::BossCharge, {{255, 0, 0}});
             enemy().parameters.values[0] = fp::bits(192.0);
             costume(3);
         } else if (signedFrame() >= 1200 && signedRemainder(stage.frame, 6) == 0) {
@@ -426,7 +427,7 @@ void ExtraBoss::cosmicDance() {
         projectiles.sounds.raise(SoundCue::Bubble);
         costume(3);
     } else if (stage.frame == 240) {
-        effect(12, {{240, 0, 200}});
+        effect(EffectKind::BossCharge, {{240, 0, 200}});
         costume(3);
     } else if (stage.frame == 280) {
         for (unsigned i = 0; i < 5; ++i) {
@@ -438,7 +439,7 @@ void ExtraBoss::cosmicDance() {
             b.radius = b.targetRadius;
         }
     } else if (stage.frame == 540) {
-        effect(12, {{200, 0, 240}});
+        effect(EffectKind::BossCharge, {{200, 0, 240}});
         costume(3);
     }
     if (signedFrame() >= 580 && signedRemainder(stage.frame, 20) == 0) {
@@ -484,10 +485,10 @@ void ExtraBoss::skylark() {
         easeInPlace(stage.reals[2], fp::bits(1.0), fp::bits(rate), math.precision);
     };
     const auto corners = [&](Color color) {
-        effectAt(10, color, 0, 0);
-        effectAt(10, color, 0, fp::bits(448.0));
-        effectAt(10, color, fp::bits(384.0), 0);
-        effectAt(10, color, fp::bits(384.0), fp::bits(448.0));
+        effectAt(EffectKind::Charge, color, 0, 0);
+        effectAt(EffectKind::Charge, color, 0, fp::bits(448.0));
+        effectAt(EffectKind::Charge, color, fp::bits(384.0), 0);
+        effectAt(EffectKind::Charge, color, fp::bits(384.0), fp::bits(448.0));
     };
     const auto radial = [&](std::uint64_t angle, double speed, Number radius, Color color) {
         const auto slot = allocate_projectile(projectiles, {12, 0, color, 0, 255, 0, 41});
@@ -530,7 +531,7 @@ void ExtraBoss::skylark() {
     }
     if (stage.frame == 380) {
         for (auto x : {60.0, 324.0, 192.0})
-            effectAt(10, {{255, 127, 0}}, fp::bits(x), 0);
+            effectAt(EffectKind::Charge, {{255, 127, 0}}, fp::bits(x), 0);
         return;
     }
     if (signedFrame() >= 420 && signedFrame() <= 1999) {
@@ -565,8 +566,8 @@ void ExtraBoss::skylark() {
     }
     if (signedFrame() >= 2000 && signedFrame() <= 3999) {
         if (stage.frame == 2000) {
-            effectAt(10, {{0, 200, 40}}, fp::bits(10.0), 0);
-            effectAt(10, {{230, 0, 0}}, fp::bits(374.0), 0);
+            effectAt(EffectKind::Charge, {{0, 200, 40}}, fp::bits(10.0), 0);
+            effectAt(EffectKind::Charge, {{230, 0, 0}}, fp::bits(374.0), 0);
         }
         if (signedRemainder(stage.frame, 3) == 0 && signedFrame() <= 3860)
             for (unsigned side = 0; side < 2; ++side) {
@@ -635,12 +636,12 @@ void ExtraBoss::white() {
         actions.beginAttack(62, 0, spells::White);
         enemy().behavior = EnemyBehavior::Idle;
     } else if (stage.frame == 300) {
-        effectAt(10, {{254, 254, 254}}, fp::bits(192.0), fp::bits(224.0));
+        effectAt(EffectKind::Charge, {{254, 254, 254}}, fp::bits(192.0), fp::bits(224.0));
         stage.reals[0] = fp::bits(0.05);
         stage.integers[0] = 6;
     }
     if (signedFrame() < 340 || signedRemainder(stage.frame, 150) != 40) return;
-    effectAt(14, {{254, 254, 254}}, fp::bits(192.0), fp::bits(224.0));
+    effectAt(EffectKind::Flash, {{254, 254, 254}}, fp::bits(192.0), fp::bits(224.0));
     auto value = randomReal(6283.0);
     enemy().parameters.values[0] = math.store(math.mul(value, math.constant(0.001)));
     value = randomReal(6283.0);
@@ -702,8 +703,8 @@ void ExtraBoss::future() {
     if (stage.frame == 200) {
         actions.beginAttack(90, stage.bossHpMultiplier * 27000u, spells::Future);
     } else if (stage.frame == 300) {
-        effect(12, {{255, 0, 0}});
-        effectAt(13, {{255, 0, 0}}, world.player.position.x, world.player.position.y);
+        effect(EffectKind::BossCharge, {{255, 0, 0}});
+        effectAt(EffectKind::PlayerCharge, {{255, 0, 0}}, world.player.position.x, world.player.position.y);
     }
     if (signedFrame() < 340) return;
     if (stage.frame == 340) {
@@ -714,8 +715,8 @@ void ExtraBoss::future() {
         stage.integers[0] = 100;
         stage.integers[1] = 90000;
         stage.integers[2] = 0;
-        effectAt(14, {{255, 0, 0}}, stage.reals[0], stage.reals[1]);
-        effectAt(14, {{255, 0, 0}}, stage.reals[2], stage.reals[3]);
+        effectAt(EffectKind::Flash, {{255, 0, 0}}, stage.reals[0], stage.reals[1]);
+        effectAt(EffectKind::Flash, {{255, 0, 0}}, stage.reals[2], stage.reals[3]);
         auto value = randomReal(6283.0);
         const auto angle0 = math.store(math.mul(value, math.constant(0.001)));
         value = randomReal(6283.0);

@@ -23,7 +23,7 @@ struct Beam {
     void effect() {
         const auto y = shot.position.y, x = shot.position.x;
         const auto color = packedColor(shot.color[0], shot.color[1], shot.color[2]);
-        allocate_effect(world.effects, world.projectiles.sounds, {10, color, x, y});
+        allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::Charge, color, x, y});
     }
     void initialize(std::uint32_t slot, std::uint32_t kind, std::uint32_t delayed_age = 0) {
         auto& c = links[slot];

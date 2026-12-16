@@ -348,7 +348,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
         const auto effect = [&](bool blue) {
             const auto y = enemy.position.y, x = enemy.position.x;
             const auto color = packedColor(blue ? 0u : 255u, 0, blue ? 255u : 0u);
-            allocate_effect(effects, projectiles.sounds, {12, color, x, y});
+            allocate_effect(effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
         };
         const auto shot = [&](bool blue, bool dynamic_sign) {
             const auto slot =

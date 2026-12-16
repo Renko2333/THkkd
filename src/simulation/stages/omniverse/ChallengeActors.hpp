@@ -72,7 +72,7 @@ struct ChallengeActors {
     }
     void ringEffect(std::uint32_t channel, std::uint64_t x, std::uint64_t y) {
         const auto color = packedColor(channel, channel, channel);
-        allocate_effect(world.effects, world.projectiles.sounds, {10, color, x, y});
+        allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::Charge, color, x, y});
     }
 
     void enemyMotherAndDaughter();
@@ -483,7 +483,7 @@ inline void ChallengeActors::enemyFlood() {
         const auto y = b.position.y, x = b.position.x;
         const auto color =
             packedColor(b.parameters.counters[1], b.parameters.counters[2], b.parameters.counters[3]);
-        allocate_effect(world.effects, world.projectiles.sounds, {12, color, x, y});
+        allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::BossCharge, color, x, y});
         return;
     }
     if (signedRemainder(b.age, 600) != 100) return;
@@ -523,7 +523,7 @@ inline void ChallengeActors::enemyTanukiSlumber() {
     if (signedRemainder(b.age, 300) == 260) {
         const auto y = b.position.y, x = b.position.x;
         const auto color = packedColor(0, 255, 0);
-        allocate_effect(world.effects, world.projectiles.sounds, {12, color, x, y});
+        allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::BossCharge, color, x, y});
         b.animation = 3;
         b.animationTicks = 0;
         b.animationFrame = 0;
@@ -1263,10 +1263,7 @@ inline void ChallengeActors::shotLifeAndDeath() {
             const auto slot = allocate_enemy(world.enemies);
             if (slot != -1) {
                 auto& child = world.enemies.slot(static_cast<std::uint32_t>(slot));
-                child.kind = source.enemyKind;
-                child.maxHp = source.enemyHp;
-                child.hp = child.maxHp;
-                child.behavior = source.enemyBehavior;
+                source.summon.apply(child);
                 child.parameters.values[0] = b.position.x;
                 child.parameters.values[1] = b.position.y;
                 child.parameters.values[2] = angle;

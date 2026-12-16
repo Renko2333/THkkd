@@ -1,7 +1,7 @@
 #pragma once
 #include "simulation/math/ArcTable.hpp"
-#include "core/math/CrtSse2Trig.hpp"
-#include "core/math/FiniteSqrt.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FiniteSqrt.hpp"
 #include <cerrno>
 
 namespace kaikeidou::arc {

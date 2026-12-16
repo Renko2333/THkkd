@@ -1,6 +1,6 @@
 #pragma once
 #include "simulation/effects/Sound.hpp"
-#include "core/shared/EffectPool.hpp"
+#include "simulation/effects/EffectPool.hpp"
 #include "simulation/Color.hpp"
 
 namespace kaikeidou {

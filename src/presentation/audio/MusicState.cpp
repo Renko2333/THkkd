@@ -2,9 +2,9 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/Rules.hpp"
-#include "core/math/CrtSse2Trig.hpp"
-#include "core/math/FiniteDivide.hpp"
-#include "core/player/OptionsMotion.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FiniteDivide.hpp"
+#include "simulation/player/OptionsMotion.hpp"
 
 namespace kaikeidou {
 std::uint32_t soundVolume(std::uint32_t percent) {

@@ -1,0 +1,104 @@
+// 二面关底67AA90..67B737，保留入口Boss槽缓存、阶段写入及资源调用顺序。
+#pragma once
+#include "simulation/boss/BossState.hpp"
+#include "simulation/enemy/EnemyPool.hpp"
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
+#include "simulation/stages/StageState.hpp"
+#include "simulation/math/Integer.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/Angles.hpp"
+#include "simulation/stages/stage2/Stage2BossTarget.hpp"
+#include "simulation/player/PlayerState.hpp"
+#include "simulation/background/State.hpp"
+#include "simulation/effects/EffectPool.hpp"
+#include "simulation/stages/stage2/Stage2BossOpeningMath.hpp"
+namespace kaikeidou {
+inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
+    EffectPool& effects,PlayerState& player,BossAttack& phase,BackgroundState& resources,
+    RandomPrecision precision,BattleActions& actions){
+    const auto bits=static_cast<unsigned>(precision);
+    const auto boss=phase.enemyIndex;
+    const auto enemy=[&]() -> Enemy& {return enemies.slot(boss);};
+    const auto set_next_pair = [&](std::uint64_t x, std::uint64_t y) {
+        auto target = Stage2BossTarget::after(boss, enemies, player);
+        target.x.set(x);
+        target.y.set(y);
+    };
+    const auto pick=[&](std::array<std::uint32_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
+    const auto real=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
+    const auto c=[](double value){return crt_sse2::bits(value);};
+    const auto integer=[](std::uint32_t value){return binary_float::to_binary64(binary_float::integer(value));};
+    const auto effect=[&](std::uint32_t r,std::uint32_t g,std::uint32_t b){
+        const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(r,g,b);
+        allocate_effect(effects,projectiles.sounds,{12,color,x,y});
+    };
+    switch(stage.subphase){
+    case 0:
+        if(stage.frame==1){actions.startDialogue(2);resources.integers[0]=1;resources.integers[1]=255;
+            actions.output.playMovie(MovieSlot::OceanA,true);}
+        break;
+    case 1:
+        if(stage.frame==1)actions.beginBossEffect();
+        else if(stage.frame==10)effect(0,255,255);
+        else if(stage.frame==50){
+            enemy().parameters.counters[0] = 1;actions.beginAttack(30,stage.bossHpMultiplier*8500u);
+            enemy().parameters.values[1] = c(-angle::halfPi);enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
+            stage.integers[1]=pick({{100,80,48,42,0,0}});stage.integers[2]=pick({{3,4,5,5,0,0}});
+            stage.reals[0]=c(3.0);stage.reals[1]=c(0.7);
+            const auto selected=real({{c(3.4),c(3.0),c(2.6),c(2.2),0,0}});
+            stage.reals[2]=stage2_boss_opening_turn_rate(selected,stage.integers[1],bits);
+            stage.reals[3]=real({{c(3.6),c(4.1),c(4.6),c(5.1),0,0}});
+        }
+        break;
+    case 2:
+        if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = integer(signedWord(stage.difficulty)>1?100u:160u);}
+        else if(stage.frame==60){
+
+            const auto hp=pick({{18000,18000,12000,12000,0,0}})*stage.bossHpMultiplier;
+            actions.beginAttack(40,hp,spells::Ammonite(stage.difficulty));
+            enemy().age = 0xffffffd8u;enemy().behavior = 37;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = 0;
+            enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = integer(signedWord(stage.difficulty)>1?100u:160u);
+            stage.reals[0]=0;stage.reals[1]=0;stage.reals[2]=0;if(signedWord(stage.difficulty)>=2)stage.reals[3]=0;
+        }else if(stage.frame==100){if(signedWord(stage.difficulty)<=1)effect(255,96,0);else effect(255,0,0);}
+        break;
+    case 3:
+        if(stage.frame==20){enemy().behavior = 14;enemy().parameters.values[0] = c(142.0);enemy().parameters.values[1] = c(140.0);}
+        else if(stage.frame==120)effect(0,255,255);
+        else if(stage.frame==160){
+            actions.beginAttack(30,stage.bossHpMultiplier*9000u);
+            enemy().position.x = c(142.0);enemy().position.y = c(140.0);enemy().behavior = 38;
+            enemy().parameters.values[0] = c(angle::pi);enemy().parameters.values[1] = c(-angle::halfPi);enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;enemy().parameters.counters[3] = 0;
+            enemy().parameters.counters[4] = pick({{294,258,186,171,0,0}});enemy().parameters.counters[5] = 0;enemy().parameters.counters[6] = pick({{7,9,11,12,0,0}});
+            stage.integers[1]=pick({{98,86,62,57,0,0}});stage.integers[2]=1;stage.reals[0]=c(3.0);stage.reals[1]=c(0.7);
+            stage.reals[2]=real({{c(0.165),c(0.172),c(0.179),c(0.186),0,0}});
+            stage.reals[3]=real({{c(4.1),c(4.6),c(5.1),c(5.1),0,0}});
+            stage.reals[4]=real({{0,c(0.008),c(0.013),c(0.015),0,0}});
+        }
+        break;
+    case 4:
+        if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = integer(pick({{242,242,192,192,0,0}}));enemy().parameters.values[1] = integer(pick({{140,140,35,428,0,0}}));}
+        else if(stage.frame==60){
+
+            const auto hp=pick({{10000,10000,8500,9000,0,0}})*stage.bossHpMultiplier;
+            const auto seconds=pick({{40,40,48,48,0,0}});actions.beginAttack(seconds,hp,spells::BubbleRing(stage.difficulty));
+            if(signedWord(stage.difficulty)<=1){enemy().behavior = 39;enemy().parameters.counters[0] = 0;enemy().parameters.counters[1] = pick({{40,90,20,20,0,0}});enemy().parameters.values[0] = c(-angle::halfPi);set_next_pair(c(242.0), c(140.0));}
+            else if(stage.difficulty==2){enemy().behavior = 40;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;enemy().parameters.values[1] = 0;}
+            else{enemy().behavior = 41;enemy().parameters.counters[0] = 0;enemy().parameters.values[0] = 0;}
+        }
+        break;
+    case 5:
+        if(stage.frame==1){enemy().behavior = 14;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(224.0);}
+        else if(stage.frame==200){
+            effect(0,255,255);
+
+            actions.beginAttack(40,24000,spells::NarutoWhirlpool(stage.difficulty));enemy().position.x = c(192.0);enemy().position.y = c(224.0);enemy().behavior = 42;
+            enemy().parameters.counters[0] = pick({{8,8,10,15,0,0}});stage.reals[0]=c(-0.034);
+            stage.reals[1]=real({{c(4e-05),c(7e-05),c(7e-05),c(9e-05),0,0}});stage.integers[0]=pick({{80,65,55,50,0,0}});
+        }
+        break;
+    case 6:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196)actions.startDialogue(3);break;
+    case 7:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==200){++stage.index;stage.part=0;stage.subphase=0;stage.frame=0;actions.output.changeStage();}break;
+    }
+}
+}

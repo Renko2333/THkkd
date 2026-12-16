@@ -3,7 +3,7 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/TitleState.hpp"
-#include "core/player/OptionsMotion.hpp"
+#include "simulation/player/OptionsMotion.hpp"
 
 namespace kaikeidou {
 inline float titleCoordinate(std::uint64_t bits) {

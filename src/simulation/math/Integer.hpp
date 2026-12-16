@@ -1,5 +1,5 @@
 #pragma once
-#include "core/shared/ThrowGuard.hpp"
+#include "simulation/ThrowGuard.hpp"
 #include <cstdint>
 #include <stdexcept>
 

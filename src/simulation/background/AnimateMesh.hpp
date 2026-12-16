@@ -1,9 +1,9 @@
 #pragma once
 #include "simulation/math/Integer.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/background/Mesh.hpp"
-#include "core/math/BinaryFloat32.hpp"
-#include "core/math/FiniteDivide.hpp"
+#include "simulation/math/BinaryFloat32.hpp"
+#include "simulation/math/FiniteDivide.hpp"
 namespace kaikeidou {
 namespace mesh_detail {
 inline void move(BackgroundMesh& mesh, unsigned precision) {

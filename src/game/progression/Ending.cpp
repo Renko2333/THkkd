@@ -2,7 +2,7 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "game/progression/Endings.hpp"
 #include "game/session/Runtime.hpp"
-#include "core/player/OptionsMotion.hpp"
+#include "simulation/player/OptionsMotion.hpp"
 #include <cstring>
 
 namespace kaikeidou {

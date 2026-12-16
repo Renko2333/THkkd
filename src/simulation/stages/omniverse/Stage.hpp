@@ -2,7 +2,7 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "core/stages/OmniverseTimeline.hpp"
+#include "simulation/stages/omniverse/OmniverseTimeline.hpp"
 
 namespace kaikeidou::stages {
 inline void stepOmniverse(BattleWorld& world, BattleActions& actions) {

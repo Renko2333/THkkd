@@ -1,6 +1,6 @@
 #pragma once
 #include "simulation/BattleInput.hpp"
-#include "core/player/PlayerMovement.hpp"
+#include "simulation/player/PlayerMovement.hpp"
 
 namespace kaikeidou {
 inline MovementInput replay_movement(std::uint32_t buttons) {

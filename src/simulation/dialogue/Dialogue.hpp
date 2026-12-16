@@ -5,11 +5,11 @@
 #include "simulation/BattleInput.hpp"
 #include "simulation/dialogue/Animation.hpp"
 #include "simulation/dialogue/Scenes.hpp"
-#include "core/entities/ProjectilePattern.hpp"
+#include "simulation/projectile/ProjectilePattern.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
-#include "core/player/ItemPool.hpp"
+#include "simulation/item/ItemPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
-#include "core/math/Random.hpp"
+#include "simulation/math/Random.hpp"
 
 namespace kaikeidou::dialogue {
 inline std::uint64_t quiet(std::uint64_t bits) {

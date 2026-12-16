@@ -2,7 +2,7 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/menu/TitleState.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
 namespace menu_title_return_detail {

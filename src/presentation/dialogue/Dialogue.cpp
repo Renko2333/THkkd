@@ -1,5 +1,5 @@
 #include "presentation/dialogue/Dialogue.hpp"
-#include "GameState.hpp"
+#include "game/session/GameState.hpp"
 #include "simulation/dialogue/Scenes.hpp"
 #include "simulation/dialogue/Animation.hpp"
 #include "presentation/render/RenderQueue.hpp"

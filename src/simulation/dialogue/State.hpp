@@ -1,6 +1,6 @@
 #pragma once
 #include "simulation/Position.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 #include <array>
 
 namespace kaikeidou {

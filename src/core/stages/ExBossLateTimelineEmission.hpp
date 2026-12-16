@@ -1,6 +1,0 @@
-#pragma once
-#include "simulation/player/PlayerState.hpp"
-#include "core/entities/ProjectileEmitter.hpp"
-namespace kaikeidou {
-template<class RandomSource> inline void ex_boss_late_timeline_emit(ProjectilePools& pool,const ProjectileEmission& a,const PlayerState& player,const StageState& p,RandomSource& random,RandomPrecision precision){emit_projectiles(pool,a,player.position.x,player.position.y,p,random,precision);}
-}

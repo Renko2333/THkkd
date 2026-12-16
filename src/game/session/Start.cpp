@@ -1,7 +1,8 @@
+#include "simulation/player/PlayerBomb.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include "game/session/Runtime.hpp"
-#include "core/shared/FloorToInt32.hpp"
-#include "core/player/PlayerOptions.hpp"
+#include "simulation/math/FloorToInt32.hpp"
+#include "simulation/player/PlayerOptions.hpp"
 
 namespace kaikeidou {
 namespace {

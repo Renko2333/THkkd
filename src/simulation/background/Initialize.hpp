@@ -6,12 +6,12 @@
 #include "simulation/background/Scenery.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/background/BuildMesh.hpp"
-#include "core/math/Random.hpp"
-#include "core/player/OptionsMotion.hpp"
-#include "core/player/PlayerOptions.hpp"
+#include "simulation/math/Random.hpp"
+#include "simulation/player/OptionsMotion.hpp"
+#include "simulation/player/PlayerOptions.hpp"
 namespace kaikeidou {
 template <class Scene>
 inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundState& c, BackgroundMeshPool& pool,

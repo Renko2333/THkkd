@@ -2,12 +2,12 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "core/stages/ExBossEarlyTimeline.hpp"
-#include "core/stages/ExBossLateTimeline.hpp"
-#include "core/stages/ExBossMiddleTimeline.hpp"
-#include "core/stages/ExFirstTimeline.hpp"
-#include "core/stages/ExMidbossTimeline.hpp"
-#include "core/stages/ExThirdTimeline.hpp"
+#include "simulation/stages/extra/ExBossEarlyTimeline.hpp"
+#include "simulation/stages/extra/ExBossLateTimeline.hpp"
+#include "simulation/stages/extra/ExBossMiddleTimeline.hpp"
+#include "simulation/stages/extra/ExFirstTimeline.hpp"
+#include "simulation/stages/extra/ExMidbossTimeline.hpp"
+#include "simulation/stages/extra/ExThirdTimeline.hpp"
 
 namespace kaikeidou::stages {
 inline void stepExtra(BattleWorld& world, BattleActions& actions) {

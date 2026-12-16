@@ -1,6 +1,6 @@
 #pragma once
-#include "GameState.hpp"
-#include "core/entities/BossSprite.hpp"
+#include "game/session/GameState.hpp"
+#include "simulation/boss/BossSprite.hpp"
 #include "presentation/render/RenderQueue.hpp"
 #include <cmath>
 

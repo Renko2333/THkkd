@@ -5,7 +5,7 @@
 #include "game/training/Archive.hpp"
 #include "game/replay/StateFields.hpp"
 #include "game/replay/Checkpoint.hpp"
-#include "core/entities/ProjectileCollisionRadii.hpp"
+#include "simulation/projectile/ProjectileCollisionRadii.hpp"
 #include "miniz.h"
 #include <algorithm>
 #include <atomic>

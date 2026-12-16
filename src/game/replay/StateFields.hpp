@@ -1,5 +1,5 @@
 #pragma once
-#include "GameState.hpp"
+#include "game/session/GameState.hpp"
 #include <memory>
 #include <type_traits>
 

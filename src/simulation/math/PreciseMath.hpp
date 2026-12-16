@@ -1,9 +1,9 @@
 #pragma once
-#include "core/shared/FloorToInt32.hpp"
+#include "simulation/math/FloorToInt32.hpp"
 #include "simulation/math/Angles.hpp"
-#include "core/math/CrtSse2Trig.hpp"
-#include "core/math/FiniteDivide.hpp"
-#include "core/shared/ThrowGuard.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/math/FiniteDivide.hpp"
+#include "simulation/ThrowGuard.hpp"
 #include <cmath>
 #include <stdexcept>
 

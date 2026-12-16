@@ -4,7 +4,7 @@
 #include "game/session/PlatformBackend.hpp"
 #include "game/replay/Replay.hpp"
 #include "game/input/DirectMovement.hpp"
-#include "GameState.hpp"
+#include "game/session/GameState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "presentation/audio/MusicController.hpp"
 #include "game/input/DirectInput.hpp"

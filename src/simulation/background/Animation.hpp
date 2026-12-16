@@ -5,14 +5,14 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/background/Viewport.hpp"
-#include "core/math/Random.hpp"
-#include "core/math/BinaryFloat32.hpp"
-#include "core/math/FiniteSqrt.hpp"
-#include "core/player/OptionsMotion.hpp"
-#include "core/player/PlayerOptions.hpp"
+#include "simulation/math/Random.hpp"
+#include "simulation/math/BinaryFloat32.hpp"
+#include "simulation/math/FiniteSqrt.hpp"
+#include "simulation/player/OptionsMotion.hpp"
+#include "simulation/player/PlayerOptions.hpp"
 namespace kaikeidou {
 inline void advanceScenery(BackgroundState& c, const StageState& life, bool casting, const PlayerState& player,
                            Random& random, RandomPrecision precision, BattleEvents& output) {

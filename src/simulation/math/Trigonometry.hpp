@@ -1,6 +1,6 @@
 #pragma once
-#include "core/math/GameAtan2.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/math/GameAtan2.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou::trig {
 inline binary_float::Number atan2(std::uint64_t y, std::uint64_t x) {

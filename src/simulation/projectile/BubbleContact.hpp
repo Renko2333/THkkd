@@ -1,8 +1,8 @@
 #pragma once
 #include "simulation/player/PlayerState.hpp"
-#include "core/entities/ProjectilePool.hpp"
-#include "core/math/FiniteSqrt.hpp"
-#include "core/math/CrtSse2Trig.hpp"
+#include "simulation/projectile/ProjectilePool.hpp"
+#include "simulation/math/FiniteSqrt.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
 namespace kaikeidou {
 inline std::uint32_t markBubbleContacts(ProjectilePools& pools, const PlayerState& player, unsigned precision) {
     using namespace binary_float;

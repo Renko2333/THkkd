@@ -1,7 +1,7 @@
 #include "game/session/GameHost.hpp"
 #include "game/training/Training.hpp"
 #include "game/session/Session.hpp"
-#include "core/player/ItemPickup.hpp"
+#include "simulation/item/ItemPickup.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>

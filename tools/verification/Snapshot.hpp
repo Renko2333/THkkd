@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameState.hpp"
+#include "game/session/GameState.hpp"
 #include <cstdint>
 #include <cstring>
 

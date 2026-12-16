@@ -1,9 +1,9 @@
 #pragma once
-#include "core/math/CrtSse2Trig.hpp"
-#include "core/shared/ThrowGuard.hpp"
+#include "simulation/math/CrtSse2Trig.hpp"
+#include "simulation/ThrowGuard.hpp"
 #include "simulation/math/Trigonometry.hpp"
-#include "core/math/FiniteDivide.hpp"
-#include "core/math/FiniteSqrt.hpp"
+#include "simulation/math/FiniteDivide.hpp"
+#include "simulation/math/FiniteSqrt.hpp"
 #include <cerrno>
 namespace kaikeidou::extended {
 struct Number {

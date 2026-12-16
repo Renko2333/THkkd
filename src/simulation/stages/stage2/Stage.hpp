@@ -2,10 +2,10 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "core/stages/Stage2BossTimeline.hpp"
-#include "core/stages/Stage2FirstTimeline.hpp"
-#include "core/stages/Stage2SecondTimeline.hpp"
-#include "core/stages/Stage2ThirdTimeline.hpp"
+#include "simulation/stages/stage2/Stage2BossTimeline.hpp"
+#include "simulation/stages/stage2/Stage2FirstTimeline.hpp"
+#include "simulation/stages/stage2/Stage2SecondTimeline.hpp"
+#include "simulation/stages/stage2/Stage2ThirdTimeline.hpp"
 
 namespace kaikeidou::stages {
 inline void stepStage2(BattleWorld& world, BattleActions& actions) {

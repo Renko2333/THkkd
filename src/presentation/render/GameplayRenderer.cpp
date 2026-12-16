@@ -26,7 +26,7 @@ inline void drawItems(const GameState& world, RenderQueue& q, MotionTracker& mot
             motion.items[i].valid = 0;
             continue;
         }
-        const std::uint32_t type = item.kind;
+        const auto type = unsigned(item.kind);
         const double ix = fp::real(item.position.x);
         const double iy = fp::real(item.position.y);
         const auto [dx, dy] = MotionTracker::step_coord(motion.items[i], ix, iy, i, type, continuous);

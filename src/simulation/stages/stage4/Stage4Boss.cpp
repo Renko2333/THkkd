@@ -1,9 +1,11 @@
+#include "simulation/math/PreciseMath.hpp"
+#include "simulation/math/Integer.hpp"
+#include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/stage4/Stage4Boss.hpp"
 #include "simulation/stages/BossScript.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FiniteSqrt.hpp"
 #include "simulation/math/Trigonometry.hpp"
-#include "simulation/player/OptionsMotion.hpp"
 
 namespace kaikeidou::stages {
 namespace {

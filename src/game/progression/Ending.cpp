@@ -3,7 +3,6 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "game/progression/Endings.hpp"
 #include "game/session/Session.hpp"
-#include "simulation/player/OptionsMotion.hpp"
 #include <cstring>
 
 namespace kaikeidou {

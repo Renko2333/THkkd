@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/math/FloatBits.hpp"
+#include "simulation/math/BinaryFloat.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/Rules.hpp"
@@ -7,8 +9,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Trigonometry.hpp"
-#include "simulation/player/OptionsMotion.hpp"
-#include "simulation/player/PlayerOptions.hpp"
 #include "simulation/projectile/ProjectileEmitter.hpp"
 #include "simulation/projectile/ProjectilePattern.hpp"
 #include <cmath>

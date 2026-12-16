@@ -1,3 +1,4 @@
+#include "simulation/player/Power.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleStep.hpp"
 #include "simulation/player/PlayerMovement.hpp"
@@ -7,7 +8,6 @@
 #include "simulation/Rules.hpp"
 #include "simulation/player/PlayerLifecycle.hpp"
 #include "simulation/player/PlayerCollision.hpp"
-#include "simulation/item/ItemDrop.hpp"
 #include "simulation/effects/EffectUpdate.hpp"
 #include "simulation/player/PlayerOptions.hpp"
 #include "simulation/item/ItemMotion.hpp"
@@ -36,10 +36,6 @@ void BattleActions::startDialogue(U mode) {
 void BattleActions::awardStageClear() {
     awardClearBonus(world.player, world.stage.index);
     if (!world.stage.practice) output.stageCleared();
-}
-
-void BattleActions::dropItems() {
-    drop_death_items(world.items, world.player, world.stage.loadout.character, battlePrecision);
 }
 
 void BattleActions::effect(U kind, U ink, std::uint64_t x, std::uint64_t y) {
@@ -78,10 +74,11 @@ inline void updatePlayer(BattleWorld& world, BattleActions& actions, AnalogMotio
     movePlayer(player, input);
     if (motion) motion->apply(player, input, previous);
     const bool locked = world.dialogue.fields.line != 0;
-    update_player_options(world.options, player, loadout, input, battleBits);
+    const auto level = powerLevel(player.power, battleBits);
+    update_player_options(world.options, player, loadout, input, level, battleBits);
     update_player_shots(world.shots, world.options, world.enemies, loadout, battlePrecision, player);
     fire_player_shots(world.shots, player, world.options, world.enemies, loadout, locked, input,
-                      world.projectiles.sounds, battlePrecision);
+                      world.projectiles.sounds, level, battleBits);
     update_player_bombs(player, world.bombs, locked, stage.flash, loadout, world.boss.attack, world.boss.clock,
                         world.enemies, world.shake, world.random, input, battleBits);
 }
@@ -116,8 +113,7 @@ inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgr
         advanceBossAnimations(world.enemies, world.random, battleBits);
         update_projectile_presentation(world.projectiles, world.random, battlePrecision, true);
     }
-    dialogue::update(world.dialogue, world.input, world.enemies, world.boss.actor, world.projectiles, world.player,
-                     actions, battleBits, stage, world.items, world.random);
+    dialogue::update(actions, world.input);
     update_stage_clear_presentation(world.player);
     actions.output.advanceMusic();
 }

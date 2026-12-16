@@ -1,8 +1,9 @@
+#include "simulation/Rules.hpp"
+#include "simulation/player/Power.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerBomb.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include "game/session/Session.hpp"
-#include "simulation/math/FloorToInt32.hpp"
 #include "simulation/player/PlayerOptions.hpp"
 
 namespace kaikeidou {
@@ -64,8 +65,7 @@ void configurePlayer(GameState& world) {
         player.lives = player.bombs = 2;
         player.power = 200;
     }
-    const auto scale = to_binary64(multiply(integer(player.power), binary64(bits(0.01)), 24));
-    reset_player_options(world.options, player, world.stage.loadout, 0, floor_to_int32(scale));
+    reset_player_options(world.options, player, life.loadout, 0, powerLevel(player.power, battleBits));
     player.shotFallbackY = shotFallbackY[life.loadout.index()];
     auto& options = world.options.options;
     if (life.loadout.type() == ShotType::SanaeA) {

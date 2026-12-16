@@ -1,4 +1,3 @@
-// 恢复 0x005e2c70..0x005e3368 的完整道具移动，保留吸附触发、逐槽输入读取与 double 写回顺序。
 #pragma once
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
@@ -8,7 +7,7 @@
 #include "simulation/math/Random.hpp"
 
 namespace kaikeidou {
-inline constexpr std::array<std::uint64_t, 8> item_absorption_radius_bits{
+inline constexpr std::array<std::uint64_t, unsigned(ItemKind::Count)> item_absorption_radius_bits{
     {fp::bits(6.0), fp::bits(8.0), fp::bits(8.0), fp::bits(6.0), fp::bits(6.0), fp::bits(12.0), fp::bits(10.0),
      fp::bits(22.0)}};
 namespace item_motion_detail {
@@ -58,7 +57,7 @@ inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool f
     const bool respawn = player.state == 2 && signedWord(player.stateTicks) < 40;
     for (auto& item : pool.items) {
         if (item.active == 0) continue;
-        if (!respawn && item.homing == 0) {
+        if (!respawn && item.homing == Attraction::Drifting) {
             const auto threshold = signedWord(player.oxygen + player.hydrogen);
             if (static_cast<double>(threshold) < fp::real(player.position.y)) {
                 const auto dx =
@@ -66,18 +65,20 @@ inline void update_item_motion(ItemPool& pool, const PlayerState& player, bool f
                 const auto dy =
                     binary64(item_motion_detail::difference(player.position.y, item.position.y, working));
                 const auto kind = item.kind;
-                const auto radius = binary64(to_binary64(
-                    add(binary64(player.attractionRadius), binary64(item_absorption_radius_bits[kind]), working)));
+                const auto radius =
+                    binary64(to_binary64(add(binary64(player.attractionRadius),
+                                             binary64(item_absorption_radius_bits[unsigned(kind)]), working)));
                 const auto distance_squared = add(multiply(dx, dx, working), multiply(dy, dy, working), working);
                 auto radius_squared = multiply(radius, radius, working);
                 if (!focused) radius_squared = multiply(radius_squared, binary64(fp::bits(0.3)), working);
-                if (item_motion_detail::nonnegative_at_least(radius_squared, distance_squared)) item.homing = 2;
+                if (item_motion_detail::nonnegative_at_least(radius_squared, distance_squared))
+                    item.homing = Attraction::Nearby;
             } else if (fp::real(item.position.y) > 0.)
-                item.homing = 1;
+                item.homing = Attraction::AutoCollect;
         }
-        if (item.homing == 2)
+        if (item.homing == Attraction::Nearby)
             item_motion_detail::homing(item, player, fp::bits(5.1), working);
-        else if (item.homing == 1)
+        else if (item.homing == Attraction::AutoCollect)
             item_motion_detail::homing(item, player, fp::bits(8.0), working);
         else
             item_motion_detail::free_motion(item, working);

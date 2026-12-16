@@ -114,7 +114,7 @@ void BattleActions::retireBoss(BossExit mode) {
     auto& enemy = world.enemies.enemies[world.boss.attack.enemyIndex];
     if (mode == BossExit::Collect) {
         for (auto& item : world.items.items)
-            if (item.active != 0 && item.homing == 0) item.homing = 1;
+            if (item.active != 0 && item.homing == Attraction::Drifting) item.homing = Attraction::AutoCollect;
     }
     world.boss.actor.active = 0;
     enemy.active = 0;

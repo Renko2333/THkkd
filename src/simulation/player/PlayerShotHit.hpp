@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/Power.hpp"
 #include "simulation/player/Loadout.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerShotEnemyView.hpp"
@@ -89,9 +90,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
         }
     };
     const bool firing = !locked && input.down(BattleKey::Shoot);
-    const auto option_count = [&]() {
-        return signedWord(m.roundedInteger(m.mul(m.integer(player.power), m.constant(.01)), false));
-    };
+    const auto option_count = [&]() { return signedWord(powerLevel(player.power, working)); };
     switch (type) {
     case ShotType::ReimuA: entity_shots(40, {{4, 4, 32, 32}}); break;
     case ShotType::ReimuB:

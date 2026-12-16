@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/item/ItemKind.hpp"
 #include "simulation/boss/BossId.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/background/Scenery.hpp"
@@ -34,7 +35,7 @@ struct GameAssets {
     std::array<Handle, 2> bossMarkers{};
     std::array<Handle, 7> bossNames{};
     std::array<std::array<Handle, 8>, 3> playerPortraits{};
-    std::array<Handle, 8> items{};
+    std::array<Handle, unsigned(ItemKind::Count)> items{};
     std::array<std::array<Handle, 5>, 3> endings{};
     std::array<Handle, 5> menuObjects{};
     std::array<Handle, 6> difficulties{};

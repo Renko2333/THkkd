@@ -5,7 +5,6 @@
 #include "simulation/boss/BossState.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
-#include "simulation/player/OptionsMotion.hpp"
 namespace kaikeidou {
 inline void update_boss_visuals(const EnemyPool& enemies, BossAttack& phase, BossAnimation& presentation,
                                 unsigned precision) {

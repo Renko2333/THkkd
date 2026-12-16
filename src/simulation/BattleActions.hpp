@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/item/ItemKind.hpp"
+#include "simulation/Position.hpp"
 #include "simulation/boss/BossId.hpp"
 #include "simulation/background/Video.hpp"
 #include "simulation/boss/SpellCard.hpp"
@@ -46,6 +48,8 @@ struct BattleActions {
     void startDialogue(U mode);
     void awardStageClear();
     void dropItems();
+    void dropRings(Position origin, U count, ItemKind outer, ItemKind center,
+                   ItemReward reward = ItemReward::Normal);
     void effect(U kind, U ink, std::uint64_t x, std::uint64_t y);
     void resetOptions(U first, U last);
     void resetSpeed(std::uint64_t scale);

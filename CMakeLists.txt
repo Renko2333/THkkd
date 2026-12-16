@@ -18,7 +18,7 @@ add_library(thkkd_simulation OBJECT
     src/simulation/BattleStep.cpp
     src/simulation/boss/Boss.cpp
     src/simulation/enemy/Damage.cpp
-    src/simulation/item/EnemyDrops.cpp
+    src/simulation/item/Drops.cpp
     src/simulation/player/AnalogMotion.cpp
     src/simulation/enemy/Enemies.cpp
     src/simulation/projectile/Bubbles.cpp

@@ -129,29 +129,21 @@ void Challenges::treeOfKnowledge() {
         enemy().parameters.values[1] = fp::bits(-200.0);
         return;
     }
-    const auto setupItem = [&](Item& b) {
-        b.active = 1;
-        b.reward = 3;
-        b.age = 50;
-        b.homing = 0;
-    };
-    const auto moveItem = [&](Item& b) {
-        b.drift.x = 0;
-        b.drift.y = 0;
-        b.fallSpeed = fp::bits(1.5);
+    const auto fall = [](Item& item, Position position) {
+        item.position = position;
+        item.drift = {};
+        item.fallSpeed = fp::bits(1.5);
     };
     if (stage.frame == 100) {
         projectiles.bubbles[0].phase = BubblePhase::Active;
         for (unsigned col = 0; col < 5; ++col)
             for (unsigned row = 0; row < 5; ++row) {
-                const auto slot = find_free_item(world.items);
-                if (slot == -1) continue;
-                auto& b = world.items.items[static_cast<std::uint32_t>(slot)];
-                setupItem(b);
-                b.kind = col == 0 || col == 4 ? 3u : col == 1 || col == 3 ? 0u : 4u;
-                b.position.x = arithmetic.store(arithmetic.integer(172 + col * 10));
-                b.position.y = arithmetic.store(arithmetic.integer(0u - 20u - row * 10));
-                moveItem(b);
+                constexpr ItemKind rowItems[] = {ItemKind::Point, ItemKind::Power, ItemKind::Hydrogen,
+                                                 ItemKind::Power, ItemKind::Point};
+                auto* item = world.items.spawn(rowItems[col], ItemReward::Challenge, 50);
+                if (!item) continue;
+                fall(*item, {arithmetic.store(arithmetic.integer(172 + col * 10)),
+                             arithmetic.store(arithmetic.integer(0u - 20u - row * 10))});
             }
         stage.integers[0] = 0;
         stage.integers[1] = 0;
@@ -197,14 +189,11 @@ void Challenges::treeOfKnowledge() {
         world.boss.animation.ring.y = enemy().position.y;
     }
     if (signedRemainder(stage.frame, 20) == 0) {
-        const auto slot = find_free_item(world.items);
-        if (slot != -1) {
-            auto& b = world.items.items[static_cast<std::uint32_t>(slot)];
-            setupItem(b);
-            b.kind = stage.integers[0] == 0 ? 0u : stage.integers[0] == 1 ? 3u : 4u;
-            b.position.x = world.player.position.x;
-            b.position.y = fp::bits(-20.0);
-            moveItem(b);
+        const auto kind = stage.integers[0] == 0   ? ItemKind::Power
+                          : stage.integers[0] == 1 ? ItemKind::Point
+                                                   : ItemKind::Hydrogen;
+        if (auto* item = world.items.spawn(kind, ItemReward::Challenge, 50)) {
+            fall(*item, {world.player.position.x, fp::bits(-20.0)});
         }
         const auto color = stage.integers[0] == 0   ? Color{{255, 0, 0}}
                            : stage.integers[0] == 1 ? Color{{0, 0, 255}}
@@ -224,30 +213,20 @@ void Challenges::treeOfKnowledge() {
         if (old == 2) stage.integers[0] = 0;
     }
     if (signedRemainder(stage.frame, 80) == 40) {
-        const auto slot = find_free_item(world.items);
-        if (slot != -1) {
-            auto& b = world.items.items[static_cast<std::uint32_t>(slot)];
-            setupItem(b);
-            if (stage.integers[2] == 0) {
-                b.kind = 5;
-                b.position.x = fp::bits(100.0);
-            } else {
-                b.kind = 7;
-                b.position.x = fp::bits(284.0);
-            }
-            b.position.y = fp::bits(-100.0);
-            moveItem(b);
+        const bool left = stage.integers[2] == 0;
+        if (auto* item = world.items.spawn(left ? ItemKind::LargeHydrogen : ItemKind::LargeOxygen,
+                                           ItemReward::Challenge, 50)) {
+            fall(*item, {fp::bits(left ? 100.0 : 284.0), fp::bits(-100.0)});
             auto value = randomExtended(6283.0);
             auto angle = arithmetic.store(arithmetic.mul(value, arithmetic.constant(0.001)));
-            const bool first = stage.integers[2] == 0;
-            const auto color = first ? Color{{0, 255, 255}} : Color{{255, 255, 0}};
+            const auto color = left ? Color{{0, 255, 255}} : Color{{255, 255, 0}};
             for (unsigned i = 0; i < 9; ++i) {
                 value = extended::sine(angle);
                 const auto y = arithmetic.store(arithmetic.add(arithmetic.mul(value, arithmetic.constant(60.0)),
-                                                               arithmetic.load(b.position.y)));
+                                                               arithmetic.load(item->position.y)));
                 value = extended::cosine(angle);
                 const auto x = arithmetic.store(arithmetic.add(arithmetic.mul(value, arithmetic.constant(60.0)),
-                                                               arithmetic.load(b.position.x)));
+                                                               arithmetic.load(item->position.x)));
                 emit({{1, 2, color, 2, 255, 0, 41},
                       x,
                       y,
@@ -260,7 +239,7 @@ void Challenges::treeOfKnowledge() {
                 angle = arithmetic.store(
                     arithmetic.add(arithmetic.load(angle), arithmetic.constant(0.6981317007977333)));
             }
-            const auto y = b.position.y, x = b.position.x;
+            const auto y = item->position.y, x = item->position.x;
             emit({{2, 2, color, 2, 255, 0, 41},
                   x,
                   y,

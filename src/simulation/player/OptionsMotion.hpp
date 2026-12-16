@@ -1,6 +1,7 @@
 #pragma once
 #include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
+#include "simulation/math/Integer.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/BattleInput.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -8,14 +9,12 @@
 #include "simulation/player/OptionsPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/FiniteDivide.hpp"
-#include <cmath>
 
 namespace kaikeidou {
 inline void update_player_options(OptionsPool& pool, const PlayerState& player, const Loadout& loadout,
-                                  const BattleInput& input, unsigned precision) {
+                                  const BattleInput& input, std::uint32_t level, unsigned precision) {
     const PreciseMath m{precision};
-    const auto power = m.store(m.mul(m.integer(player.power), m.constant(0.01)));
-    const auto count = static_cast<std::int64_t>(std::floor(fp::real(power)));
+    const auto count = signedWord(level);
     const auto type = loadout.type();
     const auto ease = [&](std::uint64_t& value, std::uint64_t target, double divisor) {
         value = easeToward(value, target, fp::bits(divisor), precision);

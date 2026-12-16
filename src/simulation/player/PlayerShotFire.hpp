@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/Power.hpp"
 #include "simulation/player/OptionsPool.hpp"
 #include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
@@ -16,24 +17,10 @@
 namespace kaikeidou {
 namespace player_fire_detail {
 
-inline std::uint32_t floor_integer(binary_float::Number number) {
-    using namespace binary_float;
-    number = binary64(to_binary64(number));
-    auto value = truncate(number);
-    if (number.negative && number.mantissa &&
-        (number.exponent < 0 ||
-         (number.exponent < 63 && (number.mantissa & ((std::uint64_t(1) << (63 - number.exponent)) - 1)))))
-        --value;
-    return value;
-}
-inline std::uint32_t scaled_integer(std::uint32_t value, std::uint64_t scale, unsigned precision) {
-    return floor_integer(
-        binary_float::multiply(binary_float::integer(value), binary_float::binary64(scale), precision));
-}
 inline std::uint32_t phase(std::uint32_t value, std::uint32_t period, std::uint32_t divisor, unsigned precision) {
     const auto remainder = static_cast<std::uint32_t>(signedWord(value) % period);
-    return floor_integer(
-        binary_float::divide(binary_float::integer(remainder), binary_float::integer(divisor), precision));
+    return floor_to_int32(binary_float::to_binary64(
+        binary_float::divide(binary_float::integer(remainder), binary_float::integer(divisor), precision)));
 }
 inline std::uint64_t subtract(std::uint64_t left, std::uint64_t right, unsigned precision) {
     auto other = binary_float::binary64(right);
@@ -81,10 +68,9 @@ inline std::uint32_t count_targets(const EnemyPool& enemies) {
     return count;
 }
 inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Loadout& loadout, SoundRequests& sounds,
-                         unsigned precision) {
+                         std::uint32_t level, unsigned precision) {
     player.shotTicks = player.shotTicks + 1u;
     if (signedWord(player.shotTicks) % 3) return;
-    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     for (unsigned index = 0; index < 2; ++index) {
         const auto slot = allocate_common(pool);
         if (slot == -1) continue;
@@ -99,10 +85,9 @@ inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Loado
     sounds.raise(SoundCue::PlayerShot);
 }
 inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options,
-                         ShotType type, SoundRequests& sounds, unsigned precision) {
+                         ShotType type, SoundRequests& sounds, std::uint32_t level, unsigned precision) {
     const auto divisor = type == ShotType::ReimuC ? 5 : 3;
     if (signedWord(player.shotTicks) % divisor != 1) return;
-    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     const auto angle = type == ShotType::MarisaC
                            ? binary_float::to_binary64(binary_float::add(
                                  binary_float::binary64(fp::bits(4.7123889803847)),
@@ -133,9 +118,8 @@ inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const
     sounds.raise(SoundCue::PlayerShot);
 }
 inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPool& options,
-                    const EnemyPool& enemies, SoundRequests& sounds, unsigned precision) {
+                    const EnemyPool& enemies, SoundRequests& sounds, std::uint32_t level, unsigned precision) {
     if (signedWord(player.animationTicks) % 20) return;
-    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     const auto group = phase(player.animationTicks, 80, 20, precision);
     if (signedWord(group) >= signedWord(level)) return;
     const auto first = group * 20u;
@@ -184,9 +168,8 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
     sounds.raise(SoundCue::PlayerShot);
 }
 inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focused, SoundRequests& sounds,
-                    unsigned precision) {
+                    std::uint32_t level, unsigned precision) {
     if (!focused || signedWord(player.shotTicks) % 3 != 1) return;
-    const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
     auto spread =
         level >= 4 ? fp::bits(-0.36) : (level == 3 ? fp::bits(-0.24) : (level == 2 ? fp::bits(-0.12) : 0ull));
     for (std::uint32_t index = 0; index < level; ++index) {
@@ -205,10 +188,9 @@ inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focus
     sounds.raise(SoundCue::PlayerShot);
 }
 inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options, bool focused,
-                    SoundRequests& sounds, unsigned precision) {
+                    SoundRequests& sounds, std::uint32_t level, unsigned precision) {
     if (!focused) {
         if (signedWord(player.shotTicks) % 12) return;
-        const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
         const auto option_index = phase(player.animationTicks, 48, 12, precision);
         if (signedWord(level) <= signedWord(option_index)) return;
         const auto slot = allocate_sanae_c(pool);
@@ -232,8 +214,7 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
             shot.position.x = player.position.x;
             shot.position.y = player.position.y;
             shot.speed = 0;
-            shot.damage = player.bombTicks ? scaled_integer(player.power, fp::bits(0.01), precision)
-                                           : scaled_integer(player.power, fp::bits(0.1), precision) + 10u;
+            shot.damage = player.bombTicks ? level : scaledPower(player.power, 0.1, precision) + 10u;
             shot.scale = fp::bits(0.16);
             shot.phase = 0;
         }
@@ -243,26 +224,27 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
 }
 inline void fire_player_shots(PlayerShotPools& pool, PlayerState& player, OptionsPool& options,
                               const EnemyPool& enemies, const Loadout& loadout, bool locked, BattleInput& input,
-                              SoundRequests& sounds, RandomPrecision precision) {
+                              SoundRequests& sounds, std::uint32_t level, unsigned precision) {
     if (locked || !input.record(BattleKey::Shoot)) {
         player.shotTicks = 0;
         return;
     }
-    const auto working = static_cast<unsigned>(precision);
-    player_fire_detail::common_shots(pool, player, loadout, sounds, working);
+    player_fire_detail::common_shots(pool, player, loadout, sounds, level, precision);
     switch (loadout.type()) {
     case ShotType::ReimuA:
     case ShotType::ReimuC:
     case ShotType::MarisaA:
     case ShotType::MarisaC:
-        player_fire_detail::option_shots(pool, player, options, loadout.type(), sounds, working);
+        player_fire_detail::option_shots(pool, player, options, loadout.type(), sounds, level, precision);
         break;
-    case ShotType::ReimuB: player_fire_detail::reimu_b(pool, player, options, enemies, sounds, working); break;
+    case ShotType::ReimuB:
+        player_fire_detail::reimu_b(pool, player, options, enemies, sounds, level, precision);
+        break;
     case ShotType::SanaeA:
-        player_fire_detail::sanae_a(pool, player, input.down(BattleKey::Focus), sounds, working);
+        player_fire_detail::sanae_a(pool, player, input.down(BattleKey::Focus), sounds, level, precision);
         break;
     case ShotType::SanaeC:
-        player_fire_detail::sanae_c(pool, player, options, input.down(BattleKey::Focus), sounds, working);
+        player_fire_detail::sanae_c(pool, player, options, input.down(BattleKey::Focus), sounds, level, precision);
         break;
     default: break;
     }

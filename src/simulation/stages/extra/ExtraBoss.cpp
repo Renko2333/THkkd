@@ -290,48 +290,7 @@ void ExtraBoss::split() {
 void ExtraBoss::time() {
     applyBombImmunity();
     if (stage.frame == 100) {
-        const auto initialize = [&](std::uint32_t slot, std::uint32_t kind) {
-            auto& item = world.items.items[slot];
-            item.active = 1;
-            item.reward = 0;
-            item.kind = kind;
-            item.age = 0;
-            item.homing = 0;
-            item.position.x = enemy().position.x;
-            if (compare(math.integer(0), math.load(item.position.x)) > 0)
-                item.position.x = 0;
-            else if (compare(math.constant(384.0), math.load(item.position.x)) < 0)
-                item.position.x = fp::bits(384.0);
-            item.position.y = enemy().position.y;
-        };
-        for (unsigned i = 0; i < 3; ++i) {
-            const auto base = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
-            for (unsigned j = 0; j < 20; ++j) {
-                const auto slot = find_free_item(world.items);
-                if (slot == -1) continue;
-                initialize(static_cast<std::uint32_t>(slot), 0);
-                auto& item = world.items.items[static_cast<std::uint32_t>(slot)];
-                const auto half = math.mul(math.integer(j), math.constant(angle::pi));
-                const auto angle = math.store(
-                               math.add(math.div(math.add(half, half), math.constant(20.0)), math.load(base))),
-                           speed = math.store(math.div(math.integer(i * 12u + 48u), math.constant(20.0)));
-                auto value = trig::cosine(angle);
-                item.drift.x = math.store(math.mul(value, math.load(speed)));
-                value = trig::sine(angle);
-                item.drift.y = math.store(math.mul(value, math.load(speed)));
-                item.fallSpeed = fp::bits(-3.0);
-            }
-        }
-        const auto slot = find_free_item(world.items);
-        if (slot != -1) {
-            initialize(static_cast<std::uint32_t>(slot), 1);
-            auto& item = world.items.items[static_cast<std::uint32_t>(slot)];
-            auto value = trig::cosine(0);
-            item.drift.x = math.store(math.mul(value, math.integer(0)));
-            value = trig::sine(0);
-            item.drift.y = math.store(math.mul(value, math.integer(0)));
-            item.fallSpeed = fp::bits(-3.0);
-        }
+        actions.dropRings(enemy().position, 3, ItemKind::Power, ItemKind::LargePower);
     } else if (stage.frame == 130) {
         enemy().behavior = EnemyBehavior::ApproachByAxis;
         const auto side = randomInteger(1) ? 20u : 364u;

@@ -821,47 +821,8 @@ struct Boss final : BossScript {
         else if (stage.frame == 101) {
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(160.0);
-            const auto item_begin = [&](std::uint32_t index, bool special) -> Item& {
-                auto& item = world.items.items[index];
-                item.active = 1;
-                item.reward = 2;
-                item.kind = special ? 1u : 0u;
-                item.age = 0;
-                item.homing = 0;
-                item.position.x = enemy().position.x;
-                if (greater({}, math.load(item.position.x)))
-                    item.position.x = 0;
-                else if (greater(math.load(item.position.x), math.constant(384.0)))
-                    item.position.x = fp::bits(384.0);
-                item.position.y = enemy().position.y;
-                return item;
-            };
-            for (std::uint32_t ring = 0; ring <= 2; ++ring) {
-                const auto base = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
-                for (std::uint32_t j = 0; j <= 19; ++j) {
-                    const auto index = static_cast<std::uint32_t>(find_free_item(world.items));
-                    if (index == 0xffffffffu) continue;
-                    auto& item = item_begin(index, false);
-                    const auto part = math.mul(math.integer(j), math.constant(angle::pi));
-                    const auto angle =
-                        math.store(math.add(math.div(math.add(part, part), math.constant(20.0)), math.load(base)));
-                    const auto speed = math.store(math.div(math.integer(ring * 12u + 48u), math.constant(20.0)));
-                    const auto cosine = trig::cosine(angle);
-                    item.drift.x = math.store(math.mul(cosine, math.load(speed)));
-                    const auto sine = trig::sine(angle);
-                    item.drift.y = math.store(math.mul(sine, math.load(speed)));
-                    item.fallSpeed = fp::bits(-3.0);
-                }
-            }
-            const auto index = static_cast<std::uint32_t>(find_free_item(world.items));
-            if (index != 0xffffffffu) {
-                auto& item = item_begin(index, true);
-                const auto cosine = trig::cosine(0);
-                item.drift.x = math.store(math.mul(cosine, {}));
-                const auto sine = trig::sine(0);
-                item.drift.y = math.store(math.mul(sine, {}));
-                item.fallSpeed = fp::bits(-3.0);
-            }
+            actions.dropRings(enemy().position, 3, ItemKind::Power, ItemKind::LargePower,
+                              ItemReward::PowerAndBubble);
         } else if (stage.frame == 240)
             flash({{255, 255, 255}});
         if (signedFrame() < 280) {

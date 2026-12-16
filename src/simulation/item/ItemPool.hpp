@@ -1,19 +1,33 @@
 #pragma once
 #include "simulation/Position.hpp"
+#include "simulation/item/ItemKind.hpp"
 #include <array>
 
 namespace kaikeidou {
 struct Item {
-    std::uint32_t active = 0, age = 0, kind = 0, homing = 0, reward = 0;
+    std::uint32_t active = 0, age = 0;
+    ItemKind kind = ItemKind::Power;
+    Attraction homing = Attraction::Drifting;
+    ItemReward reward = ItemReward::Normal;
     Position position, drift;
     std::uint64_t fallSpeed = 0;
+
+    void launch(std::uint64_t angle, std::uint64_t speed);
 };
 struct ItemPool {
     std::array<Item, 100> items{};
+
+    Item* spawn(ItemKind kind, ItemReward reward = ItemReward::Normal, unsigned age = 0) {
+        for (auto& item : items) {
+            if (item.active) continue;
+            item.active = 1;
+            item.reward = reward;
+            item.kind = kind;
+            item.age = age;
+            item.homing = Attraction::Drifting;
+            return &item;
+        }
+        return nullptr;
+    }
 };
-inline std::int32_t find_free_item(const ItemPool& pool) noexcept {
-    for (std::size_t index = 0; index < pool.items.size(); ++index)
-        if (pool.items[index].active == 0) return static_cast<std::int32_t>(index);
-    return -1;
-}
 }

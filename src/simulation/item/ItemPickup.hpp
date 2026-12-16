@@ -1,5 +1,5 @@
-// 恢复完整 0x0065a180..0x0065a928 道具拾取，按槽序奖励后清空，再统一结算资源。
 #pragma once
+#include "simulation/player/Power.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/stages/StageState.hpp"
@@ -12,40 +12,29 @@
 namespace kaikeidou {
 namespace item_pickup_detail {
 
-inline std::uint32_t power_level(std::uint32_t power, unsigned precision) {
-    using namespace binary_float;
-    const auto value = binary64(to_binary64(multiply(integer(power), binary64(fp::bits(0.01)), precision)));
-    auto result = truncate(value);
-    if (value.negative && value.mantissa &&
-        (value.exponent < 0 ||
-         (value.exponent < 63 && (value.mantissa & ((std::uint64_t(1) << (63 - value.exponent)) - 1)))))
-        --result;
-    return result;
-}
 inline std::uint32_t select(std::uint32_t character, std::uint32_t first, std::uint32_t second,
                             std::uint32_t third) {
     return character == 1 ? second : (character == 2 ? third : first);
 }
 }
 inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool& options, StageState& stage,
-                               std::uint64_t& bubbleRadius,
-                               SoundRequests& sounds, RandomPrecision precision) {
+                               std::uint64_t& bubbleRadius, SoundRequests& sounds, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
 
-    const auto before = item_pickup_detail::power_level(player.power, working);
-    const auto add_secondary = [&](std::uint64_t increment, bool clamp) {
+    const auto initialPower = player.power;
+    const auto growBubble = [&](std::uint64_t increment, bool clamp) {
         bubbleRadius = to_binary64(add(binary64(bubbleRadius), binary64(increment), working));
         if (clamp && fp::real(bubbleRadius) > 140.) bubbleRadius = fp::bits(140.0);
     };
     const auto score = [&](std::uint32_t increment) { player.score = player.score + increment; };
     const auto power = [&](std::uint32_t increment) { player.power = player.power + increment; };
-    const auto small_secondary = [&]() {
-        add_secondary(fp::bits(1.15), false);
+    const auto smallChallengeItem = [&]() {
+        growBubble(fp::bits(1.15), false);
         ++stage.integers[1];
     };
-    const auto large_secondary = [&]() {
-        add_secondary(fp::bits(6.0), false);
+    const auto largeChallengeItem = [&]() {
+        growBubble(fp::bits(6.0), false);
         stage.integers[3] += 3u;
     };
     for (auto& item : pool.items) {
@@ -60,93 +49,93 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
         if (distance_squared.mantissa && distance_squared.exponent >= 8) continue;
         const auto reward = item.reward;
         switch (item.kind) {
-        case 0:
-            if (reward == 0)
+        case ItemKind::Power:
+            if (reward == ItemReward::Normal)
                 power(5);
-            else if (reward == 3) {
+            else if (reward == ItemReward::Challenge) {
                 score(10);
-                small_secondary();
-            } else if (reward == 2) {
+                smallChallengeItem();
+            } else if (reward == ItemReward::PowerAndBubble) {
                 power(5);
-                add_secondary(fp::bits(1.0), true);
+                growBubble(fp::bits(1.0), true);
             } else {
                 score(10);
-                add_secondary(fp::bits(1.0), true);
+                growBubble(fp::bits(1.0), true);
             }
             break;
-        case 1:
-            if (reward == 0)
+        case ItemKind::LargePower:
+            if (reward == ItemReward::Normal)
                 power(100);
-            else if (reward == 3) {
+            else if (reward == ItemReward::Challenge) {
                 score(10);
-                add_secondary(fp::bits(3.0), false);
+                growBubble(fp::bits(3.0), false);
                 stage.integers[1] += 3u;
-            } else if (reward == 2) {
+            } else if (reward == ItemReward::PowerAndBubble) {
                 power(100);
-                add_secondary(fp::bits(6.0), true);
+                growBubble(fp::bits(6.0), true);
             } else {
                 score(10);
-                add_secondary(fp::bits(6.0), true);
+                growBubble(fp::bits(6.0), true);
             }
             break;
-        case 2:
-            if (reward == 0)
+        case ItemKind::FullPower:
+            if (reward == ItemReward::Normal)
                 power(400);
             else {
                 score(10);
-                add_secondary(fp::bits(12.0), true);
+                growBubble(fp::bits(12.0), true);
             }
             break;
-        case 3:
-            if (reward == 0)
+        case ItemKind::Point:
+            if (reward == ItemReward::Normal)
                 score(100u + player.oxygen * 10u);
             else {
-                if (reward == 3)
-                    small_secondary();
+                if (reward == ItemReward::Challenge)
+                    smallChallengeItem();
                 else
-                    add_secondary(fp::bits(1.0), true);
+                    growBubble(fp::bits(1.0), true);
                 score(10);
             }
             break;
-        case 4:
-            if (reward == 0)
+        case ItemKind::Hydrogen:
+            if (reward == ItemReward::Normal)
                 player.hydrogen = player.hydrogen + item_pickup_detail::select(stage.loadout.character, 1, 2, 1);
-            else if (reward == 3)
-                small_secondary();
+            else if (reward == ItemReward::Challenge)
+                smallChallengeItem();
             else
-                add_secondary(fp::bits(1.0), true);
+                growBubble(fp::bits(1.0), true);
             score(10);
             break;
-        case 5:
-            if (reward == 0) {
+        case ItemKind::LargeHydrogen:
+            if (reward == ItemReward::Normal) {
                 player.hydrogen = player.hydrogen + item_pickup_detail::select(stage.loadout.character, 12, 24, 12);
                 score(100);
             } else {
-                if (reward == 3)
-                    large_secondary();
+                if (reward == ItemReward::Challenge)
+                    largeChallengeItem();
                 else
-                    add_secondary(fp::bits(4.0), true);
+                    growBubble(fp::bits(4.0), true);
                 score(10);
             }
             break;
-        case 6:
-            if (reward == 0) {
+        case ItemKind::Oxygen:
+            if (reward == ItemReward::Normal) {
                 player.oxygen = player.oxygen + item_pickup_detail::select(stage.loadout.character, 2, 1, 1);
                 score(100);
             } else {
                 score(10);
-                add_secondary(fp::bits(4.0), true);
+                growBubble(fp::bits(4.0), true);
             }
             break;
-        case 7:
-            if (reward == 0) {
+        case ItemKind::LargeOxygen:
+            if (reward == ItemReward::Normal) {
                 player.oxygen = player.oxygen + item_pickup_detail::select(stage.loadout.character, 4, 2, 2);
                 score(1000);
             } else {
-                if (reward == 3)
-                    large_secondary();
+                if (reward == ItemReward::Challenge)
+                    largeChallengeItem();
                 else
-                    add_secondary(fp::bits(12.0), true);
+                    growBubble(fp::bits(12.0), true);
                 score(10);
             }
             break;
@@ -155,10 +144,13 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
         item.active = 0;
     }
     if (signedWord(player.power) > 400) player.power = 400;
-    const auto after = item_pickup_detail::power_level(player.power, working);
-    if (signedWord(after - before) > 0) {
-        reset_player_options(options, player, stage.loadout, before, after);
-        sounds.raise(SoundCue::PowerUp);
+    if (player.power != initialPower) {
+        const auto before = powerLevel(initialPower, working);
+        const auto after = powerLevel(player.power, working);
+        if (signedWord(after - before) > 0) {
+            reset_player_options(options, player, stage.loadout, before, after);
+            sounds.raise(SoundCue::PowerUp);
+        }
     }
     if (signedWord(player.hydrogen) >= 384) {
         player.hydrogen = player.hydrogen - (384u - player.startingHydrogen);

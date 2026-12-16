@@ -1,9 +1,9 @@
 #pragma once
+#include "simulation/math/BinaryFloat.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/enemy/EnemyPool.hpp"
 #include "simulation/math/Random.hpp"
-#include "simulation/player/PlayerOptions.hpp"
 namespace kaikeidou {
 inline unsigned bossDirection(const Enemy& e, unsigned precision) {
     using namespace binary_float;

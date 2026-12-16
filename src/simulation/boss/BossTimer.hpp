@@ -1,12 +1,11 @@
 // 恢复完整0x61D280..0x61D448，保留旧计时值判断、32位回绕及超时前写入。
 #pragma once
+#include "simulation/math/BinaryFloat.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "simulation/player/OptionsMotion.hpp"
-#include "simulation/player/PlayerOptions.hpp"
 namespace kaikeidou {
 inline void update_boss_timer(BossAttack& phase, BossClock& damage, BossAnimation& presentation,
                               BattleActions& actions, unsigned precision) {

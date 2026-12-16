@@ -4,7 +4,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/Rules.hpp"
 #include "simulation/math/FiniteDivide.hpp"
-#include "simulation/player/OptionsMotion.hpp"
 
 namespace kaikeidou {
 std::uint32_t soundVolume(std::uint32_t percent) {

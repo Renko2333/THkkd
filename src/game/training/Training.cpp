@@ -1,8 +1,10 @@
+#include "simulation/player/Power.hpp"
 #include "simulation/stages/AttackPhase.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/training/Training.hpp"
 #include "game/session/Session.hpp"
-#include "simulation/item/ItemPickup.hpp"
+#include "simulation/player/PlayerOptions.hpp"
+#include "simulation/Rules.hpp"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>
@@ -13,8 +15,12 @@ constexpr Section sections[]{Section::Opening, Section::FirstHalf, Section::Midb
                              Section::Boss};
 constexpr const char* labels[]{"关卡开头", "道中 Boss", "道中后半", "关底 Boss", "道中前半"};
 template <class Spec> auto settings(Spec& s) {
-    return std::array{&s.difficulty, &s.loadout.character, &s.loadout.weapon, &s.stage, &s.challenge, &s.section,
-                      &s.attack, &s.lives, &s.bombs, &s.power, &s.oxygen, &s.hydrogen};
+    return std::array{&s.difficulty,     &s.loadout.character,
+                      &s.loadout.weapon, &s.stage,
+                      &s.challenge,      &s.section,
+                      &s.attack,         &s.lives,
+                      &s.bombs,          &s.power,
+                      &s.oxygen,         &s.hydrogen};
 }
 }
 
@@ -216,8 +222,7 @@ bool GameSession::start_section() {
     player.power = spec.power;
     player.oxygen = spec.oxygen;
     player.hydrogen = spec.hydrogen;
-    reset_player_options(world_.options, player, world_.stage.loadout, 0,
-                         item_pickup_detail::power_level(spec.power, 24));
+    reset_player_options(world_.options, player, world_.stage.loadout, 0, powerLevel(spec.power, battleBits));
     return snapshot();
 }
 }

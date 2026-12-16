@@ -60,7 +60,9 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
     for (const auto& b : w.projectiles.bullets)
         if (b.state > 3 || (b.state && b.kind >= 40)) return false;
     for (const auto& item : w.items.items)
-        if (item.active && item.kind >= w.assets.items.size()) return false;
+        if (item.active && (item.kind >= ItemKind::Count || item.homing > Attraction::Nearby ||
+                            item.reward > ItemReward::Challenge))
+            return false;
     for (const auto& e : w.enemies.enemies) {
         if (e.active != 1) continue;
         if (e.kind < 10 || e.kind >= 100) {

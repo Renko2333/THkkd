@@ -132,7 +132,6 @@ inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchle
 
 inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgrounds) {
     auto& stage = world.stage;
-    actions.output.updateTitle();
     update_stage_background(world.resources, stage, stage.frame, world.player, world.random, battlePrecision,
                             actions.output.background());
     if (background_mesh_presentation_enabled(backgrounds, stage.index, stage.part, stage.subphase,

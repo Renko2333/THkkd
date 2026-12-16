@@ -11,6 +11,9 @@ struct GameAssets {
     Handle dialoguePanel{};
     Handle enemyMarker{};
     Handle creditsBackground{};
+    std::array<Handle, 10> staff{};
+    std::array<Handle, 7> stageTitles{};
+    std::array<Handle, 6> stageThreeTitle{};
     Handle lifeStar{};
     Handle bombStar{};
     std::array<Handle, 2> oxygenBar{};

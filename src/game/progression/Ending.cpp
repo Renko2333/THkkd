@@ -8,12 +8,6 @@
 namespace kaikeidou {
 namespace {
 constexpr std::array<unsigned, 10> starts{100, 600, 1100, 1500, 2000, 2400, 2800, 3200, 3600, 4200};
-constexpr std::array<std::string_view, 10> staffPaths{"dat/img/ending/staff00.png", "dat/img/ending/staff01.png",
-                                                      "dat/img/ending/staff02.png", "dat/img/ending/staff03.png",
-                                                      "dat/img/ending/staff04.png", "dat/img/ending/staff05.png",
-                                                      "dat/img/ending/staff06.png", "dat/img/ending/staff07.png",
-                                                      "dat/img/ending/staff08.png", "dat/img/ending/staff09.png"};
-
 void changePage(EndingState& state) {
     const auto& story = ending::routes[state.route];
     if (state.page >= story.count) return;
@@ -69,8 +63,6 @@ void GameSession::run_ending() {
                 world_.menu.outer_scene = 102;
                 state.frame = 0;
                 host_.music.request(16, 1);
-                for (unsigned i = 0; i < staffPaths.size(); ++i)
-                    staff_[i] = host_.load_graph(staffPaths[i], 0);
             }
         }
     } else {
@@ -84,14 +76,12 @@ void GameSession::run_ending() {
             for (unsigned i = 0; i < starts.size(); ++i) {
                 const auto elapsed = state.frame - starts[i];
                 if (elapsed < 672)
-                    q.draw_rota_graph_f(320, 592.0f - static_cast<float>(elapsed), 1.0, 0, staff_[i], 1, 0);
+                    q.draw_rota_graph_f(320, 592.0f - static_cast<float>(elapsed), 1.0, 0, world_.assets.staff[i], 1, 0);
             }
         }
         if (host_.input_count(bindings[8]) >= 1) state.frame += 9;
         if (state.frame++ >= 5000) {
             host_.stop_sound(world_.music.audio_handle);
-            for (auto handle : staff_)
-                host_.delete_graph(handle, 0);
             open_title(true);
         }
     }

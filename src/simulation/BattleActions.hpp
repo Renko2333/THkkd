@@ -13,7 +13,6 @@ struct BattleEvents {
     virtual void present() = 0;
     virtual void advanceMusic() = 0;
     virtual void startTitle() = 0;
-    virtual void updateTitle() = 0;
     virtual StageBackgroundServices& background() = 0;
     virtual void playMusic(U track, U mode) = 0;
     virtual void stopMusic() = 0;

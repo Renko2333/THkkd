@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "storage/ProgressStore.hpp"
 #include "game/session/PlatformBackend.hpp"
 #include "game/replay/Replay.hpp"
@@ -15,9 +16,10 @@
 
 namespace kaikeidou {
 
-class GameHost final : public StageBackgroundServices, public MusicPresentationServices {
+class GameHost final : public BattleEvents, public StageBackgroundServices, public MusicPresentationServices {
     using U = std::uint32_t;
     GameState& world_;
+    const std::vector<std::uint8_t>& samples_;
     ProgressStore progress_;
     IPlatformBackend& backend_;
     struct VideoClock {
@@ -27,7 +29,6 @@ class GameHost final : public StageBackgroundServices, public MusicPresentationS
     std::array<VideoClock, MediaPosition::slots.size()> movies_{};
     U music_start_ = 0;
     MotionTracker motion_{};
-
 
 public:
     unsigned frames = 0;
@@ -44,7 +45,7 @@ public:
     MediaPosition position() const;
     void position(const MediaPosition&);
     void reset_music_clock() { music_start_ = world_.replay.cursor; }
-    std::vector<std::uint8_t> trainingData(){return backend_.trainingData();}
+    std::vector<std::uint8_t> trainingData() { return backend_.trainingData(); }
     void reset_media() {
         movies_ = {};
         reset_music_clock();
@@ -58,7 +59,7 @@ public:
     void saved(const std::string& path) { backend_.on_file_saved(path.c_str()); }
 
     GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue,
-             DirectMotionState& input);
+             DirectMotionState& input, const std::vector<std::uint8_t>& samples);
 
     U physical_input_count(U binding) const { return world_.scene.logical_input[binding]; }
     int input_count(U binding) const {
@@ -90,9 +91,9 @@ public:
     }
     int play_sound(U handle, U type, U restart) override;
     bool sound_playing(U handle) { return backend_.soundPlaying(handle); }
-    U draw_line(U x1, U y1, U x2, U y2, U color, U width);
-    U draw_circle(U x, U y, U radius, U color, U fill);
-    void draw_pixel(U x, U y, U color) {
+    void drawLine(U x1, U y1, U x2, U y2, U color, U width) override;
+    void drawCircle(U x, U y, U radius, U color, U fill) override;
+    void drawPixel(U x, U y, U color) override {
         if (!skip_pixels) render_queue.draw_pixel(x, y, color);
     }
     bool loadProgress() { return progress_.load(world_.savedata); }
@@ -100,6 +101,24 @@ public:
     bool flushProgress() { return progress_.flush(); }
     void load_assets();
     void present_gameplay();
+    void movePlayer() override;
+    void present() override {
+        world_.title.advance();
+        present_gameplay();
+    }
+    void advanceMusic() override;
+    void startTitle() override { world_.title.start(); }
+    StageBackgroundServices& background() override;
+    void playMusic(U track, U mode) override { play_track(track, mode); }
+    void stopMusic() override { stop_sound(world_.music.audio_handle); }
+    void pauseBackground() override;
+    void controlMovies(U mode) override;
+    void changeStage(U stage) override;
+    void announceSpell(SpellCard) override { pauseBackground(); }
+    void recordSpell(bool timeout, bool captured) override;
+    void stageCleared() override;
+    void beginEnding(U character, bool continued) override;
+    void returnToTitle() override;
 };
 
 } // namespace kaikeidou

@@ -13,7 +13,6 @@
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/BossStageContext.hpp"
 #include "core/shared/MusicPresentationContext.hpp"
-#include "core/stages/StageTitleContext.hpp"
 #include "simulation/Float3.hpp"
 
 namespace kaikeidou {
@@ -37,7 +36,6 @@ struct BattleWorld {
     BossStageContext boss_stage;
     EnemyDamageContext protection;
     Stage6RuntimeContext runtime;
-    StageTitleContext title;
     StageResourceContext resources;
     BackgroundMeshPool meshes;
     ExtraPoints ex_vectors;

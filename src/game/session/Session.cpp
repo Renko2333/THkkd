@@ -1,13 +1,12 @@
 #include "game/menu/Title.hpp"
 #include "game/session/Runtime.hpp"
 #include "game/replay/Checkpoint.hpp"
-#include "core/stages/StageTitlePresentation.hpp"
 
 namespace kaikeidou {
 
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
-    : host(world, root, backend, queue, input), events(world, host, tape.inputs) {
+    : host(world, root, backend, queue, input, tape.inputs) {
     world.music.current_track = ~0u;
 }
 
@@ -188,11 +187,6 @@ bool GameSession::restore_start(bool restart) {
 
     world_.resources.part = world_.stage.part;
     if (p.stage == 1 && world_.resources.integers[0] >= 2) host_.delete_graph(world_.resources.handles[2], 0);
-    if (world_.title.active && p.stage < stage_title_paths.size()) {
-        auto path = stage_title_paths[p.stage];
-        if (p.stage == 2 && world_.title.age) path = stage_title_animation_paths[((world_.title.age - 1) / 6) % 6];
-        world_.title.graph_handle = host_.load_graph(path, 0);
-    }
     host_.direct_motion.seek_motion(p.cursor);
     host_.platform_seed = p.platformSeed;
     host_.position(p.position);

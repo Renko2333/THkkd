@@ -1,3 +1,4 @@
+#include "resources/StageTitles.hpp"
 #include "game/session/GameHost.hpp"
 
 namespace kaikeidou {
@@ -270,6 +271,14 @@ void GameHost::load_assets() {
     assets.fonts[14] = font(16, 0, 2);
     assets.fonts[15] = font(24, 8, 3);
     assets.fonts[16] = font(17, 5, 1);
+
+    for (unsigned i = 0; i < assets.stageTitles.size(); ++i)
+        assets.stageTitles[i] = backend_.loadGraph(stage_title_paths[i]);
+    assets.stageThreeTitle[0] = assets.stageTitles[2];
+    for (unsigned i = 1; i < assets.stageThreeTitle.size(); ++i)
+        assets.stageThreeTitle[i] = backend_.loadGraph(stage_title_animation_paths[i]);
+    for (unsigned i = 0; i < assets.staff.size(); ++i)
+        assets.staff[i] = backend_.loadGraph(staffPaths[i]);
 
     const U se = music_presentation_detail::volume(world_.savedata.options.effectVolume, 24);
     for (const auto handle : assets.sounds) if (handle) set_volume(se, handle);

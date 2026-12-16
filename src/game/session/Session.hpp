@@ -52,7 +52,6 @@ private:
     void sample_input();
     void play_effects();
     void run_ending();
-    std::array<std::uint32_t,10> staff_{};
     bool update_pause();
     void draw_pause();
     void enter_pause(bool finished);

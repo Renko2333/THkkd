@@ -9,8 +9,9 @@
 namespace kaikeidou {
 
 GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue,
-                   DirectMotionState& input)
-    : world_(state), progress_(save_root), backend_(backend), render_queue(queue), direct_motion(input),
+                   DirectMotionState& input, const std::vector<std::uint8_t>& samples)
+    : world_(state), samples_(samples), progress_(save_root), backend_(backend), render_queue(queue),
+      direct_motion(input),
       music(state.music, *this, state.savedata.options.musicVolume, state.menu.outer_scene, state.stage.scene) {
 }
 
@@ -145,20 +146,18 @@ int GameHost::play_sound(U handle, U type, U restart) {
     return 0;
 }
 
-std::uint32_t GameHost::draw_line(U x1, U y1, U x2, U y2, U color, U width) {
+void GameHost::drawLine(U x1, U y1, U x2, U y2, U color, U width) {
     if (!skip_pixels) render_queue.draw_line(x1, y1, x2, y2, color, width);
-    return 0;
 }
-std::uint32_t GameHost::draw_circle(U x, U y, U radius, U color, U fill) {
+void GameHost::drawCircle(U x, U y, U radius, U color, U fill) {
     if (!skip_pixels) render_queue.draw_circle(x, y, radius, color, fill != 0);
-    return 0;
 }
 
 void GameHost::saveProgress() {
     if (isolated) return;
     progress_.save(world_.savedata);
 #ifdef __EMSCRIPTEN__
-    if(progress_.flush())saved(progress_.path().u8string());
+    if (progress_.flush()) saved(progress_.path().u8string());
 #endif
 }
 } // namespace kaikeidou

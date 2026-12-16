@@ -192,7 +192,9 @@ public:
             const auto width = pixel(static_cast<float>(title.age * title.age * 0.08));
             queue.draw_box(32, 64, 32 + width, 192, 0x101010, 1);
             queue.set_blend(1, title.opacity);
-            StageSprites(queue, world.shake).draw(192, 160, 1, 0, title.graph_handle);
+            const auto image = world.stage.index == 2 ? assets.stageThreeTitle[title.frame()]
+                                                      : assets.stageTitles[world.stage.index];
+            StageSprites(queue, world.shake).draw(192, 160, 1, 0, image);
             queue.set_blend(0, 255);
         }
         if (world.player.clearTicks) {

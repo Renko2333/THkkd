@@ -31,6 +31,7 @@ void capture(const GameState& w, GameCheckpoint& point) {
 }
 
 void restore(GameState& w, const GameCheckpoint& point) {
+    w.ending = {};
     w.random = Random(decode(w, point));
 }
 

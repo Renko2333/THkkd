@@ -3,7 +3,6 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/omniverse/OmniverseEnemies.hpp"
 
 #include "simulation/stages/stage1/Stage1Enemies.hpp"
 #include "simulation/stages/stage2/Stage2Enemies.hpp"
@@ -13,6 +12,8 @@
 #include "simulation/stages/stage6/Stage6Enemies.hpp"
 
 #include "simulation/stages/extra/ExtraEnemies.hpp"
+
+#include "simulation/stages/omniverse/ChallengeActors.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -40,9 +41,6 @@ void animateEnemy(Enemy& enemy) {
 }
 
 void updateEnemies(BattleWorld& world, BattleActions& actions) {
-    auto& stage = world.stage;
-    auto& player = world.player;
-    auto& random = world.random;
     for (std::uint32_t slot = 0; slot < world.enemies.enemies.size(); ++slot) {
         auto& enemy = world.enemies.enemies[slot];
         if (enemy.active != 1) continue;
@@ -186,20 +184,29 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::ColdEquations:
         case EnemyBehavior::SpaceTime: stages::extra::enemies::summons(actions, enemy, slot); break;
         case EnemyBehavior::TanukiSlumber:
+            stages::omniverse::ChallengeActors{actions, slot}.enemyTanukiSlumber();
+            break;
         case EnemyBehavior::MotherAndDaughter:
-        case EnemyBehavior::Flood:
+            stages::omniverse::ChallengeActors{actions, slot}.enemyMotherAndDaughter();
+            break;
+        case EnemyBehavior::Flood: stages::omniverse::ChallengeActors{actions, slot}.enemyFlood(); break;
         case EnemyBehavior::DefyingFatePair:
+            stages::omniverse::ChallengeActors{actions, slot}.enemyDefyingFatePair();
+            break;
         case EnemyBehavior::DefyingFateFan:
+            stages::omniverse::ChallengeActors{actions, slot}.enemyDefyingFateFan();
+            break;
         case EnemyBehavior::LifeAndDeath:
+            stages::omniverse::ChallengeActors{actions, slot}.enemyLifeAndDeath();
+            break;
         case EnemyBehavior::RevolvingEmitter:
+            stages::omniverse::ChallengeActors{actions, slot}.enemyRevolvingEmitter();
+            break;
         case EnemyBehavior::LightRing:
         case EnemyBehavior::LightOffsetRing:
         case EnemyBehavior::LightRandomRing:
         case EnemyBehavior::LightStream:
-        case EnemyBehavior::LightPairs:
-            update_omniverse_enemy(world.enemies, slot, enemy.behavior, world.projectiles, world, random,
-                                   battlePrecision, actions);
-            break;
+        case EnemyBehavior::LightPairs: stages::omniverse::ChallengeActors{actions, slot}.lightEmitters(); break;
         }
         animateEnemy(enemy);
     }

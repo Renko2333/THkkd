@@ -3,7 +3,6 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/omniverse/OmniverseProjectiles.hpp"
 
 #include "simulation/stages/stage1/Stage1Shots.hpp"
 #include "simulation/stages/stage2/Stage2Shots.hpp"
@@ -15,6 +14,8 @@
 #include "simulation/stages/extra/ExtraShots.hpp"
 #include "simulation/stages/extra/ExtraBeams.hpp"
 #include "simulation/stages/extra/ExtraSatellites.hpp"
+
+#include "simulation/stages/omniverse/ChallengeActors.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -63,9 +64,6 @@ void ramp(Projectile& projectile) {
 }
 
 void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet, std::uint32_t index) {
-    auto& stage = world.stage;
-    auto& player = world.player;
-    auto& random = world.random;
     const auto behavior = bullet.behavior;
     switch (behavior) {
     case ProjectileBehavior::StraightUpLeft:
@@ -259,40 +257,70 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
         stages::extra::shots::Satellite{world, index}.spaceTimeFinalShard();
         break;
     case ProjectileBehavior::TanukiSlumber:
+        stages::omniverse::ChallengeActors{actions, index}.shotTanukiSlumber();
+        break;
     case ProjectileBehavior::SlumberBurst:
+        stages::omniverse::ChallengeActors{actions, index}.shotSlumberBurst();
+        break;
     case ProjectileBehavior::MotherAndDaughter:
-    case ProjectileBehavior::Flood:
-    case ProjectileBehavior::FloodDrop:
+        stages::omniverse::ChallengeActors{actions, index}.shotMotherAndDaughter();
+        break;
+    case ProjectileBehavior::Flood: stages::omniverse::ChallengeActors{actions, index}.shotFlood(); break;
+    case ProjectileBehavior::FloodDrop: stages::omniverse::ChallengeActors{actions, index}.shotFloodDrop(); break;
     case ProjectileBehavior::CreationFirst:
     case ProjectileBehavior::CreationSecond:
     case ProjectileBehavior::CreationThird:
-    case ProjectileBehavior::TimedShard:
+        stages::omniverse::ChallengeActors{actions, index}.creationTracks();
+        break;
+    case ProjectileBehavior::TimedShard: stages::omniverse::ChallengeActors{actions, index}.shotTimedShard(); break;
     case ProjectileBehavior::LaneLeft:
     case ProjectileBehavior::LaneDown:
     case ProjectileBehavior::LaneRight:
-    case ProjectileBehavior::LaneUp:
+    case ProjectileBehavior::LaneUp: stages::omniverse::ChallengeActors{actions, index}.shotLane(); break;
     case ProjectileBehavior::BirthdayEve:
+        stages::omniverse::ChallengeActors{actions, index}.shotBirthdayEve();
+        break;
     case ProjectileBehavior::TreeOfKnowledge:
+        stages::omniverse::ChallengeActors{actions, index}.shotTreeOfKnowledge();
+        break;
     case ProjectileBehavior::KnowledgeTrail:
-    case ProjectileBehavior::Lilith:
+        stages::omniverse::ChallengeActors{actions, index}.shotKnowledgeTrail();
+        break;
+    case ProjectileBehavior::Lilith: stages::omniverse::ChallengeActors{actions, index}.shotLilith(); break;
     case ProjectileBehavior::CreationBurst:
+        stages::omniverse::ChallengeActors{actions, index}.shotCreationBurst();
+        break;
     case ProjectileBehavior::DefyingFate:
+        stages::omniverse::ChallengeActors{actions, index}.shotDefyingFate();
+        break;
     case ProjectileBehavior::SaltAndLight:
-    case ProjectileBehavior::SaltShard:
+        stages::omniverse::ChallengeActors{actions, index}.shotSaltAndLight();
+        break;
+    case ProjectileBehavior::SaltShard: stages::omniverse::ChallengeActors{actions, index}.shotSaltShard(); break;
     case ProjectileBehavior::LightAnchor:
-    case ProjectileBehavior::LightShard:
+        stages::omniverse::ChallengeActors{actions, index}.shotLightAnchor();
+        break;
+    case ProjectileBehavior::LightShard: stages::omniverse::ChallengeActors{actions, index}.shotLightShard(); break;
     case ProjectileBehavior::LightHoming:
-    case ProjectileBehavior::BlackStar:
+        stages::omniverse::ChallengeActors{actions, index}.shotLightHoming();
+        break;
+    case ProjectileBehavior::BlackStar: stages::omniverse::ChallengeActors{actions, index}.shotBlackStar(); break;
     case ProjectileBehavior::BlackStarRay:
+        stages::omniverse::ChallengeActors{actions, index}.shotBlackStarRay();
+        break;
     case ProjectileBehavior::BlackStarOrbit:
+        stages::omniverse::ChallengeActors{actions, index}.shotBlackStarOrbit();
+        break;
     case ProjectileBehavior::BlackStarShard:
     case ProjectileBehavior::LifeAndDeathShard:
-    case ProjectileBehavior::LifeAndDeath:
-    case ProjectileBehavior::DeathBurst:
-    case ProjectileBehavior::MoreLight:
-        update_omniverse_projectile(world.projectiles, index, behavior, world.enemies, world, random,
-                                    battlePrecision, actions);
+        stages::omniverse::ChallengeActors{actions, index}.shotOrbitShard();
         break;
+    case ProjectileBehavior::LifeAndDeath:
+        stages::omniverse::ChallengeActors{actions, index}.shotLifeAndDeath();
+        break;
+    case ProjectileBehavior::DeathBurst: stages::omniverse::ChallengeActors{actions, index}.shotDeathBurst(); break;
+    case ProjectileBehavior::MoreLight: stages::omniverse::ChallengeActors{actions, index}.shotMoreLight(); break;
+
     case ProjectileBehavior::TanukiWave:
     case ProjectileBehavior::MudDrop:
     case ProjectileBehavior::MudBoat:

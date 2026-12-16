@@ -27,7 +27,7 @@ inline void opening(BattleWorld& world, std::uint32_t index) {
             b.values[3] = m.store(m.add(m.load(b.values[3]), m.load(b.values[5])));
     }
     const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-    if (x < -24. || y < -24. || x > 408. || y > 472.) b.state = 0;
+    if (x < -24. || y < -24. || x > 408. || y > 472.) b.phase = BulletPhase::Free;
 }
 
 inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -38,13 +38,13 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
     auto& b = projectiles.bullets[index];
     if (behavior == ProjectileBehavior::SirenFall) {
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.values[0])));
-        if (real(b.position.y) > real(fp::bits(456.0))) b.state = 0;
+        if (real(b.position.y) > real(fp::bits(456.0))) b.phase = BulletPhase::Free;
         b.contactDisabled = stage.integers[3] != b.counters[0];
     } else if (behavior == ProjectileBehavior::SirenLine) {
         b.position.x = m.store(m.add(m.mul(m.integer(b.counters[1]), m.load(stage.reals[1])), m.load(b.values[2])));
         b.values[1] = m.store(m.add(m.load(b.values[1]), m.load(b.values[0])));
         b.position.y = m.store(m.add(m.mul(m.integer(b.counters[1]), m.load(stage.reals[0])), m.load(b.values[1])));
-        if (real(b.values[1]) > real(fp::bits(506.0))) b.state = 0;
+        if (real(b.values[1]) > real(fp::bits(506.0))) b.phase = BulletPhase::Free;
         b.contactDisabled = stage.integers[3] != b.counters[0];
     } else if (behavior == ProjectileBehavior::SirenOrbit) {
         const auto cosine = trig::cosine(m.store(m.add(m.load(stage.reals[0]), m.load(b.values[0]))));
@@ -52,7 +52,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
         const auto sine = trig::sine(m.store(m.add(m.load(stage.reals[0]), m.load(b.values[0]))));
         b.position.y = m.store(m.add(m.mul(sine, m.load(b.values[1])), m.constant(224.0)));
         b.values[1] = m.store(m.add(m.load(b.values[1]), m.load(b.values[2])));
-        if (real(b.values[1]) > real(fp::bits(310.0))) b.state = 0;
+        if (real(b.values[1]) > real(fp::bits(310.0))) b.phase = BulletPhase::Free;
     }
 }
 
@@ -117,7 +117,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         if (signedRemainder(b.age, stage.integers[4]) == 0) random_shot(false);
         if (fp::real(b.position.x) < -80. || fp::real(b.position.x) > 464. || fp::real(b.position.y) < -80. ||
             fp::real(b.position.y) > 528.)
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::Ribbon) {
@@ -227,7 +227,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         }
         if (fp::real(b.position.x) < -8. || fp::real(b.position.y) < -8. || fp::real(b.position.x) > 392. ||
             fp::real(b.position.y) > 456.)
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::OceanArc) {
@@ -311,14 +311,14 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     }
     if (behavior == ProjectileBehavior::PlantSeed) {
         b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
-        if (real(b.position.x) > real(fp::bits(414.0)) || real(b.position.x) < real(fp::bits(-30.0))) b.state = 0;
+        if (real(b.position.x) > real(fp::bits(414.0)) || real(b.position.x) < real(fp::bits(-30.0))) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::PlantLeaf) {
         b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
         for (auto& other : projectiles.bullets) {
-            if (other.state != 1 || other.kind != 11) continue;
+            if (!other.flying() || other.kind != 11) continue;
             const auto dx = magnitudePreservingNaN(m.store(m.sub(m.load(b.position.x), m.load(other.position.x))));
             if (real(dx) > real(fp::bits(8.0))) continue;
             const auto dy = magnitudePreservingNaN(m.store(m.sub(m.load(b.position.y), m.load(other.position.y))));
@@ -331,7 +331,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                 stage, random, battlePrecision);
             projectiles.bullets[index].clear(BulletClear::All);
         }
-        if (real(b.position.y) > real(fp::bits(480.0))) b.state = 0;
+        if (real(b.position.y) > real(fp::bits(480.0))) b.phase = BulletPhase::Free;
         return;
     }
 }

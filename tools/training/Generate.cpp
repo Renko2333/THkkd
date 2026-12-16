@@ -273,7 +273,7 @@ void check(Route& route, const Bytes& bytes) {
         for (const auto& item : world.items.items)
             if (item.active) require(false, "previous drop");
         for (const auto& bullet : world.projectiles.bullets)
-            if (bullet.state) require(false, "previous bullet");
+            require(!bullet.occupied(), "previous bullet");
         for (const auto& e : world.effects.effects)
             if (e.active) require(false, "previous effect");
         const auto& initial = session.data().checkpoints.front();

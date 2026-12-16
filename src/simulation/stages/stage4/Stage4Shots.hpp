@@ -36,7 +36,7 @@ inline void opening(BattleWorld& world, std::uint32_t index) {
         b.velocity.y = m.store(m.mul(m.load(b.velocity.y), m.constant(0.99)));
     }
     const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-    if (y > 480. || x < -32. || x > 416. || y < -64.) b.state = 0;
+    if (y > 480. || x < -32. || x > 416. || y < -64.) b.phase = BulletPhase::Free;
 }
 
 inline void midboss(BattleWorld& world, std::uint32_t index) {
@@ -47,7 +47,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index) {
     b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
     b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
     const auto y = fp::real(b.position.y);
-    if (y > 464. || y < -16.) b.state = 0;
+    if (y > 464. || y < -16.) b.phase = BulletPhase::Free;
     b.contactDisabled = stage.integers[3] != b.counters[0];
 }
 
@@ -66,7 +66,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.position.y = m.store(m.add(m.mul(sy, m.load(b.values[2])), m.constant(224.0)));
         b.values[0] = m.store(m.add(m.load(b.values[0]), m.load(b.values[1])));
         b.values[2] = m.store(m.add(m.load(b.values[2]), m.load(b.values[3])));
-        if (fp::real(b.values[2]) > 330.) b.state = 0;
+        if (fp::real(b.values[2]) > 330.) b.phase = BulletPhase::Free;
         b.contactDisabled = stage.integers[3] != b.counters[0];
         return;
     }
@@ -175,7 +175,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
     b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
     const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-    if (y > 456. || x < -8. || x > 392. || y < -8.) b.state = 0;
+    if (y > 456. || x < -8. || x > 392. || y < -8.) b.phase = BulletPhase::Free;
 }
 
 inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -331,7 +331,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
         const bool first = behavior == ProjectileBehavior::DreamShot;
         const auto lower = first ? -8.0 : -60.0;
-        if (y > (first ? 456.0 : 508.0) || x < lower || x > (first ? 392.0 : 444.0) || y < lower) b.state = 0;
+        if (y > (first ? 456.0 : 508.0) || x < lower || x > (first ? 392.0 : 444.0) || y < lower) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::AstralProjection) {
@@ -354,7 +354,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             b.velocity.y = m.store(m.mul(m.load(b.velocity.y), m.constant(0.995)));
         } else if (age() >= 301) {
             const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-            if (y > 464.0 || x < -16.0 || x > 400.0 || y < -16.0) b.state = 0;
+            if (y > 464.0 || x < -16.0 || x > 400.0 || y < -16.0) b.phase = BulletPhase::Free;
         }
         return;
     }

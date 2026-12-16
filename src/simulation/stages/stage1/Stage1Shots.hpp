@@ -40,7 +40,7 @@ inline void gamble(BattleWorld& world, Projectile& projectile, ProjectileBehavio
             multiply_by(projectile.velocity.y, projectile.values[3]);
         } else {
             const auto x = fp::real(projectile.position.x), y = fp::real(projectile.position.y);
-            if (y > 468. || x <= -100. || x >= 484. || y <= -150.) projectile.state = 0;
+            if (y > 468. || x <= -100. || x >= 484. || y <= -150.) projectile.phase = BulletPhase::Free;
         }
         return;
     }
@@ -78,7 +78,7 @@ inline void gamble(BattleWorld& world, Projectile& projectile, ProjectileBehavio
     } else {
         add_to(projectile.position.y,
                behavior == ProjectileBehavior::GambleSelector ? fp::bits(5.0) : fp::bits(3.5));
-        if (fp::real(projectile.position.y) > 480.) projectile.state = 0;
+        if (fp::real(projectile.position.y) > 480.) projectile.phase = BulletPhase::Free;
     }
 }
 
@@ -107,7 +107,7 @@ inline void curvingShots(Projectile& projectile, ProjectileBehavior behavior) {
                                                 binary64(projectile.position.y), battleBits));
     }
     const auto x = fp::real(projectile.position.x), y = fp::real(projectile.position.y);
-    if (x < -32. || y < -32. || x > 416. || y > 480.) projectile.state = 0;
+    if (x < -32. || y < -32. || x > 416. || y > 480.) projectile.phase = BulletPhase::Free;
 }
 
 inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -171,14 +171,14 @@ inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehav
             move(p.position.y, p.velocity.y);
             if (age() >= 110 && (fp::real(p.position.y) > 472. || fp::real(p.position.x) < -24. ||
                                  fp::real(p.position.x) > 408. || fp::real(p.position.y) <= -100.))
-                p.state = 0;
+                p.phase = BulletPhase::Free;
         }
         break;
     case ProjectileBehavior::MudDrop:
     case ProjectileBehavior::FallingFragment:
         if (behavior == ProjectileBehavior::FallingFragment) move(p.position.x, p.velocity.x);
         move(p.position.y, p.velocity.y);
-        if (fp::real(p.position.y) >= 463.) p.state = 0;
+        if (fp::real(p.position.y) >= 463.) p.phase = BulletPhase::Free;
         break;
     case ProjectileBehavior::MudBoat:
         if (age() >= signedWord(p.counters[1])) {
@@ -220,7 +220,7 @@ inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehav
             p.position.x = to_binary64(
                 add(multiply(binary64(p.velocity.x), binary64(fraction), bits), binary64(p.position.x), bits));
         }
-        if (fp::real(p.position.x) < -64. || fp::real(p.position.x) > 448.) p.state = 0;
+        if (fp::real(p.position.x) < -64. || fp::real(p.position.x) > 448.) p.phase = BulletPhase::Free;
         break;
     case ProjectileBehavior::TanukiLink: {
         const auto linked = p.counters[0];
@@ -279,9 +279,9 @@ inline void tanukiShots(BattleWorld& world, std::uint32_t index, ProjectileBehav
             }
             if (fp::real(p.values[1]) < 1.) move(p.values[1], c(0.01));
             if (fp::real(p.velocity.y) >= 0. ? fp::real(p.position.y) > 468. : fp::real(p.position.y) < -20.)
-                p.state = 0;
+                p.phase = BulletPhase::Free;
             if (fp::real(p.velocity.x) >= 0. ? fp::real(p.position.x) > 404. : fp::real(p.position.x) < -20.)
-                p.state = 0;
+                p.phase = BulletPhase::Free;
         } else if (age() >= 120)
             p.values[1] = to_binary64(multiply(binary64(p.values[1]), n(0.96), bits));
         break;

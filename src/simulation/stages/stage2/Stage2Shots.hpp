@@ -38,7 +38,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
                                      ? add(shift, binary64(transverse), bits)
                                      : subtract(binary64(transverse), shift, bits));
         if (fp::real(forward) >= (behavior == ProjectileBehavior::WhirlpoolVertical ? 393.0 : 457.0))
-            bullet.state = 0;
+            bullet.phase = BulletPhase::Free;
         return;
     }
     const auto age = signedWord(bullet.age);
@@ -64,7 +64,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             to_binary64(add(multiply(sine, binary64(bullet.speed), bits), binary64(bullet.position.y), bits));
     }
     const auto x = fp::real(bullet.position.x), y = fp::real(bullet.position.y);
-    if (x < -32. || y < -32. || x > 416. || y > 480.) bullet.state = 0;
+    if (x < -32. || y < -32. || x > 416. || y > 480.) bullet.phase = BulletPhase::Free;
 }
 
 inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -104,7 +104,7 @@ inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavi
     const auto lower = behavior == ProjectileBehavior::WideTurn ? -64. : -32.,
                right = behavior == ProjectileBehavior::WideTurn ? 448. : 416.,
                bottom = behavior == ProjectileBehavior::WideTurn ? 512. : 480.;
-    if (x < lower || y < lower || x > right || y > bottom) bullet.state = 0;
+    if (x < lower || y < lower || x > right || y > bottom) bullet.phase = BulletPhase::Free;
 }
 
 namespace whirlpool {
@@ -151,7 +151,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
     };
     const auto cull = [&]() {
         const auto x = fp::real(p.position.x), y = fp::real(p.position.y);
-        if (x < -64. || y < -64. || x > 448. || y > 512.) p.state = 0;
+        if (x < -64. || y < -64. || x > 448. || y > 512.) p.phase = BulletPhase::Free;
     };
     const auto age = signedWord(p.age);
     switch (behavior) {
@@ -217,7 +217,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
             p.values[1] = to_binary64(multiply(binary64(p.values[1]), c(0.96), bits));
             p.values[2] = to_binary64(add(binary64(p.values[2]), binary64(p.values[3]), bits));
         }
-        if (fp::real(p.values[2]) < -400.) p.state = 0;
+        if (fp::real(p.values[2]) < -400.) p.phase = BulletPhase::Free;
         return;
     }
     case ProjectileBehavior::WhirlpoolY: {
@@ -253,7 +253,7 @@ inline void boss(BattleWorld& world, std::uint32_t index, ProjectileBehavior beh
         } else {
             p.position.x = to_binary64(add(binary64(p.position.x), binary64(p.values[2]), bits));
             p.position.y = to_binary64(add(binary64(p.position.y), binary64(p.values[1]), bits));
-            if (fp::real(p.position.y) > 456.) p.state = 0;
+            if (fp::real(p.position.y) > 456.) p.phase = BulletPhase::Free;
         }
         return;
     }

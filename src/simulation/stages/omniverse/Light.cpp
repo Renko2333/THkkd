@@ -136,7 +136,7 @@ void Challenges::updateStarOpacity() {
     const auto decrease = [](Projectile& b, std::uint32_t amount) { b.opacity = b.opacity - amount; };
     for (std::uint32_t i = 1000; i < 3000; ++i) {
         auto& b = links[i];
-        if (b.state != 1) continue;
+        if (!b.flying()) continue;
         const auto dist = distance(world.player.position.x, world.player.position.y, b);
         if (ge(arithmetic.constant(96.0), arithmetic.load(dist))) {
             const auto amount = 192u - extended::convert(arithmetic.load(dist));
@@ -153,7 +153,7 @@ void Challenges::updateStarOpacity() {
                                arithmetic.load(world.options.options[opt].position.y), arithmetic.constant(16.0)));
                 for (std::uint32_t i = 1000; i < 3000; ++i) {
                     auto& b = links[i];
-                    if (b.state != 1) continue;
+                    if (!b.flying()) continue;
                     const auto dist = distance(x, y, b);
                     if (!slow) {
                         if (ge(arithmetic.constant(50.0), arithmetic.load(dist)))
@@ -184,7 +184,7 @@ void Challenges::updateStarOpacity() {
             const auto x = source.position.x, y = source.position.y;
             for (std::uint32_t i = 1000; i < 3000; ++i) {
                 auto& b = links[i];
-                if (b.state != 1) continue;
+                if (!b.flying()) continue;
                 const auto dist = distance(x, y, b);
                 if (ge(arithmetic.constant(100.0), arithmetic.load(dist))) {
                     const auto amount =
@@ -210,7 +210,7 @@ void Challenges::updateStarOpacity() {
             for (unsigned opt = 0; opt < 4; ++opt) {
                 for (std::uint32_t i = 2000; i < 3000; ++i) {
                     auto& b = links[i];
-                    if (b.state != 1) continue;
+                    if (!b.flying()) continue;
                     const auto radial = distanceExtended(world.player.position.x, world.player.position.y, b);
                     const auto delta = extended::absolute(arithmetic.store(
                         arithmetic.sub(arithmetic.load(world.options.options[opt].offset.y), radial)));
@@ -235,7 +235,7 @@ void Challenges::updateStarOpacity() {
             const auto x = source.position.x, y = source.position.y;
             for (std::uint32_t i = 1000; i < 3000; ++i) {
                 auto& b = links[i];
-                if (b.state != 1) continue;
+                if (!b.flying()) continue;
                 const auto dist = distance(x, y, b);
                 if (i < 2000) {
                     if (ge(arithmetic.mul(arithmetic.load(source.scale), arithmetic.constant(60.0)),
@@ -271,7 +271,7 @@ void Challenges::updateStarOpacity() {
                    y = arithmetic.store(arithmetic.sub(arithmetic.load(f.position.y), arithmetic.constant(16.0)));
         for (std::uint32_t i = 2000; i < 3000; ++i) {
             auto& b = links[i];
-            if (b.state != 1) continue;
+            if (!b.flying()) continue;
             const auto dist = distance(x, y, b);
             if (ge(arithmetic.integer(f.age * 6u), arithmetic.load(dist))) decrease(b, 255);
         }

@@ -26,7 +26,7 @@ template <class Stream, class T> constexpr void fields(Stream& stream, T& v) {
         stream.skip(6);
         io(v.bossPreviousX, v.previousX, v.parameters.counters, v.parameters.values);
     } else if constexpr (std::is_same_v<V, Projectile>) {
-        io(v.state, v.kind, v.behavior, v.age, v.transitionTicks, v.grazeCooldown, v.color);
+        io(v.phase, v.kind, v.behavior, v.age, v.transitionTicks, v.grazeCooldown, v.color);
         stream.skip(2);
         io(v.blend, v.opacity, v.clearProtected, v.slot, v.contactDisabled, v.position, v.velocity, v.angle,
            v.speed, v.scale, v.counters, v.animationTicks, v.animationFrame, v.values);

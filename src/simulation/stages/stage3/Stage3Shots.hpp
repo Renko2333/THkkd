@@ -77,7 +77,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
                 child.position.y = b.position.y;
                 if (behavior == ProjectileBehavior::LadleRing) child.counters[0] = b.counters[0];
             }
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         }
         return;
     }
@@ -86,7 +86,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
         b.values[1] = to_binary64(add(binary64(b.values[1]), binary64(b.values[2]), bits));
         b.values[2] = to_binary64(multiply(binary64(b.values[2]), c(0.986), bits));
         bounce(8.0, 376.0);
-        if (fp::real(b.position.y) > 468.0) b.state = 0;
+        if (fp::real(b.position.y) > 468.0) b.phase = BulletPhase::Free;
         return;
     }
     const auto age = signedWord(b.age);
@@ -143,7 +143,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
         b.position.y = to_binary64(
             add(multiply(trig::sine(b.values[5]), binary64(b.values[6]), bits), binary64(b.position.y), bits));
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-        if (x < -16. || y < -16. || x > 400. || y > 464.) b.state = 0;
+        if (x < -16. || y < -16. || x > 400. || y > 464.) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::LadleRelease) {
@@ -164,7 +164,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
                             binary64(b.position.y), bits));
         b.values[0] = to_binary64(multiply(binary64(b.values[0]), binary64(b.values[1]), bits));
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-        if (y > 480. || x < -32. || x > 416. || y < -32.) b.state = 0;
+        if (y > 480. || x < -32. || x > 416. || y < -32.) b.phase = BulletPhase::Free;
         return;
     }
 }
@@ -214,11 +214,11 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
     }
     const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
     if (behavior == ProjectileBehavior::SwallowFirstFan) {
-        if (y > 704. || x < -256. || x > 640. || y < -256.) b.state = 0;
+        if (y > 704. || x < -256. || x > 640. || y < -256.) b.phase = BulletPhase::Free;
     } else if (behavior == ProjectileBehavior::SwallowSecondFan) {
-        if (x < -128. || x > 512.) b.state = 0;
+        if (x < -128. || x > 512.) b.phase = BulletPhase::Free;
     } else if (y > 480.)
-        b.state = 0;
+        b.phase = BulletPhase::Free;
 }
 
 inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -254,13 +254,13 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
                 const auto angle = m.store(m.add(
                     m.mul(random.real_number(fp::bits(400.0), battlePrecision), m.constant(0.001)), m.load(base)));
                 emit(10, 0, {{0, 255, 255}}, r(2), angle, 1, 0);
-                b.state = 0;
+                b.phase = BulletPhase::Free;
             }
             return;
         }
         const auto y = fp::real(b.position.y);
         if (y < -12. || y > 460.) {
-            b.state = 0;
+            b.phase = BulletPhase::Free;
             return;
         }
         const auto lower = m.add(m.sub(m.constant(192.0), m.load(r(1))), m.integer(b.counters[0]));
@@ -282,7 +282,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             const auto speed = m.store(m.add(
                 m.mul(random.real_number(fp::bits(300.0), battlePrecision), m.constant(0.001)), m.integer(1)));
             emit(20, 3, color, speed, 0, 0, 1);
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         }
         return;
     }
@@ -311,7 +311,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         const auto dx = m.store(m.sub(m.load(r(10 + next)), m.load(r(10 + segment))));
         const auto dy = m.store(m.sub(m.load(r(20 + next)), m.load(r(20 + segment))));
         b.angle = m.store(trig::atan2(dy, dx));
-        if (b.age == 29) b.state = 0;
+        if (b.age == 29) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::Storm) {

@@ -32,7 +32,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
     };
     for (std::size_t index = 0; index < projectiles.bullets.size(); ++index) {
         auto& bullet = projectiles.bullets[index];
-        if (bullet.state != 1 || bullet.contactDisabled != 0) continue;
+        if (!bullet.flying() || bullet.contactDisabled != 0) continue;
         const auto kind = bullet.kind;
         const auto& radii = projectileRadii[kind];
         if (!overlap(bullet.position.x, bullet.position.y, fp::bits(radii.graze))) continue;

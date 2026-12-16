@@ -15,7 +15,7 @@ std::uint64_t trailSample(const ProjectilePools& projectiles, std::uint32_t sequ
     const auto channel = sample % 30;
     const auto pair = [](std::uint32_t low, std::uint32_t high) { return low | (std::uint64_t(high) << 32); };
     switch (channel) {
-    case 0: return pair(source.state, source.kind);
+    case 0: return pair(static_cast<unsigned>(source.phase), source.kind);
     case 1: return pair(static_cast<unsigned>(source.behavior), source.age);
     case 2: return pair(source.transitionTicks, source.grazeCooldown);
     case 3: return pair(source.color[0], source.color[1]);
@@ -389,7 +389,7 @@ void ExtraBoss::reversibleUniverse() {
                 for (unsigned side = 0; side < 2; ++side) {
                     const auto slot = y * 10u + x + (side ? 0u : 200u);
                     auto& b = links[slot];
-                    b.state = 1;
+                    b.phase = BulletPhase::Flying;
                     b.age = 0;
                     b.transitionTicks = 0;
                     b.grazeCooldown = 0;
@@ -594,9 +594,9 @@ void ExtraBoss::danseMacabre() {
 }
 
 void ExtraBoss::maelstrom() {
-    const auto initialize = [&](std::uint32_t slot, unsigned state, unsigned kind, unsigned blend, Color color) {
+    const auto initialize = [&](std::uint32_t slot, BulletPhase phase, unsigned kind, unsigned blend, Color color) {
         auto& b = links[slot];
-        b.state = state;
+        b.phase = phase;
         b.age = 0;
         b.transitionTicks = 0;
         b.grazeCooldown = 0;
@@ -684,7 +684,7 @@ void ExtraBoss::maelstrom() {
         return;
     }
     if (stage.frame == 390) {
-        initialize(0, 2, 30, 2, {{0, 127, 127}});
+        initialize(0, BulletPhase::Appearing, 30, 2, {{0, 127, 127}});
         for (unsigned i = 0; i < 6; ++i) {
             links[0].counters[i] = 0;
             links[1].counters[i] = 0;
@@ -718,7 +718,7 @@ void ExtraBoss::maelstrom() {
         if (signedRemainder(stage.frame, 50) == 0) {
             ++stage.integers[0];
             const auto slot = stage.integers[0];
-            initialize(slot, 1, 2, 2, {{32, 200, 0}});
+            initialize(slot, BulletPhase::Flying, 2, 2, {{32, 200, 0}});
             tracked(slot);
             constexpr std::array<double, 8> radii{{60.0, -60.0, 53.0, -53.0, 49.0, -42.0, 42.0, -35.0}};
             for (unsigned i = 0; i < 8; ++i)
@@ -739,7 +739,7 @@ void ExtraBoss::maelstrom() {
             if (signedRemainder(stage.frame, 6) == 0) {
                 ++stage.integers[0];
                 const auto slot = stage.integers[0];
-                initialize(slot, 2, 3, 0, {{255, 0, 0}});
+                initialize(slot, BulletPhase::Appearing, 3, 0, {{255, 0, 0}});
                 tracked(slot);
                 links[slot].values[1] = fp::bits(-100.0);
                 links[slot].position.x = stage.reals[0];
@@ -751,7 +751,7 @@ void ExtraBoss::maelstrom() {
         else if (signedFrame() >= 2140 && signedFrame() <= 2399 && signedRemainder(stage.frame, 6) == 0) {
             ++stage.integers[0];
             const auto slot = stage.integers[0];
-            initialize(slot, 2, 3, 0, {{0, 0, 255}});
+            initialize(slot, BulletPhase::Appearing, 3, 0, {{0, 0, 255}});
             tracked(slot);
             links[slot].values[1] = fp::bits(120.0);
             links[slot].position.x = stage.reals[0];
@@ -789,7 +789,7 @@ void ExtraBoss::maelstrom() {
             if (i) angle = math.store(math.add(math.load(angle), math.constant(2.0943951023932)));
             ++stage.integers[0];
             const auto slot = stage.integers[0];
-            initialize(slot, 2, 1, 0, {{127, 0, 127}});
+            initialize(slot, BulletPhase::Appearing, 1, 0, {{127, 0, 127}});
             auto& b = links[slot];
             b.counters[0] = 0xffffffffu;
             b.counters[1] = ring;

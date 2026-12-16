@@ -86,13 +86,13 @@ struct Satellite {
     void transport();
     void clipDirected(double low, double xhigh, double yhigh) {
         if (compare(math.integer(0), math.load(shot.velocity.y)) <= 0) {
-            if (compare(math.constant(yhigh), math.load(shot.position.y)) < 0) shot.state = 0;
+            if (compare(math.constant(yhigh), math.load(shot.position.y)) < 0) shot.phase = BulletPhase::Free;
         } else if (compare(math.constant(low), math.load(shot.position.y)) > 0)
-            shot.state = 0;
+            shot.phase = BulletPhase::Free;
         if (compare(math.integer(0), math.load(shot.velocity.x)) <= 0) {
-            if (compare(math.constant(xhigh), math.load(shot.position.x)) < 0) shot.state = 0;
+            if (compare(math.constant(xhigh), math.load(shot.position.x)) < 0) shot.phase = BulletPhase::Free;
         } else if (compare(math.constant(low), math.load(shot.position.x)) > 0)
-            shot.state = 0;
+            shot.phase = BulletPhase::Free;
     }
 
     void clip(double low, double xhigh, double yhigh) {
@@ -100,7 +100,7 @@ struct Satellite {
             compare(math.constant(xhigh), math.load(shot.position.x)) < 0 ||
             compare(math.constant(low), math.load(shot.position.y)) > 0 ||
             compare(math.constant(yhigh), math.load(shot.position.y)) < 0)
-            shot.state = 0;
+            shot.phase = BulletPhase::Free;
     }
     void satelliteAnchor();
     void satelliteRing();
@@ -210,7 +210,7 @@ inline void Satellite::rainbow() {
         math.add(math.mul(math.load(shot.velocity.y), math.load(shot.values[0])), math.load(shot.position.y)));
     shot.values[0] = easeToward(shot.values[0], fp::bits(1.0), fp::bits(60.0), math.precision);
     shot.angle = math.store(math.add(math.load(shot.angle), math.load(shot.values[1])));
-    if (compare(math.constant(-64.0), math.load(shot.position.y)) > 0) shot.state = 0;
+    if (compare(math.constant(-64.0), math.load(shot.position.y)) > 0) shot.phase = BulletPhase::Free;
 }
 inline void Satellite::futureOrbit() {
     auto value = trig::cosine(shot.values[0]);
@@ -225,7 +225,7 @@ inline void Satellite::futureShard() {
     interpolate(world.projectiles, shot, world.stage.integers[0], math);
     if (interpolation_outside(shot.position.y, -32.0, 480.0, math) ||
         interpolation_outside(shot.position.x, -32.0, 416.0, math) || shot.age == world.stage.integers[0])
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 inline void Satellite::pastShard() {
     auto value = trig::cosine(shot.values[0]);
@@ -237,7 +237,7 @@ inline void Satellite::pastShard() {
         compare(math.constant(-32.0), math.load(shot.position.y)) > 0 ||
         compare(math.constant(416.0), math.load(shot.position.x)) < 0 ||
         compare(math.constant(-32.0), math.load(shot.position.x)) > 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 
 inline void Satellite::satelliteAnchor() {
@@ -277,7 +277,7 @@ inline void Satellite::satelliteFollower() {
 }
 inline void Satellite::spaceTimeFinale() {
     shot.position.y = math.store(math.add(math.load(shot.position.y), math.load(world.stage.reals[10])));
-    if (compare(math.constant(464.0), math.load(shot.position.y)) < 0) shot.state = 0;
+    if (compare(math.constant(464.0), math.load(shot.position.y)) < 0) shot.phase = BulletPhase::Free;
 }
 inline void Satellite::spaceTimeFinalShard() {
     shot.position.y = math.store(math.add(math.load(shot.position.y), math.load(world.stage.reals[10])));
@@ -290,7 +290,7 @@ inline void Satellite::spaceTimeFinalShard() {
         shot.position.x = math.store(math.add(first, second));
     } else
         shot.position.x = fp::bits(-999999.0);
-    if (compare(math.constant(464.0), math.load(shot.position.y)) < 0) shot.state = 0;
+    if (compare(math.constant(464.0), math.load(shot.position.y)) < 0) shot.phase = BulletPhase::Free;
 }
 
 inline void Satellite::past() {
@@ -352,7 +352,7 @@ inline void Satellite::past() {
             math.store(math.mul(world.random.real_number(fp::bits(6283.0), battlePrecision), math.constant(0.001)));
         emit(7, 0.8975979010256572, 1.5, angle, 1);
     }
-    shot.state = 0;
+    shot.phase = BulletPhase::Free;
 }
 inline void Satellite::present() {
     const auto angle = math.store(math.add(math.constant(-angle::halfPi), math.load(shot.values[0])));
@@ -436,7 +436,7 @@ inline void Satellite::skylarkAnchor() {
     }
     shot.position.x = math.store(math.add(math.load(shot.position.x), math.load(shot.velocity.x)));
     shot.position.y = math.store(math.add(math.load(shot.position.y), math.load(shot.velocity.y)));
-    if (compare(math.constant(456.0), math.load(shot.position.y)) < 0) shot.state = 0;
+    if (compare(math.constant(456.0), math.load(shot.position.y)) < 0) shot.phase = BulletPhase::Free;
 }
 inline void Satellite::skylarkTrail() {
     if (shot.counters[0] != 0) {
@@ -446,13 +446,13 @@ inline void Satellite::skylarkTrail() {
     shot.position.x = math.store(math.add(math.load(shot.position.x), math.load(shot.velocity.x)));
     shot.position.y = math.store(math.add(math.load(shot.position.y), math.load(shot.velocity.y)));
     if (compare(math.integer(0), math.load(shot.velocity.y)) <= 0) {
-        if (compare(math.constant(464.0), math.load(shot.position.y)) < 0) shot.state = 0;
+        if (compare(math.constant(464.0), math.load(shot.position.y)) < 0) shot.phase = BulletPhase::Free;
     } else if (compare(math.constant(-16.0), math.load(shot.position.y)) > 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
     if (compare(math.integer(0), math.load(shot.velocity.x)) <= 0) {
-        if (compare(math.constant(400.0), math.load(shot.position.x)) < 0) shot.state = 0;
+        if (compare(math.constant(400.0), math.load(shot.position.x)) < 0) shot.phase = BulletPhase::Free;
     } else if (compare(math.constant(-16.0), math.load(shot.position.x)) > 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 inline void Satellite::skylarkWing() {
     if (shot.counters[0] == 0) {
@@ -461,7 +461,7 @@ inline void Satellite::skylarkWing() {
             math.div(math.mul(math.integer(60u - shot.age), math.load(shot.values[0])), math.constant(30.0))));
         for (std::uint32_t i = 0; i < 3000; ++i) {
             auto& c = links[i];
-            if (c.state != 1 || c.kind == 29 || c.counters[0] != 0) continue;
+            if (!c.flying() || c.kind == 29 || c.counters[0] != 0) continue;
             const auto dx = math.store(math.sub(math.load(shot.position.x), math.load(c.position.x))),
                        dy = math.store(math.sub(math.load(shot.position.y), math.load(c.position.y)));
             if (compare(math.mul(radius, radius), math.add(math.mul(math.load(dx), math.load(dx)),
@@ -482,12 +482,12 @@ inline void Satellite::skylarkWing() {
             shot.age = 0;
         }
     } else if (shot.counters[0] == 2) {
-        if (shot.age == 59) shot.state = 0;
+        if (shot.age == 59) shot.phase = BulletPhase::Free;
     } else if (shot.age == 39) {
         shot.counters[0] = 2;
         shot.age = 0;
         if (shot.counters[1] == 0)
-            shot.state = 0;
+            shot.phase = BulletPhase::Free;
         else if (shot.counters[1] == 1)
             shot.position.x = world.stage.reals[0];
         else if (shot.counters[1] == 2) {

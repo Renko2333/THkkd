@@ -10,8 +10,12 @@
 namespace kaikeidou {
 enum class BulletClear { RespectProtection, All };
 
+enum class BulletLayer { Base, Additive, Overlay };
+enum class BulletPhase : std::uint32_t { Free, Flying, Appearing, Clearing };
+
 struct Projectile {
-    std::uint32_t state = 0, kind = 0;
+    BulletPhase phase = BulletPhase::Free;
+    std::uint32_t kind = 0;
     ProjectileBehavior behavior = ProjectileBehavior::StraightUpLeft;
     std::uint32_t age = 0;
     std::uint32_t transitionTicks = 0, grazeCooldown = 0;
@@ -23,10 +27,20 @@ struct Projectile {
     std::uint32_t animationTicks = 0, animationFrame = 0;
     std::array<std::uint64_t, 10> values{};
 
+    bool flying() const { return phase == BulletPhase::Flying; }
+    bool occupied() const { return phase != BulletPhase::Free; }
+
+    BulletLayer layer() const {
+        if (!flying()) return BulletLayer::Overlay;
+        if (!blend) return BulletLayer::Base;
+        if (blend == 2 && opacity == 255) return BulletLayer::Additive;
+        return BulletLayer::Overlay;
+    }
+
     void clear(BulletClear mode) {
-        if (state != 1 && state != 2) return;
+        if (!flying() && phase != BulletPhase::Appearing) return;
         if (mode == BulletClear::RespectProtection && clearProtected) return;
-        state = 3;
+        phase = BulletPhase::Clearing;
         transitionTicks = 0;
         behavior = ProjectileBehavior::StraightUpLeft;
         if (!blend) blend = 1;
@@ -50,9 +64,11 @@ struct Bubble {
 };
 
 struct ProjectilePools {
-    std::array<Projectile, 3000> bullets{};
+    static constexpr unsigned groupSize = 1000;
+    static constexpr unsigned groupCount = 3;
+    std::array<Projectile, groupSize * groupCount> bullets{};
     std::array<Bubble, 32> bubbles{};
-    std::array<std::uint32_t, 4> cursors{};
+    std::array<std::uint32_t, groupCount + 1> cursors{};
     SoundRequests sounds{};
 
     void clearBullets(BulletClear mode) {
@@ -92,12 +108,12 @@ struct ProjectileAllocation {
 
 inline std::int32_t allocate_projectile(ProjectilePools& pools, const ProjectileAllocation& input) {
     const auto group = input.group > 0 ? static_cast<std::uint32_t>(input.group) : 0u;
-    const auto start = group ? (group - 1) * 1000u : 0u;
-    const auto end = group ? group * 1000u : 3000u;
+    const auto start = group ? (group - 1) * ProjectilePools::groupSize : 0u;
+    const auto end = group ? group * ProjectilePools::groupSize : static_cast<unsigned>(pools.bullets.size());
     const auto begin = pools.cursors[group];
     const auto initialize = [&](std::uint32_t index) {
         auto& bullet = pools.bullets[index];
-        bullet.state = input.delayed ? 2u : 1u;
+        bullet.phase = input.delayed ? BulletPhase::Appearing : BulletPhase::Flying;
         bullet.age = 0;
         bullet.transitionTicks = 0;
         bullet.grazeCooldown = 0;
@@ -118,9 +134,9 @@ inline std::int32_t allocate_projectile(ProjectilePools& pools, const Projectile
         return static_cast<std::int32_t>(index);
     };
     for (auto i = begin; i < end; ++i)
-        if (!pools.bullets[i].state) return initialize(i);
+        if (!pools.bullets[i].occupied()) return initialize(i);
     for (auto i = start; i < begin; ++i)
-        if (!pools.bullets[i].state) return initialize(i);
+        if (!pools.bullets[i].occupied()) return initialize(i);
     return -1;
 }
 }

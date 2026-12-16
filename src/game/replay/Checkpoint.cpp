@@ -59,7 +59,7 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
         (!boss.spell || boss.spell >= spells::TanukiSlumber.number))
         return false;
     for (const auto& b : w.projectiles.bullets)
-        if (b.state > 3 || (b.state && b.kind >= 40)) return false;
+        if (b.phase > BulletPhase::Clearing || (b.occupied() && b.kind >= 40)) return false;
     for (const auto& item : w.items.items)
         if (item.active && (item.kind >= ItemKind::Count || item.homing > Attraction::Nearby ||
                             item.reward > ItemReward::Challenge))

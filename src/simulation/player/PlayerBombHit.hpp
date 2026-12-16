@@ -44,7 +44,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
         }
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& bullet = projectiles.bullets[i];
-            if (bullet.state != 1 || !player_bomb_projectile_visible(bullet)) continue;
+            if (!bullet.flying() || !player_bomb_projectile_visible(bullet)) continue;
             if (polygon_circle_overlap(vertices, fp::stored(bullet.position.x), fp::stored(bullet.position.y), 0,
                                        precision))
                 projectiles.bullets[i].clear(BulletClear::RespectProtection);
@@ -137,7 +137,7 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
         }
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& bullet = projectiles.bullets[i];
-            if (bullet.state != 1 || !player_bomb_projectile_visible(bullet)) continue;
+            if (!bullet.flying() || !player_bomb_projectile_visible(bullet)) continue;
             const auto d = distance(m, b.position.x, b.position.y, bullet.position.x, bullet.position.y);
             const auto radius = type == ShotType::SanaeB ? m.load(b.*radiusField)
                                                          : m.mul(m.load(b.*radiusField), m.constant(factor));

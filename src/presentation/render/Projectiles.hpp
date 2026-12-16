@@ -291,18 +291,17 @@ struct HotBulletMotionSlot {
 
 inline void drawProjectiles(const GameState& world, RenderQueue& q, MotionTracker& motion, bool continuous) {
     ProjectilePainter painter(world, q);
-    HotBulletMotionSlot pass2[1000];
-    HotBulletMotionSlot pass3[1000];
-    for (std::uint32_t group = 0; group < 3u; ++group) {
-        const std::uint32_t base = group * 1000u;
-        const std::uint32_t end = base + 1000u;
+    HotBulletMotionSlot pass2[ProjectilePools::groupSize];
+    HotBulletMotionSlot pass3[ProjectilePools::groupSize];
+    for (std::uint32_t group = 0; group < ProjectilePools::groupCount; ++group) {
+        const std::uint32_t base = group * ProjectilePools::groupSize;
+        const std::uint32_t end = base + ProjectilePools::groupSize;
         std::uint32_t p2_count = 0, p3_count = 0;
 
         q.set_blend(0, 255);
         for (std::uint32_t i = base; i < end; ++i) {
             const auto& b = world.projectiles.bullets[i];
-            const std::uint32_t state = b.state;
-            if (state == 0u || state > 3u) {
+            if (!b.occupied()) {
                 motion.bullets[i].valid = 0;
                 continue;
             }
@@ -310,21 +309,15 @@ inline void drawProjectiles(const GameState& world, RenderQueue& q, MotionTracke
             const std::uint32_t id = b.slot;
             const double bx = fp::real(b.position.x);
             const double by = fp::real(b.position.y);
-            const auto [dx, dy] =
-                MotionTracker::step_coord(motion.bullets[i], bx, by, id, (state << 16) | kind, continuous);
-            if (state == 1u) {
-                const std::uint32_t blend = b.blend;
-                const std::uint32_t alpha = b.opacity;
-                if (blend == 0u) {
-                    q.set_motion(dx, dy);
-                    painter.flying(b);
-                } else if (blend == 2u && alpha == 255u) {
-                    pass2[p2_count++] = {static_cast<std::uint16_t>(i), dx, dy};
-                } else {
-                    pass3[p3_count++] = {static_cast<std::uint16_t>(i), dx, dy};
-                }
-            } else {
-                pass3[p3_count++] = {static_cast<std::uint16_t>(i), dx, dy};
+            const auto [dx, dy] = MotionTracker::step_coord(
+                motion.bullets[i], bx, by, id, (static_cast<unsigned>(b.phase) << 16) | kind, continuous);
+            switch (b.layer()) {
+            case BulletLayer::Base:
+                q.set_motion(dx, dy);
+                painter.flying(b);
+                break;
+            case BulletLayer::Additive: pass2[p2_count++] = {static_cast<std::uint16_t>(i), dx, dy}; break;
+            case BulletLayer::Overlay: pass3[p3_count++] = {static_cast<std::uint16_t>(i), dx, dy}; break;
             }
         }
 
@@ -341,14 +334,13 @@ inline void drawProjectiles(const GameState& world, RenderQueue& q, MotionTracke
             for (std::uint32_t k = 0; k < p3_count; ++k) {
                 const auto& slot = pass3[k];
                 const auto& b = world.projectiles.bullets[slot.index];
-                const std::uint32_t state = b.state;
                 q.set_motion(slot.dx, slot.dy);
-                if (state == 1u) {
+                if (b.flying()) {
                     q.set_blend(static_cast<int>(b.blend), static_cast<int>(b.opacity));
                     painter.flying(world.projectiles.bullets[slot.index]);
-                } else if (state == 2u) {
+                } else if (b.phase == BulletPhase::Appearing) {
                     painter.appearing(b);
-                } else if (state == 3u) {
+                } else {
                     painter.clearing(b);
                 }
             }

@@ -52,7 +52,7 @@ struct ChallengeActors {
     void clip(Projectile& b, double left, double right, double top, double bottom) {
         if (gt(math.load(b.position.y), math.constant(bottom)) || lt(math.load(b.position.y), math.constant(top)) ||
             gt(math.load(b.position.x), math.constant(right)) || lt(math.load(b.position.x), math.constant(left)))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
     }
 
     void startRing();
@@ -144,9 +144,9 @@ inline void ChallengeActors::shotMotherAndDaughter() {
     b.values[0] = math.store(
         math.add(math.mul(math.integer(b.counters[0]), math.load(stage.reals[2])), math.load(b.values[0])));
     if (gt(math.load(b.position.y), math.constant(480.0)) || lt(math.load(b.position.y), math.constant(-32.0)))
-        b.state = 0;
+        b.phase = BulletPhase::Free;
     else if (compare(math.load(b.values[1]), math.load(0)) != 0 && ge(math.integer(b.age), math.load(b.values[1])))
-        b.state = 0;
+        b.phase = BulletPhase::Free;
 }
 
 inline void ChallengeActors::shotFloodDrop() {
@@ -158,7 +158,7 @@ inline void ChallengeActors::shotFloodDrop() {
         b.angle = math.store(extended::atan2(b.velocity.y, b.velocity.x));
     }
     if (lt(math.load(b.position.x), math.constant(-24.0)) || gt(math.load(b.position.x), math.constant(408.0)))
-        b.state = 0;
+        b.phase = BulletPhase::Free;
 }
 
 inline void ChallengeActors::shotTimedShard() {
@@ -173,9 +173,9 @@ inline void ChallengeActors::shotLane() {
     auto& position = horizontal ? b.position.x : b.position.y;
     position = math.store(math.add(math.load(position), math.load(horizontal ? b.velocity.x : b.velocity.y)));
     if (behavior == ProjectileBehavior::LaneLeft || behavior == ProjectileBehavior::LaneUp) {
-        if (lt(math.load(position), math.constant(-8.0))) b.state = 0;
+        if (lt(math.load(position), math.constant(-8.0))) b.phase = BulletPhase::Free;
     } else if (gt(math.load(position), math.constant(behavior == ProjectileBehavior::LaneDown ? 456.0 : 392.0)))
-        b.state = 0;
+        b.phase = BulletPhase::Free;
     b.contactDisabled =
         stage.integers[0] != static_cast<unsigned>(behavior) - static_cast<unsigned>(ProjectileBehavior::LaneLeft);
 }
@@ -210,7 +210,7 @@ inline void ChallengeActors::shotSaltShard() {
     }
     if (lt(math.load(b.position.x), math.constant(-8.0)) || gt(math.load(b.position.x), math.constant(392.0)) ||
         lt(math.load(b.position.y), math.constant(-8.0)))
-        b.state = 0;
+        b.phase = BulletPhase::Free;
 }
 
 inline void ChallengeActors::shotLightShard() {
@@ -278,12 +278,12 @@ inline void ChallengeActors::shotOrbitShard() {
     if (behavior == ProjectileBehavior::BlackStarShard) {
         b.values[2] = math.store(math.add(math.load(b.values[2]), math.load(b.values[4])));
         b.values[3] = math.store(math.sub(math.load(b.values[3]), math.load(b.values[5])));
-        if (ge(math.constant(2.0), math.load(b.values[3]))) b.state = 0;
+        if (ge(math.constant(2.0), math.load(b.values[3]))) b.phase = BulletPhase::Free;
     } else {
         b.values[2] = math.store(
             math.add(math.mul(math.integer(b.counters[0]), math.constant(0.004)), math.load(b.values[2])));
         b.values[3] = math.store(math.add(math.load(b.values[3]), math.constant(0.7)));
-        if (le(math.constant(420.0), math.load(b.values[3]))) b.state = 0;
+        if (le(math.constant(420.0), math.load(b.values[3]))) b.phase = BulletPhase::Free;
     }
 }
 
@@ -755,13 +755,13 @@ inline void ChallengeActors::shotSlumberBurst() {
         b.position.y =
             math.store(math.sub(math.load(b.position.y), math.mul(math.load(b.values[1]), math.constant(6.0))));
         if (ge(math.load(b.values[1]), math.load(0))) {
-            if (lt(math.load(b.position.y), math.constant(-16.0))) b.state = 0;
+            if (lt(math.load(b.position.y), math.constant(-16.0))) b.phase = BulletPhase::Free;
         } else if (gt(math.load(b.position.y), math.constant(464.0)))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         if (ge(math.load(b.values[0]), math.load(0))) {
-            if (lt(math.load(b.position.x), math.constant(-16.0))) b.state = 0;
+            if (lt(math.load(b.position.x), math.constant(-16.0))) b.phase = BulletPhase::Free;
         } else if (gt(math.load(b.position.x), math.constant(400.0)))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
     } else if (signedWord(b.age) >= 350) {
         if (b.age == 350) b.color = {0, 255, 255};
         b.position.x =
@@ -1327,6 +1327,6 @@ inline void ChallengeActors::shotDeathBurst() {
     b.values[3] = math.store(math.add(math.load(b.values[3]), math.load(b.values[5])));
     b.values[6] = math.store(math.add(math.load(b.values[6]), math.load(b.values[7])));
     b.values[8] = math.store(math.mul(math.load(b.values[8]), math.constant(0.98)));
-    if (b.age == b.counters[0]) b.state = 0;
+    if (b.age == b.counters[0]) b.phase = BulletPhase::Free;
 }
 }

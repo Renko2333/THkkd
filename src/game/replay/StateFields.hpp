@@ -58,7 +58,7 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
            b.counters, b.values);
     if constexpr (Training) return;
     for (auto& b : w.projectiles.bullets)
-        io(b.state, b.kind, b.behavior, b.age, b.transitionTicks, b.grazeCooldown, b.color, b.blend, b.opacity,
+        io(b.phase, b.kind, b.behavior, b.age, b.transitionTicks, b.grazeCooldown, b.color, b.blend, b.opacity,
            b.clearProtected, b.slot, b.contactDisabled, b.position, b.velocity, b.angle, b.speed, b.scale,
            b.counters, b.animationTicks, b.animationFrame, b.values);
     for (auto& item : w.items.items)

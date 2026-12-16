@@ -496,7 +496,7 @@ void ExtraBoss::spaceTimeWeapon() {
             {{{255, 0, 0}}, {{0, 255, 0}}, {{0, 0, 255}}, {{0, 255, 255}}, {{255, 0, 255}}, {{255, 255, 0}}}};
         for (unsigned i = 2000; i <= 2005; ++i) {
             auto& b = links[i];
-            b.state = 1;
+            b.phase = BulletPhase::Flying;
             b.age = 0;
             b.transitionTicks = 0;
             b.grazeCooldown = 0;
@@ -588,7 +588,7 @@ void ExtraBoss::spaceTimeFinale() {
     if (signedFrame() >= 4588 && signedFrame() <= 4800)
         for (unsigned i = 0; i < 3000; ++i) {
             auto& b = links[i];
-            if (b.state == 1 && b.kind == 21 && b.color[2] == 255 &&
+            if (b.flying() && b.kind == 21 && b.color[2] == 255 &&
                 compare(math.integer((4800u - stage.frame) * 2u),
                         math.add(math.load(b.position.x), math.constant(20.0))) <= 0)
                 projectiles.bullets[i].clear(BulletClear::All);

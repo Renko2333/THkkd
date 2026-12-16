@@ -25,7 +25,7 @@ inline void opening(BattleWorld& world, std::uint32_t index) {
     b.position.y = m.store(m.add(m.mul(v, m.load(b.speed)), m.load(b.position.y)));
     b.speed = easeToward(b.speed, b.values[0], fp::bits(30.0), m.precision);
     const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-    if (x < -8.0 || y < -8.0 || x > 392.0 || y > 456.0) b.state = 0;
+    if (x < -8.0 || y < -8.0 || x > 392.0 || y > 456.0) b.phase = BulletPhase::Free;
 }
 
 inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -111,7 +111,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
         if (compare(m.constant(-8.0), m.load(b.position.x)) > 0 ||
             compare(m.constant(392.0), m.load(b.position.x)) < 0 ||
             compare(m.constant(456.0), m.load(b.position.y)) < 0)
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::SaltMill) {
@@ -129,7 +129,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             b.values[0] = m.store(m.add(m.load(b.values[0]), m.constant(0.0001)));
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& other = projectiles.bullets[i];
-            if (other.state != 1 || other.kind != 0) continue;
+            if (!other.flying() || other.kind != 0) continue;
             const auto x = m.store(m.sub(m.load(other.position.x), m.load(b.position.x)));
             const auto y = m.store(m.sub(m.load(other.position.y), m.load(b.position.y)));
             const auto s = m.store(m.add(m.mul(m.load(x), m.load(x)), m.mul(m.load(y), m.load(y))));
@@ -161,7 +161,7 @@ inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavi
             b.values[1] = m.store(m.mul(m.load(b.values[1]), m.constant(0.95)));
         } else {
             b.position.y = m.store(m.add(m.load(b.position.y), m.constant(2.5)));
-            if (fp::real(b.position.y) > c(456.0)) b.state = 0;
+            if (fp::real(b.position.y) > c(456.0)) b.phase = BulletPhase::Free;
         }
         return;
     }
@@ -169,7 +169,7 @@ inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavi
         if (signedWord(b.age) >= 120) {
             b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.values[0])));
             b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.values[1])));
-            if (outside()) b.state = 0;
+            if (outside()) b.phase = BulletPhase::Free;
         }
         return;
     }
@@ -193,7 +193,7 @@ inline void secondHalf(BattleWorld& world, std::uint32_t index, ProjectileBehavi
             b.values[0] = fp::bits(1.0);
             b.color = {255, 0, 0};
         }
-        if (outside()) b.state = 0;
+        if (outside()) b.phase = BulletPhase::Free;
         return;
     }
     if (!enemies.slot(stage.integers[0]).active) {
@@ -264,7 +264,7 @@ inline void openingNonspells(BattleWorld& world, std::uint32_t index, Projectile
             b.position.x = easeToward(b.position.x, b.values[0], fp::bits(15.0), m.precision);
         else {
             b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
-            if (fp::real(b.position.y) > fp::real(b.values[9])) b.state = 0;
+            if (fp::real(b.position.y) > fp::real(b.values[9])) b.phase = BulletPhase::Free;
         }
         return;
     }
@@ -272,8 +272,8 @@ inline void openingNonspells(BattleWorld& world, std::uint32_t index, Projectile
         const auto anchor_index = b.counters[0];
         ProjectileLinks links(projectiles);
         auto& anchor = links[anchor_index];
-        if (signedWord(b.age) >= 50 && !anchor.state) {
-            b.state = 0;
+        if (signedWord(b.age) >= 50 && !anchor.occupied()) {
+            b.phase = BulletPhase::Free;
             return;
         }
         b.angle = m.store(m.add(m.load(anchor.angle), m.load(b.values[0])));
@@ -288,8 +288,8 @@ inline void openingNonspells(BattleWorld& world, std::uint32_t index, Projectile
         ProjectileLinks links(projectiles);
         const auto& a = links[first];
         const auto& c = links[second];
-        if (signedWord(b.age) >= 50 && !a.state && !c.state) {
-            b.state = 0;
+        if (signedWord(b.age) >= 50 && !a.occupied() && !c.occupied()) {
+            b.phase = BulletPhase::Free;
             return;
         }
         b.position.x = m.store(m.add(m.mul(m.sub(m.load(c.position.x), m.load(a.position.x)), m.load(b.values[0])),
@@ -301,7 +301,7 @@ inline void openingNonspells(BattleWorld& world, std::uint32_t index, Projectile
     if (behavior == ProjectileBehavior::OrbitPivot) {
         b.angle = stage.reals[0];
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
-        if (fp::real(b.position.y) > fp::real(b.values[9])) b.state = 0;
+        if (fp::real(b.position.y) > fp::real(b.values[9])) b.phase = BulletPhase::Free;
         return;
     }
 }
@@ -395,7 +395,7 @@ inline void giftsAndAscension(BattleWorld& world, std::uint32_t index, Projectil
             }
         } else if (fp::real(b.position.y) > c(468.0) || fp::real(b.position.x) < c(-20.0) ||
                    fp::real(b.position.x) > c(404.0) || fp::real(b.position.y) < c(-20.0))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::PandoraTurn) {
@@ -453,7 +453,7 @@ inline void giftsAndAscension(BattleWorld& world, std::uint32_t index, Projectil
             outside = fp::real(b.position.x) > c(416.0) || fp::real(b.position.y) < c(-32.0);
         else
             outside = fp::real(b.position.x) > c(416.0) || fp::real(b.position.y) > c(480.0);
-        if (outside) b.state = 0;
+        if (outside) b.phase = BulletPhase::Free;
         return;
     }
 }
@@ -538,7 +538,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
         b.position.y = m.store(m.add(m.mul(trig, m.load(b.values[0])), m.constant(224.0)));
         b.angle = m.store(m.add(m.load(b.values[1]), m.constant(angle::halfPi)));
         b.values[1] = m.store(m.add(m.load(b.values[1]), m.load(stage.reals[0])));
-        if (fp::real(b.values[1]) > c(angle::halfPi)) b.state = 0;
+        if (fp::real(b.values[1]) > c(angle::halfPi)) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::BroomStar) {
@@ -612,7 +612,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.values[5])));
         if (fp::real(b.position.x) < c(-100.0) || fp::real(b.position.y) < c(-100.0) ||
             fp::real(b.position.x) > c(484.0) || fp::real(b.position.y) > c(548.0))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::Rewind || behavior == ProjectileBehavior::RewindFragment) {
@@ -625,7 +625,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
                     if (!shake.active) set_effect_screen_shake(shake, 4, 8);
                 }
             } else if (fp::real(b.position.y) < c(-30.0))
-                b.state = 0;
+                b.phase = BulletPhase::Free;
         } else if (signedWord(b.age) >= signedWord(b.counters[0])) {
             const auto scale =
                 m.store(m.div(m.integer(b.age - b.counters[0]), m.integer(b.counters[1] - b.counters[0])));
@@ -638,7 +638,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
         if (b.color[0] == 255) {
             for (std::uint32_t j = 0; j < 3000; ++j) {
                 auto& other = projectiles.bullets[j];
-                if (other.state != 1 || other.kind != 9) continue;
+                if (!other.flying() || other.kind != 9) continue;
                 const auto dx = m.store(m.sub(m.load(other.position.x), m.load(b.position.x))),
                            dy = m.store(m.sub(m.load(other.position.y), m.load(b.position.y)));
                 const auto distance = finite_square_root(
@@ -647,7 +647,7 @@ inline void memory(BattleWorld& world, std::uint32_t index, ProjectileBehavior b
             }
             if ((fp::real(b.position.x) < c(-90.0) || fp::real(b.position.x) > c(474.0)) &&
                 signedWord(b.age) >= 600)
-                b.state = 0;
+                b.phase = BulletPhase::Free;
             return;
         }
         b.color[0] = b.color[0] - 4;
@@ -698,7 +698,7 @@ inline void physicsAndDance(BattleWorld& world, std::uint32_t index, ProjectileB
         b.angle =
             m.store(m.add(m.mul(m.integer(b.counters[0]), m.load(stage.reals[0])), m.constant(0.1963495408493625)));
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
-        if (fp::real(b.position.y) > fp::real(b.values[9])) b.state = 0;
+        if (fp::real(b.position.y) > fp::real(b.values[9])) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::NestedOrbit) {
@@ -775,7 +775,7 @@ inline void physicsAndDance(BattleWorld& world, std::uint32_t index, ProjectileB
                 b.position.x = m.store(m.sub(m.load(b.position.x), m.constant(400.0)));
         } else if (fp::real(b.position.x) <= c(-8.0))
             b.position.x = m.store(m.add(m.load(b.position.x), m.constant(400.0)));
-        if (fp::real(b.position.y) > c(464.0)) b.state = 0;
+        if (fp::real(b.position.y) > c(464.0)) b.phase = BulletPhase::Free;
         b.contactDisabled = stage.integers[3] != b.counters[0];
         return;
     }
@@ -812,11 +812,11 @@ inline void physicsAndDance(BattleWorld& world, std::uint32_t index, ProjectileB
         if (behavior == ProjectileBehavior::CosmicDance) {
             b.values[0] = m.store(m.add(m.load(b.values[0]), m.constant(0.0038)));
             b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(1.4)));
-            if (fp::real(b.values[1]) > c(420.0)) b.state = 0;
+            if (fp::real(b.values[1]) > c(420.0)) b.phase = BulletPhase::Free;
         } else if (behavior == ProjectileBehavior::DanseDrift) {
             b.values[0] = m.store(m.sub(m.load(b.values[0]), m.constant(0.006)));
             b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(0.75)));
-            if (fp::real(b.values[1]) > c(300.0)) b.state = 0;
+            if (fp::real(b.values[1]) > c(300.0)) b.phase = BulletPhase::Free;
         }
         return;
     }
@@ -825,7 +825,7 @@ inline void physicsAndDance(BattleWorld& world, std::uint32_t index, ProjectileB
         b.position.x = m.store(m.add(m.mul(trig, m.load(stage.reals[1])), m.load(b.position.x)));
         trig = trig::sine(m.store(m.add(m.load(stage.reals[0]), m.load(b.values[0]))));
         b.position.y = m.store(m.add(m.mul(trig, m.load(stage.reals[1])), m.load(b.position.y)));
-        if (b.age == 420) b.state = 0;
+        if (b.age == 420) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::DanseOrbit) {
@@ -837,13 +837,13 @@ inline void physicsAndDance(BattleWorld& world, std::uint32_t index, ProjectileB
             return;
         }
         if (fp::real(b.velocity.y) >= 0.) {
-            if (fp::real(b.position.y) > c(480.0)) b.state = 0;
+            if (fp::real(b.position.y) > c(480.0)) b.phase = BulletPhase::Free;
         } else if (fp::real(b.position.y) < c(-32.0))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         if (fp::real(b.velocity.x) >= 0.) {
-            if (fp::real(b.position.x) > c(416.0)) b.state = 0;
+            if (fp::real(b.position.x) > c(416.0)) b.phase = BulletPhase::Free;
         } else if (fp::real(b.position.x) < c(-32.0))
-            b.state = 0;
+            b.phase = BulletPhase::Free;
         return;
     }
 }
@@ -865,7 +865,7 @@ inline void spaceTimeLink(BattleWorld& world, std::uint32_t index) {
         compare(m.constant(-16.0), m.load(b.position.y)) > 0 ||
         compare(m.constant(400.0), m.load(b.position.x)) < 0 ||
         compare(m.constant(-16.0), m.load(b.position.x)) > 0)
-        b.state = 0;
+        b.phase = BulletPhase::Free;
 }
 
 inline void spaceTime(BattleActions& actions, std::uint32_t index, ProjectileBehavior behavior) {
@@ -892,7 +892,7 @@ inline void spaceTime(BattleActions& actions, std::uint32_t index, ProjectileBeh
         actions.output.drawCircle(x, y, 50, 0xeeeeee, 0);
         for (std::uint32_t i = 0; i < 3000; ++i) {
             auto& other = projectiles.bullets[i];
-            if (other.state != 1 || other.kind != 1) continue;
+            if (!other.flying() || other.kind != 1) continue;
             const auto dx = m.store(m.sub(m.load(other.position.x), m.load(b.position.x)));
             const auto dy = m.store(m.sub(m.load(other.position.y), m.load(b.position.y)));
             const auto square = m.store(m.add(m.mul(m.load(dx), m.load(dx)), m.mul(m.load(dy), m.load(dy))));

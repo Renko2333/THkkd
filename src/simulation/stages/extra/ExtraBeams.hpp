@@ -27,7 +27,7 @@ struct Beam {
     }
     void initialize(std::uint32_t slot, std::uint32_t kind, std::uint32_t delayed_age = 0) {
         auto& c = links[slot];
-        c.state = 1;
+        c.phase = BulletPhase::Flying;
         c.age = delayed_age;
         c.transitionTicks = 0;
         c.grazeCooldown = 0;
@@ -371,7 +371,7 @@ inline void Beam::verticalLineChild() {
     shot.velocity.x = easeToward(shot.velocity.x, fp::bits(3.0), fp::bits(100.0), math.precision);
     if (compare(math.constant(-16.0), math.load(shot.position.x)) > 0 ||
         compare(math.constant(400.0), math.load(shot.position.x)) < 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 inline void Beam::horizontalLineChild() {
     if (shot.counters[1] != 1) return;
@@ -380,7 +380,7 @@ inline void Beam::horizontalLineChild() {
     shot.velocity.y = easeToward(shot.velocity.y, fp::bits(1.5), fp::bits(100.0), math.precision);
     if (compare(math.constant(-16.0), math.load(shot.position.y)) > 0 ||
         compare(math.constant(464.0), math.load(shot.position.y)) < 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 inline void Beam::verticalLineBurst() {
     if (age() < 0) return;
@@ -395,7 +395,7 @@ inline void Beam::verticalLineBurst() {
     shot.velocity.y = easeToward(shot.velocity.y, fp::bits(3.0), fp::bits(100.0), math.precision);
     if (compare(math.constant(-16.0), math.load(shot.position.y)) > 0 ||
         compare(math.constant(464.0), math.load(shot.position.y)) < 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 inline void Beam::horizontalLineBurst() {
     if (age() < 0) return;
@@ -405,7 +405,7 @@ inline void Beam::horizontalLineBurst() {
     shot.velocity.y = easeToward(shot.velocity.y, fp::bits(6.0), fp::bits(200.0), math.precision);
     if (compare(math.constant(-16.0), math.load(shot.position.y)) > 0 ||
         compare(math.constant(464.0), math.load(shot.position.y)) < 0)
-        shot.state = 0;
+        shot.phase = BulletPhase::Free;
 }
 inline void Beam::spaceTimeSpiral() {
     const auto value = trig::cosine(shot.values[0]);

@@ -216,7 +216,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
             if (stage.integers[3] == 1) {
                 std::uint32_t safe = 1;
                 for (const auto& b : projectiles.bullets) {
-                    if (b.state == 1 && b.counters[0] == 1 &&
+                    if (b.flying() && b.counters[0] == 1 &&
                         circles_overlap(b.position.x, b.position.y, player.position.x, player.position.y,
                                         fp::bits(28.0), fp::bits(1.0), m.precision)) {
                         safe = 0;

@@ -19,7 +19,7 @@ template <bool load> void shareLink(Projectile& shot, ProjectilePools& pool) {
         } else
             value = std::uint32_t(low) | (std::uint64_t(high) << 32);
     };
-    pair(shot.state, shot.kind, link[4]);
+    pair(shot.phase, shot.kind, link[4]);
     pair(shot.behavior, shot.age, link[5]);
     pair(shot.transitionTicks, shot.grazeCooldown, link[6]);
     pair(shot.color[0], shot.color[1], link[7]);

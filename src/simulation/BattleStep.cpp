@@ -15,7 +15,7 @@
 #include "simulation/stages/StageClear.hpp"
 #include "simulation/stages/StageClearPresentation.hpp"
 #include "simulation/background/Animation.hpp"
-#include "simulation/projectile/ProjectilePresentation.hpp"
+#include "simulation/projectile/ProjectileAnimation.hpp"
 #include "simulation/background/AnimateMesh.hpp"
 #include "simulation/dialogue/Dialogue.hpp"
 #include "simulation/Systems.hpp"
@@ -74,7 +74,7 @@ inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgr
     actions.output.present();
     if (!stage.paused() || stage.practice) {
         advanceBossAnimations(world.enemies, world.random, battleBits);
-        update_projectile_presentation(world.projectiles, world.random, battlePrecision, true);
+        advanceProjectileAnimation(world.projectiles, world.random, battlePrecision);
     }
     dialogue::update(actions, world.input);
     update_stage_clear_presentation(world.player);

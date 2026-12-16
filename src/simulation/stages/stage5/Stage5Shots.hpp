@@ -55,7 +55,7 @@ inline void opening(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
         sine = trig::sine(b.angle);
         b.position.y = m.store(m.add(m.mul(sine, m.load(b.speed)), m.load(b.position.y)));
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-        if (x < -40. || y < -40. || x > 424. || y > 488.) b.state = 0;
+        if (x < -40. || y < -40. || x > 424. || y > 488.) b.phase = BulletPhase::Free;
         return;
     }
 }
@@ -76,7 +76,7 @@ inline void midboss(BattleWorld& world, std::uint32_t index, ProjectileBehavior 
             m.store(m.add(m.add(m.mul(m.integer(b.age), m.load(b.values[1])), m.load(background.center.y)),
                           m.mul(m.sub(m.constant(224.0), m.load(background.center.y)), m.constant(0.01))));
         const auto x = fp::real(b.position.x), y = fp::real(b.position.y);
-        if (x < -80.0 || y < -80.0 || x > 464.0 || y > 528.0) b.state = 0;
+        if (x < -80.0 || y < -80.0 || x > 464.0 || y > 528.0) b.phase = BulletPhase::Free;
         return;
     }
     if (fp::real(b.values[3]) > 0.) {
@@ -133,7 +133,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.position.x = m.store(m.add(m.mul(cosine, m.load(stage.reals[1])), m.load(b.position.x)));
         const auto sine = trig::sine(stage.reals[0]);
         b.position.y = m.store(m.add(m.mul(sine, m.load(stage.reals[1])), m.load(b.position.y)));
-        if (b.age == 420) b.state = 0;
+        if (b.age == 420) b.phase = BulletPhase::Free;
         return;
     }
     const auto speed = [&](double scale, double base, double second_scale) {
@@ -177,7 +177,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(0.037)));
         }
         const auto x = fp::real(b.position.x);
-        if (x <= -25. || x >= 409.) b.state = 0;
+        if (x <= -25. || x >= 409.) b.phase = BulletPhase::Free;
         return;
     }
     const auto raw_side = b.counters[3];
@@ -206,7 +206,7 @@ inline void earlyBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.values[1] = m.store(m.add(m.load(b.values[1]), m.constant(0.037)));
     }
     const auto v = fp::real(coordinate);
-    if (side < 2 ? v >= (horizontal ? 409. : 473.) : v <= -25.) b.state = 0;
+    if (side < 2 ? v >= (horizontal ? 409. : 473.) : v <= -25.) b.phase = BulletPhase::Free;
 }
 
 inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavior behavior) {
@@ -219,7 +219,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.position.x = m.store(m.add(m.mul(sine, m.constant(64.0)), m.load(b.values[1])));
         b.position.y = m.store(m.add(m.load(b.position.y), m.constant(1.0)));
         b.values[0] = m.store(m.add(m.load(b.values[0]), m.constant(0.0195)));
-        if (fp::real(b.position.y) >= 456.) b.state = 0;
+        if (fp::real(b.position.y) >= 456.) b.phase = BulletPhase::Free;
         return;
     }
     if (behavior == ProjectileBehavior::SeasonalDelay) {
@@ -228,7 +228,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
             b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
             if (fp::real(b.position.x) < -8. || fp::real(b.position.x) > 392. || fp::real(b.position.y) < -8. ||
                 fp::real(b.position.y) > 456.)
-                b.state = 0;
+                b.phase = BulletPhase::Free;
         } else if (signedWord(b.age) >= signedWord(b.counters[0])) {
             const auto factor =
                 m.store(m.div(m.integer(b.age - b.counters[0]), m.integer(b.counters[1] - b.counters[0])));
@@ -241,7 +241,7 @@ inline void finalBoss(BattleWorld& world, std::uint32_t index, ProjectileBehavio
         b.position.x = m.store(m.add(m.load(b.position.x), m.load(b.velocity.x)));
         b.position.y = m.store(m.add(m.load(b.position.y), m.load(b.velocity.y)));
         b.velocity.x = m.store(m.mul(m.load(b.velocity.x), m.constant(0.99)));
-        if (fp::real(b.position.y) < -8. || fp::real(b.position.y) > 456.) b.state = 0;
+        if (fp::real(b.position.y) < -8. || fp::real(b.position.y) > 456.) b.phase = BulletPhase::Free;
         return;
     }
 }

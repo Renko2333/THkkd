@@ -3,7 +3,6 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/stage1/BossProjectileBehavior.hpp"
 #include "simulation/stages/extra/ExBossControlProjectiles.hpp"
 #include "simulation/stages/extra/ExBossEarlyFinal.hpp"
 #include "simulation/stages/extra/ExBossEnemies.hpp"
@@ -15,27 +14,14 @@
 #include "simulation/stages/extra/ExFirstProjectiles.hpp"
 #include "simulation/stages/extra/ExMidbossProjectile.hpp"
 #include "simulation/stages/extra/ExThirdProjectiles.hpp"
-#include "simulation/stages/stage1/FinalBossProjectileBehavior.hpp"
-#include "simulation/stages/stage1/LaterProjectileBehavior.hpp"
 #include "simulation/stages/omniverse/OmniverseProjectiles.hpp"
-#include "simulation/stages/stage2/Stage2BossProjectileBehavior.hpp"
-#include "simulation/stages/stage2/Stage2MidbossProjectileBehavior.hpp"
-#include "simulation/stages/stage2/Stage2ThirdProjectileBehavior.hpp"
-#include "simulation/stages/stage3/Stage3BossProjectileEarly.hpp"
-#include "simulation/stages/stage3/Stage3BossProjectileFinal.hpp"
-#include "simulation/stages/stage3/Stage3MidbossProjectileBehavior.hpp"
-#include "simulation/stages/stage4/Stage4BossProjectileEarly.hpp"
-#include "simulation/stages/stage4/Stage4BossProjectileFinal.hpp"
-#include "simulation/stages/stage4/Stage4FirstProjectileBehavior.hpp"
-#include "simulation/stages/stage4/Stage4MidbossProjectile.hpp"
-#include "simulation/stages/stage5/Stage5BossEarlyProjectile.hpp"
-#include "simulation/stages/stage5/Stage5BossFinalProjectiles.hpp"
-#include "simulation/stages/stage5/Stage5FirstProjectiles.hpp"
-#include "simulation/stages/stage5/Stage5MidbossProjectile.hpp"
-#include "simulation/stages/stage6/Stage6BossEarlyProjectiles.hpp"
-#include "simulation/stages/stage6/Stage6BossFinalProjectile.hpp"
-#include "simulation/stages/stage6/Stage6FirstProjectiles.hpp"
-#include "simulation/stages/stage6/Stage6MidbossProjectile.hpp"
+
+#include "simulation/stages/stage1/Stage1Shots.hpp"
+#include "simulation/stages/stage2/Stage2Shots.hpp"
+#include "simulation/stages/stage3/Stage3Shots.hpp"
+#include "simulation/stages/stage4/Stage4Shots.hpp"
+#include "simulation/stages/stage5/Stage5Shots.hpp"
+#include "simulation/stages/stage6/Stage6Shots.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -112,22 +98,15 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
         break;
     case ProjectileBehavior::GambleCharge:
     case ProjectileBehavior::GambleSelector:
-    case ProjectileBehavior::GambleRelease:
-        update_boss_projectile_motion(bullet, behavior, world.enemies, world.boss.attack, stage, battleBits);
-        break;
+    case ProjectileBehavior::GambleRelease: stages::stage1::shots::gamble(world, bullet, behavior); break;
     case ProjectileBehavior::CurvingShot:
-    case ProjectileBehavior::SineShot: update_later_projectile_motion(bullet, behavior, battleBits); break;
+    case ProjectileBehavior::SineShot: stages::stage1::shots::curvingShots(bullet, behavior); break;
     case ProjectileBehavior::WhirlpoolVertical:
     case ProjectileBehavior::WhirlpoolHorizontal:
-    case ProjectileBehavior::MagneticWhirlpool:
-        update_stage2_midboss_projectile(world.projectiles, index, behavior, world.enemies, world.boss.attack,
-                                         stage, battlePrecision);
-        break;
+    case ProjectileBehavior::MagneticWhirlpool: stages::stage2::shots::midboss(world, index, behavior); break;
     case ProjectileBehavior::AimedTurn:
     case ProjectileBehavior::SpiralTurn:
-    case ProjectileBehavior::WideTurn:
-        update_stage2_third_projectile(world.projectiles, index, behavior, battlePrecision);
-        break;
+    case ProjectileBehavior::WideTurn: stages::stage2::shots::secondHalf(world, index, behavior); break;
     case ProjectileBehavior::Ammonite:
     case ProjectileBehavior::SpiralPulse:
     case ProjectileBehavior::WhirlpoolX:
@@ -135,45 +114,26 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::BubbleSeed:
     case ProjectileBehavior::BubbleOrbit:
     case ProjectileBehavior::BubbleBurst:
-    case ProjectileBehavior::NarutoWhirlpool:
-        update_stage2_boss_projectile(world.projectiles, index, behavior, stage, battlePrecision);
-        break;
+    case ProjectileBehavior::NarutoWhirlpool: stages::stage2::shots::boss(world, index, behavior); break;
     case ProjectileBehavior::LadleRing:
     case ProjectileBehavior::LadleFork:
     case ProjectileBehavior::LadleSpray:
     case ProjectileBehavior::LadleWait:
-    case ProjectileBehavior::LadleRelease:
-        update_stage3_midboss_projectile(world.projectiles, index, behavior, player.position.x, player.position.y,
-                                         stage, random, battlePrecision);
-        break;
+    case ProjectileBehavior::LadleRelease: stages::stage3::shots::midboss(world, index, behavior); break;
     case ProjectileBehavior::SwallowFirstFan:
     case ProjectileBehavior::SwallowSecondFan:
-    case ProjectileBehavior::SwallowThirdFan:
-        update_stage3_boss_projectile_early(world.projectiles, index, behavior, player.position.x,
-                                            player.position.y, stage, random, battlePrecision);
-        break;
+    case ProjectileBehavior::SwallowThirdFan: stages::stage3::shots::earlyBoss(world, index, behavior); break;
     case ProjectileBehavior::SwallowForecast:
     case ProjectileBehavior::ShortTrail:
     case ProjectileBehavior::LongTrail:
     case ProjectileBehavior::Storm:
     case ProjectileBehavior::Biwa:
-    case ProjectileBehavior::RandomBend:
-        update_stage3_boss_projectile_final(world.projectiles, index, behavior, player.position.x,
-                                            player.position.y, stage, random, battlePrecision);
-        break;
-    case ProjectileBehavior::FourthStageWave:
-        update_stage4_first_projectile(world.projectiles, index, behavior, player.position.x, player.position.y,
-                                       stage, random, battlePrecision);
-        break;
-    case ProjectileBehavior::ColorGate:
-        update_stage4_midboss_projectile(world.projectiles, index, stage, battlePrecision);
-        break;
+    case ProjectileBehavior::RandomBend: stages::stage3::shots::finalBoss(world, index, behavior); break;
+    case ProjectileBehavior::FourthStageWave: stages::stage4::shots::opening(world, index); break;
+    case ProjectileBehavior::ColorGate: stages::stage4::shots::midboss(world, index); break;
     case ProjectileBehavior::MirageVolley:
     case ProjectileBehavior::MirageSeed:
-    case ProjectileBehavior::MirageImage:
-        update_stage4_boss_projectile_early(world.projectiles, index, behavior, player.position.x,
-                                            player.position.y, stage, random, battlePrecision);
-        break;
+    case ProjectileBehavior::MirageImage: stages::stage4::shots::earlyBoss(world, index, behavior); break;
     case ProjectileBehavior::SensoryEmitter:
     case ProjectileBehavior::SensorySpiral:
     case ProjectileBehavior::DreamSeal:
@@ -181,61 +141,36 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::DreamSealHard:
     case ProjectileBehavior::DreamShotHard:
     case ProjectileBehavior::AstralProjection:
-    case ProjectileBehavior::PhantomMirror:
-        update_stage4_boss_projectile_final(world.projectiles, index, behavior, player.position.x,
-                                            player.position.y, stage, random, battlePrecision);
-        break;
+    case ProjectileBehavior::PhantomMirror: stages::stage4::shots::finalBoss(world, index, behavior); break;
     case ProjectileBehavior::VortexTrio:
     case ProjectileBehavior::VortexPair:
-    case ProjectileBehavior::VortexWave:
-        update_stage5_first_projectile(behavior, world.projectiles, index, world.background, stage.frame,
-                                       battlePrecision);
-        break;
+    case ProjectileBehavior::VortexWave: stages::stage5::shots::opening(world, index, behavior); break;
     case ProjectileBehavior::ChorusSpray:
-    case ProjectileBehavior::ChorusRing:
-        update_stage5_midboss_projectile(world.projectiles, index, behavior, player, stage, world.background,
-                                         random, battlePrecision);
-        break;
+    case ProjectileBehavior::ChorusRing: stages::stage5::shots::midboss(world, index, behavior); break;
     case ProjectileBehavior::AimArrow:
     case ProjectileBehavior::AimRing:
     case ProjectileBehavior::WaterDanceHorizontal:
     case ProjectileBehavior::WaterDanceStream:
-    case ProjectileBehavior::WaterDanceVertical:
-        update_stage5_boss_early_projectile(world.projectiles, index, behavior, world.enemies, world.boss.attack,
-                                            player, stage, random, battlePrecision);
-        break;
+    case ProjectileBehavior::WaterDanceVertical: stages::stage5::shots::earlyBoss(world, index, behavior); break;
     case ProjectileBehavior::SeasonalWave:
     case ProjectileBehavior::SeasonalDelay:
-    case ProjectileBehavior::RisingRain:
-        update_stage5_boss_final_projectile(world.projectiles, index, behavior, battlePrecision);
-        break;
-    case ProjectileBehavior::SixthStageGuard:
-        update_stage6_first_projectile(world.projectiles, index, behavior, battlePrecision);
-        break;
+    case ProjectileBehavior::RisingRain: stages::stage5::shots::finalBoss(world, index, behavior); break;
+    case ProjectileBehavior::SixthStageGuard: stages::stage6::shots::opening(world, index); break;
     case ProjectileBehavior::SirenFall:
     case ProjectileBehavior::SirenLine:
-    case ProjectileBehavior::SirenOrbit:
-        update_stage6_midboss_projectile(world.projectiles, index, behavior, player, stage, random,
-                                         battlePrecision);
-        break;
+    case ProjectileBehavior::SirenOrbit: stages::stage6::shots::midboss(world, index, behavior); break;
     case ProjectileBehavior::BirthArc:
     case ProjectileBehavior::Ribbon:
     case ProjectileBehavior::Spiral:
     case ProjectileBehavior::DelayRamp:
     case ProjectileBehavior::OceanArc:
     case ProjectileBehavior::OceanHoming:
-    case ProjectileBehavior::BirthTarget:
-        update_stage6_boss_early_projectile(world.projectiles, index, behavior, player, stage, random,
-                                            battlePrecision);
-        break;
+    case ProjectileBehavior::BirthTarget: stages::stage6::shots::earlyBoss(world, index, behavior); break;
     case ProjectileBehavior::TrenchStream:
     case ProjectileBehavior::Animal:
     case ProjectileBehavior::Mineral:
     case ProjectileBehavior::PlantSeed:
-    case ProjectileBehavior::PlantLeaf:
-        update_stage6_boss_final_projectile(world.projectiles, index, behavior, player, stage, random,
-                                            battlePrecision);
-        break;
+    case ProjectileBehavior::PlantLeaf: stages::stage6::shots::finalBoss(world, index, behavior); break;
     case ProjectileBehavior::ExtraOpening:
         update_ex_first_projectile(world.projectiles, index, behavior, battlePrecision);
         break;
@@ -386,10 +321,7 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::Stationary:
     case ProjectileBehavior::TanukiBurst:
     case ProjectileBehavior::TanukiAimed:
-    case ProjectileBehavior::TanukiReverse:
-        update_final_boss_projectile(world.projectiles, index, behavior, player, world.enemies, world.boss.attack,
-                                     stage, random, battlePrecision);
-        break;
+    case ProjectileBehavior::TanukiReverse: stages::stage1::shots::tanukiShots(world, index, behavior); break;
     }
 }
 }

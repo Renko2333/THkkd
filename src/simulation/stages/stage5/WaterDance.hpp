@@ -4,15 +4,14 @@
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/PreciseMath.hpp"
-namespace kaikeidou {
-namespace stage5_boss_early_detail {
-struct EnemyPhase {
+namespace kaikeidou::stages::stage5::waterDance {
+struct RouteLeg {
     double x, y, horizontalTarget, horizontalEasing, verticalTarget, verticalEasing;
     std::uint32_t duration, next;
     double nextHorizontal, nextVertical;
     bool spawn;
 };
-inline constexpr std::array<EnemyPhase, 20> enemy_phases{{
+inline constexpr std::array<RouteLeg, 20> waveRoute{{
     {30.0, 140.0, 20.0, 30.0, 20.0, 20.0, 60, 1, 120.0, 40.0, true},
     {354.0, 30.0, 20.0, 30.0, 20.0, 20.0, 180, 2, 40.0, 40.0, false},
     {354.0, 140.0, 20.0, 30.0, 20.0, 20.0, 60, 3, 120.0, 40.0, true},
@@ -34,8 +33,8 @@ inline constexpr std::array<EnemyPhase, 20> enemy_phases{{
     {140.0, 418.0, 10.0, 20.0, 10.0, 30.0, 30, 7, 40.0, 120.0, true},
     {30.0, 30.0, 10.0, 20.0, 10.0, 30.0, 140, 0, 40.0, 40.0, false},
 }};
-inline void initialize_phase_spawn(unsigned phase, Projectile& b, Random& random, RandomPrecision precision,
-                                   const PreciseMath& m) {
+inline void spawnWave(unsigned phase, Projectile& b, Random& random, RandomPrecision precision,
+                      const PreciseMath& m) {
     switch (phase) {
     case 0:
         b.position.x = m.store(
@@ -178,6 +177,5 @@ inline void initialize_phase_spawn(unsigned phase, Projectile& b, Random& random
         b.clearProtected = 1u;
         break;
     }
-}
 }
 }

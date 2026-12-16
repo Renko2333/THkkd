@@ -1,152 +1,89 @@
+#include "simulation/math/Integer.hpp"
 #include "simulation/Systems.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/stage1/BossEnemyBehavior.hpp"
-#include "simulation/stages/stage1/EnemyEighthBehavior.hpp"
-#include "simulation/stages/stage1/EnemyEleventhBehavior.hpp"
 #include "simulation/stages/extra/ExBossEnemies.hpp"
 #include "simulation/stages/extra/ExFirstEnemies.hpp"
 #include "simulation/stages/extra/ExThirdEnemies.hpp"
-#include "simulation/stages/stage1/EnemyFifthBehavior.hpp"
-#include "simulation/stages/stage1/EnemyFourthBehavior.hpp"
-#include "simulation/stages/stage1/EnemyLaterBehavior.hpp"
-#include "simulation/stages/stage1/EnemyNinthBehavior.hpp"
 #include "simulation/stages/omniverse/OmniverseEnemies.hpp"
-#include "simulation/stages/stage1/EnemyOpeningBehavior.hpp"
-#include "simulation/stages/stage1/EnemySecondBehavior.hpp"
-#include "simulation/stages/stage1/EnemySeventhBehavior.hpp"
-#include "simulation/stages/stage1/EnemySixthBehavior.hpp"
-#include "simulation/stages/stage2/Stage2BossEnemyBehavior.hpp"
-#include "simulation/stages/stage2/Stage2FirstEnemyBehavior.hpp"
-#include "simulation/stages/stage2/Stage2MidbossEnemyBehavior.hpp"
-#include "simulation/stages/stage2/Stage2ThirdEnemyBehavior.hpp"
-#include "simulation/stages/stage3/Stage3BossEnemyEarly.hpp"
-#include "simulation/stages/stage3/Stage3BossEnemyFinal.hpp"
-#include "simulation/stages/stage3/Stage3FirstEnemyEarly.hpp"
-#include "simulation/stages/stage3/Stage3FirstEnemyLate.hpp"
-#include "simulation/stages/stage3/Stage3MidbossEnemyBehavior.hpp"
-#include "simulation/stages/stage3/Stage3ThirdEnemyBehavior.hpp"
-#include "simulation/stages/stage4/Stage4BossEnemyEarly.hpp"
-#include "simulation/stages/stage4/Stage4BossEnemyFinal.hpp"
-#include "simulation/stages/stage4/Stage4FirstEnemyBehavior.hpp"
-#include "simulation/stages/stage4/Stage4MidbossEnemy.hpp"
-#include "simulation/stages/stage4/Stage4ThirdEnemyBehavior.hpp"
-#include "simulation/stages/stage5/Stage5BossEarlyEnemy.hpp"
-#include "simulation/stages/stage5/Stage5BossFinalEnemies.hpp"
-#include "simulation/stages/stage5/Stage5FirstEnemies.hpp"
-#include "simulation/stages/stage5/Stage5MidbossEnemy.hpp"
-#include "simulation/stages/stage5/Stage5ThirdEnemies.hpp"
-#include "simulation/stages/stage6/Stage6BossEarlyEnemies.hpp"
-#include "simulation/stages/stage6/Stage6BossFinalEnemy.hpp"
-#include "simulation/stages/stage6/Stage6FirstEnemies.hpp"
-#include "simulation/stages/stage6/Stage6MidbossEnemy.hpp"
-#include "simulation/stages/stage1/EnemyTenthBehavior.hpp"
-#include "simulation/stages/stage1/EnemyThirdBehavior.hpp"
-#include "simulation/stages/stage1/EnemyThirteenthBehavior.hpp"
-#include "simulation/stages/stage1/EnemyTwelfthBehavior.hpp"
-#include "simulation/stages/stage1/EnemyBossNextBehavior.hpp"
+
+#include "simulation/stages/stage1/Stage1Enemies.hpp"
+#include "simulation/stages/stage2/Stage2Enemies.hpp"
+#include "simulation/stages/stage3/Stage3Enemies.hpp"
+#include "simulation/stages/stage4/Stage4Enemies.hpp"
+#include "simulation/stages/stage5/Stage5Enemies.hpp"
+#include "simulation/stages/stage6/Stage6Enemies.hpp"
 
 namespace kaikeidou {
+namespace {
+void animateEnemy(Enemy& enemy) {
+
+    enemy.age = enemy.age + 1u;
+    const auto kind_bits = enemy.kind;
+    const auto kind = kind_bits >> 31 ? static_cast<std::int64_t>(kind_bits) - 0x100000000ll
+                                      : static_cast<std::int64_t>(kind_bits);
+    if (kind >= 10 && kind <= 99) return;
+    const auto current = enemy.position.x, previous = enemy.previousX;
+    const auto phase =
+        binary_float::multiply(binary_float::integer(enemy.age), binary_float::binary64(fp::bits(.1)), battleBits);
+    const auto animation = static_cast<std::int64_t>(std::floor(fp::real(binary_float::to_binary64(phase)))) % 2;
+    if (!std::isnan(fp::real(current)) && !std::isnan(fp::real(previous)) &&
+        fp::real(current) != fp::real(previous)) {
+        enemy.facing = fp::real(previous) <= fp::real(current) ? 2u : 1u;
+        enemy.sprite = static_cast<std::uint32_t>(animation) + 2u;
+    } else {
+        enemy.facing = 0;
+        enemy.sprite = static_cast<std::uint32_t>(animation);
+    }
+    enemy.previousX = current;
+}
+}
+
 void updateEnemies(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;
-    auto& input = world.input;
     for (std::uint32_t slot = 0; slot < world.enemies.enemies.size(); ++slot) {
         auto& enemy = world.enemies.enemies[slot];
         if (enemy.active != 1) continue;
         switch (enemy.behavior) {
         case EnemyBehavior::Idle: break;
-        case EnemyBehavior::OpeningCurve:
-            update_opening_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                 battlePrecision);
-            break;
-        case EnemyBehavior::PausedFormation:
-            update_second_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                battlePrecision);
-            break;
-        case EnemyBehavior::VerticalSine:
-            update_third_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                               battlePrecision);
-            break;
-        case EnemyBehavior::WideVerticalSine:
-            update_fourth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                battlePrecision);
-            break;
-        case EnemyBehavior::LateralOscillation: update_fifth_enemy(enemy, battleBits); break;
-        case EnemyBehavior::HorizontalSine:
-            update_sixth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                               battlePrecision);
-            break;
-        case EnemyBehavior::CrossingShot:
-            update_seventh_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                 battlePrecision);
-            break;
-        case EnemyBehavior::ParabolaRight:
-            update_eighth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                battlePrecision);
-            break;
-        case EnemyBehavior::ParabolaLeft:
-            update_ninth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                               battlePrecision);
-            break;
-        case EnemyBehavior::VerticalReversal:
-            update_tenth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                               battlePrecision);
-            break;
-        case EnemyBehavior::CornerRight:
-            update_eleventh_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                  battlePrecision);
-            break;
-        case EnemyBehavior::CornerLeft:
-            update_twelfth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                 battlePrecision);
-            break;
-        case EnemyBehavior::FallingVolley:
-            update_thirteenth_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage, random,
-                                    battlePrecision);
-            break;
-        case EnemyBehavior::ApproachCenter:
-        case EnemyBehavior::MidbossWander:
-        case EnemyBehavior::Gamble:
-        case EnemyBehavior::ApproachPoint:
-            update_boss_enemy(enemy.behavior, enemy, world.projectiles, player.position.x, player.position.y, stage,
-                              random, battlePrecision);
-            break;
+        case EnemyBehavior::OpeningCurve: stages::stage1::enemies::openingCurve(world, enemy); break;
+        case EnemyBehavior::PausedFormation: stages::stage1::enemies::pausedFormation(world, enemy); break;
+        case EnemyBehavior::VerticalSine: stages::stage1::enemies::verticalSine(world, enemy); break;
+        case EnemyBehavior::WideVerticalSine: stages::stage1::enemies::wideVerticalSine(world, enemy); break;
+        case EnemyBehavior::LateralOscillation: stages::stage1::enemies::lateralOscillation(enemy); break;
+        case EnemyBehavior::HorizontalSine: stages::stage1::enemies::horizontalSine(world, enemy); break;
+        case EnemyBehavior::CrossingShot: stages::stage1::enemies::crossingShot(world, enemy); break;
+        case EnemyBehavior::ParabolaRight: stages::stage1::enemies::parabolaRight(world, enemy); break;
+        case EnemyBehavior::ParabolaLeft: stages::stage1::enemies::parabolaLeft(world, enemy); break;
+        case EnemyBehavior::VerticalReversal: stages::stage1::enemies::verticalReversal(world, enemy); break;
+        case EnemyBehavior::CornerRight: stages::stage1::enemies::cornerRight(world, enemy); break;
+        case EnemyBehavior::CornerLeft: stages::stage1::enemies::cornerLeft(world, enemy); break;
+        case EnemyBehavior::FallingVolley: stages::stage1::enemies::fallingVolley(world, enemy); break;
+        case EnemyBehavior::ApproachCenter: stages::stage1::enemies::approachCenter(enemy); break;
+        case EnemyBehavior::MidbossWander: stages::stage1::enemies::midbossWander(world, enemy); break;
+        case EnemyBehavior::Gamble: stages::stage1::enemies::gamble(world, enemy); break;
+        case EnemyBehavior::ApproachPoint: stages::stage1::enemies::approachPoint(enemy); break;
         case EnemyBehavior::CrossingFormation:
         case EnemyBehavior::CenterVolley:
         case EnemyBehavior::DepartingFormation:
-        case EnemyBehavior::StationaryGuard:
-            update_later_enemy(enemy.behavior, enemy, world.projectiles, player.position.x, player.position.y,
-                               stage, random, battlePrecision);
-            break;
-        case EnemyBehavior::MudBoat: update_twenty_second_enemy(enemy, battlePrecision); break;
-        case EnemyBehavior::TanukiWar:
-            update_twenty_third_enemy(enemy, world.projectiles, world.effects, player.position.x, player.position.y,
-                                      stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::StationaryGuard: stages::stage1::enemies::crossingWaves(world, enemy); break;
+        case EnemyBehavior::MudBoat: stages::stage1::enemies::mudBoat(enemy); break;
+        case EnemyBehavior::TanukiWar: stages::stage1::enemies::tanukiWar(world, enemy); break;
         case EnemyBehavior::SecondStageDescent:
         case EnemyBehavior::WideSway:
         case EnemyBehavior::RisingArc:
         case EnemyBehavior::SideArc:
-        case EnemyBehavior::SecondStageGuard:
-            update_stage2_first_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                      player.position.y, stage, random, battlePrecision);
-            break;
-        case EnemyBehavior::MagneticWhirlpool:
-            update_stage2_midboss_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage,
-                                        random, battlePrecision);
-            break;
+        case EnemyBehavior::SecondStageGuard: stages::stage2::enemies::opening(world, enemy); break;
+        case EnemyBehavior::MagneticWhirlpool: stages::stage2::enemies::midboss(world, enemy); break;
         case EnemyBehavior::AccelerateRight:
         case EnemyBehavior::AccelerateLeft:
         case EnemyBehavior::DownwardBurst:
         case EnemyBehavior::AimedEntrance:
         case EnemyBehavior::SpiralEntrance:
-        case EnemyBehavior::FanEntrance:
-            update_stage2_third_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                      player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::FanEntrance: stages::stage2::enemies::secondHalf(world, enemy); break;
         case EnemyBehavior::SecondBossEntrance:
         case EnemyBehavior::Ammonite:
         case EnemyBehavior::WhirlpoolOrbit:
@@ -154,45 +91,25 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::BubbleRingHard:
         case EnemyBehavior::BubbleRingLunatic:
         case EnemyBehavior::NarutoWhirlpool: {
-            const auto target = Stage2BossTarget::after(slot, world.enemies, player);
-            update_stage2_boss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player.position.x,
-                                     player.position.y, stage, random, battlePrecision, target);
+            stages::stage2::enemies::boss(world, enemy, slot);
         } break;
         case EnemyBehavior::ThirdStageVolley:
         case EnemyBehavior::ColorVolley:
         case EnemyBehavior::CircularFormation:
-        case EnemyBehavior::ThirdStageGuard:
-            update_stage3_first_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                            player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::ThirdStageGuard: stages::stage3::enemies::openingEarly(world, enemy); break;
         case EnemyBehavior::RisingWave:
         case EnemyBehavior::DriftingWave:
         case EnemyBehavior::GroupDescent:
-        case EnemyBehavior::ThirdStageSentinel:
-            update_stage3_first_enemy_late(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                           player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::ThirdStageSentinel: stages::stage3::enemies::openingLate(world, enemy); break;
         case EnemyBehavior::LadleRings:
-        case EnemyBehavior::BottomlessLadle:
-            update_stage3_midboss_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                        player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::BottomlessLadle: stages::stage3::enemies::midboss(world, enemy); break;
         case EnemyBehavior::PausedFan:
-        case EnemyBehavior::PausedStream:
-            update_stage3_third_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                      player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::PausedStream: stages::stage3::enemies::secondHalf(world, enemy); break;
         case EnemyBehavior::SwallowEntrance:
         case EnemyBehavior::SwallowFirstNonspell:
         case EnemyBehavior::SwallowSecondNonspell:
-        case EnemyBehavior::SwallowThirdNonspell:
-            update_stage3_boss_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                           player.position.y, stage, random, battlePrecision);
-            break;
-        case EnemyBehavior::SwallowForecast:
-            update_stage3_boss_enemy_final(enemy, world.projectiles, world.effects, player.position.x,
-                                           player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::SwallowThirdNonspell: stages::stage3::enemies::earlyBoss(world, enemy); break;
+        case EnemyBehavior::SwallowForecast: stages::stage3::enemies::finalBoss(world, enemy); break;
         case EnemyBehavior::FourthStageFormation:
         case EnemyBehavior::OrbitGuard:
         case EnemyBehavior::SineDescent:
@@ -200,97 +117,55 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::DiagonalVolley:
         case EnemyBehavior::SideGuard:
         case EnemyBehavior::DownwardGuard:
-        case EnemyBehavior::CenterGuard:
-            update_stage4_first_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                      player.position.y, stage, random, battlePrecision);
-            break;
-        case EnemyBehavior::FourthMidboss:
-            update_stage4_midboss_enemy(enemy, world.projectiles, player.position.x, player.position.y, stage,
-                                        random, battlePrecision);
-            break;
+        case EnemyBehavior::CenterGuard: stages::stage4::enemies::opening(world, enemy); break;
+        case EnemyBehavior::FourthMidboss: stages::stage4::enemies::midboss(world, enemy); break;
         case EnemyBehavior::RotatingVolley:
         case EnemyBehavior::BurstCycle:
         case EnemyBehavior::DivingWave:
-        case EnemyBehavior::SidePair:
-            update_stage4_third_enemy(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                      player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::SidePair: stages::stage4::enemies::secondHalf(world, enemy); break;
         case EnemyBehavior::FourthBossEntrance:
         case EnemyBehavior::MirageFirstNonspell:
         case EnemyBehavior::MirageSecondNonspell:
-        case EnemyBehavior::MirageThirdNonspell:
-            update_stage4_boss_enemy_early(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                           player.position.y, stage, world.boss.actor, random, battlePrecision);
-            break;
+        case EnemyBehavior::MirageThirdNonspell: stages::stage4::enemies::earlyBoss(world, enemy); break;
         case EnemyBehavior::Mirage:
-        case EnemyBehavior::Perspective:
-            update_stage4_boss_enemy_final(enemy.behavior, enemy, world.projectiles, player.position.x,
-                                           player.position.y, stage, random, battlePrecision);
-            break;
+        case EnemyBehavior::Perspective: stages::stage4::enemies::finalBoss(world, enemy); break;
         case EnemyBehavior::VortexTrio:
         case EnemyBehavior::VortexPair:
         case EnemyBehavior::VortexDrift:
         case EnemyBehavior::VortexRing:
         case EnemyBehavior::VortexFan:
-        case EnemyBehavior::VortexGuard:
-            update_stage5_first_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.background,
-                                      random, battlePrecision);
-            break;
+        case EnemyBehavior::VortexGuard: stages::stage5::enemies::opening(world, enemy); break;
         case EnemyBehavior::FollowVortex:
-        case EnemyBehavior::Chorus:
-            update_stage5_midboss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
-                                        world.background, random, battlePrecision);
-            break;
+        case EnemyBehavior::Chorus: stages::stage5::enemies::midboss(world, enemy); break;
         case EnemyBehavior::VortexCross:
         case EnemyBehavior::VortexSpray:
-        case EnemyBehavior::VortexSpiral:
-            update_stage5_third_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.background,
-                                      random, battlePrecision);
-            break;
+        case EnemyBehavior::VortexSpiral: stages::stage5::enemies::secondHalf(world, enemy); break;
         case EnemyBehavior::ApproachWithDamping:
         case EnemyBehavior::SwingAroundCenter:
         case EnemyBehavior::StepAroundCenter:
-        case EnemyBehavior::WaterDance:
-            update_stage5_boss_early_enemy(enemy.behavior, enemy, world.projectiles, player, stage, random,
-                                           battlePrecision);
-            break;
+        case EnemyBehavior::WaterDance: stages::stage5::enemies::earlyBoss(world, enemy); break;
         case EnemyBehavior::SeasonalDanceEasy:
         case EnemyBehavior::SeasonalDanceNormal:
         case EnemyBehavior::SeasonalDanceHard:
         case EnemyBehavior::SeasonalDanceLunatic:
-        case EnemyBehavior::Cider:
-            update_stage5_boss_final_enemy(enemy.behavior, enemy, world.projectiles, player, stage, random,
-                                           battlePrecision);
-            break;
+        case EnemyBehavior::Cider: stages::stage5::enemies::finalBoss(world, enemy); break;
         case EnemyBehavior::SixthStageGuard:
         case EnemyBehavior::SixthStageCross:
         case EnemyBehavior::SixthStageDive:
         case EnemyBehavior::CurveLeft:
-        case EnemyBehavior::CurveRight:
-            update_stage6_first_enemy(enemy.behavior, enemy, world.projectiles, player, stage, random,
-                                      battlePrecision);
-            break;
+        case EnemyBehavior::CurveRight: stages::stage6::enemies::opening(world, enemy); break;
         case EnemyBehavior::RedAndPurple:
         case EnemyBehavior::BlueAndRed:
-        case EnemyBehavior::GreenAndPurple:
-            update_stage6_midboss_enemy(enemy.behavior, enemy, world.projectiles, player, stage, world.boss.actor,
-                                        world.boss.clock, input.down(BattleKey::Focus), random, battlePrecision);
-            break;
+        case EnemyBehavior::GreenAndPurple: stages::stage6::enemies::midboss(world, enemy); break;
         case EnemyBehavior::AlternatingSpray:
         case EnemyBehavior::DoubleSpray:
         case EnemyBehavior::Birth:
         case EnemyBehavior::Evolution:
-        case EnemyBehavior::TrenchVertical:
-            update_stage6_boss_early_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
-                                           random, battlePrecision);
-            break;
+        case EnemyBehavior::TrenchVertical: stages::stage6::enemies::earlyBoss(world, enemy); break;
         case EnemyBehavior::TrenchHorizontal:
         case EnemyBehavior::MarineBenefitForward:
         case EnemyBehavior::MarineBenefitReverse:
-        case EnemyBehavior::MarineBenefitEdge:
-            update_stage6_boss_final_enemy(enemy.behavior, enemy, slot, world.projectiles, player, stage, random,
-                                           battlePrecision, actions);
-            break;
+        case EnemyBehavior::MarineBenefitEdge: stages::stage6::enemies::finalBoss(actions, enemy, slot); break;
         case EnemyBehavior::ExtraFormation:
         case EnemyBehavior::ExtraDescent:
         case EnemyBehavior::ExtraCurveLeft:
@@ -336,7 +211,7 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
                                    battlePrecision, actions);
             break;
         }
-        update_enemy_animation(enemy, battlePrecision);
+        animateEnemy(enemy);
     }
 }
 }

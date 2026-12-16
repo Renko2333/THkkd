@@ -1,3 +1,4 @@
+#include "game/input/Bindings.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/progression/Endings.hpp"
 #include "game/session/Runtime.hpp"
@@ -52,7 +53,7 @@ void storyFrame(const GameState& world, RenderQueue& q) {
 
 void GameSession::run_ending() {
     auto& state = world_.runtime.ending;
-    const auto& bindings = world_.savedata.bindings;
+    const auto& bindings = logicalBindings;
     auto& q = host_.render_queue;
     if (world_.menu.outer_scene == 101) {
         if (host_.input_count(bindings[4]) == 1) {

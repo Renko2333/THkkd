@@ -245,7 +245,7 @@ public:
           frame(state.stage.frame), brightness(static_cast<std::uint8_t>(state.stage.flash)),
           left(32 + pixel(sprites.horizontal)), top(16 + pixel(sprites.vertical)) {}
     void paint() const {
-        if (world.savedata.options[3]) {
+        if (world.savedata.options.backgrounds) {
             queue.set_area(left, top, left + 384, top + 448);
             if (world.stage.boss_state == 2 || stage == 7)
                 spellBackground();

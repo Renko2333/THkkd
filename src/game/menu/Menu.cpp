@@ -1,3 +1,4 @@
+#include "game/input/Bindings.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
 #include "game/training/Training.hpp"
@@ -108,7 +109,7 @@ void MenuController::open_start(GameMode selected) {
 
 void MenuController::launch() {
     auto& run = selection();
-    run.matchless = mode == GameMode::Practice && w.savedata.options[0];
+    run.matchless = mode == GameMode::Practice && w.savedata.options.matchless;
     if (!session.record(run)) {
         status = session.error();
         session.leave();
@@ -132,7 +133,7 @@ void MenuController::back(bool commit) {
     if (waiting || capture >= 0) { waiting = false; capture = -1; held = true; return; }
     if (page == Page::Busy) { finish_job("已取消"); return; }
     if (page == Page::Music && w.music.current_track)
-        switch_music(0, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options[1], 24, host);
+        switch_music(0, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options.musicVolume, 24, host);
     if (page == Page::SavePrompt) { session.leave(); home(w.menu.main_selected); return; }
     if (!commit) {
         if (page == Page::Bindings) (gamepad ? options.pad : options.keyboard) = priorBindings;
@@ -169,9 +170,9 @@ void MenuController::move_name(int delta, bool vertical) {
 }
 
 void MenuController::volumes() {
-    auto volume = [&](unsigned n) {return music_presentation_detail::volume(w.savedata.options[n],24);};
-    host.set_volume(volume(1),w.music.audio_handle);
-    const unsigned se = volume(2);
+    const auto& audio=w.savedata.options;
+    host.set_volume(music_presentation_detail::volume(audio.musicVolume,24),w.music.audio_handle);
+    const unsigned se = music_presentation_detail::volume(audio.effectVolume,24);
     for (auto sound : w.assets.sounds) if (sound) host.set_volume(se,sound);
 }
 
@@ -181,7 +182,10 @@ void MenuController::change_settings(bool commit) {
     if (commit) {
         if (!options.save(root)) { status = "无法保存设置"; return; }
         if (page == Page::Controls) mapping.configure(options);
-        if (oldGameSettings != w.savedata.options) store_scores_and_settings(w.savedata,host);
+        if(oldGameSettings != w.savedata.options) {
+            host.saveProgress();
+            if(!host.flushProgress()){status="无法保存游戏设置";return;}
+        }
         host.saved(root + "/controls.ini");
         original = options;
         oldGameSettings = w.savedata.options;
@@ -238,7 +242,7 @@ void MenuController::adjust(int delta) {
     }
     auto& v = w.savedata.options;
     switch (action_id) {
-    case A::Background: v[3] ^= 1; break;
+    case A::Background: v.backgrounds = !v.backgrounds; break;
     case A::Smooth: options[S::Smooth] ^= 1; break;
     case A::Hitbox: options[S::Hitbox] ^= 1; break;
     case A::Display:
@@ -257,12 +261,12 @@ void MenuController::adjust(int delta) {
     case A::Prompt: options[S::Ask] ^= 1; break;
     case A::Bgm: options[S::Music] ^= 1; break;
     case A::BgmVolume: case A::SeVolume: {
-        auto& volume = v[action_id == A::BgmVolume ? 1 : 2];
+        auto& volume = action_id==A::BgmVolume ? v.musicVolume : v.effectVolume;
         volume = std::clamp(int(volume) + 5 * delta, 0, 100);
         volumes();
         break;
     }
-    case A::Matchless: v[0] ^= 1; break;
+    case A::Matchless: v.matchless = !v.matchless; break;
     case A::Touch: options[S::Touch] ^= 1; break;
     case A::Movement: options[S::Mode] = cycle(options[S::Mode], 3, delta); break;
     case A::Fire: options[S::Hold] ^= 1; break;
@@ -360,7 +364,7 @@ int MenuController::activate() {
     case A::ChooseStage: campaign.stage = row.index; launch(); break;
     case A::ChooseOpponent: campaign.challenge = row.index; launch(); break;
     case A::Track:
-        switch_music(row.index, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options[1], 24, host);
+        switch_music(row.index, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options.musicVolume, 24, host);
         break;
     case A::Open:
         if (page == Page::Options) {
@@ -464,7 +468,7 @@ bool MenuController::close_page(Transition reason) {
 int MenuController::frame() {
     const auto& keys = host.direct_motion.buf.keys;
     const auto buttons = host.direct_motion.buf.pad_state;
-    auto pressed = [&](int n) { return keys[RuntimeSettings::keys[n]] || (buttons & (1u << w.savedata.bindings[n])); };
+    auto pressed = [&](int n) { return keys[RuntimeSettings::keys[n]] || (buttons & (1u << logicalBindings[n])); };
     unsigned input=0;
     for (int i=0;i<6;++i) if (pressed(i)) input |= 1u << i;
     if (pressed(7)) input |= 32;

@@ -1,5 +1,6 @@
 // 旧连续探针局部Context的生产引用组装，关卡函数只由GameplayFrame执行。
 #pragma once
+#include "game/input/Bindings.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/runtime/GameplayFrame.hpp"
 #include "GameState.hpp"
@@ -17,7 +18,6 @@ struct GameplayHostContext {
 
     using U = std::uint32_t;
     GameState* state;
-    const std::array<std::uint32_t, 9>& bindings;
     std::array<std::uint32_t, 16>& counters;
     std::uint32_t& current_line;
     BattleInput& controls;
@@ -46,13 +46,13 @@ struct GameplayHostContext {
                           full_six_world = true, ex_world = true, omniverse_world = true, action_world = true,
                           dialogue_world = true, presentation_world = true;
     void move_player() {
-        kaikeidou::move_player(motion, state->player, counters, bindings, controls, samples, cursor,
+        kaikeidou::move_player(motion, state->player, counters, logicalBindings, controls, samples, cursor,
                                state->replay.mode != 0);
     }
     void present_fps() {}
     GameplayHostContext(GameState& refs, GameHost& api, DirectMotionState& direct,
                         const std::vector<std::uint8_t>& inputs)
-        : state(&refs), bindings(refs.savedata.bindings), counters(refs.scene.logical_input),
+        : state(&refs), counters(refs.scene.logical_input),
           current_line(refs.dialogue.fields.line), controls(refs.input), motion(direct), samples(inputs),
           cursor(refs.replay.cursor), random(refs.random), precision(RandomPrecision::bits24), math(api.math),
           platform(api), death_services(refs, platform, math, precision, refs.scene),

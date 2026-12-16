@@ -271,8 +271,7 @@ void GameHost::load_assets() {
     assets.fonts[15] = font(24, 8, 3);
     assets.fonts[16] = font(17, 5, 1);
 
-    load_savedata(world_.savedata, *this);
-    const U se = music_presentation_detail::volume(world_.savedata.options[2], 24);
+    const U se = music_presentation_detail::volume(world_.savedata.options.effectVolume, 24);
     for (const auto handle : assets.sounds) if (handle) set_volume(se, handle);
     world_.stage.difficulty = 1;
 }

@@ -1,5 +1,5 @@
 #include "storage/UserData.hpp"
-#include "core/frontend/SaveData.hpp"
+#include "storage/ProgressStore.hpp"
 #include "game/replay/Replay.hpp"
 #include "miniz.h"
 #include <algorithm>
@@ -10,16 +10,9 @@
 namespace thkkd {
 namespace {
 namespace fs = std::filesystem;
-using kaikeidou::SaveData;
-using kaikeidou::save_names;
+using kaikeidou::progressName;
 constexpr unsigned max_entries = 4096;
 constexpr std::uint64_t max_archive = 512u << 20;
-constexpr std::array<std::size_t, 5> lengths{
-    sizeof(SaveData::bindings) + sizeof(SaveData::options) + sizeof(SaveData::progress),
-    sizeof(SaveData::scores), sizeof(SaveData::extra_scores),
-    sizeof(SaveData::spells), sizeof(SaveData::extra_spells)
-};
-
 std::string lower(std::string_view text) {
     std::string s(text);
     for (auto& c : s) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
@@ -33,20 +26,12 @@ bool safe_name(std::string_view name) {
 }
 
 bool valid_data(std::string_view name, const fs::path& path) {
-    std::error_code ec;
-    const auto size = fs::file_size(path, ec);
-    if (ec) return false;
     if (UserData::is_replay(name)) {
         kaikeidou::ReplayData data;
         return kaikeidou::load_replay(path.u8string(), data);
     }
-    const auto it = std::find(save_names.begin(), save_names.end(), name);
-    if (it == save_names.end() || size != lengths[it - save_names.begin()]) return false;
-    if (it != save_names.begin()) return true;
-    decltype(SaveData::bindings) bindings;
-    std::ifstream file(path, std::ios::binary);
-    return file.read(reinterpret_cast<char*>(bindings.data()), sizeof(bindings)) &&
-           std::all_of(bindings.begin(), bindings.end(), [](auto key) { return key < 16; });
+    kaikeidou::Progress progress;
+    return name==progressName && kaikeidou::readProgress(path,progress);
 }
 
 struct ZipReader {
@@ -65,8 +50,7 @@ class Import {
             if (bytes > kaikeidou::maxReplayBytes) return false;
         } else {
             name = lower(name);
-            if (std::find(save_names.begin(), save_names.end(), name) == save_names.end()) return false;
-            if (bytes > SaveData::byte_count) return false;
+            if(name!=progressName || bytes>65536)return false;
         }
         if (bytes > max_archive - total_ || !seen_.insert(lower(name)).second) return false;
         total_ += bytes;
@@ -173,7 +157,7 @@ std::string UserData::export_zip(const std::string& output, unsigned& skipped) c
     skipped = 0;
     std::vector<std::string> names;
     std::error_code ec;
-    for (auto name : save_names) if (fs::is_regular_file(root_ / name, ec)) names.emplace_back(name);
+    if (fs::is_regular_file(root_ / progressName, ec)) names.emplace_back(progressName);
     for (const auto& name : names) {
         if (!valid_data(name, root_ / fs::u8path(name))) return "文件格式或校验无效：" + name;
     }
@@ -210,8 +194,8 @@ std::string UserData::import_saves(const std::vector<std::string>& files) const 
     Import transaction(root_);
     for (const auto& source : files) {
         if (files.size() == 1 && lower(fs::u8path(source).extension().u8string()) == ".zip") {
-            if (!transaction.extract(source)) return "请选择由本游戏导出的存档 ZIP，或选择原版存档文件";
-        } else if (!transaction.stage(source)) return "请选择原版存档文件";
+            if (!transaction.extract(source)) return "请选择本游戏导出的存档 ZIP 或 progress.dat";
+        } else if (!transaction.stage(source)) return "请选择 progress.dat";
     }
     return transaction.commit();
 }

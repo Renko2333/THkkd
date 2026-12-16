@@ -32,9 +32,7 @@ class BattleHud {
     unsigned highScore() const {
         const auto difficulty = world.stage.difficulty;
         const auto loadout = world.stage.character * 3 + world.options_context.weapon;
-        const auto& records = world.savedata;
-        return difficulty == 5 ? records.extra_scores[omniRecordIndex(loadout, world.boss_phase.spell_index)]
-                               : records.scores[difficulty * 9 + loadout];
+        return world.savedata.score(difficulty,loadout,world.boss_phase.spell_index);
     }
 
     void rank() const {
@@ -131,9 +129,7 @@ class BattleHud {
         const int baseline = pixel(static_cast<float>(y + 20));
         constexpr unsigned gold = 0xffdca0;
         right(pixel(static_cast<float>(x - 42)), baseline, "History", 12, gold);
-        const auto& stats =
-            spellRecord(world.savedata, world.stage.character * 3 + world.options_context.weapon,
-                        phase.spell_index, world.stage.difficulty == 5);
+        const auto& stats = world.savedata.spellHistory[world.stage.character*3 + world.options_context.weapon][phase.spell_index-1];
         char history[12];
         auto end = std::to_chars(history, history + sizeof history, std::min(999u, stats.captures)).ptr;
         *end++ = '/';

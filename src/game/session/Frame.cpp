@@ -1,3 +1,4 @@
+#include "game/input/Bindings.hpp"
 #include "game/session/Runtime.hpp"
 #include "game/menu/Settings.hpp"
 #include "presentation/render/Footer.hpp"
@@ -9,11 +10,11 @@ void GameSession::sample_input() {
     const auto& input = host_.direct_motion.buf;
     for (unsigned i = 0; i < counters.size(); ++i)
         counters[i] = (input.pad_state & (1u << i)) ? counters[i] + 1 : 0;
-    for (unsigned i = 0; i < world_.savedata.bindings.size(); ++i) {
+    for (unsigned i = 0; i < logicalBindings.size(); ++i) {
         auto key = RuntimeSettings::keys[i];
         auto& held = keyboard[key];
         held = input.keys[key] ? held + 1 : 0;
-        auto& count = counters[world_.savedata.bindings[i]];
+        auto& count = counters[logicalBindings[i]];
         count = std::max(count, held);
     }
 }
@@ -54,7 +55,7 @@ bool GameSession::step() {
         if (world_.stage.scene) {
             if (!update_pause()) return false;
         } else {
-            const bool pause = world_.scene.logical_input[world_.savedata.bindings[7]] == 1;
+            const bool pause = world_.scene.logical_input[logicalBindings[7]] == 1;
             if (pause || (playing() && complete())) enter_pause(!pause);
             else if (!simulate()) return false;
         }

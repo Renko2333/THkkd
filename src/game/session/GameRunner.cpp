@@ -16,8 +16,11 @@ struct GameRunner::Impl {
     std::unique_ptr<MenuController> menu;
 };
 
-GameRunner::GameRunner() : impl_(std::make_unique<Impl>()) {}
-GameRunner::~GameRunner() { stop(); }
+GameRunner::GameRunner() : impl_(std::make_unique<Impl>()) {
+}
+GameRunner::~GameRunner() {
+    stop();
+}
 
 int GameRunner::start(const std::string& save_root, IPlatformBackend& backend) {
     stop();
@@ -30,6 +33,8 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend& backend) {
 
     impl_->session = std::make_unique<GameSession>(save_root_, backend, impl_->queue, impl_->input);
     impl_->menu = std::make_unique<MenuController>(*impl_->session, save_root_);
+    if (!impl_->session->host().loadProgress())
+        impl_->menu->completed("进度文件读取失败，请导入有效存档。现有文件已保留。", {});
     set_high_refresh(settings()[Setting::Smooth] != 0);
     set_always_hitbox(settings()[Setting::Hitbox] != 0);
     return 0;
@@ -53,12 +58,10 @@ int GameRunner::step() {
     auto& w = run.world();
     if (!w.menu.outer_scene) {
         run.host().load_assets();
-        w.savedata.bindings = logicalBindings;
         run.open_title(false);
         impl_->menu->reset_input();
     }
-    if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16 || impl_->menu->busy())
-        return impl_->menu->frame();
+    if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16 || impl_->menu->busy()) return impl_->menu->frame();
     if (!run.step()) {
         error_ = run.error();
         return -1;
@@ -95,23 +98,40 @@ int GameRunner::advance(unsigned micros) {
 
 bool GameRunner::can_import() const {
     return impl_->menu && !advancing() && !impl_->session->active() &&
-        (impl_->session->world().menu.outer_scene == 10 || !impl_->session->world().menu.outer_scene);
+           (impl_->session->world().menu.outer_scene == 10 || !impl_->session->world().menu.outer_scene);
 }
 
-bool GameRunner::advancing() const { return impl_->menu && impl_->menu->busy(); }
-bool GameRunner::fast_forward() const { return fast_; }
+bool GameRunner::advancing() const {
+    return impl_->menu && impl_->menu->busy();
+}
+bool GameRunner::fast_forward() const {
+    return fast_;
+}
 void GameRunner::interrupt_transport() {
     fast_ = false;
     if (impl_->session && !advancing()) impl_->session->speed(false);
 }
-RuntimeSettings& GameRunner::settings() { return impl_->menu->options; }
-DisplayOptions& GameRunner::display() { return impl_->menu->display; }
-unsigned GameRunner::settings_revision() const { return impl_->menu ? impl_->menu->revision : 0; }
+RuntimeSettings& GameRunner::settings() {
+    return impl_->menu->options;
+}
+DisplayOptions& GameRunner::display() {
+    return impl_->menu->display;
+}
+unsigned GameRunner::settings_revision() const {
+    return impl_->menu ? impl_->menu->revision : 0;
+}
 
 HostAction GameRunner::take_action(std::string& path) {
     if (!impl_->menu) return HostAction::None;
     auto action = impl_->menu->action;
     impl_->menu->action = HostAction::None;
+    if (action == HostAction::ExportSaves || action == HostAction::ImportSaves) {
+        const auto saved = impl_->session->host().flushProgress();
+        if (!saved && action == HostAction::ExportSaves) {
+            impl_->menu->completed("无法读取最新存档", {});
+            return HostAction::None;
+        }
+    }
     if (action != HostAction::None) path = impl_->menu->file;
     return action;
 }
@@ -130,8 +150,9 @@ unsigned GameRunner::input_scene() const noexcept {
     if (!impl_->session || advancing()) return 0;
     const auto& w = impl_->session->world();
     if (w.menu.outer_scene != 100) return 0;
-    const unsigned live = w.stage.scene == 0 ? (w.dialogue.fields.line ? Dialogue : Gameplay) :
-                          impl_->session->can_retry() ? Paused : 0u;
+    const unsigned live = w.stage.scene == 0            ? (w.dialogue.fields.line ? Dialogue : Gameplay)
+                          : impl_->session->can_retry() ? Paused
+                                                        : 0u;
     return live | (w.replay.mode ? Replay : 0u);
 }
 
@@ -173,7 +194,8 @@ void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned sc
         dialogue_advance_ = (confirm && !confirm_held_) || (skip && !dialogue_advance_);
         buttons &= ~(1u << 8);
         if (dialogue_advance_) buttons |= 1u << 8;
-    } else dialogue_advance_ = false;
+    } else
+        dialogue_advance_ = false;
     confirm_held_ = confirm;
     if (release_confirm) buttons &= ~1u;
     input.pad_state = 0;
@@ -192,7 +214,7 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
     if (!impl_->session->world().menu.outer_scene && step() != 0) return -1;
     reset_input();
     if (!impl_->session->play((std::filesystem::u8path(save_root_) / std::filesystem::u8path(path)).u8string(),
-                             stageIndex)) {
+                              stageIndex)) {
         error_ = impl_->session->error();
         return -1;
     }
@@ -200,10 +222,13 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
     return 0;
 }
 
+bool GameRunner::is_running() const noexcept {
+    return impl_->session != nullptr;
+}
 
-bool GameRunner::is_running() const noexcept { return impl_->session != nullptr; }
-
-const GameState& GameRunner::world() const noexcept { return impl_->session->world(); }
+const GameState& GameRunner::world() const noexcept {
+    return impl_->session->world();
+}
 
 void GameRunner::set_high_refresh(bool enabled) {
     high_refresh_ = enabled;
@@ -216,8 +241,12 @@ void GameRunner::set_always_hitbox(bool enabled) {
     if (impl_->session) impl_->session->host().always_hitbox = enabled;
 }
 
-bool GameRunner::always_hitbox() const noexcept { return always_hitbox_; }
-bool GameRunner::high_refresh() const noexcept { return high_refresh_; }
+bool GameRunner::always_hitbox() const noexcept {
+    return always_hitbox_;
+}
+bool GameRunner::high_refresh() const noexcept {
+    return high_refresh_;
+}
 
 const RenderFrameHeader& GameRunner::render_header() const noexcept {
     return impl_->queue.header;
@@ -231,11 +260,9 @@ DirectInputBuffer& GameRunner::direct_input() noexcept {
     return impl_->input.buf;
 }
 
-void GameRunner::set_graph_meta(std::uint32_t handle, std::uint32_t tex_id,
-                                float w, float h, float u0, float v0, float du, float dv,
-                                bool has_alpha, bool is_video) {
-    impl_->queue.set_graph_meta(handle, tex_id, w, h, u0, v0, du, dv,
-                                         has_alpha ? 1u : 0u, is_video ? 1u : 0u);
+void GameRunner::set_graph_meta(std::uint32_t handle, std::uint32_t tex_id, float w, float h, float u0, float v0,
+                                float du, float dv, bool has_alpha, bool is_video) {
+    impl_->queue.set_graph_meta(handle, tex_id, w, h, u0, v0, du, dv, has_alpha ? 1u : 0u, is_video ? 1u : 0u);
 }
 
 void GameRunner::remove_graph_meta(std::uint32_t handle) {

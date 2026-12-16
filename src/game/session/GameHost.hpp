@@ -1,4 +1,5 @@
 #pragma once
+#include "storage/ProgressStore.hpp"
 #include "game/session/PlatformBackend.hpp"
 #include "game/replay/Replay.hpp"
 #include "game/input/DirectMovement.hpp"
@@ -9,19 +10,16 @@
 #include "game/input/DirectInput.hpp"
 #include "presentation/render/RenderQueue.hpp"
 #include "presentation/render/MotionTracker.hpp"
-#include <fstream>
 #include <memory>
 #include <string>
 
 namespace kaikeidou {
 
-class GameHost final : public SaveIO, public StageBackgroundServices, public MusicPresentationServices {
+class GameHost final : public StageBackgroundServices, public MusicPresentationServices {
     using U = std::uint32_t;
     GameState& world_;
-    std::string save_root_;
+    ProgressStore progress_;
     IPlatformBackend& backend_;
-    std::fstream save_file_;
-    std::string save_write_path_;
     struct VideoClock {
         U origin = 0;
         bool playing = false;
@@ -30,7 +28,6 @@ class GameHost final : public SaveIO, public StageBackgroundServices, public Mus
     U music_start_ = 0;
     MotionTracker motion_{};
 
-    bool try_data_path(std::string_view name, std::string& out_path) const;
 
 public:
     RecoveredGameMath math;
@@ -99,11 +96,9 @@ public:
     void draw_pixel(U x, U y, U color) {
         if (!skip_pixels) render_queue.draw_pixel(x, y, color);
     }
-    bool open(std::string_view name, bool writing) override;
-    std::size_t read(std::uint8_t* dst, std::size_t size) override;
-    void write(const std::uint8_t* src, std::size_t size) override;
-    void close() override;
-
+    bool loadProgress() { return progress_.load(world_.savedata); }
+    void saveProgress();
+    bool flushProgress() { return progress_.flush(); }
     void load_assets();
     void present_gameplay();
 };

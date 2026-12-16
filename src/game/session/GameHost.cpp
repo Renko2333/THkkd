@@ -5,57 +5,23 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <filesystem>
 
 namespace kaikeidou {
 
 GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue,
                    DirectMotionState& input)
-    : world_(state), save_root_(std::move(save_root)), backend_(backend), render_queue(queue), direct_motion(input),
-      music(state.music, *this, state.savedata.options[1], state.menu.outer_scene, state.stage.scene) {
+    : world_(state), progress_(save_root), backend_(backend), render_queue(queue), direct_motion(input),
+      music(state.music, *this, state.savedata.options.musicVolume, state.menu.outer_scene, state.stage.scene) {
 }
 
 namespace {
 using U = std::uint32_t;
 }
 
-bool GameHost::try_data_path(std::string_view name, std::string& out_path) const {
-    if (name.empty() || save_root_.empty()) return false;
-    std::string normalized(name);
-    std::replace(normalized.begin(), normalized.end(), '\\', '/');
-    auto p = std::filesystem::u8path(normalized).lexically_normal();
-    if (p.is_absolute()) return false;
-    for (const auto& part : p)
-        if (part == "..") return false;
-    auto resolved = std::filesystem::u8path(save_root_);
-    for (const auto& part : p) {
-        if (part.empty() || part == ".") continue;
-        auto next = resolved / part;
-        std::error_code ec;
-        if (!std::filesystem::exists(next, ec) && std::filesystem::is_directory(resolved, ec)) {
-            auto folded = [](std::string text) {
-                for (auto& c : text)
-                    if (c >= 'A' && c <= 'Z') c = char(c - 'A' + 'a');
-                return text;
-            };
-            const auto wanted = folded(part.u8string());
-            for (const auto& entry : std::filesystem::directory_iterator(resolved, ec)) {
-                if (folded(entry.path().filename().u8string()) == wanted) {
-                    next = entry.path();
-                    break;
-                }
-            }
-        }
-        resolved = next;
-    }
-    out_path = resolved.u8string();
-    return true;
-}
-
 void GameHost::present_gameplay() {
     if (skip_pixels) return;
     const auto& life = world_.stage;
-    if (life.index == 2 && life.boss_state != 2 && !life.scene && world_.savedata.options[3]) {
+    if (life.index == 2 && life.boss_state != 2 && !life.scene && world_.savedata.options.backgrounds) {
         const auto handle = world_.resources.handles[0];
         if (!backend_.moviePlaying(handle)) {
             movie_seek(handle, 0);
@@ -188,36 +154,11 @@ std::uint32_t GameHost::draw_circle(U x, U y, U radius, U color, U fill) {
     return 0;
 }
 
-bool GameHost::open(std::string_view name, bool writing) {
-    if (writing && isolated) return false;
-    close();
-    std::string path;
-    if (!try_data_path(name, path)) return false;
-    std::error_code ec;
-    if (!writing && !std::filesystem::exists(std::filesystem::u8path(path), ec)) return false;
-    if (writing) std::filesystem::create_directories(std::filesystem::u8path(path).parent_path(), ec);
-    auto mode = writing ? (std::ios::out | std::ios::binary | std::ios::trunc) : (std::ios::in | std::ios::binary);
-    save_file_.open(std::filesystem::u8path(path), mode);
-    save_write_path_ = writing ? path : std::string();
-    return save_file_.is_open();
+void GameHost::saveProgress() {
+    if (isolated) return;
+    progress_.save(world_.savedata);
+#ifdef __EMSCRIPTEN__
+    if(progress_.flush())saved(progress_.path().u8string());
+#endif
 }
-
-std::size_t GameHost::read(std::uint8_t* dst, std::size_t size) {
-    save_file_.read(reinterpret_cast<char*>(dst), std::streamsize(size));
-    return std::size_t(save_file_.gcount());
-}
-
-void GameHost::write(const std::uint8_t* src, std::size_t size) {
-    save_file_.write(reinterpret_cast<const char*>(src), std::streamsize(size));
-}
-
-void GameHost::close() {
-    if (save_file_.is_open()) save_file_.close();
-    save_file_.clear();
-    if (!save_write_path_.empty()) {
-        backend_.on_file_saved(save_write_path_.c_str());
-        save_write_path_.clear();
-    }
-}
-
 } // namespace kaikeidou

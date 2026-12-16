@@ -53,7 +53,7 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
     if (spec.mode != GameMode::Training && point.stage < 7 && (life.part || life.subphase)) return false;
     if (point.stage == 7 && (life.part != spec.challenge || boss.spell_index < spells::TanukiSlumber.number))
         return false;
-    if (life.boss_state == 2 && point.stage != 7 && boss.spell_index >= spells::TanukiSlumber.number) return false;
+    if ((life.boss_state == 2 || boss.spell_overlay) && point.stage != 7 && (!boss.spell_index || boss.spell_index >= spells::TanukiSlumber.number)) return false;
     for (const auto& b : w.projectiles.bullets)
         if (b.state > 3 || (b.state && b.kind >= 40)) return false;
     for (const auto& item : w.items.items)

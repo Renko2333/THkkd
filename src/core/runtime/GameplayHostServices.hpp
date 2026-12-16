@@ -11,7 +11,6 @@ class GameplayHostServices : public BossPhaseServices,
                              public Stage6BossTimelineServices,
                              public BossPresentationServices,
                              public DialogueServices,
-                             public SaveIO,
                              public StageBackgroundServices,
                              public MusicPresentationServices,
                              public LifecycleServices {
@@ -32,10 +31,12 @@ public:
         game.runtime.ending.begin(character, continued);
     }
     void resolve_enemy_death(U index) override {
-        kaikeidou::resolve_enemy_death(game.enemies, index, game.items, game.effects, game.shake, game.projectiles, game.player, game.stage, game.random, math, precision, *this);
+        kaikeidou::resolve_enemy_death(game.enemies, index, game.items, game.effects, game.shake, game.projectiles,
+                                       game.player, game.stage, game.random, math, precision, *this);
     }
     void advance_phase(U mode) override {
-        advance_boss_phase(mode, game.enemies, game.player, game.items, game.effects, game.shake, game.projectiles, game.savedata, game.stage, game.boss_phase, game.random, math, precision, *this);
+        advance_boss_phase(mode, game.enemies, game.player, game.items, game.effects, game.shake, game.projectiles,
+                           game.stage, game.boss_phase, game.random, math, precision, *this);
     }
     std::int32_t allocate_boss(U kind) override {
         auto index = kaikeidou::allocate_boss(game.enemies, game.boss_allocation, game.boss_phase, game.stage,
@@ -43,7 +44,8 @@ public:
         return index;
     }
     void beginAttack(U seconds, U hp, SpellCard spell = {}) override {
-        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection, game.boss_presentation, *this, precision, seconds, hp, spell);
+        configure_boss_phase(game.enemies, game.boss_allocation, game.boss_phase, game.stage, game.protection,
+                             game.boss_presentation, *this, precision, seconds, hp, spell);
     }
     void begin_boss_effect() override { kaikeidou::begin_boss_effect(game.boss_presentation); }
     void retire_boss(U mode) override {
@@ -65,16 +67,19 @@ public:
         pause_stage_background(game.resources, *this);
     }
     void prepare_spell_music() override { pause_background(); }
-    void persist_spell_records(const SaveData& data) override { store_spell_records(data, *this); }
-    void dialog(U mode) override {
-        initialize_dialogue(game.dialogue, mode);
-
+    void recordSpell(bool timeout, bool captured) override {
+        game.savedata.finishSpell(game.stage.character * 3 + game.options_context.weapon,
+                                  game.boss_phase.spell_index, captured, timeout, game.replay.mode != 0);
+        platform.saveProgress();
     }
+    void dialog(U mode) override { initialize_dialogue(game.dialogue, mode); }
     void award_stage_clear() override {
-        kaikeidou::award_stage_clear(game.player, game.savedata,
-                                     {game.stage.index, game.stage.difficulty, game.stage.character,
-                                      game.options_context.weapon, game.stage.practice},
-                                     *this);
+        const auto& stage = game.stage;
+        awardClearBonus(game.player, stage.index);
+        if (stage.practice) return;
+        game.savedata.finishStage(stage.difficulty, stage.character, game.options_context.weapon, stage.index,
+                                  game.player.score, game.player.continues != 0);
+        platform.saveProgress();
     }
     void change_stage_resources(U stage) override {
         sync_background();
@@ -90,16 +95,6 @@ public:
     std::int32_t set_viewport_matrix(const std::array<U, 16>& m) override {
         return platform.set_viewport_matrix(m);
     }
-    bool open(std::string_view path, bool writing) override {
-        auto result = platform.open(path, writing);
-        return result;
-    }
-    std::size_t read(std::uint8_t* data, std::size_t size) override {
-        auto result = platform.read(data, size);
-        return result;
-    }
-    void write(const std::uint8_t* data, std::size_t size) override { platform.write(data, size); }
-    void close() override { platform.close(); }
     std::int32_t set_create_sound_data_type(U type) override { return platform.set_create_sound_data_type(type); }
     std::int32_t stop_sound(U handle) override { return platform.stop_sound(handle); }
     std::int32_t delete_sound(U handle, U flag) override { return platform.delete_sound(handle, flag); }
@@ -181,7 +176,9 @@ public:
                            slot, amount, *this);
     }
     void check_enemy_death(std::uint32_t slot) override {
-        kaikeidou::resolve_enemy_death(h_.game.enemies, slot, h_.game.items, h_.game.effects, h_.game.shake, h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.random, h_.math, h_.precision, h_);
+        kaikeidou::resolve_enemy_death(h_.game.enemies, slot, h_.game.items, h_.game.effects, h_.game.shake,
+                                       h_.game.projectiles, h_.game.player, h_.game.stage, h_.game.random, h_.math,
+                                       h_.precision, h_);
     }
 };
 class GameplayHostFirst final : public ExFirstServices, public ExBossEnemyServices {

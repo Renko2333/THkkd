@@ -1,4 +1,5 @@
 #pragma once
+#include "game/progression/Progress.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "core/frontend/MenuSceneRuntimeContext.hpp"
 #include "resources/GameAssets.hpp"
@@ -12,7 +13,7 @@ struct ReplayState {
 struct GameState : BattleWorld {
     MusicPresentationContext music;
     GameAssets assets;
-    SaveData savedata;
+    Progress savedata;
     MenuStartContext menu;
     MenuSceneRuntimeContext scene;
     ReplayState replay;

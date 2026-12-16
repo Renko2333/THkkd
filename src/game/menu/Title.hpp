@@ -1,10 +1,10 @@
 #pragma once
+#include "game/progression/Progress.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/menu/TitleState.hpp"
 #include "core/frontend/MenuTitleReturnServices.hpp"
 #include "core/shared/MusicPresentation.hpp"
-#include "core/frontend/SaveData.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
@@ -25,17 +25,17 @@ inline void title_resources(StageResourceContext& context, MenuTitleReturnServic
 }
 inline void return_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
                               StageResourceContext& resources, MenuTitleReturnServices& api,
-                              bool replay_variant = false) {
+                              bool offerSave = false) {
     menu.phase = 0;
     menu.timer = 0;
-    const bool offer = replay_variant && !title.replay_mode && !title.save_disabled;
+    const bool offer = offerSave && !title.replay_mode && !title.save_disabled;
     menu.outer_scene = offer ? 16 : 10;
     if (!offer) title.replay_mode = 0;
     menu_title_return_detail::title_resources(resources, api);
 }
 inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContext& menu,
                                   MusicPresentationContext& music, const std::uint32_t& game_scene,
-                                  const SaveData& save, unsigned precision, MenuTitleReturnServices& api) {
+                                  const Progress& save, unsigned precision, MenuTitleReturnServices& api) {
     using namespace menu_title_return_detail;
     const PreciseMath m{precision};
     auto value = api.platform_random(400);
@@ -70,24 +70,27 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContex
     for (unsigned i = 0; i < 50; ++i) {
         auto& r = title.particles[i];
         value = api.platform_random(20);
-        r.scale = m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.025))), m.load(crt_sse2::bits(0.3))));
+        r.scale =
+            m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.025))), m.load(crt_sse2::bits(0.3))));
         value = api.platform_random(740);
         r.position.x = integer_bits(value - 50u);
         value = api.platform_random(580);
         r.position.y = integer_bits(value - 50u);
         value = api.platform_random(20);
-        r.velocity.x = m.store(m.sub(m.mul(m.integer(value), m.load(crt_sse2::bits(0.05))), m.load(crt_sse2::bits(0.5))));
+        r.velocity.x =
+            m.store(m.sub(m.mul(m.integer(value), m.load(crt_sse2::bits(0.05))), m.load(crt_sse2::bits(0.5))));
         auto negative = m.load(r.scale);
         negative.negative = !negative.negative;
-        r.velocity.y = m.store(
-            m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(crt_sse2::bits(6.0))), m.load(crt_sse2::bits(0.2))));
+        r.velocity.y = m.store(m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(crt_sse2::bits(6.0))),
+                                     m.load(crt_sse2::bits(0.2))));
     }
     for (std::uint32_t i = 0; i < 5; ++i) {
         auto& r = title.objects[i];
         r.position.x = integer_bits(i * 100u + 120u);
         r.position.y = crt_sse2::bits(-70.0);
         value = api.platform_random(30);
-        r.speed = m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.1))), m.load(crt_sse2::bits(20.0))));
+        r.speed =
+            m.store(m.add(m.mul(m.integer(value), m.load(crt_sse2::bits(0.1))), m.load(crt_sse2::bits(20.0))));
         r.acceleration = crt_sse2::bits(-0.8);
         value = api.platform_random(314);
         r.angle = integer_bits(static_cast<std::uint32_t>(signedWord(value) / 100));
@@ -96,14 +99,14 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContex
         r.rotation = m.store(m.add(m.integer(quotient), m.load(crt_sse2::bits(0.03))));
         r.settled = 0;
     }
-    switch_music(0, 1, music, menu.outer_scene, game_scene, save.options[1], precision, api);
+    switch_music(0, 1, music, menu.outer_scene, game_scene, save.options.musicVolume, precision, api);
 }
 inline void return_and_initialize_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
                                              StageResourceContext& resources, MusicPresentationContext& music,
-                                             const std::uint32_t& game_scene, const SaveData& save,
+                                             const std::uint32_t& game_scene, const Progress& save,
                                              unsigned precision, MenuTitleReturnServices& api,
-                                             bool replay_variant = false) {
-    return_menu_title(menu, title, resources, api, replay_variant);
+                                             bool offerSave = false) {
+    return_menu_title(menu, title, resources, api, offerSave);
     initialize_menu_title(title, menu, music, game_scene, save, precision, api);
 }
 }

@@ -54,9 +54,7 @@ struct Run {
     GameSession session{"", backend, queue, input};
     GameState& world = session.world();
     Run() {
-        world.savedata.bindings = logicalBindings;
-        world.savedata.options = {1, 0, 0, 1, 0};
-        world.collision.projectile_radii = projectile_collision_radii;
+        world.savedata.options = {0, 0, true, true};
         world.music.current_track = 0;
         session.host().skip_pixels = true;
         session.host().silent = true;

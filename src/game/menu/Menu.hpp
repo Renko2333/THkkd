@@ -1,4 +1,5 @@
 #pragma once
+#include "game/progression/Progress.hpp"
 #include "game/menu/Settings.hpp"
 #include "game/session/Session.hpp"
 #include <array>
@@ -94,7 +95,7 @@ private:
     void render_selection();
     void render_music();
     RuntimeSettings original;
-    std::array<std::uint32_t,5> oldGameSettings{};
+    GameOptions oldGameSettings;
     void push(Page next, int selection = 0);
     void back(bool commit = false);
     void home(int item);

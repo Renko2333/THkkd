@@ -17,7 +17,7 @@ static void SDLCALL chosen(void* opaque, const char* const* files, int) {
 void choose_files(SDL_Window* window, Request request) {
     static constexpr SDL_DialogFileFilter resources[] = {{"游戏资源", "dxa;zip"}};
     static constexpr SDL_DialogFileFilter recording[] = {{"录像", "rpy"}};
-    static constexpr SDL_DialogFileFilter archives[] = {{"存档", "zip;dat;txt"}};
+    static constexpr SDL_DialogFileFilter archives[] = {{"存档", "zip;dat"}};
     static constexpr SDL_DialogFileFilter backup[] = {{"存档", "zip"}};
     const auto action = request.action;
     auto* result = new Request(std::move(request));

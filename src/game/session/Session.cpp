@@ -7,7 +7,6 @@ namespace kaikeidou {
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
     : host(world, root, backend, queue, input), gameplay(world, host, input, tape.inputs) {
-    world.boss_phase.replay_variant = true;
     world.music.current_track = ~0u;
 }
 
@@ -78,7 +77,7 @@ bool GameSession::init(unsigned stage) {
     }
     reset_progress();
     const bool practice = s.mode == GameMode::Practice || (s.mode == GameMode::Training && stage != 7);
-    if (host_.isolated) world_.savedata.options[0] = s.matchless;
+    if (host_.isolated) world_.savedata.options.matchless = s.matchless;
     auto& life = world_.stage;
     life.difficulty = s.difficulty;
     life.character = s.character;

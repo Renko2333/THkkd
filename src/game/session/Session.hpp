@@ -1,7 +1,7 @@
 #pragma once
+#include "game/progression/Progress.hpp"
 #include "game/training/Archive.hpp"
 #include "game/replay/Replay.hpp"
-#include "core/frontend/SaveData.hpp"
 #include <memory>
 
 namespace kaikeidou {
@@ -66,7 +66,7 @@ private:
     GameState& world_;
     GameHost& host_;
     ReplayData indexed_;
-    SaveData previous_{};
+    Progress previous_{};
     std::uint32_t previous_seed_ = 0;
     training::Archive entries_;
     unsigned captured_ = 0;

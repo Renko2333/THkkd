@@ -20,9 +20,6 @@ void resetBoss(GameState& world) {
     world.boss_allocation = {};
     auto& phase = world.boss_phase;
     phase = {};
-    phase.weapon = world.options_context.weapon;
-    phase.replay_mode = world.replay.mode;
-    phase.replay_variant = true;
     world.stage.hit_flag = 0;
     world.boss_presentation = {};
     world.protection = {};

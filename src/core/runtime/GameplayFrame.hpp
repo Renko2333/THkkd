@@ -255,7 +255,7 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         else if (omniverse_world && stage.index==7){
             kaikeidou::OmniverseTimelineState omni_state{stage,state->enemies,state->projectiles,state->effects,player,
                 state->options,state->shots,state->items,state->boss_phase,state->boss_allocation,
-                state->protection,state->boss_stage,state->boss_presentation,state->runtime,state->shake};
+                state->protection,state->boss_stage,state->boss_presentation,state->runtime,state->shake,state->options_context.weapon};
             kaikeidou::update_omniverse_timeline(omni_state,random,precision,math,omni_services,input);
             stage.scene_phase=state->boss_stage.enemy_prefix.transition.phase;
             stage.scene_selection=state->boss_stage.enemy_prefix.transition.selection;
@@ -482,7 +482,7 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         kaikeidou::hit_player_shots(state->shots, state->options, state->enemies, player,
             state->options_context, frame_context.current_line != 0, stage.boss_state, input, enemy_services, precision,
             boss_world ? &state->boss_stage.enemy_prefix : nullptr);
-        kaikeidou::update_player_collision(player,state->enemies,state->projectiles,stage,state->savedata.options[0]!=0,static_cast<unsigned>(precision));
+        kaikeidou::update_player_collision(player,state->enemies,state->projectiles,stage,state->savedata.options.matchless!=0,static_cast<unsigned>(precision));
         kaikeidou::update_item_pickup(state->items, player, state->options,stage,state->options_context.weapon,bubbleRadius,state->projectiles.sound_triggers,precision);
         kaikeidou::update_effect_frame(state->effects, state->shake, random, precision);
         if(boss_world) {
@@ -498,7 +498,7 @@ template<class Context>std::uint32_t execute_gameplay_frame(Context& frame_conte
         }
         if(boss_world) {
              auto& b=*state;
-            if(resource_world && kaikeidou::background_mesh_presentation_enabled(b.savedata.options[3],
+            if(resource_world && kaikeidou::background_mesh_presentation_enabled(b.savedata.options.backgrounds,
                     stage.index,stage.part,stage.subphase,stage.boss_state))
                 kaikeidou::advanceBackgroundMeshes(state->meshes,stage.scene,static_cast<unsigned>(precision));
             if(stage.scene==0) kaikeidou::update_boss_visuals(state->enemies,b.boss_phase,b.boss_presentation,static_cast<unsigned>(precision));

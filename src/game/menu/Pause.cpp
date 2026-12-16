@@ -1,3 +1,4 @@
+#include "game/input/Bindings.hpp"
 #include "game/session/Runtime.hpp"
 #include "core/shared/BackgroundMoviePause.hpp"
 
@@ -86,7 +87,8 @@ void GameSession::count_attempt() {
     const auto& run = tape_.run;
     const unsigned pilot = run.character * 3 + run.weapon;
     const auto spell = world_.boss_phase.spell_index;
-    ++spellRecord(world_.savedata, pilot, spell, run.mode == GameMode::Omniverse).attempts;
+    ++world_.savedata.spellHistory[pilot][spell-1].attempts;
+    host_.saveProgress();
 }
 
 bool GameSession::retry() {
@@ -131,14 +133,14 @@ bool GameSession::update_pause() {
             timer = 0;
             if (life.scene == 2 && !host_.isolated) {
                 const auto& s = tape_.run;
-                w.savedata.scores[(s.difficulty * 3 + s.character) * 3 + s.weapon] = w.player.score;
-                store_scores_and_settings(w.savedata, host_);
+                w.savedata.route(s.difficulty,s.character,s.weapon).score = w.player.score;
+                host_.saveProgress();
             }
         }
         return true;
     }
     const auto pressed = [&](unsigned action) {
-        return w.scene.logical_input[w.savedata.bindings[action]] == 1;
+        return w.scene.logical_input[logicalBindings[action]] == 1;
     };
     const bool waiting = pausing ? phase != 0 : phase > 1;
     bool commit = false;

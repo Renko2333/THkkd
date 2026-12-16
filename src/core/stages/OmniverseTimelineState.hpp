@@ -19,6 +19,7 @@ struct OmniverseTimelineState{
  const OptionsPool& options;const PlayerShotPools& player_shots;ItemPool& items;
  BossPhaseContext& phase;BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& boss;
  BossPresentationContext& presentation;Stage6RuntimeContext& runtime;EffectShake& shake;
+ std::uint32_t weapon;
 };
 struct OmniverseTimelineServices:StageBossServices{
  virtual void music(std::uint32_t track,std::uint32_t mode)=0;

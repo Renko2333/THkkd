@@ -7,7 +7,6 @@
 #include "presentation/animation/Title.hpp"
 #include "presentation/render/Footer.hpp"
 #include "game/menu/SelectionText.hpp"
-#include "core/frontend/MenuUnlock.hpp"
 #include <cmath>
 #include "game/training/Training.hpp"
 #include <algorithm>
@@ -59,9 +58,9 @@ void MenuController::build() {
     const auto& v = w.savedata.options;
     switch (page) {
     case Page::Title: {
-        const bool omni = omniverse_unlocked(w.savedata);
+        const bool omni = w.savedata.omniverseUnlocked();
         add(A::Start, "Game Start", {}, true, int(GameMode::Story));
-        add(A::Start, "Extra Start", {}, extra_unlocked(w.savedata, -1, -1), int(GameMode::Extra));
+        add(A::Start, "Extra Start", {}, w.savedata.extraUnlocked(), int(GameMode::Extra));
         add(A::Start, omni ? "Omniverse" : "??? Start", {}, omni, int(GameMode::Omniverse));
         add(A::Start, "Practice Start", {}, true, int(GameMode::Practice));
         add(A::Start, "Training", {}, true, int(GameMode::Training));
@@ -90,15 +89,14 @@ void MenuController::build() {
         title = "Weapon Select";
         for (int i = 0; i < int(std::size(weapons)); ++i) {
             const auto character = selection().character;
-            const bool enabled = mode != GameMode::Extra || extra_unlocked(w.savedata, character, i);
+            const bool enabled = mode != GameMode::Extra || w.savedata.extraUnlocked(character,i);
             add(A::Weapon, std::string(pilots[character].weapons[i].name), {}, enabled, i);
         }
         break;
     case Page::Stage:
         title = "Stage Select";
         for (int i = 0; i < 6; ++i) {
-            const bool unlocked = menu_unlock_detail::progress_word(w.savedata, campaign.difficulty,
-                campaign.character, campaign.weapon, i) != 0;
+            const bool unlocked = w.savedata.route(campaign.difficulty,campaign.character,campaign.weapon).progress[i] != 0;
             add(A::ChooseStage, unlocked ? stage_name(i) : "------", {}, unlocked, i);
         }
         break;
@@ -205,7 +203,7 @@ void MenuController::build() {
         break;
     case Page::Picture:
         title = "Display";
-        add(A::Background, "Background",toggle(v[3]));add(A::Smooth, "高刷新率",toggle(options[S::Smooth]));add(A::Hitbox, "判定点常显",toggle(options[S::Hitbox]));
+        add(A::Background, "Background",toggle(v.backgrounds));add(A::Smooth, "高刷新率",toggle(options[S::Smooth]));add(A::Hitbox, "判定点常显",toggle(options[S::Hitbox]));
         if (display.desktop) add(A::Display, "显示模式",display_modes[options[S::Display]]);
         if (display.windows) {
             const auto code = options.resolution();
@@ -217,10 +215,10 @@ void MenuController::build() {
         add(A::SaveOptions, "保存");break;
     case Page::Audio:
         title = "Sound";
-        add(A::Bgm, "BGM",toggle(options[S::Music]));add(A::BgmVolume, "BGM Volume",std::to_string(v[1]));add(A::SeVolume, "SE Volume",std::to_string(v[2]));
+        add(A::Bgm, "BGM",toggle(options[S::Music]));add(A::BgmVolume, "BGM Volume",std::to_string(v.musicVolume));add(A::SeVolume, "SE Volume",std::to_string(v.effectVolume));
         add(A::SaveOptions, "保存");break;
     case Page::Practice:
-        title = "Practice";add(A::Matchless, "Matchless",toggle(v[0]));add(A::SaveOptions, "保存");break;
+        title = "Practice";add(A::Matchless, "Matchless",toggle(v.matchless));add(A::SaveOptions, "保存");break;
     case Page::Controls: title = "Key Config"; add(A::Keyboard, "键盘");add(A::Gamepad, "手柄");add(A::Defaults, "恢复默认");add(A::SaveOptions, "保存");break;
     case Page::Bindings:
         title = gamepad ? "Gamepad" : "Keyboard";
@@ -313,7 +311,7 @@ void MenuController::render_selection() {
         const bool weapons = page == Page::Weapon;
         const unsigned character = selecting ? unsigned(cursor) : run.character;
         const auto& pilot = pilots[character];
-        const bool locked = mode == GameMode::Extra && !extra_unlocked(w.savedata, character, -1);
+        const bool locked = mode == GameMode::Extra && !w.savedata.extraUnlocked(character);
         q.set_blend(2, 255);
         ease(rank_badge_y, leaving ? -34 : 34);
         q.draw_rota_graph_f(512, float(rank_badge_y), .2, 0, art.difficulties[run.difficulty], 0, 0);
@@ -329,7 +327,7 @@ void MenuController::render_selection() {
             if (!weapons && !weapon_opacity) continue;
             const auto& weapon = pilot.weapons[i];
             const auto x = int(weapon_x[i]), y = 170 + i * 100;
-            const bool available = mode != GameMode::Extra || extra_unlocked(w.savedata, character, i);
+            const bool available = mode != GameMode::Extra || w.savedata.extraUnlocked(character,i);
             blend(1, weapon_opacity);
             text(x, y, weapon.name, active && available ? 0x80ffff : 0x408080, 3);
             if (weapon_alpha[i] > 0) {

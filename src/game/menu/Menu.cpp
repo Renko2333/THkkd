@@ -120,7 +120,7 @@ void MenuController::launch() {
 
 void MenuController::choose_weapon(int weapon) {
     auto& run = selection();
-    run.weapon = weapon;
+    run.loadout.weapon = weapon;
     switch (mode) {
     case GameMode::Training:
         push(Page::Training, practice.stage == 6 ? 1 : 0);
@@ -349,14 +349,14 @@ int MenuController::activate() {
             run.section = run.attack = 0;
         }
         run.difficulty = row.index;
-        push(Page::Player, run.character);
+        push(Page::Player, run.loadout.character);
         break;
     }
     case A::Character: {
         auto& run = selection();
-        if (run.character != unsigned(row.index)) run.weapon = 0;
-        run.character = row.index;
-        push(Page::Weapon, run.weapon);
+        if (run.loadout.character != unsigned(row.index)) run.loadout.weapon = 0;
+        run.loadout.character = row.index;
+        push(Page::Weapon, run.loadout.weapon);
         break;
     }
     case A::Weapon: choose_weapon(row.index); break;

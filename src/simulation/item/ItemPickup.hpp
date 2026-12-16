@@ -28,7 +28,7 @@ inline std::uint32_t select(std::uint32_t character, std::uint32_t first, std::u
 }
 }
 inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool& options, StageState& stage,
-                               std::uint32_t weapon, std::uint64_t& bubbleRadius,
+                               std::uint64_t& bubbleRadius,
                                SoundRequests& sounds, RandomPrecision precision) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
@@ -110,7 +110,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
             break;
         case 4:
             if (reward == 0)
-                player.hydrogen = player.hydrogen + item_pickup_detail::select(stage.character, 1, 2, 1);
+                player.hydrogen = player.hydrogen + item_pickup_detail::select(stage.loadout.character, 1, 2, 1);
             else if (reward == 3)
                 small_secondary();
             else
@@ -119,7 +119,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
             break;
         case 5:
             if (reward == 0) {
-                player.hydrogen = player.hydrogen + item_pickup_detail::select(stage.character, 12, 24, 12);
+                player.hydrogen = player.hydrogen + item_pickup_detail::select(stage.loadout.character, 12, 24, 12);
                 score(100);
             } else {
                 if (reward == 3)
@@ -131,7 +131,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
             break;
         case 6:
             if (reward == 0) {
-                player.oxygen = player.oxygen + item_pickup_detail::select(stage.character, 2, 1, 1);
+                player.oxygen = player.oxygen + item_pickup_detail::select(stage.loadout.character, 2, 1, 1);
                 score(100);
             } else {
                 score(10);
@@ -140,7 +140,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
             break;
         case 7:
             if (reward == 0) {
-                player.oxygen = player.oxygen + item_pickup_detail::select(stage.character, 4, 2, 2);
+                player.oxygen = player.oxygen + item_pickup_detail::select(stage.loadout.character, 4, 2, 2);
                 score(1000);
             } else {
                 if (reward == 3)
@@ -157,7 +157,7 @@ inline void update_item_pickup(ItemPool& pool, PlayerState& player, OptionsPool&
     if (signedWord(player.power) > 400) player.power = 400;
     const auto after = item_pickup_detail::power_level(player.power, working);
     if (signedWord(after - before) > 0) {
-        reset_player_options(options, player, {stage.character, weapon}, before, after);
+        reset_player_options(options, player, stage.loadout, before, after);
         sounds.raise(SoundCue::PowerUp);
     }
     if (signedWord(player.hydrogen) >= 384) {

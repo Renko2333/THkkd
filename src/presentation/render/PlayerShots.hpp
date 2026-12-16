@@ -118,30 +118,30 @@ class ShotPainter {
 public:
     ShotPainter(const GameState& state, RenderQueue& output)
         : world(state), sprites(output, world.shake), queue(output), count(world.player.power / 100),
-          ticks(world.player.animationTicks), character(world.stage.character),
-          weapon(world.options_context.weapon) {}
+          ticks(world.player.animationTicks), character(world.stage.loadout.character),
+          weapon(world.stage.loadout.weapon) {}
 
     void paint() const {
         for (const auto& shot : world.shots.common)
             if (static_cast<int>(shot.active) > 0) draw(shot.position, 1, 0, world.assets.primaryShots[character]);
         const auto firing = [&] { return !world.dialogue.fields.line && world.input.down(BattleKey::Shoot); };
-        switch (loadout(character, weapon)) {
-        case Loadout::ReimuA:
-        case Loadout::MarisaA: weaponShots(40, 1, false); break;
-        case Loadout::ReimuB:
+        switch (world.stage.loadout.type()) {
+        case ShotType::ReimuA:
+        case ShotType::MarisaA: weaponShots(40, 1, false); break;
+        case ShotType::ReimuB:
             queue.set_blend(2, 255);
             weaponShots(80, 0.8, true);
             queue.set_blend(0, 255);
             break;
-        case Loadout::ReimuC:
-        case Loadout::MarisaC: weaponShots(40, 1, true); break;
-        case Loadout::MarisaB:
+        case ShotType::ReimuC:
+        case ShotType::MarisaC: weaponShots(40, 1, true); break;
+        case ShotType::MarisaB:
             if (firing()) lasers();
             break;
-        case Loadout::SanaeA:
+        case ShotType::SanaeA:
             return threeColors(firing() && !world.input.down(BattleKey::Focus) && world.player.power >= 100);
-        case Loadout::SanaeB: return rings(firing());
-        case Loadout::SanaeC: spinningShots(); break;
+        case ShotType::SanaeB: return rings(firing());
+        case ShotType::SanaeC: spinningShots(); break;
         }
         options();
     }

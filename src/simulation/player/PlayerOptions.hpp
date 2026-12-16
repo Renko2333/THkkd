@@ -1,51 +1,47 @@
-// 恢复 0x00657ed0 及 0x00657dd0，只写原函数指定字段。
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "simulation/player/OptionsPool.hpp"
 
 namespace kaikeidou {
-inline void initialize_player_option(PlayerOption& option, std::uint64_t field_28, std::uint64_t field_30,
-                                     std::uint64_t field_18, std::uint64_t field_20) {
-    option.focused.x = fp::stored(field_28);
-    option.focused.y = fp::stored(field_30);
-    option.normal.x = fp::stored(field_18);
-    option.normal.y = fp::stored(field_20);
-}
-inline void reset_player_options(OptionsPool& pool, const PlayerState& player, const OptionsContext& context,
+inline void reset_player_options(OptionsPool& pool, const PlayerState& player, const Loadout& loadout,
                                  std::uint32_t first, std::uint32_t last) {
-    const auto selector = context.character * 10u + context.weapon;
+    const auto type = loadout.type();
     const auto end = signedWord(last);
-    const bool clear_both = selector == 0 || selector == 1 || selector == 2 || selector == 11 || selector == 12;
-    const bool positions_only = selector == 10;
-    const bool clear_40_only = selector == 21;
-    const bool clear_38_and_positions = selector == 22;
-    if (clear_both || positions_only || clear_40_only || clear_38_and_positions) {
+    const bool clearOffsets = type == ShotType::ReimuA || type == ShotType::ReimuB || type == ShotType::ReimuC ||
+                              type == ShotType::MarisaB || type == ShotType::MarisaC;
+    const bool resetPosition = type == ShotType::MarisaA;
+    const bool clearVertical = type == ShotType::SanaeB;
+    const bool clearHorizontalAndPosition = type == ShotType::SanaeC;
+    if (clearOffsets || resetPosition || clearVertical || clearHorizontalAndPosition) {
         for (auto index = first; signedWord(index) < end; ++index) {
             auto& option = pool.options[static_cast<std::size_t>(index)];
-            if (clear_both || clear_38_and_positions) option.offset.x = 0;
-            if (clear_both || clear_40_only) option.offset.y = 0;
-            if (clear_both || positions_only || clear_38_and_positions) {
+            if (clearOffsets || clearHorizontalAndPosition) option.offset.x = 0;
+            if (clearOffsets || clearVertical) option.offset.y = 0;
+            if (clearOffsets || resetPosition || clearHorizontalAndPosition) {
                 option.position.x = fp::stored(player.position.x);
                 option.position.y = fp::stored(player.position.y);
             }
         }
     }
-    const auto set = [&](unsigned index, double a, double b, double c, double d) {
-        initialize_player_option(pool.options[index], fp::bits(a), fp::bits(b), fp::bits(c), fp::bits(d));
+    const auto set = [&](unsigned index, double focusX, double focusY, double x, double y) {
+        auto& option = pool.options[index];
+        option.focused = {fp::bits(focusX), fp::bits(focusY)};
+        option.normal = {fp::bits(x), fp::bits(y)};
     };
-    if (selector == 0 || selector == 1 || selector == 11) {
-        const double top_y = selector == 0 ? -20. : (selector == 1 ? 20. : 0.);
-        const double bottom_y = selector == 1 ? 32. : -32.;
+    if (type == ShotType::ReimuA || type == ShotType::ReimuB || type == ShotType::MarisaB) {
+        const double top_y = type == ShotType::ReimuA ? -20. : (type == ShotType::ReimuB ? 20. : 0.);
+        const double bottom_y = type == ShotType::ReimuB ? 32. : -32.;
         if (end >= 4) {
             set(0, -16., top_y, -32., 0.);
             set(1, 16., top_y, 32., 0.);
-            set(2, -8., bottom_y, selector == 11 ? -8. : -16., bottom_y);
-            set(3, 8., bottom_y, selector == 11 ? 8. : 16., bottom_y);
+            set(2, -8., bottom_y, type == ShotType::MarisaB ? -8. : -16., bottom_y);
+            set(3, 8., bottom_y, type == ShotType::MarisaB ? 8. : 16., bottom_y);
         } else if (end >= 3) {
             set(0, -16., top_y, -32., 0.);
-            if (selector == 1) {
+            if (type == ShotType::ReimuB) {
                 set(1, 0., bottom_y, 0., bottom_y);
                 set(2, 16., top_y, 32., 0.);
             } else {
@@ -57,14 +53,14 @@ inline void reset_player_options(OptionsPool& pool, const PlayerState& player, c
             set(1, 16., top_y, 32., 0.);
         } else
             set(0, 0., bottom_y, 0., bottom_y);
-    } else if (selector == 2) {
+    } else if (type == ShotType::ReimuC) {
         if (end >= 4)
             pool.options[0].normal.x = fp::bits(0.5);
         else if (end >= 3)
             pool.options[0].normal.x = fp::bits(0.6666666666666666);
         else if (end >= 2)
             pool.options[0].normal.x = fp::bits(1.0);
-    } else if (selector == 12) {
+    } else if (type == ShotType::MarisaC) {
         if (end >= 4) {
             set(0, -.08, 64., -.39, 64.);
             set(1, .08, 64., .39, 64.);
@@ -79,15 +75,15 @@ inline void reset_player_options(OptionsPool& pool, const PlayerState& player, c
             set(1, .08, 64., .39, 64.);
         } else
             set(0, 0., 64., 0., 64.);
-    } else if (selector == 20) {
+    } else if (type == ShotType::SanaeA) {
         pool.options[0].trail.x[0] = fp::bits(end >= 4 ? 32. : (end >= 3 ? 24. : (end >= 2 ? 16. : 8.)));
-    } else if (selector == 21) {
+    } else if (type == ShotType::SanaeB) {
         const unsigned count = end >= 4 ? 4u : (end >= 3 ? 3u : (end >= 2 ? 2u : 1u));
         for (unsigned index = 0; index < count; ++index)
             pool.options[index].trail.x[0] = fp::bits(index < 2 ? 2. : (index == 2 ? 3. : 4.));
-        const std::array<double, 4> field_58{{4., 5., 6., 7.}};
+        const std::array<double, 4> trailSpeeds{{4., 5., 6., 7.}};
         for (unsigned index = 0; index < count; ++index)
-            pool.options[index].trail.x[1] = fp::bits(field_58[index]);
+            pool.options[index].trail.x[1] = fp::bits(trailSpeeds[index]);
         if (count == 4) {
             set(0, 0., 112., 0., 208.);
             set(1, 0., 96., 0., 160.);

@@ -85,7 +85,7 @@ void GameSession::draw_pause() {
 void GameSession::count_attempt() {
     if (host_.isolated || !world_.boss.attack.casting()) return;
     const auto& run = tape_.run;
-    const unsigned pilot = run.character * 3 + run.weapon;
+    const unsigned pilot = run.loadout.index();
     const auto spell = world_.boss.attack.spell;
     ++world_.savedata.spellHistory[pilot][spell-1].attempts;
     host_.saveProgress();
@@ -133,7 +133,7 @@ bool GameSession::update_pause() {
             timer = 0;
             if (life.scene == 2 && !host_.isolated) {
                 const auto& s = tape_.run;
-                w.savedata.route(s.difficulty,s.character,s.weapon).score = w.player.score;
+                w.savedata.route(s.difficulty, s.loadout).score = w.player.score;
                 host_.saveProgress();
             }
         }

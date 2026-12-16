@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include <array>
 #include <cstdint>
@@ -25,7 +26,7 @@ struct RouteRecord {
 };
 
 struct Progress {
-    static constexpr unsigned loadouts = 9;
+    static constexpr unsigned loadouts = Loadout::count;
     static constexpr unsigned spellsPerLoadout = spells::MoreLight.number;
     static constexpr unsigned firstChallenge = spells::TanukiSlumber.number;
     static constexpr unsigned challenges = spellsPerLoadout - firstChallenge + 1;
@@ -38,28 +39,25 @@ struct Progress {
         for (auto& scores : challengeScores)
             scores.fill(10000);
     }
-    static constexpr unsigned routeIndex(unsigned difficulty, unsigned pilot, unsigned weapon) {
-        return difficulty * loadouts + pilot * 3 + weapon;
+    static constexpr unsigned routeIndex(unsigned difficulty, Loadout loadout) {
+        return difficulty * loadouts + loadout.index();
     }
-    const RouteRecord& route(unsigned difficulty, unsigned pilot, unsigned weapon) const {
-        return routes[routeIndex(difficulty, pilot, weapon)];
+    const RouteRecord& route(unsigned difficulty, Loadout loadout) const {
+        return routes[routeIndex(difficulty, loadout)];
     }
-    RouteRecord& route(unsigned difficulty, unsigned pilot, unsigned weapon) {
-        return routes[routeIndex(difficulty, pilot, weapon)];
+    RouteRecord& route(unsigned difficulty, Loadout loadout) { return routes[routeIndex(difficulty, loadout)]; }
+    std::uint32_t score(unsigned difficulty, Loadout loadout, unsigned spell) const {
+        return difficulty == 5 ? challengeScores[loadout.index()][spell - firstChallenge]
+                               : route(difficulty, loadout).score;
     }
-    std::uint32_t score(unsigned difficulty, unsigned loadout, unsigned spell) const {
-        return difficulty == 5 ? challengeScores[loadout][spell - firstChallenge]
-                               : routes[difficulty * loadouts + loadout].score;
-    }
-    void finishStage(unsigned difficulty, unsigned pilot, unsigned weapon, unsigned stage, unsigned score,
-                     bool continued) {
-        auto& record = route(difficulty, pilot, weapon);
+    void finishStage(unsigned difficulty, Loadout loadout, unsigned stage, unsigned score, bool continued) {
+        auto& record = route(difficulty, loadout);
         if (record.progress[stage] != 2) record.progress[stage] = continued ? 1 : 2;
         record.score = score;
     }
-    void finishSpell(unsigned loadout, unsigned number, bool captured, bool timeout, bool playback) {
+    void finishSpell(Loadout loadout, unsigned number, bool captured, bool timeout, bool playback) {
         if (playback && (!timeout || number >= firstChallenge)) return;
-        auto& record = spellHistory[loadout][number - 1];
+        auto& record = spellHistory[loadout.index()][number - 1];
         ++record.attempts;
         if (captured) ++record.captures;
     }
@@ -73,7 +71,8 @@ struct Progress {
             for (int p = 0; p < 3; ++p)
                 if (pilot < 0 || p == pilot)
                     for (int w = 0; w < 3; ++w)
-                        if ((weapon < 0 || w == weapon) && route(i, p, w).progress[5] == 2) return true;
+                        if ((weapon < 0 || w == weapon) && route(i, {unsigned(p), unsigned(w)}).progress[5] == 2)
+                            return true;
         return false;
     }
 };

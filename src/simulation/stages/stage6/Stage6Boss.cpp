@@ -794,7 +794,7 @@ struct Boss final : BossScript {
     }
 
     void pilotSpell() {
-        switch (stage.character) {
+        switch (stage.loadout.character) {
         case 0: animal(); break;
         case 1: mineral(); break;
         case 2: plant(); break;
@@ -1079,7 +1079,7 @@ struct Boss final : BossScript {
         else if (stage.frame == 511) {
             actions.output.pauseBackground();
             actions.output.playMusic(15);
-            actions.output.beginEnding(stage.character, world.player.continues != 0);
+            actions.output.beginEnding(stage.loadout.character, world.player.continues != 0);
         }
     }
 

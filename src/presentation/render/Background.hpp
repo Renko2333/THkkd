@@ -102,7 +102,7 @@ class StageBackground {
         const auto layer = [&](double x, double y, double scale, double speed) {
             sprites.draw(x, y, scale, static_cast<float>(frame * speed), image);
         };
-        if (world.stage.character == 2) {
+        if (world.stage.loadout.character == 2) {
             layer(192, 144, 12, -0.0033);
             layer(192, 304, 12, -0.006);
             layer(232, 224, 12, 0.005);

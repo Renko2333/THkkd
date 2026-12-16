@@ -99,8 +99,8 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
 
         const double px = fp::real(world.player.position.x);
         const double py = fp::real(world.player.position.y);
-        const auto [pdx, pdy] = MotionTracker::step_coord(motion.player, px, py, world.stage.character,
-                                                          world.options_context.weapon, continuous);
+        const auto [pdx, pdy] = MotionTracker::step_coord(motion.player, px, py, world.stage.loadout.character,
+                                                          world.stage.loadout.weapon, continuous);
         q.set_motion(pdx, pdy);
         drawPlayer(world, q);
         q.clear_motion();

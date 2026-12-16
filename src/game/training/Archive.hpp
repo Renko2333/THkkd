@@ -11,7 +11,7 @@ inline constexpr unsigned headerBytes = 24;
 inline constexpr unsigned entryBytes = (5 + movieLayers.size()) * 4;
 
 constexpr std::uint32_t key(const RunSpec& spec) {
-    const auto route = (spec.difficulty * 3 + spec.character) * 3 + spec.weapon;
+    const auto route = spec.difficulty * Loadout::count + spec.loadout.index();
     const auto location = (route * 8 + spec.stage) * 8 + (spec.stage == 7 ? spec.challenge : 0u);
     return (location * 5 + spec.section) * 32 + spec.attack;
 }

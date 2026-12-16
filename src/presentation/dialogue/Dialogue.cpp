@@ -12,7 +12,7 @@ const dialogue::Line& drawDialogue(const GameState& world, RenderQueue& q, unsig
     const auto& state = world.dialogue;
     const auto& f = state.fields;
     const auto& assets = world.assets;
-    const auto character = world.stage.character;
+    const auto character = world.stage.loadout.character;
     const auto scene = world.stage.scene;
     const auto speaker = f.speaker;
     const auto sprite = [&](double x, double y, double scale, std::uint32_t handle) {

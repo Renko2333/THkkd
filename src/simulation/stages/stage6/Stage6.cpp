@@ -132,7 +132,7 @@ struct Waves final : StageScript {
             }
             break;
         case Stage6Midboss::PilotSpell:
-            if (stage.character == 0) {
+            if (stage.loadout.character == 0) {
                 if (stage.frame == 1) {
                     enemy().parameters.values[0] = fp::bits(192.0);
                     enemy().parameters.values[1] = fp::bits(70.0);
@@ -146,7 +146,7 @@ struct Waves final : StageScript {
                     std::fill_n(enemy().parameters.values.begin(), 4, 0);
                     stage.integers[3] = 0;
                 }
-            } else if (stage.character == 1) {
+            } else if (stage.loadout.character == 1) {
                 if (stage.frame == 1) {
                     enemy().parameters.values[0] = fp::bits(192.0);
                     enemy().parameters.values[1] = fp::bits(70.0);
@@ -274,11 +274,11 @@ struct Waves final : StageScript {
                 stage.integers[0] = selectRank<std::uint32_t>(stage.difficulty, {{0, 0, 0, 5, 0, 0}});
                 stage.integers[1] = selectRank<std::uint32_t>(stage.difficulty, {{22, 16, 16, 15, 0, 0}});
                 stage.reals[0] =
-                    selectPilot<std::uint64_t>(stage.character, {{fp::bits(1.0), fp::bits(0.5), fp::bits(0.5)}});
+                    selectPilot<std::uint64_t>(stage.loadout.character, {{fp::bits(1.0), fp::bits(0.5), fp::bits(0.5)}});
                 stage.reals[1] =
-                    selectPilot<std::uint64_t>(stage.character, {{fp::bits(0.5), fp::bits(0.5), fp::bits(1.0)}});
+                    selectPilot<std::uint64_t>(stage.loadout.character, {{fp::bits(0.5), fp::bits(0.5), fp::bits(1.0)}});
                 stage.reals[2] =
-                    selectPilot<std::uint64_t>(stage.character, {{fp::bits(0.5), fp::bits(1.0), fp::bits(0.5)}});
+                    selectPilot<std::uint64_t>(stage.loadout.character, {{fp::bits(0.5), fp::bits(1.0), fp::bits(0.5)}});
                 costume(4);
             }
             enemy().parameters.values[0] = math.store(

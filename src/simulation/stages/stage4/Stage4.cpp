@@ -191,15 +191,15 @@ struct Waves final : StageScript {
         switch (stage.phase<Stage4Midboss>()) {
         case Stage4Midboss::Entrance:
             if (stage.frame == 1) {
-                stage.integers[0] = selectPilot<std::uint32_t>(stage.character, {{255, 64, 64}});
-                stage.integers[1] = selectPilot<std::uint32_t>(stage.character, {{64, 64, 255}});
-                stage.integers[2] = selectPilot<std::uint32_t>(stage.character, {{64, 255, 64}});
-                stage.integers[10] = selectPilot<std::uint32_t>(stage.character, {{64, 64, 255}});
-                stage.integers[11] = selectPilot<std::uint32_t>(stage.character, {{64, 255, 64}});
-                stage.integers[12] = selectPilot<std::uint32_t>(stage.character, {{255, 64, 64}});
-                stage.integers[20] = selectPilot<std::uint32_t>(stage.character, {{64, 255, 64}});
-                stage.integers[21] = selectPilot<std::uint32_t>(stage.character, {{255, 64, 64}});
-                stage.integers[22] = selectPilot<std::uint32_t>(stage.character, {{64, 64, 255}});
+                stage.integers[0] = selectPilot<std::uint32_t>(stage.loadout.character, {{255, 64, 64}});
+                stage.integers[1] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 64, 255}});
+                stage.integers[2] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 255, 64}});
+                stage.integers[10] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 64, 255}});
+                stage.integers[11] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 255, 64}});
+                stage.integers[12] = selectPilot<std::uint32_t>(stage.loadout.character, {{255, 64, 64}});
+                stage.integers[20] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 255, 64}});
+                stage.integers[21] = selectPilot<std::uint32_t>(stage.loadout.character, {{255, 64, 64}});
+                stage.integers[22] = selectPilot<std::uint32_t>(stage.loadout.character, {{64, 64, 255}});
                 boss = static_cast<std::uint32_t>(actions.spawnBoss(4));
                 enemy().behavior = EnemyBehavior::ApproachPoint;
                 enemy().position.x = fp::bits(192.0);

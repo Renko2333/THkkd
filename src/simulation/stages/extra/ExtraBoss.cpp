@@ -11,7 +11,7 @@
 namespace kaikeidou::stages {
 void ExtraBoss::gift() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: surpriseGarden(); break;
     case 1: pandoraTurtle(); break;
     case 2: forbiddenPresent(); break;
@@ -20,7 +20,7 @@ void ExtraBoss::gift() {
 
 void ExtraBoss::ascension() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: higherSelf(); break;
     case 1: projection(); break;
     case 2: ascendedMaster(); break;
@@ -29,7 +29,7 @@ void ExtraBoss::ascension() {
 
 void ExtraBoss::memory() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: akashicRecord(); break;
     case 1: broomStar(); break;
     case 2: rewind(); break;
@@ -38,7 +38,7 @@ void ExtraBoss::memory() {
 
 void ExtraBoss::physicsBubble() {
     world.random.real_number(0, battlePrecision);
-    const auto who = stage.character;
+    const auto who = stage.loadout.character;
     auto& s = projectiles.bubbles[0];
     if (stage.frame == 1) {
         enemy().behavior = EnemyBehavior::ApproachPoint;
@@ -75,7 +75,7 @@ void ExtraBoss::physicsBubble() {
 
 void ExtraBoss::physics() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: brane(); break;
     case 1: chickenAndEgg(); break;
     case 2: coldEquations(); break;
@@ -84,7 +84,7 @@ void ExtraBoss::physics() {
 
 void ExtraBoss::universe() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: parallelMaze(); break;
     case 1: reversibleUniverse(); break;
     case 2: layeredGravity(); break;
@@ -93,7 +93,7 @@ void ExtraBoss::universe() {
 
 void ExtraBoss::danceBubbles() {
     world.random.real_number(0, battlePrecision);
-    const auto who = stage.character;
+    const auto who = stage.loadout.character;
     if (stage.frame == 1) {
         target(who == 0 ? 76.0 : 224.0, 30.0);
         world.boss.clock.immunity = 2;
@@ -208,7 +208,7 @@ void ExtraBoss::danceBubbles() {
 
 void ExtraBoss::dance() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: cosmicDance(); break;
     case 1: danseMacabre(); break;
     case 2: rebirthDance(); break;
@@ -217,7 +217,7 @@ void ExtraBoss::dance() {
 
 void ExtraBoss::sky() {
     applyBombImmunity();
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: skylark(); break;
     case 1: maelstrom(); break;
     case 2: spaceTimeWeapon(); break;
@@ -232,7 +232,7 @@ void ExtraBoss::light() {
         enemy().behavior = EnemyBehavior::Idle;
         world.boss.animation.entryState = 2;
     }
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: white(); break;
     case 1: black(); break;
     case 2: rainbow(); break;
@@ -243,9 +243,9 @@ void ExtraBoss::split() {
     if (stage.frame == 60 || stage.frame == 70) {
         const auto base = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
         Color color{};
-        if (stage.character == 0)
+        if (stage.loadout.character == 0)
             color = {{254, 254, 254}};
-        else if (stage.character == 1)
+        else if (stage.loadout.character == 1)
             color = {{0, 0, 0}};
         else {
             for (unsigned i = 0; i < 3; ++i)
@@ -339,14 +339,14 @@ void ExtraBoss::time() {
     } else if (stage.frame == 130) {
         enemy().behavior = EnemyBehavior::ApproachPoint;
         const auto side = randomInteger(1) ? 20u : 364u;
-        const auto x = selectPilot<std::uint32_t>(stage.character, {{192, side, 192}});
+        const auto x = selectPilot<std::uint32_t>(stage.loadout.character, {{192, side, 192}});
         enemy().parameters.values[0] = math.store(math.integer(x));
-        const auto y = selectPilot<std::uint32_t>(stage.character, {{90, 120, 140}});
+        const auto y = selectPilot<std::uint32_t>(stage.loadout.character, {{90, 120, 140}});
         enemy().parameters.values[1] = math.store(math.integer(y));
         enemy().parameters.values[2] = fp::bits(16.0);
         enemy().parameters.values[3] = fp::bits(16.0);
     }
-    switch (stage.character) {
+    switch (stage.loadout.character) {
     case 0: future(); break;
     case 1: past(); break;
     case 2: present(); break;

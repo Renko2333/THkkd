@@ -18,7 +18,4 @@ struct PlayerOption {
 struct OptionsPool {
     std::array<PlayerOption, 4> options{};
 };
-struct OptionsContext {
-    std::uint32_t character = 0, weapon = 0;
-};
 }

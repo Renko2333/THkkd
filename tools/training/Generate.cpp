@@ -54,8 +54,7 @@ std::vector<Route> routes() {
                 for (unsigned i = 0; i < (rank < 4 ? 6u : rank == 4 ? 1u : 8u); ++i) {
                     RunSpec s;
                     s.mode = GameMode::Training;
-                    s.character = pilot;
-                    s.weapon = weapon;
+                    s.loadout = {pilot, weapon};
                     s.difficulty = rank;
                     s.stage = rank < 4 ? i : rank + 2;
                     s.challenge = rank == 5 ? i : 0;
@@ -229,8 +228,8 @@ template <class Action> void process(std::vector<Route>& routes, Action action) 
                     std::lock_guard guard(output);
                     ++failures;
                     const auto& s = route.start;
-                    std::cerr << "Stage " << s.stage + 1 << " rank " << s.difficulty << " pilot " << s.character
-                              << " weapon " << s.weapon << ": " << error.what() << std::endl;
+                    std::cerr << "Stage " << s.stage + 1 << " rank " << s.difficulty << " pilot " << s.loadout.character
+                              << " weapon " << s.loadout.weapon << ": " << error.what() << std::endl;
                 }
             }
         });
@@ -287,7 +286,7 @@ void check(Route& route, const Bytes& bytes) {
             require(restarted.state == initial.state && session.host().platform_seed == initial.platformSeed,
                     "retry state changed");
         };
-        if (spec.stage == 7 && spec.challenge == 6 && spec.character == 2) {
+        if (spec.stage == 7 && spec.challenge == 6 && spec.loadout.character == 2) {
             for (unsigned i = 0; i < 120 && !stage.scene; ++i)
                 require(session.step(), "contact test failed");
             require(stage.scene == 5 && stage.scene_phase == 1, "expected immediate challenge defeat");

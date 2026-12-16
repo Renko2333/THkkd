@@ -611,7 +611,7 @@ struct Boss final : BossScript {
     }
 
     void pilotSpell() {
-        switch (stage.character) {
+        switch (stage.loadout.character) {
         case 0: dreamSeal(); break;
         case 1: astralProjection(); break;
         case 2: phantomMirror(); break;

@@ -13,14 +13,14 @@ void GameHost::advanceMusic() {
     world_.music.banner.advance();
 }
 void GameHost::recordSpell(bool timeout, bool captured) {
-    world_.savedata.finishSpell(world_.stage.character * 3 + world_.options_context.weapon,
+    world_.savedata.finishSpell(world_.stage.loadout,
                                 world_.boss.attack.spell, captured, timeout, world_.replay.mode != 0);
     saveProgress();
 }
 
 void GameHost::stageCleared() {
     const auto& stage = world_.stage;
-    world_.savedata.finishStage(stage.difficulty, stage.character, world_.options_context.weapon, stage.index,
+    world_.savedata.finishStage(stage.difficulty, stage.loadout, stage.index,
                                 world_.player.score, world_.player.continues != 0);
     saveProgress();
 }

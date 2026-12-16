@@ -5,11 +5,11 @@ namespace kaikeidou::stages {
 using namespace extended;
 void Challenges::origin() {
     if (stage.phase<ChallengePhase>() == ChallengePhase::Entrance) {
-        if (stage.character != 0 && stage.character != 1) {
+        if (stage.loadout.character != 0 && stage.loadout.character != 1) {
             begin(5, 10, 54.0);
             return;
         }
-        const bool marisa = stage.character == 1;
+        const bool marisa = stage.loadout.character == 1;
         if (stage.frame == 1) {
             begin(5, 10, marisa ? 120.0 : 224.0);
         } else if (stage.frame == 60) {
@@ -39,9 +39,9 @@ void Challenges::origin() {
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack) return;
-    if (stage.character == 0)
+    if (stage.loadout.character == 0)
         birthdayEve();
-    else if (stage.character == 1)
+    else if (stage.loadout.character == 1)
         treeOfKnowledge();
     else
         lilith();
@@ -165,7 +165,7 @@ void Challenges::treeOfKnowledge() {
         enemy().parameters.values[0] = enemy().position.x;
     } else if (stage.frame == 260) {
         std::uint64_t direction = 0;
-        if (world.options_context.weapon == 0) {
+        if (stage.loadout.weapon == 0) {
             std::uint64_t high = 0, low = fp::bits(384.0);
             for (unsigned i = 0; i < 4; ++i) {
                 const auto x = world.options.options[i].position.x;

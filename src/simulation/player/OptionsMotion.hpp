@@ -1,5 +1,5 @@
-// 恢复 0x005c2fe0 的完整子机运动与 0x005e4bb0 的缓动，有限数按原指令顺序舍入。
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/BattleInput.hpp"
@@ -11,12 +11,12 @@
 #include <cmath>
 
 namespace kaikeidou {
-inline void update_player_options(OptionsPool& pool, const PlayerState& player, const OptionsContext& context,
+inline void update_player_options(OptionsPool& pool, const PlayerState& player, const Loadout& loadout,
                                   const BattleInput& input, unsigned precision) {
     const PreciseMath m{precision};
     const auto power = m.store(m.mul(m.integer(player.power), m.constant(0.01)));
     const auto count = static_cast<std::int64_t>(std::floor(fp::real(power)));
-    const auto selector = context.character * 10u + context.weapon;
+    const auto type = loadout.type();
     const auto ease = [&](std::uint64_t& value, std::uint64_t target, double divisor) {
         value = easeToward(value, target, fp::bits(divisor), precision);
     };
@@ -28,7 +28,7 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
         option.position.x = m.store(m.add(m.mul(trig::cosine(angle), m.load(radius)), m.load(player.position.x)));
         option.position.y = m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(player.position.y)));
     };
-    if (selector == 0 || selector == 1 || selector == 11) {
+    if (type == ShotType::ReimuA || type == ShotType::ReimuB || type == ShotType::MarisaB) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
             auto& option = pool.options[static_cast<std::size_t>(index)];
@@ -36,7 +36,7 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
             ease(option.offset.y, option.formation(slow).y, 5.);
             add_position(option);
         }
-    } else if (selector == 2) {
+    } else if (type == ShotType::ReimuC) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
             auto& option = pool.options[static_cast<std::size_t>(index)];
@@ -56,7 +56,7 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
             option.position.y =
                 m.store(m.sub(m.load(player.position.y), m.mul(m.load(absolute_sine), m.load(option.offset.y))));
         }
-    } else if (selector == 10) {
+    } else if (type == ShotType::MarisaA) {
         if (!input.down(BattleKey::Focus))
             for (std::int64_t index = 0; index < count; ++index) {
                 auto& option = pool.options[static_cast<std::size_t>(index)];
@@ -68,7 +68,7 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
                 const auto target = m.store(m.add(m.load(y), m.constant(index == 0 ? 32. : 16.)));
                 ease(option.position.y, target, 40.);
             }
-    } else if (selector == 12) {
+    } else if (type == ShotType::MarisaC) {
         const bool slow = input.down(BattleKey::Focus);
         if (!slow) {
             if (input.down(BattleKey::Down)) {
@@ -91,7 +91,7 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
                 m.add(m.constant(angle::halfPi), m.load(pool.options[0].trail.angle[0])), m.load(option.offset.x)));
             polar(option, angle, option.offset.y);
         }
-    } else if (selector == 20) {
+    } else if (type == ShotType::SanaeA) {
         auto& special = pool.options[0];
         special.trail.angle[0] = m.store(m.add(m.load(special.trail.angle[0]), m.constant(.018)));
         const auto advance =
@@ -109,13 +109,13 @@ inline void update_player_options(OptionsPool& pool, const PlayerState& player, 
             const auto y = m.store(m.add(m.constant(16.), m.load(player.position.y)));
             pool.options[index].position.y = m.store(m.add(m.mul(trig::sine(angle), m.load(radius)), m.load(y)));
         }
-    } else if (selector == 21) {
+    } else if (type == ShotType::SanaeB) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
             auto& option = pool.options[static_cast<std::size_t>(index)];
             ease(option.offset.y, option.formation(slow).y, 5.);
         }
-    } else if (selector == 22) {
+    } else if (type == ShotType::SanaeC) {
         const bool slow = input.down(BattleKey::Focus);
         for (std::int64_t index = 0; index < count; ++index) {
             auto& option = pool.options[static_cast<std::size_t>(index)];

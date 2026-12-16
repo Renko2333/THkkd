@@ -92,7 +92,7 @@ inline void update_player_collision(PlayerState& player, EnemyPool& enemies, Pro
                           (state.phase<ExtraAttack>() == ExtraAttack::Physics ||
                            state.phase<ExtraAttack>() == ExtraAttack::Dance)) ||
                          (stage == 7 && static_cast<Challenge>(part) == Challenge::Origin &&
-                          state.phase<ChallengePhase>() == ChallengePhase::Attack && state.character != 2);
+                          state.phase<ChallengePhase>() == ChallengePhase::Attack && state.loadout.character != 2);
     if (special && casting && markBubbleContacts(projectiles, player, precision) == 0) hit();
 }
 }

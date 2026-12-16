@@ -1,5 +1,5 @@
-// 恢复 0x005c4a90 发射入口、公共弹、七种机体弹及原 Replay 输入钩子。
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/effects/Sound.hpp"
@@ -79,8 +79,8 @@ inline std::uint32_t count_targets(const EnemyPool& enemies) {
         if (enemies.enemies[index].active == 1 && target_inside(enemies, index)) ++count;
     return count;
 }
-inline void common_shots(PlayerShotPools& pool, PlayerState& player, const OptionsContext& loadout,
-                         SoundRequests& sounds, unsigned precision) {
+inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Loadout& loadout, SoundRequests& sounds,
+                         unsigned precision) {
     player.shotTicks = player.shotTicks + 1u;
     if (signedWord(player.shotTicks) % 3) return;
     const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
@@ -98,35 +98,36 @@ inline void common_shots(PlayerShotPools& pool, PlayerState& player, const Optio
     sounds.raise(SoundCue::PlayerShot);
 }
 inline void option_shots(PlayerShotPools& pool, const PlayerState& player, const OptionsPool& options,
-                         std::uint32_t selector, SoundRequests& sounds, unsigned precision) {
-    const auto divisor = selector == 2 ? 5 : 3;
+                         ShotType type, SoundRequests& sounds, unsigned precision) {
+    const auto divisor = type == ShotType::ReimuC ? 5 : 3;
     if (signedWord(player.shotTicks) % divisor != 1) return;
     const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
-    const auto angle = selector == 12 ? binary_float::to_binary64(binary_float::add(
-                                            binary_float::binary64(fp::bits(4.7123889803847)),
-                                            binary_float::binary64(options.options[0].trail.angle[0]), precision))
-                                      : 0;
+    const auto angle = type == ShotType::MarisaC
+                           ? binary_float::to_binary64(binary_float::add(
+                                 binary_float::binary64(fp::bits(4.7123889803847)),
+                                 binary_float::binary64(options.options[0].trail.angle[0]), precision))
+                           : 0;
     for (std::uint32_t index = 0; index < level; ++index) {
-        const auto slot =
-            selector == 0 ? allocate_reimu_a(pool)
-                          : (selector == 2 ? allocate_reimu_c(pool)
-                                           : (selector == 10 ? allocate_marisa_a(pool) : allocate_marisa_c(pool)));
+        const auto slot = type == ShotType::ReimuA
+                              ? allocate_reimu_a(pool)
+                              : (type == ShotType::ReimuC ? allocate_reimu_c(pool)
+                                                          : (type == ShotType::MarisaA ? allocate_marisa_a(pool)
+                                                                                       : allocate_marisa_c(pool)));
         if (slot == -1) continue;
         auto& shot = pool.weapon[static_cast<std::size_t>(slot)];
         const auto& option = options.options[index];
         shot.active = 1;
-        if (selector == 2)
-            shot.angle = binary_float::to_binary64(
-                binary_float::multiply(binary_float::integer(player.animationTicks),
-                                       binary_float::binary64(fp::bits(0.08)), precision));
+        if (type == ShotType::ReimuC)
+            shot.angle = binary_float::to_binary64(binary_float::multiply(
+                binary_float::integer(player.animationTicks), binary_float::binary64(fp::bits(0.08)), precision));
         shot.position.x = option.position.x;
         shot.position.y =
-            selector == 0 ? subtract(option.position.y, fp::bits(24.0), precision) : option.position.y;
-        if (selector == 12) {
+            type == ShotType::ReimuA ? subtract(option.position.y, fp::bits(24.0), precision) : option.position.y;
+        if (type == ShotType::MarisaC) {
             shot.angle = angle;
             shot.speed = fp::bits(24.0);
         }
-        shot.damage = selector == 2 ? 10 : 6;
+        shot.damage = type == ShotType::ReimuC ? 10 : 6;
     }
     sounds.raise(SoundCue::PlayerShot);
 }
@@ -181,12 +182,12 @@ inline void reimu_b(PlayerShotPools& pool, const PlayerState& player, OptionsPoo
     }
     sounds.raise(SoundCue::PlayerShot);
 }
-inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focused,
-                    SoundRequests& sounds, unsigned precision) {
+inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focused, SoundRequests& sounds,
+                    unsigned precision) {
     if (!focused || signedWord(player.shotTicks) % 3 != 1) return;
     const auto level = scaled_integer(player.power, fp::bits(0.01), precision);
-    auto spread = level >= 4 ? fp::bits(-0.36)
-                             : (level == 3 ? fp::bits(-0.24) : (level == 2 ? fp::bits(-0.12) : 0ull));
+    auto spread =
+        level >= 4 ? fp::bits(-0.36) : (level == 3 ? fp::bits(-0.24) : (level == 2 ? fp::bits(-0.12) : 0ull));
     for (std::uint32_t index = 0; index < level; ++index) {
         const auto slot = allocate_sanae_a(pool);
         if (slot == -1) continue;
@@ -195,8 +196,8 @@ inline void sanae_a(PlayerShotPools& pool, const PlayerState& player, bool focus
         shot.position.x = player.position.x;
         shot.position.y = subtract(player.position.y, fp::bits(16.0), precision);
         shot.speed = spread;
-        spread = binary_float::to_binary64(binary_float::add(
-            binary_float::binary64(spread), binary_float::binary64(fp::bits(0.24)), precision));
+        spread = binary_float::to_binary64(
+            binary_float::add(binary_float::binary64(spread), binary_float::binary64(fp::bits(0.24)), precision));
         shot.damage = 5;
         shot.phase = phase(player.shotTicks, 180, 60, precision);
     }
@@ -240,25 +241,26 @@ inline void sanae_c(PlayerShotPools& pool, const PlayerState& player, const Opti
 }
 }
 inline void fire_player_shots(PlayerShotPools& pool, PlayerState& player, OptionsPool& options,
-                              const EnemyPool& enemies, const OptionsContext& loadout, bool locked,
-                              BattleInput& input, SoundRequests& sounds, RandomPrecision precision) {
+                              const EnemyPool& enemies, const Loadout& loadout, bool locked, BattleInput& input,
+                              SoundRequests& sounds, RandomPrecision precision) {
     if (locked || !input.record(BattleKey::Shoot)) {
         player.shotTicks = 0;
         return;
     }
     const auto working = static_cast<unsigned>(precision);
     player_fire_detail::common_shots(pool, player, loadout, sounds, working);
-    switch (loadout.character * 10u + loadout.weapon) {
-    case 0:
-    case 2:
-    case 10:
-    case 12:
-        player_fire_detail::option_shots(pool, player, options, loadout.character * 10u + loadout.weapon, sounds,
-                                         working);
+    switch (loadout.type()) {
+    case ShotType::ReimuA:
+    case ShotType::ReimuC:
+    case ShotType::MarisaA:
+    case ShotType::MarisaC:
+        player_fire_detail::option_shots(pool, player, options, loadout.type(), sounds, working);
         break;
-    case 1: player_fire_detail::reimu_b(pool, player, options, enemies, sounds, working); break;
-    case 20: player_fire_detail::sanae_a(pool, player, input.down(BattleKey::Focus), sounds, working); break;
-    case 22:
+    case ShotType::ReimuB: player_fire_detail::reimu_b(pool, player, options, enemies, sounds, working); break;
+    case ShotType::SanaeA:
+        player_fire_detail::sanae_a(pool, player, input.down(BattleKey::Focus), sounds, working);
+        break;
+    case ShotType::SanaeC:
         player_fire_detail::sanae_c(pool, player, options, input.down(BattleKey::Focus), sounds, working);
         break;
     default: break;

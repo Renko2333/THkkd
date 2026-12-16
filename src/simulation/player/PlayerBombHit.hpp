@@ -1,5 +1,5 @@
-// 恢复完整65e340炸弹碰撞；逐Bomb槽先扫敌人再扫普通弹，保留闲置Bomb槽仍清弹的原行为。
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/BattleActions.hpp"
@@ -14,14 +14,14 @@ inline bool player_bomb_projectile_visible(const Projectile& projectile) {
     const auto x = fp::real(projectile.position.x), y = fp::real(projectile.position.y);
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
-inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& player, const OptionsContext& loadout,
+inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& player, const Loadout& loadout,
                              EnemyPool& enemies, ProjectilePools& projectiles, BattleActions& actions,
                              unsigned precision) {
     if (player.bombTicks == 0) return;
     using player_shot_hit_detail::distance;
     const PreciseMath m{precision};
-    const auto selector = loadout.character * 10u + loadout.weapon;
-    if (selector == 0) {
+    const auto type = loadout.type();
+    if (type == ShotType::ReimuA) {
         std::array<std::array<std::uint64_t, 2>, 4> vertices{};
         for (std::uint32_t i = 0; i < 4; ++i) {
             const auto angle =
@@ -45,13 +45,13 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& bullet = projectiles.bullets[i];
             if (bullet.state != 1 || !player_bomb_projectile_visible(bullet)) continue;
-            if (polygon_circle_overlap(vertices, fp::stored(bullet.position.x),
-                                       fp::stored(bullet.position.y), 0, precision))
+            if (polygon_circle_overlap(vertices, fp::stored(bullet.position.x), fp::stored(bullet.position.y), 0,
+                                       precision))
                 projectiles.bullets[i].clear(BulletClear::RespectProtection);
         }
         return;
     }
-    if (selector == 12) {
+    if (type == ShotType::MarisaC) {
         const auto centerColumn = pool.bombs[0].column();
         const auto centerRow = pool.bombs[0].row;
         const auto strength = [](std::uint32_t center, std::uint32_t cell) {
@@ -74,46 +74,46 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
     double factor = 1.;
     std::uint32_t amount = 0;
     bool enemy_radius = false, active_enemy_bomb = false;
-    switch (selector) {
-    case 1:
+    switch (type) {
+    case ShotType::ReimuB:
         count = 8;
         radiusField = &PlayerBomb::orbScale;
         factor = 32.;
         amount = 20;
         enemy_radius = true;
         break;
-    case 2:
+    case ShotType::ReimuC:
         count = 1;
         radiusField = &PlayerBomb::radius;
         factor = 128.;
         amount = 24;
         enemy_radius = true;
         break;
-    case 10:
+    case ShotType::MarisaA:
         count = 2;
         factor = 64.;
         amount = 48;
         enemy_radius = true;
         break;
-    case 11:
+    case ShotType::MarisaB:
         count = 30;
         factor = 128.;
         amount = 2;
         active_enemy_bomb = true;
         break;
-    case 20:
+    case ShotType::SanaeA:
         count = 30;
         factor = 16.;
         amount = 8;
         active_enemy_bomb = true;
         break;
-    case 21:
+    case ShotType::SanaeB:
         count = 30;
         radiusField = &PlayerBomb::radius;
         amount = 12;
         active_enemy_bomb = true;
         break;
-    case 22:
+    case ShotType::SanaeC:
         count = 1;
         factor = 100.;
         enemy_radius = true;
@@ -127,20 +127,20 @@ inline void hit_player_bombs(const PlayerBombPool& pool, const PlayerState& play
             if (e.active != 1 || !player_bomb_enemy_visible(e)) continue;
             if (active_enemy_bomb && b.active != 1) continue;
             const auto d = distance(m, b.position.x, b.position.y, e.position.x, e.position.y);
-            auto radius =
-                selector == 21 ? m.load(b.*radiusField) : m.mul(m.load(b.*radiusField), m.constant(factor));
+            auto radius = type == ShotType::SanaeB ? m.load(b.*radiusField)
+                                                   : m.mul(m.load(b.*radiusField), m.constant(factor));
             if (enemy_radius) {
                 radius = m.load(m.store(radius));
                 radius = m.add(m.mul(m.integer(enemy_contact_radius(e.kind)), m.constant(.5)), radius);
             }
-            if (m.lessEqual(m.load(d), radius)) actions.damage(i, selector == 22 ? b.strength : amount);
+            if (m.lessEqual(m.load(d), radius)) actions.damage(i, type == ShotType::SanaeC ? b.strength : amount);
         }
         for (std::size_t i = 0; i < projectiles.bullets.size(); ++i) {
             const auto& bullet = projectiles.bullets[i];
             if (bullet.state != 1 || !player_bomb_projectile_visible(bullet)) continue;
             const auto d = distance(m, b.position.x, b.position.y, bullet.position.x, bullet.position.y);
-            const auto radius =
-                selector == 21 ? m.load(b.*radiusField) : m.mul(m.load(b.*radiusField), m.constant(factor));
+            const auto radius = type == ShotType::SanaeB ? m.load(b.*radiusField)
+                                                         : m.mul(m.load(b.*radiusField), m.constant(factor));
             if (m.lessEqual(m.load(d), radius)) projectiles.bullets[i].clear(BulletClear::RespectProtection);
         }
     }

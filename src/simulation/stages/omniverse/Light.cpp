@@ -8,29 +8,29 @@ void Challenges::light() {
         if (stage.frame == 1) {
             if (world.player.continues == 0) actions.output.playMusic(14);
             boss = static_cast<std::uint32_t>(actions.spawnBoss(7));
-            const auto x = extended::byPilot(stage.character, {{192, 999999, 192}});
+            const auto x = extended::byPilot(stage.loadout.character, {{192, 999999, 192}});
             enemy().position.x = arithmetic.store(arithmetic.integer(x));
-            const auto y = extended::byPilot(stage.character, {{0u - 30u, 0u - 999999u, 0u - 30u}});
+            const auto y = extended::byPilot(stage.loadout.character, {{0u - 30u, 0u - 999999u, 0u - 30u}});
             enemy().position.y = arithmetic.store(arithmetic.integer(y));
-            if (stage.character == 1)
+            if (stage.loadout.character == 1)
                 enemy().behavior = EnemyBehavior::Idle;
             else {
                 enemy().behavior = EnemyBehavior::ApproachCenter;
                 enemy().parameters.values[0] = fp::bits(192.0);
-                const auto target = extended::byPilot(stage.character, {{80, 80, 224}});
+                const auto target = extended::byPilot(stage.loadout.character, {{80, 80, 224}});
                 enemy().parameters.values[1] = arithmetic.store(arithmetic.integer(target));
             }
         } else if (stage.frame == 10) {
-            if (stage.character != 1) actions.beginBossEffect();
+            if (stage.loadout.character != 1) actions.beginBossEffect();
         } else if (stage.frame == 60) {
             stage.enter(ChallengePhase::Attack, UINT32_MAX);
         }
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack) return;
-    if (stage.character == 0)
+    if (stage.loadout.character == 0)
         blackStar();
-    else if (stage.character == 1)
+    else if (stage.loadout.character == 1)
         lifeAndDeath();
     else
         moreLight();
@@ -143,7 +143,7 @@ void Challenges::updateStarOpacity() {
             decrease(b, amount);
         }
     }
-    if (world.options_context.weapon == 0) {
+    if (stage.loadout.weapon == 0) {
         if (world.input.down(BattleKey::Shoot)) {
             const bool slow = world.input.down(BattleKey::Focus);
             for (unsigned opt = 0; opt < 3; ++opt) {
@@ -197,7 +197,7 @@ void Challenges::updateStarOpacity() {
                 }
             }
         }
-    } else if (world.options_context.weapon == 1) {
+    } else if (stage.loadout.weapon == 1) {
         if (world.input.down(BattleKey::Shoot)) {
             const auto dx = arithmetic.store(arithmetic.sub(arithmetic.load(world.player.position.x),
                                                             arithmetic.load(enemy().position.x))),

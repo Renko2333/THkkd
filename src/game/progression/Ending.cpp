@@ -33,7 +33,7 @@ void whiteScreen(RenderQueue& q, unsigned opacity) {
 
 void storyFrame(const GameState& world, RenderQueue& q) {
     const auto& state = world.ending;
-    const auto image = world.assets.endings[world.stage.character][state.picture];
+    const auto image = world.assets.endings[world.stage.loadout.character][state.picture];
     const auto font = world.assets.fonts[14];
     q.draw_rota_graph_f(320, 240, 1.0, 0, image, 1, 0);
     for (unsigned i = 0; i < state.captions.size(); ++i) {

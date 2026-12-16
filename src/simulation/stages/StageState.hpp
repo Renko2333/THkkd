@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/stages/AttackPhase.hpp"
 #include <array>
 #include <cstdint>
@@ -8,7 +9,8 @@ enum class StagePart : std::uint32_t { FirstHalf, Midboss, SecondHalf, Boss };
 
 struct StageState {
     std::uint32_t index = 0, part = 0, subphase = 0, frame = 0;
-    std::uint32_t difficulty = 0, character = 0, practice = 0;
+    Loadout loadout;
+    std::uint32_t difficulty = 0, practice = 0;
     std::uint32_t scene = 0, scene_phase = 0, scene_selection = 0;
     std::uint8_t flash = 0;
     std::uint32_t bossHpMultiplier = 0;

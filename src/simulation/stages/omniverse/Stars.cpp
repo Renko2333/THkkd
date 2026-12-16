@@ -11,10 +11,10 @@ void Challenges::stars() {
             boss = static_cast<std::uint32_t>(actions.spawnBoss(6));
             enemy().behavior = EnemyBehavior::ApproachCenter;
             enemy().position.x = fp::bits(192.0);
-            const auto y = extended::byPilot(stage.character, {{0u - 30u, 0u - 30u, 478}});
+            const auto y = extended::byPilot(stage.loadout.character, {{0u - 30u, 0u - 30u, 478}});
             enemy().position.y = arithmetic.store(arithmetic.integer(y));
             enemy().parameters.values[0] = fp::bits(192.0);
-            const auto target = extended::byPilot(stage.character, {{80, 80, 368}});
+            const auto target = extended::byPilot(stage.loadout.character, {{80, 80, 368}});
             enemy().parameters.values[1] = arithmetic.store(arithmetic.integer(target));
         } else if (stage.frame == 10)
             actions.beginBossEffect();
@@ -24,9 +24,9 @@ void Challenges::stars() {
         return;
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack) return;
-    if (stage.character == 0)
+    if (stage.loadout.character == 0)
         whiteStar();
-    else if (stage.character == 1)
+    else if (stage.loadout.character == 1)
         defyingFate();
     else
         saltAndLight();

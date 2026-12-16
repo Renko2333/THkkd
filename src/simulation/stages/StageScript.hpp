@@ -28,7 +28,7 @@ protected:
         return selectRank(stage.difficulty, values);
     }
     std::uint32_t byPilot(std::array<std::uint32_t, 3> values) const {
-        return selectPilot(stage.character, values);
+        return selectPilot(stage.loadout.character, values);
     }
     Number randomReal(double limit) { return world.random.real_number(fp::bits(limit), battlePrecision); }
     std::uint32_t randomInteger(std::uint32_t limit) {

@@ -15,7 +15,7 @@ inline void drawPlayer(const GameState& world, RenderQueue& queue) {
     }
     StageSprites(queue, world.shake)
         .draw(fp::real(player.position.x), fp::real(player.position.y), 1, 0,
-              world.assets.players[world.stage.character][player.sprite]);
+              world.assets.players[world.stage.loadout.character][player.sprite]);
     queue.set_bright(254, 254, 254);
     queue.set_blend(0, 255);
 }
@@ -25,7 +25,7 @@ inline void drawBombName(const GameState& world, RenderQueue& queue) {
     if (!player.bombTicks) return;
     const auto x = pixel(fp::real(player.bombCaption.x)) + 32;
     const auto y = pixel(fp::real(player.bombCaption.y)) + 16;
-    const auto name = pilots[world.stage.character].weapons[world.options_context.weapon].bombName();
+    const auto name = pilots[world.stage.loadout.character].weapons[world.stage.loadout.weapon].bombName();
     const auto font = world.assets.fonts[11];
     queue.draw_string(x + 1, y + 1, name.data(), name.size(), 0, font, 0, 0);
     queue.draw_string(x, y, name.data(), name.size(), 0xf0f0f0, font, 0, 0);

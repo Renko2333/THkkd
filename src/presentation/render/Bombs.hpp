@@ -5,7 +5,7 @@
 
 namespace kaikeidou {
 inline void drawBombGrid(RenderQueue& queue, const PlayerBomb& origin, unsigned ticks) {
-    const auto elapsed = player_bomb_durations[static_cast<unsigned>(Loadout::MarisaC)] - ticks;
+    const auto elapsed = player_bomb_durations[static_cast<unsigned>(ShotType::MarisaC)] - ticks;
     queue.set_blend(2, elapsed < 25 ? elapsed * 10 : ticks < 25 ? ticks * 10 : 255);
     const auto intensity = [ticks](int delta, unsigned phase) {
         const int base = std::max(0, 255 - 64 * std::abs(delta));
@@ -28,27 +28,27 @@ inline void drawBombs(const GameState& world, RenderQueue& queue) {
     if (!ticks) return;
     const auto& bombs = world.bombs.bombs;
     const auto& first = bombs.front();
-    const auto pilot = world.stage.character, weapon = world.options_context.weapon;
+    const auto pilot = world.stage.loadout.character, weapon = world.stage.loadout.weapon;
     const StageSprites sprites(queue, world.shake);
     const auto image = world.assets.bombs[pilot][weapon];
     const auto draw = [&](const PlayerBomb& bomb, double scale, double angle) {
         sprites.draw(fp::real(bomb.position.x), fp::real(bomb.position.y), scale, angle, image);
     };
-    switch (loadout(pilot, weapon)) {
-    case Loadout::ReimuA:
+    switch (world.stage.loadout.type()) {
+    case ShotType::ReimuA:
         queue.set_blend(2, pixel(fp::real(first.intensity)));
         draw(first, fp::real(first.scale), fp::real(first.spin));
         break;
-    case Loadout::ReimuB:
+    case ShotType::ReimuB:
         queue.set_blend(2, 255);
         for (unsigned i = 0; i < 8; ++i)
             draw(bombs[i], fp::real(first.orbScale), 0);
         break;
-    case Loadout::ReimuC:
+    case ShotType::ReimuC:
         queue.set_blend(2, 255);
         draw(first, fp::real(first.radius), fp::real(first.scale));
         break;
-    case Loadout::MarisaA: {
+    case ShotType::MarisaA: {
         const auto angle = static_cast<float>(-static_cast<int>(ticks) * 0.1);
         const auto flash = fp::real(first.phase);
         for (unsigned i = 0; i < 2; ++i) {
@@ -60,13 +60,13 @@ inline void drawBombs(const GameState& world, RenderQueue& queue) {
         }
         break;
     }
-    case Loadout::MarisaB:
+    case ShotType::MarisaB:
         queue.set_blend(2, 255);
         for (const auto& bomb : bombs)
             if (bomb.active == 1) draw(bomb, fp::real(bomb.scale), 0);
         break;
-    case Loadout::MarisaC: drawBombGrid(queue, first, ticks); break;
-    case Loadout::SanaeA:
+    case ShotType::MarisaC: drawBombGrid(queue, first, ticks); break;
+    case ShotType::SanaeA:
         queue.set_blend(2, 255);
         for (const auto& bomb : bombs)
             if (bomb.active == 1) {
@@ -75,12 +75,12 @@ inline void drawBombs(const GameState& world, RenderQueue& queue) {
             }
         queue.set_bright(254, 254, 254);
         break;
-    case Loadout::SanaeB:
+    case ShotType::SanaeB:
         queue.set_blend(2, 255);
         for (const auto& bomb : bombs)
             if (bomb.active == 1) drawRipple(queue, bomb.position, pixel(fp::real(bomb.radius)), 0x30dd60);
         break;
-    case Loadout::SanaeC:
+    case ShotType::SanaeC:
         queue.set_blend(2, 255);
         draw(first, fp::real(first.scale),
              static_cast<float>(static_cast<int>(world.player.animationTicks) * 0.1));

@@ -14,7 +14,7 @@ inline std::uint32_t playerWord(const GameState& w, unsigned offset) {
         {0xc1c9ccc2u, 0xb9a1e2b9u, 0x00000000u, 0x00000000u},
     };
     if (offset >= 72 && offset < 88)
-        return endings[w.stage.character * 3 + w.options_context.weapon][(offset - 72) / 4];
+        return endings[w.stage.loadout.index()][(offset - 72) / 4];
     Record<PlayerState> record;
     record.captureFrom(w.player);
     return record.words[offset / 4];

@@ -19,7 +19,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, Bo
     if (player.state == 1) {
         context.flash = 80;
         random.integer_bits(1, precision, true);
-        const auto threshold = context.character == 1 || context.character == 2 ? 8 : 16;
+        const auto threshold = context.loadout.character == 1 || context.loadout.character == 2 ? 8 : 16;
         if (signedWord(player.stateTicks) > threshold) {
             player.state = 2;
             player.stateTicks = 0;

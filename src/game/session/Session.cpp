@@ -78,8 +78,7 @@ bool GameSession::init(unsigned stage) {
     if (host_.isolated) world_.savedata.options.matchless = s.matchless;
     auto& life = world_.stage;
     life.difficulty = s.difficulty;
-    life.character = s.character;
-    world_.options_context = {s.character, s.weapon};
+    life.loadout = s.loadout;
 
 
 
@@ -142,8 +141,7 @@ bool GameSession::play(const std::string& path, unsigned index) {
     const auto& start = tape_.run;
     const auto& prior = indexed_.run;
     if (start.mode == prior.mode && start.stage == prior.stage && start.challenge == prior.challenge &&
-        start.difficulty == prior.difficulty && start.character == prior.character &&
-        start.weapon == prior.weapon && tape_.lastStage == indexed_.lastStage && tape_.inputs == indexed_.inputs) {
+        start.difficulty == prior.difficulty && start.loadout == prior.loadout && tape_.lastStage == indexed_.lastStage && tape_.inputs == indexed_.inputs) {
         tape_.checkpoints = std::move(indexed_.checkpoints);
         captured_ = unsigned(tape_.checkpoints.size());
         tape_.checkpoints.resize(tape_.lastStage - start.stage + 1);

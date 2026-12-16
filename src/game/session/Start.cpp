@@ -45,8 +45,7 @@ void configurePlayer(GameState& world) {
     constexpr std::array<std::uint32_t, 6> grazeCost{6, 8, 10, 12, 10, 12};
     constexpr std::array<std::uint32_t, 6> hydrogen{160, 128, 96, 64, 96, 64};
     const auto& life = world.stage;
-    const auto pilot = life.character;
-    const auto weapon = world.options_context.weapon;
+    const auto pilot = life.loadout.character;
     auto& player = world.player;
     player = {};
     player.position = {bits(192.0), bits(384.0)};
@@ -67,15 +66,15 @@ void configurePlayer(GameState& world) {
         player.power = 200;
     }
     const auto scale = to_binary64(multiply(integer(player.power), binary64(bits(0.01)), 24));
-    reset_player_options(world.options, player, world.options_context, 0, floor_to_int32(scale));
-    player.shotFallbackY = shotFallbackY[pilot * 3 + weapon];
+    reset_player_options(world.options, player, world.stage.loadout, 0, floor_to_int32(scale));
+    player.shotFallbackY = shotFallbackY[life.loadout.index()];
     auto& options = world.options.options;
-    if (pilot == 2 && weapon == 0) {
+    if (life.loadout.type() == ShotType::SanaeA) {
         auto& angle = options[0].trail.angle;
         angle[0] = 0;
         angle[1] = bits(1.5707963267949);
         angle[2] = 0;
-    } else if (pilot == 2 && weapon == 2) {
+    } else if (life.loadout.type() == ShotType::SanaeC) {
         constexpr std::array<double, 4> radius{32, 48, 64, 80};
         constexpr std::array<double, 4> rate{0.08, 0.05, 0.03, 0.02};
         for (unsigned i = 0; i < 4; ++i)

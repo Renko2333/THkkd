@@ -1,5 +1,5 @@
-// 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerShotEnemyView.hpp"
 #include "simulation/boss/BossState.hpp"
@@ -46,7 +46,7 @@ inline std::uint64_t distance(const PreciseMath& m, std::uint64_t ax, std::uint6
 }
 }
 inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options, EnemyPool& enemies,
-                             const PlayerState& player, const OptionsContext& loadout, bool locked,
+                             const PlayerState& player, const Loadout& loadout, bool locked,
                              const BossAttack& attack, const BattleInput& input, BattleActions& actions,
                              RandomPrecision precision) {
     using namespace player_shot_hit_detail;
@@ -74,7 +74,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 break;
             }
         }
-    const auto selector = loadout.character * 10u + loadout.weapon;
+    const auto type = loadout.type();
     const auto entity_shots = [&](std::size_t count, std::array<std::uint32_t, 4> extents) {
         for (std::size_t index = 0; index < count; ++index) {
             auto& shot = pools.weapon[index];
@@ -92,9 +92,9 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
     const auto option_count = [&]() {
         return signedWord(m.roundedInteger(m.mul(m.integer(player.power), m.constant(.01)), false));
     };
-    switch (selector) {
-    case 0: entity_shots(40, {{4, 4, 32, 32}}); break;
-    case 1:
+    switch (type) {
+    case ShotType::ReimuA: entity_shots(40, {{4, 4, 32, 32}}); break;
+    case ShotType::ReimuB:
         for (std::size_t group = 0; group < 4; ++group) {
             const auto slot = options.options[group].target;
             const PlayerShotEnemyView target(enemies, slot, player);
@@ -107,10 +107,10 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
             }
         }
         break;
-    case 2: entity_shots(40, {{16, 16, 16, 16}}); break;
-    case 10:
-    case 12: entity_shots(40, {{8, 8, 8, 8}}); break;
-    case 11:
+    case ShotType::ReimuC: entity_shots(40, {{16, 16, 16, 16}}); break;
+    case ShotType::MarisaA:
+    case ShotType::MarisaC: entity_shots(40, {{8, 8, 8, 8}}); break;
+    case ShotType::MarisaB:
         if (firing)
             for (std::int64_t index = 0, count = option_count(); index < count; ++index) {
                 const auto& option = options.options[static_cast<std::size_t>(index)];
@@ -128,7 +128,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 }
             }
         break;
-    case 20:
+    case ShotType::SanaeA:
         if (firing && !input.down(BattleKey::Focus) && signedWord(player.power) >= 100) {
             const auto divisor = m.add(m.mul(m.integer(count_visible(enemies)), m.constant(.2)), m.constant(1.));
             auto amount = m.roundedInteger(m.div(m.load(options.options[0].trail.x[0]), divisor), true);
@@ -145,7 +145,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
         }
         entity_shots(80, {{8, 8, 8, 8}});
         break;
-    case 21:
+    case ShotType::SanaeB:
         if (firing)
             for (std::int64_t index = 0, count = option_count(); index < count; ++index) {
                 const auto& option = options.options[static_cast<std::size_t>(index)];
@@ -167,7 +167,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 }
             }
         break;
-    case 22:
+    case ShotType::SanaeC:
         for (std::size_t index = 0; index < 16; ++index) {
             const auto& shot = pools.weapon[index];
             if (shot.active != 1) continue;

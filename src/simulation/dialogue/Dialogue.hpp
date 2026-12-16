@@ -120,7 +120,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     using fp::bits;
     auto& f = state.fields;
     if (!f.line || !animate(state, parameters, precision)) return;
-    const auto character = parameters.character;
+    const auto character = parameters.loadout.character;
     const auto& line = dialogue::line(f.mode, character, f.line, parameters.scene);
     show(state, line);
     if (line.cue == Cue::Bubble) {

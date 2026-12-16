@@ -24,7 +24,7 @@ std::string padded(unsigned n) {
     return (n < 10 ? "0" : "") + std::to_string(n);
 }
 const char* toggle(bool value) { return value ? "ON" : "OFF"; }
-std::string pilot(const RunSpec& s) { return std::string(people[s.character]) + " " + weapons[s.weapon]; }
+std::string pilot(const RunSpec& s) { return std::string(people[s.loadout.character]) + " " + weapons[s.loadout.weapon]; }
 std::string stage_name(unsigned stage) {
     if (stage == 6) return "Extra";
     if (stage == 7) return "Omniverse";
@@ -88,7 +88,7 @@ void MenuController::build() {
     case Page::Weapon:
         title = "Weapon Select";
         for (int i = 0; i < int(std::size(weapons)); ++i) {
-            const auto character = selection().character;
+            const auto character = selection().loadout.character;
             const bool enabled = mode != GameMode::Extra || w.savedata.extraUnlocked(character,i);
             add(A::Weapon, std::string(pilots[character].weapons[i].name), {}, enabled, i);
         }
@@ -96,7 +96,7 @@ void MenuController::build() {
     case Page::Stage:
         title = "Stage Select";
         for (int i = 0; i < 6; ++i) {
-            const bool unlocked = w.savedata.route(campaign.difficulty,campaign.character,campaign.weapon).progress[i] != 0;
+            const bool unlocked = w.savedata.route(campaign.difficulty, campaign.loadout).progress[i] != 0;
             add(A::ChooseStage, unlocked ? stage_name(i) : "------", {}, unlocked, i);
         }
         break;
@@ -309,7 +309,7 @@ void MenuController::render_selection() {
     } else {
         const bool selecting = page == Page::Player;
         const bool weapons = page == Page::Weapon;
-        const unsigned character = selecting ? unsigned(cursor) : run.character;
+        const unsigned character = selecting ? unsigned(cursor) : run.loadout.character;
         const auto& pilot = pilots[character];
         const bool locked = mode == GameMode::Extra && !w.savedata.extraUnlocked(character);
         q.set_blend(2, 255);
@@ -321,7 +321,7 @@ void MenuController::render_selection() {
         text(192, 118, pilot.bonus, locked ? 0x7f7f6f : 0xffffdf, 4);
         ease(weapon_opacity, selecting ? 0. : 1., 4);
         for (int i = 0; i < 3; ++i) {
-            const bool active = weapons ? cursor == i : !selecting && int(run.weapon) == i;
+            const bool active = weapons ? cursor == i : !selecting && int(run.loadout.weapon) == i;
             ease(weapon_x[i], active ? 250. : (accepting || (!selecting && !weapons)) ? 640. : 320., 4);
             ease(weapon_alpha[i], active ? 1. : 0., 4);
             if (!weapons && !weapon_opacity) continue;

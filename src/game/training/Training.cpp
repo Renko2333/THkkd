@@ -12,10 +12,10 @@ namespace {
 constexpr Section sections[]{Section::Opening, Section::FirstHalf, Section::Midboss, Section::SecondHalf,
                              Section::Boss};
 constexpr const char* labels[]{"关卡开头", "道中 Boss", "道中后半", "关底 Boss", "道中前半"};
-constexpr std::uint32_t RunSpec::*settings[]{&RunSpec::difficulty, &RunSpec::character, &RunSpec::weapon,
-                                             &RunSpec::stage,      &RunSpec::challenge, &RunSpec::section,
-                                             &RunSpec::attack,     &RunSpec::lives,     &RunSpec::bombs,
-                                             &RunSpec::power,      &RunSpec::oxygen,    &RunSpec::hydrogen};
+template <class Spec> auto settings(Spec& s) {
+    return std::array{&s.difficulty, &s.loadout.character, &s.loadout.weapon, &s.stage, &s.challenge, &s.section,
+                      &s.attack, &s.lives, &s.bombs, &s.power, &s.oxygen, &s.hydrogen};
+}
 }
 
 const char* section_name(unsigned section) {
@@ -32,7 +32,7 @@ unsigned adjacent_section(const RunSpec& spec, int direction) {
 }
 
 bool valid_training(const RunSpec& s) {
-    if (s.difficulty > 5 || s.character >= 3 || s.weapon >= 3 || s.challenge >= 8 ||
+    if (s.difficulty > 5 || !s.loadout.valid() || s.challenge >= 8 ||
         (s.difficulty < 4 ? s.stage >= 6 : s.stage != s.difficulty + 2) || s.section >= std::size(sections) ||
         (s.stage == 5 && s.section == 2) || (s.stage == 7 && s.section) || s.lives > 8 || s.bombs > 8 ||
         s.power > 400 || s.oxygen >= 64 || s.hydrogen >= 384)
@@ -45,8 +45,8 @@ bool valid_training(const RunSpec& s) {
 bool load_training(const std::string& root, RunSpec& spec) {
     RunSpec s;
     std::ifstream input(std::filesystem::u8path(root) / "training.ini");
-    for (auto field : settings)
-        if (!(input >> s.*field)) return false;
+    for (auto* field : settings(s))
+        if (!(input >> *field)) return false;
     if (!valid_training(s)) return false;
     spec = s;
     return true;
@@ -57,8 +57,8 @@ bool save_training(const std::string& root, const RunSpec& spec) {
     auto temp = path;
     temp += ".writing";
     std::ofstream out(temp, std::ios::trunc);
-    for (auto field : settings)
-        out << spec.*field << '\n';
+    for (auto* field : settings(spec))
+        out << *field << '\n';
     out.close();
     if (!out) return false;
     std::error_code ec;
@@ -74,7 +74,7 @@ const Attack* Attacks::find(unsigned phase) const {
 
 Attacks training_attacks(const RunSpec& spec) {
     using namespace spells;
-    const auto d = spec.difficulty, c = spec.character;
+    const auto d = spec.difficulty, c = spec.loadout.character;
     Attacks list;
     if (spec.section == unsigned(Section::Midboss)) {
         switch (spec.stage) {
@@ -216,7 +216,7 @@ bool GameSession::start_section() {
     player.power = spec.power;
     player.oxygen = spec.oxygen;
     player.hydrogen = spec.hydrogen;
-    reset_player_options(world_.options, player, world_.options_context, 0,
+    reset_player_options(world_.options, player, world_.stage.loadout, 0,
                          item_pickup_detail::power_level(spec.power, 24));
     return snapshot();
 }

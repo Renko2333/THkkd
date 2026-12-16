@@ -26,7 +26,6 @@ struct BattleWorld {
     EffectPool effects;
     EffectShake shake;
     OptionsPool options;
-    OptionsContext options_context;
     PlayerShotPools shots;
     PlayerBombPool bombs;
     BattleInput input;

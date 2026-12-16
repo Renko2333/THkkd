@@ -120,13 +120,13 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
             x = fp::bits(192.0);
             y = fp::bits(100.0);
         } else if (stage.index == 7 && stage.part == 7) {
-            if (stage.character == 1) {
+            if (stage.loadout.character == 1) {
                 const auto& other = enemies.enemies[stage.integers[0]];
                 x = other.position.x;
                 y = other.position.y;
             } else {
                 x = fp::bits(192.0);
-                y = stage.character == 0 ? fp::bits(80.0) : fp::bits(224.0);
+                y = stage.loadout.character == 0 ? fp::bits(80.0) : fp::bits(224.0);
             }
         }
         fixed_three(items, x, y, 0, working);
@@ -237,7 +237,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             effect(1, 0, 0, 0);
             enemy.active = 0;
         }
-    } else if (stage.index == 7 && stage.part == 7 && stage.character == 1) {
+    } else if (stage.index == 7 && stage.part == 7 && stage.loadout.character == 1) {
         for (unsigned iteration = 0; iteration < 10; ++iteration) {
             const auto angle = to_binary64(
                 multiply(random.real_number(fp::bits(6283.0), precision), binary64(fp::bits(0.001)), working));

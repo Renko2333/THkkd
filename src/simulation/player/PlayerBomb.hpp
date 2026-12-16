@@ -1,5 +1,5 @@
-// 完整65e330/65d7b0炸弹更新和65d470初始化，原屏震、速度及屏内筛选依赖同序执行。
 #pragma once
+#include "simulation/player/Loadout.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/boss/BossState.hpp"
@@ -28,22 +28,22 @@ inline bool player_bomb_enemy_visible(const Enemy& enemy) {
     const auto x = fp::real(enemy.position.x), y = fp::real(enemy.position.y);
     return x > 0. && x < 384. && y > 0. && y < 448.;
 }
-inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, const OptionsContext& loadout,
+inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, const Loadout& loadout,
                                    BossAttack& boss, EffectShake& shake, unsigned precision) {
     const PreciseMath m{precision};
     auto& b = pool.bombs[0];
     player.bombs = player.bombs - 1u;
     player.state = 0;
-    player.bombTicks = player_bomb_durations[loadout.character * 3u + loadout.weapon];
+    player.bombTicks = player_bomb_durations[loadout.index()];
     player.bombCaption.x = fp::bits(-384.);
     player.bombCaption.y = fp::bits(128.);
     boss.usedBomb = 1;
-    const auto selector = loadout.character * 10u + loadout.weapon;
+    const auto type = loadout.type();
     const auto at_player = [&]() {
         b.position.x = fp::stored(player.position.x);
         b.position.y = fp::stored(player.position.y);
     };
-    if (selector == 0) {
+    if (type == ShotType::ReimuA) {
         player.invincibility = player.bombTicks + 20u;
         at_player();
         b.scale = fp::bits(0.);
@@ -52,7 +52,7 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
         b.rotation = fp::bits(14.);
         b.intensity = fp::bits(255.);
         b.spin = m.store(m.mul(trig::sine(b.phase), m.load(b.rotation)));
-    } else if (selector == 1) {
+    } else if (type == ShotType::ReimuB) {
         player.invincibility = player.bombTicks + 20u;
         b.center.x = fp::stored(player.position.x);
         b.center.y = fp::stored(player.position.y);
@@ -63,12 +63,12 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
         b.intensity = fp::bits(10.);
         b.spin = fp::bits(.18);
         b.orbScale = fp::bits(1.);
-    } else if (selector == 2) {
+    } else if (type == ShotType::ReimuC) {
         player.invincibility = player.bombTicks + 20u;
         at_player();
         b.scale = fp::bits(0.);
         b.radius = fp::bits(0.);
-    } else if (selector == 10) {
+    } else if (type == ShotType::MarisaA) {
         player.invincibility = player.bombTicks + 20u;
         b.scale = fp::bits(0.);
         pool.bombs[1].scale = fp::bits(2.);
@@ -76,13 +76,14 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
         b.rotation = fp::bits(0.);
         b.intensity = fp::bits(0.);
         b.spin = fp::bits(0.);
-    } else if (selector == 11 || selector == 12 || selector == 20) {
+    } else if (type == ShotType::MarisaB || type == ShotType::MarisaC || type == ShotType::SanaeA) {
         player.invincibility = player.bombTicks + 60u;
-        reset_player_bomb_speed(player, loadout.character, fp::bits(selector == 11 ? .1 : .3), precision);
-        set_effect_screen_shake(shake, 4, player_bomb_durations[selector == 11 ? 4 : selector == 12 ? 5 : 6]);
-    } else if (selector == 21)
+        reset_player_bomb_speed(player, loadout.character, fp::bits(type == ShotType::MarisaB ? .1 : .3),
+                                precision);
+        set_effect_screen_shake(shake, 4, player.bombTicks);
+    } else if (type == ShotType::SanaeB)
         player.invincibility = player.bombTicks + 20u;
-    else if (selector == 22) {
+    else if (type == ShotType::SanaeC) {
         player.invincibility = player.bombTicks + 20u;
         at_player();
         b.scale = fp::bits(0.);
@@ -91,7 +92,7 @@ inline void initialize_player_bomb(PlayerState& player, PlayerBombPool& pool, co
     }
 }
 inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool locked, std::uint8_t& tint,
-                                const OptionsContext& loadout, BossAttack& boss, const BossClock& damage,
+                                const Loadout& loadout, BossAttack& boss, const BossClock& damage,
                                 const EnemyPool& enemies, EffectShake& shake, Random& random, BattleInput& input,
                                 unsigned precision) {
     const PreciseMath m{precision};
@@ -112,7 +113,7 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
         else
             player.bombCaption.y = easeToward(player.bombCaption.y, fp::bits(429.), fp::bits(12.), precision);
     }
-    const auto duration = player_bomb_durations[loadout.character * 3u + loadout.weapon];
+    const auto duration = player_bomb_durations[loadout.index()];
     if (signedWord(player.bombTicks) > signedWord(duration - 32u))
         tint = static_cast<std::uint8_t>((player.bombTicks - (duration - 32u)) * 6u + 63u);
     else if (signedWord(player.bombTicks) < 32)
@@ -124,9 +125,9 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
     const auto mulc = [&](std::uint64_t& field, double value) {
         field = m.store(m.mul(m.load(field), m.constant(value)));
     };
-    const auto selector = loadout.character * 10u + loadout.weapon;
+    const auto type = loadout.type();
     const auto timer = signedWord(player.bombTicks);
-    if (selector == 0) {
+    if (type == ShotType::ReimuA) {
         if (timer <= 40) {
             mulc(b.rotation, .707);
             addc(b.intensity, -6.2);
@@ -136,8 +137,8 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
             addc(b.phase, .043);
         }
         b.spin = m.store(m.mul(trig::sine(b.phase), m.load(b.rotation)));
-    } else if (selector == 1) {
-        if (timer <= signedWord(player_bomb_durations[1] - 10u)) {
+    } else if (type == ShotType::ReimuB) {
+        if (timer <= signedWord(duration - 10u)) {
             addc(b.spin, .0001);
             if (timer < 20) addc(b.orbScale, -.05);
         }
@@ -160,15 +161,15 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
         }
         add(b.scale, m.load(b.spin));
         addc(b.rotation, .05);
-    } else if (selector == 2) {
+    } else if (type == ShotType::ReimuC) {
         addc(b.position.y, -2.);
         addc(b.scale, -.07);
-        if (timer >= signedWord(player_bomb_durations[2] - 20u))
+        if (timer >= signedWord(duration - 20u))
             addc(b.radius, .05);
         else if (timer < 20)
             addc(b.radius, -.05);
-    } else if (selector == 10) {
-        if (timer >= signedWord(player_bomb_durations[3] - 19u))
+    } else if (type == ShotType::MarisaA) {
+        if (timer >= signedWord(duration - 19u))
             addc(b.phase, 12.75);
         else if (timer < 20)
             addc(b.phase, -12.75);
@@ -181,7 +182,7 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
         addc(b.rotation, -.1);
         addc(b.scale, .00714);
         add(pool.bombs[1].scale, m.constant(-.00714));
-    } else if (selector == 11) {
+    } else if (type == ShotType::MarisaB) {
         for (auto& v : pool.bombs)
             if (v.active == 1) {
                 add(v.position.y, m.constant(-32.));
@@ -199,11 +200,11 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                     v.radius = fp::bits(.4);
                     return;
                 }
-    } else if (selector == 12) {
+    } else if (type == ShotType::MarisaC) {
         b.column() =
             floor_to_int32(m.store(m.div(m.add(m.load(player.position.x), m.constant(32.)), m.constant(64.))));
         b.row = floor_to_int32(m.store(m.div(m.load(player.position.y), m.constant(64.))));
-    } else if (selector == 20) {
+    } else if (type == ShotType::SanaeA) {
         for (auto& v : pool.bombs)
             if (v.active == 1) {
                 add(v.position.x, m.load(v.radius));
@@ -227,7 +228,7 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                         m.store(m.sub(m.constant(255.), m.mul(m.load(offset & fp::magnitudeMask), m.constant(3.))));
                     return;
                 }
-    } else if (selector == 21) {
+    } else if (type == ShotType::SanaeB) {
         for (auto& v : pool.bombs)
             if (v.active == 1) {
                 add(v.position.y, m.load(v.scale));
@@ -242,23 +243,21 @@ inline void update_player_bombs(PlayerState& player, PlayerBombPool& pool, bool 
                                       m.constant(-8.)));
                     v.position.y = fp::bits(538.);
                     v.scale = m.store(
-                        m.sub(m.mul(m.integer(player.bombTicks - player_bomb_durations[7]), m.constant(.07)),
-                              m.constant(17.)));
+                        m.sub(m.mul(m.integer(player.bombTicks - duration), m.constant(.07)), m.constant(17.)));
                     v.radius = fp::bits(90.);
                     return;
                 }
-    } else if (selector == 22) {
-        if (timer >= signedWord(player_bomb_durations[8] - 99u)) {
+    } else if (type == ShotType::SanaeC) {
+        if (timer >= signedWord(duration - 99u)) {
             add(b.scale, m.load(b.radius));
             addc(b.radius, .00015);
-        } else if (timer >= signedWord(player_bomb_durations[8] - 119u)) {
+        } else if (timer >= signedWord(duration - 119u)) {
             mulc(b.scale, 1.147);
-            if (player.bombTicks == player_bomb_durations[8] - 100u)
-                set_effect_screen_shake(shake, 4, player.bombTicks);
+            if (player.bombTicks == duration - 100u) set_effect_screen_shake(shake, 4, player.bombTicks);
         } else if (timer < 21) {
             mulc(b.scale, .85);
             if (player.bombTicks == 20) b.strength = 16;
-        } else if (player.bombTicks == player_bomb_durations[8] - 120u)
+        } else if (player.bombTicks == duration - 120u)
             b.strength = 20;
     }
 }

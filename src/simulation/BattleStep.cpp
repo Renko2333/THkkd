@@ -75,7 +75,7 @@ void BattleActions::awardStageClear() {
 }
 
 void BattleActions::dropItems() {
-    drop_death_items(world.items, world.player, world.stage.character, battlePrecision);
+    drop_death_items(world.items, world.player, world.stage.loadout.character, battlePrecision);
 }
 
 void BattleActions::effect(U kind, U ink, std::uint64_t x, std::uint64_t y) {
@@ -83,11 +83,11 @@ void BattleActions::effect(U kind, U ink, std::uint64_t x, std::uint64_t y) {
 }
 
 void BattleActions::resetOptions(U first, U last) {
-    reset_player_options(world.options, world.player, world.options_context, first, last);
+    reset_player_options(world.options, world.player, world.stage.loadout, first, last);
 }
 
 void BattleActions::resetSpeed(std::uint64_t scale) {
-    reset_player_bomb_speed(world.player, world.stage.character, scale, battleBits);
+    reset_player_bomb_speed(world.player, world.stage.loadout.character, scale, battleBits);
 }
 
 inline void updateStage(BattleWorld& world, BattleActions& actions) {
@@ -107,7 +107,7 @@ inline void updatePlayer(BattleWorld& world, BattleActions& actions) {
     auto& player = world.player;
     auto& stage = world.stage;
     auto& input = world.input;
-    const auto& loadout = world.options_context;
+    const auto& loadout = world.stage.loadout;
     update_player_lifecycle(player, stage, world.boss.attack, world.projectiles.bubbles[0].targetRadius,
                             world.random, battlePrecision, actions);
     actions.output.movePlayer();
@@ -122,13 +122,13 @@ inline void updatePlayer(BattleWorld& world, BattleActions& actions) {
 
 inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchless) {
     auto& player = world.player;
-    const auto& loadout = world.options_context;
+    const auto& loadout = world.stage.loadout;
     hit_player_bombs(world.bombs, player, loadout, world.enemies, world.projectiles, actions, battleBits);
     hit_player_shots(world.shots, world.options, world.enemies, player, loadout, world.dialogue.fields.line != 0,
                      world.boss.attack, world.input, actions, battlePrecision);
     update_player_collision(player, world.enemies, world.projectiles, world.stage, world.boss.attack.casting(),
                             matchless, battleBits);
-    update_item_pickup(world.items, player, world.options, world.stage, loadout.weapon,
+    update_item_pickup(world.items, player, world.options, world.stage,
                        world.projectiles.bubbles[0].targetRadius, world.projectiles.sounds, battlePrecision);
     update_effect_frame(world.effects, world.shake, world.random, battlePrecision);
     update_boss_timer(world.boss.attack, world.boss.clock, world.boss.animation, actions, battleBits);

@@ -37,10 +37,10 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
     };
     const auto character_image = [&](bool extra) {
         double scale;
-        if (stage.character == 0) {
+        if (stage.loadout.character == 0) {
             scene.bindLayer(3, Scenery::Reimu);
             scale = extra ? .15 : .3;
-        } else if (stage.character == 1) {
+        } else if (stage.loadout.character == 1) {
             scene.bindLayer(3, Scenery::Marisa);
             scale = extra ? .3 : .7;
         } else {
@@ -180,11 +180,11 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
             scene.bindLayer(0, Scenery::Vortex);
             scene.bindLayer(1, Scenery::Bubble);
             scene.bindLayer(2, Scenery::Foam);
-            if (stage.character == 0) {
+            if (stage.loadout.character == 0) {
                 set(10, .4);
                 set(11, .1);
                 set(12, .1);
-            } else if (stage.character == 1) {
+            } else if (stage.loadout.character == 1) {
                 set(10, .1);
                 set(11, .1);
                 set(12, .4);

@@ -45,8 +45,8 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
     auto& s = info.run;
     s.mode = static_cast<GameMode>(read_u32(src + 12));
     s.difficulty = read_u32(src + 16);
-    s.character = read_u32(src + 20);
-    s.weapon = read_u32(src + 24);
+    s.loadout.character = read_u32(src + 20);
+    s.loadout.weapon = read_u32(src + 24);
     s.stage = read_u32(src + 28);
     s.challenge = read_u32(src + 32);
     s.section = read_u32(src + 36);
@@ -59,7 +59,7 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
     s.matchless = read_u32(src + 64) != 0;
     info.count = read_u32(src + 68);
     const Word motions = read_u32(src + 72), stages = read_u32(src + 76);
-    if (s.mode > GameMode::Training || s.difficulty > 5 || s.character >= 3 || s.weapon >= 3 || s.stage > 7 ||
+    if (s.mode > GameMode::Training || s.difficulty > 5 || !s.loadout.valid() || s.stage > 7 ||
         s.challenge > 7 || s.lives > 8 || s.bombs > 8 || s.power > 400 || s.oxygen >= 64 || s.hydrogen >= 384 ||
         !info.count || info.count > maxReplaySteps || motions > info.count || !stages || stages > 6 ||
         (stages > 1 && s.mode != GameMode::Story) ||
@@ -81,12 +81,12 @@ ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
     auto& s = info.run;
     s.difficulty = read_u32(tail);
     const Word mode = read_u32(tail + 4);
-    s.weapon = read_u32(tail + 8);
+    s.loadout.weapon = read_u32(tail + 8);
     info.lastStage = read_u32(tail + 12);
     info.count = read_u32(tail + 20);
-    s.character = read_u32(tail + 24);
+    s.loadout.character = read_u32(tail + 24);
     if (!info.count || info.count > maxReplaySteps || info.count + 62 != len || s.difficulty > 5 || mode > 2 ||
-        s.weapon > 2 || info.lastStage > 7 || s.character > 2 ||
+        !s.loadout.valid() || info.lastStage > 7 ||
         replay_checksum(read_u32(tail + 54), read_u32(tail + 28), read_u32(tail + 32)) != read_u32(tail + 58))
         return info;
     s.mode = info.lastStage == 7   ? GameMode::Omniverse
@@ -170,7 +170,7 @@ const char* write_error(int code) {
 bool encode(const ReplayData& data, Bytes& out) {
     const auto& s = data.run;
     out.insert(out.end(), signature, signature + 8);
-    for (Word v : {version, Word(s.mode), s.difficulty, s.character, s.weapon, s.stage, s.challenge, s.section,
+    for (Word v : {version, Word(s.mode), s.difficulty, s.loadout.character, s.loadout.weapon, s.stage, s.challenge, s.section,
                    s.attack, s.lives, s.bombs, s.power, s.oxygen, s.hydrogen, Word(s.matchless),
                    Word(data.inputs.size()), Word(data.motion.size()), Word(data.checkpoints.size())})
         append_u32(out, v);
@@ -237,7 +237,7 @@ bool same_recording(const std::string& path, const ReplayInfo& info, const Repla
     const auto& a = info.run;
     const auto& b = incoming.run;
     if (info.count != incoming.count || info.name != incoming.name || a.mode != b.mode ||
-        a.difficulty != b.difficulty || a.character != b.character || a.weapon != b.weapon || a.stage != b.stage ||
+        a.difficulty != b.difficulty || a.loadout != b.loadout || a.stage != b.stage ||
         (a.stage == 7 && a.challenge != b.challenge) || a.matchless != b.matchless || a.section != b.section ||
         a.attack != b.attack)
         return false;

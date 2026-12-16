@@ -17,7 +17,7 @@ public:
     std::string file;
     int frame();
     void completed(std::string message, std::string replay);
-    void returned(bool save);
+    void returned();
     void reset_input();
     void map_input(std::array<std::uint8_t,256>& keys, unsigned& buttons) {
         if (waiting) read_binding(keys,buttons);

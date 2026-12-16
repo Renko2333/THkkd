@@ -158,7 +158,7 @@ void generate(Route& route) {
             return stage.part == spec.section && stage.subphase == spec.attack;
         };
         while (!arrived()) {
-            if (stage.index != start.stage || !stage.running() || world.menu.outer_scene != 100 ||
+            if (stage.index != start.stage || !stage.running() || world.screen != Screen::Battle ||
                 route.steps >= 150000)
                 throw std::runtime_error("Unreachable section " + std::to_string(spec.section) + "/" +
                                          std::to_string(spec.attack) + " at " + std::to_string(stage.part) + "/" +
@@ -264,7 +264,7 @@ void check(Route& route, const Bytes& bytes) {
         const bool first = spec.section == unsigned(Section::FirstHalf);
         const auto part = spec.stage == 7 ? spec.challenge : first ? 0 : spec.section;
         require(stage.index == spec.stage && stage.part == part && stage.subphase == spec.attack, "wrong entry");
-        require(!world.replay.cursor && stage.running() && world.menu.outer_scene == 100 && !p.state &&
+        require(!world.replay.cursor && stage.running() && world.screen == Screen::Battle && !p.state &&
                     p.lives == spec.lives && p.bombs == spec.bombs && p.power == spec.power &&
                     p.oxygen == spec.oxygen && p.hydrogen == spec.hydrogen,
                 "wrong initial resources");
@@ -312,7 +312,7 @@ void check(Route& route, const Bytes& bytes) {
             }
             keys[203] = spec.stage == 7 && frame < 24;
             const bool ok = session.step();
-            if (!ok || world.menu.outer_scene != 100 || !stage.running())
+            if (!ok || world.screen != Screen::Battle || !stage.running())
                 require(false, "cannot play at step " + std::to_string(world.replay.cursor) + " scene " +
                                    std::to_string(unsigned(stage.status)) + " challenge " +
                                    std::to_string(spec.challenge));

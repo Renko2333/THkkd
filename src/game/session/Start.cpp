@@ -1,7 +1,7 @@
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/player/PlayerBomb.hpp"
 #include "simulation/boss/SpellCard.hpp"
-#include "game/session/Runtime.hpp"
+#include "game/session/Session.hpp"
 #include "simulation/math/FloorToInt32.hpp"
 #include "simulation/player/PlayerOptions.hpp"
 

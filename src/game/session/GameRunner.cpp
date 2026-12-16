@@ -56,19 +56,19 @@ int GameRunner::step() {
     }
     auto& run = *impl_->session;
     auto& w = run.world();
-    if (!w.menu.outer_scene) {
+    if (w.screen == Screen::Startup) {
         run.host().load_assets();
-        run.open_title(false);
+        run.host().returnToTitle();
         impl_->menu->reset_input();
     }
-    if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16 || impl_->menu->busy()) return impl_->menu->frame();
+    if (w.screen == Screen::Title || impl_->menu->busy()) return impl_->menu->frame();
     if (!run.step()) {
         error_ = run.error();
         return -1;
     }
-    if (w.menu.outer_scene == 10 || w.menu.outer_scene == 16) {
+    if (w.screen == Screen::Title) {
         interrupt_transport();
-        impl_->menu->returned(w.menu.outer_scene == 16);
+        impl_->menu->returned();
         reset_input();
     }
     return 0;
@@ -86,8 +86,7 @@ int GameRunner::advance(unsigned micros) {
     int result = 0;
     do {
         result = step();
-        if (result || !run.world().stage.running() || run.complete() ||
-            impl_->session->world().menu.outer_scene != 100) {
+        if (result || !run.world().stage.running() || run.complete() || run.world().screen != Screen::Battle) {
             interrupt_transport();
             break;
         }
@@ -98,7 +97,7 @@ int GameRunner::advance(unsigned micros) {
 
 bool GameRunner::can_import() const {
     return impl_->menu && !advancing() && !impl_->session->active() &&
-           (impl_->session->world().menu.outer_scene == 10 || !impl_->session->world().menu.outer_scene);
+           (impl_->session->world().screen == Screen::Title || impl_->session->world().screen == Screen::Startup);
 }
 
 bool GameRunner::advancing() const {
@@ -138,7 +137,7 @@ HostAction GameRunner::take_action(std::string& path) {
 
 void GameRunner::complete_action(std::string message, std::string replay) {
     if (!impl_->menu) return;
-    if (!impl_->session->world().menu.outer_scene && step() != 0) return;
+    if (impl_->session->world().screen == Screen::Startup && step() != 0) return;
     impl_->menu->completed(std::move(message), std::move(replay));
 }
 
@@ -149,11 +148,11 @@ void GameRunner::restart_stage() {
 unsigned GameRunner::input_scene() const noexcept {
     if (!impl_->session || advancing()) return 0;
     const auto& w = impl_->session->world();
-    if (w.menu.outer_scene != 100) return 0;
-    const unsigned live = w.stage.running()            ? (w.dialogue.fields.line ? Dialogue : Gameplay)
+    if (w.screen != Screen::Battle) return 0;
+    const unsigned live = w.stage.running()             ? (w.dialogue.fields.line ? Dialogue : Gameplay)
                           : impl_->session->can_retry() ? Paused
                                                         : 0u;
-    return live | (w.replay.mode ? Replay : 0u);
+    return live | (w.replay.playing() ? Replay : 0u);
 }
 
 void GameRunner::map_input(unsigned& buttons) {
@@ -211,7 +210,7 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
         error_ = "录像路径无效";
         return -1;
     }
-    if (!impl_->session->world().menu.outer_scene && step() != 0) return -1;
+    if (impl_->session->world().screen == Screen::Startup && step() != 0) return -1;
     reset_input();
     if (!impl_->session->play((std::filesystem::u8path(save_root_) / std::filesystem::u8path(path)).u8string(),
                               stageIndex)) {
@@ -226,8 +225,8 @@ bool GameRunner::is_running() const noexcept {
     return impl_->session != nullptr;
 }
 
-const GameState& GameRunner::world() const noexcept {
-    return impl_->session->world();
+const GameSession& GameRunner::session() const noexcept {
+    return *impl_->session;
 }
 
 void GameRunner::set_high_refresh(bool enabled) {

@@ -44,7 +44,7 @@ void MenuController::save_slot() {
     status=session.write(from_root(slotPath(slot)),nick);
     if (status.empty()) {
         session.leave();
-        home(w.menu.main_selected);
+        home(w.menu.selection);
     }
 }
 
@@ -54,7 +54,7 @@ void MenuController::begin_training() {
     if (!session.record(practice)) {
         status=session.error();
         session.leave();
-        session.open_title(false);
+        host.returnToTitle();
     }
 }
 
@@ -85,7 +85,7 @@ void MenuController::wait_for_stage() {
 
 void MenuController::finish_job(std::string message) {
     session.leave();
-    session.open_title(false);
+    host.returnToTitle();
     if (!trail.empty()) {
         const auto dest=trail.back();trail.pop_back();
         set_page(dest.page,dest.cursor);

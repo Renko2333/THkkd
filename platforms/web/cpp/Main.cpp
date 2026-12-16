@@ -191,7 +191,7 @@ EMSCRIPTEN_KEEPALIVE int thkkd_can_import() { return runner.can_import(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_fast() { return runner.fast_forward(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_play_stage(unsigned index) { return runner.open_replay(replay_path, index); }
 #ifdef THKKD_VERIFY
-EMSCRIPTEN_KEEPALIVE unsigned thkkd_word(unsigned address) { return verification::word(runner.world(),address); }
+EMSCRIPTEN_KEEPALIVE unsigned thkkd_word(unsigned address) { return verification::word(runner.session(),address); }
 #endif
 EMSCRIPTEN_KEEPALIVE char* thkkd_replay_path() { return replay_path; }
 EMSCRIPTEN_KEEPALIVE int thkkd_replay_open() { return runner.open_replay(replay_path); }

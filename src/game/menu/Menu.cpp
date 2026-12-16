@@ -60,15 +60,15 @@ void MenuController::push(Page next, int selection) {
 void MenuController::home(int item) {
     trail.clear();
     set_page(Page::Title,item);
-    w.menu.main_selected = item;
+    w.menu.selection = item;
     w.pause = {};
     w.stage.practice = 0;
-    w.menu.outer_scene = 10;
+    w.screen = Screen::Title;
 }
 
-void MenuController::returned(bool save) {
-    if (save && session.can_save() && w.replay.cursor) {
-        home(w.menu.main_selected);
+void MenuController::returned() {
+    if (session.can_save()) {
+        home(w.menu.selection);
         scan();
         push(Page::SavePrompt,1);
         return;
@@ -79,7 +79,7 @@ void MenuController::returned(bool save) {
         back();
         return;
     }
-    home(playback ? replay_index : int(w.menu.main_selected));
+    home(playback ? replay_index : int(w.menu.selection));
 }
 
 void MenuController::reset_input() {
@@ -137,13 +137,13 @@ void MenuController::back(bool commit) {
     if (page == Page::Busy) { finish_job("已取消"); return; }
     if (page == Page::Music && w.music.current_track)
         host.music.menu(0);
-    if (page == Page::SavePrompt) { session.leave(); home(w.menu.main_selected); return; }
+    if (page == Page::SavePrompt) { session.leave(); home(w.menu.selection); return; }
     if (!commit) {
         if (page == Page::Bindings) (gamepad ? options.pad : options.keyboard) = priorBindings;
         if (page == Page::Picture || page == Page::Audio || page == Page::Controls ||
             page == Page::Touch || page == Page::Practice) change_settings(false);
     }
-    if (trail.empty()) { home(w.menu.main_selected); return; }
+    if (trail.empty()) { home(w.menu.selection); return; }
     const auto saved = trail.back();
     trail.pop_back();
     set_page(saved.page,saved.cursor);
@@ -157,7 +157,7 @@ void MenuController::navigate(int delta) {
         if (rows[cursor].enabled) break;
     }
     last_move = delta;
-    if (page == Page::Title) w.menu.main_selected = cursor;
+    if (page == Page::Title) w.menu.selection = cursor;
     if (page == Page::Music) scroll = std::clamp(scroll, cursor - 9, cursor);
 }
 
@@ -487,7 +487,7 @@ int MenuController::frame() {
         transition = Transition::None;
         if (ending == Transition::Confirm) result = activate();
         else back();
-        if (result || w.menu.outer_scene != 10) return result;
+        if (result || w.screen != Screen::Title) return result;
         if (dirty) build();
         held = !release && !(down & 48);
     }
@@ -506,7 +506,7 @@ int MenuController::frame() {
         if (page==Page::Title) {
             if (rows[cursor].action == Action::Quit) return 1;
             const auto quit = std::find_if(rows.begin(), rows.end(), [](const Row& r) { return r.action == Action::Quit; });
-            w.menu.main_selected = cursor = int(quit - rows.begin());
+            w.menu.selection = cursor = int(quit - rows.begin());
         } else if (!close_page(Transition::Back)) back();
         sound=SoundCue::Cancel;
     } else if (down & 16) {
@@ -531,7 +531,7 @@ int MenuController::frame() {
         if (dir) ++repeat;
     }
     if (sound && !session.speeding()) host.playEffect(*sound);
-    if (w.menu.outer_scene==10 || busy()) {
+    if (w.screen == Screen::Title || busy()) {
         if (dirty) build();
         draw();
     }

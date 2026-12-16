@@ -3,14 +3,14 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/session/GameHost.hpp"
-#include "game/menu/TitleState.hpp"
+#include "game/menu/MenuState.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 
 namespace kaikeidou {
 inline float titleCoordinate(std::uint64_t bits) {
     return static_cast<float>(fp::real(bits));
 }
-inline void drawTitleLetters(MenuTitleReturnContext& title, const GameAssets& assets, RenderQueue& q) {
+inline void drawTitleLetters(TitleAnimation& title, const GameAssets& assets, RenderQueue& q) {
     const PreciseMath m{24};
     q.set_blend(2, 255);
     for (unsigned i = 0; i < 5; ++i) {
@@ -33,7 +33,7 @@ inline void drawTitleLetters(MenuTitleReturnContext& title, const GameAssets& as
     }
     q.set_blend(0, 255);
 }
-inline void drawBubbles(MenuTitleReturnContext& title, const GameAssets& assets, GameHost& host,
+inline void drawBubbles(TitleAnimation& title, const GameAssets& assets, GameHost& host,
                         RenderQueue& q) {
     const PreciseMath m{24};
     q.set_blend(2, 160);
@@ -62,7 +62,7 @@ inline void drawBubbles(MenuTitleReturnContext& title, const GameAssets& assets,
     }
     q.set_blend(0, 255);
 }
-inline void drawTitleBackground(const MenuTitleReturnContext& title, const GameAssets& assets,
+inline void drawTitleBackground(const TitleAnimation& title, const GameAssets& assets,
                                 RenderQueue& q) {
     q.draw_graph(0, 0, assets.backdrop(Scenery::Title), 0);
     q.set_blend(2, 96);

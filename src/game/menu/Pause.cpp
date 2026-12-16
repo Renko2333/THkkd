@@ -1,6 +1,6 @@
 #include "simulation/effects/Sound.hpp"
 #include "game/input/Bindings.hpp"
-#include "game/session/Runtime.hpp"
+#include "game/session/Session.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -57,8 +57,7 @@ void GameSession::request_retry() {
 
 void GameSession::enter_pause(bool finished) {
     world_.stage.status = BattleStatus::Paused;
-    world_.pause = {PausePhase::Choose, unsigned(playing())};
-    world_.replay.ended = finished;
+    world_.pause = {PausePhase::Choose, unsigned(playing()), 0, finished};
     host_.pauseBackground();
     host_.music.pause();
     host_.present_gameplay();
@@ -86,7 +85,7 @@ void GameSession::draw_pause() {
     };
     text(50, 260, page.heading, 0xffffff);
     for (unsigned i = 0; i < page.count; ++i) {
-        if (world_.replay.ended && page.choices[i] == Choice::Resume) continue;
+        if (world_.pause.endOfReplay && page.choices[i] == Choice::Resume) continue;
         const auto value =
             training() && page.choices[i] == Choice::Retry ? "重新开始" : label(page.choices[i], life.status);
         text(100, 300 + int(i * 40), value, i == world_.pause.cursor ? 0xffff8c : 0x828282);
@@ -114,7 +113,6 @@ bool GameSession::retry() {
 bool GameSession::continue_game() {
     const auto stage = world_.stage.index;
     start_stage();
-    world_.scene.title.save_disabled = 1;
     auto& player = world_.player;
     player.continues = player.continues + 1;
     player.power = stage ? 400 : 200;
@@ -150,7 +148,7 @@ bool GameSession::update_pause() {
         }
         return true;
     }
-    const auto pressed = [&](unsigned action) { return w.scene.logical_input[logicalBindings[action]] == 1; };
+    const auto pressed = [&](unsigned action) { return w.controls.buttons[logicalBindings[action]] == 1; };
     bool commit = false;
     if (restart_requested_) {
         restart_requested_ = false;
@@ -161,7 +159,7 @@ bool GameSession::update_pause() {
     } else if (phase == PausePhase::Confirm) {
         commit = ++timer == 20;
     } else {
-        const unsigned first = world_.replay.ended ? 1u : 0u;
+        const unsigned first = world_.pause.endOfReplay ? 1u : 0u;
         if (pressed(2)) {
             cursor = cursor == first ? page.count - 1 : cursor - 1;
             w.projectiles.sounds.raise(SoundCue::Select);
@@ -189,7 +187,7 @@ bool GameSession::update_pause() {
     if (commit) {
         if (page.choices[cursor] == Choice::Title) {
             count_attempt();
-            open_title(true);
+            host_.returnToTitle();
             return true;
         }
         if (!retry()) return false;

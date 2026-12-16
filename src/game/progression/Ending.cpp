@@ -2,7 +2,7 @@
 #include "game/input/Bindings.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/progression/Endings.hpp"
-#include "game/session/Runtime.hpp"
+#include "game/session/Session.hpp"
 #include "simulation/player/OptionsMotion.hpp"
 #include <cstring>
 
@@ -50,7 +50,7 @@ void GameSession::run_ending() {
     auto& state = world_.ending;
     const auto& bindings = logicalBindings;
     auto& q = host_.render_queue;
-    if (world_.menu.outer_scene == 101) {
+    if (world_.screen == Screen::Ending) {
         if (host_.input_count(bindings[4]) == 1) {
             state.frame = 0;
             ++state.page;
@@ -61,7 +61,7 @@ void GameSession::run_ending() {
             if (!host_.skip_pixels) whiteScreen(q, state.fade);
             state.fade += 2;
             if (state.fade >= 255) {
-                world_.menu.outer_scene = 102;
+                world_.screen = Screen::Credits;
                 state.frame = 0;
                 host_.music.menu(16);
             }
@@ -83,7 +83,7 @@ void GameSession::run_ending() {
         if (host_.input_count(bindings[8]) >= 1) state.frame += 9;
         if (state.frame++ >= 5000) {
             host_.stopMusic();
-            open_title(true);
+            host_.returnToTitle();
         }
     }
 }

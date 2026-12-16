@@ -1,7 +1,7 @@
 #pragma once
 #include "Records.hpp"
 
-#include "game/session/GameState.hpp"
+#include "game/session/Session.hpp"
 #include <cstdint>
 
 namespace kaikeidou::verification {
@@ -19,11 +19,12 @@ inline std::uint32_t playerWord(const GameState& w, unsigned offset) {
     return record.words[offset / 4];
 }
 
-inline std::uint32_t word(const GameState& w, std::uint32_t address) {
+inline std::uint32_t word(const GameSession& run, std::uint32_t address) {
+    const auto& w = run.world();
     switch (address) {
     case 0xb43110: return w.replay.cursor;
-    case 0xb4310c: return w.replay.mode;
-    case 0xb43a08: return w.replay.count;
+    case 0xb4310c: return run.playing();
+    case 0xb43a08: return run.playing() ? run.data().count : 0;
     case 0xb43108: return w.input.recorded;
     case 0xa74c08: return w.random.cursor();
     case 0xb3e2ec: return w.stage.index;
@@ -33,8 +34,11 @@ inline std::uint32_t word(const GameState& w, std::uint32_t address) {
     case 0xa78e2c: return unsigned(w.stage.status);
     case 0xa73060: return w.dialogue.fields.line;
     case 0xa78e28: return w.music.current_track;
-    case 0xa8ce58: return w.menu.outer_scene;
-    case 0xa87f20: return w.menu.main_selected;
+    case 0xa8ce58: {
+        constexpr unsigned values[]{0, 10, 100, 101, 102};
+        return values[unsigned(w.screen)];
+    }
+    case 0xa87f20: return w.menu.selection;
     case 0xa87f48: {
         if (w.stage.running() || w.pause.phase == PausePhase::Fade) return 0;
         const unsigned initial = w.stage.paused() ? 0 : 1;

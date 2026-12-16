@@ -2,7 +2,7 @@
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "game/menu/TitleState.hpp"
+#include "game/menu/MenuState.hpp"
 
 namespace kaikeidou {
 namespace menu_title_return_detail {
@@ -10,20 +10,9 @@ inline std::uint64_t integer_bits(std::uint32_t value) {
     return binary_float::to_binary64(binary_float::integer(value));
 }
 }
-template <class Platform>
-inline void return_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title, Platform& api,
-                              bool offerSave = false) {
-    menu.phase = 0;
-    menu.timer = 0;
-    const bool offer = offerSave && !title.replay_mode && !title.save_disabled;
-    menu.outer_scene = offer ? 16 : 10;
-    if (!offer) title.replay_mode = 0;
-    api.enterTitle();
-}
-template <class Platform>
-inline void initialize_menu_title(MenuTitleReturnContext& title, unsigned precision, Platform& api) {
+template <class Platform> inline void initializeTitle(TitleAnimation& title, Platform& api) {
     using namespace menu_title_return_detail;
-    const PreciseMath m{precision};
+    const PreciseMath m{24};
     auto value = api.platform_random(400);
     title.strips[0].x = integer_bits(value - 100u);
     value = api.platform_random(400);
@@ -56,27 +45,24 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, unsigned precis
     for (unsigned i = 0; i < 50; ++i) {
         auto& r = title.particles[i];
         value = api.platform_random(20);
-        r.scale =
-            m.store(m.add(m.mul(m.integer(value), m.load(fp::bits(0.025))), m.load(fp::bits(0.3))));
+        r.scale = m.store(m.add(m.mul(m.integer(value), m.load(fp::bits(0.025))), m.load(fp::bits(0.3))));
         value = api.platform_random(740);
         r.position.x = integer_bits(value - 50u);
         value = api.platform_random(580);
         r.position.y = integer_bits(value - 50u);
         value = api.platform_random(20);
-        r.velocity.x =
-            m.store(m.sub(m.mul(m.integer(value), m.load(fp::bits(0.05))), m.load(fp::bits(0.5))));
+        r.velocity.x = m.store(m.sub(m.mul(m.integer(value), m.load(fp::bits(0.05))), m.load(fp::bits(0.5))));
         auto negative = m.load(r.scale);
         negative.negative = !negative.negative;
-        r.velocity.y = m.store(m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(fp::bits(6.0))),
-                                     m.load(fp::bits(0.2))));
+        r.velocity.y =
+            m.store(m.sub(m.mul(m.mul(negative, m.load(r.scale)), m.load(fp::bits(6.0))), m.load(fp::bits(0.2))));
     }
     for (std::uint32_t i = 0; i < 5; ++i) {
         auto& r = title.objects[i];
         r.position.x = integer_bits(i * 100u + 120u);
         r.position.y = fp::bits(-70.0);
         value = api.platform_random(30);
-        r.speed =
-            m.store(m.add(m.mul(m.integer(value), m.load(fp::bits(0.1))), m.load(fp::bits(20.0))));
+        r.speed = m.store(m.add(m.mul(m.integer(value), m.load(fp::bits(0.1))), m.load(fp::bits(20.0))));
         r.acceleration = fp::bits(-0.8);
         value = api.platform_random(314);
         r.angle = integer_bits(static_cast<std::uint32_t>(signedWord(value) / 100));
@@ -87,10 +73,5 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, unsigned precis
     }
     api.playMenuMusic(0);
 }
-template <class Platform>
-inline void return_and_initialize_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
-                                             unsigned precision, Platform& api, bool offerSave = false) {
-    return_menu_title(menu, title, api, offerSave);
-    initialize_menu_title(title, precision, api);
-}
+
 }

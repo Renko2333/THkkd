@@ -9,7 +9,7 @@
 
 namespace kaikeidou {
 
-struct GameState;
+class GameSession;
 
 class GameRunner {
 public:
@@ -37,7 +37,7 @@ public:
     int open_replay(const std::string& rel_replay_path, unsigned stageIndex = 0);
 
     bool is_running() const noexcept;
-    const GameState& world() const noexcept;
+    const GameSession& session() const noexcept;
     void set_high_refresh(bool enabled);
     void set_always_hitbox(bool enabled);
     bool always_hitbox() const noexcept;
@@ -46,9 +46,8 @@ public:
     const RenderFrameHeader& render_header() const noexcept;
     const RenderQueue& render_queue() const noexcept;
     DirectInputBuffer& direct_input() noexcept;
-    void set_graph_meta(std::uint32_t handle, std::uint32_t tex_id,
-                        float w, float h, float u0, float v0, float du, float dv,
-                        bool has_alpha, bool is_video);
+    void set_graph_meta(std::uint32_t handle, std::uint32_t tex_id, float w, float h, float u0, float v0, float du,
+                        float dv, bool has_alpha, bool is_video);
     void remove_graph_meta(std::uint32_t handle);
     void clear_graphs();
 

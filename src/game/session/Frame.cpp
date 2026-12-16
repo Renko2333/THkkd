@@ -1,14 +1,14 @@
 #include "resources/SoundEffects.hpp"
 #include "simulation/BattleStep.hpp"
 #include "game/input/Bindings.hpp"
-#include "game/session/Runtime.hpp"
+#include "game/session/Session.hpp"
 #include "game/menu/Settings.hpp"
 #include "presentation/render/Footer.hpp"
 
 namespace kaikeidou {
 void GameSession::sample_input() {
-    auto& counters = world_.scene.logical_input;
-    auto& keyboard = world_.scene.keyboard_counts;
+    auto& counters = world_.controls.buttons;
+    auto& keyboard = world_.controls.keyboard;
     const auto& input = host_.direct_motion.buf;
     for (unsigned i = 0; i < counters.size(); ++i)
         counters[i] = (input.pad_state & (1u << i)) ? counters[i] + 1 : 0;
@@ -43,11 +43,11 @@ bool GameSession::step() {
     if (!host_.skip_pixels) host_.render_queue.begin_frame();
     sample_input();
     world_.projectiles.sounds.pending.reset();
-    if (world_.menu.outer_scene == 100) {
+    if (world_.screen == Screen::Battle) {
         if (!world_.stage.running()) {
             if (!update_pause()) return false;
         } else {
-            const bool pause = world_.scene.logical_input[logicalBindings[7]] == 1;
+            const bool pause = world_.controls.buttons[logicalBindings[7]] == 1;
             if (pause || (playing() && complete()))
                 enter_pause(!pause);
             else if (!simulate())

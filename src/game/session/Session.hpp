@@ -1,22 +1,18 @@
 #pragma once
-#include "game/progression/Progress.hpp"
+#include "game/session/GameHost.hpp"
 #include "game/training/Archive.hpp"
 #include "game/replay/Replay.hpp"
-#include <memory>
 
 namespace kaikeidou {
-struct GameState;
-class GameHost;
-class IPlatformBackend;
-class RenderQueue;
 
 class GameSession {
 public:
     GameSession(const std::string& root, IPlatformBackend&, RenderQueue&, DirectMotionState&);
-    ~GameSession();
+    GameSession(const GameSession&) = delete;
+    GameSession& operator=(const GameSession&) = delete;
+    const GameState& world() const { return world_; }
     GameState& world() { return world_; }
     GameHost& host() { return host_; }
-    void open_title(bool offer_save);
     bool step();
     void request_retry();
     bool can_retry() const;
@@ -24,12 +20,12 @@ public:
     bool play(const std::string& path, unsigned index);
     void leave();
     void speed(bool enabled);
-    std::string write(const std::string& path, const std::array<char,8>& name);
+    std::string write(const std::string& path, const std::array<char, 8>& name);
     bool active() const { return active_; }
     bool training() const { return active_ && !playing() && tape_.run.mode == GameMode::Training; }
     SessionState state() const noexcept;
-    bool can_save() const { return active_ && !playing() && captured_; }
-    bool playing() const { return input_ == InputSource::Replay; }
+    bool can_save() const { return active_ && !playing() && captured_ && world_.replay.cursor; }
+    bool playing() const { return world_.replay.playing(); }
     bool seeking() const { return seeking_; }
     bool seek_frame();
     bool speeding() const { return speeding_; }
@@ -60,18 +56,15 @@ private:
     bool retry();
     bool continue_game();
     bool restart_requested_ = false;
-    struct Runtime;
     ReplayData tape_;
-    std::unique_ptr<Runtime> runtime_;
-    GameState& world_;
-    GameHost& host_;
+    GameState world_;
+    GameHost host_;
     ReplayData indexed_;
     Progress previous_{};
     std::uint32_t previous_seed_ = 0;
     training::Archive entries_;
     unsigned captured_ = 0;
     unsigned selected_ = 0, last_stage_ = 0;
-    InputSource input_ = InputSource::Live;
     bool active_ = false, seeking_ = false, speeding_ = false;
     std::string error_;
 };

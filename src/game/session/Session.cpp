@@ -1,29 +1,16 @@
-#include "game/menu/Title.hpp"
-#include "game/session/Runtime.hpp"
+#include "game/session/Session.hpp"
 #include "game/replay/Checkpoint.hpp"
 
 namespace kaikeidou {
 
-GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
-                              DirectMotionState& input, const ReplayData& tape)
-    : host(world, root, backend, queue, input, tape.inputs) {
-}
-
 GameSession::GameSession(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                          DirectMotionState& input)
-    : runtime_(std::make_unique<Runtime>(root, backend, queue, input, tape_)), world_(runtime_->world),
-      host_(runtime_->host) {
-}
-
-GameSession::~GameSession() = default;
-
-void GameSession::open_title(bool offer_save) {
-    world_.pause = {};
-    return_and_initialize_menu_title(world_.menu, world_.scene.title, 24, host_, offer_save);
+    : host_(world_, root, backend, queue, input, tape_.inputs) {
 }
 
 SessionState GameSession::state() const noexcept {
-    if (!active_) return SessionState::Finished;
+    if (!active_ || world_.screen == Screen::Title) return SessionState::Finished;
+    if (world_.screen != Screen::Battle) return SessionState::Cleared;
     const auto& stage = world_.stage;
     if (stage.running()) return SessionState::Playing;
     if (stage.paused()) return SessionState::Paused;
@@ -37,12 +24,11 @@ bool GameSession::fail(const char* error) {
 
 void GameSession::reset_progress() {
     world_.replay.cursor = 0;
-    world_.replay.ended = false;
     world_.input = {};
     world_.stage.status = BattleStatus::Playing;
     world_.pause = {};
-    world_.scene.keyboard_counts.fill(0);
-    world_.scene.logical_input.fill(0);
+    world_.controls.keyboard.fill(0);
+    world_.controls.buttons.fill(0);
     restart_requested_ = false;
     host_.direct_motion.reset_recording();
     host_.direct_motion.seek_motion(0);
@@ -73,16 +59,11 @@ bool GameSession::init(unsigned stage) {
     life.difficulty = s.difficulty;
     life.loadout = s.loadout;
 
-    world_.scene.title.replay_mode = playing();
     life.index = stage;
     life.practice = practice;
-    world_.replay.mode = playing();
-    world_.replay.count = playing() ? tape_.count : 0;
-    world_.scene.title.save_disabled = 0;
-    world_.menu.outer_scene = 99;
     host_.reset_media();
     start_stage();
-    world_.menu.outer_scene = 100;
+    world_.screen = Screen::Battle;
     last_stage_ = stage;
     return true;
 }
@@ -122,7 +103,7 @@ bool GameSession::play(const std::string& path, unsigned index) {
     leave();
     error_.clear();
     if (!load_replay(path, tape_, int(index))) return fail("录像格式或校验无效");
-    input_ = InputSource::Replay;
+    world_.replay.source = InputSource::Replay;
     selected_ = index;
     host_.direct_motion.replay_entries = std::move(tape_.motion);
     if (tape_.format == ReplayFormat::Structured) return restore_start(false);
@@ -189,10 +170,6 @@ void GameSession::leave() {
             world_.savedata = previous_;
             host_.platform_seed = previous_seed_;
         }
-        world_.replay.mode = world_.replay.count = 0;
-        world_.replay.ended = false;
-        world_.scene.title.replay_mode = 0;
-        world_.scene.title.save_disabled = 0;
         world_.stage.practice = 0;
         world_.stage.status = BattleStatus::Playing;
         world_.pause = {};
@@ -202,7 +179,7 @@ void GameSession::leave() {
         host_.direct_motion.seek_motion(0);
     }
     host_.music.start_session(false);
-    input_ = InputSource::Live;
+    world_.replay.source = InputSource::Live;
     active_ = seeking_ = false;
     if (tape_.format == ReplayFormat::EightWay && captured_) {
         tape_.checkpoints.resize(captured_);
@@ -225,7 +202,7 @@ void GameSession::speed(bool enabled) {
 bool GameSession::after_frame() {
     if (world_.stage.index != last_stage_) {
         last_stage_ = world_.stage.index;
-        if (!world_.scene.title.save_disabled && last_stage_ < 6 &&
+        if (!world_.player.continues && last_stage_ < 6 &&
             (!playing() || (tape_.format == ReplayFormat::EightWay && last_stage_ == captured_ &&
                             captured_ < tape_.checkpoints.size())) &&
             !snapshot())

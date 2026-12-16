@@ -9,7 +9,7 @@ set "THKKD_WEB=%~dp0web"
   "$types = @{" ^
   "  '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css';" ^
   "  '.js' = 'text/javascript'; '.mjs' = 'text/javascript';" ^
-  "  '.wasm' = 'application/wasm'; '.woff2' = 'font/woff2'; '.txt' = 'text/plain; charset=utf-8'" ^
+  "  '.wasm' = 'application/wasm'; '.bin' = 'application/octet-stream'; '.woff2' = 'font/woff2'; '.txt' = 'text/plain; charset=utf-8'" ^
   "};" ^
   "if (!(Test-Path -LiteralPath (Join-Path $root 'index.html') -PathType Leaf)) {" ^
   "  Write-Host '请完整解压 Web 压缩包后再启动游戏。'; exit 1" ^

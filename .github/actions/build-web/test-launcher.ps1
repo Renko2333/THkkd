@@ -1,5 +1,7 @@
 $ErrorActionPreference = 'Stop'
-$package = Get-Item 'dist/THkkd-*-Web.zip'
+$properties = Join-Path $PSScriptRoot '../../../version.properties'
+$version = (ConvertFrom-StringData (Get-Content -LiteralPath $properties -Raw)).version
+$package = Get-Item -LiteralPath "dist/THkkd-v$version-Web.zip"
 $root = Join-Path $env:RUNNER_TEMP 'THkkd Web'
 Expand-Archive -LiteralPath $package.FullName -DestinationPath $root -Force
 $env:THKKD_NO_BROWSER = '1'
@@ -22,6 +24,8 @@ try {
         'index.html' = 'text/html'
         'shell.mjs' = 'text/javascript'
         'user-data.mjs' = 'text/javascript'
+        'import-worker.mjs' = 'text/javascript'
+        'training.bin' = 'application/octet-stream'
         'video-worker.mjs' = 'text/javascript'
         'video.wasm' = 'application/wasm'
         'importer.wasm' = 'application/wasm'

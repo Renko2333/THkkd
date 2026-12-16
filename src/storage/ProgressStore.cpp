@@ -1,3 +1,4 @@
+#include "storage/AtomicWrite.hpp"
 #include "storage/ProgressStore.hpp"
 #include "storage/Binary.hpp"
 #include "miniz.h"
@@ -55,19 +56,9 @@ bool writeProgress(const fs::path& file, const Progress& data) {
         cursor += 4;
     });
     put_u32(bytes.data() + 12, checksum(bytes));
-    auto temp = file;
-    temp += ".writing";
-    std::ofstream out(temp, std::ios::binary | std::ios::trunc);
-    if (!out) return false;
-    out.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-    out.close();
-    std::error_code ec;
-    if (out) {
-        fs::rename(temp, file, ec);
-        if (!ec) return true;
-    }
-    fs::remove(temp, ec);
-    return false;
+    return storage::replaceFile(file, [&](std::ostream& out) {
+               out.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
+           }) == storage::WriteResult::Saved;
 }
 }
 

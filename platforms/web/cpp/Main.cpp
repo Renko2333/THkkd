@@ -1,3 +1,4 @@
+#include "storage/Preferences.hpp"
 #include "game/session/GameRunner.hpp"
 #include "storage/UserData.hpp"
 #include <emscripten.h>
@@ -156,7 +157,7 @@ EMSCRIPTEN_KEEPALIVE void thkkd_set_high_refresh(int enabled) { runner.set_high_
 EMSCRIPTEN_KEEPALIVE void thkkd_stop() { runner.stop(); }
 EMSCRIPTEN_KEEPALIVE int thkkd_start() {
     const int result = runner.start(save_root, backend);
-    if (!result && !std::filesystem::exists("/savesthkkd/controls.ini"))
+    if (!result && !std::filesystem::exists(std::filesystem::path(save_root) / preferences::controlsFile))
         runner.settings()[Setting::Touch] = touch_device();
     return result;
 }
@@ -168,7 +169,7 @@ EMSCRIPTEN_KEEPALIVE const unsigned* thkkd_bindings(bool pad) {
     }
     static const auto saved = [] {
         RuntimeSettings config;
-        config.load(save_root);
+        preferences::loadControls(save_root, config);
         return config;
     }();
     return (pad ? saved.pad : saved.keyboard).data();

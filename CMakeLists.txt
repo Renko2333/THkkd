@@ -96,6 +96,7 @@ add_library(thkkd_resources STATIC
 )
 target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single_headers)
 add_library(thkkd_storage OBJECT
+    src/storage/Preferences.cpp
     src/storage/ProgressStore.cpp
     src/storage/ReplayStore.cpp
     src/storage/UserData.cpp

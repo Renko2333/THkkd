@@ -43,8 +43,6 @@ struct RuntimeSettings {
     }
     int resolution() const { return (*this)[size_key()]; }
     int& resolution() { return (*this)[size_key()]; }
-    void load(const std::string& root);
-    bool save(const std::string& root) const;
     static std::string key_name(unsigned code);
     static std::string button_name(unsigned code);
 };

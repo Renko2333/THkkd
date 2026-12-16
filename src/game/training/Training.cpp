@@ -6,22 +6,13 @@
 #include "simulation/player/PlayerOptions.hpp"
 #include "simulation/Rules.hpp"
 #include <algorithm>
-#include <filesystem>
-#include <fstream>
 
 namespace kaikeidou {
 namespace {
 constexpr Section sections[]{Section::Opening, Section::FirstHalf, Section::Midboss, Section::SecondHalf,
                              Section::Boss};
 constexpr const char* labels[]{"关卡开头", "道中 Boss", "道中后半", "关底 Boss", "道中前半"};
-template <class Spec> auto settings(Spec& s) {
-    return std::array{&s.difficulty,     &s.loadout.character,
-                      &s.loadout.weapon, &s.stage,
-                      &s.challenge,      &s.section,
-                      &s.attack,         &s.lives,
-                      &s.bombs,          &s.power,
-                      &s.oxygen,         &s.hydrogen};
-}
+
 }
 
 const char* section_name(unsigned section) {
@@ -46,30 +37,6 @@ bool valid_training(const RunSpec& s) {
     if (!s.attack) return true;
     const auto attacks = training_attacks(s);
     return attacks.find(s.attack) != nullptr;
-}
-
-bool load_training(const std::string& root, RunSpec& spec) {
-    RunSpec s;
-    std::ifstream input(std::filesystem::u8path(root) / "training.ini");
-    for (auto* field : settings(s))
-        if (!(input >> *field)) return false;
-    if (!valid_training(s)) return false;
-    spec = s;
-    return true;
-}
-
-bool save_training(const std::string& root, const RunSpec& spec) {
-    const auto path = std::filesystem::u8path(root) / "training.ini";
-    auto temp = path;
-    temp += ".writing";
-    std::ofstream out(temp, std::ios::trunc);
-    for (auto* field : settings(spec))
-        out << *field << '\n';
-    out.close();
-    if (!out) return false;
-    std::error_code ec;
-    std::filesystem::rename(temp, path, ec);
-    return !ec;
 }
 
 const Attack* Attacks::find(unsigned phase) const {

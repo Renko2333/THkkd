@@ -1,3 +1,4 @@
+#include "storage/Preferences.hpp"
 #include "Display.hpp"
 #include <algorithm>
 #ifdef _WIN32
@@ -89,7 +90,7 @@ INT_PTR CALLBACK dialog_proc(HWND dialog, UINT msg, WPARAM w, LPARAM l) {
 #endif
 
 bool startup(RuntimeSettings& config, const std::string& root) {
-    config.load(root);
+    preferences::loadControls(root, config);
     auto options = display_options(SDL_GetPrimaryDisplay());
     options.select(config);
 #ifdef _WIN32
@@ -98,7 +99,7 @@ bool startup(RuntimeSettings& config, const std::string& root) {
         const auto result = DialogBoxParamW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(ID_STARTUP), nullptr,
                                             dialog_proc, reinterpret_cast<LPARAM>(&state));
         if (result == IDCANCEL) return false;
-        if (result != IDOK || !config.save(root))
+        if (result != IDOK || !preferences::saveControls(root, config))
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "東方海恵堂", "无法载入或保存启动设置", nullptr);
     }
 #endif

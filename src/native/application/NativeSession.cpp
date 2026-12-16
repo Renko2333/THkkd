@@ -1,3 +1,4 @@
+#include "storage/Preferences.hpp"
 #include "native/application/NativeSession.hpp"
 #include "native/application/Installation.hpp"
 #include <algorithm>
@@ -24,7 +25,7 @@ bool NativeSession::initialize(const std::vector<const char*>& fonts,
     set_refresh();
     if (!text_.load_fonts(fonts, std::move(fallback)) || !renderer_.init(&text_)) return false;
     audio_.init();
-    input_.set_config_path(saves_ + "/touch_layout.cfg");
+    input_.set_config_path(saves_ + "/" + kaikeidou::preferences::layoutFile);
     input_.load_config();
     resize();
     return true;
@@ -87,7 +88,7 @@ bool NativeSession::start() {
 #endif
     if (!mounted) {
         kaikeidou::RuntimeSettings saved;
-        saved.load(saves_);
+        kaikeidou::preferences::loadControls(saves_, saved);
         input_.configure(saved);
         return false;
     }

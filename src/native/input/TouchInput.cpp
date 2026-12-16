@@ -1,3 +1,4 @@
+#include "storage/Preferences.hpp"
 #include "TouchInput.hpp"
 #include <SDL3/SDL_gamepad.h>
 #include <SDL3/SDL_timer.h>
@@ -5,8 +6,6 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <fstream>
-#include <filesystem>
 
 namespace thkkd {
 
@@ -121,29 +120,13 @@ void TouchInput::set_config_path(std::string path) {
 }
 
 bool TouchInput::load_config() {
-    std::ifstream in(std::filesystem::u8path(config_path_));
-    std::string format;
-    if (!(in >> format) || format != "keys") return false;
-    TouchLayout::Positions saved;
-    for (auto& anchor : saved) {
-        if (!(in >> anchor.across >> anchor.along) ||
-            !(anchor.across >= 0 && anchor.across <= 1 && anchor.along >= 0 && anchor.along <= 1)) return false;
-    }
-    layout_.positions = saved;
+    if (!kaikeidou::preferences::loadLayout(config_path_, layout_.positions)) return false;
     layout_.resize(screen_w_, screen_h_);
     return true;
 }
 
 bool TouchInput::save_config() const {
-    const auto temp = config_path_ + ".tmp";
-    std::ofstream out(std::filesystem::u8path(temp));
-    out << "keys\n";
-    for (const auto& p : layout_.positions) out << p.across << ' ' << p.along << '\n';
-    out.close();
-    if (!out) return false;
-    std::error_code ec;
-    std::filesystem::rename(std::filesystem::u8path(temp), std::filesystem::u8path(config_path_), ec);
-    return !ec;
+    return kaikeidou::preferences::saveLayout(config_path_, layout_.positions);
 }
 
 void TouchInput::configure(const kaikeidou::RuntimeSettings& options) noexcept {

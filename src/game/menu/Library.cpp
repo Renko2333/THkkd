@@ -1,3 +1,4 @@
+#include "storage/Preferences.hpp"
 #include "storage/ReplayStore.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
@@ -51,7 +52,7 @@ void MenuController::save_slot() {
 
 void MenuController::begin_training() {
     practice.mode = GameMode::Training;
-    if (save_training(root,practice)) host.saved(root + "/training.ini");
+    if (preferences::saveTraining(root, practice)) host.saved(root + "/" + preferences::trainingFile);
     if (!session.record(practice)) {
         status=session.error();
         session.leave();

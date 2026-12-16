@@ -1,3 +1,4 @@
+#include "storage/Preferences.hpp"
 #include "simulation/effects/Sound.hpp"
 #include <optional>
 #include "game/input/Bindings.hpp"
@@ -19,9 +20,9 @@ MenuController::MenuController(GameSession& run, std::string rootPath)
 #if !defined(__EMSCRIPTEN__) && !defined(__ANDROID__)
     display.desktop = true;
 #endif
-    options.load(root);
+    preferences::loadControls(root, options);
     session.input().configure(options.keyboard, options.pad);
-    load_training(root, practice);
+    preferences::loadTraining(root, practice);
     rows.reserve(16);
     trail.reserve(8);
 }
@@ -203,7 +204,7 @@ void MenuController::change_settings(bool commit) {
         page == Page::Picture && display.desktop && !commit &&
         (options[S::Display] != original[S::Display] || options.resolution() != original.resolution());
     if (commit) {
-        if (!options.save(root)) {
+        if (!preferences::saveControls(root, options)) {
             status = "无法保存设置";
             return;
         }
@@ -215,7 +216,7 @@ void MenuController::change_settings(bool commit) {
                 return;
             }
         }
-        host.saved(root + "/controls.ini");
+        host.saved(root + "/" + preferences::controlsFile);
         original = options;
         oldGameSettings = w.savedata.options;
     } else {

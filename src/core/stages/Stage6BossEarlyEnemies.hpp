@@ -1,5 +1,7 @@
 // 原六面关底前组敌109..113；保留效果颜色返回值与服务后字段重读。
 #pragma once
+#include "simulation/Color.hpp"
+#include "simulation/stages/StageState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -8,15 +10,14 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage6BossEarlyEmitter.hpp"
 #include "core/shared/EffectPool.hpp"
-#include "core/entities/EnemyDeathContext.hpp"
 namespace kaikeidou {
 inline void update_stage6_boss_early_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,
- StageState& p,Random& random,RandomPrecision precision,EnemyDeathServices& services){
+ StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,binary_float::Number value){off = m.store(value);};const auto value=[&](std::uint64_t off){return crt_sse2::real(off);};
  const auto aim=[&](){const auto dx=m.store(m.sub(m.load(player.position.x),q(e.position.x)));const auto dy=m.store(m.sub(m.load(player.position.y),q(e.position.y)));return trig::atan2(dy,dx);};
  if(behavior==109||behavior==110){
   e.position.x = easeToward(e.position.x, e.parameters.values[0], crt_sse2::bits(20.0), m.precision);e.position.y = easeToward(e.position.y, e.parameters.values[1], crt_sse2::bits(20.0), m.precision);
-  const auto effect=[&](bool blue){const auto y=e.position.y,x=e.position.x;const auto color=services.color(blue?0u:255u,0,blue?255u:0u);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});};
+  const auto effect=[&](bool blue){const auto y=e.position.y,x=e.position.x;const auto color=packedColor(blue?0u:255u,0,blue?255u:0u);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});};
   const auto shot=[&](bool blue,bool dynamic_sign){const auto slot=allocate_projectile(pool,{18,0,{{blue?0u:255u,0,blue?255u:0u}},2,255,0,41});if(slot==-1)return;auto& b=pool.bullets[static_cast<std::size_t>(slot)];b.counters[0] = dynamic_sign?e.parameters.counters[0]:blue?1u:0xffffffffu;const auto direction=aim();b.values[0] = m.store(dynamic_sign?m.sub(direction,m.mul(m.integer(b.counters[0]),m.constant(1.9))):blue?m.sub(direction,m.constant(1.9)):m.add(direction,m.constant(1.9)));b.values[1] = crt_sse2::bits(4.0);b.values[2] = dynamic_sign?m.store(m.mul(m.integer(b.counters[0]),m.constant(0.03))):crt_sse2::bits(blue?0.03:-0.03);b.position.x = e.position.x;b.position.y = e.position.y;b.behavior = 93;b.clearProtected = 1;};
   if(e.age==(behavior==109?40u:20u)){effect(behavior==110||e.parameters.counters[0]==1);e.animation = 3;e.animationTicks = 0;e.animationFrame = 0;}
   else if(behavior==110&&e.age==40)effect(false);

@@ -1,5 +1,7 @@
 // 一面part1的完整0x67d7d0..0x67e2cd；Boss分配/配置/演出/退场由同场景服务承接。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/BossStageContext.hpp"
@@ -15,7 +17,7 @@ template<class T> inline T select(std::uint32_t difficulty, const std::array<T,6
 }
 inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, ProjectilePools& projectiles,
     EffectPool& effects, BossPhaseContext& phase, BossStageContext& context,
-    Random& random, RandomPrecision precision, BossStageServices& services) {
+    Random& random, RandomPrecision precision, BattleActions& actions) {
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
     auto boss = phase.boss_index;
@@ -24,7 +26,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
     const auto speed = [&]() { return stage1_second_detail::select(stage.difficulty,
         std::array<std::uint64_t,6>{{0x3ff199999999999aull,0x3ff6666666666666ull,0x3ffe666666666666ull,0x4000000000000000ull,0,0}}); };
     const auto transition_effect = [&](std::uint64_t y) {
-        const auto color = services.color(0,255,0);
+        const auto color = packedColor(0,255,0);
         allocate_effect(effects,projectiles.sound_triggers,{12,color,0x4068000000000000ull,y});
         auto& enemy=enemy_at(boss); enemy.animation = 3; enemy.animationTicks = 0; enemy.animationFrame = 0;
     };
@@ -35,16 +37,16 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
     switch(stage.subphase) {
     case 0:
         if(stage.frame==1) {
-            boss=static_cast<std::uint32_t>(services.allocate_boss(0));
+            boss=static_cast<std::uint32_t>(actions.spawnBoss(0));
             auto& enemy=enemy_at(boss);
             enemy.behavior = 14;enemy.position.x = 0x4068000000000000ull;enemy.position.y = 0xc03e000000000000ull;
             enemy.parameters.values[0] = 0x4068000000000000ull;enemy.parameters.values[1] = 0x4054000000000000ull;
-        } else if(stage.frame==10) services.begin_boss_effect();
+        } else if(stage.frame==10) actions.beginBossEffect();
         else if(stage.frame==60) { stage.subphase=1;stage.frame=0;transition_effect(0x4054000000000000ull); }
         break;
     case 1:
         if(stage.frame==1) {
-            services.beginAttack(30,11000);
+            actions.beginAttack(30,11000);
             auto& enemy=enemy_at(boss);enemy.behavior = 15;enemy.age = 0;origin();
             stage.integers[0]=pick({{40,40,40,40,0,0}});
             stage.integers[1]=pick({{130,100,70,60,0,0}});
@@ -60,14 +62,14 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             if(stage.frame==1) { enemy_at(boss).behavior = 14;origin(); }
             else if(stage.frame==40) transition_effect(0x4054000000000000ull);
             else if(stage.frame==80) {
-                services.beginAttack(32,9500);
+                actions.beginAttack(32,9500);
                 auto& enemy=enemy_at(boss);enemy.behavior = 16;enemy.age = 150;
                 stage.integers[0]=pick({{4,6,8,8,0,0}});origin();stage.reals[3]=speed();enemy.animation = 0;
             }
         } else if(signedWord(stage.frame)<=32) {
             if(stage.frame==1) {auto& enemy=enemy_at(boss);enemy.behavior = 14;enemy.age = 0;stage.reals[0]=0x4068000000000000ull;stage.reals[1]=0x4051800000000000ull;}
             else if(stage.frame==8) {
-                services.beginAttack(40,pick({{0,0,14000,9000,0,0}}),spells::Gamble(stage.difficulty));
+                actions.beginAttack(40,pick({{0,0,14000,9000,0,0}}),spells::Gamble(stage.difficulty));
                 enemy_at(boss).age = 0;stage.integers[0]=0;
             } else if(stage.frame==20) transition_effect(0x4051800000000000ull);
         } else {
@@ -120,7 +122,7 @@ inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, Project
             enemy.parameters.values[0] = x<192.?0xc059000000000000ull:0x407e400000000000ull;
             enemy.parameters.values[1] = 0xc064000000000000ull;enemy.parameters.values[2] = 0x4046800000000000ull;enemy.parameters.values[3] = 0x4041800000000000ull;
             enemy.age = 0;enemy.behavior = 17;
-        } else if(stage.frame==114)services.retire_boss(2);
+        } else if(stage.frame==114)actions.retireBoss(2);
         else if(stage.frame==128){++stage.part;stage.subphase=0;stage.frame=0;}
         break;
     default:break;

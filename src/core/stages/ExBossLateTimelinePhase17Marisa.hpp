@@ -5,7 +5,7 @@
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase17_marisa(){
-    if(stage.frame==200){services.beginAttack(62,0,spells::Black);enemy().behavior = 0;}
+    if(stage.frame==200){actions.beginAttack(62,0,spells::Black);enemy().behavior = 0;}
     else if(stage.frame==300){effect_at(13,{{0,0,0}},player.position.x,player.position.y);integer(0)=1;real(4)=crt_sse2::bits(300.0);}
     if(frame()<340)return;
     if(signedRemainder(stage.frame,340)<=27){

@@ -1,5 +1,6 @@
 // 一面首段 0x0067e2f0 的完整出敌时间轴，包含转入下一段的帧处理。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/stages/StageState.hpp"
@@ -8,18 +9,12 @@
 #include <cstring>
 
 namespace kaikeidou {
-struct StageServices {
-    virtual ~StageServices() = default;
-    virtual void music(std::uint32_t track, std::uint32_t mode) = 0;
-    virtual void title() = 0;
-    virtual void clear(std::int32_t mode) = 0;
-};
 namespace stage_detail {
 inline std::uint64_t bits(double value) { std::uint64_t result; std::memcpy(&result, &value, 8); return result; }
 
 }
 
-inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageServices& services, unsigned precision) {
+inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, BattleActions& actions, unsigned precision) {
     using stage_detail::bits;
     const PreciseMath math{precision};
     const auto frame = timeline.frame;
@@ -35,7 +30,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
     const auto curve = [](Enemy& enemy, std::uint64_t origin, double rate) {
         enemy.parameters.values[0] = origin; enemy.parameters.values[1] = 0; enemy.parameters.values[2] = bits(rate);
     };
-    if (frame == 1) services.music(1, 1);
+    if (frame == 1) actions.output.playMusic(1, 1);
     if (frame == 10 || frame == 30 || frame == 50 || frame == 70 || frame == 90 || frame == 110 || frame == 130) {
         const auto hp = frame == 130 ? 20u : 10u;
         const auto kind = frame == 130 ? 3u : (frame == 110 ? 2u : (frame == 90 ? 1u : 0u));
@@ -46,7 +41,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
             enemy->position.y = math.store(math.sub(math.constant(-10.), math.mul(math.integer(frame + 30u), math.constant(.5))));
             enemy->velocity.x = 0; enemy->parameters.counters[0] = side;
         }
-    } else if (frame == 260) services.title();
+    } else if (frame == 260) actions.output.startTitle();
     else if (frame == 500 || frame == 560) {
         for (unsigned i = 0; i < 5; ++i) if (auto* enemy = spawn(i == 0 || i == 4 ? 1u : (i == 2 ? 2u : 0u), 40, 2)) {
             enemy->position.x = math.store(math.integer(frame == 500 ? i * 50u + 50u : 334u - i * 50u));
@@ -109,7 +104,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, StageSer
             enemy->velocity.y = bits(speeds[timeline.difficulty < 6 ? timeline.difficulty : 3]);
         }
     } else if (frame == 3300) {
-        services.clear(100);
+        actions.clearProjectiles(100);
         ++timeline.part; timeline.subphase = 0; timeline.frame = 0;
     }
 }

@@ -1,11 +1,13 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
+#include "simulation/stages/StageState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "core/stages/ExBossLateTimelineServices.hpp"
 #include "core/stages/ExBossLateTimelineEmission.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -13,7 +15,6 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
-#include "core/entities/EnemyDeathContext.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/stages/StageResourceContext.hpp"
@@ -27,7 +28,7 @@ struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;PlayerState& player;
     BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
     const std::uint32_t& character;
-    Random& random;RandomPrecision precision;ExBossLateTimelineServices& services;
+    Random& random;RandomPrecision precision;BattleActions& actions;
     ItemPool& items;BossPresentationContext& presentation;StageResourceContext& background;EffectShake& shake;Stage6RuntimeContext& runtime;
     const BattleInput& input;
     std::uint32_t boss;PreciseMath m;
@@ -41,8 +42,8 @@ struct Engine{
     void reset(){stage.frame=0;}
     void costume(std::uint32_t kind){enemy().animation = kind;enemy().animationTicks = 0;enemy().animationFrame = 0;}
     void target(double y=80.0,double rate=40.0){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(y);enemy().parameters.values[2] = crt_sse2::bits(rate);enemy().parameters.values[3] = crt_sse2::bits(rate);}
-    void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}
-    void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}
+    void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}
+    void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sound_triggers,{kind,packed,x,y});}
     void move_target(double y_base=70.0,double y_random=500.0){enemy().parameters.values[0] = player.position.x;const auto y=random.real_number(crt_sse2::bits(y_random),precision);enemy().parameters.values[1] = m.store(m.add(m.mul(y,m.constant(0.1)),m.constant(y_base)));if(compare(m.constant(130.0),m.load(enemy().parameters.values[0]))>0)enemy().parameters.values[0] = crt_sse2::bits(130.0);else if(compare(m.constant(254.0),m.load(enemy().parameters.values[0]))<0)enemy().parameters.values[0] = crt_sse2::bits(254.0);const auto x=random.real_number(crt_sse2::bits(60.0),precision);enemy().parameters.values[0] = m.store(m.add(m.add(x,m.constant(-30.0)),m.load(enemy().parameters.values[0])));}
     std::uint32_t orbit_child(std::uint32_t parent,unsigned i,std::array<std::uint32_t,3> color,unsigned variant,bool second,unsigned delayed=1,unsigned kind=1,double initialRadius=0.0){
         const auto slot=static_cast<std::uint32_t>(allocate_projectile(pool,{kind,2,color,0,255,delayed,41}));if(slot==0xffffffffu)return slot;

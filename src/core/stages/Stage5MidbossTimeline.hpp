@@ -1,12 +1,14 @@
 // 原675630..675C43；背景计算先于Boss槽缓存，阶段服务之后按原位置重读字段。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
+#include "core/entities/BossStageContext.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/stages/StageBossServices.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
@@ -17,7 +19,7 @@
 namespace kaikeidou {
 inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
  BossPresentationContext& presentation,StageResourceContext& background,
- StageBossServices& services,unsigned precision){
+ BattleActions& actions,unsigned precision){
  const PreciseMath m{precision};
  {
   const auto wave=trig::sine(background.reals[1]);
@@ -35,19 +37,19 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  switch(stage.subphase){
  case 0:
   if(stage.frame==1){
-   boss=static_cast<std::uint32_t>(services.allocate_boss(5));enemy().behavior = 85;
+   boss=static_cast<std::uint32_t>(actions.spawnBoss(5));enemy().behavior = 85;
    enemy().position.x = background.reals[5];enemy().position.y = background.reals[6];enemy().parameters.counters[0] = 0;allocation.opacity=0;
-  }else if(stage.frame==200)services.dialog(9);
+  }else if(stage.frame==200)actions.startDialogue(9);
   if(signedWord(allocation.opacity)<=254)++allocation.opacity;
   break;
  case 1:
-  if(stage.frame==1)services.begin_boss_effect();
+  if(stage.frame==1)actions.beginBossEffect();
   else if(stage.frame==41){
-   const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,255,255);
+   const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);
    allocate_effect(effects,pool.sound_triggers,{12,color,x,y});allocation.opacity=255;
    enemy().animation = 3;enemy().animationTicks = 0;enemy().animationFrame = 0;
   }else if(stage.frame==81){
-   services.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().parameters.counters[0] = 1;
+   actions.beginAttack(30,stage.bossHpMultiplier*12000u);enemy().parameters.counters[0] = 1;
    enemy().parameters.counters[1] = selectRank<std::uint32_t>(stage.difficulty,{{22,22,14,12,0,0}});
    enemy().parameters.counters[2] = selectRank<std::uint32_t>(stage.difficulty,{{28,28,20,14,0,0}});
    enemy().parameters.values[0] = crt_sse2::bits(-angle::halfPi);enemy().parameters.values[1] = crt_sse2::bits(-angle::halfPi);
@@ -57,7 +59,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
   if(stage.frame==41){
 
    const auto hp=selectRank<std::uint32_t>(stage.difficulty,{{16000,18000,18000,18000,0,0}});
-   services.beginAttack(48,hp,spells::Chorus(stage.difficulty));enemy().behavior = 86;
+   actions.beginAttack(48,hp,spells::Chorus(stage.difficulty));enemy().behavior = 86;
    enemy().parameters.counters[0] = selectRank<std::uint32_t>(stage.difficulty,{{220,190,160,150,0,0}});
    enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);
    enemy().parameters.values[2] = selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(-0.016),crt_sse2::bits(-0.017),crt_sse2::bits(-0.018),crt_sse2::bits(-0.019),0,0}});
@@ -71,7 +73,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
   enemy().position.x = easeToward(enemy().position.x,background.reals[5],crt_sse2::bits(30.0),precision);
   enemy().position.y = easeToward(enemy().position.y,background.reals[6],crt_sse2::bits(30.0),precision);
   if(stage.frame==1)presentation.entry_state=3;
-  else if(stage.frame==160)services.retire_boss(2);
+  else if(stage.frame==160)actions.retireBoss(2);
   else if(stage.frame==220){++stage.part;stage.subphase=0;stage.frame=0;}
   if(signedWord(stage.frame)>=2){
    enemy().parameters.values[2] = m.store(m.sub(m.load(enemy().parameters.values[2]),m.constant(0.4)));

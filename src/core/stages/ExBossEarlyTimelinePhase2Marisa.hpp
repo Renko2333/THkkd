@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
@@ -9,11 +10,11 @@ namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_marisa(){
     if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(150.0);enemy().parameters.values[2] = crt_sse2::bits(30.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
     else if(stage.frame==150){
-        services.beginAttack(61,27000,spells::PandoraTurtle);
+        actions.beginAttack(61,27000,spells::PandoraTurtle);
         real(0)=crt_sse2::bits(192.0);real(1)=crt_sse2::bits(150.0);real(2)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)),m.constant(-angle::halfPi)));real(3)=0;
         if(random.integer_bits(1,precision,true))real(3)=m.store(m.mul(m.load(real(3)),m.constant(-1.0)));
         real(4)=crt_sse2::bits(80.0);real(5)=real(0);real(6)=real(1);
-    }else if(stage.frame==240){const auto color=services.color(0,127,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(150.0)});costume(3);}
+    }else if(stage.frame==240){const auto color=packedColor(0,127,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(150.0)});costume(3);}
     else if(stage.frame==280){
         for(unsigned i=0;i<6;++i){
             const auto slot=allocate_projectile(pool,{1,3,{{0,127,255}},2,255,1,41});if(slot==-1)continue;auto& b=bullet(static_cast<std::uint32_t>(slot));

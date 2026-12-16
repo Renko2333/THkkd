@@ -1,9 +1,11 @@
 // 恢复完整 0x6596c0 掉落和 0x65a950 死亡；阶段推进与像素颜色由调用方服务提供。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
+#include "simulation/stages/StageState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "core/entities/EnemyDeathContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/shared/EffectUpdate.hpp"
@@ -110,14 +112,14 @@ inline void drop_enemy_items(ItemPool& items, const EnemyPool& enemies, std::uin
     scatter(items, enemy.drops, item_kind, special_five(stage) ? 1 : 0, enemy.position.x, enemy.position.y, false, random, precision);
 }
 inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPool& items, EffectPool& effects,
-    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, RandomPrecision precision, EnemyDeathServices& services) {
+    EffectShake& shake, ProjectilePools& projectiles, const PlayerState& player, StageState& stage, Random& random, RandomPrecision precision, BattleActions& actions) {
     using namespace binary_float; using namespace enemy_death_detail;
     auto& enemy = enemies.enemies[index];
     if (signedWord(enemy.hp) >= 1) return;
     const auto kind = enemy.kind; const auto working = static_cast<unsigned>(precision);
     const auto effect = [&](std::uint32_t effect_kind, std::uint32_t r, std::uint32_t g, std::uint32_t b) {
         const auto y = enemy.position.y, x = enemy.position.x;
-        const auto color = services.color(r, g, b);
+        const auto color = packedColor(r, g, b);
         allocate_effect(effects, projectiles.sound_triggers, {effect_kind, color, x, y});
     };
     const auto ordinary_effect = [&](std::uint32_t color_index) {
@@ -148,7 +150,7 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
             for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].behavior = 0;
             for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].contactDisabled = 1;
             for (unsigned field = 2; field <= 4; ++field) enemies.enemies[stage.integers[field]].animation = 0;
-            services.advance_phase(0);
+            actions.advancePhase(0);
         } else {
             const auto slot = allocate_projectile(projectiles, {18,1,{{0,0,0}},0,255,0,41});
             if (slot != -1) {
@@ -189,6 +191,6 @@ inline void resolve_enemy_death(EnemyPool& enemies, std::uint32_t index, ItemPoo
         }
         ++stage.integers[1]; stage.integers[2] = 90;
         set_effect_screen_shake(shake, 10, 8); effect(1, 0, 0, 0); enemy.active = 0;
-    } else if (stage.boss_state && enemy.maxHp) services.advance_phase(0);
+    } else if (stage.boss_state && enemy.maxHp) actions.advancePhase(0);
 }
 }

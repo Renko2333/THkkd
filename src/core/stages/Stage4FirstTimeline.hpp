@@ -1,5 +1,6 @@
 // 四面首段677870..678BFB；各次分配、数值存回和参数读取保持原顺序。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -8,7 +9,7 @@
 #include "core/entities/BossStageContext.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,StageServices& services){
+inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
  using namespace binary_float;const PreciseMath m{static_cast<unsigned>(precision)};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
  const auto frame=[&](){std::int32_t v;std::memcpy(&v,&stage.frame,4);return v;};
@@ -20,7 +21,7 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
     const auto index = stage.integers[0];
     return index == 0xffffffffu ? context.enemy_prefix.active : enemies.enemies[index].active;
  };
- if(stage.frame==1)services.music(7,1);
+ if(stage.frame==1)actions.output.playMusic(7,1);
  else if(stage.frame==30||stage.frame==200){
   const bool right=stage.frame==200;
   for(std::uint32_t i=0;i<12;++i)if(auto* e=spawn()){
@@ -30,7 +31,7 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
    auto turn=m.integer(i);if(right)turn.negative=!turn.negative;e->parameters.values[2] = m.store(m.mul(turn,n(0.2)));
   }
   if(!right){stage.integers[0]=pick({{38,30,25,20,0,0}});stage.reals[0]=c(5.0);stage.reals[1]=c(0.9);stage.reals[2]=real({{c(1.4),c(2.0),c(2.2),c(2.4),0,0}});}
- }else if(stage.frame==420)services.title();
+ }else if(stage.frame==420)actions.output.startTitle();
  else if(stage.frame==550){
   for(std::uint32_t i=0;i<3;++i)if(auto* e=spawn()){
    header(*e,5,10000,1,61);e->parameters.values[0] = c(192.0);e->parameters.values[1] = c(-160.0);e->parameters.values[2] = m.store(m.mul(m.integer(i),n(2.0943951023932)));e->parameters.values[3] = 0;

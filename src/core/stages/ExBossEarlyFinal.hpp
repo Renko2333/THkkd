@@ -1,5 +1,6 @@
 // EX关底阶段0..8余下普通弹140..145与副弹146/149/151。
 #pragma once
+#include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"
@@ -15,7 +16,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision,BossStageServices& services){
+inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EnemyPool& enemies,EffectPool& effects,EffectShake& shake,PlayerState& player,StageState& p,const BossPhaseContext& phase,BossStageContext& boss,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const bool secondary=behavior==146||behavior==149||behavior==151;
 
@@ -42,7 +43,7 @@ inline void update_ex_boss_early_final_projectile(ProjectilePools& pool,std::uin
  if(behavior==140){
   if(signedWord(b.age)<=120){b.position.x = easeToward(b.position.x,crt_sse2::bits(-20.0),crt_sse2::bits(40.0),m.precision);b.position.y = easeToward(b.position.y,crt_sse2::bits(50.0),crt_sse2::bits(40.0),m.precision);return;}
   if(signedWord(b.age)<=200){b.position.x = easeToward(b.position.x,crt_sse2::bits(-20.0),crt_sse2::bits(20.0),m.precision);b.position.y = easeToward(b.position.y,crt_sse2::bits(224.0),crt_sse2::bits(20.0),m.precision);
-   if(b.age==160){const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,255,255);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});}
+   if(b.age==160){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,255,255);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});}
    else if(b.age==200){b.position.x = crt_sse2::bits(-20.0);b.position.y = crt_sse2::bits(224.0);}return;
   }
   enemy().position.x = m.store(m.sub(m.load(enemy().position.x),m.constant(0.0578)));enemy().position.y = m.store(m.add(m.load(enemy().position.y),m.constant(0.0228)));

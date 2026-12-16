@@ -1,5 +1,6 @@
 // 原敌118..124；保留原发弹、数学、随机及退场服务顺序。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -8,16 +9,15 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExFirstEmitter.hpp"
-#include "core/stages/ExFirstServices.hpp"
 namespace kaikeidou {
 
-inline void update_ex_first_enemy(std::uint32_t behavior,Enemy& e,std::uint32_t index,ProjectilePools& pool,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision,ExFirstServices& services){
+inline void update_ex_first_enemy(std::uint32_t behavior,Enemy& e,std::uint32_t index,ProjectilePools& pool,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision,BattleActions& actions){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};const auto age=[&](){return signedWord(e.age);};const auto value=[&](std::uint64_t o){return crt_sse2::real(o);};const auto c=[](double a){return a;};
  const auto emit_at=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> rgb,std::uint32_t blend,std::uint64_t x,std::uint64_t y,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t config){ex_first_emit(pool,{{kind,group,rgb,blend,255,1,41},x,y,count,spacing,speed,angle,absolute,config},player,p,random,precision);};
  const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> rgb,std::uint32_t blend,std::uint32_t count,std::uint64_t spacing,std::uint64_t speed,std::uint64_t angle,std::uint32_t absolute,std::uint32_t config){const auto y=e.position.y,x=e.position.x;emit_at(kind,group,rgb,blend,x,y,count,spacing,speed,angle,absolute,config);};
  if(behavior==118){if(age()<=90){e.position.x = easeToward(e.position.x, e.velocity.x, crt_sse2::bits(16.0), m.precision);e.position.y = easeToward(e.position.y, e.velocity.y, crt_sse2::bits(16.0), m.precision);}
   else if(age()<=1350){if(signedRemainder(e.age,60)==0){auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));const auto dx=m.store(m.sub(m.load(player.position.x),q(e.position.x))),dy=m.store(m.sub(m.load(player.position.y),q(e.position.y)));const auto target=m.store(trig::atan2(dy,dx));const bool large=e.kind==4;p.integers[0]=20;p.integers[1]=large?60u:40u;for(unsigned i=0;i<(large?32u:24u);++i){auto v=trig::sine(angle);const auto y=m.store(m.add(m.mul(v,m.constant(large?60.0:35.0)),q(e.position.y)));v=trig::cosine(angle);const auto x=m.store(m.add(m.mul(v,m.constant(large?60.0:35.0)),q(e.position.x)));emit_at(9,0,large?std::array<std::uint32_t,3>{{255,180,0}}:std::array<std::uint32_t,3>{{0,255,180}},2,x,y,1,0,crt_sse2::bits(large?1.8:2.0),target,1,2);angle=m.store(m.add(m.load(angle),m.constant(large?0.1963495408493625:0.26179938779915)));}}}
-  else if(e.age==1500){e.hp = 0;services.kill_enemy(index);}return;
+  else if(e.age==1500){e.hp = 0;actions.defeatEnemy(index);}return;
  }
  if(behavior==119){if(age()<=60){e.position.y = easeToward(e.position.y, crt_sse2::bits(30.0), crt_sse2::bits(20.0), m.precision);return;}if(signedRemainder(e.age,4)==0&&value(e.parameters.values[0])<c(440.0)){const bool red=e.kind==4;const auto green=truncateAt53(m.mul(m.div(q(e.parameters.values[0]),m.constant(450.0)),m.constant(255.0)));const auto slot=allocate_projectile(pool,{4,0,{{red?255u:0u,green,red?0u:255u}},0,255,1,41});if(slot!=-1){auto& b=pool.bullets[slot];b.position.x = e.position.x;b.position.y = e.parameters.values[0];b.behavior = 108;b.speed = 0;b.values[0] = crt_sse2::bits(2.1);b.angle = e.parameters.values[1];}put(e.parameters.values[1],m.add(q(e.parameters.values[1]),q(e.parameters.values[2])));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(20.0)));}put(e.position.y,m.sub(q(e.position.y),m.constant(0.25)));if(value(e.position.y)<c(-20.0))e.active = 0;return;}
  if(behavior==120||behavior==121){const bool right=behavior==121;put(e.position.x,right?m.sub(q(e.position.x),q(e.parameters.values[1])):m.add(q(e.position.x),q(e.parameters.values[1])));put(e.position.y,m.add(m.add(m.constant(0.5),q(e.parameters.values[0])),q(e.position.y)));put(e.parameters.values[0],m.mul(q(e.parameters.values[0]),m.constant(0.91)));if(age()<=80)put(e.parameters.values[1],m.sub(q(e.parameters.values[1]),m.constant(0.012)));else if(age()<=244){put(e.parameters.values[1],m.add(q(e.parameters.values[1]),m.constant(0.043)));put(e.parameters.values[0],m.sub(q(e.parameters.values[0]),m.constant(0.025)));}else{put(e.parameters.values[1],m.add(q(e.parameters.values[1]),q(e.parameters.values[2])));put(e.parameters.values[2],m.mul(q(e.parameters.values[2]),m.constant(0.995)));put(e.parameters.values[0],m.add(q(e.parameters.values[0]),m.constant(0.02)));}

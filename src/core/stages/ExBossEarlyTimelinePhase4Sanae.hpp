@@ -6,7 +6,7 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_sanae(){
     if(stage.frame==1)target(120.0,30.0);
-    else if(stage.frame==160){services.beginAttack(60,stage.bossHpMultiplier*20000u,spells::AscendedMaster);}
+    else if(stage.frame==160){actions.beginAttack(60,stage.bossHpMultiplier*20000u,spells::AscendedMaster);}
     else if(stage.frame==260){real(0)=0;real(1)=crt_sse2::bits(-75.0);real(2)=m.store(m.mul(random.real_number(crt_sse2::bits(360.0),precision),m.constant(0.1)));real(3)=0;real(4)=m.store(m.add(m.mul(random.real_number(crt_sse2::bits(80.0),precision),m.constant(0.1)),m.constant(-2.0)));costume(3);}
     if(frame()<290)return;
     integer(0)=static_cast<std::uint32_t>(signedRemainder(stage.frame,270));

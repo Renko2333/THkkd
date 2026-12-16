@@ -4,7 +4,7 @@
 #include "core/stages/ExBossEarlyTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase7(){
-    if(stage.frame==40){target();services.beginAttack(40,stage.bossHpMultiplier*16000u);integer(0)=random.integer_bits(1,precision,true)*2u-1u;real(0)=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));const auto x=m.store(m.integer(integer(0)==1?20u:364u));effect_at(10,{{255,255,0}},x,crt_sse2::bits(20.0));costume(3);}
+    if(stage.frame==40){target();actions.beginAttack(40,stage.bossHpMultiplier*16000u);integer(0)=random.integer_bits(1,precision,true)*2u-1u;real(0)=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));const auto x=m.store(m.integer(integer(0)==1?20u:364u));effect_at(10,{{255,255,0}},x,crt_sse2::bits(20.0));costume(3);}
     if(frame()<80)return;
     const std::array<std::uint32_t,3> yellow{{255,255,0}};
     const auto anchor=[&](double y){

@@ -1,5 +1,6 @@
 // 恢复完整 0x0065b8e0、0x0065a030 和 0x00643fe0，保留命中后即时伤害与继续扫描顺序。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -13,10 +14,6 @@
 #include <cmath>
 
 namespace kaikeidou {
-struct PlayerShotHitServices {
-    virtual ~PlayerShotHitServices() = default;
-    virtual void damage(std::uint32_t slot, std::uint32_t amount) = 0;
-};
 namespace player_shot_hit_detail {
 
 inline std::uint32_t count_visible(const EnemyPool& enemies) {
@@ -49,7 +46,7 @@ inline std::uint64_t distance(const PreciseMath& m, std::uint64_t ax, std::uint6
 inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options, EnemyPool& enemies,
                              const PlayerState& player, const OptionsContext& loadout, bool locked,
                              const std::uint32_t& bossState, const BattleInput& input,
-                             PlayerShotHitServices& services, RandomPrecision precision,
+                             BattleActions& actions, RandomPrecision precision,
                              const Enemy* enemy_prefix = nullptr) {
     using namespace player_shot_hit_detail;
     const auto working = static_cast<unsigned>(precision);
@@ -72,7 +69,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 const auto bottom = m.store(m.add(m.load(shot.position.y), m.constant(32.)));
                 if (!m.lessEqual(m.sub(m.load(enemy.position.y), radius(enemy)), m.load(bottom))) continue;
                 shot.active = 0;
-                services.damage(slot, shot.damage);
+                actions.damage(slot, shot.damage);
                 break;
             }
         }
@@ -85,7 +82,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 if (!eligible(enemies.enemies[slot]) || !rectangle(shot, enemies.enemies[slot], extents, working))
                     continue;
                 shot.active = 0;
-                services.damage(slot, shot.damage);
+                actions.damage(slot, shot.damage);
                 break;
             }
         }
@@ -105,7 +102,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 auto& shot = pools.weapon[group * 20 + index];
                 if (shot.active != 1 || !rectangle(shot, target, {{2, 2, 2, 2}}, working)) continue;
                 shot.active = 0;
-                services.damage(slot, shot.damage);
+                actions.damage(slot, shot.damage);
             }
         }
         break;
@@ -126,7 +123,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                     if (!m.lessEqual(m.sub(m.load(enemy.position.x), radius(enemy)), m.load(right))) continue;
                     const auto bottom = m.store(m.add(m.load(option.position.y), m.constant(8.)));
                     if (m.lessEqual(m.sub(m.load(enemy.position.y), radius(enemy)), m.load(bottom)))
-                        services.damage(slot, 2);
+                        actions.damage(slot, 2);
                 }
             }
         break;
@@ -142,7 +139,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                     const auto& option = options.options[index];
                     if (circles_overlap(option.position.x, option.position.y, enemy.position.x, enemy.position.y,
                                         crt_sse2::bits(60.), m.store(radius(enemy)), working))
-                        services.damage(slot, amount);
+                        actions.damage(slot, amount);
                 }
         }
         entity_shots(80, {{8, 8, 8, 8}});
@@ -165,7 +162,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                         distance(m, player.position.x, player.position.y, enemy.position.x, enemy.position.y));
                     if (!m.lessEqual(m.sub(m.load(option.offset.y), radius(enemy)), range)) continue;
                     if (m.lessEqual(range, m.add(radius(enemy), m.load(option.offset.y))))
-                        services.damage(slot, amount);
+                        actions.damage(slot, amount);
                 }
             }
         break;
@@ -179,7 +176,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
                 const auto range =
                     m.load(distance(m, shot.position.x, shot.position.y, enemy.position.x, enemy.position.y));
                 const auto size = m.load(m.store(m.mul(m.load(shot.scale), m.constant(50.))));
-                if (m.lessEqual(range, m.add(radius(enemy), size))) services.damage(slot, shot.damage);
+                if (m.lessEqual(range, m.add(radius(enemy), size))) actions.damage(slot, shot.damage);
             }
         }
         break;

@@ -6,7 +6,7 @@
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase20_sanae(){
-    if(stage.frame==200){services.beginAttack(90,stage.bossHpMultiplier*35000u,spells::Present);enemy().behavior = 0;integer(0)=0;integer(1)=90000;}if(frame()<300)return;
+    if(stage.frame==200){actions.beginAttack(90,stage.bossHpMultiplier*35000u,spells::Present);enemy().behavior = 0;integer(0)=0;integer(1)=90000;}if(frame()<300)return;
     const auto tier=signedWord(enemy().hp)>21000?0u:signedWord(enemy().hp)>14000?1u:2u;
     if(tier==1&&signedWord(integer(1))>21000){integer(0)=0;clear_projectiles(pool,100);}else if(tier==2&&signedWord(integer(1))>14000){integer(0)=0;clear_projectiles(pool,100);}
     const auto flash=[&](bool burst){effect(burst?14u:12u,{{0,255,0}});effect_at(burst?14u:13u,{{0,255,0}},player.position.x,player.position.y);};

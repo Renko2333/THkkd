@@ -11,7 +11,7 @@ inline void Engine::phase14(){
     if(character==0)phase14_reimu();else if(character==1)phase14_marisa();else phase14_sanae();
 }
 inline void Engine::phase14_reimu(){
-    if(stage.frame==1){services.beginAttack(70,20000,spells::CosmicDance);real(0)=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));}
+    if(stage.frame==1){actions.beginAttack(70,20000,spells::CosmicDance);real(0)=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));}
     else if(stage.frame==120){
         const auto initialize=[&](unsigned i,bool outer){auto& s=pool.secondary[i];s.active = 1;s.values[0] = m.store(m.mul(m.integer(i),m.constant(1.2566370614359201)));s.values[1] = crt_sse2::bits(outer?145.0:280.0);s.values[2] = crt_sse2::bits(outer?-0.0048:0.0062);s.values[3] = 0;
             auto value=trig::cosine(s.values[0]);s.position.x = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(192.0)));value=trig::sine(s.values[0]);s.position.y = m.store(m.add(m.mul(value,m.load(s.values[1])),m.constant(90.0)));
@@ -29,7 +29,7 @@ inline void Engine::phase14_reimu(){
     }
 }
 inline void Engine::phase14_marisa(){
-    if(stage.frame==1){services.beginAttack(70,6000,spells::DanseMacabre);protection.graceSeconds=9;integer(1)=0;real(0)=crt_sse2::bits(20.4203522483337);integer(2)=0;real(1)=0;integer(3)=0;}
+    if(stage.frame==1){actions.beginAttack(70,6000,spells::DanseMacabre);protection.graceSeconds=9;integer(1)=0;real(0)=crt_sse2::bits(20.4203522483337);integer(2)=0;real(1)=0;integer(3)=0;}
     else if(stage.frame==120){effect_at(12,{{255,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(224.0));costume(3);}
     else if(stage.frame==500){effect_at(12,{{0,0,255}},crt_sse2::bits(192.0),crt_sse2::bits(224.0));costume(3);}
     if(frame()>=160&&signedRemainder(stage.frame,20)==0){for(unsigned i=0;i<16;++i)if(static_cast<std::int64_t>(i)==signedRemainder(integer(0),16)){auto& s=pool.secondary[i];s.counters[0] = 100;s.color[0] = 0x3ff0000000000000ull;s.color[1] = 0x3ff0000000000000ull;s.color[2] = 0x3ff0000000000000ull;pool.sound_triggers[18]=1;}++integer(0);}
@@ -44,7 +44,7 @@ inline void Engine::phase14_marisa(){
     }
 }
 inline void Engine::phase14_sanae(){
-    if(stage.frame==1){services.beginAttack(77,20000,spells::RebirthDance);}if(frame()<120)return;
+    if(stage.frame==1){actions.beginAttack(77,20000,spells::RebirthDance);}if(frame()<120)return;
     auto step=signedRemainder(stage.frame,1800)-120;if(step<0)step+=1800;
     const auto radial=[&](unsigned first,unsigned last,double radius){pool.sound_triggers[18]=1;for(unsigned i=0;i<6;++i){for(unsigned j=first;j<=last;++j)pool.secondary[i*4u+j].values[3] = crt_sse2::bits(radius);for(unsigned j=first;j<=last;++j)pool.secondary[i*4u+j].values[5] = crt_sse2::bits(100.0);}};
     const auto turn_one=[&](unsigned j,bool subtract,double angle,double rate){pool.sound_triggers[18]=1;for(unsigned i=0;i<6;++i){auto& s=pool.secondary[i*4u+j];s.values[2] = m.store(subtract?m.sub(m.load(s.values[2]),m.constant(angle)):m.add(m.load(s.values[2]),m.constant(angle)));s.values[4] = crt_sse2::bits(rate);}};

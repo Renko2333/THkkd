@@ -1,5 +1,6 @@
 // 原敌136/137及普通弹190，保留追踪、死亡回调和两类环形发射顺序。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"
@@ -10,11 +11,10 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/ExBossEnemiesEmitter.hpp"
-#include "core/stages/ExBossEnemyServices.hpp"
 #include "core/entities/EnemyDamage.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,EnemyPool& enemies,
-    ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,ExBossEnemyServices& services){
+    ProjectilePools& pool,PlayerState& player,StageState& p,const EnemyDamageContext& protection,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto& e = enemies.enemies[index];
     if(behavior==136){
@@ -28,7 +28,7 @@ inline void update_ex_boss_enemy(std::uint32_t behavior,std::uint32_t index,Enem
         auto value=trig::cosine(angle);e.position.x = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.x)));
         value=trig::sine(angle);e.position.y = m.store(m.add(m.mul(value,m.load(speed)),m.load(e.position.y)));
         if(compare(m.add(m.load(center.radius),m.constant(4.0)),m.load(distance))<0){
-            e.hp = 0;player.score = player.score+10u;services.kill_enemy(index);
+            e.hp = 0;player.score = player.score+10u;actions.defeatEnemy(index);
             p.integers[2]=140;p.reals[0]=crt_sse2::bits(0.005);p.reals[1]=0;
             center.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;return;
         }

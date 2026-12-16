@@ -1,5 +1,7 @@
 // 原二面关底敌行为入口，复用既有发射、效果和颜色服务。
 #pragma once
+#include "simulation/Color.hpp"
+#include "simulation/stages/StageState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -7,7 +9,6 @@
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage2BossTarget.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/entities/EnemyDeathContext.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/shared/FinalProjectileRecord.hpp"
@@ -18,7 +19,6 @@ namespace kaikeidou {
 inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, ProjectilePools& projectiles,
                                      EffectPool& effects, std::uint64_t player_x, std::uint64_t player_y,
                                      StageState& parameters, Random& random, RandomPrecision precision,
-                                     EnemyDeathServices& services,
                                      const Stage2BossTarget& destination) {
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
@@ -172,7 +172,7 @@ inline void update_stage2_boss_enemy(std::uint32_t behavior, Enemy& enemy, Proje
     }
     const auto effect = [&](std::uint32_t red, std::uint32_t green, std::uint32_t blue) {
         const auto y = enemy.position.y, x = enemy.position.x;
-        const auto color = services.color(red, green, blue);
+        const auto color = packedColor(red, green, blue);
         allocate_effect(effects, projectiles.sound_triggers, {12, color, x, y});
     };
     if (behavior == 39) {

@@ -6,7 +6,7 @@
 #include "core/stages/ExBossLateTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 inline void Engine::phase20_reimu(){
-    if(stage.frame==200){services.beginAttack(90,stage.bossHpMultiplier*27000u,spells::Future);}
+    if(stage.frame==200){actions.beginAttack(90,stage.bossHpMultiplier*27000u,spells::Future);}
     else if(stage.frame==300){effect(12,{{255,0,0}});effect_at(13,{{255,0,0}},player.position.x,player.position.y);}
     if(frame()<340)return;
     if(stage.frame==340){

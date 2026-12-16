@@ -1,3 +1,4 @@
+#include "game/menu/Title.hpp"
 #include "game/session/Runtime.hpp"
 #include "game/replay/Checkpoint.hpp"
 #include "core/stages/StageTitlePresentation.hpp"
@@ -6,7 +7,7 @@ namespace kaikeidou {
 
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
-    : host(world, root, backend, queue, input), gameplay(world, host, input, tape.inputs) {
+    : host(world, root, backend, queue, input), events(world, host, tape.inputs) {
     world.music.current_track = ~0u;
 }
 
@@ -21,7 +22,7 @@ GameSession::~GameSession() = default;
 void GameSession::open_title(bool offer_save) {
     world_.stage.scene_phase = 0;
     return_and_initialize_menu_title(world_.menu, world_.scene.title, world_.resources, world_.music,
-                                     world_.stage.scene, world_.savedata, 24, runtime_->gameplay.title_return,
+                                     world_.stage.scene, world_.savedata, 24, host_,
                                      offer_save);
 }
 

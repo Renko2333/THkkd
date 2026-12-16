@@ -1,5 +1,6 @@
 // 三面开场679780..67AA83，保留失败分配前置槽、实时参数重读与原整数回绕。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -11,7 +12,7 @@
 #include "core/math/FiniteDivide.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 namespace kaikeidou {
-inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,StageServices& services){
+inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     const auto c=[](double value){return crt_sse2::bits(value);};const auto n=[&](double value){return binary64(c(value));};
     const auto frame=[&](){return signedWord(stage.frame);};
@@ -19,14 +20,14 @@ inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,Projectile
     const auto real=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
     const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = hp;e.drops = items;e.behavior = behavior;};
-    if(stage.frame==1)services.music(5,1);
+    if(stage.frame==1)actions.output.playMusic(5,1);
     else if(stage.frame==20){
         for(std::uint32_t i=0;i<=9;++i)if(auto* e=spawn()){
             header(*e,i<=1?2u:i<=3?1u:0u,80,1,43);e->position.x = c(192.0);e->position.y = c(-20.0);
             const auto half=binary_float::integer(i/2),twice=m.add(half,half);
             e->parameters.values[0] = m.store(i%2?m.sub(n(9.0),twice):m.add(twice,n(-9.0)));e->parameters.values[1] = e->parameters.values[0];
         }
-    }else if(stage.frame==140)services.title();
+    }else if(stage.frame==140)actions.output.startTitle();
     else if(stage.frame==400||stage.frame==520){
         const bool right=stage.frame==520;
         for(std::uint32_t i=0;i<=9;++i)if(auto* e=spawn()){

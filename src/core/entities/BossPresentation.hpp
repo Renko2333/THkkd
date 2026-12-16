@@ -1,5 +1,7 @@
 // 恢复完整Boss阶段配置6434F0、入场6437F0和退场643C60，保留服务前后读取时点。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
 #include "simulation/boss/SpellCard.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
@@ -14,7 +16,7 @@
 
 namespace kaikeidou {
 inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& allocation,BossPhaseContext& phase,
-    StageState& stage,EnemyDamageContext& damage,BossPresentationContext& presentation,BossPresentationServices& services,RandomPrecision precision,
+    StageState& stage,EnemyDamageContext& damage,BossPresentationContext& presentation,BattleActions& actions,RandomPrecision precision,
     std::uint32_t seconds,std::uint32_t hp,SpellCard spell){
     const auto index=phase.boss_index;
     auto& enemy=enemies.enemies.at(index);
@@ -24,7 +26,7 @@ inline void configure_boss_phase(EnemyPool& enemies,BossAllocationContext& alloc
     damage.duration=seconds;damage.graceSeconds=2;damage.immunity=0;
     if(!spell.number)stage.boss_state=1;
     else{
-        services.prepare_spell_music();
+        actions.output.announceSpell(spell);
         stage.boss_state=2;presentation.portraitVisible=1;
         presentation.spell_panel_reals[2]=0x4080000000000000ull;
         presentation.spell_panel_reals[3]=0x406fe00000000000ull;
@@ -53,7 +55,7 @@ inline void begin_boss_effect(BossPresentationContext& presentation){
 }
 inline void retire_boss(std::uint32_t mode,EnemyPool& enemies,ItemPool& items,EffectPool& effects,EffectShake& shake,
     std::array<std::uint32_t,100>& sounds,BossAllocationContext& allocation,const BossPhaseContext& phase,
-    BossPresentationContext& presentation,BossPresentationServices& services){
+    BossPresentationContext& presentation){
     const auto index=phase.boss_index;
     if(mode==0){for(auto& item:items.items)if(item.active!=0&&item.homing==0)item.homing = 1;}
     else if(mode!=1&&mode!=2)return;
@@ -66,7 +68,7 @@ inline void retire_boss(std::uint32_t mode,EnemyPool& enemies,ItemPool& items,Ef
         {{221,0,255}},{{255,0,0}},{{0,0,255}},{{0,0,0}}}};
     const auto y=options_detail::stored_bits(enemies.enemies[index].position.y);
     const auto x=options_detail::stored_bits(enemies.enemies[index].position.x);
-    const auto& rgb=colors[kind-10];const auto color=services.color(rgb[0],rgb[1],rgb[2]);
+    const auto& rgb=colors[kind-10];const auto color=packedColor(rgb[0],rgb[1],rgb[2]);
     allocate_effect(effects,sounds,{1,color,x,y});
 }
 }

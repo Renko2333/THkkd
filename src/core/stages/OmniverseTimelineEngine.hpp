@@ -1,21 +1,22 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
+#include "simulation/BattleWorld.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/OmniverseTimelineState.hpp"
 #include "simulation/math/ExtendedMath.hpp"
 #include "core/stages/OmniverseTimelineEmitter.hpp"
-#include "core/stages/Stage6BossTimelineColoredEffect.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 using namespace extended;
 struct Engine{
- OmniverseTimelineState& s;Random& random;RandomPrecision precision;OmniverseTimelineServices& services;
+ BattleWorld& s;Random& random;RandomPrecision precision;BattleActions& actions;
  const BattleInput& input;std::uint32_t boss;ExtendedMath m;
  StageState& t(){return s.stage;}std::uint32_t frame(){return t().frame;}std::int64_t signed_frame(){return signedWord(frame());}
  std::uint32_t& integer(unsigned i){return s.stage.integers[i];}std::uint64_t& real(unsigned i){return s.stage.reals[i];}
  std::uint32_t character(){return s.stage.character;}
  ProjectileLinks links{s.projectiles};
- Enemy& enemy_at(std::uint32_t i){ return stageEnemy(s.enemies,s.boss,i); }
+ Enemy& enemy_at(std::uint32_t i){ return stageEnemy(s.enemies,s.boss_stage,i); }
  Enemy& enemy(){return enemy_at(boss);}
  Projectile& bullet(std::uint32_t i){return links[i];}
  SecondaryProjectile& secondary(std::uint32_t i){return s.projectiles.secondary[i];}
@@ -25,9 +26,9 @@ struct Engine{
  Number rnd(double a){return random.real_number(crt_sse2::bits(a),precision);}std::uint32_t random_integer(std::uint32_t n){return random.integer_bits(n,precision,true);}
 
  void reset(std::uint32_t n){t().frame=n;}
- void begin(std::uint32_t kind,std::uint32_t track,double target_y){if(frame()==1){if(s.player.continues==0)services.music(track,1);boss=static_cast<std::uint32_t>(services.allocate_boss(kind));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-30.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(target_y);}else if(frame()==10)services.begin_boss_effect();else if(frame()==60){t().subphase=1;reset(0xffffffffu);}}
- void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
- void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=services.color(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
+ void begin(std::uint32_t kind,std::uint32_t track,double target_y){if(frame()==1){if(s.player.continues==0)actions.output.playMusic(track,1);boss=static_cast<std::uint32_t>(actions.spawnBoss(kind));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-30.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(target_y);}else if(frame()==10)actions.beginBossEffect();else if(frame()==60){t().subphase=1;reset(0xffffffffu);}}
+ void effect(std::uint32_t kind,std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
+ void effect_at(std::uint32_t kind,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y){const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(s.effects,s.projectiles.sound_triggers,{kind,packed,x,y});}
  std::int32_t allocate(std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint32_t blend=0,std::uint32_t delayed=0){return allocate_projectile(s.projectiles,{kind,group,color,blend,255,delayed,41});}
  void emit(const ProjectileEmission& e){omniverse_timeline_emit(s.projectiles,e,s.player,s.stage,random,precision);}
  void part0();void part1();void part2();void part3();void part4();void part5();void part5_reimu();void part5_marisa();void part5_sanae();void part6();void part6_reimu();void geometry_late_events();void geometry_update();void geometry_intersections();void part6_marisa();void part6_sanae();void part7();void part7_reimu();void part7_marisa();void part7_sanae();void part7_opacity();void closing();

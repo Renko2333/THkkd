@@ -1,5 +1,6 @@
 // 恢复完整0x61D280..0x61D448，保留旧计时值判断、32位回绕及超时前写入。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/entities/BossPhaseContext.hpp"
@@ -9,7 +10,7 @@
 #include "core/player/PlayerOptions.hpp"
 namespace kaikeidou{
 inline void update_boss_timer(BossPhaseContext& phase,StageState& death,EnemyDamageContext& damage,
-    BossPresentationContext& presentation,EnemyDeathServices& services,unsigned precision){
+    BossPresentationContext& presentation,BattleActions& actions,unsigned precision){
     if(phase.result_timer!=0)--phase.result_timer;
     if(death.boss_state==0)return;
     if(death.boss_state==2){
@@ -37,7 +38,7 @@ inline void update_boss_timer(BossPhaseContext& phase,StageState& death,EnemyDam
     const auto old_tick=presentation.frameInSecond++;
     if(old_tick==59){
         presentation.frameInSecond=0;const auto old_seconds=damage.secondsRemaining--;
-        if(old_seconds==0)services.advance_phase(1);
+        if(old_seconds==0)actions.advancePhase(1);
     }
 }
 }

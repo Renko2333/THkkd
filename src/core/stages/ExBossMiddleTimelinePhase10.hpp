@@ -4,7 +4,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase10(){
-    if(stage.frame==40){target();services.beginAttack(40,stage.bossHpMultiplier*17000u);effect(12,{{255,0,0}});integer(0)=random.integer_bits(1,precision,true)*2u-1u;costume(3);}
+    if(stage.frame==40){target();actions.beginAttack(40,stage.bossHpMultiplier*17000u);effect(12,{{255,0,0}});integer(0)=random.integer_bits(1,precision,true)*2u-1u;costume(3);}
     if(frame()<80)return;
     if(signedRemainder(stage.frame,160)==80){
         const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));std::array<std::uint32_t,2> parents{};

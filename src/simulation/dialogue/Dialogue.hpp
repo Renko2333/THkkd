@@ -1,8 +1,8 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/BattleInput.hpp"
 #include "simulation/dialogue/Animation.hpp"
 #include "simulation/dialogue/Scenes.hpp"
-#include "core/shared/DialogueContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
@@ -118,7 +118,7 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
 
 inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, Enemy& prefix,
                    BossAllocationContext& allocation, ProjectilePools& projectiles, const PlayerState& player,
-                   DialogueServices& services, unsigned precision, StageState& parameters, ItemPool& items,
+                   BattleActions& actions, unsigned precision, StageState& parameters, ItemPool& items,
                    Random& random) {
     using crt_sse2::bits;
     auto& f = state.fields;
@@ -135,7 +135,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         if (number == 3) f.line = 2;
     }
     const auto spawn = [&](unsigned kind, unsigned behavior) -> Enemy& {
-        const auto slot = static_cast<std::uint32_t>(services.allocate_boss(kind));
+        const auto slot = static_cast<std::uint32_t>(actions.spawnBoss(kind));
         auto& e = enemy_at(enemies, prefix, slot);
         const auto pose = entrance(line.event);
         e.behavior = behavior;
@@ -162,19 +162,19 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     if (line.event == Event::Extra) {
         spawn(7, 14);
     } else if (line.event == Event::ExtraTrio) {
-        const auto left = static_cast<std::uint32_t>(services.allocate_boss(7));
+        const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& a = enemy_at(enemies, prefix, left);
         initialize_boss_pose(a, crt_sse2::bits(232.0), crt_sse2::bits(-30.0), crt_sse2::bits(272.0),
                              crt_sse2::bits(50.0));
         a.parameters.counters[0] = (character + 1) % 3;
         parameters.integers[3] = left;
-        const auto right = static_cast<std::uint32_t>(services.allocate_boss(7));
+        const auto right = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& b = enemy_at(enemies, prefix, right);
         initialize_boss_pose(b, crt_sse2::bits(152.0), crt_sse2::bits(-30.0), crt_sse2::bits(112.0),
                              crt_sse2::bits(50.0));
         b.parameters.counters[0] = (character + 2) % 3;
         parameters.integers[4] = right;
-        const auto center = static_cast<std::uint32_t>(services.allocate_boss(7));
+        const auto center = static_cast<std::uint32_t>(actions.spawnBoss(7));
         auto& c = enemy_at(enemies, prefix, center);
         const auto pose = entrance(line.event);
         initialize_boss_pose(c, bits(pose.x), bits(pose.y), bits(pose.targetX), bits(pose.targetY));
@@ -205,7 +205,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     } else if (line.event == Event::ExtraRewards)
         drop_items(items, projectiles, parameters, random, precision);
 
-    if (line.music && !f.elapsed) services.music(line.music, 1);
+    if (line.music && !f.elapsed) actions.output.playMusic(line.music, 1);
     if (line.event == Event::Title && line.music) {
         state.titleTicks = 400;
         state.titleOpacity = 0;

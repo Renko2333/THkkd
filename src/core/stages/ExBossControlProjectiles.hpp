@@ -1,5 +1,6 @@
 // 原189及191，圆形绘图、邻弹变种和延迟发射分别保留原先后次序。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "core/math/FiniteSqrt.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -7,12 +8,11 @@
 #include "core/entities/ProjectilePool.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/shared/ThrowGuard.hpp"
-#include "core/stages/ExBossControlServices.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/Random.hpp"
 namespace kaikeidou {
 inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,
-    const PlayerState& player,Random& random,RandomPrecision precision,ExBossControlServices& services){
+    const PlayerState& player,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];
     if(behavior==189){
         if(b.counters[1]==0){
@@ -26,7 +26,7 @@ inline void update_ex_boss_control_projectile(ProjectilePools& pool,std::uint32_
         b.position.y = easeToward(b.position.y,b.values[1],crt_sse2::bits(80.0),m.precision);
         const auto y=colorInteger(m.load(b.position.y),true)+16u;
         const auto x=colorInteger(m.load(b.position.x),true)+32u;
-        services.draw_circle(x,y,50,0xeeeeee,0);
+        actions.output.drawCircle(x,y,50,0xeeeeee,0);
         for(std::uint32_t i=0;i<3000;++i){
             auto& other=pool.bullets[i];if(other.state!=1||other.kind!=1)continue;
             const auto dx=m.store(m.sub(m.load(other.position.x),m.load(b.position.x)));

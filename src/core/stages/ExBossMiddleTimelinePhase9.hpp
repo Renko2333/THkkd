@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/ColoredEffect.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/math/Integer.hpp"
@@ -13,7 +14,7 @@ inline void Engine::phase9(){
 }
 inline void Engine::phase9_reimu(){
     auto& s=pool.secondary[0];
-    if(stage.frame==1){services.beginAttack(76,stage.bossHpMultiplier*25000u,spells::Brane);enemy().contactDisabled = 1;}
+    if(stage.frame==1){actions.beginAttack(76,stage.bossHpMultiplier*25000u,spells::Brane);enemy().contactDisabled = 1;}
     else if(stage.frame==60){effect(12,{{200,0,200}});costume(3);}
     else if(stage.frame==100){
         s.targetRadius = crt_sse2::bits(180.0);pool.sound_triggers[18]=1;
@@ -54,7 +55,7 @@ inline void Engine::phase9_reimu(){
 }
 inline void Engine::phase9_marisa(){
     auto& s=pool.secondary[0];
-    if(stage.frame==1){services.beginAttack(76,stage.bossHpMultiplier*19000u,spells::ChickenAndEgg);enemy().contactDisabled = 1;}
+    if(stage.frame==1){actions.beginAttack(76,stage.bossHpMultiplier*19000u,spells::ChickenAndEgg);enemy().contactDisabled = 1;}
     else if(stage.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(stage.frame==100){s.targetRadius = crt_sse2::bits(120.0);pool.sound_triggers[18]=1;}
     else if(stage.frame==160){target(224.0,20.0);effect(12,{{255,0,0}});const auto a=random.real_number(crt_sse2::bits(6283.0),precision);real(0)=m.store(m.mul(a,m.constant(0.001)));real(1)=crt_sse2::bits(0.001);real(2)=crt_sse2::bits(200.0);real(3)=0;integer(10)=0xffffffffu;integer(11)=60;}
@@ -75,14 +76,14 @@ inline void Engine::phase9_marisa(){
 }
 inline void Engine::phase9_sanae(){
     auto& s=pool.secondary[0];
-    if(stage.frame==1){services.beginAttack(90,stage.bossHpMultiplier*17000u,spells::ColdEquations);enemy().contactDisabled = 1;}
+    if(stage.frame==1){actions.beginAttack(90,stage.bossHpMultiplier*17000u,spells::ColdEquations);enemy().contactDisabled = 1;}
     else if(stage.frame==60){effect(12,{{255,255,255}});costume(3);}
     else if(stage.frame==100){s.targetRadius = crt_sse2::bits(160.0);pool.sound_triggers[18]=1;integer(2)=50;real(0)=crt_sse2::bits(1e-05);}
     if(frame()<150)return;
     if(signedWord(integer(2))>=1){
         --integer(2);if(integer(2)==40)effect_at(15,{{255,0,255}},s.position.x,s.position.y);
         else if(integer(2)==0){
-            const auto source=ex_boss_middle_timeline_colored_effect(effects,effect_prefix,pool.sound_triggers,14,5,99999999,136,s.position.x,s.position.y,services);
+            const auto source=spawnColoredEffect(effects,effect_prefix,pool.sound_triggers,5,99999999,136,s.position.x,s.position.y);
             const auto slot=allocate_enemy(enemies);if(slot!=-1){auto& b=enemies.enemies.at(static_cast<std::uint32_t>(slot));auto& a=source==-1?effect_prefix:effects.effects.at(static_cast<std::uint32_t>(source));
                 b.kind = a.enemyKind;b.maxHp = a.enemyHp;b.hp = b.maxHp;b.behavior = a.enemyBehavior;b.position.x = a.position.x;b.position.y = a.position.y;b.parameters.counters[0] = 60;b.parameters.counters[1] = b.parameters.counters[0];b.parameters.values[0] = crt_sse2::bits(0.2855993321445273);b.parameters.values[1] = crt_sse2::bits(0.392699081698725);
             }

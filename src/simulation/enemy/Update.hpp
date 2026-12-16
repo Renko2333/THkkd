@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
 #include "core/entities/BossEnemyBehavior.hpp"
@@ -47,7 +48,7 @@
 #include "core/entities/EnemyBossNextBehavior.hpp"
 
 namespace kaikeidou {
-template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
+inline void updateEnemies(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;
@@ -123,7 +124,7 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 22: update_twenty_second_enemy(enemy, battlePrecision); break;
         case 23:
             update_twenty_third_enemy(enemy, world.projectiles, world.effects, player.position.x, player.position.y,
-                                      stage, random, battlePrecision, events.encounters);
+                                      stage, random, battlePrecision);
             break;
         case 24:
         case 25:
@@ -155,7 +156,7 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 42: {
             const auto target = Stage2BossTarget::after(slot, world.enemies, player);
             update_stage2_boss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player.position.x,
-                                     player.position.y, stage, random, battlePrecision, events.encounters, target);
+                                     player.position.y, stage, random, battlePrecision, target);
         } break;
         case 43:
         case 44:
@@ -190,7 +191,7 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
             break;
         case 59:
             update_stage3_boss_enemy_final(enemy, world.projectiles, world.effects, player.position.x,
-                                           player.position.y, stage, random, battlePrecision, events.encounters);
+                                           player.position.y, stage, random, battlePrecision);
             break;
         case 60:
         case 61:
@@ -239,7 +240,7 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 85:
         case 86:
             update_stage5_midboss_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
-                                        world.resources, random, battlePrecision, events.encounters);
+                                        world.resources, random, battlePrecision);
             break;
         case 87:
         case 88:
@@ -283,14 +284,14 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 112:
         case 113:
             update_stage6_boss_early_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage,
-                                           random, battlePrecision, events.encounters);
+                                           random, battlePrecision);
             break;
         case 114:
         case 116:
         case 117:
         case 138:
             update_stage6_boss_final_enemy(enemy.behavior, enemy, slot, world.projectiles, player, stage, random,
-                                           battlePrecision, events.damage);
+                                           battlePrecision, actions);
             break;
         case 118:
         case 119:
@@ -300,7 +301,7 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 123:
         case 124:
             update_ex_first_enemy(enemy.behavior, enemy, slot, world.projectiles, player, stage, random,
-                                  battlePrecision, events.stage);
+                                  battlePrecision, actions);
             break;
         case 125:
         case 126:
@@ -314,12 +315,12 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 134:
         case 135:
             update_ex_third_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage, random,
-                                  battlePrecision, events.encounters);
+                                  battlePrecision);
             break;
         case 136:
         case 137:
             update_ex_boss_enemy(enemy.behavior, slot, world.enemies, world.projectiles, player, stage,
-                                 world.protection, random, battlePrecision, events.stage);
+                                 world.protection, random, battlePrecision, actions);
             break;
         case 139:
         case 140:
@@ -333,8 +334,8 @@ template <class Events> void updateEnemies(BattleWorld& world, Events& events) {
         case 148:
         case 149:
         case 150:
-            update_omniverse_enemy(world.enemies, slot, enemy.behavior, world.projectiles, events.challenge, random,
-                                   battlePrecision, events.omniverse);
+            update_omniverse_enemy(world.enemies, slot, enemy.behavior, world.projectiles, world, random,
+                                   battlePrecision, actions);
             break;
         }
         update_enemy_animation(enemy, battlePrecision);

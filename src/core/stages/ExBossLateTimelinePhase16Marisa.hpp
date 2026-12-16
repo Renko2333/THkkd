@@ -21,11 +21,11 @@ inline void Engine::phase16_marisa(){
     if(frame()>=60&&frame()<=339){
         if(frame()<=109)real(11)=m.store(m.add(m.load(real(11)),m.constant(7.0)));else if(frame()>=290)real(10)=m.store(m.add(m.load(real(10)),m.constant(7.0)));
         for(unsigned i=0;i<=10;++i){const auto angle=m.store(m.sub(m.mul(m.integer(i),m.constant(0.5711986642890546)),m.constant(angle::halfPi)));const auto cosine=m.store(trig::cosine(angle)),sine=m.store(trig::sine(angle));
-            const auto y2=colorInteger(m.mul(m.load(sine),m.load(real(11))))+166u;const auto x2=colorInteger(m.mul(m.load(cosine),m.load(real(11))))+224u;const auto y1=colorInteger(m.mul(m.load(sine),m.load(real(10))))+166u;const auto x1=colorInteger(m.mul(m.load(cosine),m.load(real(10))))+224u;services.draw_line(x1,y1,x2,y2,0xffff,1);
+            const auto y2=colorInteger(m.mul(m.load(sine),m.load(real(11))))+166u;const auto x2=colorInteger(m.mul(m.load(cosine),m.load(real(11))))+224u;const auto y1=colorInteger(m.mul(m.load(sine),m.load(real(10))))+166u;const auto x1=colorInteger(m.mul(m.load(cosine),m.load(real(10))))+224u;actions.output.drawLine(x1,y1,x2,y2,0xffff,1);
         }
     }
     if(stage.frame==1){target(150.0,20.0);real(10)=0;real(11)=0;return;}
-    if(stage.frame==110){services.beginAttack(80,0,spells::Maelstrom);return;}
+    if(stage.frame==110){actions.beginAttack(80,0,spells::Maelstrom);return;}
     if(stage.frame==200){effect_at(10,{{0,255,255}},crt_sse2::bits(192.0),crt_sse2::bits(150.0));costume(3);return;}
     if(stage.frame==240){constexpr std::array<double,6> speeds{{4.8,4.6,4.3,3.9,3.4,2.8}};for(unsigned kind:{2u,1u})for(auto speed:speeds)ex_boss_late_timeline_emit(pool,{{kind,0,{{0,255,255}},2,255,1,41},crt_sse2::bits(192.0),crt_sse2::bits(150.0),11,crt_sse2::bits(0.5711986642890546),crt_sse2::bits(speed),crt_sse2::bits(-angle::halfPi),1,0},player,stage,random,precision);return;}
     if(stage.frame==245){enemy().behavior = 0;enemy().position.x = crt_sse2::bits(90000.0);enemy().position.y = crt_sse2::bits(90000.0);return;}

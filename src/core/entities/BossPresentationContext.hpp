@@ -13,9 +13,4 @@ struct BossPresentationContext {
     std::array<std::uint64_t, 4> spell_ring_reals{}; // A7EB70..A7EB88。
     std::uint32_t bonus_decrement = 0; // A7EB9C。
 };
-struct BossPresentationServices {
-    virtual ~BossPresentationServices() = default;
-    virtual void prepare_spell_music() = 0;
-    virtual std::uint32_t color(std::uint32_t red, std::uint32_t green, std::uint32_t blue) = 0;
-};
 }

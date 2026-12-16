@@ -6,7 +6,7 @@
 #include "core/stages/ExBossMiddleTimelineEngine.hpp"
 namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 inline void Engine::phase12(){
-    if(stage.frame==40){target();services.beginAttack(60,stage.bossHpMultiplier*12000u);integer(0)=random.integer_bits(1,precision,true)*2u-1u;const auto a=random.real_number(crt_sse2::bits(6283.0),precision);real(0)=m.store(m.mul(a,m.constant(0.001)));effect_at(10,{{255,0,255}},m.store(m.integer(integer(0)*90u+192u)),crt_sse2::bits(20.0));costume(3);}
+    if(stage.frame==40){target();actions.beginAttack(60,stage.bossHpMultiplier*12000u);integer(0)=random.integer_bits(1,precision,true)*2u-1u;const auto a=random.real_number(crt_sse2::bits(6283.0),precision);real(0)=m.store(m.mul(a,m.constant(0.001)));effect_at(10,{{255,0,255}},m.store(m.integer(integer(0)*90u+192u)),crt_sse2::bits(20.0));costume(3);}
     if(frame()<80)return;
     if(signedRemainder(stage.frame,150)==80){
         const auto parent=static_cast<std::uint32_t>(allocate_projectile(pool,{26,1,{{255,0,255}},2,255,0,41}));if(parent!=0xffffffffu){auto& b=bullet(parent);

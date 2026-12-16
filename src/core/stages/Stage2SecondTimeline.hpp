@@ -1,5 +1,7 @@
 // 二面part1完整67BF50..67C8C2，保留Boss槽缓存、难度重读及交替弹幕顺序。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/shared/ThrowGuard.hpp"
@@ -18,7 +20,7 @@ template<class T> inline T select(std::uint32_t difficulty,const std::array<T,6>
 }
 inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
-    Random& random,RandomPrecision precision,BossStageServices& services){
+    Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     auto boss=phase.boss_index;
     const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -27,16 +29,16 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
     const auto q=[](std::uint64_t value){return binary64(value);};
     switch(stage.subphase){
     case 0:
-        if(stage.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(1));
+        if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(1));
             enemy().position.x = 0x4068000000000000ull;enemy().position.y = 0xc03e000000000000ull;
             enemy().behavior = 29;enemy().parameters.counters[0] = 0;
-        }else if(stage.frame==10)services.begin_boss_effect();
+        }else if(stage.frame==10)actions.beginBossEffect();
         else if(stage.frame==20){const auto y=enemy().position.y,x=enemy().position.x;
-            const auto color=services.color(0,255,255);allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
+            const auto color=packedColor(0,255,255);allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
         }else if(stage.frame==60){stage.subphase=1;stage.frame=0;}
         break;
     case 1:
-        if(stage.frame==1){enemy().parameters.counters[0] = 1;services.beginAttack(30,9000);
+        if(stage.frame==1){enemy().parameters.counters[0] = 1;actions.beginAttack(30,9000);
             enemy().parameters.values[1] = 0xbff921fb54442d28ull;enemy().parameters.counters[1] = 0;enemy().parameters.counters[2] = 0;
             stage.integers[1]=pick({{50,30,25,20,0,0}});stage.reals[0]=0x4008000000000000ull;stage.reals[1]=0x3fe6666666666666ull;
             const auto numerator=real({{0x4030000000000000ull,0x402c000000000000ull,0x4010000000000000ull,0x400599999999999aull,0,0}});
@@ -45,7 +47,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         }break;
     case 2:
         if(stage.frame==32){
-            const auto hp=pick({{12000,12000,11500,11500,0,0}});services.beginAttack(40,hp,spells::MagneticWhirlpool(stage.difficulty));
+            const auto hp=pick({{12000,12000,11500,11500,0,0}});actions.beginAttack(40,hp,spells::MagneticWhirlpool(stage.difficulty));
             enemy().behavior = 14;enemy().parameters.values[0] = 0x4068000000000000ull;enemy().parameters.values[1] = 0x4057000000000000ull;
             stage.integers[0]=0;stage.integers[1]=pick({{100,80,60,50,0,0}});stage.integers[2]=pick({{9,10,11,12,0,0}});
             stage.reals[0]=real({{0x4052c00000000000ull,0x4050400000000000ull,0x404e000000000000ull,0x404b800000000000ull,0,0}});
@@ -77,7 +79,7 @@ inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,Projectil
         if(stage.frame==32){const auto x=crt_sse2::real(enemy().position.x);enemy().parameters.values[0] = x<192.?0xc059000000000000ull:0x407e400000000000ull;
             enemy().parameters.values[1] = 0xc064000000000000ull;enemy().parameters.values[2] = 0x4046800000000000ull;enemy().parameters.values[3] = 0x4041800000000000ull;
             enemy().age = 0;enemy().behavior = 17;
-        }else if(stage.frame==114)services.retire_boss(2);
+        }else if(stage.frame==114)actions.retireBoss(2);
         else if(stage.frame==128){++stage.part;stage.subphase=0;stage.frame=0;}
         break;
     default:break;

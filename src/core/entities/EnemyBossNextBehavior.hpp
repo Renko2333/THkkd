@@ -1,5 +1,6 @@
 // 完整恢复61F360与63F4E0，保留32位门槛回绕、颜色回调前坐标缓存和原发射参数。
 #pragma once
+#include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -19,13 +20,13 @@ inline void update_twenty_second_enemy(Enemy& enemy,RandomPrecision precision){
 }
 inline void update_twenty_third_enemy(Enemy& enemy,ProjectilePools& projectiles,EffectPool& effects,
     std::uint64_t player_x,std::uint64_t player_y,const StageState& parameters,Random& random,
-    RandomPrecision precision,BossStageServices& services){
+    RandomPrecision precision){
     using namespace binary_float;const auto working=static_cast<unsigned>(precision);
     const auto age=enemy.age,threshold=parameters.integers[1]+40u;
     if(signedWord(age)<signedWord(threshold)){
         if(age==parameters.integers[1]){
             const auto y=options_detail::stored_bits(enemy.position.y),x=options_detail::stored_bits(enemy.position.x);
-            const auto color=services.color(0,0,255);
+            const auto color=packedColor(0,0,255);
             allocate_effect(effects,projectiles.sound_triggers,{12,color,x,y});
             enemy.animation = 3;enemy.animationTicks = 0;enemy.animationFrame = 0;
         }else{

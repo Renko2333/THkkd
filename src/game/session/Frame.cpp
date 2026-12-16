@@ -1,3 +1,4 @@
+#include "simulation/BattleStep.hpp"
 #include "game/input/Bindings.hpp"
 #include "game/session/Runtime.hpp"
 #include "game/menu/Settings.hpp"
@@ -33,7 +34,7 @@ void GameSession::play_effects() {
 bool GameSession::simulate() {
     auto& w = world_;
     const auto& options = w.savedata.options;
-    stepBattle(w, runtime_->gameplay, {options.matchless, options.backgrounds});
+    stepBattle(w, runtime_->events, {options.matchless, options.backgrounds});
     if (!playing()) tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.input.recorded);
     ++w.replay.cursor;
     ++w.stage.frame;

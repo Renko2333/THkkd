@@ -1,19 +1,20 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
+#include "simulation/BattleWorld.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/ExtendedMath.hpp"
-#include "core/stages/OmniverseBehaviorContext.hpp"
 #include "core/stages/OmniverseBehaviorEmitter.hpp"
-#include "core/stages/Stage6BossTimelineColoredEffect.hpp"
 #include "core/shared/CircleCollision.hpp"
 namespace kaikeidou::omniverse_behavior_detail {
 using namespace extended;
 struct Engine {
- EnemyPool& enemies;ProjectilePools& pool;OmniverseBehaviorContext& s;Random& random;RandomPrecision precision;OmniverseBehaviorServices& services;std::uint32_t index,behavior;ExtendedMath m;
+ EnemyPool& enemies;ProjectilePools& pool;BattleWorld& s;Random& random;RandomPrecision precision;BattleActions& actions;std::uint32_t index,behavior;ExtendedMath m;
  ProjectileLinks links{pool};
- Enemy& enemy(std::uint32_t i){ return stageEnemy(enemies,s.boss,i); }
+ Enemy& enemy(std::uint32_t i){ return stageEnemy(enemies,s.boss_stage,i); }
  Projectile& bullet(std::uint32_t i){ return links[i]; }
- Effect& effect(std::uint32_t i){return i==0xffffffffu?s.effect_prefix:s.effects.effects[i];}
- StageState& p(){return s.parameters;}std::uint32_t frame(){return p().frame;}
+ Effect& effect(std::uint32_t i){return i==0xffffffffu?s.runtime.effect_prefix:s.effects.effects[i];}
+ StageState& p(){return s.stage;}std::uint32_t frame(){return p().frame;}
  Number sine(std::uint64_t angle){return extended::sine(angle);}Number cosine(std::uint64_t angle){return extended::cosine(angle);}
  Number atan2(std::uint64_t y,std::uint64_t x){return extended::atan2(y,x);}
  Number rnd(double amount){return random.real_number(crt_sse2::bits(amount),precision);}std::uint32_t random_integer(std::uint32_t max){return random.integer_bits(max,precision,true);}
@@ -38,6 +39,6 @@ struct Engine {
  void simple_projectile();void projectile194();void projectile195();void projectile197();void projectile199_201();void projectile207();void projectile209();void projectile212();void projectile213();void projectile214();void projectile216();void projectile219();void projectile224();void projectile225();
  void ring_initial();void ring_waves();void ring_fade();void ring_groups(std::uint32_t phase);void ring_final();
  void finish_ring_child(Projectile& child){auto value=cosine(child.values[2]);child.position.x = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[0])));value=sine(child.values[2]);child.position.y = m.store(m.add(m.mul(value,m.load(child.values[3])),m.load(child.values[1])));child.behavior = 222;child.animationFrame = 0;}
- void ring_effect(std::uint32_t channel,std::uint64_t x,std::uint64_t y){const auto color=services.color(channel,channel,channel);allocate_effect(s.effects,pool.sound_triggers,{10,color,x,y});}
+ void ring_effect(std::uint32_t channel,std::uint64_t x,std::uint64_t y){const auto color=packedColor(channel,channel,channel);allocate_effect(s.effects,pool.sound_triggers,{10,color,x,y});}
 };
 }

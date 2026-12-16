@@ -7,7 +7,7 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase4_reimu(){
     if(stage.frame==1)target(120.0,30.0);
-    else if(stage.frame==150){services.beginAttack(60,stage.bossHpMultiplier*23000u,spells::HigherSelf);integer(1)=1;}
+    else if(stage.frame==150){actions.beginAttack(60,stage.bossHpMultiplier*23000u,spells::HigherSelf);integer(1)=1;}
     if(frame()<250)return;
     integer(0)=static_cast<std::uint32_t>(signedRemainder(stage.frame,600));
     const auto period=integer(0);

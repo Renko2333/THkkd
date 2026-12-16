@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
 #include "core/entities/BasicProjectileBehavior.hpp"
@@ -39,7 +40,7 @@
 #include "core/stages/Stage6MidbossProjectile.hpp"
 
 namespace kaikeidou {
-template <class Events> void updateProjectiles(BattleWorld& world, Events& events) {
+inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
     auto& stage = world.stage;
     auto& player = world.player;
     auto& random = world.random;
@@ -219,7 +220,7 @@ template <class Events> void updateProjectiles(BattleWorld& world, Events& event
         case 138:
         case 139:
             update_ex_boss_middle_projectile(world.projectiles, index, behavior, world.effects, player, stage,
-                                             random, battlePrecision, events.encounters);
+                                             random, battlePrecision);
             break;
         case 140:
         case 141:
@@ -232,7 +233,7 @@ template <class Events> void updateProjectiles(BattleWorld& world, Events& event
         case 151:
             update_ex_boss_early_final_projectile(world.projectiles, index, behavior, world.enemies, world.effects,
                                                   world.shake, player, stage, world.boss_phase, world.boss_stage,
-                                                  random, battlePrecision, events.encounters);
+                                                  random, battlePrecision);
             break;
         case 121:
         case 122:
@@ -263,12 +264,12 @@ template <class Events> void updateProjectiles(BattleWorld& world, Events& event
         case 175:
         case 176:
             update_ex_boss_heavy_projectile(world.projectiles, index, behavior, player, stage, world.effects,
-                                            random, battlePrecision, events.extraPatterns);
+                                            random, battlePrecision, actions);
             break;
         case 189:
         case 191:
             update_ex_boss_control_projectile(world.projectiles, index, behavior, player, random, battlePrecision,
-                                              events.extraControl);
+                                              actions);
             break;
         case 123:
         case 124:
@@ -328,8 +329,8 @@ template <class Events> void updateProjectiles(BattleWorld& world, Events& event
         case 224:
         case 225:
         case 226:
-            update_omniverse_projectile(world.projectiles, index, behavior, world.enemies, events.challenge, random,
-                                        battlePrecision, events.omniverse);
+            update_omniverse_projectile(world.projectiles, index, behavior, world.enemies, world, random,
+                                        battlePrecision, actions);
             break;
         default:
             update_final_boss_projectile(world.projectiles, index, behavior, player, world.enemies,

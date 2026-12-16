@@ -16,7 +16,7 @@ inline void Engine::phase11_sanae(){
         }
     };
     if(stage.frame==1)target(120.0,30.0);
-    else if(stage.frame==80){services.beginAttack(90,stage.bossHpMultiplier*20000u,spells::LayeredGravity);}
+    else if(stage.frame==80){actions.beginAttack(90,stage.bossHpMultiplier*20000u,spells::LayeredGravity);}
     else if(stage.frame==180){effect(12,{{0,0,255}});costume(3);}
     else if(stage.frame==220){aim();real(1)=crt_sse2::bits(1.6);real(2)=crt_sse2::bits(3.9415926535898);real(3)=crt_sse2::bits(296.0);integer(0)=0xffffffffu;shape(0);}
     else if(stage.frame==230)effect(12,{{0,255,0}});

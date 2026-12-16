@@ -1,5 +1,6 @@
 // 二面part0完整67C8F0..67D0D1，保留失败分配后的参数推进和字段写入次序。
 #pragma once
+#include "simulation/BattleActions.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -8,7 +9,7 @@
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
-    StageResourceContext& resources,StageServices& services,unsigned precision){
+    StageResourceContext& resources,BattleActions& actions,unsigned precision){
     using namespace binary_float;const auto c=[](double a){return crt_sse2::bits(a);};
     const auto n=[&](double a){return binary64(c(a));};
     const auto add=[&](Number a,Number b){return binary_float::add(a,b,precision);};
@@ -20,7 +21,7 @@ inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
     };
     const auto frame=stage.frame;
     const auto signed_frame=frame>>31?std::int64_t(frame)-0x100000000ll:std::int64_t(frame);
-    if(frame==1){services.music(3,1);services.title();resources.integers[0]=0;stage.integers[0]=0;}
+    if(frame==1){actions.output.playMusic(3,1);actions.output.startTitle();resources.integers[0]=0;stage.integers[0]=0;}
     else if(signed_frame>=180&&signed_frame<=189){
         if(auto* e=spawn()){
             initialize(*e,(stage.frame&1u)?0u:2u,40,1,24);
@@ -57,7 +58,7 @@ inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
             initialize(*e,5,150000,1,28);e->parameters.values[0] = c(3.0);e->parameters.counters[0] = 0;e->position.x = c(192.0);e->position.y = c(-15.0);
         }
     }else if(frame==1300){
-        services.clear(100);++stage.part;stage.subphase=0;stage.frame=0;
+        actions.clearProjectiles(100);++stage.part;stage.subphase=0;stage.frame=0;
     }
 }
 }

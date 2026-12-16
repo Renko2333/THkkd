@@ -15,7 +15,7 @@ inline void Engine::phase11_marisa(){
             const auto shade=side?0u:254u;ex_boss_middle_timeline_color(pool,slot,shade,shade,shade);b.gridCell() = 0;b.counters[0] = x;b.counters[1] = y;
             b.position.x = m.store(m.integer(b.counters[0]*48u-2976u));b.position.y = m.store(m.add(m.add(m.load(bullet(1000).values[9]),m.constant(24.0)),m.integer(b.counters[1]*48u)));b.behavior = side?154u:155u;
         }
-    }else if(stage.frame==240){services.beginAttack(90,stage.bossHpMultiplier*24000u,spells::ReversibleUniverse);enemy().parameters.values[0] = crt_sse2::bits(614.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
+    }else if(stage.frame==240){actions.beginAttack(90,stage.bossHpMultiplier*24000u,spells::ReversibleUniverse);enemy().parameters.values[0] = crt_sse2::bits(614.0);enemy().parameters.values[1] = 0;enemy().parameters.values[2] = crt_sse2::bits(60.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
     if(frame()<140)return;
     if(frame()>=320){
         if(stage.frame==700){enemy().parameters.values[0] = crt_sse2::bits(172.0);enemy().parameters.values[1] = crt_sse2::bits(72.0);enemy().parameters.values[2] = crt_sse2::bits(100.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
@@ -38,10 +38,10 @@ inline void Engine::phase11_marisa(){
             ex_boss_middle_timeline_grid(pool,x,y);pool.sound_triggers[44]=1;
         }
     }
-    for(unsigned i=1;i<=8;++i){const auto y2=integer(0)+16u;services.draw_line(i*48u+32u,16,i*48u+32u,y2,0xffffff,1);}
+    for(unsigned i=1;i<=8;++i){const auto y2=integer(0)+16u;actions.output.drawLine(i*48u+32u,16,i*48u+32u,y2,0xffffff,1);}
     for(unsigned i=1;i<=10;++i){
         const auto y2=colorInteger(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));const auto x2=integer(1)+32u;
-        const auto y1=colorInteger(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));services.draw_line(32,y1,x2,y2,0xffffff,1);
+        const auto y1=colorInteger(m.add(m.add(m.add(m.constant(16.0),m.load(bullet(1000).values[9])),m.constant(0.0)),m.integer(i*48u)));actions.output.drawLine(32,y1,x2,y2,0xffffff,1);
     }
     if(signedWord(integer(0))<=448)integer(0)+=4;if(signedWord(integer(1))<=384)integer(1)+=4;
 }

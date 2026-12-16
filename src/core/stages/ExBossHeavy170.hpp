@@ -6,8 +6,8 @@
 #include "core/stages/ExBossHeavyEngine.hpp"
 namespace kaikeidou { namespace ex_boss_heavy_detail {
 inline void Engine::normal170(){
-    const auto circle=[&](Number radius,std::uint32_t color){const auto r=colorInteger(radius);const auto y=colorInteger(m.load(at(0).position.y))+16u;const auto x=colorInteger(m.load(at(0).position.x))+32u;services.draw_circle(x,y,r,color,0);};
-    const auto line=[&](std::uint64_t angle,Number inner,Number outer){auto value=trig::sine(angle);const auto y2=colorInteger(m.add(m.mul(value,outer),m.load(at(0).position.y)))+16u;value=trig::cosine(angle);const auto x2=colorInteger(m.add(m.mul(value,outer),m.load(at(0).position.x)))+32u;value=trig::sine(angle);const auto y1=colorInteger(m.add(m.mul(value,inner),m.load(at(0).position.y)))+16u;value=trig::cosine(angle);const auto x1=colorInteger(m.add(m.mul(value,inner),m.load(at(0).position.x)))+32u;services.draw_line(x1,y1,x2,y2,0xffff,1);};
+    const auto circle=[&](Number radius,std::uint32_t color){const auto r=colorInteger(radius);const auto y=colorInteger(m.load(at(0).position.y))+16u;const auto x=colorInteger(m.load(at(0).position.x))+32u;actions.output.drawCircle(x,y,r,color,0);};
+    const auto line=[&](std::uint64_t angle,Number inner,Number outer){auto value=trig::sine(angle);const auto y2=colorInteger(m.add(m.mul(value,outer),m.load(at(0).position.y)))+16u;value=trig::cosine(angle);const auto x2=colorInteger(m.add(m.mul(value,outer),m.load(at(0).position.x)))+32u;value=trig::sine(angle);const auto y1=colorInteger(m.add(m.mul(value,inner),m.load(at(0).position.y)))+16u;value=trig::cosine(angle);const auto x1=colorInteger(m.add(m.mul(value,inner),m.load(at(0).position.x)))+32u;actions.output.drawLine(x1,y1,x2,y2,0xffff,1);};
     for(std::uint32_t i=0;i<6;++i){
 
         if(at(0).counters[i]==1){

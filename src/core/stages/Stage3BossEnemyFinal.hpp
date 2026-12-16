@@ -1,5 +1,6 @@
 // 原637400..638E2A：终符敌59，保留共用计时器、20次轨迹随机与两组分配顺序。
 #pragma once
+#include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -9,7 +10,7 @@
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,EffectPool& effects,
-    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision,BossStageServices& services){
+    std::uint64_t px,std::uint64_t py,StageState& p,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};
  const auto age=[&](){return signedWord(e.age);};
  const auto set_real=[&](unsigned i,std::uint64_t value){p.reals[i]=value;};
@@ -18,7 +19,7 @@ inline void update_stage3_boss_enemy_final(Enemy& e,ProjectilePools& pool,Effect
  };
  if(age()<=69){
   e.position.x = m.store(m.add(m.load(e.position.x),m.load(e.parameters.values[0])));e.position.y = m.store(m.add(m.load(e.position.y),m.load(e.parameters.values[1])));
-  if(e.age==62){p.reals[1]=m.store(m.integer(!(crt_sse2::real(p.reals[1])<=192.)?0u:384u));const auto x=p.reals[1];const auto color=services.color(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,x,crt_sse2::bits(448.0)});}
+  if(e.age==62){p.reals[1]=m.store(m.integer(!(crt_sse2::real(p.reals[1])<=192.)?0u:384u));const auto x=p.reals[1];const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,x,crt_sse2::bits(448.0)});}
  }else if(e.age==100){
   const auto dx=m.store(m.sub(m.load(px),m.load(p.reals[1]))),dy=m.store(m.sub(m.load(py),m.constant(448.0)));e.parameters.values[2] = m.store(trig::atan2(dy,dx));fire(1,0.05,e.parameters.values[2]);
  }else if(e.age==110)fire(2,0.05,e.parameters.values[2]);

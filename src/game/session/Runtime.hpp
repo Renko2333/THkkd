@@ -1,13 +1,13 @@
 #pragma once
+#include "game/session/SessionEvents.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/session/Session.hpp"
-#include "core/runtime/GameplayHostContext.hpp"
 
 namespace kaikeidou {
 struct GameSession::Runtime {
     GameState world;
     GameHost host;
-    GameplayHostContext gameplay;
+    SessionEvents events;
 
     Runtime(const std::string&, IPlatformBackend&, RenderQueue&, DirectMotionState&, const ReplayData&);
 };

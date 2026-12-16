@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/Color.hpp"
 #include "simulation/math/ArcCosine.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -6,7 +7,7 @@
 #include "core/stages/OmniverseTimelinePart6GeometryEvents.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part6_reimu(){
- if(frame()==0){services.beginAttack(90,0,spells::WhiteStar);integer(0)=15;for(std::uint32_t i=1;signedWord(i)<=signedWord(integer(0));++i)enemy_at(i).parameters.counters[0] = 0;return;}
+ if(frame()==0){actions.beginAttack(90,0,spells::WhiteStar);integer(0)=15;for(std::uint32_t i=1;signedWord(i)<=signedWord(integer(0));++i)enemy_at(i).parameters.counters[0] = 0;return;}
  if(frame()==60){effect(12,{{255,255,255}});return;}if(frame()==110){enemy().parameters.values[1] = crt_sse2::bits(-200.0);return;}if(signed_frame()<160)return;
  if(frame()==200){enemy().position.x = crt_sse2::bits(-200.0);enemy().parameters.values[0] = enemy().position.x;}
  if(signed_frame()<2400)geometry_events(*this);else geometry_late_events();geometry_update();geometry_intersections();
@@ -33,9 +34,9 @@ inline void Engine::geometry_update(){
  for(std::uint32_t i=1;signedWord(i)<=signedWord(integer(0));++i){auto& b=enemy_at(i);if(b.parameters.counters[0]!=1)continue;
   if(early){b.parameters.values[0] = m.store(m.add(m.load(b.parameters.values[0]),m.load(b.parameters.values[3])));b.parameters.values[1] = m.store(m.add(m.load(b.parameters.values[1]),m.load(b.parameters.values[4])));}
   else if(i==1)b.parameters.values[1] = enemy().position.y;else if(i==2)b.parameters.values[0] = enemy().position.x;else{b.parameters.values[0] = s.player.position.x;b.parameters.values[1] = s.player.position.y;if(gt(m.load(b.parameters.values[5]),m.load(b.parameters.values[2])))b.parameters.values[2] = m.store(m.add(m.load(b.parameters.values[2]),m.constant(1.0)));}
-  if(b.parameters.counters[1]==0){const auto color=services.color(255,255,255);const auto y2=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x2=extended::convert(m.add(m.load(b.parameters.values[0]),m.load(b.parameters.values[2])))+32u;const auto y1=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x1=extended::convert(m.load(b.parameters.values[0]))+32u;services.draw_line(x1,y1,x2,y2,color,1);}
-  else if(b.parameters.counters[1]==1){const auto color=services.color(255,255,255);const auto y2=extended::convert(m.add(m.load(b.parameters.values[1]),m.load(b.parameters.values[2])))+16u;const auto x2=extended::convert(m.load(b.parameters.values[0]))+32u;const auto y1=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x1=extended::convert(m.load(b.parameters.values[0]))+32u;services.draw_line(x1,y1,x2,y2,color,1);}
-  else if(b.parameters.counters[1]==2){const auto color=services.color(255,255,255);const auto radius=extended::convert(m.load(b.parameters.values[2]));const auto y=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x=extended::convert(m.load(b.parameters.values[0]))+32u;services.draw_circle(x,y,radius,color,0);}
+  if(b.parameters.counters[1]==0){const auto color=packedColor(255,255,255);const auto y2=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x2=extended::convert(m.add(m.load(b.parameters.values[0]),m.load(b.parameters.values[2])))+32u;const auto y1=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x1=extended::convert(m.load(b.parameters.values[0]))+32u;actions.output.drawLine(x1,y1,x2,y2,color,1);}
+  else if(b.parameters.counters[1]==1){const auto color=packedColor(255,255,255);const auto y2=extended::convert(m.add(m.load(b.parameters.values[1]),m.load(b.parameters.values[2])))+16u;const auto x2=extended::convert(m.load(b.parameters.values[0]))+32u;const auto y1=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x1=extended::convert(m.load(b.parameters.values[0]))+32u;actions.output.drawLine(x1,y1,x2,y2,color,1);}
+  else if(b.parameters.counters[1]==2){const auto color=packedColor(255,255,255);const auto radius=extended::convert(m.load(b.parameters.values[2]));const auto y=extended::convert(m.load(b.parameters.values[1]))+16u;const auto x=extended::convert(m.load(b.parameters.values[0]))+32u;actions.output.drawCircle(x,y,radius,color,0);}
  }
 }
 inline void Engine::geometry_intersections(){

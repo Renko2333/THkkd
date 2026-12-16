@@ -1,4 +1,6 @@
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/entities/BossPhaseContext.hpp"
@@ -7,8 +9,8 @@
 namespace kaikeidou {
 inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerState& player, ItemPool& items,
                                EffectPool& effects, EffectShake& shake, ProjectilePools& projectiles,
-                               StageState& stage, BossPhaseContext& context, Random& random, RandomPrecision precision, BossPhaseServices& services) {
-    if (stage.boss_state == 2) services.restore_stage_music(0);
+                               StageState& stage, BossPhaseContext& context, Random& random, RandomPrecision precision, BattleActions& actions) {
+    if (stage.boss_state == 2) actions.output.controlMovies(0);
     ++stage.subphase;
     stage.frame = 0;
     enemies.enemies[context.boss_index].behavior = 0;
@@ -39,12 +41,12 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
                 player.score = player.score + context.bonus;
             } else
                 context.result = 0;
-            services.recordSpell(mode == 1, context.result != 0);
+            actions.output.recordSpell(mode == 1, context.result != 0);
         }
         if (!stage.hit_flag) drop();
         const auto y = enemies.enemies[context.boss_index].position.y;
         const auto x = enemies.enemies[context.boss_index].position.x;
-        const auto color = services.color(255, 255, 255);
+        const auto color = packedColor(255, 255, 255);
         allocate_effect(effects, projectiles.sound_triggers, {2, color, x, y});
         clear();
     } else if (mode == 1) {
@@ -61,7 +63,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
                 context.result_timer = 160;
                 context.result = 0;
             }
-            services.recordSpell(mode == 1, context.result != 0);
+            actions.output.recordSpell(mode == 1, context.result != 0);
         }
         clear();
     }
@@ -75,7 +77,7 @@ inline void advance_boss_phase(std::uint32_t mode, EnemyPool& enemies, PlayerSta
         enemy.hp = 0;
         enemy.drops = 0;
         resolve_enemy_death(enemies, index, items, effects, shake, projectiles, player, stage, random,
-                            precision, services);
+                            precision, actions);
     }
 }
 }

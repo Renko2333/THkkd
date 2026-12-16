@@ -6,7 +6,7 @@
 namespace kaikeidou { namespace ex_boss_early_timeline_detail {
 inline void Engine::phase2_reimu(){
     if(stage.frame==1){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(90.0);enemy().parameters.values[2] = crt_sse2::bits(30.0);enemy().parameters.values[3] = crt_sse2::bits(30.0);}
-    else if(stage.frame==150){services.beginAttack(57,stage.bossHpMultiplier*20000u,spells::SurpriseGarden);integer(1)=3;}
+    else if(stage.frame==150){actions.beginAttack(57,stage.bossHpMultiplier*20000u,spells::SurpriseGarden);integer(1)=3;}
     if(frame()<250)return;
     integer(0)=static_cast<std::uint32_t>(signedRemainder(stage.frame,420));
     if(integer(0)==250){

@@ -1,5 +1,7 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -12,7 +14,7 @@
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,BossStageServices& services){
+inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto boss=phase.boss_index;
     const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
@@ -30,14 +32,14 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
     };
     switch(stage.subphase){
     case 0:
-        if(stage.frame==1){boss=static_cast<std::uint32_t>(services.allocate_boss(6));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-30.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(140.0);}
-        else if(stage.frame==10)services.begin_boss_effect();
+        if(stage.frame==1){boss=static_cast<std::uint32_t>(actions.spawnBoss(6));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-30.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(140.0);}
+        else if(stage.frame==10)actions.beginBossEffect();
         else if(stage.frame==60){stage.subphase=1;reset();}
         break;
     case 1:
         if(stage.frame==1)target(90.0);
-        else if(stage.frame==100){services.beginAttack(60,27000,spells::HighTide);}
-        else if(stage.frame==160){const auto color=services.color(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(90.0)});costume(3);}
+        else if(stage.frame==100){actions.beginAttack(60,27000,spells::HighTide);}
+        else if(stage.frame==160){const auto color=packedColor(0,0,255);allocate_effect(effects,pool.sound_triggers,{10,color,crt_sse2::bits(192.0),crt_sse2::bits(90.0)});costume(3);}
         else if(stage.frame==200){
             enemy().position.y = crt_sse2::bits(90.0);stage.reals[0]=crt_sse2::bits(328.0);
             const auto slot=allocate_projectile(pool,{18,0,{{0,0,255}},2,255,1,41});
@@ -47,8 +49,8 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         if(signedWord(stage.frame)>=200){stage.reals[0]=m.store(m.sub(m.load(stage.reals[0]),m.constant(0.06)));if(signedRemainder(stage.frame,300)==199)move_target();}
         break;
     case 2:
-        if(stage.frame==200){target(110.0);services.beginAttack(60,8000,spells::LowTide);}
-        else if(stage.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=services.color(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
+        if(stage.frame==200){target(110.0);actions.beginAttack(60,8000,spells::LowTide);}
+        else if(stage.frame==260){const auto y=enemy().position.y,x=enemy().position.x;const auto color=packedColor(255,0,0);allocate_effect(effects,pool.sound_triggers,{12,color,x,y});costume(3);}
         else if(stage.frame==300){
             for(auto& b:pool.bullets)if(b.kind==18&&b.behavior==25){b.behavior = 111;b.values[1] = crt_sse2::bits(0.1);break;}
             stage.reals[0]=crt_sse2::bits(140.0);
@@ -59,7 +61,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
         if(signedWord(stage.frame)>=300&&signedRemainder(stage.frame,300)==299)move_target();
         break;
     case 3:
-        if(stage.frame==200){target(120.0);services.beginAttack(60,21000,spells::SaltMill);costume(3);}
+        if(stage.frame==200){target(120.0);actions.beginAttack(60,21000,spells::SaltMill);costume(3);}
         else if(stage.frame==260){stage.reals[0]=crt_sse2::bits(angle::halfPi);stage.reals[1]=0;stage.integers[0]=5;stage.integers[1]=255;stage.integers[2]=0;stage.integers[3]=5;enemy().animation = 0;}
         if(signedWord(stage.frame)>=260){
             switch(stage.integers[0]){
@@ -83,7 +85,7 @@ inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePo
             stage.reals[2]=m.store(m.add(m.load(stage.reals[2]),m.constant(0.188)));
         }
         break;
-    case 4:if(stage.frame==32)services.retire_boss(1);else if(stage.frame==64){++stage.part;stage.subphase=0;reset();}break;
+    case 4:if(stage.frame==32)actions.retireBoss(1);else if(stage.frame==64){++stage.part;stage.subphase=0;reset();}break;
     default:break;
     }
 }

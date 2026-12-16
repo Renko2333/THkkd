@@ -1,5 +1,7 @@
 // 恢复 0x00660860..0x00660b10 的完整角色状态机；外部作用按原顺序交给服务接口。
 #pragma once
+#include "simulation/BattleActions.hpp"
+#include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/player/PlayerState.hpp"
@@ -7,17 +9,8 @@
 #include "core/math/Random.hpp"
 
 namespace kaikeidou {
-struct LifecycleServices {
-    virtual ~LifecycleServices() = default;
-    virtual void drop_items() = 0;
-    virtual std::uint32_t color(std::uint32_t red, std::uint32_t green, std::uint32_t blue) = 0;
-    virtual void effect(std::uint32_t kind, std::uint32_t color, std::uint64_t x, std::uint64_t y) = 0;
-    virtual void reset_options(std::uint32_t first, std::uint32_t last) = 0;
-    virtual void reset_speed(std::uint64_t scale) = 0;
-    virtual void original_action(std::uint32_t action, std::uint32_t mode) = 0;
-};
 inline void update_player_lifecycle(PlayerState& player, StageState& context, std::uint64_t& bubbleRadius, Random& random,
-    RandomPrecision precision, LifecycleServices& services) {
+    RandomPrecision precision, BattleActions& actions) {
     using namespace binary_float;
     const auto working = static_cast<unsigned>(precision);
 
@@ -35,16 +28,16 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
                 player.lives = lives - 1u;
                 if (lives == 0) {
                     context.scene = (context.practice != 0 ? 1u : 0u) + 2u;
-                    services.original_action(17, 1);
+                    actions.output.playMusic(17, 1);
                     context.scene_phase = 0; context.scene_selection = 0;
                 } else {
-                    services.drop_items();
+                    actions.dropItems();
                     const auto effect_y = player.position.y;
                     const auto effect_x = player.position.x;
-                    const auto color = services.color(255, 255, 255);
-                    services.effect(11, color, effect_x, effect_y);
+                    const auto color = packedColor(255, 255, 255);
+                    actions.effect(11, color, effect_x, effect_y);
                     player.power = 0;
-                    services.reset_options(0, 0);
+                    actions.resetOptions(0, 0);
                     if (signedWord(player.bombs) < 2) player.bombs = 2;
                     player.position.x = 0x4068000000000000ull;
                     player.position.y = 0x407e000000000000ull;
@@ -70,7 +63,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
             player.bombTicks = player.bombTicks - 1u;
             if (player.bombTicks == 0) {
                 context.flash = 255;
-                services.reset_speed(0x3ff0000000000000ull);
+                actions.resetSpeed(0x3ff0000000000000ull);
             }
         }
     }

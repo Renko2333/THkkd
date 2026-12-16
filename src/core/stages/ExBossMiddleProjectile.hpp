@@ -1,5 +1,6 @@
 // 普通弹128..139；原效果、发射、参数别名和同对象行为切换。
 #pragma once
+#include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -12,11 +13,11 @@
 #include "core/shared/EffectPool.hpp"
 
 namespace kaikeidou {
-inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EffectPool& effects,const PlayerState& player,const StageState& stage,Random& random,RandomPrecision precision,BossStageServices& services){
+inline void update_ex_boss_middle_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,EffectPool& effects,const PlayerState& player,const StageState& stage,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};auto& b=pool.bullets[index];const auto c=[](double a){return a;};
  if(behavior==128){b.position.x = m.store(m.add(m.mul(m.load(b.velocity.x),m.load(b.values[0])),m.load(b.position.x)));b.position.y = m.store(m.add(m.mul(m.load(b.velocity.y),m.load(b.values[0])),m.load(b.position.y)));b.values[0] = easeToward(b.values[0],crt_sse2::bits(0.2),crt_sse2::bits(30.0),m.precision);if(b.age==350)remove_projectile(pool,index,0);return;}
  if(behavior==129){b.position.x = easeToward(b.position.x,crt_sse2::bits(192.0),crt_sse2::bits(15.0),m.precision);b.position.y = easeToward(b.position.y,crt_sse2::bits(224.0),crt_sse2::bits(15.0),m.precision);
-  const auto effect=[&](std::uint32_t kind){const auto blue=255u-stage.integers[4],green=255u-stage.integers[3],red=255u-stage.integers[2];const auto color=services.color(red,green,blue);allocate_effect(effects,pool.sound_triggers,{kind,color,crt_sse2::bits(192.0),crt_sse2::bits(224.0)});};
+  const auto effect=[&](std::uint32_t kind){const auto blue=255u-stage.integers[4],green=255u-stage.integers[3],red=255u-stage.integers[2];const auto color=packedColor(red,green,blue);allocate_effect(effects,pool.sound_triggers,{kind,color,crt_sse2::bits(192.0),crt_sse2::bits(224.0)});};
   if(b.age==60)effect(10);
   else if(b.age==100){effect(14);for(unsigned j=0;j<30;++j){for(unsigned slow=0;slow<2;++slow){const auto angle=m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));const auto v=m.mul(random.real_number(crt_sse2::bits(100.0),precision),m.constant(0.01));const auto speed=m.store(m.add(v,slow?m.load(0x3ff0000000000000ull):m.constant(2.0)));const auto blue=255u-stage.integers[4],green=255u-stage.integers[3],red=255u-stage.integers[2];ex_boss_middle_projectile_emit(pool,{{11,1,{{red,green,blue}},2,255,0,41},crt_sse2::bits(192.0),crt_sse2::bits(224.0),1,0,speed,angle,1,0},player,stage,random,precision);}}}
   else if(b.age==101)remove_projectile(pool,index,100);return;

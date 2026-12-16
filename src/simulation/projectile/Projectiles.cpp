@@ -3,17 +3,6 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/extra/ExBossControlProjectiles.hpp"
-#include "simulation/stages/extra/ExBossEarlyFinal.hpp"
-#include "simulation/stages/extra/ExBossEnemies.hpp"
-#include "simulation/stages/extra/ExBossHeavy.hpp"
-#include "simulation/stages/extra/ExBossLateOther.hpp"
-#include "simulation/stages/extra/ExBossMiddleFinal.hpp"
-#include "simulation/stages/extra/ExBossMiddleProjectile.hpp"
-#include "simulation/stages/extra/ExBossOpeningProjectile.hpp"
-#include "simulation/stages/extra/ExFirstProjectiles.hpp"
-#include "simulation/stages/extra/ExMidbossProjectile.hpp"
-#include "simulation/stages/extra/ExThirdProjectiles.hpp"
 #include "simulation/stages/omniverse/OmniverseProjectiles.hpp"
 
 #include "simulation/stages/stage1/Stage1Shots.hpp"
@@ -22,6 +11,10 @@
 #include "simulation/stages/stage4/Stage4Shots.hpp"
 #include "simulation/stages/stage5/Stage5Shots.hpp"
 #include "simulation/stages/stage6/Stage6Shots.hpp"
+
+#include "simulation/stages/extra/ExtraShots.hpp"
+#include "simulation/stages/extra/ExtraBeams.hpp"
+#include "simulation/stages/extra/ExtraSatellites.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -171,29 +164,19 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::Mineral:
     case ProjectileBehavior::PlantSeed:
     case ProjectileBehavior::PlantLeaf: stages::stage6::shots::finalBoss(world, index, behavior); break;
-    case ProjectileBehavior::ExtraOpening:
-        update_ex_first_projectile(world.projectiles, index, behavior, battlePrecision);
-        break;
+    case ProjectileBehavior::ExtraOpening: stages::extra::shots::opening(world, index); break;
     case ProjectileBehavior::HighTide:
     case ProjectileBehavior::HighTideFragment:
     case ProjectileBehavior::LowTide:
-    case ProjectileBehavior::SaltMill:
-        update_ex_midboss_projectile(world.projectiles, index, behavior, player, stage, world.shake, random,
-                                     battlePrecision);
-        break;
+    case ProjectileBehavior::SaltMill: stages::extra::shots::midboss(world, index, behavior); break;
     case ProjectileBehavior::ExtraStream:
     case ProjectileBehavior::ExtraArc:
     case ProjectileBehavior::ExtraSpiral:
-    case ProjectileBehavior::ExtraSpawner:
-        update_ex_third_projectile(world.projectiles, index, behavior, world.enemies, player, stage, random,
-                                   battlePrecision);
-        break;
+    case ProjectileBehavior::ExtraSpawner: stages::extra::shots::secondHalf(world, index, behavior); break;
     case ProjectileBehavior::OrbitAnchor:
     case ProjectileBehavior::OrbitChild:
     case ProjectileBehavior::OrbitLink:
-    case ProjectileBehavior::OrbitPivot:
-        update_ex_boss_opening_projectile(world.projectiles, index, behavior, stage, battlePrecision);
-        break;
+    case ProjectileBehavior::OrbitPivot: stages::extra::shots::openingNonspells(world, index, behavior); break;
     case ProjectileBehavior::SurpriseBurst:
     case ProjectileBehavior::SurpriseReturn:
     case ProjectileBehavior::PandoraOrbit:
@@ -206,19 +189,14 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::ProjectionDownLeft:
     case ProjectileBehavior::ProjectionUpRight:
     case ProjectileBehavior::ProjectionDownRight:
-        update_ex_boss_middle_projectile(world.projectiles, index, behavior, world.effects, player, stage, random,
-                                         battlePrecision);
+        stages::extra::shots::giftsAndAscension(world, index, behavior);
         break;
     case ProjectileBehavior::AkashicRecord:
     case ProjectileBehavior::AkashicOrbit:
     case ProjectileBehavior::BroomStar:
     case ProjectileBehavior::Rewind:
     case ProjectileBehavior::RewindBurst:
-    case ProjectileBehavior::RewindFragment:
-        update_ex_boss_early_final_projectile(world.projectiles, index, behavior, world.enemies, world.effects,
-                                              world.shake, player, stage, world.boss.attack, random,
-                                              battlePrecision);
-        break;
+    case ProjectileBehavior::RewindFragment: stages::extra::shots::memory(world, index, behavior); break;
     case ProjectileBehavior::ReverseOrbit:
     case ProjectileBehavior::NestedOrbit:
     case ProjectileBehavior::ChickenAndEgg:
@@ -231,52 +209,54 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
     case ProjectileBehavior::GravityDrift:
     case ProjectileBehavior::CosmicDance:
     case ProjectileBehavior::DanseOrbit:
-    case ProjectileBehavior::DanseDrift:
-        update_ex_boss_middle_final_projectile(world.projectiles, index, behavior, world.enemies, player, stage,
-                                               world.boss.attack, random, battlePrecision);
-        break;
-    case ProjectileBehavior::SpaceTimeLink:
-        update_ex_boss_enemy_projectile(world.projectiles, index, battlePrecision);
-        break;
-    case ProjectileBehavior::Maelstrom:
-    case ProjectileBehavior::SpaceTimeWeapon:
+    case ProjectileBehavior::DanseDrift: stages::extra::shots::physicsAndDance(world, index, behavior); break;
+    case ProjectileBehavior::SpaceTimeLink: stages::extra::shots::spaceTimeLink(world, index); break;
+    case ProjectileBehavior::Maelstrom: stages::extra::shots::Beam{actions, index}.maelstrom(); break;
+    case ProjectileBehavior::SpaceTimeWeapon: stages::extra::shots::Beam{actions, index}.spaceTimeWeapon(); break;
     case ProjectileBehavior::VerticalLineChild:
+        stages::extra::shots::Beam{actions, index}.verticalLineChild();
+        break;
     case ProjectileBehavior::VerticalLineBurst:
+        stages::extra::shots::Beam{actions, index}.verticalLineBurst();
+        break;
     case ProjectileBehavior::HorizontalLineChild:
+        stages::extra::shots::Beam{actions, index}.horizontalLineChild();
+        break;
     case ProjectileBehavior::HorizontalLineBurst:
-    case ProjectileBehavior::SpaceTimeSpiral:
-        update_ex_boss_heavy_projectile(world.projectiles, index, behavior, player, stage, world.effects, random,
-                                        battlePrecision, actions);
+        stages::extra::shots::Beam{actions, index}.horizontalLineBurst();
         break;
+    case ProjectileBehavior::SpaceTimeSpiral: stages::extra::shots::Beam{actions, index}.spaceTimeSpiral(); break;
     case ProjectileBehavior::DialogueMarker:
-    case ProjectileBehavior::SpaceTimeFragment:
-        update_ex_boss_control_projectile(world.projectiles, index, behavior, player, random, battlePrecision,
-                                          actions);
-        break;
+    case ProjectileBehavior::SpaceTimeFragment: stages::extra::shots::spaceTime(actions, index, behavior); break;
     case ProjectileBehavior::SatelliteAnchor:
-    case ProjectileBehavior::SatelliteRing:
-    case ProjectileBehavior::SatelliteSpoke:
-    case ProjectileBehavior::SatelliteLoop:
+        stages::extra::shots::Satellite{world, index}.satelliteAnchor();
+        break;
+    case ProjectileBehavior::SatelliteRing: stages::extra::shots::Satellite{world, index}.satelliteRing(); break;
+    case ProjectileBehavior::SatelliteSpoke: stages::extra::shots::Satellite{world, index}.satelliteSpoke(); break;
+    case ProjectileBehavior::SatelliteLoop: stages::extra::shots::Satellite{world, index}.satelliteLoop(); break;
     case ProjectileBehavior::SatelliteFollower:
-    case ProjectileBehavior::SkylarkAnchor:
-    case ProjectileBehavior::SkylarkWing:
-    case ProjectileBehavior::SkylarkTrail:
-    case ProjectileBehavior::White:
-    case ProjectileBehavior::WhiteFragment:
-    case ProjectileBehavior::Black:
-    case ProjectileBehavior::BlackFragment:
-    case ProjectileBehavior::Rainbow:
-    case ProjectileBehavior::Future:
-    case ProjectileBehavior::FutureOrbit:
-    case ProjectileBehavior::FutureShard:
-    case ProjectileBehavior::Past:
-    case ProjectileBehavior::PastShard:
-    case ProjectileBehavior::Present:
-    case ProjectileBehavior::PresentShard:
+        stages::extra::shots::Satellite{world, index}.satelliteFollower();
+        break;
+    case ProjectileBehavior::SkylarkAnchor: stages::extra::shots::Satellite{world, index}.skylarkAnchor(); break;
+    case ProjectileBehavior::SkylarkWing: stages::extra::shots::Satellite{world, index}.skylarkWing(); break;
+    case ProjectileBehavior::SkylarkTrail: stages::extra::shots::Satellite{world, index}.skylarkTrail(); break;
+    case ProjectileBehavior::White: stages::extra::shots::Satellite{world, index}.white(); break;
+    case ProjectileBehavior::WhiteFragment: stages::extra::shots::Satellite{world, index}.whiteFragment(); break;
+    case ProjectileBehavior::Black: stages::extra::shots::Satellite{world, index}.black(); break;
+    case ProjectileBehavior::BlackFragment: stages::extra::shots::Satellite{world, index}.blackFragment(); break;
+    case ProjectileBehavior::Rainbow: stages::extra::shots::Satellite{world, index}.rainbow(); break;
+    case ProjectileBehavior::Future: stages::extra::shots::Satellite{world, index}.future(); break;
+    case ProjectileBehavior::FutureOrbit: stages::extra::shots::Satellite{world, index}.futureOrbit(); break;
+    case ProjectileBehavior::FutureShard: stages::extra::shots::Satellite{world, index}.futureShard(); break;
+    case ProjectileBehavior::Past: stages::extra::shots::Satellite{world, index}.past(); break;
+    case ProjectileBehavior::PastShard: stages::extra::shots::Satellite{world, index}.pastShard(); break;
+    case ProjectileBehavior::Present: stages::extra::shots::Satellite{world, index}.present(); break;
+    case ProjectileBehavior::PresentShard: stages::extra::shots::Satellite{world, index}.presentShard(); break;
     case ProjectileBehavior::SpaceTimeFinale:
+        stages::extra::shots::Satellite{world, index}.spaceTimeFinale();
+        break;
     case ProjectileBehavior::SpaceTimeFinalShard:
-        update_ex_boss_late_other_projectile(world.projectiles, index, behavior, player, stage, world.enemies,
-                                             world.boss.attack, random, battlePrecision);
+        stages::extra::shots::Satellite{world, index}.spaceTimeFinalShard();
         break;
     case ProjectileBehavior::TanukiSlumber:
     case ProjectileBehavior::SlumberBurst:

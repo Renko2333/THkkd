@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/effects/EffectUpdate.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "simulation/stages/omniverse/OmniverseBehaviorEngine.hpp"
 namespace kaikeidou::omniverse_behavior_detail {

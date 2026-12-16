@@ -3,9 +3,6 @@
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
-#include "simulation/stages/extra/ExBossEnemies.hpp"
-#include "simulation/stages/extra/ExFirstEnemies.hpp"
-#include "simulation/stages/extra/ExThirdEnemies.hpp"
 #include "simulation/stages/omniverse/OmniverseEnemies.hpp"
 
 #include "simulation/stages/stage1/Stage1Enemies.hpp"
@@ -14,6 +11,8 @@
 #include "simulation/stages/stage4/Stage4Enemies.hpp"
 #include "simulation/stages/stage5/Stage5Enemies.hpp"
 #include "simulation/stages/stage6/Stage6Enemies.hpp"
+
+#include "simulation/stages/extra/ExtraEnemies.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -172,10 +171,7 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::ExtraCurveRight:
         case EnemyBehavior::ExtraOrbit:
         case EnemyBehavior::ExtraOrbitGuard:
-        case EnemyBehavior::ExtraDrift:
-            update_ex_first_enemy(enemy.behavior, enemy, slot, world.projectiles, player, stage, random,
-                                  battlePrecision, actions);
-            break;
+        case EnemyBehavior::ExtraDrift: stages::extra::enemies::opening(actions, enemy, slot); break;
         case EnemyBehavior::ExtraSweeper:
         case EnemyBehavior::ExtraFlyby:
         case EnemyBehavior::ExtraPairedVolley:
@@ -186,15 +182,9 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::ExtraDiagonal:
         case EnemyBehavior::ExtraWaveGuard:
         case EnemyBehavior::ExtraFinalGuard:
-        case EnemyBehavior::ExtraTrajectory:
-            update_ex_third_enemy(enemy.behavior, enemy, world.projectiles, world.effects, player, stage, random,
-                                  battlePrecision);
-            break;
+        case EnemyBehavior::ExtraTrajectory: stages::extra::enemies::secondHalf(world, enemy); break;
         case EnemyBehavior::ColdEquations:
-        case EnemyBehavior::SpaceTime:
-            update_ex_boss_enemy(enemy.behavior, slot, world.enemies, world.projectiles, player, stage,
-                                 world.boss.clock, random, battlePrecision, actions);
-            break;
+        case EnemyBehavior::SpaceTime: stages::extra::enemies::summons(actions, enemy, slot); break;
         case EnemyBehavior::TanukiSlumber:
         case EnemyBehavior::MotherAndDaughter:
         case EnemyBehavior::Flood:

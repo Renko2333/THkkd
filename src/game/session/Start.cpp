@@ -23,25 +23,23 @@ void resetBoss(GameState& world) {
     world.stage.hit_flag = 0;
     world.boss_presentation = {};
     world.protection = {};
-    auto& prefix = world.boss_stage.enemy_prefix;
-    prefix.active = prefix.kind = prefix.behavior = prefix.age = 0;
     world.stage.boss_state = 0;
 }
 
 void resetObjects(GameState& world) {
     world.random = Random(0);
-    world.enemies = {};
+    world.enemies.reset();
     auto& projectiles = world.projectiles;
     projectiles.cursors = {0, 0, 1000, 2000};
     projectiles.bullets.fill({});
     projectiles.secondary.fill({});
     world.shots = {};
     world.options = {};
-    world.effects = {};
+    world.effects.effects.fill({});
     world.bombs = {};
     world.dialogue.fields = {};
     world.dialogue.titleTicks = 0;
-    world.runtime.ending = {};
+    world.ending = {};
     world.shake = {};
     world.title = {};
     world.items = {};

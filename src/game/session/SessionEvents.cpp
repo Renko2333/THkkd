@@ -27,7 +27,7 @@ void GameHost::stageCleared() {
 
 void GameHost::beginEnding(U character, bool continued) {
     world_.menu.outer_scene = 101;
-    world_.runtime.ending.begin(character, continued);
+    world_.ending.begin(character, continued);
 }
 
 void GameHost::returnToTitle() {

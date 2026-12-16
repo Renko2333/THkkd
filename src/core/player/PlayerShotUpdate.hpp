@@ -71,7 +71,7 @@ inline void update_sanae_c_shots(PlayerShotPools& pools, RandomPrecision precisi
     }
 }
 inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
-    RandomPrecision precision, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
+    RandomPrecision precision, const PlayerState& player) {
     const PreciseMath m{static_cast<unsigned>(precision)};
     for (std::size_t group = 0; group < 4; ++group) {
         auto& option = options.options[group];
@@ -94,7 +94,7 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
             }
             have_head = true;
             const auto target_index = option.target;
-            const PlayerShotEnemyView target(enemies,target_index,enemy_prefix,enemy_suffix);
+            const PlayerShotEnemyView target(enemies,target_index,player);
             if (target.active != 0 && target.id == option.targetId && player_shot_target_in_view(target)) {
                 const auto dx = m.store(m.sub(m.load(target.position.x), m.load(shot.position.x)));
                 const auto dy = m.store(m.sub(m.load(target.position.y), m.load(shot.position.y)));
@@ -112,12 +112,12 @@ inline void update_homing_shots(PlayerShotPools& pools, OptionsPool& options, co
 }
 }
 inline void update_player_shots(PlayerShotPools& pools, OptionsPool& options, const EnemyPool& enemies,
-    const OptionsContext& context, RandomPrecision precision, const Enemy* enemy_prefix = nullptr, const PlayerState* enemy_suffix = nullptr) {
+    const OptionsContext& context, RandomPrecision precision, const PlayerState& player) {
     using namespace player_shot_detail;
     update_common(pools, precision);
     switch (context.character * 10u + context.weapon) {
     case 0: update_straight(pools, -56., precision); break;
-    case 1: update_homing_shots(pools, options, enemies, precision, enemy_prefix, enemy_suffix); break;
+    case 1: update_homing_shots(pools, options, enemies, precision, player); break;
     case 2: update_straight(pools, -40., precision); break;
     case 10: update_straight(pools, -32., precision); break;
     case 12: update_angled_shots(pools, precision); break;

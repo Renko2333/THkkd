@@ -132,7 +132,7 @@ void paintGameplay(GameHost& host, const GameState& world, RenderQueue& q, Motio
 
     q.header.fps_shown = 1;
 
-    const std::int32_t flash = static_cast<std::int32_t>(world.runtime.ending.fade);
+    const std::int32_t flash = static_cast<std::int32_t>(world.ending.fade);
     if (flash >= 1) {
         q.set_blend(3, flash);
         q.draw_box(0, 0, 640, 480, 0xffffffu, 1);

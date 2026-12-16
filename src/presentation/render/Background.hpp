@@ -221,7 +221,7 @@ class StageBackground {
                 sprites.draw(crt_sse2::real(x), crt_sse2::real(y), scale, angle, markers[0]);
             };
             const auto enemy = [&](std::uint32_t slot) -> const Enemy& {
-                return slot == UINT32_MAX ? world.boss_stage.enemy_prefix : world.enemies.enemies[slot];
+                return world.enemies.slot(slot);
             };
             if (visual.entry_state == 4)
                 marker(world.stage.reals[0], world.stage.reals[1]);

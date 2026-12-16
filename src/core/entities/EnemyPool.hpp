@@ -26,14 +26,29 @@ static_assert(sizeof(Enemy) == 248);
 struct EnemyPool {
     std::array<Enemy, 80> enemies{};
     std::uint32_t next_id = 0;
+    Enemy overflow;
+
+    Enemy& slot(std::uint32_t index) { return index == UINT32_MAX ? overflow : enemies[index]; }
+    const Enemy& slot(std::uint32_t index) const { return index == UINT32_MAX ? overflow : enemies[index]; }
+
+    void reset() {
+        enemies.fill({});
+        next_id = 0;
+        overflow.active = overflow.kind = overflow.behavior = overflow.age = 0;
+    }
 };
 inline std::int32_t allocate_enemy(EnemyPool& pool) {
     for (std::size_t i = 0; i < pool.enemies.size(); ++i) {
         auto& enemy = pool.enemies[i];
         if (enemy.active) continue;
-        enemy.active = 1; enemy.age = 0; enemy.kind = 0;
-        enemy.maxHp = 60; enemy.hp = 60; enemy.drops = 1;
-        enemy.id = pool.next_id; enemy.contactDisabled = 0;
+        enemy.active = 1;
+        enemy.age = 0;
+        enemy.kind = 0;
+        enemy.maxHp = 60;
+        enemy.hp = 60;
+        enemy.drops = 1;
+        enemy.id = pool.next_id;
+        enemy.contactDisabled = 0;
         ++pool.next_id;
         if (pool.next_id == 1000) pool.next_id = 0;
         return static_cast<std::int32_t>(i);

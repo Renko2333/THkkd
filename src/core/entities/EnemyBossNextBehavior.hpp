@@ -4,7 +4,6 @@
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/ProjectileEmitter.hpp"

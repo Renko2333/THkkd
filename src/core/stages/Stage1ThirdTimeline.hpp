@@ -1,5 +1,6 @@
 // 一面part2的完整67D0E0..67D7C8，保留失败分配后的旧槽检查和转段计时写入。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/stages/Stage1Timeline.hpp"
@@ -7,7 +8,7 @@
 
 namespace kaikeidou {
 inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
-    const Enemy& enemy_prefix, BattleActions& actions, unsigned precision) {
+    BattleActions& actions, unsigned precision) {
     const PreciseMath arithmetic{precision};
     const auto frame = stage.frame;
     const auto signed_frame = frame >> 31 ? std::int64_t(frame) - 0x100000000ll : std::int64_t(frame);
@@ -73,7 +74,7 @@ inline void stage1_third_segment(StageState& stage, EnemyPool& enemies,
             }
         }
         const auto tracked = stage.integers[1];
-        const auto& enemy = tracked == 0xffffffffu ? enemy_prefix : enemies.enemies[tracked];
+        const auto& enemy = enemies.slot(tracked);
         if (enemy.active == 0) { stage.frame = 2400; }
     } else if (frame == 2560) actions.clearProjectiles(100);
     else if (frame == 2600) {

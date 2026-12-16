@@ -46,8 +46,7 @@ inline std::uint64_t distance(const PreciseMath& m, std::uint64_t ax, std::uint6
 inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options, EnemyPool& enemies,
                              const PlayerState& player, const OptionsContext& loadout, bool locked,
                              const std::uint32_t& bossState, const BattleInput& input,
-                             BattleActions& actions, RandomPrecision precision,
-                             const Enemy* enemy_prefix = nullptr) {
+                             BattleActions& actions, RandomPrecision precision) {
     using namespace player_shot_hit_detail;
     const auto working = static_cast<unsigned>(precision);
     const PreciseMath m{working};
@@ -96,7 +95,7 @@ inline void hit_player_shots(PlayerShotPools& pools, const OptionsPool& options,
     case 1:
         for (std::size_t group = 0; group < 4; ++group) {
             const auto slot = options.options[group].target;
-            const PlayerShotEnemyView target(enemies, slot, enemy_prefix, &player);
+            const PlayerShotEnemyView target(enemies, slot, player);
             if (!eligible(target)) continue;
             for (std::size_t index = 0; index < 20; ++index) {
                 auto& shot = pools.weapon[group * 20 + index];

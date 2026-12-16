@@ -1,4 +1,5 @@
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/stages/StageState.hpp"
@@ -18,7 +19,8 @@
 #include "simulation/projectile/BubbleContact.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "simulation/background/State.hpp"
-#include "core/stages/Stage6RuntimeContext.hpp"
+#include "simulation/EndingState.hpp"
+#include "simulation/Float3.hpp"
 #include "core/shared/EffectUpdate.hpp"
 #include "core/player/ItemPool.hpp"
 #include "core/stages/ExBossLateTimelineColor.hpp"
@@ -26,13 +28,12 @@ namespace kaikeidou { namespace ex_boss_late_timeline_detail {
 using Number=binary_float::Number;
 struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;PlayerState& player;
-    BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
-    const std::uint32_t& character;
+    BossAllocationContext& allocation;EnemyDamageContext& protection;const std::uint32_t& character;
     Random& random;RandomPrecision precision;BattleActions& actions;
-    ItemPool& items;BossPresentationContext& presentation;BackgroundState& background;EffectShake& shake;Stage6RuntimeContext& runtime;
+    ItemPool& items;BossPresentationContext& presentation;BackgroundState& background;EffectShake& shake;EndingState& ending;
     const BattleInput& input;
     std::uint32_t boss;PreciseMath m;
-    Enemy& enemy_at(std::uint32_t slot){ return stageEnemy(enemies,context,slot); }
+    Enemy& enemy_at(std::uint32_t slot){ return enemies.slot(slot); }
     Enemy& enemy(){ return enemy_at(boss); }
     ProjectileLinks links{pool};
     Projectile& bullet(std::uint32_t slot){return links[slot];}

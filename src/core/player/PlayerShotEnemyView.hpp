@@ -7,15 +7,15 @@ struct PlayerShotEnemyView {
     std::uint32_t active = 0, kind = 0, id = 0;
     Position position;
 
-    PlayerShotEnemyView(const EnemyPool& pool, std::uint32_t index, const Enemy* prefix, const PlayerState* player) {
+    PlayerShotEnemyView(const EnemyPool& pool, std::uint32_t index, const PlayerState& player) {
         if (index == pool.enemies.size()) {
-            active = player->state;
-            kind = player->stateTicks;
-            id = player->continues;
-            position.x = player->bombCaption.y;
-            position.y = player->shotFallbackY;
+            active = player.state;
+            kind = player.stateTicks;
+            id = player.continues;
+            position.x = player.bombCaption.y;
+            position.y = player.shotFallbackY;
         } else {
-            const auto& enemy = index == 0xffffffffu ? *prefix : pool.enemies[index];
+            const auto& enemy = pool.slot(index);
             active = enemy.active;
             kind = enemy.kind;
             id = enemy.id;

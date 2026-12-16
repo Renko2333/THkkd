@@ -29,7 +29,7 @@ inline const Position& rippleCenter(const GameState& world, const Effect& effect
     switch (effect.kind) {
     case 12: {
         const auto slot = world.boss_phase.boss_index;
-        return slot == UINT32_MAX ? world.boss_stage.enemy_prefix.position : world.enemies.enemies[slot].position;
+        return world.enemies.slot(slot).position;
     }
     case 13: return world.player.position;
     case 15: return world.projectiles.secondary.front().position;

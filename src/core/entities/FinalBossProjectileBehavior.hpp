@@ -13,8 +13,7 @@
 #include "core/shared/FinalProjectileRecord.hpp"
 namespace kaikeidou {
 inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t index,std::uint32_t behavior,
-    const PlayerState& player,const EnemyPool& enemies,const BossPhaseContext& phase,const Enemy& enemy_prefix,
-    const StageState& parameters,Random& random,RandomPrecision precision){
+    const PlayerState& player,const EnemyPool& enemies,const BossPhaseContext& phase,const StageState& parameters,Random& random,RandomPrecision precision){
     using namespace binary_float;auto& p=pools.bullets[index];const auto bits=static_cast<unsigned>(precision);
     const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
     const auto sub=[&](Number a,Number b){b.negative=!b.negative;return add(a,b,bits);};
@@ -89,7 +88,7 @@ inline void update_final_boss_projectile(ProjectilePools& pools,std::uint32_t in
         p.position.y = to_binary64(add(multiply(binary64(p.velocity.y),binary64(p.values[1]),bits),binary64(p.position.y),bits));
         if(age()>=180){
             if(p.age==180){
-                const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies[phase.boss_index];
+                const auto& boss=enemies.slot(phase.boss_index);
                 const auto dx=to_binary64(behavior==161?sub(binary64(player.position.x),binary64(boss.position.x)):sub(binary64(boss.position.x),binary64(player.position.x)));
                 const auto dy=to_binary64(behavior==161?sub(binary64(player.position.y),binary64(boss.position.y)):sub(binary64(boss.position.y),binary64(player.position.y)));
                 p.angle = to_binary64(trig::atan2(dy,dx));auto cos=trig::cosine(p.angle);p.velocity.x = to_binary64(behavior==161?multiply(cos,n(2.5),bits):add(cos,cos,bits));

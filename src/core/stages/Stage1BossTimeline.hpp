@@ -1,8 +1,8 @@
 // 一面关底完整6941C0..6967D1；场景服务保留原调用边界，弹池失败写入映射副弹池末尾。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
@@ -21,10 +21,10 @@ inline double host(std::uint64_t v){double d;std::memcpy(&d,&v,8);return d;}
 }
 inline void stage1_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
     EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,
-    BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
+    Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;using namespace stage1_boss_detail;
     const auto bits=static_cast<unsigned>(precision);const auto boss=phase.boss_index;
-    const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return slot==0xffffffffu?context.enemy_prefix:enemies.enemies[slot];};
+    const auto enemy_at=[&](std::uint32_t slot)->Enemy&{return enemies.slot(slot);};
     auto& enemy=enemy_at(boss);auto& ints=stage.integers;
     const auto pick=[&](std::array<std::uint32_t,6> a){return a[stage.difficulty<6?stage.difficulty:3];};
     const auto real_pick=[&](std::array<std::uint64_t,6> a){return a[stage.difficulty<6?stage.difficulty:3];};

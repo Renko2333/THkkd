@@ -1,8 +1,8 @@
 // 二面关底67AA90..67B737，保留入口Boss槽缓存、阶段写入及资源调用顺序。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/math/CrtSse2Trig.hpp"
@@ -16,12 +16,11 @@
 #include "core/stages/Stage2BossOpeningMath.hpp"
 namespace kaikeidou {
 inline void stage2_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BossStageContext& context,
-    BackgroundState& resources,
+    EffectPool& effects,PlayerState& player,BossPhaseContext& phase,BackgroundState& resources,
     RandomPrecision precision,BattleActions& actions){
     const auto bits=static_cast<unsigned>(precision);
     const auto boss=phase.boss_index;
-    const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
+    const auto enemy=[&]() -> Enemy& {return enemies.slot(boss);};
     const auto set_next_pair = [&](std::uint64_t x, std::uint64_t y) {
         auto target = Stage2BossTarget::after(boss, enemies, player);
         target.x.set(x);

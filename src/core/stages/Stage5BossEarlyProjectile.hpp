@@ -12,10 +12,9 @@
 #include "core/shared/FinalProjectileRecord.hpp"
 #include "core/entities/EnemyPool.hpp"
 #include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossStageContext.hpp"
 namespace kaikeidou {
 inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
- const BossPhaseContext& phase,BossStageContext& boss,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision){
+ const BossPhaseContext& phase,const PlayerState& player,StageState& p,Random& random,RandomPrecision precision){
  using namespace stage5_boss_early_detail;const PreciseMath m{static_cast<unsigned>(precision)};
  if(behavior==75){auto& s=pool.secondary.at(index);
   if(s.phase==0)s.radius = easeAllowZero(s.radius,s.targetRadius,crt_sse2::bits(20.0),m.precision);
@@ -23,7 +22,7 @@ inline void update_stage5_boss_early_projectile(ProjectilePools& pool,std::uint3
   else if(s.phase==0xffffffffu){s.radius = easeAllowZero(s.radius,0,crt_sse2::bits(20.0),m.precision);if(crt_sse2::real(s.radius)<=1.)s.active = 0;}return;
  }
  auto& b=pool.bullets[index];
- if(behavior==73){const auto enemy=[&](std::uint32_t at)->const Enemy&{return at==0xffffffffu?boss.enemy_prefix:enemies.enemies.at(at);};b.angle = p.reals[0];const auto x_boss=phase.boss_index;const auto x_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto cosine=trig::cosine(x_argument);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[0])),m.load(enemy(x_boss).position.x)));const auto y_boss=phase.boss_index;const auto y_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto sine=trig::sine(y_argument);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[0])),m.load(enemy(y_boss).position.y)));return;}
+ if(behavior==73){const auto enemy=[&](std::uint32_t at)->const Enemy&{return enemies.slot(at);};b.angle = p.reals[0];const auto x_boss=phase.boss_index;const auto x_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto cosine=trig::cosine(x_argument);b.position.x = m.store(m.add(m.mul(cosine,m.load(b.values[0])),m.load(enemy(x_boss).position.x)));const auto y_boss=phase.boss_index;const auto y_argument=m.store(m.add(m.load(p.reals[0]),m.load(b.values[1])));const auto sine=trig::sine(y_argument);b.position.y = m.store(m.add(m.mul(sine,m.load(b.values[0])),m.load(enemy(y_boss).position.y)));return;}
  if(behavior==74){const auto cosine=trig::cosine(p.reals[0]);b.position.x = m.store(m.add(m.mul(cosine,m.load(p.reals[1])),m.load(b.position.x)));const auto sine=trig::sine(p.reals[0]);b.position.y = m.store(m.add(m.mul(sine,m.load(p.reals[1])),m.load(b.position.y)));if(b.age==420)b.state = 0;return;}
  const auto speed=[&](double scale,double base,double second_scale){const auto first_sine=trig::sine(p.reals[2]);const auto first=m.store(m.add(m.mul(first_sine,m.constant(scale)),m.constant(base)));const auto second_sine=trig::sine(p.reals[3]);return m.store(m.add(m.mul(second_sine,m.constant(second_scale)),m.load(first)));};
  const auto emit=[&](std::uint32_t kind,std::int32_t group,std::array<std::uint32_t,3> color,std::uint64_t x,std::uint64_t y,std::uint64_t velocity,std::uint64_t angle){emit_projectiles(pool,{{kind,group,color,0,255,1,41},x,y,1,0,velocity,angle,1,1},player.position.x,player.position.y,p,random,precision);};

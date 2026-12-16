@@ -35,8 +35,8 @@
 
 namespace kaikeidou {
 void BattleActions::damage(U slot, U amount) {
-    apply_enemy_damage(world.enemies, world.player, world.projectiles.sounds, world.protection, slot,
-                       amount, *this);
+    apply_enemy_damage(world.enemies, world.player, world.projectiles.sounds, world.protection, slot, amount,
+                       *this);
 }
 
 void BattleActions::defeatEnemy(U slot) {
@@ -106,8 +106,7 @@ inline void updatePlayer(BattleWorld& world, BattleActions& actions) {
     actions.output.movePlayer();
     const bool locked = world.dialogue.fields.line != 0;
     update_player_options(world.options, player, loadout, input, battleBits);
-    update_player_shots(world.shots, world.options, world.enemies, loadout, battlePrecision,
-                        &world.boss_stage.enemy_prefix, &player);
+    update_player_shots(world.shots, world.options, world.enemies, loadout, battlePrecision, player);
     fire_player_shots(world.shots, player, world.options, world.enemies, loadout, locked, input,
                       world.projectiles.sounds, battlePrecision);
     update_player_bombs(player, world.bombs, locked, stage.flash, loadout, world.boss_phase, world.protection,
@@ -119,11 +118,10 @@ inline void resolveHits(BattleWorld& world, BattleActions& actions, bool matchle
     const auto& loadout = world.options_context;
     hit_player_bombs(world.bombs, player, loadout, world.enemies, world.projectiles, actions, battleBits);
     hit_player_shots(world.shots, world.options, world.enemies, player, loadout, world.dialogue.fields.line != 0,
-                     world.stage.boss_state, world.input, actions, battlePrecision, &world.boss_stage.enemy_prefix);
+                     world.stage.boss_state, world.input, actions, battlePrecision);
     update_player_collision(player, world.enemies, world.projectiles, world.stage, matchless, battleBits);
     update_item_pickup(world.items, player, world.options, world.stage, loadout.weapon,
-                       world.projectiles.secondary[0].targetRadius, world.projectiles.sounds,
-                       battlePrecision);
+                       world.projectiles.secondary[0].targetRadius, world.projectiles.sounds, battlePrecision);
     update_effect_frame(world.effects, world.shake, world.random, battlePrecision);
     update_boss_timer(world.boss_phase, world.stage, world.protection, world.boss_presentation, actions,
                       battleBits);
@@ -142,9 +140,8 @@ inline void advanceScene(BattleWorld& world, BattleActions& actions, bool backgr
         advanceBossAnimations(world.enemies, world.random, battleBits);
         update_projectile_presentation(world.projectiles, world.random, battlePrecision, true);
     }
-    dialogue::update(world.dialogue, world.input, world.enemies, world.boss_stage.enemy_prefix,
-                     world.boss_allocation, world.projectiles, world.player, actions, battleBits, stage,
-                     world.items, world.random);
+    dialogue::update(world.dialogue, world.input, world.enemies, world.boss_allocation, world.projectiles,
+                     world.player, actions, battleBits, stage, world.items, world.random);
     update_stage_clear_presentation(world.player);
     actions.output.advanceMusic();
 }
@@ -157,7 +154,7 @@ std::uint32_t stepBattle(BattleWorld& world, BattleEvents& events, BattleRules r
     updateProjectiles(world, actions);
     resolveHits(world, actions, rules.matchless);
     advanceScene(world, actions, rules.backgrounds);
-    auto& fade = world.runtime.ending.fade;
+    auto& fade = world.ending.fade;
     const auto previous = fade;
     if (static_cast<std::int32_t>(fade) > 0) ++fade;
     return previous;

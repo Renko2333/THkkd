@@ -1,17 +1,16 @@
 // 原68B8C0..68D972；EX首道中的生成、三敌联动及输入随机消耗。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/math/Angles.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 namespace kaikeidou {
-inline void ex_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,BossStageContext& context,
- Random& random,RandomPrecision precision,BattleActions& actions,const BattleInput& input){
+inline void ex_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,Random& random,RandomPrecision precision,BattleActions& actions,const BattleInput& input){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto frame=[&](){return signedWord(stage.frame);};
  const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;};
@@ -21,7 +20,7 @@ inline void ex_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePool
  const auto orbit=[&](bool second,unsigned group){if(auto* e=spawn()){header(*e,second?2u:0u,stage.bossHpMultiplier*150u,2,122);e->parameters.values[0] = group==0?crt_sse2::bits(angle::pi):group==1?crt_sse2::bits(4.7123889803847):group==2?0:crt_sse2::bits(angle::halfPi);e->parameters.values[1] = crt_sse2::bits(-0.015);e->parameters.values[2] = crt_sse2::bits(group%2==0?(second?250.0:290.0):(second?220.0:260.0));e->parameters.values[3] = crt_sse2::bits(group==1?414.0:group==3?-30.0:192.0);e->parameters.values[4] = crt_sse2::bits(group==0?-30.0:group==2?478.0:224.0);e->parameters.counters[0] = truncateMagnitude(m.store(m.div(m.constant(angle::pi),m.load(e->parameters.values[1]))));auto v=trig::cosine(e->parameters.values[0]);e->position.x = m.store(m.add(m.mul(v,m.load(e->parameters.values[2])),m.load(e->parameters.values[3])));v=trig::sine(e->parameters.values[0]);e->position.y = m.store(m.add(m.mul(v,m.load(e->parameters.values[2])),m.load(e->parameters.values[4])));}};
  if(stage.frame==1)actions.output.playMusic(13);
  else if(stage.frame==30){for(unsigned j=0;j<3;++j)if(auto* e=spawn()){header(*e,j?3u:4u,8500,1,118);e->position.x = crt_sse2::bits(j==0?192.0:j==1?404.0:-20.0);e->position.y = crt_sse2::bits(j?60.0:-20.0);e->velocity.x = crt_sse2::bits(j==0?192.0:j==1?252.0:132.0);e->velocity.y = crt_sse2::bits(j?140.0:100.0);stage.integers[2+j]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
- else if(frame()>=31&&frame()<=1999){if(!stageEnemy(enemies,context,stage.integers[2]).active||!stageEnemy(enemies,context,stage.integers[3]).active||!stageEnemy(enemies,context,stage.integers[4]).active){set_frame(2000);for(unsigned j=2;j<5;++j)stageEnemy(enemies,context,stage.integers[j]).hp = 0;actions.defeatEnemy(stage.integers[2]);actions.defeatEnemy(stage.integers[3]);actions.defeatEnemy(stage.integers[4]);}random.real_number(0x3ff0000000000000ull,precision);consume({{1,2,3,4,5}});}
+ else if(frame()>=31&&frame()<=1999){if(!enemies.slot(stage.integers[2]).active||!enemies.slot(stage.integers[3]).active||!enemies.slot(stage.integers[4]).active){set_frame(2000);for(unsigned j=2;j<5;++j)enemies.slot(stage.integers[j]).hp = 0;actions.defeatEnemy(stage.integers[2]);actions.defeatEnemy(stage.integers[3]);actions.defeatEnemy(stage.integers[4]);}random.real_number(0x3ff0000000000000ull,precision);consume({{1,2,3,4,5}});}
  else if(stage.frame==2070){actions.output.startTitle();stage.reals[0]=crt_sse2::bits(angle::halfPi);}
  else if(frame()>=2300&&frame()<=2700){if(signedRemainder(stage.frame,40)==0){for(unsigned j=0;j<2;++j)if(auto* e=spawn()){header(*e,j?4u:3u,stage.bossHpMultiplier*300u,2,119);const auto c=trig::cosine(stage.reals[0]);e->position.x = m.store(m.add(m.mul(c,m.constant(80.0)),m.constant(j?112.0:272.0)));e->position.y = crt_sse2::bits(-20.0);e->parameters.values[0] = crt_sse2::bits(40.0);e->parameters.values[1] = m.store(m.mul(random.real_number(crt_sse2::bits(6283.0),precision),m.constant(0.001)));e->parameters.values[2] = crt_sse2::bits(0.4);if(random.integer_bits(1,precision,true))e->parameters.values[2] = m.store(m.mul(m.load(e->parameters.values[2]),m.constant(-1.0)));}stage.reals[0]=m.store(m.add(m.load(stage.reals[0]),m.constant(0.98)));}consume({{2,5,4,3,1}});if(stage.frame==2700)set_frame(3000);}
  else if(stage.frame==3300||stage.frame==3660){const bool right=stage.frame==3660;stage.reals[0]=crt_sse2::bits(3.0);stage.reals[1]=crt_sse2::bits(0.92);if(auto* e=spawn())curve(*e,right,8,stage.bossHpMultiplier*2400u,right?4u:24u);}

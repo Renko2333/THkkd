@@ -166,7 +166,7 @@ public:
         if (world.stage.boss_state == 2) spell();
         fadeNearPlayer();
         const auto slot = world.boss_phase.boss_index;
-        const auto& enemy = slot == UINT32_MAX ? world.boss_stage.enemy_prefix : world.enemies.enemies[slot];
+        const auto& enemy = world.enemies.slot(slot);
         const auto width = enemy.maxHp ? pixel(static_cast<float>(static_cast<double>(static_cast<int>(enemy.hp)) /
                                                                   static_cast<int>(enemy.maxHp)) *
                                                320.0f)
@@ -224,7 +224,7 @@ public:
         if (!x) {
             if (!world.boss_allocation.active || !world.boss_allocation.showMarker) return;
             const auto slot = world.boss_phase.boss_index;
-            const auto& enemy = slot == UINT32_MAX ? world.boss_stage.enemy_prefix : world.enemies.enemies[slot];
+            const auto& enemy = world.enemies.slot(slot);
             x = crt_sse2::real(enemy.position.x);
         }
         if (x > 0.0 && x < 384.0)

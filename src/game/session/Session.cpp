@@ -69,8 +69,8 @@ bool GameSession::init(unsigned stage) {
         }
         world_.dialogue.titleOpacity = 0;
         world_.meshes = {};
-        world_.runtime.vectors = {};
-        world_.runtime.effect_prefix = {};
+        world_.orbits = {};
+        world_.effects.overflow = {};
         world_.ex_vectors = {};
     }
     reset_progress();

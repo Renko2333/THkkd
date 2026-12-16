@@ -15,9 +15,6 @@ inline std::uint64_t quiet(std::uint64_t bits) {
     if ((bits & 0x7fffffffffffffffull) > 0x7ff0000000000000ull) bits |= 0x8000000000000ull;
     return bits;
 }
-inline Enemy& enemy_at(EnemyPool& enemies, Enemy& prefix, std::uint32_t slot) {
-    return slot == 0xffffffffu ? prefix : enemies.enemies.at(slot);
-}
 inline const Position& projectile_position(const ProjectilePools& pool, std::uint32_t slot) {
     return slot == 0xffffffffu ? pool.secondary.back().position : pool.bullets[slot].position;
 }
@@ -69,13 +66,13 @@ inline void drop_items(ItemPool& items, ProjectilePools& projectiles, StageState
                                     binary64(base), precision));
                 const auto speed =
                     to_binary64(divide(integer(ring * 12u + 48u), binary64(crt_sse2::bits(20.0)), precision));
-                item_at_projectile(items, projectiles, parameters, slot, source, source ? 4u : 0u, angle, speed, precision);
+                item_at_projectile(items, projectiles, parameters, slot, source, source ? 4u : 0u, angle, speed,
+                                   precision);
             }
         }
         const auto slot = find_free_item(items);
         if (slot != -1)
-            item_at_projectile(items, projectiles, parameters, slot, source, source ? 7u : 2u, 0, 0,
-                               precision);
+            item_at_projectile(items, projectiles, parameters, slot, source, source ? 7u : 2u, 0, 0, precision);
     }
 }
 
@@ -116,10 +113,9 @@ inline bool animate(DialogueState& state, StageState& context, unsigned precisio
     return true;
 }
 
-inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, Enemy& prefix,
-                   BossAllocationContext& allocation, ProjectilePools& projectiles, const PlayerState& player,
-                   BattleActions& actions, unsigned precision, StageState& parameters, ItemPool& items,
-                   Random& random) {
+inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies, BossAllocationContext& allocation,
+                   ProjectilePools& projectiles, const PlayerState& player, BattleActions& actions,
+                   unsigned precision, StageState& parameters, ItemPool& items, Random& random) {
     using crt_sse2::bits;
     auto& f = state.fields;
     if (!f.line || !animate(state, parameters, precision)) return;
@@ -136,7 +132,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     }
     const auto spawn = [&](unsigned kind, unsigned behavior) -> Enemy& {
         const auto slot = static_cast<std::uint32_t>(actions.spawnBoss(kind));
-        auto& e = enemy_at(enemies, prefix, slot);
+        auto& e = enemies.slot(slot);
         const auto pose = entrance(line.event);
         e.behavior = behavior;
         e.position = {bits(pose.x), bits(pose.y)};
@@ -163,28 +159,28 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
         spawn(7, 14);
     } else if (line.event == Event::ExtraTrio) {
         const auto left = static_cast<std::uint32_t>(actions.spawnBoss(7));
-        auto& a = enemy_at(enemies, prefix, left);
+        auto& a = enemies.slot(left);
         initialize_boss_pose(a, crt_sse2::bits(232.0), crt_sse2::bits(-30.0), crt_sse2::bits(272.0),
                              crt_sse2::bits(50.0));
         a.parameters.counters[0] = (character + 1) % 3;
         parameters.integers[3] = left;
         const auto right = static_cast<std::uint32_t>(actions.spawnBoss(7));
-        auto& b = enemy_at(enemies, prefix, right);
+        auto& b = enemies.slot(right);
         initialize_boss_pose(b, crt_sse2::bits(152.0), crt_sse2::bits(-30.0), crt_sse2::bits(112.0),
                              crt_sse2::bits(50.0));
         b.parameters.counters[0] = (character + 2) % 3;
         parameters.integers[4] = right;
         const auto center = static_cast<std::uint32_t>(actions.spawnBoss(7));
-        auto& c = enemy_at(enemies, prefix, center);
+        auto& c = enemies.slot(center);
         const auto pose = entrance(line.event);
         initialize_boss_pose(c, bits(pose.x), bits(pose.y), bits(pose.targetX), bits(pose.targetY));
         c.parameters.counters[0] = character;
         parameters.integers[2] = center;
         c.maxHp = 9999999;
-        enemy_at(enemies, prefix, parameters.integers[2]).hp = 9999999;
+        enemies.slot(parameters.integers[2]).hp = 9999999;
         for (unsigned index = 3; index <= 4; ++index) {
-            enemy_at(enemies, prefix, parameters.integers[index]).maxHp = 9999999;
-            enemy_at(enemies, prefix, parameters.integers[index]).hp = 9999999;
+            enemies.slot(parameters.integers[index]).maxHp = 9999999;
+            enemies.slot(parameters.integers[index]).hp = 9999999;
         }
     } else if (line.event == Event::ExtraOrbs) {
         for (unsigned side = 0; side < 2; ++side) {

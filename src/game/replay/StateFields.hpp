@@ -85,7 +85,7 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
     };
     for (auto& e : w.effects.effects)
         effect(e);
-    effect(w.runtime.effect_prefix);
+    effect(w.effects.overflow);
     io(w.shake.active, w.shake.ticks, w.shake.magnitude, w.shake.x, w.shake.y);
 }
 
@@ -100,14 +100,14 @@ template <class IO, class State> void boss(IO& io, State& w) {
     auto& visual = w.boss_presentation;
     io(visual.frameInSecond, visual.portraitVisible, visual.boss_name, visual.spell_panel_reals, visual.entry_state,
        visual.entry_timer, visual.entry_reals, visual.spell_ring_reals, visual.bonus_decrement);
-    auto& fallback = w.boss_stage.enemy_prefix;
+    auto& fallback = w.enemies.overflow;
     io(fallback.active, fallback.kind, fallback.behavior, fallback.age);
 }
 
 template <class IO, class State> void stage(IO& io, State& w) {
     io(w.stage.part, w.stage.subphase, w.stage.frame, w.stage.flash);
     io(w.stage.integers, w.stage.reals, w.stage.bossHpMultiplier);
-    io(w.runtime.vectors, w.ex_vectors);
+    io(w.orbits, w.ex_vectors);
     io(w.title.active, w.title.age, w.title.opacity, w.background.integers, w.background.reals);
     auto& d = w.dialogue.fields;
     io(d.mode, d.elapsed, d.line, d.wait, d.speaker, d.players, d.opponents, d.playerFaces, d.opponentFaces,

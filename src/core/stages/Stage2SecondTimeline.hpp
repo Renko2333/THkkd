@@ -1,5 +1,6 @@
 // 二面part1完整67BF50..67C8C2，保留Boss槽缓存、难度重读及交替弹幕顺序。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
@@ -7,7 +8,6 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/BossPhaseContext.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/math/FiniteDivide.hpp"
@@ -19,11 +19,10 @@ template<class T> inline T select(std::uint32_t difficulty,const std::array<T,6>
 
 }
 inline void stage2_second_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
-    EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,
-    Random& random,RandomPrecision precision,BattleActions& actions){
+    EffectPool& effects,BossPhaseContext& phase,Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     auto boss=phase.boss_index;
-    const auto enemy=[&]() -> Enemy& {return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
+    const auto enemy=[&]() -> Enemy& {return enemies.slot(boss);};
     const auto pick=[&](std::array<std::uint32_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
     const auto real=[&](std::array<std::uint64_t,6> values){return stage2_second_detail::select(stage.difficulty,values);};
     const auto q=[](std::uint64_t value){return binary64(value);};

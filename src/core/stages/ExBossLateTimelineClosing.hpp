@@ -34,7 +34,7 @@ inline void Engine::phase23(){
 }
 inline void Engine::phase24(){if(stage.frame==128)actions.startDialogue(15);}
 inline void Engine::phase25(){
-    if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)runtime.ending.fade=1;
+    if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)ending.fade=1;
     else if(stage.frame==511){actions.output.pauseBackground();actions.output.stopMusic();actions.output.returnToTitle();}
 }
 }}

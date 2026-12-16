@@ -1,4 +1,5 @@
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/stages/StageState.hpp"
@@ -22,12 +23,11 @@ namespace kaikeidou { namespace ex_boss_middle_timeline_detail {
 using Number=binary_float::Number;
 struct Engine{
     StageState& stage;EnemyPool& enemies;ProjectilePools& pool;EffectPool& effects;const PlayerState& player;
-    BossAllocationContext& allocation;EnemyDamageContext& protection;BossStageContext& context;
-    const std::uint32_t& character;
+    BossAllocationContext& allocation;EnemyDamageContext& protection;const std::uint32_t& character;
     Random& random;RandomPrecision precision;BattleActions& actions;
-    ExtraPoints& ex_vectors;Effect& effect_prefix;
+    ExtraPoints& ex_vectors;
     std::uint32_t boss;PreciseMath m;
-    Enemy& enemy(){return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);}
+    Enemy& enemy(){return enemies.slot(boss);}
     ProjectileLinks links{pool};
     Projectile& bullet(std::uint32_t slot){return links[slot];}
     Number q(std::uint64_t value){return m.load(value);}

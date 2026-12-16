@@ -1,16 +1,16 @@
 // 原66CD30..66DA90；EX后道中、两次追踪敌退场等待与转入关底。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectilePool.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 
-inline void ex_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,BossStageContext& context,Random& random,RandomPrecision precision){
+inline void ex_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,Random& random,RandomPrecision precision){
  const PreciseMath m{static_cast<unsigned>(precision)};const auto f=[&](){return signedWord(stage.frame);};
  const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;};const auto frame=[&](std::uint32_t n){stage.frame=n;};
@@ -21,8 +21,8 @@ inline void ex_third_segment(StageState& stage,EnemyPool& enemies,ProjectilePool
  else if(f()>=2900&&f()<=3300){if(signedRemainder(stage.frame,8)==0)if(auto* e=spawn()){header(*e,signedRemainder(stage.frame,16)!=0?1u:0u,stage.bossHpMultiplier*100u,1,131);auto v=m.mul(random.real_number(crt_sse2::bits(500.0),precision),m.constant(0.1));e->position.x = m.store(m.sub(m.add(v,m.constant(192.0)),m.constant(25.0)));e->position.y = crt_sse2::bits(-20.0);v=m.mul(random.real_number(crt_sse2::bits(30.0),precision),m.constant(0.01));e->parameters.values[0] = m.store(m.add(v,m.constant(0.3)));if(random.integer_bits(1,precision,true))e->parameters.values[0] = m.store(m.mul(m.load(e->parameters.values[0]),m.constant(-1.0)));}}
  else if(f()>=3500&&f()<=3900){const auto rem=signedRemainder(stage.frame,36);if(rem==0||rem==18)if(auto* e=spawn()){header(*e,1,stage.bossHpMultiplier*100u,2,132);e->position.x = crt_sse2::bits(192.0);e->position.y = crt_sse2::bits(-20.0);e->parameters.values[0] = crt_sse2::bits(rem==0?3.4:-3.4);e->parameters.values[1] = crt_sse2::bits(rem==0?-0.03:0.03);}}
  else if(stage.frame==4000||stage.frame==5000){const bool final=stage.frame==5000;if(auto* e=spawn()){header(*e,5,stage.bossHpMultiplier*(final?10000u:5000u),1,final?134u:133u);e->position.x = crt_sse2::bits(192.0);e->position.y = crt_sse2::bits(-30.0);e->parameters.values[0] = crt_sse2::bits(5.0);stage.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
- else if(f()>=4001&&f()<=4998){if(!stageEnemy(enemies,context,stage.integers[0]).active)frame(4999);}
- else if(f()>=5001&&f()<=6999){if(!stageEnemy(enemies,context,stage.integers[0]).active)frame(7000);}
+ else if(f()>=4001&&f()<=4998){if(!enemies.slot(stage.integers[0]).active)frame(4999);}
+ else if(f()>=5001&&f()<=6999){if(!enemies.slot(stage.integers[0]).active)frame(7000);}
  else if(stage.frame==7050)clear_projectiles(pool,100);
  else if(stage.frame==7300){++stage.part;stage.subphase=0;frame(0);}
 }

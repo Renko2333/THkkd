@@ -1,8 +1,8 @@
 // 原675630..675C43；背景计算先于Boss槽缓存，阶段服务之后按原位置重读字段。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -17,7 +17,7 @@
 #include "core/shared/EffectPool.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,
+inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,BossPhaseContext& phase,BossAllocationContext& allocation,
  BossPresentationContext& presentation,BackgroundState& background,
  BattleActions& actions,unsigned precision){
  const PreciseMath m{precision};
@@ -33,7 +33,7 @@ inline void stage5_midboss_segment(StageState& stage,EnemyPool& enemies,Projecti
  {const auto wave=trig::cosine(background.reals[0]);background.reals[5]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(192.0)));}
  {const auto wave=trig::sine(background.reals[0]);background.reals[6]=m.store(m.add(m.mul(wave,m.load(background.reals[4])),m.constant(224.0)));}
  auto boss=phase.boss_index;
- const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
+ const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  switch(stage.subphase){
  case 0:
   if(stage.frame==1){

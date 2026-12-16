@@ -84,8 +84,8 @@ inline void Engine::phase9_sanae(){
     if(signedWord(integer(2))>=1){
         --integer(2);if(integer(2)==40)effect_at(15,{{255,0,255}},s.position.x,s.position.y);
         else if(integer(2)==0){
-            const auto source=spawnColoredEffect(effects,effect_prefix,pool.sounds,5,99999999,136,s.position.x,s.position.y);
-            const auto slot=allocate_enemy(enemies);if(slot!=-1){auto& b=enemies.enemies.at(static_cast<std::uint32_t>(slot));auto& a=source==-1?effect_prefix:effects.effects.at(static_cast<std::uint32_t>(source));
+            const auto source=spawnColoredEffect(effects,pool.sounds,5,99999999,136,s.position.x,s.position.y);
+            const auto slot=allocate_enemy(enemies);if(slot!=-1){auto& b=enemies.enemies.at(static_cast<std::uint32_t>(slot));auto& a=effects.slot(source);
                 b.kind = a.enemyKind;b.maxHp = a.enemyHp;b.hp = b.maxHp;b.behavior = a.enemyBehavior;b.position.x = a.position.x;b.position.y = a.position.y;b.parameters.counters[0] = 60;b.parameters.counters[1] = b.parameters.counters[0];b.parameters.values[0] = crt_sse2::bits(0.2855993321445273);b.parameters.values[1] = crt_sse2::bits(0.392699081698725);
             }
             enemy().parameters.values[0] = crt_sse2::bits(compare(m.constant(192.0),m.load(s.position.x))>=0?344.0:40.0);

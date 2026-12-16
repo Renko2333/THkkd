@@ -31,7 +31,7 @@ void whiteScreen(RenderQueue& q, unsigned opacity) {
 }
 
 void storyFrame(const GameState& world, RenderQueue& q) {
-    const auto& state = world.runtime.ending;
+    const auto& state = world.ending;
     const auto image = world.assets.endings[world.stage.character][state.picture];
     const auto font = world.assets.fonts[14];
     q.draw_rota_graph_f(320, 240, 1.0, 0, image, 1, 0);
@@ -46,7 +46,7 @@ void storyFrame(const GameState& world, RenderQueue& q) {
 }
 
 void GameSession::run_ending() {
-    auto& state = world_.runtime.ending;
+    auto& state = world_.ending;
     const auto& bindings = logicalBindings;
     auto& q = host_.render_queue;
     if (world_.menu.outer_scene == 101) {

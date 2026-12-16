@@ -11,11 +11,11 @@
 #include "core/math/FiniteSqrt.hpp"
 namespace kaikeidou {
 inline void update_stage2_midboss_projectile(ProjectilePools& pool,std::uint32_t index,std::uint32_t behavior,const EnemyPool& enemies,
-    const BossPhaseContext& phase,const Enemy& enemy_prefix,const StageState& parameters,RandomPrecision precision){
+    const BossPhaseContext& phase,const StageState& parameters,RandomPrecision precision){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);auto& bullet=pool.bullets[index];
     const auto c=[](double a){return binary64(crt_sse2::bits(a));};
     if(behavior==22||behavior==23){
-        const auto& boss=phase.boss_index==0xffffffffu?enemy_prefix:enemies.enemies.at(phase.boss_index);
+        const auto& boss=enemies.slot(phase.boss_index);
         const auto dx=to_binary64(subtract(binary64(boss.position.x),binary64(bullet.position.x),bits));
         const auto dy=to_binary64(subtract(binary64(boss.position.y),binary64(bullet.position.y),bits));
         const auto angle=to_binary64(trig::atan2(dy,dx));

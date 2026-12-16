@@ -70,7 +70,7 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 23:
         case 24:
             update_stage2_midboss_projectile(world.projectiles, index, behavior, world.enemies, world.boss_phase,
-                                             world.boss_stage.enemy_prefix, stage, battlePrecision);
+                                             stage, battlePrecision);
             break;
         case 26:
         case 27:
@@ -146,7 +146,7 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 77:
         case 78:
             update_stage5_boss_early_projectile(world.projectiles, index, behavior, world.enemies, world.boss_phase,
-                                                world.boss_stage, player, stage, random, battlePrecision);
+                                                player, stage, random, battlePrecision);
             break;
         case 79:
         case 81:
@@ -156,7 +156,7 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 83:
         case 84:
             update_stage5_boss_final_secondary(world.projectiles, index, behavior, world.enemies, world.boss_phase,
-                                               world.boss_stage, player, stage, random, battlePrecision, true);
+                                               player, stage, random, battlePrecision, true);
             break;
         case 85: update_stage6_first_projectile(world.projectiles, index, behavior, battlePrecision); break;
         case 87:
@@ -198,8 +198,8 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 114:
         case 115:
         case 116:
-            update_ex_third_projectile(world.projectiles, index, behavior, world.enemies, world.boss_stage, player,
-                                       stage, random, battlePrecision);
+            update_ex_third_projectile(world.projectiles, index, behavior, world.enemies, player, stage, random,
+                                       battlePrecision);
             break;
         case 117:
         case 118:
@@ -232,8 +232,8 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 149:
         case 151:
             update_ex_boss_early_final_projectile(world.projectiles, index, behavior, world.enemies, world.effects,
-                                                  world.shake, player, stage, world.boss_phase, world.boss_stage,
-                                                  random, battlePrecision);
+                                                  world.shake, player, stage, world.boss_phase, random,
+                                                  battlePrecision);
             break;
         case 121:
         case 122:
@@ -253,7 +253,7 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 165:
         case 166:
             update_ex_boss_middle_final_projectile(world.projectiles, index, behavior, world.enemies, player, stage,
-                                                   world.boss_phase, world.boss_stage, random, battlePrecision);
+                                                   world.boss_phase, random, battlePrecision);
             break;
         case 190: update_ex_boss_enemy_projectile(world.projectiles, index, battlePrecision); break;
         case 170:
@@ -294,7 +294,7 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
         case 192:
         case 193:
             update_ex_boss_late_other_projectile(world.projectiles, index, behavior, player, stage, world.enemies,
-                                                 world.boss_phase, world.boss_stage, random, battlePrecision);
+                                                 world.boss_phase, random, battlePrecision);
             break;
         case 194:
         case 195:
@@ -334,8 +334,7 @@ inline void updateProjectiles(BattleWorld& world, BattleActions& actions) {
             break;
         default:
             update_final_boss_projectile(world.projectiles, index, behavior, player, world.enemies,
-                                         world.boss_phase, world.boss_stage.enemy_prefix, stage, random,
-                                         battlePrecision);
+                                         world.boss_phase, stage, random, battlePrecision);
             break;
         }
     });

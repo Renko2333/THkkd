@@ -1,5 +1,6 @@
 // 原68ACB0..68B8A5；缓存入口Boss槽，按原顺序推进五个阶段。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -10,14 +11,13 @@
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/ExMidbossEmission.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 namespace kaikeidou {
-inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
+inline void ex_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,Random& random,RandomPrecision precision,BattleActions& actions){
     const PreciseMath m{static_cast<unsigned>(precision)};
     auto boss=phase.boss_index;
-    const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
+    const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
     const auto reset=[&](){stage.frame=0;};
     const auto costume=[&](std::uint32_t value){enemy().animation = value;enemy().animationTicks = 0;enemy().animationFrame = 0;};
     const auto target=[&](double y){enemy().behavior = 17;enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(y);enemy().parameters.values[2] = crt_sse2::bits(40.0);enemy().parameters.values[3] = crt_sse2::bits(40.0);};

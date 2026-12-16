@@ -1,5 +1,6 @@
 // 三面开场679780..67AA83，保留失败分配前置槽、实时参数重读与原整数回绕。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -7,12 +8,11 @@
 #include "simulation/math/Angles.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/math/Trigonometry.hpp"
 #include "core/math/FiniteDivide.hpp"
 #include "core/stages/Stage3InitialMath.hpp"
 namespace kaikeidou {
-inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
+inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,RandomPrecision precision,BattleActions& actions){
     using namespace binary_float;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};
     const auto c=[](double value){return crt_sse2::bits(value);};const auto n=[&](double value){return binary64(c(value));};
     const auto frame=[&](){return signedWord(stage.frame);};
@@ -37,7 +37,7 @@ inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,Projectile
     }else if(stage.frame==640||stage.frame==720||stage.frame==1200||stage.frame==1320){
         const auto count=frame()<=720?4u:8u;const auto period=frame()<=720?pick({{25,14,10,8,0,0}}):pick({{35,25,16,12,0,0}});
         for(std::uint32_t i=0;i<count;++i){
-            const auto kind=stage.frame==640||stage.frame==1200?2u:0u;auto* allocated=spawn();if(allocated)allocated->kind = kind;auto& e=allocated?*allocated:context.enemy_prefix;
+            const auto kind=stage.frame==640||stage.frame==1200?2u:0u;auto* allocated=spawn();if(allocated)allocated->kind = kind;auto& e=allocated?*allocated:enemies.overflow;
             e.maxHp = 50;e.hp = 50;e.drops = 1;e.parameters.values[0] = c(-256.0);e.parameters.values[1] = c(128.0);
             e.parameters.values[2] = m.store(divide(m.mul(m.integer(i),n(angle::twoPi)),m.integer(count),bits));
             const auto cosine=trig::cosine(e.parameters.values[2]);e.position.x = m.store(m.add(m.mul(cosine,n(100.0)),binary64(e.parameters.values[0])));

@@ -1,4 +1,5 @@
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/BattleWorld.hpp"
@@ -11,9 +12,9 @@ using namespace extended;
 struct Engine {
  EnemyPool& enemies;ProjectilePools& pool;BattleWorld& s;Random& random;RandomPrecision precision;BattleActions& actions;std::uint32_t index,behavior;ExtendedMath m;
  ProjectileLinks links{pool};
- Enemy& enemy(std::uint32_t i){ return stageEnemy(enemies,s.boss_stage,i); }
+ Enemy& enemy(std::uint32_t i){ return enemies.slot(i); }
  Projectile& bullet(std::uint32_t i){ return links[i]; }
- Effect& effect(std::uint32_t i){return i==0xffffffffu?s.runtime.effect_prefix:s.effects.effects[i];}
+ Effect& effect(std::uint32_t i){return s.effects.slot(i);}
  StageState& p(){return s.stage;}std::uint32_t frame(){return p().frame;}
  Number sine(std::uint64_t angle){return extended::sine(angle);}Number cosine(std::uint64_t angle){return extended::cosine(angle);}
  Number atan2(std::uint64_t y,std::uint64_t x){return extended::atan2(y,x);}

@@ -11,7 +11,6 @@
 #include "core/entities/EnemyPool.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "simulation/background/State.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/ProjectileEmitter.hpp"
 namespace kaikeidou {
 inline void update_stage5_midboss_enemy(std::uint32_t behavior,Enemy& e,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,

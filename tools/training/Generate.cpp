@@ -105,7 +105,7 @@ void capture(Run& run, Entry& entry) {
     target.stage.flash = 255;
     target.stage.hit_flag = 0;
     target.ex_vectors = source.ex_vectors;
-    target.runtime.vectors = source.runtime.vectors;
+    target.orbits = source.orbits;
     target.background = source.background;
     for (unsigned i = 0; i < source.meshes.count; ++i)
         target.meshes.meshes[i].rows = source.meshes.meshes[i].rows;

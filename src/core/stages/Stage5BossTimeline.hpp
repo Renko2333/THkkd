@@ -1,9 +1,9 @@
 // 原66F640..674F14十四阶段；保留入口Boss槽、区域接触与原副弹落点。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/effects/Sound.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
@@ -23,10 +23,10 @@
 namespace kaikeidou {
 inline void stage5_boss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,EffectPool& effects,
  const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,
- BossPresentationContext& presentation,EnemyDamageContext& protection,BossStageContext& context,BackgroundState& background,Random& random,
+ BossPresentationContext& presentation,EnemyDamageContext& protection,BackgroundState& background,Random& random,
  RandomPrecision precision,BattleActions& actions){
  using Number=binary_float::Number;const auto bits=static_cast<unsigned>(precision);const PreciseMath m{bits};auto boss=phase.boss_index;const auto route=stage.subphase;
- const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};
+ const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto q=[&](std::uint64_t off){return m.load(off);};const auto put=[&](std::uint64_t& off,Number n){off = m.store(n);};
  const auto real_slot=[&](unsigned i)->std::uint64_t&{return stage.reals[i];};
  const auto pick=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(stage.difficulty,v);};const auto real=[&](std::array<std::uint64_t,6> v){return selectRank<std::uint64_t>(stage.difficulty,v);};

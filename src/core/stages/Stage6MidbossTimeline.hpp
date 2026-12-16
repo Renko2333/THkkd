@@ -1,5 +1,6 @@
 // 原66DA90..66EBDB；入口缓存Boss槽，阶段退出与副弹接触保持原序。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Trigonometry.hpp"
@@ -9,15 +10,14 @@
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/EnemyDamage.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "simulation/projectile/BubbleContact.hpp"
 namespace kaikeidou {
-inline void stage6_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossStageContext& context,BossAllocationContext& allocation,EnemyDamageContext& damage,const std::uint32_t& character,Random& random,RandomPrecision precision,BattleActions& actions){
- const PreciseMath m{static_cast<unsigned>(precision)};auto boss=phase.boss_index;const auto enemy=[&]()->Enemy&{return boss==0xffffffffu?context.enemy_prefix:enemies.enemies.at(boss);};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};const auto real=[](std::uint64_t v){return crt_sse2::real(v);};const auto reset_frame=[&](){stage.frame=0;};const auto costume=[&](std::uint32_t v){enemy().animation = v;enemy().animationTicks = 0;enemy().animationFrame = 0;};const auto effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sounds,{12,packed,x,y});};
+inline void stage6_midboss_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& pool,EffectPool& effects,const PlayerState& player,BossPhaseContext& phase,BossAllocationContext& allocation,EnemyDamageContext& damage,const std::uint32_t& character,Random& random,RandomPrecision precision,BattleActions& actions){
+ const PreciseMath m{static_cast<unsigned>(precision)};auto boss=phase.boss_index;const auto enemy=[&]()->Enemy&{return enemies.slot(boss);};const auto q=[&](std::uint64_t o){return m.load(o);};const auto put=[&](std::uint64_t& o,binary_float::Number v){o = m.store(v);};const auto real=[](std::uint64_t v){return crt_sse2::real(v);};const auto reset_frame=[&](){stage.frame=0;};const auto costume=[&](std::uint32_t v){enemy().animation = v;enemy().animationTicks = 0;enemy().animationFrame = 0;};const auto effect=[&](std::array<std::uint32_t,3> color){const auto y=enemy().position.y,x=enemy().position.x;const auto packed=packedColor(color[0],color[1],color[2]);allocate_effect(effects,pool.sounds,{12,packed,x,y});};
  switch(stage.subphase){
  case 0:if(stage.frame==1){if(signedWord(stage.difficulty)<=2){stage.subphase=3;reset_frame();return;}boss=static_cast<std::uint32_t>(actions.spawnBoss(4));enemy().behavior = 14;enemy().position.x = crt_sse2::bits(192.0);enemy().position.y = crt_sse2::bits(-20.0);enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(150.0);allocation.opacity=0;actions.beginBossEffect();}else if(stage.frame==80){++stage.subphase;reset_frame();}break;
  case 1:if(character==0){if(stage.frame==1){enemy().parameters.values[0] = crt_sse2::bits(192.0);enemy().parameters.values[1] = crt_sse2::bits(70.0);}else if(stage.frame==61){actions.beginAttack(60,4000,spells::RedAndPurple);}else if(stage.frame==100){effect({{255,0,128}});costume(3);}else if(stage.frame==140){enemy().behavior = 106;std::fill_n(enemy().parameters.values.begin(),4,0);stage.integers[3]=0;}}

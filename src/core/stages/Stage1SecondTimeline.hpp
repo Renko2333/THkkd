@@ -1,10 +1,10 @@
 // 一面part1的完整0x67d7d0..0x67e2cd；Boss分配/配置/演出/退场由同场景服务承接。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/Color.hpp"
 #include "simulation/math/Integer.hpp"
 #include "core/stages/Stage1Timeline.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "core/entities/BossPhaseContext.hpp"
 #include "core/shared/EffectPool.hpp"
 #include "core/entities/ProjectilePattern.hpp"
@@ -16,12 +16,11 @@ namespace stage1_second_detail {
 template<class T> inline T select(std::uint32_t difficulty, const std::array<T,6>& values) { return values[difficulty < 6 ? difficulty : 3]; }
 }
 inline void stage1_second_segment(StageState& stage, EnemyPool& enemies, ProjectilePools& projectiles,
-    EffectPool& effects, BossPhaseContext& phase, BossStageContext& context,
-    Random& random, RandomPrecision precision, BattleActions& actions) {
+    EffectPool& effects, BossPhaseContext& phase, Random& random, RandomPrecision precision, BattleActions& actions) {
     using namespace binary_float;
     const auto bits = static_cast<unsigned>(precision);
     auto boss = phase.boss_index;
-    const auto enemy_at = [&](std::uint32_t index) -> Enemy& { return index==0xffffffffu ? context.enemy_prefix : enemies.enemies[index]; };
+    const auto enemy_at = [&](std::uint32_t index) -> Enemy& { return enemies.slot(index); };
     const auto pick = [&](std::array<std::uint32_t,6> values) { return stage1_second_detail::select(stage.difficulty,values); };
     const auto speed = [&]() { return stage1_second_detail::select(stage.difficulty,
         std::array<std::uint64_t,6>{{0x3ff199999999999aull,0x3ff6666666666666ull,0x3ffe666666666666ull,0x4000000000000000ull,0,0}}); };

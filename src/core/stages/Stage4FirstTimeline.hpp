@@ -1,15 +1,15 @@
 // 四面首段677870..678BFB；各次分配、数值存回和参数读取保持原顺序。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
-inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,BossStageContext& context,Random& random,RandomPrecision precision,BattleActions& actions){
+inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,Random& random,RandomPrecision precision,BattleActions& actions){
  using namespace binary_float;const PreciseMath m{static_cast<unsigned>(precision)};
  const auto c=[](double a){return crt_sse2::bits(a);};const auto n=[&](double a){return binary64(c(a));};
  const auto frame=[&](){std::int32_t v;std::memcpy(&v,&stage.frame,4);return v;};
@@ -19,7 +19,7 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = hp;e.drops = items;e.behavior = behavior;};
  const auto tracked_active = [&]() {
     const auto index = stage.integers[0];
-    return index == 0xffffffffu ? context.enemy_prefix.active : enemies.enemies[index].active;
+    return enemies.slot(index).active;
  };
  if(stage.frame==1)actions.output.playMusic(7);
  else if(stage.frame==30||stage.frame==200){

@@ -1,5 +1,6 @@
 // 原675C70..676B6C；背景先更新，随后处理首段敌人和转段。
 #pragma once
+#include "core/entities/EnemyPool.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/stages/Selection.hpp"
 #include "simulation/math/Integer.hpp"
@@ -10,12 +11,11 @@
 #include "core/shared/ThrowGuard.hpp"
 #include "core/stages/Stage1Timeline.hpp"
 #include "core/entities/ProjectilePattern.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/background/State.hpp"
 #include "simulation/math/Trigonometry.hpp"
 namespace kaikeidou {
 inline void stage5_first_segment(StageState& stage,EnemyPool& enemies,ProjectilePools& projectiles,
- BossStageContext& context,BackgroundState& background,const PlayerState& player,Random& random,RandomPrecision precision,BattleActions& actions){
+ BackgroundState& background,const PlayerState& player,Random& random,RandomPrecision precision,BattleActions& actions){
  (void)random;const PreciseMath m{static_cast<unsigned>(precision)};const auto c=[](double a){return crt_sse2::bits(a);};
  const auto frame=[&](){return signedWord(stage.frame);};const auto pick=[&](std::array<std::uint32_t,6> v){return selectRank<std::uint32_t>(stage.difficulty,v);};
  auto& bg=background.reals;auto sine=trig::sine(bg[1]);bg[0]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.004)),m.load(bg[0])));sine=trig::sine(bg[3]);bg[2]=m.store(m.add(m.add(m.mul(sine,m.constant(0.003)),m.constant(0.006)),m.load(bg[2])));sine=trig::sine(bg[2]);bg[4]=m.store(m.mul(sine,m.constant(60.0)));auto cosine=trig::cosine(bg[0]);bg[5]=m.store(m.add(m.mul(cosine,m.load(bg[4])),m.constant(192.0)));sine=trig::sine(bg[0]);bg[6]=m.store(m.add(m.mul(sine,m.load(bg[4])),m.constant(224.0)));
@@ -23,7 +23,7 @@ inline void stage5_first_segment(StageState& stage,EnemyPool& enemies,Projectile
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = hp;e.drops = 1;e.behavior = behavior;};
  const auto position=[&](Enemy& e){e.position.x = bg[5];e.position.y = bg[6];};
  const auto tracked_active = [&](std::uint32_t index) {
-    return index == 0xffffffffu ? context.enemy_prefix.active : enemies.enemies[index].active;
+    return enemies.slot(index).active;
  };
  if(stage.frame==1)actions.output.playMusic(9);
  else if(stage.frame==30){for(unsigned i=0;i<3;++i)if(auto* e=spawn()){header(*e,5,5100,79);position(*e);e->parameters.values[0] = c(i==0?40.0:i==1?344.0:192.0);e->parameters.values[1] = c(i==2?70.0:150.0);e->parameters.counters[0] = i==0?255u:0u;e->parameters.counters[1] = i==2?255u:0u;e->parameters.counters[2] = i==1?255u:0u;stage.integers[i]=static_cast<std::uint32_t>(e-enemies.enemies.data());}stage.integers[3]=pick({{90,80,70,60,0,0}});stage.integers[4]=pick({{180,160,140,120,0,0}});stage.reals[0]=c(2.0);stage.reals[1]=c(0.94);}

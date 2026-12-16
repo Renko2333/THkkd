@@ -5,7 +5,6 @@
 #include "simulation/math/Integer.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "core/shared/ObjectRecord.hpp"
 #include "core/math/Random.hpp"
 
 namespace kaikeidou {

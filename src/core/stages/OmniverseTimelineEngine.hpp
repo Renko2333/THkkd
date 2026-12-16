@@ -16,12 +16,12 @@ struct Engine{
  std::uint32_t& integer(unsigned i){return s.stage.integers[i];}std::uint64_t& real(unsigned i){return s.stage.reals[i];}
  std::uint32_t character(){return s.stage.character;}
  ProjectileLinks links{s.projectiles};
- Enemy& enemy_at(std::uint32_t i){ return stageEnemy(s.enemies,s.boss_stage,i); }
+ Enemy& enemy_at(std::uint32_t i){ return s.enemies.slot(i); }
  Enemy& enemy(){return enemy_at(boss);}
  Projectile& bullet(std::uint32_t i){return links[i];}
  SecondaryProjectile& secondary(std::uint32_t i){return s.projectiles.secondary[i];}
  Item& item(std::uint32_t i){return s.items.items[i];}
- Effect& effect_view(std::uint32_t i){return i==0xffffffffu?s.runtime.effect_prefix:s.effects.effects[i];}
+ Effect& effect_view(std::uint32_t i){return s.effects.slot(i);}
  Number cosine(std::uint64_t a){return extended::cosine(a);}Number sine(std::uint64_t a){return extended::sine(a);}
  Number rnd(double a){return random.real_number(crt_sse2::bits(a),precision);}std::uint32_t random_integer(std::uint32_t n){return random.integer_bits(n,precision,true);}
 

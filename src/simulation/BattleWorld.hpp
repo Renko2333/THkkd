@@ -9,10 +9,10 @@
 #include "simulation/dialogue/State.hpp"
 #include "simulation/background/State.hpp"
 #include "simulation/background/Mesh.hpp"
-#include "core/stages/Stage6RuntimeContext.hpp"
+#include "simulation/EndingState.hpp"
+#include "simulation/Float3.hpp"
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
-#include "core/entities/BossStageContext.hpp"
 #include "simulation/Float3.hpp"
 
 namespace kaikeidou {
@@ -33,9 +33,9 @@ struct BattleWorld {
     BossAllocationContext boss_allocation;
     BossPhaseContext boss_phase;
     BossPresentationContext boss_presentation;
-    BossStageContext boss_stage;
     EnemyDamageContext protection;
-    Stage6RuntimeContext runtime;
+    OrbitalPoints orbits;
+    EndingState ending;
     BackgroundState background;
     BackgroundMeshPool meshes;
     ExtraPoints ex_vectors;

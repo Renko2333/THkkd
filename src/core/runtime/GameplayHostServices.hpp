@@ -1,7 +1,7 @@
 // 已有逻辑服务的同Refs组装；全部游戏算法仍直接调用冻结恢复模块。
 #pragma once
 #include "core/shared/ThrowGuard.hpp"
-#include "core/runtime/GameplayFrame.hpp"
+#include "simulation/BattleStep.hpp"
 #include "GameState.hpp"
 #include "game/session/GameHost.hpp"
 #include "core/frontend/MenuSceneRuntimeContext.hpp"
@@ -22,8 +22,7 @@ public:
 
     RandomPrecision precision;
     MenuSceneRuntimeContext& menu;
-    GameplayHostServices(GameState& r, GameHost& api, RandomPrecision bits,
-                         MenuSceneRuntimeContext& scene)
+    GameplayHostServices(GameState& r, GameHost& api, RandomPrecision bits, MenuSceneRuntimeContext& scene)
         : game(r), platform(api), precision(bits), menu(scene) {}
     U color(U r, U g, U b) override { return (r << 16) | (g << 8) | b; }
     void beginEnding(U character, bool continued) override {
@@ -83,7 +82,8 @@ public:
     }
     void change_stage_resources(U stage) override {
         sync_background();
-        kaikeidou::change_stage_resources(stage, game.resources, game.meshes, game.player, game.random, precision, *this);
+        kaikeidou::change_stage_resources(stage, game.resources, game.meshes, game.player, game.random, precision,
+                                          *this);
     }
     std::int32_t delete_graph(U graph, U flag) override { return platform.delete_graph(graph, flag); }
     U load_graph(std::string_view path, U flag) override { return platform.load_graph(path, flag); }
@@ -186,6 +186,5 @@ public:
     void music(std::uint32_t track, std::uint32_t mode) override { h_.music(track, mode); }
     void title() override { start_stage_title(h_.game.title, h_.game.stage.index, h_); }
     void clear(std::int32_t mode) override { clear_projectiles(h_.game.projectiles, mode); }
-
 };
 }

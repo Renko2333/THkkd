@@ -32,10 +32,9 @@ void GameSession::play_effects() {
 
 bool GameSession::simulate() {
     auto& w = world_;
-    auto& context = runtime_->gameplay;
-    execute_gameplay_frame(context);
-    if (!playing())
-        tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.input.recorded);
+    const auto& options = w.savedata.options;
+    stepBattle(w, runtime_->gameplay, {options.matchless, options.backgrounds});
+    if (!playing()) tape_.inputs[w.replay.cursor] = static_cast<std::uint8_t>(w.input.recorded);
     ++w.replay.cursor;
     ++w.stage.frame;
     if (w.stage.scene && training() && state() == SessionState::Defeated) {
@@ -56,10 +55,13 @@ bool GameSession::step() {
             if (!update_pause()) return false;
         } else {
             const bool pause = world_.scene.logical_input[logicalBindings[7]] == 1;
-            if (pause || (playing() && complete())) enter_pause(!pause);
-            else if (!simulate()) return false;
+            if (pause || (playing() && complete()))
+                enter_pause(!pause);
+            else if (!simulate())
+                return false;
         }
-    } else run_ending();
+    } else
+        run_ending();
     play_effects();
     if (!host_.skip_pixels) drawAttribution(host_.render_queue);
     host_.finish_frame();

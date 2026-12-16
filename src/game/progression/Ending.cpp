@@ -48,10 +48,9 @@ void storyFrame(const GameState& world, RenderQueue& q) {
 
 void GameSession::run_ending() {
     auto& state = world_.ending;
-    const auto& bindings = logicalBindings;
     auto& q = host_.render_queue;
     if (world_.screen == Screen::Ending) {
-        if (host_.input_count(bindings[4]) == 1) {
+        if (playing() ? world_.input.down(BattleKey::Shoot) : world_.controls.pressed(Control::Confirm)) {
             state.frame = 0;
             ++state.page;
         }
@@ -69,18 +68,20 @@ void GameSession::run_ending() {
     } else {
         if (!host_.skip_pixels) {
             const PreciseMath m{24};
-            const auto y =
-                m.store(m.add(m.mul(m.integer(state.frame), m.load(0x3fb999999999999aull)), m.load(0x405f000000000000ull)));
+            const auto y = m.store(
+                m.add(m.mul(m.integer(state.frame), m.load(0x3fb999999999999aull)), m.load(0x405f000000000000ull)));
             q.draw_rota_graph_f(320, static_cast<float>(fp::real(y)) + 16.0f, 1.0, 0,
                                 world_.assets.backdrop(Scenery::Credits), 1, 0);
             whiteScreen(q, 64);
             for (unsigned i = 0; i < starts.size(); ++i) {
                 const auto elapsed = state.frame - starts[i];
                 if (elapsed < 672)
-                    q.draw_rota_graph_f(320, 592.0f - static_cast<float>(elapsed), 1.0, 0, world_.assets.staff[i], 1, 0);
+                    q.draw_rota_graph_f(320, 592.0f - static_cast<float>(elapsed), 1.0, 0, world_.assets.staff[i],
+                                        1, 0);
             }
         }
-        if (host_.input_count(bindings[8]) >= 1) state.frame += 9;
+        if (playing() ? world_.input.down(BattleKey::Advance) : world_.controls.down(Control::Advance))
+            state.frame += 9;
         if (state.frame++ >= 5000) {
             host_.stopMusic();
             host_.returnToTitle();

@@ -1,28 +1,11 @@
 #include "resources/SoundEffects.hpp"
 #include "simulation/BattleStep.hpp"
 #include "game/input/Bindings.hpp"
-#include "game/input/Movement.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "game/session/Session.hpp"
-#include "game/menu/Settings.hpp"
 #include "presentation/render/Footer.hpp"
 
 namespace kaikeidou {
-void GameSession::sample_input() {
-    auto& counters = world_.controls.buttons;
-    auto& keyboard = world_.controls.keyboard;
-    const auto& input = input_;
-    for (unsigned i = 0; i < counters.size(); ++i)
-        counters[i] = (input.pad_state & (1u << i)) ? counters[i] + 1 : 0;
-    for (unsigned i = 0; i < logicalBindings.size(); ++i) {
-        auto key = RuntimeSettings::keys[i];
-        auto& held = keyboard[key];
-        held = input.keys[key] ? held + 1 : 0;
-        auto& count = counters[logicalBindings[i]];
-        count = std::max(count, held);
-    }
-}
-
 void GameSession::play_effects() {
     const auto& requests = world_.projectiles.sounds;
     if (host_.silent || requests.pending.none()) return;
@@ -46,7 +29,7 @@ bool GameSession::simulate() {
             motion->targetY = point.y;
         }
     } else {
-        w.input = liveInput(w.controls.buttons, logicalBindings);
+        w.input = w.controls.battle();
         if (input_.touchEnabled) motion = &input_.motion;
     }
     stepBattle(w, host_, {options.matchless, options.backgrounds}, motion);
@@ -65,13 +48,15 @@ bool GameSession::simulate() {
 
 bool GameSession::step() {
     if (!host_.skip_pixels) host_.render_queue.begin_frame();
-    sample_input();
+    const bool replayFrame = playing() && world_.stage.running();
+    world_.controls.sample(replayFrame ? (input_.down(Control::Pause) ? controlBit(Control::Pause) : 0)
+                                       : input_.actions());
     world_.projectiles.sounds.pending.reset();
     if (world_.screen == Screen::Battle) {
         if (!world_.stage.running()) {
             if (!update_pause()) return false;
         } else {
-            const bool pause = world_.controls.buttons[logicalBindings[7]] == 1;
+            const bool pause = world_.controls.pressed(Control::Pause);
             if (pause || (playing() && complete()))
                 enter_pause(!pause);
             else if (!simulate())

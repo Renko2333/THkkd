@@ -8,7 +8,10 @@ using Button = TouchLayout::Button;
 constexpr unsigned bit(Button key) {
     return 1u << static_cast<unsigned>(key);
 }
-constexpr int fire = 44, bomb = 45, pause_key = 1, focus = 42;
+using kaikeidou::Control;
+using kaikeidou::scan;
+constexpr int fire = scan(Control::Confirm), bomb = scan(Control::Cancel);
+constexpr int pause_key = scan(Control::Pause), focus = scan(Control::Focus);
 constexpr int limited = 0, joystick = 2;
 constexpr double tap_radius = 8, double_tap_radius = 38.4, swipe = 31.2;
 constexpr unsigned double_tap_ms = 280, repeat_ms = 90, hold_ms = 350;
@@ -118,15 +121,16 @@ void TouchControls::move(Finger id, double x, double y, Time now, kaikeidou::Dir
                 input.motion.reanchor = false;
             }
             double scale = gain_;
-            if (options_.mode == limited && (slow() || shift || (pad_ & 4u)) && input.motion.fastSpeed > 0 &&
-                input.motion.slowSpeed > 0)
+            if (options_.mode == limited && (slow() || shift || (pad_ & padBit(Control::Focus))) &&
+                input.motion.fastSpeed > 0 && input.motion.slowSpeed > 0)
                 scale *= input.motion.slowSpeed / input.motion.fastSpeed;
             target_x_ = std::clamp(target_x_ + (x - p.x) * scale, 8., 376.);
             target_y_ = std::clamp(target_y_ + (y - p.y) * scale, 16., 432.);
         }
     } else if (!p.multi && dx * dx + dy * dy > swipe * swipe) {
         if (!p.last_swipe || now - p.last_swipe >= repeat_ms) {
-            pulse(std::abs(dx) > std::abs(dy) ? (dx > 0 ? 205 : 203) : (dy > 0 ? 208 : 200));
+            pulse(std::abs(dx) > std::abs(dy) ? scan(dx > 0 ? Control::Right : Control::Left)
+                                              : scan(dy > 0 ? Control::Down : Control::Up));
             p.last_swipe = now;
         }
         p.start_x = x;
@@ -181,7 +185,7 @@ unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time n
     auto& input = game.direct_input();
     auto& keys = input.keys;
     pad_ = pad;
-    if ((scene_ & kaikeidou::GameRunner::Replay) && (held_ & bit(Button::Fast))) keys[29] = 1;
+    if ((scene_ & kaikeidou::GameRunner::Replay) && (held_ & bit(Button::Fast))) keys[scan(Control::Advance)] = 1;
     const bool enabled = options_.enabled && !(scene_ & kaikeidou::GameRunner::Replay);
     input.touchEnabled = enabled;
     input.motion.mode = static_cast<kaikeidou::AnalogMotion::Mode>(options_.mode);
@@ -204,7 +208,7 @@ unsigned TouchControls::sample(kaikeidou::GameRunner& game, unsigned pad, Time n
     }
     if (!gameplay() && contacts_.size() == 1) {
         const auto& p = contacts_.front();
-        if (!p.moved && !p.multi && now - p.start > hold_ms) keys[29] = 1;
+        if (!p.moved && !p.multi && now - p.start > hold_ms) keys[scan(Control::Advance)] = 1;
     }
     bool release_confirm = false;
     for (auto it = pulses_.begin(); it != pulses_.end();) {

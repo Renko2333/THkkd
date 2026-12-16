@@ -1,5 +1,6 @@
 #pragma once
 #include "game/session/Run.hpp"
+#include "game/input/Bindings.hpp"
 #include "presentation/audio/MusicState.hpp"
 #include "presentation/animation/StageTitle.hpp"
 #include "game/progression/Progress.hpp"
@@ -14,11 +15,6 @@ struct ReplayState {
     InputSource source = InputSource::Live;
     std::uint32_t cursor = 0;
     bool playing() const { return source == InputSource::Replay; }
-};
-
-struct InputState {
-    std::array<std::uint32_t, 256> keyboard{};
-    std::array<std::uint32_t, 16> buttons{};
 };
 
 enum class PausePhase { Fade, Choose, Confirm };

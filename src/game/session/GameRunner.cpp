@@ -167,42 +167,31 @@ void GameRunner::reset_input() noexcept {
 
 void GameRunner::route_input(unsigned buttons, bool release_confirm, unsigned scene) {
     auto& input = direct_input();
-    auto& keys = input.keys;
-    if (scene & Paused) {
-        keys[45] = 0;
-        buttons &= ~2u;
-        if (buttons & 512u) keys[19] = 1;
-    }
+    input.pad = buttons;
+    if (scene & Paused) input.release(Control::Cancel);
     if (scene & Replay) {
-        fast_ = (scene & (Gameplay | Dialogue)) && (keys[29] || (buttons & 256u)) && !keys[1] && !(buttons & 8u);
+        const bool playing = (scene & (Gameplay | Dialogue)) != 0;
+        fast_ = playing && input.down(Control::Advance) && !input.down(Control::Pause);
         if (!fast_ && impl_->session->speeding() && !advancing()) impl_->session->speed(false);
-        if (scene & (Gameplay | Dialogue)) {
-            auto pause = keys[1];
-            keys.fill(0);
-            keys[1] = pause;
-            buttons &= 8u;
+        if (playing) {
+            restart_held_ = confirm_held_ = dialogue_advance_ = false;
+            return;
         }
     }
-    buttons &= 511u;
-    if (keys[19] && !restart_held_) restart_stage();
-    restart_held_ = keys[19] != 0;
-    const bool confirm = keys[44] || (!release_confirm && (buttons & 1u));
+    const bool retry = input.keys[scan(Control::Retry)] || ((scene & Paused) && input.down(Control::Retry));
+    if (retry && !restart_held_) restart_stage();
+    restart_held_ = retry;
+    if (release_confirm) input.pad &= ~padBit(Control::Confirm);
+    const bool confirm = input.down(Control::Confirm);
     if ((scene & Dialogue) && !(scene & Replay)) {
-        const bool skip = keys[29] || (buttons & (1u << 8));
-        keys[29] = 0;
+        const bool skip = input.down(Control::Advance);
         dialogue_advance_ = (confirm && !confirm_held_) || (skip && !dialogue_advance_);
-        buttons &= ~(1u << 8);
-        if (dialogue_advance_) buttons |= 1u << 8;
-    } else
+        input.release(Control::Advance);
+        if (dialogue_advance_) input.pad |= padBit(Control::Advance);
+    } else {
         dialogue_advance_ = false;
-    confirm_held_ = confirm;
-    if (release_confirm) buttons &= ~1u;
-    input.pad_state = 0;
-    if (!buttons) return;
-    static constexpr std::uint8_t binding[] = {4, 5, 6, 7, 2, 3, 0, 1, 8};
-    for (unsigned i = 0; buttons; ++i, buttons >>= 1) {
-        if (buttons & 1u) input.pad_state |= 1u << logicalBindings[binding[i]];
     }
+    confirm_held_ = confirm;
 }
 
 int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {

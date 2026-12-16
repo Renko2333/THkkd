@@ -17,7 +17,7 @@ void RuntimeSettings::load(const std::string& root) {
     std::string key;
     int value;
     auto binds = [](auto& target, std::istream& input, auto valid) {
-        Keys temp{};
+        KeyBindings temp{};
         for (auto it = temp.begin(); it != temp.end(); ++it) {
             if (!(input >> *it) || !valid(*it) || std::find(temp.begin(),it,*it) != it) return;
         }
@@ -67,14 +67,14 @@ bool RuntimeSettings::save(const std::string& root) const {
 }
 void InputMap::configure(const RuntimeSettings& options) {
     count_ = 0;
-    customPad_ = options.pad != RuntimeSettings::buttons;
+    customPad_ = options.pad != defaultButtons;
     pad_.fill(0);
     for (unsigned i=0; i<options.keyboard.size(); ++i) {
-        if (options.keyboard[i] != RuntimeSettings::keys[i]) {
+        if (options.keyboard[i] != defaultKeys[i]) {
             source_[count_] = std::uint8_t(options.keyboard[i]);
-            dest_[count_++] = std::uint8_t(RuntimeSettings::keys[i]);
+            dest_[count_++] = std::uint8_t(defaultKeys[i]);
         }
-        pad_[options.pad[i]] = 1u << RuntimeSettings::buttons[i];
+        pad_[options.pad[i]] = 1u << defaultButtons[i];
     }
 }
 

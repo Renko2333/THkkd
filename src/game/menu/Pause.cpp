@@ -149,7 +149,6 @@ bool GameSession::update_pause() {
         }
         return true;
     }
-    const auto pressed = [&](unsigned action) { return w.controls.buttons[logicalBindings[action]] == 1; };
     bool commit = false;
     if (restart_requested_) {
         restart_requested_ = false;
@@ -161,20 +160,22 @@ bool GameSession::update_pause() {
         commit = ++timer == 20;
     } else {
         const unsigned first = world_.pause.endOfReplay ? 1u : 0u;
-        if (pressed(2)) {
+        if (w.controls.pressed(Control::Up)) {
             cursor = cursor == first ? page.count - 1 : cursor - 1;
             w.projectiles.sounds.raise(SoundCue::Select);
         }
-        if (pressed(3)) {
+        if (w.controls.pressed(Control::Down)) {
             cursor = cursor + 1 == page.count ? first : cursor + 1;
             w.projectiles.sounds.raise(SoundCue::Select);
         }
-        if (pausing && !first && (pressed(7) || (pressed(4) && page.choices[cursor] == Choice::Resume))) {
+        if (pausing && !first &&
+            (w.controls.pressed(Control::Pause) ||
+             (w.controls.pressed(Control::Confirm) && page.choices[cursor] == Choice::Resume))) {
             host_.controlMovies(false);
             host_.music.resume();
             life.status = BattleStatus::Playing;
             w.pause = {};
-        } else if (pressed(4)) {
+        } else if (w.controls.pressed(Control::Confirm)) {
             const auto choice = page.choices[cursor];
             if (choice == Choice::Continue) {
                 if (!continue_game()) return false;

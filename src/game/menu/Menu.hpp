@@ -63,7 +63,7 @@ private:
     bool gamepad = false, waiting = false, held = true;
     bool dirty = true;
     InputMap mapping;
-    RuntimeSettings::Keys priorBindings{};
+    KeyBindings priorBindings{};
     int candidate = -1, capture = -1;
     unsigned previous = 0, repeat = 0;
     int direction = 0;

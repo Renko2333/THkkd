@@ -57,12 +57,6 @@ public:
 
     GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue);
 
-    U physical_input_count(U binding) const { return world_.controls.buttons[binding]; }
-    int input_count(U binding) const {
-        if (!world_.replay.playing()) return static_cast<int>(physical_input_count(binding));
-        const auto bit = binding == 11 ? 7u : binding;
-        return (world_.input.recorded >> bit) & 1u;
-    }
     U text_width(U font, std::string_view text) { return backend_.textWidth(font, text); }
     U platform_random(U maximum);
     void resetScenery();

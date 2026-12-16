@@ -65,8 +65,8 @@ private:
     std::unordered_map<std::int64_t, Drag> drags_;
     std::array<std::uint8_t, 256> hw_keys_{};
     bool touch_enabled_ = false, replay_ = false, menu_ = true;
-    kaikeidou::RuntimeSettings::Keys keyboard_ = kaikeidou::RuntimeSettings::keys;
-    kaikeidou::RuntimeSettings::Keys pad_ = kaikeidou::RuntimeSettings::buttons;
+    kaikeidou::KeyBindings keyboard_ = kaikeidou::defaultKeys;
+    kaikeidou::KeyBindings pad_ = kaikeidou::defaultButtons;
     std::array<std::string,5> labels_;
     bool edit_mode_ = false;
     int screen_w_ = 1280;

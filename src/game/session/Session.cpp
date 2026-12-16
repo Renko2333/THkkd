@@ -27,8 +27,7 @@ void GameSession::reset_progress() {
     world_.input = {};
     world_.stage.status = BattleStatus::Playing;
     world_.pause = {};
-    world_.controls.keyboard.fill(0);
-    world_.controls.buttons.fill(0);
+    world_.controls = {};
     restart_requested_ = false;
     input_.motion.reset();
     nextMotion_ = 0;

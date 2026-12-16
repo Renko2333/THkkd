@@ -47,7 +47,6 @@ private:
     bool fail(const char*);
     bool after_frame();
     bool simulate();
-    void sample_input();
     void play_effects();
     void run_ending();
     bool update_pause();

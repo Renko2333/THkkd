@@ -27,9 +27,11 @@ struct GameCheckpoint {
 
 enum class ReplayFormat { Invalid, EightWay, Structured };
 
+using ReplayName = std::array<char, 8>;
+
 struct ReplayInfo {
     RunSpec run;
-    std::array<char, 8> name{};
+    ReplayName name{};
     std::uint32_t count = 0, lastStage = 0;
     ReplayFormat format = ReplayFormat::Invalid;
 };

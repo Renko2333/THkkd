@@ -1,3 +1,4 @@
+#include "game/menu/NameEntry.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "presentation/Pilots.hpp"
 #include "presentation/audio/TrackNames.hpp"
@@ -256,13 +257,13 @@ void MenuController::render_name() {
     auto& q = host.render_queue;
     const auto& spec = session.data().run;
     label(q,45,121,"No. " + padded(slot),0xff8080,21);
-    label(q,128,121,name + std::string(8-name.size(),'-'),0xff8080,21);
+    label(q,128,121,name + std::string(ReplayName{}.size()-name.size(),'-'),0xff8080,21);
     label(q,320,121,pilot(spec),0xff8080,21);
     label(q,432,121,ranks[spec.difficulty],0xff8080,21);
-    for (int i=0;i<int(letters.size());++i)
-        label(q,53+i%13*28,240+i/13*28,letters.substr(i,1),i==cursor?0xffffff:0x808080,21);
-    label(q,288,408,"BS",cursor==84?0xffffff:0x808080,21);
-    label(q,357,408,"OK",cursor==85?0xffffff:0x808080,21);
+    for (int i = 0; i < int(nameEntry::keys.size()); ++i) {
+        const auto& key = nameEntry::keys[i];
+        label(q, key.x, key.y, key.text, i == cursor ? 0xffffff : 0x808080, 21);
+    }
 }
 
 void MenuController::render_selection() {

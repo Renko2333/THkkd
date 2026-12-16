@@ -5,45 +5,32 @@
 #include "game/training/Training.hpp"
 #include "storage/UserData.hpp"
 #include <chrono>
-#include <filesystem>
 
 namespace kaikeidou {
-namespace {
-namespace fs = std::filesystem;
-std::string slotPath(int n) {
-    return "replay/thkkd" + std::string(n<10?"0":"") + std::to_string(n) + ".rpy";
-}
-}
-
-std::string MenuController::from_root(const std::string& path) const {
-    return (fs::u8path(root) / fs::u8path(path)).u8string();
-}
-
 void MenuController::scan() {
-    local.assign(13,{});
+    local.assign(replay::slotCount, {});
     imported.clear();
     for (const auto& path : thkkd::UserData(root).replays()) {
-        auto info = replay::describe(from_root(path));
-        if (path.size()==18 && path.find("replay/thkkd")==0 && path[12]>='0' && path[12]<='1' &&
-            path[13]>='0' && path[13]<='9') {
-            const int id=(path[12]-'0')*10+path[13]-'0';
-            if (id<13 && path==slotPath(id)) { local[id]={path,info};continue; }
-        }
-        imported.push_back({path,info});
+        const auto info = replay::describe(replay::resolve(root, path));
+        const int index = replay::localSlot(path);
+        if (index >= 0)
+            local[index] = {path, info};
+        else
+            imported.push_back({path, info});
     }
 }
 
 void MenuController::open_film(int item) {
-    selected = (page==Page::Imported?imported:local).at(item);
+    selected = (page == Page::Imported ? imported : local).at(item);
     push(Page::Details);
-    if (selected.info.format == ReplayFormat::Invalid) status="无法识别录像格式";
+    if (selected.info.format == ReplayFormat::Invalid) status = "无法识别录像格式";
 }
 
 void MenuController::save_slot() {
-    std::array<char,8> nick{};
-    if (name.empty()) name="PLAYER";
-    std::copy(name.begin(),name.end(),nick.begin());
-    status=session.write(from_root(slotPath(slot)),nick);
+    ReplayName nick{};
+    if (name.empty()) name = "PLAYER";
+    std::copy(name.begin(), name.end(), nick.begin());
+    status = session.write(replay::resolve(root, replay::slotPath(slot)), nick);
     if (status.empty()) {
         session.leave();
         home(w.menu.selection);
@@ -54,7 +41,7 @@ void MenuController::begin_training() {
     practice.mode = GameMode::Training;
     if (preferences::saveTraining(root, practice)) host.saved(root + "/" + preferences::trainingFile);
     if (!session.record(practice)) {
-        status=session.error();
+        status = session.error();
         session.leave();
         host.returnToTitle();
     }
@@ -62,22 +49,31 @@ void MenuController::begin_training() {
 
 void MenuController::completed(std::string message, std::string replay) {
     reset_input();
-    if (!message.empty()) {status=std::move(message);return;}
+    if (!message.empty()) {
+        status = std::move(message);
+        return;
+    }
     if (replay.empty()) return;
-    if (!thkkd::UserData::is_replay(replay)) {status="录像路径无效";return;}
+    if (!thkkd::UserData::is_replay(replay)) {
+        status = "录像路径无效";
+        return;
+    }
     home(replay_index);
     scan();
-    auto slot = std::find_if(local.begin(),local.end(),[&](const Film& f){return f.path==replay;});
+    auto slot = std::find_if(local.begin(), local.end(), [&](const Film& f) { return f.path == replay; });
     if (slot != local.end()) {
         push(Page::Replay);
-        push(Page::Local,int(slot-local.begin()));
+        push(Page::Local, int(slot - local.begin()));
         open_film(cursor);
         return;
     }
-    push(Page::Replay,1);
-    auto it=std::find_if(imported.begin(),imported.end(),[&](const Film& f){return f.path==replay;});
-    if (it==imported.end()) {status="找不到导入的录像";return;}
-    push(Page::Imported,int(it-imported.begin()));
+    push(Page::Replay, 1);
+    auto it = std::find_if(imported.begin(), imported.end(), [&](const Film& f) { return f.path == replay; });
+    if (it == imported.end()) {
+        status = "找不到导入的录像";
+        return;
+    }
+    push(Page::Imported, int(it - imported.begin()));
     open_film(cursor);
 }
 
@@ -89,18 +85,20 @@ void MenuController::finish_job(std::string message) {
     session.leave();
     host.returnToTitle();
     if (!trail.empty()) {
-        const auto dest=trail.back();trail.pop_back();
-        set_page(dest.page,dest.cursor);
-    } else home(replay_index);
+        const auto dest = trail.back();
+        trail.pop_back();
+        set_page(dest.page, dest.cursor);
+    } else
+        home(replay_index);
     scan();
-    if (page==Page::Details) selected.info=replay::describe(from_root(selected.path));
-    status=std::move(message);
+    if (page == Page::Details) selected.info = replay::describe(replay::resolve(root, selected.path));
+    status = std::move(message);
     reset_input();
 }
 
 int MenuController::advance(unsigned micros) {
-    using Clock=std::chrono::steady_clock;
-    const auto end=Clock::now()+std::chrono::microseconds(micros);
+    using Clock = std::chrono::steady_clock;
+    const auto end = Clock::now() + std::chrono::microseconds(micros);
     auto& input = session.input();
     input.clear();
     host.skip_pixels = true;

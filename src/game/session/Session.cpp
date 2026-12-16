@@ -220,7 +220,7 @@ unsigned GameSession::progress() const {
     return tape_.count ? std::min(100u, (world_.replay.cursor + 1) * 100u / tape_.count) : 0;
 }
 
-std::string GameSession::write(const std::string& path, const std::array<char, 8>& name) {
+std::string GameSession::write(const std::string& path, const ReplayName& name) {
     tape_.inputs.resize(world_.replay.cursor + 1);
     tape_.inputs.back() = 0;
     tape_.count = unsigned(tape_.inputs.size());

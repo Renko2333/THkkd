@@ -23,7 +23,7 @@ using Bytes = std::vector<std::uint8_t>;
 using Word = std::uint32_t;
 constexpr char signature[] = "THKKDREP";
 constexpr Word version = 2;
-constexpr Word headerSize = 8 + 18 * 4 + 8;
+constexpr Word headerSize = 8 + 18 * 4 + ReplayName{}.size();
 constexpr Word recordSize = (6 + movieLayers.size()) * 4;
 
 constexpr Word replay_checksum(Word accumulator, Word name0, Word name1) {
@@ -78,7 +78,7 @@ ReplayInfo header(const std::uint8_t* src, Word len) {
         headerSize + info.count + motions * 12 + stages * recordSize + 4 > len)
         return info;
     info.lastStage = s.stage + stages - 1;
-    std::memcpy(info.name.data(), src + 80, 8);
+    std::memcpy(info.name.data(), src + 80, info.name.size());
     info.format = ReplayFormat::Structured;
     return info;
 }
@@ -106,7 +106,7 @@ ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
         s.challenge = read_u32(tail + 16);
         if (s.challenge >= 8) return {};
     }
-    std::memcpy(info.name.data(), tail + 28, 8);
+    std::memcpy(info.name.data(), tail + 28, info.name.size());
     info.format = ReplayFormat::EightWay;
     return info;
 }

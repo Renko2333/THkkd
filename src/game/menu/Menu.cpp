@@ -1,3 +1,5 @@
+#include "storage/ReplayStore.hpp"
+#include "game/menu/NameEntry.hpp"
 #include "storage/Preferences.hpp"
 #include "simulation/effects/Sound.hpp"
 #include <optional>
@@ -179,22 +181,6 @@ void MenuController::navigate(int delta) {
     if (page == Page::Music) scroll = std::clamp(scroll, cursor - 9, cursor);
 }
 
-void MenuController::move_name(int delta, bool vertical) {
-    if (!vertical)
-        cursor = cycle(cursor, int(letters.size()) + 2, delta);
-    else if (delta < 0) {
-        if (cursor >= 13)
-            cursor -= 13;
-        else
-            cursor = cursor >= 10 ? 85 : cursor >= 6 ? 84 : cursor + 78;
-    } else {
-        if (cursor < 72)
-            cursor += 13;
-        else
-            cursor = cursor <= 74 ? 84 : cursor <= 77 ? 85 : cursor - 78;
-    }
-}
-
 void MenuController::volumes() {
     host.updateSoundLevels();
 }
@@ -363,13 +349,16 @@ void MenuController::enter_bind(int code) {
 
 int MenuController::activate() {
     if (page == Page::Name) {
-        if (cursor == int(letters.size())) {
+        const auto& key = nameEntry::keys[cursor];
+        switch (key.action) {
+        case nameEntry::Action::Backspace:
             if (!name.empty()) name.pop_back();
-        } else if (cursor == int(letters.size()) + 1)
-            save_slot();
-        else if (name.size() < 8) {
-            name += letters[cursor];
-            if (name.size() == 8) cursor = int(letters.size()) + 1;
+            break;
+        case nameEntry::Action::Accept: save_slot(); break;
+        case nameEntry::Action::Character:
+            if (name.size() < ReplayName{}.size()) name += key.text;
+            if (name.size() == ReplayName{}.size()) cursor = nameEntry::accept;
+            break;
         }
         return 0;
     }
@@ -442,7 +431,7 @@ int MenuController::activate() {
         action = HostAction::ExportReplay;
         break;
     case A::Watch:
-        if (!session.play(from_root(selected.path), row.index))
+        if (!session.play(replay::resolve(root, selected.path), row.index))
             status = session.error();
         else if (session.seeking())
             wait_for_stage();
@@ -598,7 +587,7 @@ int MenuController::frame() {
             dirty = true;
             const int sign = (dir & (controlBit(Control::Left) | controlBit(Control::Up))) ? -1 : 1;
             if (page == Page::Name)
-                move_name(sign, dir & vertical);
+                cursor = nameEntry::move(cursor, sign, dir & vertical);
             else if ((dir & vertical) || page == Page::Player || page == Page::Weapon || page == Page::Difficulty ||
                      page == Page::Confirm || page == Page::Overwrite || page == Page::SavePrompt)
                 navigate(sign);

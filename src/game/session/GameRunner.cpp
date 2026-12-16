@@ -2,7 +2,7 @@
 #include "game/input/Bindings.hpp"
 #include "game/session/GameRunner.hpp"
 #include "game/session/GameHost.hpp"
-#include <filesystem>
+#include "storage/ReplayStore.hpp"
 #include "game/menu/Menu.hpp"
 #include "storage/UserData.hpp"
 #include <chrono>
@@ -28,8 +28,7 @@ int GameRunner::start(const std::string& save_root, IPlatformBackend& backend) {
     save_root_ = save_root;
     error_.clear();
 
-    std::error_code ec;
-    std::filesystem::create_directories(std::filesystem::u8path(save_root) / "replay", ec);
+    replay::prepareDirectory(save_root);
 
     impl_->session = std::make_unique<GameSession>(save_root_, backend, impl_->queue, impl_->input);
     impl_->menu = std::make_unique<MenuController>(*impl_->session, save_root_);
@@ -200,8 +199,7 @@ int GameRunner::open_replay(const std::string& path, unsigned stageIndex) {
     }
     if (impl_->session->world().screen == Screen::Startup && step() != 0) return -1;
     reset_input();
-    if (!impl_->session->play((std::filesystem::u8path(save_root_) / std::filesystem::u8path(path)).u8string(),
-                              stageIndex)) {
+    if (!impl_->session->play(replay::resolve(save_root_, path), stageIndex)) {
         error_ = impl_->session->error();
         return -1;
     }

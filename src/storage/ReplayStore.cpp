@@ -8,6 +8,8 @@ namespace kaikeidou::replay {
 namespace {
 namespace fs = std::filesystem;
 using Bytes = std::vector<std::uint8_t>;
+constexpr std::string_view prefix = "replay/thkkd";
+constexpr std::string_view suffix = ".rpy";
 
 std::uint32_t replayLength(std::istream& file) {
     const auto size = file.tellg();
@@ -24,6 +26,33 @@ Bytes readFile(const std::string& path) {
     return bytes;
 }
 
+}
+
+std::string slotPath(unsigned slot) {
+    std::string name(prefix);
+    name += char('0' + slot / 10);
+    name += char('0' + slot % 10);
+    name += suffix;
+    return name;
+}
+
+int localSlot(std::string_view relative) {
+    if (relative.size() != prefix.size() + 2 + suffix.size() || relative.substr(0, prefix.size()) != prefix ||
+        relative.substr(prefix.size() + 2) != suffix)
+        return -1;
+    const auto tens = unsigned(relative[prefix.size()] - '0');
+    const auto ones = unsigned(relative[prefix.size() + 1] - '0');
+    const auto slot = tens * 10 + ones;
+    return tens <= 9 && ones <= 9 && slot < slotCount ? int(slot) : -1;
+}
+
+std::string resolve(const std::string& root, const std::string& relative) {
+    return (fs::u8path(root) / fs::u8path(relative)).u8string();
+}
+
+void prepareDirectory(const std::string& root) {
+    std::error_code ec;
+    fs::create_directories(fs::u8path(root) / "replay", ec);
 }
 
 ReplayInfo describe(const std::string& path) {

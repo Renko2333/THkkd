@@ -29,8 +29,6 @@ private:
         SavePrompt, Slots, Name, Overwrite, Options, Picture, Audio, Controls, Bindings,
         Touch, Practice, Storage, Confirm, Busy
     };
-    static constexpr std::string_view letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!\"#$_&'()*+,-./0123456789:;<=>?@";
-    static_assert(letters.size() == 84);
     static constexpr int pageRows = 13;
     struct Location { Page page; int cursor; };
     enum class Action {
@@ -109,9 +107,7 @@ private:
     void enter_bind(int code);
     void save_slot();
     void render_name();
-    void move_name(int delta, bool vertical);
     void render_title();
     void begin_training();
-    std::string from_root(const std::string& path) const;
 };
 }

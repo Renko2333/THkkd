@@ -22,7 +22,7 @@ public:
     bool play(const std::string& path, unsigned index);
     void leave();
     void speed(bool enabled);
-    std::string write(const std::string& path, const std::array<char, 8>& name);
+    std::string write(const std::string& path, const ReplayName& name);
     bool active() const { return active_; }
     bool training() const { return active_ && !playing() && tape_.run.mode == GameMode::Training; }
     SessionState state() const noexcept;

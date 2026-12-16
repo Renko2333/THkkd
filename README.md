@@ -4,7 +4,9 @@
 
 基于原版 Windows 程序逆向还原游戏逻辑，使用 C++17 实现，目前支持 Web、Android、Windows 和 Linux。
 
-保留原版六面、Extra、Omniverse、九种机体和 60 Hz 游戏逻辑。支持高刷新率显示、触控操作、自定义按键、分段练习器和按关播放录像。存档和录像可在四个平台间交换，可直接播放原游戏 Replay 补丁版录制的八向 `.rpy` 录像。
+保留原版六面、Extra、Omniverse、九种机体和 60 Hz 游戏逻辑。支持高刷新率显示、触控操作、自定义按键、分段练习器和按关播放录像。存档和录像可在四个平台间交换，兼容原游戏rep补丁版replay。
+
+分段练习器的功能设计与操作方式参考了[thprac](https://github.com/touhouworldcup/thprac)
 
 [安装与操作](.github/release-notes.md) · [构建文档](docs/build.md) · [工程结构](docs/architecture.md) · [发布流程](docs/release.md)
 
@@ -20,13 +22,13 @@
 
 ## 还原与验证
 
-游戏逻辑以 Replay 补丁版 1.5 为准，已通过 17 份原版录像基准及 45 份通关录像验证。
+游戏逻辑已通过 17 份原版录像基准及 45 份通关录像验证。
 
-通关录像覆盖 Easy、Normal、Hard、Lunatic 和 Extra 的全部九种机体。补丁版与 WebAssembly 版本逐帧对照，共 4,289,518 个输入步及 8,444 个状态检查点一致。
+通关录像覆盖 Easy、Normal、Hard、Lunatic 和 Extra 的全部九种机体。原版程序与 WebAssembly 版本逐帧对照，共 4,289,518 个输入步及 8,444 个状态检查点一致。
 
 ## 游戏资源
 
-运行游戏需要自行提供原版的 `dat.dxa` 和 `bgm.dxa`，首次启动时可以直接导入这两个文件。Windows 版也可将它们放在 `THkkd.exe` 所在目录。
+运行游戏需要自行提供原版的 `dat.dxa` 和 `bgm.dxa`，首次启动时可以直接导入这两个文件。
 
 [附带文档](附带文档/)收录了原作的背景故事、角色设定、系统说明和制作人员等资料。
 

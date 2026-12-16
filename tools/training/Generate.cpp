@@ -1,3 +1,4 @@
+#include "../support/Headless.hpp"
 #include "simulation/stages/StageState.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/session/Session.hpp"
@@ -20,34 +21,8 @@ namespace {
 using namespace kaikeidou;
 using Bytes = std::vector<std::uint8_t>;
 using U = std::uint32_t;
-class Headless final : public IPlatformBackend {
-    U next = 0;
-
-public:
-    const Bytes* catalog = nullptr;
-    Bytes trainingData() override { return catalog ? *catalog : Bytes{}; }
-    Handle loadGraph(std::string_view) override { return ++next; }
-    void loadSheet(std::string_view, const SheetLayout& layout, Handle* frames) override {
-        for (unsigned i = 0; i < layout.count; ++i)
-            frames[i] = ++next;
-    }
-    void releaseGraph(Handle) override {}
-    Handle createFont(unsigned, unsigned, unsigned) override { return ++next; }
-    unsigned textWidth(Handle, std::string_view) override { return 0; }
-    Handle loadSound(std::string_view) override { return ++next; }
-    void setVolume(Handle, unsigned) override {}
-    void stopSound(Handle) override {}
-    void playSound(Handle, unsigned, bool) override {}
-    void seekMovie(Handle, unsigned) override {}
-    void playMovie(Handle, unsigned) override {}
-    void pauseMovie(Handle) override {}
-    bool moviePlaying(Handle) override { return true; }
-    void transport(bool, U, U) override {}
-    void on_file_saved(const char*) override {}
-};
-
 struct Run {
-    Headless backend;
+    HeadlessBackend backend;
     RenderQueue queue;
     DirectMotionState input;
     GameSession session{"", backend, queue, input};

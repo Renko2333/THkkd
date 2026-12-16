@@ -135,7 +135,7 @@ void MenuController::back(bool commit) {
     if (waiting || capture >= 0) { waiting = false; capture = -1; held = true; return; }
     if (page == Page::Busy) { finish_job("已取消"); return; }
     if (page == Page::Music && w.music.current_track)
-        switch_music(0, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options.musicVolume, 24, host);
+        host.music.menu(0);
     if (page == Page::SavePrompt) { session.leave(); home(w.menu.main_selected); return; }
     if (!commit) {
         if (page == Page::Bindings) (gamepad ? options.pad : options.keyboard) = priorBindings;
@@ -172,10 +172,7 @@ void MenuController::move_name(int delta, bool vertical) {
 }
 
 void MenuController::volumes() {
-    const auto& audio=w.savedata.options;
-    host.set_volume(music_presentation_detail::volume(audio.musicVolume,24),w.music.audio_handle);
-    const unsigned se = music_presentation_detail::volume(audio.effectVolume,24);
-    for (auto sound : w.assets.sounds) if (sound) host.set_volume(se,sound);
+    host.updateSoundLevels();
 }
 
 void MenuController::change_settings(bool commit) {
@@ -366,7 +363,7 @@ int MenuController::activate() {
     case A::ChooseStage: campaign.stage = row.index; launch(); break;
     case A::ChooseOpponent: campaign.challenge = row.index; launch(); break;
     case A::Track:
-        switch_music(row.index, 1, w.music, w.menu.outer_scene, w.stage.scene, w.savedata.options.musicVolume, 24, host);
+        host.music.menu(row.index);
         break;
     case A::Open:
         if (page == Page::Options) {

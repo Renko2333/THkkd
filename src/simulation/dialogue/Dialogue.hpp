@@ -205,7 +205,7 @@ inline void update(DialogueState& state, BattleInput& input, EnemyPool& enemies,
     } else if (line.event == Event::ExtraRewards)
         drop_items(items, projectiles, parameters, random, precision);
 
-    if (line.music && !f.elapsed) actions.output.playMusic(line.music, 1);
+    if (line.music && !f.elapsed) actions.output.playMusic(line.music);
     if (line.event == Event::Title && line.music) {
         state.titleTicks = 400;
         state.titleOpacity = 0;

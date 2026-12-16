@@ -20,7 +20,7 @@ inline void stage3_first_segment(StageState& stage,EnemyPool& enemies,Projectile
     const auto real=[&](std::array<std::uint64_t,6> values){return values[stage.difficulty<6?stage.difficulty:3];};
     const auto spawn=[&]()->Enemy*{const auto slot=allocate_enemy(enemies);return slot==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(slot)];};
     const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = hp;e.drops = items;e.behavior = behavior;};
-    if(stage.frame==1)actions.output.playMusic(5,1);
+    if(stage.frame==1)actions.output.playMusic(5);
     else if(stage.frame==20){
         for(std::uint32_t i=0;i<=9;++i)if(auto* e=spawn()){
             header(*e,i<=1?2u:i<=3?1u:0u,80,1,43);e->position.x = c(192.0);e->position.y = c(-20.0);

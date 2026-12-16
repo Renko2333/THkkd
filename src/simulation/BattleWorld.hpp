@@ -13,7 +13,6 @@
 #include "core/entities/BossAllocationContext.hpp"
 #include "core/entities/BossPresentationContext.hpp"
 #include "core/entities/BossStageContext.hpp"
-#include "core/shared/MusicPresentationContext.hpp"
 #include "simulation/Float3.hpp"
 
 namespace kaikeidou {

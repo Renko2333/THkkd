@@ -1,9 +1,7 @@
 #pragma once
-#include "game/progression/Progress.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "game/menu/TitleState.hpp"
-#include "core/shared/MusicPresentation.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 
 namespace kaikeidou {
@@ -23,9 +21,7 @@ inline void return_menu_title(MenuStartContext& menu, MenuTitleReturnContext& ti
     api.enterTitle();
 }
 template <class Platform>
-inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContext& menu,
-                                  MusicPresentationContext& music, const std::uint32_t& game_scene,
-                                  const Progress& save, unsigned precision, Platform& api) {
+inline void initialize_menu_title(MenuTitleReturnContext& title, unsigned precision, Platform& api) {
     using namespace menu_title_return_detail;
     const PreciseMath m{precision};
     auto value = api.platform_random(400);
@@ -89,14 +85,12 @@ inline void initialize_menu_title(MenuTitleReturnContext& title, MenuStartContex
         r.rotation = m.store(m.add(m.integer(quotient), m.load(crt_sse2::bits(0.03))));
         r.settled = 0;
     }
-    switch_music(0, 1, music, menu.outer_scene, game_scene, save.options.musicVolume, precision, api);
+    api.playMenuMusic(0);
 }
 template <class Platform>
 inline void return_and_initialize_menu_title(MenuStartContext& menu, MenuTitleReturnContext& title,
-                                             MusicPresentationContext& music, const std::uint32_t& game_scene,
-                                             const Progress& save, unsigned precision, Platform& api,
-                                             bool offerSave = false) {
+                                             unsigned precision, Platform& api, bool offerSave = false) {
     return_menu_title(menu, title, api, offerSave);
-    initialize_menu_title(title, menu, music, game_scene, save, precision, api);
+    initialize_menu_title(title, precision, api);
 }
 }

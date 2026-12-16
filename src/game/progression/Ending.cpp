@@ -62,7 +62,7 @@ void GameSession::run_ending() {
             if (state.fade >= 255) {
                 world_.menu.outer_scene = 102;
                 state.frame = 0;
-                host_.music.request(16, 1);
+                host_.music.menu(16);
             }
         }
     } else {
@@ -81,7 +81,7 @@ void GameSession::run_ending() {
         }
         if (host_.input_count(bindings[8]) >= 1) state.frame += 9;
         if (state.frame++ >= 5000) {
-            host_.stop_sound(world_.music.audio_handle);
+            host_.stopMusic();
             open_title(true);
         }
     }

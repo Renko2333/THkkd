@@ -25,7 +25,7 @@ inline void stage5_first_segment(StageState& stage,EnemyPool& enemies,Projectile
  const auto tracked_active = [&](std::uint32_t index) {
     return index == 0xffffffffu ? context.enemy_prefix.active : enemies.enemies[index].active;
  };
- if(stage.frame==1)actions.output.playMusic(9,1);
+ if(stage.frame==1)actions.output.playMusic(9);
  else if(stage.frame==30){for(unsigned i=0;i<3;++i)if(auto* e=spawn()){header(*e,5,5100,79);position(*e);e->parameters.values[0] = c(i==0?40.0:i==1?344.0:192.0);e->parameters.values[1] = c(i==2?70.0:150.0);e->parameters.counters[0] = i==0?255u:0u;e->parameters.counters[1] = i==2?255u:0u;e->parameters.counters[2] = i==1?255u:0u;stage.integers[i]=static_cast<std::uint32_t>(e-enemies.enemies.data());}stage.integers[3]=pick({{90,80,70,60,0,0}});stage.integers[4]=pick({{180,160,140,120,0,0}});stage.reals[0]=c(2.0);stage.reals[1]=c(0.94);}
  else if(frame()>=31&&frame()<=1999){if(!tracked_active(stage.integers[0])&&!tracked_active(stage.integers[1])&&!tracked_active(stage.integers[2])){stage.frame=2000;}}
  else if(stage.frame==2100)actions.output.startTitle();

@@ -30,7 +30,7 @@ inline void stage1_first_segment(StageState& timeline, EnemyPool& pool, BattleAc
     const auto curve = [](Enemy& enemy, std::uint64_t origin, double rate) {
         enemy.parameters.values[0] = origin; enemy.parameters.values[1] = 0; enemy.parameters.values[2] = bits(rate);
     };
-    if (frame == 1) actions.output.playMusic(1, 1);
+    if (frame == 1) actions.output.playMusic(1);
     if (frame == 10 || frame == 30 || frame == 50 || frame == 70 || frame == 90 || frame == 110 || frame == 130) {
         const auto hp = frame == 130 ? 20u : 10u;
         const auto kind = frame == 130 ? 3u : (frame == 110 ? 2u : (frame == 90 ? 1u : 0u));

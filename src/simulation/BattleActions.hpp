@@ -17,7 +17,7 @@ struct BattleEvents {
     virtual void pauseMovie(MovieSlot slot) = 0;
     virtual void closeMovie(MovieSlot slot) = 0;
     virtual void setViewport(const std::array<U, 16>& matrix) = 0;
-    virtual void playMusic(U track, U mode) = 0;
+    virtual void playMusic(U track) = 0;
     virtual void stopMusic() = 0;
     virtual void pauseBackground() = 0;
     virtual void controlMovies(bool restart) = 0;

@@ -10,7 +10,7 @@ void GameHost::movePlayer() {
 }
 
 void GameHost::advanceMusic() {
-    update_music_presentation(world_.music, battleBits);
+    world_.music.banner.advance();
 }
 void GameHost::recordSpell(bool timeout, bool captured) {
     world_.savedata.finishSpell(world_.stage.character * 3 + world_.options_context.weapon,
@@ -31,7 +31,6 @@ void GameHost::beginEnding(U character, bool continued) {
 }
 
 void GameHost::returnToTitle() {
-    return_and_initialize_menu_title(world_.menu, world_.scene.title, world_.music, world_.stage.scene,
-                                     world_.savedata, battleBits, *this, true);
+    return_and_initialize_menu_title(world_.menu, world_.scene.title, battleBits, *this, true);
 }
 }

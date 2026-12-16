@@ -196,7 +196,7 @@ inline void stage6_boss_segment(StageState& stage,EnemyPool& enemies,ProjectileP
  case 10:{(void)random.real_number(0,precision);auto& circle=projectiles.secondary[0];if(stage.frame==0)protection.immunity=2;else if(stage.frame==60){enemy().behavior = 90;enemy().parameters.values[0] = c(192.0);enemy().parameters.values[1] = c(160.0);enemy().parameters.values[2] = c(210.0);}else if(stage.frame==160){circle.active = 1;projectiles.sounds.raise(SoundCue::Bubble);circle.position.x = c(192.0);circle.position.y = c(330.0);circle.radius = c(800.0);circle.targetRadius = c(120.0);circle.color[0] = 0x3ff0000000000000ull;circle.color[1] = 0x3ff0000000000000ull;circle.color[2] = 0x3ff0000000000000ull;circle.behavior = 106;circle.touching = 0;circle.phase = 0;mark();}
   if(greater(m.add(m.load(circle.targetRadius),m.constant(1.0)),m.load(circle.radius))&&markBubbleContacts(projectiles,player,bits)){++stage.subphase;stage.frame=0;circle.phase = 1;circle.radius = circle.targetRadius;}break;}
  case 12:if(stage.frame==32)actions.retireBoss(0);else if(stage.frame==196){++stage.subphase;stage.frame=0;}break;
- case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)runtime.ending.fade=1;else if(stage.frame==511){actions.output.pauseBackground();actions.output.playMusic(15,1);actions.output.beginEnding(character,player.continues!=0);}break;
+ case 13:if(stage.frame==1)actions.awardStageClear();else if(stage.frame==256)runtime.ending.fade=1;else if(stage.frame==511){actions.output.pauseBackground();actions.output.playMusic(15);actions.output.beginEnding(character,player.continues!=0);}break;
  default:break;
  }
 }

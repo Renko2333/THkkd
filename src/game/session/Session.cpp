@@ -7,7 +7,6 @@ namespace kaikeidou {
 GameSession::Runtime::Runtime(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
                               DirectMotionState& input, const ReplayData& tape)
     : host(world, root, backend, queue, input, tape.inputs) {
-    world.music.current_track = ~0u;
 }
 
 GameSession::GameSession(const std::string& root, IPlatformBackend& backend, RenderQueue& queue,
@@ -20,8 +19,7 @@ GameSession::~GameSession() = default;
 
 void GameSession::open_title(bool offer_save) {
     world_.stage.scene_phase = 0;
-    return_and_initialize_menu_title(world_.menu, world_.scene.title, world_.music,
-                                     world_.stage.scene, world_.savedata, 24, host_,
+    return_and_initialize_menu_title(world_.menu, world_.scene.title, 24, host_,
                                      offer_save);
 }
 

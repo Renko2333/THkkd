@@ -274,8 +274,8 @@ void GameHost::load_assets() {
             assets.scenery[i] = backend_.loadGraph(sourcePath(static_cast<Scenery>(i)));
     }
 
-    const U se = music_presentation_detail::volume(world_.savedata.options.effectVolume, 24);
-    for (const auto handle : assets.sounds) if (handle) set_volume(se, handle);
+    const U se = soundVolume(world_.savedata.options.effectVolume);
+    for (const auto handle : assets.sounds) if (handle) backend_.setVolume(handle,se);
     world_.stage.difficulty = 1;
 }
 }

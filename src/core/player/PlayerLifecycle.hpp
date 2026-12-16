@@ -28,7 +28,7 @@ inline void update_player_lifecycle(PlayerState& player, StageState& context, st
                 player.lives = lives - 1u;
                 if (lives == 0) {
                     context.scene = (context.practice != 0 ? 1u : 0u) + 2u;
-                    actions.output.playMusic(17, 1);
+                    actions.output.playMusic(17);
                     context.scene_phase = 0; context.scene_selection = 0;
                 } else {
                     actions.dropItems();

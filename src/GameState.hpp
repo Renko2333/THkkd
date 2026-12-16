@@ -1,4 +1,5 @@
 #pragma once
+#include "presentation/audio/MusicState.hpp"
 #include "presentation/animation/StageTitle.hpp"
 #include "game/progression/Progress.hpp"
 #include "simulation/BattleWorld.hpp"
@@ -12,7 +13,7 @@ struct ReplayState {
 };
 
 struct GameState : BattleWorld {
-    MusicPresentationContext music;
+    MusicState music;
     GameAssets assets;
     std::array<std::uint32_t, 7> layers{};
     StageTitle title;

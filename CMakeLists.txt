@@ -34,6 +34,8 @@ add_library(thkkd_core STATIC
     src/game/menu/Settings.cpp
     src/game/training/Training.cpp
     src/game/training/Archive.cpp
+    src/presentation/audio/MusicState.cpp
+    src/presentation/audio/MusicController.cpp
     src/presentation/render/GameplayRenderer.cpp
     src/presentation/dialogue/Dialogue.cpp
 )

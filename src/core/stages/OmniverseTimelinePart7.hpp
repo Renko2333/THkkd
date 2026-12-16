@@ -4,7 +4,7 @@
 #include "core/stages/OmniverseTimelineEngine.hpp"
 namespace kaikeidou::omniverse_timeline_detail {
 inline void Engine::part7(){
- if(t().subphase==0){if(frame()==1){if(s.player.continues==0)actions.output.playMusic(14,1);boss=static_cast<std::uint32_t>(actions.spawnBoss(7));const auto x=extended::byPilot(s.stage.character,{{192,999999,192}});enemy().position.x = m.store(m.integer(x));const auto y=extended::byPilot(s.stage.character,{{0u-30u,0u-999999u,0u-30u}});enemy().position.y = m.store(m.integer(y));if(character()==1)enemy().behavior = 0;else{enemy().behavior = 14;enemy().parameters.values[0] = crt_sse2::bits(192.0);const auto target=extended::byPilot(s.stage.character,{{80,80,224}});enemy().parameters.values[1] = m.store(m.integer(target));}}
+ if(t().subphase==0){if(frame()==1){if(s.player.continues==0)actions.output.playMusic(14);boss=static_cast<std::uint32_t>(actions.spawnBoss(7));const auto x=extended::byPilot(s.stage.character,{{192,999999,192}});enemy().position.x = m.store(m.integer(x));const auto y=extended::byPilot(s.stage.character,{{0u-30u,0u-999999u,0u-30u}});enemy().position.y = m.store(m.integer(y));if(character()==1)enemy().behavior = 0;else{enemy().behavior = 14;enemy().parameters.values[0] = crt_sse2::bits(192.0);const auto target=extended::byPilot(s.stage.character,{{80,80,224}});enemy().parameters.values[1] = m.store(m.integer(target));}}
   else if(frame()==10){if(character()!=1)actions.beginBossEffect();}else if(frame()==60){t().subphase=1;reset(0xffffffffu);}return;}
  if(t().subphase!=1)return;if(character()==0)part7_reimu();else if(character()==1)part7_marisa();else part7_sanae();
 }

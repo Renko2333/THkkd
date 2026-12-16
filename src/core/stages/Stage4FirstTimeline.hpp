@@ -21,7 +21,7 @@ inline void stage4_first_segment(StageState& stage,EnemyPool& enemies,Projectile
     const auto index = stage.integers[0];
     return index == 0xffffffffu ? context.enemy_prefix.active : enemies.enemies[index].active;
  };
- if(stage.frame==1)actions.output.playMusic(7,1);
+ if(stage.frame==1)actions.output.playMusic(7);
  else if(stage.frame==30||stage.frame==200){
   const bool right=stage.frame==200;
   for(std::uint32_t i=0;i<12;++i)if(auto* e=spawn()){

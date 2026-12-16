@@ -15,7 +15,7 @@
 
 namespace kaikeidou {
 
-class GameHost final : public BattleEvents, public MusicPresentationServices {
+class GameHost final : public BattleEvents {
     using U = std::uint32_t;
     GameState& world_;
     const std::vector<std::uint8_t>& samples_;
@@ -37,7 +37,6 @@ public:
     RenderQueue& render_queue;
     DirectMotionState& direct_motion;
     MusicController music;
-    void play_track(U track, U mode) { music.request(track, mode); }
     bool isolated = false;
     bool skip_pixels = false;
     bool silent = false;
@@ -81,22 +80,8 @@ public:
     void pauseMovie(MovieSlot slot) override;
     void restoreScenery();
     void setViewport(const std::array<U, 16>& matrix) override;
-    int set_create_sound_data_type(U) override { return 0; }
-    int load_sound(std::string_view path, U, U) override { return static_cast<int>(backend_.loadSound(path)); }
-    int delete_sound(U handle, U) override {
-        backend_.releaseSound(handle);
-        return 0;
-    }
-    int stop_sound(U handle) override {
-        backend_.stopSound(handle);
-        return 0;
-    }
-    int set_volume(U volume, U handle) override {
-        backend_.setVolume(handle, volume);
-        return 0;
-    }
-    int play_sound(U handle, U type, U restart) override;
-    void playEffect(SoundCue cue) { backend_.playSound(world_.assets.sounds[static_cast<unsigned>(cue)],1,true); }
+    void updateSoundLevels();
+    void playEffect(SoundCue cue) { backend_.playSound(world_.assets.sounds[static_cast<unsigned>(cue)], 1, true); }
     void drawLine(U x1, U y1, U x2, U y2, U color, U width) override;
     void drawCircle(U x, U y, U radius, U color, U fill) override;
     void drawPixel(U x, U y, U color) override {
@@ -114,8 +99,11 @@ public:
     }
     void advanceMusic() override;
     void startTitle() override { world_.title.start(); }
-    void playMusic(U track, U mode) override { play_track(track, mode); }
-    void stopMusic() override { stop_sound(world_.music.audio_handle); }
+    void playMusic(U track) override {
+        if (music.battle(track, world_.stage.scene == 0)) reset_music_clock();
+    }
+    void playMenuMusic(U track) { music.menu(track); }
+    void stopMusic() override { music.pause(); }
     void pauseBackground() override;
     void controlMovies(bool restart) override;
     void changeStage() override;

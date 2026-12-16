@@ -11,8 +11,7 @@ namespace kaikeidou {
 GameHost::GameHost(GameState& state, std::string save_root, IPlatformBackend& backend, RenderQueue& queue,
                    DirectMotionState& input, const std::vector<std::uint8_t>& samples)
     : world_(state), samples_(samples), progress_(save_root), backend_(backend), render_queue(queue),
-      direct_motion(input),
-      music(state.music, *this, state.savedata.options.musicVolume, state.menu.outer_scene, state.stage.scene) {
+      direct_motion(input), music(state.music, backend, state.savedata.options.musicVolume) {
 }
 
 namespace {
@@ -57,7 +56,7 @@ void GameHost::sync_media(bool restore) {
     }
     auto ms = [](U ticks) { return U(std::uint64_t(ticks) * 1000 / 60); };
     sync_video();
-    backend_.transport(false, world_.music.audio_handle, ms(world_.replay.cursor - music_start_));
+    backend_.transport(false, music.handle(), ms(world_.replay.cursor - music_start_));
 }
 
 void GameHost::sync_video() {
@@ -100,20 +99,18 @@ void GameHost::setViewport(const std::array<U, 16>& matrix) {
     render_queue.set_viewport(values);
 }
 
-int GameHost::play_sound(U handle, U type, U restart) {
-    if (type & 2u) {
-        if (restart) reset_music_clock();
-    } else if (silent)
-        return 0;
-    backend_.playSound(handle, type, restart != 0);
-    return 0;
-}
-
 void GameHost::drawLine(U x1, U y1, U x2, U y2, U color, U width) {
     if (!skip_pixels) render_queue.draw_line(x1, y1, x2, y2, color, width);
 }
 void GameHost::drawCircle(U x, U y, U radius, U color, U fill) {
     if (!skip_pixels) render_queue.draw_circle(x, y, radius, color, fill != 0);
+}
+
+void GameHost::updateSoundLevels() {
+    music.updateVolume();
+    const auto level = soundVolume(world_.savedata.options.effectVolume);
+    for (const auto handle : world_.assets.sounds)
+        if (handle) backend_.setVolume(handle, level);
 }
 
 void GameHost::saveProgress() {

@@ -15,7 +15,7 @@ inline void stage6_first_segment(StageState& stage,EnemyPool& enemies,Projectile
  const PreciseMath m{static_cast<unsigned>(precision)};const auto frame=[&](){return signedWord(stage.frame);};
  const auto spawn=[&]()->Enemy*{const auto index=allocate_enemy(enemies);return index==-1?nullptr:&enemies.enemies[static_cast<std::size_t>(index)];};
  const auto header=[](Enemy& e,std::uint32_t kind,std::uint32_t hp,std::uint32_t items,std::uint32_t behavior){e.kind = kind;e.maxHp = hp;e.hp = e.maxHp;e.drops = items;e.behavior = behavior;};
- if(stage.frame==1)actions.output.playMusic(11,1);
+ if(stage.frame==1)actions.output.playMusic(11);
  else if(stage.frame==30){if(auto* e=spawn()){header(*e,1,stage.bossHpMultiplier*9000u,16,99);e->position.x = crt_sse2::bits(112.0);e->position.y = crt_sse2::bits(-20.0);e->parameters.values[1] = crt_sse2::bits(0.02);e->parameters.counters[0] = selectRank<std::uint32_t>(stage.difficulty,{{10,12,14,16,0,0}});stage.integers[0]=static_cast<std::uint32_t>(e-enemies.enemies.data());}}
  else if(frame()>=31&&frame()<=1999){if(stageEnemy(enemies,context,stage.integers[0]).active==0){stage.frame=2000;}}
  else if(stage.frame==2100){actions.output.startTitle();stage.reals[0]=crt_sse2::bits(20.0);stage.reals[1]=selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(1.2),crt_sse2::bits(1.3),crt_sse2::bits(1.45),crt_sse2::bits(1.6),0,0}});stage.reals[2]=selectRank<std::uint64_t>(stage.difficulty,{{crt_sse2::bits(0.55),crt_sse2::bits(0.45),crt_sse2::bits(0.35),crt_sse2::bits(0.25),0,0}});stage.integers[0]=0;stage.integers[1]=50;stage.integers[2]=selectRank<std::uint32_t>(stage.difficulty,{{2,3,6,8,0,0}});stage.integers[3]=selectRank<std::uint32_t>(stage.difficulty,{{3,4,5,7,0,0}});stage.integers[4]=1;}

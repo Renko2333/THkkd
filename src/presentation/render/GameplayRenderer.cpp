@@ -9,7 +9,7 @@
 #include "presentation/render/PlayerShots.hpp"
 #include "presentation/render/Bombs.hpp"
 #include "presentation/hud/BattleHud.hpp"
-#include "core/shared/MusicPresentation.hpp"
+#include "presentation/audio/MusicState.hpp"
 #include "presentation/dialogue/Dialogue.hpp"
 #include <array>
 #include <cmath>
@@ -62,7 +62,7 @@ inline void drawEnemies(const GameState& world, RenderQueue& queue, MotionTracke
 inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue& q, const dialogue::Line& line) {
     const auto draw = [&](const MusicBanner& banner) {
         const auto font = world.assets.fonts[11];
-        const auto label = musicBanners[banner.track];
+        const auto label = tracks[banner.track].banner;
         const auto width = host.text_width(font, label);
         const auto x = static_cast<int>(crt_sse2::real(banner.x)) + 32 - static_cast<int>(width);
         q.draw_string(x + 1, 447, label.data(), label.size(), 0, font, 0, 0);
@@ -71,7 +71,7 @@ inline void drawMusicBanner(GameHost& host, const GameState& world, RenderQueue&
     if (line.music && !world.dialogue.fields.elapsed && !world.stage.scene &&
         line.music != world.music.current_track) {
         MusicBanner banner;
-        announce_music(banner, line.music);
+        banner.announce(line.music);
         draw(banner);
     } else if (world.music.banner.ticks)
         draw(world.music.banner);

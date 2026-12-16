@@ -21,7 +21,7 @@ inline void stage2_first_segment(StageState& stage,EnemyPool& pool,
     };
     const auto frame=stage.frame;
     const auto signed_frame=frame>>31?std::int64_t(frame)-0x100000000ll:std::int64_t(frame);
-    if(frame==1){actions.output.playMusic(3,1);actions.output.startTitle();resources.integers[0]=0;stage.integers[0]=0;}
+    if(frame==1){actions.output.playMusic(3);actions.output.startTitle();resources.integers[0]=0;stage.integers[0]=0;}
     else if(signed_frame>=180&&signed_frame<=189){
         if(auto* e=spawn()){
             initialize(*e,(stage.frame&1u)?0u:2u,40,1,24);

@@ -12,7 +12,7 @@
 
 在 Windows 上执行 `python package.py web`，完整解压 `dist/` 中的 Web ZIP，双击 `启动游戏.cmd`。启动器通过系统自带的 Windows PowerShell 在 `http://127.0.0.1:38760/` 提供网页，关闭窗口即可停止服务。玩家无需安装开发工具。
 
-部署到静态服务器时，将压缩包内 `web/` 的内容复制到站点目录。开发时也可以直接将 `build/runtime/` 作为站点目录。服务器应将 `.mjs` 作为 `text/javascript`、`.wasm` 作为 `application/wasm` 返回。
+部署到静态服务器时，将压缩包内 `web/` 的内容复制到站点目录。开发时也可以直接将 `build/runtime/` 作为站点目录。服务器应将 `.mjs` 作为 `text/javascript`、`.wasm` 作为 `application/wasm`、`.bin` 作为 `application/octet-stream` 返回。
 
 Web 版使用 IndexedDB 存放两个原始 DXA。启动时由 Worker 读取目录、解码图片和音效，视频由独立 Worker 直接在原包内读取和定位。
 
@@ -64,11 +64,47 @@ python3 package.py windows
 
 ### 数据目录
 
-Windows 默认使用 `THkkd.exe` 旁的 `data/`，请将程序解压到可写目录。找不到完整资源包时，游戏也会尝试只读挂载 EXE 同目录的两个 DXA。
+| 平台 | 数据位置 |
+| --- | --- |
+| Windows | 默认在 `THkkd.exe` 旁的 `data/`。请解压到可写目录 |
+| Linux | `$XDG_DATA_HOME/THkkd/`，未设置时使用 `~/.local/share/THkkd/` |
+| Android | 应用私有目录。使用游戏内导入和导出功能交换文件 |
+| Web | 当前站点的浏览器存储。IndexedDB 保存两个原始 DXA 和游戏数据 |
 
-Linux 默认使用 `$XDG_DATA_HOME/THkkd/`，未设置 XDG 目录时使用 `~/.local/share/THkkd/`。两种桌面端都可以显式设置环境变量 `THKKD_DATA_HOME` 指定独立目录。Android 使用应用私有目录，Web 使用当前站点的浏览器存储。
+两种桌面端均可设置 `THKKD_DATA_HOME` 指定数据根目录。Windows 找不到完整的托管资源包时，还会尝试只读挂载 EXE 同目录的两个 DXA。
 
-数据目录下的 `assets/` 只存放 `dat.dxa` 和 `bgm.dxa`。`saves/scorethkkd.dat` 存放进度、成绩和游戏选项。该目录下的 `controls.ini` 保存画面、触控与键位，`training.ini` 保存上次练习配置，`touch_layout.cfg` 保存触控布局。`saves/replay/` 存放本地录像，`saves/replay/import/` 存放导入的录像。
+| 相对路径 | 内容 |
+| --- | --- |
+| `assets/dat.dxa`、`assets/bgm.dxa` | 导入的两个原包。导入 ZIP 时只提取所需 DXA |
+| `saves/scorethkkd.dat` | 游戏进度、成绩和游戏选项 |
+| `saves/controls.ini` | 画面、触控选项及键盘和手柄绑定 |
+| `saves/training.ini` | 上次使用的练习参数 |
+| `saves/touch_layout.cfg` | 原生客户端的触控布局 |
+| `saves/replay/` | 本地录像槽位 |
+| `saves/replay/import/` | 导入的录像 |
+
+旧散文件资源目录不会自动转换。请重新选择原始 DXA。游戏目录中的 `全开档/` 供手动导入，使用方法见[存档和全开档](../README.md#存档和全开档)。
+
+## 练习目录
+
+常规构建直接使用仓库中的 [resources/training.bin](../resources/training.bin)。修改关卡入口、战斗初始化或[起点字段](../src/game/replay/StateFields.hpp)时，用本机 C++17 编译器、CMake 和 Ninja 构建[离线生成工具](../tools/training/Generate.cpp)。Windows 可在 Visual Studio 的 x64 开发者终端执行。该目标使用无窗口后端，无需 DXA、原版 EXE、SDL3 或 FFmpeg。
+
+```sh
+cmake -S . -B build/training -G Ninja -DCMAKE_BUILD_TYPE=Release -DTHKKD_TRAINING_TOOLS=ON
+cmake --build build/training --target training-catalog --parallel 3
+./build/training/tools/training/training-catalog --verify resources/training.bin
+```
+
+重新生成时先输出到构建目录。工具按难度、机体和路线推进，沿途提取入口，完整验证成功后才写文件。
+
+```sh
+./build/training/tools/training/training-catalog build/training/training.bin
+cmake -E compare_files resources/training.bin build/training/training.bin
+```
+
+当前目录覆盖 297 条路线、3,087 个入口。验证包括初始资源、上阶段残留、实际发动的符卡和重试状态。对其中 234 个进泡入口，工具还会检查泡外等待、暂停重试和进泡后的攻击。
+
+相同规则和数据应得到逐字节一致的文件。`compare_files` 在内容不同时返回非零状态。确有预期的入口或协议变动时，核对差异后用 `cmake -E copy build/training/training.bin resources/training.bin` 更新仓库文件，并用 `--verify` 再核验一次。
 
 ## 离线构建
 
@@ -81,6 +117,8 @@ Android 先联网构建一次所需的构建类型，保留工具链和依赖缓
 桌面版可将 `THKKD_SDL_ARCHIVE` 和 `THKKD_FFMPEG_ARCHIVE` 分别设为本机 SDL3 源码 ZIP 和 FFmpeg 源码 tar.xz 的绝对路径。CMake 对本地文件和在线下载使用相同的校验值。
 
 ## 交付文件
+
+打包会校验练习目录和[全开档](../全开档/scorethkkd.dat)。Windows、Linux 和 Web 包含单独的 `全开档/` 文件夹。Android 打包同时生成 APK 与 `*-FullUnlock.zip`，可单独下载或导入。
 
 [打包脚本](../package.py) 将成品写入 `dist/`。Web 用 `python package.py web`，Android 正式包用 `python package.py android`。桌面端命令见上文。四个构建目录齐全时可执行 `python package.py all`。
 

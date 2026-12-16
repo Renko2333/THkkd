@@ -1,3 +1,4 @@
+#include "simulation/stages/stage6/MarineBenefit.hpp"
 #include "simulation/stages/stage6/Stage6Boss.hpp"
 #include "simulation/stages/BossScript.hpp"
 #include "simulation/math/Angles.hpp"
@@ -6,7 +7,6 @@
 #include "simulation/effects/ColoredEffect.hpp"
 #include "simulation/player/PlayerShotHit.hpp"
 #include "simulation/math/BinaryFloat32.hpp"
-#include "simulation/projectile/BubbleContact.hpp"
 #include "simulation/math/Rotation.hpp"
 
 namespace kaikeidou::stages {
@@ -790,220 +790,10 @@ struct Boss final : BossScript {
         }
     }
 
-    void marineBenefit() {
-        auto& circle = projectiles.bubbles[0];
-        const auto shrink = [&](double amount) {
-            circle.targetRadius = math.store(math.sub(math.load(circle.targetRadius), math.constant(amount)));
-            if (greater({}, math.load(circle.targetRadius))) circle.targetRadius = 0;
-        };
-        if (world.player.bombTicks == 0)
-            circle.targetRadius = math.store(math.sub(math.load(circle.targetRadius), math.constant(0.02)));
-        stage.reals[1] = rankedBits({{fp::bits(70.0), fp::bits(55.0), fp::bits(40.0), fp::bits(30.0), 0, 0}});
-        if (greater({}, math.load(circle.targetRadius))) circle.targetRadius = 0;
-        if (stage.frame == 1) {
-            actions.beginAttack(180, 26000, spells::MarineBenefit(stage.difficulty));
-            enemy().parameters.values[0] = fp::bits(192.0);
-            enemy().parameters.values[1] = fp::bits(160.0);
-            enemy().parameters.values[2] = fp::bits(60.0);
-            stage.integers[0] = 0;
-            stage.integers[1] = 0;
-            stage.integers[2] = pick({{1, 1, 3, 3, 0, 0}});
-            stage.integers[3] = pick({{1, 2, 3, 5, 0, 0}});
-            stage.integers[4] = pick({{1, 2, 2, 3, 0, 0}});
-            stage.integers[5] = pick({{1, 1, 3, 3, 0, 0}});
-            stage.reals[0] = rankedBits({{fp::bits(2.35), fp::bits(2.45), fp::bits(2.55), fp::bits(2.65), 0, 0}});
-        } else if (stage.frame == 61)
-            flash({{255, 0, 0}});
-        else if (stage.frame == 101) {
-            enemy().position.x = fp::bits(192.0);
-            enemy().position.y = fp::bits(160.0);
-            actions.dropRings(enemy().position, 3, ItemKind::Power, ItemKind::LargePower,
-                              ItemReward::PowerAndBubble);
-        } else if (stage.frame == 240)
-            flash({{255, 255, 255}});
-        if (signedFrame() < 280) {
-            shrink(0.12);
-            return;
-        }
-        if (world.player.bombTicks != 0) {
-            world.boss.clock.guard = BossGuard::ScoreOnly;
-            world.boss.actor.showMarker = 0;
-        } else {
-            world.boss.clock.guard = BossGuard::Off;
-            world.boss.actor.showMarker = 1;
-        }
-        const auto create_enemy = [&](std::uint32_t color, std::uint32_t hp, EnemyBehavior behavior, double originX,
-                                      double originY) -> std::uint32_t {
-            const auto source_index = static_cast<std::uint32_t>(
-                coloredEffect(color, hp, behavior, fp::bits(originX), fp::bits(originY)));
-            const auto index = static_cast<std::uint32_t>(allocate_enemy(world.enemies));
-            if (index == 0xffffffffu) return index;
-            auto& target = world.enemies.slot(index);
-            auto& source = world.effects.slot(source_index);
-            target.kind = source.summon.kind - 100u;
-            target.maxHp = source.summon.hp;
-            target.hp = target.maxHp;
-            target.behavior = source.summon.behavior;
-            target.position = source.position;
-            return index;
-        };
-        if (signedWord(stage.difficulty) >= 1) {
-            const auto dx = math.store(
-                           math.sub(math.load(world.enemies.slot(world.boss.attack.enemyIndex).position.x),
-                                    math.load(world.player.position.x))),
-                       dy = math.store(
-                           math.sub(math.load(world.enemies.slot(world.boss.attack.enemyIndex).position.y),
-                                    math.load(world.player.position.y)));
-            const auto squared = math.store(
-                math.add(math.mul(math.load(dx), math.load(dx)), math.mul(math.load(dy), math.load(dy))));
-            const auto distance = finite_square_root(squared, battleBits);
-            if (!greater(distance, math.constant(70.0))) {
-                if (signedRemainder(stage.frame, 50) == 0) {
-                    const auto index = create_enemy(5, 1, EnemyBehavior::MarineBenefitEdge, 40.0, 20.0);
-                    if (index != 0xffffffffu) world.enemies.slot(index).parameters.values[0] = fp::bits(2.0);
-                } else if (signedRemainder(stage.frame, 50) == 25) {
-                    const auto index = create_enemy(5, 1, EnemyBehavior::MarineBenefitEdge, 344.0, 20.0);
-                    if (index != 0xffffffffu) world.enemies.slot(index).parameters.values[0] = fp::bits(2.0);
-                }
-            }
-        }
-        const auto clearEnemies = [&]() {
-            for (std::uint32_t i = 0; i < 80; ++i) {
-                auto& child = world.enemies.slot(i);
-                if (child.active != 1) continue;
-                const auto kind = signedWord(child.kind);
-                if (kind > 9 && kind < 100) continue;
-                child.hp = 0;
-                child.drops = 0;
-                actions.defeatEnemy(i);
-            }
-        };
-        const auto globalEffect = [&](std::array<std::uint32_t, 3> color) {
-            const auto y = world.enemies.slot(world.boss.attack.enemyIndex).position.y,
-                       x = world.enemies.slot(world.boss.attack.enemyIndex).position.x;
-            const auto packed = packedColor(color[0], color[1], color[2]);
-            allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, packed, x, y});
-        };
-        const auto state = stage.integers[0];
-        if (state <= 4) {
-            constexpr std::array<double, 5> decrements{{0.006, 0.032, 0.11, 0.18, 0.2}};
-            shrink(decrements[state]);
-            bool spawn = true;
-            if (state == 4 && stage.integers[1] != 0) {
-                --stage.integers[1];
-                spawn = false;
-            }
-            if (spawn) {
-                if (state == 4) {
-                    const auto cycle = signedRemainder(stage.frame, 360);
-                    if (cycle == 0 || cycle == 120 || cycle == 240) {
-                        const auto color = cycle == 0     ? std::array<std::uint32_t, 3>{{0, 0, 255}}
-                                           : cycle == 120 ? std::array<std::uint32_t, 3>{{0, 255, 0}}
-                                                          : std::array<std::uint32_t, 3>{{255, 0, 0}};
-                        const auto y = enemy().position.y, x = enemy().position.x;
-                        emit({{BulletKind::Oval, 0, color, 0, 255, 1},
-                              x,
-                              y,
-                              9,
-                              fp::bits(0.08),
-                              fp::bits(5.0),
-                              0,
-                              0,
-                              LaunchPattern::Straight});
-                    }
-                }
-                const auto cycle = signedRemainder(stage.frame, 42);
-                const auto spawn_lane = [&](unsigned lane, std::uint32_t hp) {
-                    constexpr std::array<EnemyBehavior, 6> behavior{
-                        {EnemyBehavior::MarineBenefitForward, EnemyBehavior::MarineBenefitReverse,
-                         EnemyBehavior::MarineBenefitForward, EnemyBehavior::MarineBenefitReverse,
-                         EnemyBehavior::MarineBenefitForward, EnemyBehavior::MarineBenefitReverse}};
-                    constexpr std::array<double, 6> y{{120.0, 100.0, 80.0, 60.0, 40.0, 20.0}};
-                    constexpr std::array<double, 6> distance{{40.0, 60.0, 80.0, 100.0, 120.0, 140.0}};
-                    constexpr std::array<std::uint32_t, 6> period{{336, 336, 336, 420, 462, 504}};
-                    const auto index = create_enemy(lane, hp, behavior[lane], 192.0, y[lane]);
-                    if (index != 0xffffffffu) {
-                        auto& child = world.enemies.slot(index);
-                        child.parameters.values[0] = fp::bits(-angle::halfPi);
-                        child.parameters.values[1] = fp::bits(distance[lane]);
-                        child.parameters.counters[0] = period[lane];
-                    }
-                };
-                constexpr std::array<std::uint32_t, 5> common_hp{{160, 120, 80, 20, 40}};
-                if (cycle == 0) {
-                    spawn_lane(0, common_hp[state]);
-                    if (state >= 1) {
-                        constexpr std::array<std::uint32_t, 5> hp{{0, 320, 160, 40, 100}};
-                        spawn_lane(3, hp[state]);
-                    }
-                } else if (cycle == 14) {
-                    spawn_lane(1, common_hp[state]);
-                    if (state >= 2) {
-                        constexpr std::array<std::uint32_t, 5> hp{{0, 0, 320, 60, 200}};
-                        spawn_lane(4, hp[state]);
-                    }
-                } else if (cycle == 28) {
-                    spawn_lane(2, common_hp[state]);
-                    if (state >= 3) spawn_lane(5, state == 3 ? 330u : 500u);
-                }
-            }
-            if (state <= 2) {
-                if (stage.integers[1] != 0) {
-                    --stage.integers[1];
-                    if (stage.integers[1] == 0) ++stage.integers[0];
-                } else {
-                    constexpr std::array<std::uint32_t, 3> threshold{{18000, 12000, 6000}};
-                    if (signedWord(world.enemies.slot(world.boss.attack.enemyIndex).hp) <= threshold[state]) {
-                        clearEnemies();
-                        stage.integers[1] = 40;
-                        globalEffect(state == 0 ? std::array<std::uint32_t, 3>{{0, 255, 255}}
-                                                : std::array<std::uint32_t, 3>{{255, 0, 255}});
-                    }
-                }
-            }
-        }
-        if (signedWord(stage.integers[0]) <= 2 && signedWord(world.boss.clock.secondsRemaining) <= 29) {
-            stage.integers[0] = 4;
-            clearEnemies();
-            stage.integers[1] = 40;
-            globalEffect({{255, 0, 255}});
-        }
-    }
-
     void transition() {
         if (stage.frame == 1) {
             enemy().approach({fp::bits(192.0), math.store(math.integer(byPilot({{224, 224, 80}})))});
             stage.enter(Stage6Attack::PilotSpell);
-        }
-    }
-
-    void marineBenefitBubble() {
-        (void)world.random.real_number(0, battlePrecision);
-        auto& circle = projectiles.bubbles[0];
-        if (stage.frame == 0)
-            world.boss.clock.guard = BossGuard::IgnoreHits;
-        else if (stage.frame == 60) {
-            enemy().approachDamped({fp::bits(192.0), fp::bits(160.0)}, fp::bits(210.0));
-        } else if (stage.frame == 160) {
-            circle.active = 1;
-            projectiles.sounds.raise(SoundCue::Bubble);
-            circle.position.x = fp::bits(192.0);
-            circle.position.y = fp::bits(330.0);
-            circle.radius = fp::bits(800.0);
-            circle.targetRadius = fp::bits(120.0);
-            circle.color[0] = fp::bits(1.0);
-            circle.color[1] = fp::bits(1.0);
-            circle.color[2] = fp::bits(1.0);
-            circle.behavior = BubbleBehavior::MarineBenefit;
-            circle.touching = 0;
-            circle.phase = BubblePhase::Forming;
-            castPose();
-        }
-        if (greater(math.add(math.load(circle.targetRadius), math.constant(1.0)), math.load(circle.radius)) &&
-            markBubbleContacts(projectiles, world.player, battleBits)) {
-            stage.advancePhase();
-            circle.phase = BubblePhase::Active;
-            circle.radius = circle.targetRadius;
         }
     }
 
@@ -1038,9 +828,9 @@ struct Boss final : BossScript {
         case Stage6Attack::Evolution: evolution(); break;
         case Stage6Attack::OceanTrench: oceanTrench(); break;
         case Stage6Attack::PilotSpell: pilotSpell(); break;
-        case Stage6Attack::MarineBenefit: marineBenefit(); break;
+        case Stage6Attack::MarineBenefit: stage6::marineBenefit::attack(actions); break;
         case Stage6Attack::Transition: transition(); break;
-        case Stage6Attack::MarineBenefitBubble: marineBenefitBubble(); break;
+        case Stage6Attack::MarineBenefitBubble: stage6::marineBenefit::prepare(actions); break;
         case Stage6Attack::Defeat: defeat(); break;
         case Stage6Attack::Clear: clear(); break;
         }

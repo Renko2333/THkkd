@@ -1,3 +1,4 @@
+#include "simulation/stages/stage6/MarineBenefit.hpp"
 #include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/math/Integer.hpp"
 #include "simulation/math/PreciseMath.hpp"
@@ -178,10 +179,10 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
         case EnemyBehavior::Birth:
         case EnemyBehavior::Evolution:
         case EnemyBehavior::TrenchVertical: stages::stage6::enemies::earlyBoss(world, enemy); break;
-        case EnemyBehavior::TrenchHorizontal:
+        case EnemyBehavior::TrenchHorizontal: stages::stage6::enemies::trenchHorizontal(world, enemy); break;
         case EnemyBehavior::MarineBenefitForward:
-        case EnemyBehavior::MarineBenefitReverse:
-        case EnemyBehavior::MarineBenefitEdge: stages::stage6::enemies::finalBoss(actions, enemy, slot); break;
+        case EnemyBehavior::MarineBenefitReverse: stages::stage6::marineBenefit::orbit(actions, enemy, slot); break;
+        case EnemyBehavior::MarineBenefitEdge: stages::stage6::marineBenefit::descend(world, enemy); break;
         case EnemyBehavior::ExtraFormation:
         case EnemyBehavior::ExtraDescent:
         case EnemyBehavior::ExtraCurveLeft:

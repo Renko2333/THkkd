@@ -482,76 +482,28 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     }
 }
 
-inline void finalBoss(BattleActions& actions, Enemy& enemy, std::uint32_t index) {
-    auto& world = actions.world;
-    const auto behavior = enemy.behavior;
+inline void trenchHorizontal(BattleWorld& world, Enemy& enemy) {
     auto& projectiles = world.projectiles;
-    const auto& player = world.player;
-    auto& stage = world.stage;
     auto& random = world.random;
     const PreciseMath m{battleBits};
-    const auto q = [&](std::uint64_t o) { return m.load(o); };
-    const auto put = [&](std::uint64_t& o, binary_float::Number v) { o = m.store(v); };
-    const auto real = [](std::uint64_t v) { return fp::real(v); };
-    if (behavior == EnemyBehavior::TrenchHorizontal) {
-        put(enemy.position.x, m.sub(q(enemy.position.x), m.constant(2.0)));
-        if (!signedRemainder(enemy.age, enemy.parameters.counters[0])) {
-            const auto slot = allocate_projectile(projectiles, {BulletKind::Pellet, 1, {{0, 64, 255}}, 0, 255, 1});
-            if (slot != -1) {
-                auto& b = projectiles.bullets[slot];
-                const auto x = m.store(m.add(q(enemy.position.x), m.constant(16.0)));
-                const auto rx = random.real_number(fp::bits(32.0), battlePrecision);
-                b.position.x = m.store(m.sub(m.load(x), rx));
-                const auto y = m.store(m.add(q(enemy.position.y), m.constant(16.0)));
-                const auto ry = random.real_number(fp::bits(32.0), battlePrecision);
-                b.position.y = m.store(m.sub(m.load(y), ry));
-                b.values[0] = enemy.parameters.values[0];
-                b.values[1] = enemy.parameters.values[1];
-                b.values[2] = enemy.parameters.values[2];
-                b.behavior = ProjectileBehavior::TrenchStream;
-            }
+
+    enemy.position.x = m.store(m.sub(m.load(enemy.position.x), m.constant(2.0)));
+    if (!signedRemainder(enemy.age, enemy.parameters.counters[0])) {
+        const auto slot = allocate_projectile(projectiles, {BulletKind::Pellet, 1, {{0, 64, 255}}, 0, 255, 1});
+        if (slot != -1) {
+            auto& b = projectiles.bullets[slot];
+            const auto x = m.store(m.add(m.load(enemy.position.x), m.constant(16.0)));
+            const auto rx = random.real_number(fp::bits(32.0), battlePrecision);
+            b.position.x = m.store(m.sub(m.load(x), rx));
+            const auto y = m.store(m.add(m.load(enemy.position.y), m.constant(16.0)));
+            const auto ry = random.real_number(fp::bits(32.0), battlePrecision);
+            b.position.y = m.store(m.sub(m.load(y), ry));
+            b.values[0] = enemy.parameters.values[0];
+            b.values[1] = enemy.parameters.values[1];
+            b.values[2] = enemy.parameters.values[2];
+            b.behavior = ProjectileBehavior::TrenchStream;
         }
-        if (real(enemy.position.x) < real(fp::bits(-30.0))) enemy.active = 0;
-        return;
     }
-    if (behavior == EnemyBehavior::MarineBenefitForward || behavior == EnemyBehavior::MarineBenefitReverse) {
-        const auto cosine = trig::cosine(enemy.parameters.values[0]);
-        put(enemy.position.x, m.add(m.mul(cosine, q(enemy.parameters.values[1])), m.constant(192.0)));
-        const auto sine = trig::sine(enemy.parameters.values[0]);
-        put(enemy.position.y, m.add(m.mul(sine, q(enemy.parameters.values[1])), m.constant(160.0)));
-        const auto denominator = enemy.parameters.counters[0];
-        if (!denominator)
-            enemy.parameters.values[0] =
-                behavior == EnemyBehavior::MarineBenefitForward ? fp::infinity : fp::negativeInfinity;
-        else {
-            const auto rate = m.div(m.constant(angle::twoPi), m.integer(denominator));
-            put(enemy.parameters.values[0], behavior == EnemyBehavior::MarineBenefitForward
-                                                ? m.add(rate, q(enemy.parameters.values[0]))
-                                                : m.sub(q(enemy.parameters.values[0]), rate));
-        }
-        if (enemy.age == enemy.parameters.counters[0]) {
-            enemy.hp = 0;
-            enemy.drops = 0;
-            actions.defeatEnemy(index);
-        }
-        return;
-    }
-    if (behavior == EnemyBehavior::MarineBenefitEdge) {
-        put(enemy.position.y, m.add(q(enemy.position.y), q(enemy.parameters.values[0])));
-        if (signedRemainder(enemy.age, 80) == 10)
-            emit_projectiles(projectiles,
-                             {{BulletKind::Orb, 0, {{255, 0, 255}}, 2, 255, 1},
-                              enemy.position.x,
-                              enemy.position.y,
-                              1,
-                              0,
-                              fp::bits(2.6),
-                              0,
-                              0,
-                              LaunchPattern::Straight},
-                             player, stage, random, battlePrecision);
-        if (real(enemy.position.y) > real(fp::bits(488.0))) enemy.active = 0;
-        return;
-    }
+    if (fp::real(enemy.position.x) < fp::real(fp::bits(-30.0))) enemy.active = 0;
 }
 }

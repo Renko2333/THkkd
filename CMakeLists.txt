@@ -47,6 +47,7 @@ add_library(thkkd_simulation OBJECT
     src/simulation/stages/stage4/Stage4Boss.cpp
     src/simulation/stages/stage5/Stage5.cpp
     src/simulation/stages/stage5/Stage5Boss.cpp
+    src/simulation/stages/stage6/MarineBenefit.cpp
     src/simulation/stages/stage6/Stage6.cpp
     src/simulation/stages/stage6/Stage6Boss.cpp
 )

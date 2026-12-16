@@ -1,3 +1,4 @@
+#include "simulation/stages/stage6/MarineBenefit.hpp"
 #include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
@@ -102,10 +103,7 @@ void BattleActions::defeatEnemy(U index) {
     auto& enemy = world.enemies.enemies[index];
     const auto kind = enemy.kind;
     auto& stage = world.stage;
-    auto& projectiles = world.projectiles;
-    auto& random = world.random;
     const auto& player = world.player;
-    constexpr auto precision = battlePrecision;
     if (signedWord(kind) >= 100) {
         enemy.active = 0;
         burst(*this, enemy.position, kind - 100u);
@@ -115,29 +113,7 @@ void BattleActions::defeatEnemy(U index) {
         enemy.active = 0;
         burst(*this, enemy.position, kind);
         if (stage.marineBenefit() && enemy.drops) {
-            if (kind <= 5) {
-                constexpr std::array<std::array<std::uint32_t, 3>, 6> colors{{{{255, 0, 0}},
-                                                                              {{0, 0, 255}},
-                                                                              {{0, 255, 0}},
-                                                                              {{0, 255, 255}},
-                                                                              {{255, 255, 0}},
-                                                                              {{255, 0, 255}}}};
-                const std::array<std::uint64_t, 6> spacing{{fp::bits(0.02), fp::bits(0.07), fp::bits(0.12),
-                                                            fp::bits(0.05), fp::bits(0.05), fp::bits(0.75)}};
-                ProjectileEmission emission;
-                constexpr BulletKind retaliation[]{BulletKind::Bead,   BulletKind::Bead,  BulletKind::Bead,
-                                                   BulletKind::Pellet, BulletKind::Round, BulletKind::Orb};
-                emission.allocation = {retaliation[kind], 0, colors[kind], kind == 5 ? 2u : 0u, 255, 1};
-                emission.x = enemy.position.x;
-                emission.y = enemy.position.y;
-                emission.count = kind < 3 ? stage.integers[2]
-                                          : (kind == 3 ? stage.integers[3]
-                                                       : (kind == 4 ? stage.integers[4] : stage.integers[5]));
-                emission.spacing = spacing[kind];
-                emission.speed = stage.reals[0];
-                emit_projectiles(projectiles, emission, player.position.x, player.position.y, stage, random,
-                                 precision);
-            }
+            if (kind <= 5) stages::stage6::marineBenefit::retaliate(world, enemy);
             if (!player.bombTicks) dropEnemyItems(index);
         } else
             dropEnemyItems(index);

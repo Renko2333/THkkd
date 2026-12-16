@@ -434,47 +434,6 @@ public:
         push_free_tri(kWhiteTexId, v0, v1, v2);
     }
 
-    void draw_polygon_3d(const std::uint8_t* verts, std::uint32_t tri_count, std::uint32_t handle, int trans) {
-        const GraphMeta* g = lookup_graph(handle);
-        if (!g || !verts || tri_count == 0) return;
-        const std::uint32_t opaque = compute_transparent(*g, trans) ? 0u : 1u;
-        const std::uint32_t base_a = (mode == 0) ? 255u : static_cast<std::uint32_t>(alpha);
-        auto load_f32 = [](const std::uint8_t* p) {
-            float v; std::memcpy(&v, p, 4); return v;
-        };
-        auto load_u32 = [](const std::uint8_t* p) {
-            std::uint32_t v; std::memcpy(&v, p, 4); return v;
-        };
-        const float* m = viewport.data();
-        for (std::uint32_t i = 0; i < tri_count; ++i) {
-            FreeVertex tv[3]{};
-            for (int j = 0; j < 3; ++j) {
-                const std::uint8_t* vp = verts + (i * 3u + static_cast<std::uint32_t>(j)) * 24u;
-                const float vx = load_f32(vp + 0), vy = load_f32(vp + 4), vz = load_f32(vp + 8);
-                const std::uint32_t col = load_u32(vp + 12);
-                const float tu = load_f32(vp + 16), tv_coord = load_f32(vp + 20);
-                const float w = vz + 415.69219970703125f;
-                const float nx = (vx - 320.0f) * 1.299038052558899f / w;
-                const float ny = (vy - 240.0f) * 1.7320507764816284f / w;
-                const float nz = (w * 1.00204f - 41.654f) / w;
-                const float sx = nx * m[0] + ny * m[4] + nz * m[8] + m[12];
-                const float sy = nx * m[1] + ny * m[5] + nz * m[9] + m[13];
-                const std::uint32_t r = (static_cast<std::uint32_t>(bright_r) * ((col >> 16) & 255u) + 127u) / 255u;
-                const std::uint32_t gr = (static_cast<std::uint32_t>(bright_g) * ((col >> 8) & 255u) + 127u) / 255u;
-                const std::uint32_t b = (static_cast<std::uint32_t>(bright_b) * (col & 255u) + 127u) / 255u;
-                const std::uint32_t a = (base_a * ((col >> 24) & 255u) + 127u) / 255u;
-                tv[j] = FreeVertex{
-                    sx, sy, w, nz,
-                    g->u0 + tu * g->du, g->v0 + tv_coord * g->dv,
-                    r | (gr << 8) | (b << 16) | (a << 24),
-                    opaque,
-                    motion_dx, motion_dy
-                };
-            }
-            push_free_tri(g->tex_id, tv[0], tv[1], tv[2]);
-        }
-    }
-
     static bool is_fps_text(int x, int y, const char* str, std::size_t len) noexcept {
         if (x != 572 || y != 465 || len < 4) return false;
         const char* p = str + len - 3;

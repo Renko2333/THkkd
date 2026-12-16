@@ -27,7 +27,7 @@
 #include "core/stages/StageClearPresentation.hpp"
 #include "simulation/background/Animation.hpp"
 #include "core/entities/ProjectilePresentation.hpp"
-#include "core/shared/BackgroundMeshPresentation.hpp"
+#include "simulation/background/AnimateMesh.hpp"
 #include "simulation/dialogue/Dialogue.hpp"
 #include "simulation/stages/StageUpdate.hpp"
 #include "simulation/enemy/Update.hpp"

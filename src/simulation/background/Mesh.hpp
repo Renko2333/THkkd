@@ -12,8 +12,10 @@ struct MeshRow {
     std::uint32_t centerX = 0, centerY = 0, depth = 0;
     std::array<MeshVertex, 6> vertices{};
 };
+enum class MeshPlane : std::uint32_t { Billboard, Wall, Floor };
 struct BackgroundMesh {
-    std::uint32_t orientation = 0, texture = 0, textureSize = 0;
+    MeshPlane plane = MeshPlane::Billboard;
+    std::uint32_t texture = 0, textureSize = 0;
     std::uint32_t left = 0, right = 0, top = 0, bottom = 0;
     std::uint32_t halfWidth = 0, halfHeight = 0, spacing = 0;
     std::uint32_t farPlane = 0, nearPlane = 0, farFade = 0, nearFade = 0, rowCount = 0;

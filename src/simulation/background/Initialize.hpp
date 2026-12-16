@@ -8,7 +8,7 @@
 #include "simulation/math/PreciseMath.hpp"
 #include "core/math/CrtSse2Trig.hpp"
 #include "simulation/player/PlayerState.hpp"
-#include "core/shared/BackgroundMesh.hpp"
+#include "simulation/background/BuildMesh.hpp"
 #include "core/math/Random.hpp"
 #include "core/player/OptionsMotion.hpp"
 #include "core/player/PlayerOptions.hpp"
@@ -20,14 +20,9 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
     const auto bits = static_cast<unsigned>(precision);
     const PreciseMath m{bits};
     const auto set = [&](unsigned i, double value) { c.reals[i] = crt_sse2::bits(value); };
-    const auto f = [](double value) { return to_binary32(binary64(crt_sse2::bits(value))); };
-    const auto mesh = [&](std::uint32_t handle, std::uint32_t mode, double upper, double plane, double lower,
-                          double bottom, double x, double y, std::uint32_t rows) {
-        initialize_background_mesh(pool,
-                                   {{handle, 512, 0, 0, 512, 512, f(100.), f(100.), mode, f(upper), f(plane),
-                                     f(lower), f(bottom), f(x), f(y), rows}},
-                                   bits);
-    };
+    constexpr DepthRange seabed{800., 600., -500., -700.};
+    constexpr DepthRange canal{800., 500., -500., -700.};
+    constexpr DepthRange sky{200., 0., -200., -400.};
     const auto sine_scaled = [&](unsigned target, unsigned argument, double scale) {
         const auto value = trig::sine(options_detail::stored_bits(c.reals[argument]));
         c.reals[target] = m.store(m.mul(value, m.constant(scale)));
@@ -92,13 +87,13 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         for (unsigned row = 0; row < 2; ++row)
             for (unsigned col = 0; col < 3; ++col) {
                 const auto handle = scene.meshImage(tiles[col]);
-                mesh(handle, 2, 800., 600., -500., -700., 124. + 200. * col, row ? 440. : 40., 1);
+                addMesh(pool, handle, MeshPlane::Floor, seabed, 124. + 200. * col, row ? 440. : 40., bits);
             }
         const auto handle = scene.meshImage(Scenery::FloorEdge);
-        mesh(handle, 1, 800., 600., -500., -700., 24., 340., 1);
-        mesh(handle, 1, 800., 600., -500., -700., 24., 140., 1);
-        mesh(handle, 1, 800., 600., -500., -700., 624., 340., 1);
-        mesh(handle, 1, 800., 600., -500., -700., 624., 140., 1);
+        addMesh(pool, handle, MeshPlane::Wall, seabed, 24., 340., bits);
+        addMesh(pool, handle, MeshPlane::Wall, seabed, 24., 140., bits);
+        addMesh(pool, handle, MeshPlane::Wall, seabed, 624., 340., bits);
+        addMesh(pool, handle, MeshPlane::Wall, seabed, 624., 140., bits);
         set(0, 0.);
         set(1, 0.);
         set(2, 0.);
@@ -119,10 +114,10 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
     case 5: {
         pool.count = 0;
         auto handle = scene.meshImage(Scenery::CanalCenter);
-        mesh(handle, 2, 800., 500., -500., -700., 324., -40., 3);
+        addMesh(pool, handle, MeshPlane::Floor, canal, 324., -40., bits);
         handle = scene.meshImage(Scenery::CanalSide);
         for (double x : {-476., -276., -76., 124., 524., 724., 924., 1124.})
-            mesh(handle, 2, 800., 500., -500., -700., x, -40., 3);
+            addMesh(pool, handle, MeshPlane::Floor, canal, x, -40., bits);
         c.reals[0] = m.store(
             m.sub(m.constant(192.), m.mul(m.sub(m.load(player.position.x), m.constant(192.)), m.constant(1.2))));
         c.reals[1] = options_detail::stored_bits(c.reals[0]);
@@ -156,7 +151,7 @@ inline void prepareScenery(Scene& scene, const StageState& stage, BackgroundStat
         scene.bindLayer(2, Scenery::Foam);
         pool.count = 0;
         const auto handle = scene.meshImage(Scenery::ExtraPlane);
-        mesh(handle, 0, 200., 0., -200., -400., 324., 234., 8);
+        addMesh(pool, handle, MeshPlane::Billboard, sky, 324., 234., bits);
         set(5, 0.);
         set(6, 0.);
         break;

@@ -32,6 +32,7 @@ add_library(thkkd_simulation OBJECT
     src/simulation/stages/extra/ExtraReimu.cpp
     src/simulation/stages/extra/ExtraSanae.cpp
     src/simulation/stages/extra/SpaceTime.cpp
+    src/simulation/stages/omniverse/LifeAndDeath.cpp
     src/simulation/stages/omniverse/Light.cpp
     src/simulation/stages/omniverse/Omniverse.cpp
     src/simulation/stages/omniverse/Origin.cpp

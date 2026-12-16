@@ -76,12 +76,10 @@ struct ChallengeActors {
     }
 
     void enemyMotherAndDaughter();
-    void enemyRevolvingEmitter();
     void enemyTanukiSlumber();
     void enemyFlood();
     void enemyDefyingFatePair();
     void enemyDefyingFateFan();
-    void enemyLifeAndDeath();
     void lightEmitters();
     void shotMotherAndDaughter();
     void shotFloodDrop();
@@ -94,7 +92,7 @@ struct ChallengeActors {
     void shotLightHoming();
     void shotBlackStarRay();
     void shotBlackStarOrbit();
-    void shotOrbitShard();
+    void shotBlackStarShard();
     void shotMoreLight();
     void shotTanukiSlumber();
     void shotSlumberBurst();
@@ -107,8 +105,6 @@ struct ChallengeActors {
     void shotSaltAndLight();
     void shotLightAnchor();
     void shotBlackStar();
-    void shotLifeAndDeath();
-    void shotDeathBurst();
 };
 
 inline void ChallengeActors::enemyMotherAndDaughter() {
@@ -116,23 +112,6 @@ inline void ChallengeActors::enemyMotherAndDaughter() {
     auto value = extended::sine(b.parameters.values[0]);
     b.position.x = math.store(math.add(math.mul(value, math.constant(70.0)), math.constant(192.0)));
     b.parameters.values[0] = math.store(math.add(math.load(b.parameters.values[0]), math.constant(0.014)));
-}
-
-inline void ChallengeActors::enemyRevolvingEmitter() {
-    auto& b = world.enemies.enemies[index];
-    auto value = extended::cosine(b.parameters.values[2]);
-    b.position.x =
-        math.store(math.add(math.mul(value, math.load(b.parameters.values[3])), math.load(b.parameters.values[0])));
-    value = extended::sine(b.parameters.values[2]);
-    b.position.y =
-        math.store(math.add(math.mul(math.mul(value, math.load(b.parameters.values[3])), math.constant(0.9)),
-                            math.load(b.parameters.values[1])));
-    b.parameters.values[2] = math.store(math.add(
-        math.mul(math.integer(b.parameters.counters[0]), math.constant(0.004)), math.load(b.parameters.values[2])));
-    b.parameters.values[3] = math.store(math.add(math.load(b.parameters.values[3]), math.constant(0.7)));
-    if (le(math.constant(420.0), math.load(b.parameters.values[3])) ||
-        lt(math.load(b.position.y), math.constant(-150.0)))
-        b.active = 0;
 }
 
 inline void ChallengeActors::shotMotherAndDaughter() {
@@ -266,25 +245,17 @@ inline void ChallengeActors::shotBlackStarOrbit() {
     clip(b, -20.0, 404.0, -20.0, 468.0);
 }
 
-inline void ChallengeActors::shotOrbitShard() {
+inline void ChallengeActors::shotBlackStarShard() {
     auto& b = world.projectiles.bullets[index];
-    const auto behavior = b.behavior;
     auto value = extended::cosine(b.values[2]);
     b.position.x = math.store(math.add(math.mul(value, math.load(b.values[3])), math.load(b.values[0])));
     value = extended::sine(b.values[2]);
-    auto dy = math.mul(value, math.load(b.values[3]));
-    if (behavior == ProjectileBehavior::LifeAndDeathShard) dy = math.mul(dy, math.constant(0.9));
+    const auto dy = math.mul(value, math.load(b.values[3]));
     b.position.y = math.store(math.add(dy, math.load(b.values[1])));
-    if (behavior == ProjectileBehavior::BlackStarShard) {
-        b.values[2] = math.store(math.add(math.load(b.values[2]), math.load(b.values[4])));
-        b.values[3] = math.store(math.sub(math.load(b.values[3]), math.load(b.values[5])));
-        if (ge(math.constant(2.0), math.load(b.values[3]))) b.phase = BulletPhase::Free;
-    } else {
-        b.values[2] = math.store(
-            math.add(math.mul(math.integer(b.counters[0]), math.constant(0.004)), math.load(b.values[2])));
-        b.values[3] = math.store(math.add(math.load(b.values[3]), math.constant(0.7)));
-        if (le(math.constant(420.0), math.load(b.values[3]))) b.phase = BulletPhase::Free;
-    }
+
+    b.values[2] = math.store(math.add(math.load(b.values[2]), math.load(b.values[4])));
+    b.values[3] = math.store(math.sub(math.load(b.values[3]), math.load(b.values[5])));
+    if (ge(math.constant(2.0), math.load(b.values[3]))) b.phase = BulletPhase::Free;
 }
 
 inline void ChallengeActors::shotMoreLight() {
@@ -381,25 +352,6 @@ inline void ChallengeActors::enemyDefyingFateFan() {
           angle,
           1,
           LaunchPattern::Straight});
-}
-inline void ChallengeActors::enemyLifeAndDeath() {
-    auto& b = world.enemies.enemies[index];
-    ease(b.position.x, world.player.position.x, fp::bits(80.0));
-    ease(b.position.y, fp::bits(70.0), fp::bits(80.0));
-    const auto previous = b.parameters.counters[1], limit = b.parameters.counters[0];
-    b.parameters.counters[1] = b.parameters.counters[1] + 1u;
-    if (previous != limit) return;
-    emit({{BulletKind::Orb, 2, {{0, 0, 0}}, 0, 255, 1},
-          b.position.x,
-          b.position.y,
-          7,
-          fp::bits(0.8975979010256572),
-          fp::bits(3.0),
-          0,
-          0,
-          LaunchPattern::Straight});
-    b.parameters.counters[1] = 0;
-    if (signedWord(b.parameters.counters[0]) > 2) b.parameters.counters[0] = b.parameters.counters[0] - 1u;
 }
 inline void ChallengeActors::lightEmitters() {
     auto& b = world.enemies.enemies[index];
@@ -1230,61 +1182,6 @@ inline void ChallengeActors::shotLightAnchor() {
         b.counters[0] = b.counters[0] - 1u;
     }
 }
-inline void ChallengeActors::shotLifeAndDeath() {
-    if (signedWord(stage.frame) < 340 || signedRemainder(stage.frame, 300) != 40) return;
-    auto& b = world.projectiles.bullets[index];
-    const auto color = randomInteger(4);
-    constexpr std::array<std::array<std::uint32_t, 3>, 5> colors{
-        {{{255, 0, 0}}, {{0, 0, 255}}, {{0, 255, 0}}, {{0, 255, 255}}, {{255, 127, 0}}}};
-    const auto effect_index = spawnColoredEffect(world.effects, world.projectiles.sounds, color, 100,
-                                                 EnemyBehavior::RevolvingEmitter, fp::bits(192.0), fp::bits(140.0));
-    auto& source = world.effects.slot(static_cast<std::uint32_t>(effect_index));
-    auto value = randomReal(6283.0);
-    auto angle = math.store(math.mul(value, math.constant(0.001)));
-    for (unsigned i = 0; i < 130; ++i) {
-        if (i % 10 >= 3) {
-            const auto slot = allocate(BulletKind::Round, 1, colors[color], 2, 0);
-            if (slot != -1) {
-                auto& child = links[static_cast<std::uint32_t>(slot)];
-                child.values[0] = b.position.x;
-                child.values[1] = b.position.y;
-                child.values[2] = angle;
-                child.values[3] = fp::bits(50.0);
-                child.counters[0] = stage.integers[3];
-                value = extended::cosine(child.values[2]);
-                child.position.x =
-                    math.store(math.add(math.mul(value, math.load(child.values[3])), math.load(child.values[0])));
-                value = extended::sine(child.values[2]);
-                child.position.y =
-                    math.store(math.add(math.mul(math.mul(value, math.load(child.values[3])), math.constant(0.9)),
-                                        math.load(child.values[1])));
-                child.behavior = ProjectileBehavior::LifeAndDeathShard;
-                child.clearProtected = 1;
-            }
-        } else {
-            const auto slot = allocate_enemy(world.enemies);
-            if (slot != -1) {
-                auto& child = world.enemies.slot(static_cast<std::uint32_t>(slot));
-                source.summon.apply(child);
-                child.parameters.values[0] = b.position.x;
-                child.parameters.values[1] = b.position.y;
-                child.parameters.values[2] = angle;
-                child.parameters.values[3] = fp::bits(50.0);
-                child.parameters.counters[0] = stage.integers[3];
-                value = extended::cosine(child.parameters.values[2]);
-                child.position.x = math.store(math.add(math.mul(value, math.load(child.parameters.values[3])),
-                                                       math.load(child.parameters.values[0])));
-                value = extended::sine(child.parameters.values[2]);
-                child.position.y = math.store(
-                    math.add(math.mul(math.mul(value, math.load(child.parameters.values[3])), math.constant(0.9)),
-                             math.load(child.parameters.values[1])));
-            }
-        }
-        angle = math.store(math.add(math.load(angle), math.constant(0.04833219467061231)));
-    }
-    stage.integers[3] = 0u - stage.integers[3];
-}
-
 inline void ChallengeActors::shotDefyingFate() {
     auto& b = world.projectiles.bullets[index];
     move(b, b.velocity.x, b.velocity.y);
@@ -1303,32 +1200,5 @@ inline void ChallengeActors::shotDefyingFate() {
         b.velocity.x = 0;
         b.velocity.y = 0;
     }
-}
-inline void ChallengeActors::shotDeathBurst() {
-    auto& b = world.projectiles.bullets[index];
-    auto value = extended::sine(b.values[6]);
-    const auto radius = math.store(math.add(math.mul(value, math.constant(30.0)), math.load(b.values[4])));
-    value = extended::sine(b.values[3]);
-    const auto dx = math.store(math.sub(
-        math.add(math.mul(value, math.load(radius)), math.load(world.player.position.x)), math.load(b.position.x)));
-    value = extended::cosine(b.values[3]);
-    const auto dy = math.store(math.sub(
-        math.add(math.mul(value, math.load(radius)), math.load(world.player.position.y)), math.load(b.position.y)));
-    const auto angle = math.store(extended::atan2(dy, dx));
-    value = extended::sine(b.values[0]);
-    const auto first = math.store(math.add(math.mul(value, math.constant(0.23)), math.constant(0.5)));
-    value = extended::sine(b.values[1]);
-    const auto speed = math.store(
-        math.add(math.add(math.mul(value, math.constant(0.18)), math.load(first)), math.load(b.values[8])));
-    value = extended::cosine(angle);
-    b.position.x = math.store(math.add(math.mul(value, math.load(speed)), math.load(b.position.x)));
-    value = extended::sine(angle);
-    b.position.y = math.store(math.add(math.mul(value, math.load(speed)), math.load(b.position.y)));
-    b.values[0] = math.store(math.add(math.load(b.values[0]), math.load(b.values[2])));
-    b.values[1] = math.store(math.add(math.load(b.values[1]), math.constant(0.0081)));
-    b.values[3] = math.store(math.add(math.load(b.values[3]), math.load(b.values[5])));
-    b.values[6] = math.store(math.add(math.load(b.values[6]), math.load(b.values[7])));
-    b.values[8] = math.store(math.mul(math.load(b.values[8]), math.constant(0.98)));
-    if (b.age == b.counters[0]) b.phase = BulletPhase::Free;
 }
 }

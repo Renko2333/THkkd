@@ -27,6 +27,9 @@ struct StageState {
     std::array<std::uint32_t, 40> integers{};
     std::array<std::uint64_t, 30> reals{};
 
+    constexpr bool challenge(Challenge id) const {
+        return index == 7 && part == static_cast<std::uint32_t>(id);
+    }
     constexpr bool marineBenefit() const {
         return index == 5 && section() == StagePart::Boss && phase<Stage6Attack>() == Stage6Attack::MarineBenefit;
     }

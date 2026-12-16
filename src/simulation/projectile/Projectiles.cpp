@@ -1,3 +1,4 @@
+#include "simulation/stages/omniverse/LifeAndDeath.hpp"
 #include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/math/PreciseMath.hpp"
 #include "simulation/Systems.hpp"
@@ -314,13 +315,11 @@ void updateMotion(BattleWorld& world, BattleActions& actions, Projectile& bullet
         stages::omniverse::ChallengeActors{actions, index}.shotBlackStarOrbit();
         break;
     case ProjectileBehavior::BlackStarShard:
-    case ProjectileBehavior::LifeAndDeathShard:
-        stages::omniverse::ChallengeActors{actions, index}.shotOrbitShard();
+        stages::omniverse::ChallengeActors{actions, index}.shotBlackStarShard();
         break;
-    case ProjectileBehavior::LifeAndDeath:
-        stages::omniverse::ChallengeActors{actions, index}.shotLifeAndDeath();
-        break;
-    case ProjectileBehavior::DeathBurst: stages::omniverse::ChallengeActors{actions, index}.shotDeathBurst(); break;
+    case ProjectileBehavior::LifeAndDeathShard: stages::omniverse::lifeAndDeath::moveShard(bullet); break;
+    case ProjectileBehavior::LifeAndDeath: stages::omniverse::lifeAndDeath::emitRing(world, bullet); break;
+    case ProjectileBehavior::DeathBurst: stages::omniverse::lifeAndDeath::moveBurst(world, bullet); break;
     case ProjectileBehavior::MoreLight: stages::omniverse::ChallengeActors{actions, index}.shotMoreLight(); break;
 
     case ProjectileBehavior::TanukiWave:

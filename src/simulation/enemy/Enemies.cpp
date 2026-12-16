@@ -1,3 +1,4 @@
+#include "simulation/stages/omniverse/LifeAndDeath.hpp"
 #include "simulation/stages/stage6/MarineBenefit.hpp"
 #include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/math/Integer.hpp"
@@ -217,10 +218,10 @@ void updateEnemies(BattleWorld& world, BattleActions& actions) {
             stages::omniverse::ChallengeActors{actions, slot}.enemyDefyingFateFan();
             break;
         case EnemyBehavior::LifeAndDeath:
-            stages::omniverse::ChallengeActors{actions, slot}.enemyLifeAndDeath();
+            stages::omniverse::lifeAndDeath::fire(world, enemy);
             break;
         case EnemyBehavior::RevolvingEmitter:
-            stages::omniverse::ChallengeActors{actions, slot}.enemyRevolvingEmitter();
+            stages::omniverse::lifeAndDeath::moveEmitter(enemy);
             break;
         case EnemyBehavior::LightRing:
         case EnemyBehavior::LightOffsetRing:

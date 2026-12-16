@@ -86,49 +86,6 @@ void Challenges::blackStar() {
     enemy().position.y = fp::bits(-999999.0);
 }
 
-void Challenges::lifeAndDeath() {
-    if (stage.frame == 0) {
-        actions.beginAttack(60, 0, spells::LifeAndDeath);
-        world.boss.attack.ringPhase = 0;
-        stage.integers[1] = 0;
-        stage.integers[2] = 41;
-        stage.integers[3] = 1;
-    } else if (stage.frame == 100)
-        effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
-    else if (stage.frame == 140) {
-        effectAt(EffectKind::Flash, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
-        const auto slot = allocate(BulletKind::HeavyOrb, 0, {{255, 255, 255}}, 0, 1);
-        if (slot != -1) {
-            auto& b = links[static_cast<std::uint32_t>(slot)];
-            b.position.x = fp::bits(192.0);
-            b.position.y = fp::bits(140.0);
-            b.behavior = ProjectileBehavior::LifeAndDeath;
-            b.clearProtected = 1;
-            b.angle = fp::bits(1.0);
-        }
-    } else if (stage.frame == 300)
-        effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(140.0));
-    if (signedFrame() < 200 || signedWord(stage.integers[2]) < 1) return;
-    --stage.integers[2];
-    if (stage.integers[2] == 40)
-        effectAt(EffectKind::Charge, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
-    else if (stage.integers[2] == 0) {
-        effectAt(EffectKind::Flash, {{0, 0, 0}}, fp::bits(192.0), fp::bits(140.0));
-        const auto slot = actions.spawnBoss(BossId::Kanpukugu);
-        auto& e = world.enemies.slot(slot);
-        e.behavior = EnemyBehavior::LifeAndDeath;
-        e.position.x = fp::bits(192.0);
-        e.position.y = fp::bits(140.0);
-        e.maxHp = 50;
-        e.hp = 50;
-        e.parameters.counters[0] = 38;
-        e.parameters.counters[1] = 0;
-        stage.integers[0] = slot;
-        world.boss.attack.kind = AttackKind::Spell;
-        world.boss.attack.enemyIndex = 0;
-    }
-}
-
 void Challenges::updateStarOpacity() {
     const auto distanceExtended = [&](std::uint64_t x, std::uint64_t y, Projectile& b) {
         const auto dx = arithmetic.store(arithmetic.sub(arithmetic.load(x), arithmetic.load(b.position.x))),

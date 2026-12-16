@@ -1,3 +1,4 @@
+#include "simulation/stages/omniverse/LifeAndDeath.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
 #include "simulation/Rules.hpp"
@@ -88,11 +89,11 @@ void BattleActions::dropEnemyItems(U index) {
              stage.phase<ExtraAttack>() == ExtraAttack::Split)) {
             x = fp::bits(192.0);
             y = fp::bits(100.0);
-        } else if (stage.index == 7 && stage.part == 7) {
+        } else if (stage.challenge(Challenge::Light)) {
             if (stage.loadout.character == 1) {
-                const auto& other = enemies.enemies[stage.integers[0]];
-                x = other.position.x;
-                y = other.position.y;
+                const auto& position = stages::omniverse::lifeAndDeath::dropPosition(world);
+                x = position.x;
+                y = position.y;
             } else {
                 x = fp::bits(192.0);
                 y = stage.loadout.character == 0 ? fp::bits(80.0) : fp::bits(224.0);

@@ -1,14 +1,10 @@
+#include "simulation/stages/omniverse/LifeAndDeath.hpp"
 #include "simulation/stages/stage6/MarineBenefit.hpp"
 #include "simulation/stages/extra/SpaceTime.hpp"
 #include "simulation/BattleActions.hpp"
 #include "simulation/BattleWorld.hpp"
-#include "simulation/Rules.hpp"
 #include "simulation/Color.hpp"
-#include "simulation/effects/EffectUpdate.hpp"
-#include "simulation/math/FloatBits.hpp"
 #include "simulation/math/Integer.hpp"
-#include "simulation/math/Trigonometry.hpp"
-#include "simulation/projectile/ProjectileEmitter.hpp"
 
 namespace kaikeidou {
 namespace {
@@ -17,71 +13,6 @@ void burst(BattleActions& actions, Position position, unsigned color) {
                                                   packedColor(0, 255, 0),   packedColor(0, 255, 255),
                                                   packedColor(255, 128, 0), packedColor(255, 0, 255)};
     if (color < colors.size()) actions.effect(EffectKind::EnemyBurst, colors[color], position.x, position.y);
-}
-
-void defeatLight(BattleActions& actions, Enemy& enemy) {
-    using namespace binary_float;
-    auto& stage = actions.world.stage;
-    auto& projectiles = actions.world.projectiles;
-    auto& random = actions.world.random;
-    constexpr auto precision = battlePrecision;
-    constexpr auto working = battleBits;
-
-    for (unsigned iteration = 0; iteration < 10; ++iteration) {
-        const auto angle = to_binary64(
-            multiply(random.real_number(fp::bits(6283.0), precision), binary64(fp::bits(0.001)), working));
-        Number radius;
-        if (!random.integer_bits(1, precision, true))
-            radius = add(multiply(random.real_number(fp::bits(300.0), precision), binary64(fp::bits(0.1)), working),
-                         integer(20), working);
-        else
-            radius = multiply(random.real_number(fp::bits(500.0), precision), binary64(fp::bits(0.1)), working);
-        const auto distance = binary64(to_binary64(radius));
-        const auto slot = allocate_projectile(
-            projectiles,
-            {iteration < 5 ? BulletKind::DarkPellet : BulletKind::DarkBead, 3, {{255, 255, 255}}, 0, 255, 0});
-        if (slot == -1) continue;
-        auto& bullet = projectiles.bullets[static_cast<std::size_t>(slot)];
-        bullet.position.x =
-            to_binary64(add(multiply(trig::cosine(angle), distance, working), binary64(enemy.position.x), working));
-        bullet.position.y =
-            to_binary64(add(multiply(trig::sine(angle), distance, working), binary64(enemy.position.y), working));
-        for (unsigned i = 0; i < 2; ++i)
-            bullet.values[i] = to_binary64(
-                multiply(random.real_number(fp::bits(6283.0), precision), binary64(fp::bits(0.001)), working));
-        bullet.values[2] = to_binary64(
-            add(multiply(random.real_number(fp::bits(100.0), precision), binary64(fp::bits(1e-05)), working),
-                binary64(fp::bits(0.009)), working));
-        bullet.values[3] = to_binary64(
-            multiply(random.real_number(fp::bits(6283.0), precision), binary64(fp::bits(0.001)), working));
-        bullet.values[4] =
-            to_binary64(add(multiply(integer(stage.integers[1]), integer(60), working), integer(30), working));
-        Number turn;
-        if (!random.integer_bits(1, precision, true)) {
-            auto amount =
-                multiply(random.real_number(fp::bits(200.0), precision), binary64(fp::bits(0.0001)), working);
-            amount.negative = !amount.negative;
-            turn = add(binary64(fp::bits(-0.01)), amount, working);
-        } else
-            turn =
-                add(multiply(random.real_number(fp::bits(200.0), precision), binary64(fp::bits(0.0001)), working),
-                    binary64(fp::bits(0.01)), working);
-        bullet.values[5] = to_binary64(turn);
-        bullet.values[6] = to_binary64(
-            multiply(random.real_number(fp::bits(6283.0), precision), binary64(fp::bits(0.001)), working));
-        bullet.values[7] = to_binary64(
-            add(multiply(random.real_number(fp::bits(300.0), precision), binary64(fp::bits(0.0001)), working),
-                binary64(fp::bits(0.01)), working));
-        bullet.values[8] = fp::bits(4.0);
-        bullet.counters[0] = 0xffffffffu;
-        bullet.behavior = ProjectileBehavior::DeathBurst;
-        bullet.clearProtected = 1;
-    }
-    ++stage.integers[1];
-    stage.integers[2] = 90;
-    set_effect_screen_shake(actions.world.shake, 10, 8);
-    actions.effect(EffectKind::BossBurst, packedColor(0, 0, 0), enemy.position.x, enemy.position.y);
-    enemy.active = 0;
 }
 
 }
@@ -123,8 +54,8 @@ void BattleActions::defeatEnemy(U index) {
     if (stage.index == 6 && stage.section() == StagePart::Boss &&
         stage.phase<ExtraAttack>() == ExtraAttack::SpaceTime)
         stages::extra::spaceTime::defeat(*this, enemy);
-    else if (stage.index == 7 && stage.part == 7 && stage.loadout.character == 1)
-        defeatLight(*this, enemy);
+    else if (stage.challenge(Challenge::Light) && stage.loadout.character == 1)
+        stages::omniverse::lifeAndDeath::defeat(*this, enemy);
     else if (world.boss.attack.active() && enemy.maxHp)
         endAttack(AttackEnd::Defeated);
 }

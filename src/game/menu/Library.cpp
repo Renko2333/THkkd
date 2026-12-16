@@ -1,3 +1,4 @@
+#include "storage/ReplayStore.hpp"
 #include "game/session/GameHost.hpp"
 #include "game/menu/Menu.hpp"
 #include "game/training/Training.hpp"
@@ -21,7 +22,7 @@ void MenuController::scan() {
     local.assign(13,{});
     imported.clear();
     for (const auto& path : thkkd::UserData(root).replays()) {
-        auto info = describe_replay(from_root(path));
+        auto info = replay::describe(from_root(path));
         if (path.size()==18 && path.find("replay/thkkd")==0 && path[12]>='0' && path[12]<='1' &&
             path[13]>='0' && path[13]<='9') {
             const int id=(path[12]-'0')*10+path[13]-'0';
@@ -91,7 +92,7 @@ void MenuController::finish_job(std::string message) {
         set_page(dest.page,dest.cursor);
     } else home(replay_index);
     scan();
-    if (page==Page::Details) selected.info=describe_replay(from_root(selected.path));
+    if (page==Page::Details) selected.info=replay::describe(from_root(selected.path));
     status=std::move(message);
     reset_input();
 }

@@ -1,3 +1,4 @@
+#include "storage/ReplayStore.hpp"
 #include "game/session/Session.hpp"
 #include "game/replay/Checkpoint.hpp"
 
@@ -102,7 +103,7 @@ bool GameSession::record(const RunSpec& run) {
 bool GameSession::play(const std::string& path, unsigned index) {
     leave();
     error_.clear();
-    if (!load_replay(path, tape_, int(index))) return fail("录像格式或校验无效");
+    if (!replay::load(path, tape_, int(index))) return fail("录像格式或校验无效");
     world_.replay.source = InputSource::Replay;
     selected_ = index;
     if (tape_.format == ReplayFormat::Structured) return restore_start(false);
@@ -225,7 +226,7 @@ std::string GameSession::write(const std::string& path, const std::array<char, 8
     tape_.count = unsigned(tape_.inputs.size());
     tape_.checkpoints.resize(captured_);
     tape_.name = name;
-    auto result = save_replay(path, tape_);
+    auto result = replay::save(path, tape_);
     if (result.empty()) host_.saved(path);
     return result;
 }

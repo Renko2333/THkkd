@@ -1,17 +1,24 @@
+#include "game/replay/Codec.hpp"
 #include "game/replay/PlayerName.hpp"
 #include "game/replay/Checkpoint.hpp"
 #include "game/training/Training.hpp"
 #include "storage/Binary.hpp"
+#include "miniz.h"
 #include <algorithm>
 #include <cstring>
-#include "miniz.h"
-#include <cerrno>
-#include <filesystem>
-#include <fstream>
+#include <istream>
 
 namespace kaikeidou {
+std::string player_name(const ReplayInfo& info) {
+    const auto end = std::find(info.name.begin(), info.name.end(), 0);
+    if (end == info.name.begin()) return "--------";
+    const std::string_view text(info.name.data(), std::size_t(end - info.name.begin()));
+    if (info.format == ReplayFormat::EightWay) return replay_names::decode(text);
+    return std::string(text);
+}
+
+namespace replay {
 namespace {
-namespace fs = std::filesystem;
 using Bytes = std::vector<std::uint8_t>;
 using Word = std::uint32_t;
 constexpr char signature[] = "THKKDREP";
@@ -85,8 +92,8 @@ ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
     info.lastStage = read_u32(tail + 12);
     info.count = read_u32(tail + 20);
     s.loadout.character = read_u32(tail + 24);
-    if (!info.count || info.count > maxReplaySteps || info.count + 62 != len || s.difficulty > 5 || mode > 2 ||
-        !s.loadout.valid() || info.lastStage > 7 ||
+    if (!info.count || info.count > maxReplaySteps || info.count + tailSize != len || s.difficulty > 5 ||
+        mode > 2 || !s.loadout.valid() || info.lastStage > 7 ||
         replay_checksum(read_u32(tail + 54), read_u32(tail + 28), read_u32(tail + 32)) != read_u32(tail + 58))
         return info;
     s.mode = info.lastStage == 7   ? GameMode::Omniverse
@@ -103,11 +110,22 @@ ReplayInfo eight_way(const std::uint8_t* tail, Word len) {
     info.format = ReplayFormat::EightWay;
     return info;
 }
+}
+
+ReplayInfo inspect(std::istream& file, Word len) {
+    std::uint8_t buf[headerSize]{};
+    file.seekg(0);
+    if (len >= headerSize && file.read(reinterpret_cast<char*>(buf), headerSize) && current(buf))
+        return header(buf, Word(len));
+    file.seekg(-std::streamoff(tailSize), std::ios::end);
+    if (!file.read(reinterpret_cast<char*>(buf), tailSize)) return {};
+    return eight_way(buf, Word(len));
+}
 
 bool decode(const Bytes& bytes, ReplayData& data, int requested) {
     const auto* p = bytes.data();
     if (!current(p)) {
-        static_cast<ReplayInfo&>(data) = eight_way(p + bytes.size() - 62, Word(bytes.size()));
+        static_cast<ReplayInfo&>(data) = eight_way(p + bytes.size() - tailSize, Word(bytes.size()));
         if (data.format != ReplayFormat::EightWay ||
             (requested >= 0 && unsigned(requested) > data.lastStage - data.run.stage))
             return false;
@@ -163,10 +181,6 @@ bool decode(const Bytes& bytes, ReplayData& data, int requested) {
     return p == end;
 }
 
-const char* write_error(int code) {
-    return code == ENOSPC ? "存储空间不足，无法写入录像" : "无法写入录像，请检查文件占用和目录权限";
-}
-
 bool encode(const ReplayData& data, Bytes& out) {
     const auto& s = data.run;
     out.insert(out.end(), signature, signature + 8);
@@ -199,92 +213,5 @@ bool encode(const ReplayData& data, Bytes& out) {
     append_u32(out, Word(mz_crc32(0, out.data(), out.size())));
     return out.size() <= maxReplayBytes;
 }
-}
-
-std::string player_name(const ReplayInfo& info) {
-    const auto end = std::find(info.name.begin(), info.name.end(), 0);
-    if (end == info.name.begin()) return "--------";
-    const std::string_view text(info.name.data(), std::size_t(end - info.name.begin()));
-    if (info.format == ReplayFormat::EightWay) return replay_names::decode(text);
-    return std::string(text);
-}
-
-ReplayInfo describe_replay(const std::string& path) {
-    std::ifstream file(fs::u8path(path), std::ios::binary | std::ios::ate);
-    const auto len = file.tellg();
-    if (len < 63 || len > maxReplayBytes) return {};
-    std::uint8_t buf[headerSize]{};
-    file.seekg(0);
-    if (len >= headerSize && file.read(reinterpret_cast<char*>(buf), headerSize) && current(buf))
-        return header(buf, Word(len));
-    file.seekg(-62, std::ios::end);
-    if (!file.read(reinterpret_cast<char*>(buf), 62)) return {};
-    return eight_way(buf, Word(len));
-}
-
-bool load_replay(const std::string& path, ReplayData& data, int requested) {
-    data = {};
-    std::ifstream file(fs::u8path(path), std::ios::binary | std::ios::ate);
-    const auto len = file.tellg();
-    if (len < 63 || len > maxReplayBytes) return false;
-    Bytes bytes(static_cast<std::size_t>(len));
-    file.seekg(0);
-    return file.read(reinterpret_cast<char*>(bytes.data()), bytes.size()) && decode(bytes, data, requested);
-}
-
-bool same_recording(const std::string& path, const ReplayInfo& info, const ReplayData& incoming) {
-    if (info.format != incoming.format) return false;
-    const auto& a = info.run;
-    const auto& b = incoming.run;
-    if (info.count != incoming.count || info.name != incoming.name || a.mode != b.mode ||
-        a.difficulty != b.difficulty || a.loadout != b.loadout || a.stage != b.stage ||
-        (a.stage == 7 && a.challenge != b.challenge) || a.matchless != b.matchless || a.section != b.section ||
-        a.attack != b.attack)
-        return false;
-    ReplayData existing;
-    if (!load_replay(path, existing) || existing.inputs != incoming.inputs ||
-        existing.motion.size() != incoming.motion.size())
-        return false;
-    if (existing.format == ReplayFormat::EightWay) return true;
-    if (existing.checkpoints.size() != incoming.checkpoints.size()) return false;
-    for (std::size_t i = 0; i < existing.checkpoints.size(); ++i) {
-        const auto& left = existing.checkpoints[i];
-        const auto& right = incoming.checkpoints[i];
-        if (left.cursor != right.cursor || left.state != right.state) return false;
-    }
-    return std::equal(
-        existing.motion.begin(), existing.motion.end(), incoming.motion.begin(),
-        [](const auto& l, const auto& r) { return l.cursor == r.cursor && l.x == r.x && l.y == r.y; });
-}
-
-std::string save_replay(const std::string& path, const ReplayData& data) {
-    Bytes bytes;
-    if (!encode(data, bytes)) return "录像数据超出限制";
-    const auto dest = fs::u8path(path);
-    auto temp = dest;
-    temp += ".writing";
-    std::error_code ec;
-    fs::create_directories(dest.parent_path(), ec);
-    if (ec) return "无法创建录像目录";
-    errno = 0;
-    std::ofstream file(temp, std::ios::binary | std::ios::trunc);
-    if (!file) return write_error(errno);
-    file.write(reinterpret_cast<const char*>(bytes.data()), bytes.size());
-    const int writeError = file ? 0 : errno;
-    file.close();
-    if (!file) {
-        const auto message = write_error(writeError ? writeError : errno);
-        fs::remove(temp, ec);
-        return message;
-    }
-    ReplayData checked;
-    if (!load_replay(temp.u8string(), checked)) {
-        fs::remove(temp, ec);
-        return "新录像校验失败，未替换原文件";
-    }
-    fs::rename(temp, dest, ec);
-    if (!ec) return {};
-    fs::remove(temp, ec);
-    return "无法替换录像文件";
 }
 }

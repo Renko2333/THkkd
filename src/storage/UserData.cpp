@@ -1,6 +1,7 @@
 #include "storage/UserData.hpp"
 #include "storage/ProgressStore.hpp"
-#include "game/replay/Replay.hpp"
+#include "storage/ReplayStore.hpp"
+#include <cstring>
 #include "miniz.h"
 #include <algorithm>
 #include <array>
@@ -15,23 +16,38 @@ constexpr unsigned max_entries = 4096;
 constexpr std::uint64_t max_archive = 512u << 20;
 std::string lower(std::string_view text) {
     std::string s(text);
-    for (auto& c : s) if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
+    for (auto& c : s)
+        if (c >= 'A' && c <= 'Z') c += 'a' - 'A';
     return s;
 }
 
 bool safe_name(std::string_view name) {
     if (name.empty() || name.size() > 240 || name.front() == '.' || name.back() == ' ' ||
-        name.find_first_of("\\/:*?\"<>|") != std::string_view::npos) return false;
+        name.find_first_of("\\/:*?\"<>|") != std::string_view::npos)
+        return false;
     return std::none_of(name.begin(), name.end(), [](unsigned char c) { return c < 32; });
+}
+
+bool sameReplay(const fs::path& path, const std::vector<std::uint8_t>& bytes) {
+    std::error_code ec;
+    if (fs::file_size(path, ec) != bytes.size() || ec) return false;
+    std::ifstream file(path, std::ios::binary);
+    std::array<char, 4096> block;
+    for (std::size_t offset = 0; offset < bytes.size(); offset += block.size()) {
+        const auto count = std::min(block.size(), bytes.size() - offset);
+        if (!file.read(block.data(), count) || std::memcmp(block.data(), bytes.data() + offset, count))
+            return false;
+    }
+    return true;
 }
 
 bool valid_data(std::string_view name, const fs::path& path) {
     if (UserData::is_replay(name)) {
         kaikeidou::ReplayData data;
-        return kaikeidou::load_replay(path.u8string(), data);
+        return kaikeidou::replay::load(path.u8string(), data);
     }
     kaikeidou::Progress progress;
-    return name==progressName && kaikeidou::readProgress(path,progress);
+    return name == progressName && kaikeidou::readProgress(path, progress);
 }
 
 struct ZipReader {
@@ -50,7 +66,7 @@ class Import {
             if (bytes > kaikeidou::maxReplayBytes) return false;
         } else {
             name = lower(name);
-            if(name!=progressName || bytes>65536)return false;
+            if (name != progressName || bytes > 65536) return false;
         }
         if (bytes > max_archive - total_ || !seen_.insert(lower(name)).second) return false;
         total_ += bytes;
@@ -83,7 +99,8 @@ public:
             if (count == 1 && name == std::string("全开档/") + progressName) name = progressName;
             fs::path out;
             if (!prepare(name, st.m_uncomp_size, out) ||
-                !mz_zip_reader_extract_to_file(zip, i, out.u8string().c_str(), 0)) return false;
+                !mz_zip_reader_extract_to_file(zip, i, out.u8string().c_str(), 0))
+                return false;
         }
         return true;
     }
@@ -163,14 +180,16 @@ std::string UserData::export_zip(const std::string& output, unsigned& skipped) c
         if (!valid_data(name, root_ / fs::u8path(name))) return "文件格式或校验无效：" + name;
     }
     for (auto& name : replays()) {
-        if (valid_data(name, root_ / fs::u8path(name))) names.push_back(std::move(name));
-        else ++skipped;
+        if (valid_data(name, root_ / fs::u8path(name)))
+            names.push_back(std::move(name));
+        else
+            ++skipped;
     }
     if (names.empty()) return "还没有可导出的有效存档或录像";
     if (names.size() > max_entries) return "存档与录像数量超过 ZIP 导入上限";
     std::uint64_t remaining = max_archive;
     for (const auto& name : names) {
-        const auto size = fs::file_size(root_ / fs::u8path(name),ec);
+        const auto size = fs::file_size(root_ / fs::u8path(name), ec);
         if (ec || size > remaining) return "存档与录像超过 ZIP 导入容量";
         remaining -= size;
     }
@@ -196,7 +215,8 @@ std::string UserData::import_saves(const std::vector<std::string>& files) const 
     for (const auto& source : files) {
         if (files.size() == 1 && lower(fs::u8path(source).extension().u8string()) == ".zip") {
             if (!transaction.extract(source)) return std::string("请选择本游戏导出的存档 ZIP 或 ") + progressName;
-        } else if (!transaction.stage(source)) return std::string("请选择 ") + progressName;
+        } else if (!transaction.stage(source))
+            return std::string("请选择 ") + progressName;
     }
     return transaction.commit();
 }
@@ -204,38 +224,41 @@ std::string UserData::import_saves(const std::vector<std::string>& files) const 
 std::string UserData::import_replay(const std::string& source, std::string& relative) const {
     const auto path = fs::u8path(source);
     const auto filename = path.filename().u8string();
-    kaikeidou::ReplayData incoming;
     if (!is_replay("replay/import/" + filename)) return "录像文件名无效";
-    if (!kaikeidou::load_replay(source,incoming)) {
-        return "录像格式或校验无效";
-    }
+    const auto incoming = kaikeidou::replay::readValidated(source);
+    if (incoming.empty()) return "录像格式或校验无效";
     const auto dir = root_ / "replay" / "import";
     std::error_code ec;
     fs::create_directories(dir, ec);
     if (ec) return "无法创建录像目录";
     std::set<std::string> used;
     for (const auto& name : replays()) {
-        const auto entry = (root_ / fs::u8path(name)).u8string();
-        const auto info = kaikeidou::describe_replay(entry);
-        if (kaikeidou::same_recording(entry, info, incoming)) {
+        if (sameReplay(root_ / fs::u8path(name), incoming)) {
             relative = name;
             return {};
         }
         used.insert(lower(name));
     }
     relative = "replay/import/" + filename;
-    for (int i=1; used.count(lower(relative)); ++i) {
+    for (int i = 1; used.count(lower(relative)); ++i) {
         relative = "replay/import/" + path.stem().u8string() + " (" + std::to_string(i) + ").rpy";
         if (!is_replay(relative)) return "录像文件名过长";
     }
     const auto dest = root_ / fs::u8path(relative);
     const auto temp = dir / ".incoming";
-    if (!fs::copy_file(path,temp,fs::copy_options::overwrite_existing,ec))
+    std::ofstream file(temp, std::ios::binary | std::ios::trunc);
+    file.write(reinterpret_cast<const char*>(incoming.data()), incoming.size());
+    file.close();
+    if (!file) {
+        fs::remove(temp, ec);
         return "无法保存录像，请检查可用空间";
-    if (!fs::exists(dest,ec) && !ec) fs::rename(temp,dest,ec);
-    else ec = std::make_error_code(std::errc::file_exists);
+    }
+    if (!fs::exists(dest, ec) && !ec)
+        fs::rename(temp, dest, ec);
+    else
+        ec = std::make_error_code(std::errc::file_exists);
     if (!ec) return {};
-    fs::remove(temp,ec);
+    fs::remove(temp, ec);
     return "无法保存录像";
 }
 }

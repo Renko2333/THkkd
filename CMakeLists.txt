@@ -95,7 +95,13 @@ add_library(thkkd_resources STATIC
     third_party/single_headers/miniz.c
 )
 target_include_directories(thkkd_resources PUBLIC src PRIVATE third_party/single_headers)
-add_library(thkkd_storage OBJECT src/storage/ProgressStore.cpp src/storage/UserData.cpp src/game/replay/Replay.cpp src/game/replay/Checkpoint.cpp)
+add_library(thkkd_storage OBJECT
+    src/storage/ProgressStore.cpp
+    src/storage/ReplayStore.cpp
+    src/storage/UserData.cpp
+    src/game/replay/Replay.cpp
+    src/game/replay/Checkpoint.cpp
+)
 target_include_directories(thkkd_storage PUBLIC src PRIVATE third_party/single_headers)
 target_link_libraries(thkkd_storage PUBLIC thkkd_resources)
 target_link_libraries(thkkd_core PUBLIC thkkd_simulation thkkd_storage)

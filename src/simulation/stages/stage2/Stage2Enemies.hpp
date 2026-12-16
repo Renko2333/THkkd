@@ -417,9 +417,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                 enemy.parameters.counters[0] = 1;
                 enemy.age = 0;
                 stage.reals[0] = 0;
-                enemy.animation = 3;
-                enemy.animationTicks = 0;
-                enemy.animationFrame = 0;
+                enemy.startPose(BossPose::Cast);
             }
             return;
         }
@@ -476,7 +474,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                     stage.reals[3] = to_binary64(add(binary64(stage.reals[3]), c(0.04), bits));
                 }
             }
-            if (enemy.age == threshold) enemy.animation = 0;
+            if (enemy.age == threshold) enemy.pose = BossPose::Idle;
         }
         if (enemy.age == (d == 0 ? 160u : d == 1 ? 100u : 110u)) {
             reset = true;
@@ -549,9 +547,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
             else if (enemy.age == 59) {
                 enemy.parameters.counters[0] = 1;
                 enemy.age = 0xffffffffu;
-                enemy.animation = 3;
-                enemy.animationTicks = 0;
-                enemy.animationFrame = 0;
+                enemy.startPose(BossPose::Cast);
             }
             return;
         }
@@ -602,7 +598,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
             if (enemy.age == (easy ? 31u : 41u)) {
                 enemy.parameters.counters[0] = 2;
                 enemy.age = 0xffffffffu;
-                enemy.animation = 0;
+                enemy.pose = BossPose::Idle;
             }
             return;
         }
@@ -628,11 +624,9 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
                 effect(255, 128, 0);
             else if (signedWord(age) >= 60 && signedWord(age) <= 174) {
                 if (age == 60) {
-                    enemy.animation = 3;
-                    enemy.animationTicks = 0;
-                    enemy.animationFrame = 0;
+                    enemy.startPose(BossPose::Cast);
                 } else if (age == 174)
-                    enemy.animation = 0;
+                    enemy.pose = BossPose::Idle;
                 if (signedRemainder(age, 6) == 0)
                     for (std::uint32_t i = 0; i <= 4; ++i)
                         for (unsigned side = 0; side < 2; ++side) {
@@ -728,9 +722,7 @@ inline void boss(BattleWorld& world, Enemy& enemy, std::uint32_t index) {
             emit({BulletKind::Round, 0, {{0, 255, 255}}, 0, 255, 1}, enemy.position.x, enemy.position.y,
                  easy ? 6 : 8, fp::bits(easy ? 1.0471975511966 : angle::quarterPi), fp::bits(1.5), angle, 1,
                  LaunchPattern::BubbleOrbit);
-            enemy.animation = 3;
-            enemy.animationTicks = 0;
-            enemy.animationFrame = 0;
+            enemy.startPose(BossPose::Cast);
         }
         if (signedWord(stage.difficulty) >= 2 && signedWord(enemy.age) >= 680) {
             if (enemy.age == 680) effect(255, 0, 0);

@@ -539,9 +539,7 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
     const auto c = [](double a) { return binary64(fp::bits(a)); };
     const auto q = [&](std::uint64_t o) { return binary64(o); };
     const auto pose = [&]() {
-        enemy.animation = 3;
-        enemy.animationTicks = 0;
-        enemy.animationFrame = 0;
+        enemy.startPose(BossPose::Cast);
     };
     const auto move = [&]() {
         enemy.position.x = to_binary64(add(q(enemy.position.x), q(enemy.parameters.values[0]), bits));
@@ -787,16 +785,12 @@ inline void finalBoss(BattleWorld& world, Enemy& enemy) {
         trails(ProjectileBehavior::LongTrail, false);
     else if (stage.integers[0] == 1 && age() >= 30 && age() <= 49 && age() % 2 == 0) {
         if (enemy.age == 30) {
-            enemy.animation = 3;
-            enemy.animationTicks = 0;
-            enemy.animationFrame = 0;
+            enemy.startPose(BossPose::Cast);
         }
         trails(ProjectileBehavior::ShortTrail, true);
     } else if (stage.difficulty == 3 && stage.integers[0] == 1 && age() >= 70 && age() <= 89 && age() % 2 == 0) {
         if (enemy.age == 70) {
-            enemy.animation = 3;
-            enemy.animationTicks = 0;
-            enemy.animationFrame = 0;
+            enemy.startPose(BossPose::Cast);
         }
         trails(ProjectileBehavior::LongTrail, true);
     }

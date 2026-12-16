@@ -166,9 +166,7 @@ void midboss(BattleActions& actions) {
             const auto color = packedColor(255, 255, 255);
             allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::BossCharge, color, x, y});
             world.boss.actor.opacity = 255;
-            enemy().animation = 3;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Cast);
         } else if (stage.frame == 81) {
             actions.beginAttack(30, stage.bossHpMultiplier * 12000u);
             enemy().parameters.counters[0] = 1;

@@ -152,9 +152,7 @@ struct Waves final : StageScript {
             const auto color = packedColor(0, 255, 0);
             allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, color, fp::bits(192.0), y});
             auto& enemy = enemyAt(boss);
-            enemy.animation = 3;
-            enemy.animationTicks = 0;
-            enemy.animationFrame = 0;
+            enemy.startPose(BossPose::Cast);
         };
         const auto origin = [&]() {
             stage.reals[0] = fp::bits(192.0);
@@ -194,7 +192,7 @@ struct Waves final : StageScript {
                     divide(integer(360), add(integer(stage.integers[4]), integer(1), battleBits), battleBits));
                 stage.reals[3] = speed();
             } else if (stage.frame == 40)
-                enemyAt(boss).animation = 0;
+                enemyAt(boss).pose = BossPose::Idle;
             break;
         case Stage1Midboss::GambleOrNonspell:
             if (signedWord(stage.difficulty) <= 1) {
@@ -211,7 +209,7 @@ struct Waves final : StageScript {
                     stage.integers[0] = pick({{4, 6, 8, 8, 0, 0}});
                     origin();
                     stage.reals[3] = speed();
-                    enemy.animation = 0;
+                    enemy.pose = BossPose::Idle;
                 }
             } else if (signedWord(stage.frame) <= 32) {
                 if (stage.frame == 1) {
@@ -227,7 +225,7 @@ struct Waves final : StageScript {
                 } else if (stage.frame == 20)
                     transitionEffect(fp::bits(70.0));
             } else {
-                if (stage.frame == 60) enemyAt(boss).animation = 0;
+                if (stage.frame == 60) enemyAt(boss).pose = BossPose::Idle;
                 const auto remainder = signedWord(stage.frame) % 180;
                 if (remainder >= 60 && remainder <= 86) {
                     if (remainder == 86) {

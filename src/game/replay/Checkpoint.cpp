@@ -68,7 +68,7 @@ bool valid(const GameCheckpoint& point, const RunSpec& spec) {
         if (e.active != 1) continue;
         if (!e.isBoss()) {
             if (e.color() >= w.assets.enemies.size() || e.sprite >= 4) return false;
-        } else if (e.bossId() >= BossId::Count || (e.animationFrame > 3 && e.animationFrame != UINT32_MAX))
+        } else if (e.bossId() >= BossId::Count || (e.poseFrame > 3 && e.poseFrame != blinkFrame))
             return false;
     }
     return true;

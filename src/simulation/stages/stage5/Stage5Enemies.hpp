@@ -262,9 +262,7 @@ inline void midboss(BattleWorld& world, Enemy& enemy) {
         const auto y = player.position.y, x = player.position.x;
         const auto color = packedColor(255, 255, 255);
         allocate_effect(effects, projectiles.sounds, {EffectKind::PlayerCharge, color, x, y});
-        enemy.animation = 3;
-        enemy.animationTicks = 0;
-        enemy.animationFrame = 0;
+        enemy.startPose(BossPose::Cast);
         return;
     }
     if (enemy.age == 80) {

@@ -161,9 +161,7 @@ void danceBubble(Bubble& bubble, BattleWorld& world) {
             approach(bubble.targetRadius, 20.0);
             if (fp::real(bubble.radius) > 47.) {
                 bubble.phase = BubblePhase::Active;
-                enemies.slot(phase.enemyIndex).animation = 3;
-                enemies.slot(phase.enemyIndex).animationTicks = 0;
-                enemies.slot(phase.enemyIndex).animationFrame = 0;
+                enemies.slot(phase.enemyIndex).startPose(BossPose::Cast);
             }
         } else if (bubble.phase == BubblePhase::Active) {
             bubble.radius = math.store(math.mul(math.load(bubble.radius), math.constant(0.91)));

@@ -50,7 +50,7 @@ template <bool Training, class IO, class State> void objects(IO& io, State& w) {
     io(w.enemies.next_id);
     for (auto& e : w.enemies.enemies)
         io(e.active, e.kind, e.behavior, e.age, e.facing, e.hp, e.maxHp, e.drops, e.sprite, e.id, e.contactDisabled,
-           e.animation, e.animationTicks, e.animationFrame, e.position, e.velocity, e.bossPreviousX, e.previousX,
+           e.pose, e.poseTicks, e.poseFrame, e.position, e.velocity, e.bossPreviousX, e.previousX,
            e.parameters.counters, e.parameters.values);
     io(w.projectiles.cursors);
     for (auto& b : w.projectiles.bubbles)

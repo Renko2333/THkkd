@@ -47,9 +47,7 @@ std::uint32_t BattleActions::spawnBoss(BossId id) {
     actor.id = id;
     enemy.id = 1000;
     enemy.contactDisabled = 1;
-    enemy.animation = 0;
-    enemy.animationTicks = 0;
-    enemy.animationFrame = 0;
+    enemy.startPose(BossPose::Idle);
     phase.remainingSpells = spellCount(world.stage);
     return index;
 }
@@ -142,7 +140,7 @@ void BattleActions::endAttack(AttackEnd reason) {
     auto& boss = pool[phase.enemyIndex];
     boss.behavior = EnemyBehavior::Idle;
     boss.contactDisabled = 1;
-    boss.animation = 0;
+    boss.pose = BossPose::Idle;
     const bool timeout = reason == AttackEnd::Timeout;
     if (phase.casting()) {
         --phase.remainingSpells;

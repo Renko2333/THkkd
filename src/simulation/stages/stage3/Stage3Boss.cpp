@@ -102,9 +102,7 @@ struct Boss final : BossScript {
             effectAt(EffectKind::Charge, fp::bits(-16.0), fp::bits(150.0), 128, 128, 128);
         } else if (stage.frame == 20) {
             effectAt(EffectKind::Charge, fp::bits(400.0), fp::bits(150.0), 128, 128, 128);
-            enemy().animation = 3;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Cast);
         }
     }
 
@@ -122,9 +120,7 @@ struct Boss final : BossScript {
                 effectAt(EffectKind::Charge, i >= 2 ? fp::bits(448.0) : 0, i % 2 ? fp::bits(448.0) : 0, color[0],
                          color[1], color[2]);
             }
-            enemy().animation = 3;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Cast);
         } else if (stage.frame == 51) {
             const auto hp = pick({{23000, 23000, 17000, 17000, 0, 0}}) * stage.bossHpMultiplier;
             actions.beginAttack(50, hp, spells::Storm(stage.difficulty));
@@ -290,9 +286,7 @@ struct Boss final : BossScript {
                      255, 255, 255);
             effectAt(EffectKind::Charge, math.store(math.add(math.constant(192.0), math.load(stage.reals[1]))), 0,
                      255, 255, 255);
-            enemy().animation = 3;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Cast);
         } else if (stage.frame == 101) {
             actions.beginAttack(50, 26000, spells::Biwa(stage.difficulty));
             enemy().behavior = EnemyBehavior::Idle;

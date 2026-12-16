@@ -149,11 +149,6 @@ struct Waves final : StageScript {
         auto boss = world.boss.attack.enemyIndex;
         const auto enemy = [&]() -> Enemy& { return world.enemies.slot(boss); };
 
-        const auto costume = [&](std::uint32_t value) {
-            enemy().animation = value;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
-        };
         const auto target = [&](double y) {
             enemy().approach({fp::bits(192.0), fp::bits(y)}, {fp::bits(40.0), fp::bits(40.0)});
         };
@@ -191,7 +186,7 @@ struct Waves final : StageScript {
                 const auto color = packedColor(0, 0, 255);
                 allocate_effect(world.effects, projectiles.sounds,
                                 {EffectKind::Charge, color, fp::bits(192.0), fp::bits(90.0)});
-                costume(3);
+                enemy().startPose(BossPose::Cast);
             } else if (stage.frame == 200) {
                 enemy().position.y = fp::bits(90.0);
                 stage.reals[0] = fp::bits(328.0);
@@ -209,7 +204,7 @@ struct Waves final : StageScript {
                     b.values[0] = b.counters[0] ? fp::bits(angle::pi) : 0;
                     b.values[1] = fp::bits(0.1);
                 }
-                enemy().animation = 0;
+                enemy().pose = BossPose::Idle;
             }
             if (signedWord(stage.frame) >= 200) {
                 stage.reals[0] = math.store(math.sub(math.load(stage.reals[0]), math.constant(0.06)));
@@ -224,7 +219,7 @@ struct Waves final : StageScript {
                 const auto y = enemy().position.y, x = enemy().position.x;
                 const auto color = packedColor(255, 0, 0);
                 allocate_effect(world.effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
-                costume(3);
+                enemy().startPose(BossPose::Cast);
             } else if (stage.frame == 300) {
                 for (auto& b : projectiles.bullets)
                     if (b.kind == BulletKind::LargeOrb && b.behavior == ProjectileBehavior::Stationary) {
@@ -243,7 +238,7 @@ struct Waves final : StageScript {
                     b.clearProtected = 1;
                     b.values[0] = 0;
                 }
-                enemy().animation = 0;
+                enemy().pose = BossPose::Idle;
             }
             if (signedWord(stage.frame) >= 300 && signedRemainder(stage.frame, 300) == 299) moveTarget();
             break;
@@ -251,7 +246,7 @@ struct Waves final : StageScript {
             if (stage.frame == 200) {
                 target(120.0);
                 actions.beginAttack(60, 21000, spells::SaltMill);
-                costume(3);
+                enemy().startPose(BossPose::Cast);
             } else if (stage.frame == 260) {
                 stage.reals[0] = fp::bits(angle::halfPi);
                 stage.reals[1] = 0;
@@ -259,7 +254,7 @@ struct Waves final : StageScript {
                 stage.integers[1] = 255;
                 stage.integers[2] = 0;
                 stage.integers[3] = 5;
-                enemy().animation = 0;
+                enemy().pose = BossPose::Idle;
             }
             if (signedWord(stage.frame) >= 260) {
                 switch (stage.integers[0]) {

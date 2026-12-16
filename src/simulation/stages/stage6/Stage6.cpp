@@ -101,11 +101,6 @@ struct Waves final : StageScript {
     void midboss() {
         auto boss = world.boss.attack.enemyIndex;
         const auto enemy = [&]() -> Enemy& { return world.enemies.slot(boss); };
-        const auto costume = [&](std::uint32_t v) {
-            enemy().animation = v;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
-        };
         const auto effect = [&](std::array<std::uint32_t, 3> color) {
             const auto y = enemy().position.y, x = enemy().position.x;
             const auto packed = packedColor(color[0], color[1], color[2]);
@@ -136,7 +131,7 @@ struct Waves final : StageScript {
                     actions.beginAttack(60, 4000, spells::RedAndPurple);
                 } else if (stage.frame == 100) {
                     effect({{255, 0, 128}});
-                    costume(3);
+                    enemy().startPose(BossPose::Cast);
                 } else if (stage.frame == 140) {
                     enemy().behavior = EnemyBehavior::RedAndPurple;
                     std::fill_n(enemy().parameters.values.begin(), 4, 0);
@@ -152,7 +147,7 @@ struct Waves final : StageScript {
                     effect({{255, 0, 0}});
                 else if (stage.frame == 120) {
                     effect({{0, 0, 255}});
-                    costume(3);
+                    enemy().startPose(BossPose::Cast);
                 } else if (stage.frame == 140) {
                     enemy().age = 0;
                     enemy().behavior = EnemyBehavior::BlueAndRed;
@@ -173,7 +168,7 @@ struct Waves final : StageScript {
                     actions.beginAttack(60, 5700, spells::GreenAndPurple);
                 } else if (stage.frame == 100) {
                     effect({{255, 0, 255}});
-                    costume(3);
+                    enemy().startPose(BossPose::Cast);
                 } else if (stage.frame == 140) {
                     const auto slot =
                         allocate_projectile(projectiles, {BulletKind::LargeOrb, 2, {{255, 255, 255}}, 0, 255, 1});
@@ -239,7 +234,7 @@ struct Waves final : StageScript {
                 s.touching = 0;
                 s.phase = BubblePhase::Forming;
                 s.values[0] = fp::bits(30.0);
-                costume(3);
+                enemy().startPose(BossPose::Cast);
                 world.boss.clock.guard = BossGuard::IgnoreHits;
             }
             if (binary_float::compare(math.add(math.load(s.targetRadius), math.constant(1.0)),
@@ -271,7 +266,7 @@ struct Waves final : StageScript {
                                                             {{fp::bits(0.5), fp::bits(0.5), fp::bits(1.0)}});
                 stage.reals[2] = selectPilot<std::uint64_t>(stage.loadout.character,
                                                             {{fp::bits(0.5), fp::bits(1.0), fp::bits(0.5)}});
-                costume(4);
+                enemy().startPose(BossPose::Loop);
             }
             enemy().parameters.values[0] = math.store(
                 math.add(math.load(enemy().parameters.values[0]), math.load(enemy().parameters.values[2])));

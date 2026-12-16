@@ -11,12 +11,7 @@ protected:
     std::uint32_t boss = world.boss.attack.enemyIndex;
 
     Enemy& enemy() { return world.enemies.slot(boss); }
-    void castPose() {
-        auto& actor = enemy();
-        actor.animation = 3;
-        actor.animationTicks = 0;
-        actor.animationFrame = 0;
-    }
+    void castPose() { enemy().startPose(BossPose::Cast); }
     auto effectAt(EffectKind kind, Color color, std::uint64_t x, std::uint64_t y) {
         return allocate_effect(world.effects, projectiles.sounds,
                                {kind, packedColor(color[0], color[1], color[2]), x, y});

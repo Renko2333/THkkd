@@ -158,7 +158,7 @@ void defeat(BattleActions& actions, Enemy& enemy) {
         for (auto slot : actors)
             world.enemies.slot(slot).contactDisabled = 1;
         for (auto slot : actors)
-            world.enemies.slot(slot).animation = 0;
+            world.enemies.slot(slot).pose = BossPose::Idle;
         actions.endAttack(AttackEnd::Defeated);
     } else {
         const auto slot = allocate_projectile(projectiles, {BulletKind::LargeOrb, 1, {{0, 0, 0}}, 0, 255, 0});

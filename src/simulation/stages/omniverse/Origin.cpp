@@ -26,9 +26,7 @@ void Challenges::origin() {
             b.behavior = marisa ? BubbleBehavior::Tree : BubbleBehavior::Fixed;
             b.touching = 0;
             b.phase = BubblePhase::Forming;
-            enemy().animation = 3;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Cast);
         } else if (stage.frame == 140)
             actions.beginBossEffect();
         else if (stage.frame == 190) {

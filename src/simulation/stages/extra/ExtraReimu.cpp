@@ -49,7 +49,7 @@ void ExtraBoss::surpriseGarden() {
         const auto sine = trig::sine(stage.reals[0]);
         enemy().parameters.values[1] =
             math.store(math.add(math.mul(sine, math.constant(150.0)), math.constant(224.0)));
-        costume(3);
+        castPose();
     } else if (signedWord(stage.integers[0]) >= 290 || signedWord(stage.integers[0]) <= 50) {
         for (unsigned i = 0; i < 2; ++i) {
             std::uint64_t x = 0, y = 0;
@@ -146,7 +146,7 @@ void ExtraBoss::higherSelf() {
         }
     } else if (period == 50) {
         effect(EffectKind::BossCharge, {{255, 0, 255}});
-        costume(3);
+        castPose();
     } else if (period == 90) {
         const auto dx = math.store(math.sub(math.load(world.player.position.x), math.load(enemy().position.y)));
         const auto dy = math.store(math.sub(math.load(world.player.position.y), math.load(enemy().position.y)));
@@ -185,7 +185,7 @@ void ExtraBoss::akashicRecord() {
     } else if (stage.frame == 210) {
         effect(EffectKind::BossCharge, {{255, 0, 0}});
         stage.reals[0] = fp::bits(0.02);
-        costume(3);
+        castPose();
     } else if (stage.frame == 250) {
         const auto slot = allocate_projectile(projectiles, {BulletKind::GiantOrb, 1, {{255, 0, 0}}, 2, 255, 1});
         if (slot != -1) {
@@ -206,7 +206,7 @@ void ExtraBoss::brane() {
         enemy().contactDisabled = 1;
     } else if (stage.frame == 60) {
         effect(EffectKind::BossCharge, {{200, 0, 200}});
-        costume(3);
+        castPose();
     } else if (stage.frame == 100) {
         s.targetRadius = fp::bits(180.0);
         projectiles.sounds.raise(SoundCue::Bubble);
@@ -311,7 +311,7 @@ void ExtraBoss::parallelMaze() {
         target(120.0, 30.0);
     else if (stage.frame == 80) {
         effect(EffectKind::BossCharge, {{0, 0, 255}});
-        costume(3);
+        castPose();
     } else if (stage.frame == 110) {
         effect(EffectKind::BossCharge, {{0, 255, 0}});
         stage.integers[3] = randomInteger(1);
@@ -331,7 +331,7 @@ void ExtraBoss::parallelMaze() {
         } else if (stage.frame == 1160) {
             effect(EffectKind::BossCharge, {{255, 0, 0}});
             enemy().parameters.values[0] = fp::bits(192.0);
-            costume(3);
+            castPose();
         } else if (signedFrame() >= 1200 && signedRemainder(stage.frame, 6) == 0) {
             StageScript::emit({{BulletKind::Petal, 2, {{255, 0, 0}}, 0, 255, 1},
                                enemy().position.x,
@@ -426,10 +426,10 @@ void ExtraBoss::cosmicDance() {
         for (unsigned i = 10; i <= 14; ++i)
             initialize(i, true);
         projectiles.sounds.raise(SoundCue::Bubble);
-        costume(3);
+        castPose();
     } else if (stage.frame == 240) {
         effect(EffectKind::BossCharge, {{240, 0, 200}});
-        costume(3);
+        castPose();
     } else if (stage.frame == 280) {
         for (unsigned i = 0; i < 5; ++i) {
             auto& a = projectiles.bubbles[i];
@@ -441,7 +441,7 @@ void ExtraBoss::cosmicDance() {
         }
     } else if (stage.frame == 540) {
         effect(EffectKind::BossCharge, {{200, 0, 240}});
-        costume(3);
+        castPose();
     }
     if (signedFrame() >= 580 && signedRemainder(stage.frame, 20) == 0) {
         for (unsigned i = 0; i < 12; ++i) {
@@ -514,7 +514,7 @@ void ExtraBoss::skylark() {
     }
     if (stage.frame == 150) {
         pulse(0, 80.0, true);
-        costume(3);
+        castPose();
         return;
     }
     if (stage.frame == 210) {

@@ -94,7 +94,7 @@ struct Boss final : BossScript {
                 actions.beginAttack(30, stage.bossHpMultiplier * 11000u);
                 enemy().behavior = EnemyBehavior::Approach;
                 enemy().age = 40;
-                enemy().animation = 0;
+                enemy().pose = BossPose::Idle;
             }
         } else {
             if (remainder < 8 || (remainder > 13 && remainder < 22)) emitWave(remainder, false);
@@ -238,7 +238,7 @@ struct Boss final : BossScript {
             actions.beginAttack(30, stage.bossHpMultiplier * 11000u);
             enemy().age = 40;
             enemy().approach({enemy().position.x, enemy().position.y});
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         } else if (signedFrame() > 100) {
             if (remainder < 8 || (remainder > 13 && remainder < 22)) emitWave(remainder, true);
             if (remainder == signedWord(pick({{118, 102, 26, 8, 0, 0}})) && ++stage.integers[4] == 2) {

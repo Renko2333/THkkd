@@ -81,7 +81,7 @@ void ExtraBoss::pandoraTurtle() {
         const auto color = packedColor(0, 127, 255);
         allocate_effect(world.effects, projectiles.sounds,
                         {EffectKind::Charge, color, fp::bits(192.0), fp::bits(150.0)});
-        costume(3);
+        castPose();
     } else if (stage.frame == 280) {
         for (unsigned i = 0; i < 6; ++i) {
             const auto slot = allocate_projectile(projectiles, {BulletKind::Round, 3, {{0, 127, 255}}, 2, 255, 1});
@@ -203,7 +203,7 @@ void ExtraBoss::projection() {
         const auto y = world.player.position.y, x = world.player.position.x;
         effectAt(EffectKind::PlayerCharge, {{0, 0, 255}}, x, y);
         stage.reals[0] = fp::bits(-2.0943951023932);
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 290) return;
     if (signedRemainder(stage.frame, 2) == 0) {
@@ -256,7 +256,7 @@ void ExtraBoss::broomStar() {
         effect(EffectKind::BossCharge, {{0, 0, 255}});
         stage.integers[1] = randomInteger(1) * 2u - 1u;
         stage.reals[2] = fp::bits(-angle::quarterPi);
-        costume(3);
+        castPose();
         return;
     }
     if (signedFrame() < 250) return;
@@ -313,7 +313,7 @@ void ExtraBoss::chickenAndEgg() {
         enemy().contactDisabled = 1;
     } else if (stage.frame == 60) {
         effect(EffectKind::BossCharge, {{255, 255, 255}});
-        costume(3);
+        castPose();
     } else if (stage.frame == 100) {
         s.targetRadius = fp::bits(120.0);
         projectiles.sounds.raise(SoundCue::Bubble);
@@ -429,7 +429,7 @@ void ExtraBoss::reversibleUniverse() {
         } else if (stage.frame == 960) {
             effect(EffectKind::BossCharge, {{0, 0, 255}});
             enemy().parameters.values[0] = fp::bits(192.0);
-            costume(3);
+            castPose();
         } else if (signedFrame() >= 1000 && signedRemainder(stage.frame, 60) == 0)
             for (unsigned i = 0; i < 2; ++i) {
                 StageScript::emit(
@@ -527,10 +527,10 @@ void ExtraBoss::danseMacabre() {
         stage.integers[3] = 0;
     } else if (stage.frame == 120) {
         effectAt(EffectKind::BossCharge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
-        costume(3);
+        castPose();
     } else if (stage.frame == 500) {
         effectAt(EffectKind::BossCharge, {{0, 0, 255}}, fp::bits(192.0), fp::bits(224.0));
-        costume(3);
+        castPose();
     }
     if (signedFrame() >= 160 && signedRemainder(stage.frame, 20) == 0) {
         for (unsigned i = 0; i < 16; ++i)
@@ -649,7 +649,7 @@ void ExtraBoss::maelstrom() {
     }
     if (stage.frame == 200) {
         effectAt(EffectKind::Charge, {{0, 255, 255}}, fp::bits(192.0), fp::bits(150.0));
-        costume(3);
+        castPose();
         return;
     }
     if (stage.frame == 240) {
@@ -682,7 +682,7 @@ void ExtraBoss::maelstrom() {
         stage.reals[0] = fp::bits(192.0);
         stage.reals[1] = fp::bits(224.0);
         effectAt(EffectKind::Charge, {{0, 255, 255}}, stage.reals[0], stage.reals[1]);
-        costume(3);
+        castPose();
         return;
     }
     if (stage.frame == 390) {

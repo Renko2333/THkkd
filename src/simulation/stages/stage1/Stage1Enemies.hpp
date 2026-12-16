@@ -842,16 +842,14 @@ inline void tanukiWar(BattleWorld& world, Enemy& enemy) {
             const auto y = fp::stored(enemy.position.y), x = fp::stored(enemy.position.x);
             const auto color = packedColor(0, 0, 255);
             allocate_effect(effects, projectiles.sounds, {EffectKind::BossCharge, color, x, y});
-            enemy.animation = 3;
-            enemy.animationTicks = 0;
-            enemy.animationFrame = 0;
+            enemy.startPose(BossPose::Cast);
         } else {
             enemy.position.x = easeToward(enemy.position.x, enemy.parameters.values[0], fp::bits(20.), working);
             enemy.position.y = easeToward(enemy.position.y, enemy.parameters.values[1], fp::bits(20.), working);
         }
         return;
     }
-    if (age == threshold) enemy.animation = 0;
+    if (age == threshold) enemy.pose = BossPose::Idle;
     const auto remainder = signedWord(age) % 140;
     if (remainder != 0 && remainder != 12 && remainder != 24 &&
         !(signedWord(stage.difficulty) >= 2 && (remainder == 36 || remainder == 48)))

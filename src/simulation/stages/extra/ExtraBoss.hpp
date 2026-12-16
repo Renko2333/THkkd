@@ -14,11 +14,6 @@ private:
         world.boss.clock.guard = active ? BossGuard::ScoreOnly : BossGuard::Off;
         world.boss.actor.showMarker = !active;
     }
-    void costume(std::uint32_t kind) {
-        enemy().animation = kind;
-        enemy().animationTicks = 0;
-        enemy().animationFrame = 0;
-    }
     void target(double y = 80.0, double rate = 40.0) {
         enemy().approach({fp::bits(192.0), fp::bits(y)}, {fp::bits(rate), fp::bits(rate)});
     }

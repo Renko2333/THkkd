@@ -22,7 +22,7 @@ template <class Stream, class T> constexpr void fields(Stream& stream, T& v) {
            v.grazePerOxygen, v.startingHydrogen, v.clearTicks, v.clearBonus);
     } else if constexpr (std::is_same_v<V, Enemy>) {
         io(v.active, v.kind, v.behavior, v.age, v.facing, v.hp, v.maxHp, v.drops, v.sprite, v.id, v.contactDisabled,
-           v.animation, v.animationTicks, v.animationFrame, v.position, v.velocity);
+           v.pose, v.poseTicks, v.poseFrame, v.position, v.velocity);
         stream.skip(6);
         io(v.bossPreviousX, v.previousX, v.parameters.counters, v.parameters.values);
     } else if constexpr (std::is_same_v<V, Projectile>) {

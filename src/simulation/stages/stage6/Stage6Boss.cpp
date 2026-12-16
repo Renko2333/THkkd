@@ -92,7 +92,7 @@ struct Boss final : BossScript {
                 ribbon(1, 190.0, 0.021, angle::pi, false);
             } else
                 ribbon(1, 190.0, 0.021, -angle::halfPi, false);
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         } else if (stage.frame == 200)
             enemy().parameters.values[1] = fp::bits(100.0);
         else if (stage.frame == 360) {
@@ -100,7 +100,7 @@ struct Boss final : BossScript {
             castPose();
         } else if (stage.frame == 400) {
             ribbon(0xffffffffu, 90.0, -0.033, -angle::halfPi, true);
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         }
     }
 
@@ -156,7 +156,7 @@ struct Boss final : BossScript {
                     b.behavior = ProjectileBehavior::Spiral;
                     b.clearProtected = 1;
                 }
-                enemy().animation = 0;
+                enemy().pose = BossPose::Idle;
             }
             --stage.integers[0];
             --stage.integers[1];
@@ -200,7 +200,7 @@ struct Boss final : BossScript {
                 b.behavior = ProjectileBehavior::OceanArc;
                 b.clearProtected = 1;
             }
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         } else if (stage.frame == 350) {
             flash({{0, 255, 0}});
             castPose();
@@ -215,7 +215,7 @@ struct Boss final : BossScript {
                 b.values[0] = fp::bits(-angle::halfPi);
                 b.clearProtected = 1;
             }
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         }
         if (signedFrame() >= 170) {
             auto cosine = trig::cosine(stage.reals[2]);
@@ -242,7 +242,7 @@ struct Boss final : BossScript {
             castPose();
         }
         if (signedFrame() >= 200) {
-            if (stage.frame == 200) enemy().animation = 0;
+            if (stage.frame == 200) enemy().pose = BossPose::Idle;
             if (signedRemainder(stage.frame, stage.integers[0]) == 0) {
                 std::uint64_t x, y;
                 for (;;) {
@@ -390,7 +390,7 @@ struct Boss final : BossScript {
                     if (high) shoot({{0, 0, 255}}, -2.5, 0.15);
                     shoot({{32, 32, 255}}, 2.5, 0.3);
                     if (high) shoot({{64, 64, 255}}, -2.5, 0.45);
-                    enemy().animation = 0;
+                    enemy().pose = BossPose::Idle;
                 }
             }
         }
@@ -538,7 +538,7 @@ struct Boss final : BossScript {
                     }
                 }
             }
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         }
     }
 
@@ -579,7 +579,7 @@ struct Boss final : BossScript {
                 world.orbits[i].z = 0;
                 angle = math.store(math.add(math.load(angle), math.constant(0.5235987755983)));
             }
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         }
         if (signedFrame() >= 200) {
             easeInPlace(stage.reals[3], fp::bits(160.0), fp::bits(90.0), battleBits);
@@ -658,7 +658,7 @@ struct Boss final : BossScript {
                 world.orbits[i].y = i & 2 ? 0xbf800000u : 0x3f800000u;
                 world.orbits[i].z = i & 1 ? 0xbf800000u : 0x3f800000u;
             }
-            enemy().animation = 0;
+            enemy().pose = BossPose::Idle;
         } else if (stage.frame == 201) {
             constexpr std::array<std::array<unsigned, 2>, 12> edges{{{{0, 1}},
                                                                      {{0, 2}},
@@ -733,7 +733,7 @@ struct Boss final : BossScript {
             castPose();
         }
         if (signedFrame() >= 200) {
-            if (stage.frame == 200) enemy().animation = 0;
+            if (stage.frame == 200) enemy().pose = BossPose::Idle;
             if (signedRemainder(stage.frame, stage.integers[0]) == 0) {
                 if (greater(math.load(stage.reals[1]), math.integer(stage.integers[2]))) stage.integers[2] += 12;
                 const auto leaf = [&](bool right) {

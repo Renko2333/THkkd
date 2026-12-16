@@ -1,4 +1,5 @@
 #pragma once
+#include "simulation/Rules.hpp"
 #include "simulation/math/FloatBits.hpp"
 #include "game/session/GameState.hpp"
 #include "simulation/boss/BossSprite.hpp"
@@ -32,19 +33,19 @@ inline void drawBoss(const StageSprites& sprites, const GameState& world, const 
     if (id == BossId::Kasumi && world.stage.index == 3 && world.stage.part == 3 &&
         world.stage.phase<Stage4Attack>() == Stage4Attack::Perspective)
         scale = fp::real(world.stage.reals[0]);
-    unsigned bank = 0, frame = enemy.animationFrame;
+    unsigned bank = 0, frame = enemy.poseFrame;
     bool flip = false;
-    if (id == BossId::Megumi && enemy.animation >= 3 && enemy.animation <= 5) {
+    if (id == BossId::Megumi && enemy.castingPose()) {
         bank = 3;
-        flip = enemy.animation == 5;
-    } else if (id != BossId::Miyo && enemy.animation == 3)
+        flip = enemy.pose == BossPose::LoopMirrored;
+    } else if (id != BossId::Miyo && enemy.pose == BossPose::Cast)
         bank = 3;
     else {
         if (id != BossId::Miyo) {
-            bank = bossDirection(enemy, 24);
-            if ((bank && !enemy.animation) || (!bank && (enemy.animation == 1 || enemy.animation == 2))) frame = 0;
+            bank = unsigned(bossDirection(enemy, battleBits));
+            if ((bank && enemy.pose == BossPose::Idle) || (!bank && enemy.movingPose())) frame = 0;
         }
-        if (!bank && id != BossId::Megumi && frame == 0xffffffffu) frame = 1;
+        if (!bank && id != BossId::Megumi && frame == blinkFrame) frame = 1;
     }
     const auto handle = world.assets.bosses[unsigned(id)][bank * 4 + frame];
     sprites.queue.set_blend(1, world.boss.actor.opacity);

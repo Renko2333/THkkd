@@ -156,7 +156,7 @@ void Challenges::saltAndLight() {
             b.values[0] = b.counters[0] != 0 ? fp::bits(angle::pi) : 0;
             b.values[1] = 0;
         }
-        enemy().animation = 0;
+        enemy().pose = BossPose::Idle;
     } else if (stage.frame == 110)
         enemy().parameters.values[1] = fp::bits(648.0);
     else if (stage.frame == 200) {
@@ -188,7 +188,7 @@ void Challenges::saltAndLight() {
             b.values[3] = fp::bits(0.4);
             b.counters[0] = 90;
         }
-        enemy().animation = 0;
+        enemy().pose = BossPose::Idle;
     } else if (stage.frame == 1710)
         enemy().parameters.values[1] = fp::bits(-200.0);
     else if (stage.frame == 2900) {
@@ -211,7 +211,7 @@ void Challenges::saltAndLight() {
             b.behavior = ProjectileBehavior::LightHoming;
             b.clearProtected = 1;
         }
-        enemy().animation = 0;
+        enemy().pose = BossPose::Idle;
     }
     if (signedFrame() >= 100) {
         stage.reals[1] =

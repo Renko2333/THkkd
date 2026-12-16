@@ -64,7 +64,7 @@ void ExtraBoss::openingNonspell(ExtraAttack variant) {
         effect(EffectKind::BossCharge, color);
         stage.integers[0] = randomInteger(1) * 2u - 1u;
         if (variant == ExtraAttack::SecondNonspell) stage.integers[1] = randomInteger(3);
-        costume(3);
+        castPose();
     }
     const auto start = variant == ExtraAttack::FirstNonspell ? 120u : 80u;
     if (signedFrame() < start) return;
@@ -135,7 +135,7 @@ void ExtraBoss::fourthNonspell() {
         stage.reals[0] = math.store(math.mul(randomReal(6283.0), math.constant(0.001)));
         const auto x = math.store(math.integer(stage.integers[0] == 1 ? 20u : 364u));
         effectAt(EffectKind::Charge, {{255, 255, 0}}, x, fp::bits(20.0));
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 80) return;
     const Color yellow{{255, 255, 0}};
@@ -192,7 +192,7 @@ void ExtraBoss::fifthNonspell() {
         actions.beginAttack(40, stage.bossHpMultiplier * 17000u);
         effect(EffectKind::BossCharge, {{255, 0, 0}});
         stage.integers[0] = randomInteger(1) * 2u - 1u;
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 80) return;
     if (signedRemainder(stage.frame, 160) == 80) {
@@ -234,7 +234,7 @@ void ExtraBoss::sixthNonspell() {
         stage.reals[0] = math.store(math.mul(a, math.constant(0.001)));
         effectAt(EffectKind::Charge, {{255, 0, 255}}, math.store(math.integer(stage.integers[0] * 90u + 192u)),
                  fp::bits(20.0));
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 80) return;
     if (signedRemainder(stage.frame, 150) == 80) {
@@ -289,7 +289,7 @@ void ExtraBoss::seventhNonspell() {
         actions.beginAttack(60, stage.bossHpMultiplier * 18000u);
         effectAt(EffectKind::Charge, {{64, 64, 64}}, fp::bits(50.0), fp::bits(90.0));
         effectAt(EffectKind::Charge, {{64, 64, 64}}, fp::bits(334.0), fp::bits(90.0));
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 80) return;
     if (stage.frame == 80) {
@@ -435,7 +435,7 @@ void ExtraBoss::eighthNonspell() {
                                             math.integer(stage.integers[2]))));
         stage.reals[4] = 0;
         effectAt(EffectKind::Charge, {{32, 32, 32}}, fp::bits(192.0), fp::bits(224.0));
-        costume(3);
+        castPose();
     } else if (stage.frame == 80) {
         StageScript::emit({{BulletKind::Orb, 3, {{0, 0, 0}}, 0, 255, 1},
                            fp::bits(192.0),
@@ -448,7 +448,7 @@ void ExtraBoss::eighthNonspell() {
                            LaunchPattern::Straight});
     } else if (stage.frame == 170) {
         effectAt(EffectKind::Charge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
-        costume(3);
+        castPose();
     } else if (stage.frame == 210) {
         const auto parent = static_cast<std::uint32_t>(
             allocate_projectile(projectiles, {BulletKind::GiantOrb, 1, {{255, 255, 255}}, 2, 255, 1}));

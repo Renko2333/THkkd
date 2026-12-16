@@ -478,15 +478,13 @@ inline void ChallengeActors::enemyTanukiSlumber() {
         const auto y = b.position.y, x = b.position.x;
         const auto color = packedColor(0, 255, 0);
         allocate_effect(world.effects, world.projectiles.sounds, {EffectKind::BossCharge, color, x, y});
-        b.animation = 3;
-        b.animationTicks = 0;
-        b.animationFrame = 0;
+        b.startPose(BossPose::Cast);
         stage.integers[0] += 6u;
     }
     const auto step = signedRemainder(b.age, 300);
     if (step == 0 || step == 20 || step == 40 || step == 60 || step == 80) {
         const auto group = static_cast<unsigned>(step / 20);
-        if (group == 0) b.animation = 0;
+        if (group == 0) b.pose = BossPose::Idle;
         constexpr double centers[5][2]{{172.0, 212.0}, {132.0, 252.0}, {92.0, 292.0}, {52.0, 332.0}, {12.0, 372.0}};
         constexpr double targets[5][2]{
             {192.0, 192.0}, {162.0, 222.0}, {122.0, 262.0}, {72.0, 312.0}, {12.0, 372.0}};

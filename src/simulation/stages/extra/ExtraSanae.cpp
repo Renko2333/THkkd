@@ -22,7 +22,7 @@ void ExtraBoss::forbiddenPresent() {
         stage.reals[3] = fp::bits(224.0);
         stage.reals[0] = stage.reals[2];
         stage.reals[1] = stage.reals[3];
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 290) return;
     if (stage.frame == 290) effect(EffectKind::Flash, {{255, 255, 255}});
@@ -88,7 +88,7 @@ void ExtraBoss::ascendedMaster() {
         stage.reals[2] = math.store(math.mul(randomReal(360.0), math.constant(0.1)));
         stage.reals[3] = 0;
         stage.reals[4] = math.store(math.add(math.mul(randomReal(80.0), math.constant(0.1)), math.constant(-2.0)));
-        costume(3);
+        castPose();
     }
     if (signedFrame() < 290) return;
     stage.integers[0] = static_cast<std::uint32_t>(signedRemainder(stage.frame, 270));
@@ -149,7 +149,7 @@ void ExtraBoss::rewind() {
     if (stage.integers[2] == 210) {
         effect(EffectKind::BossCharge, {{255, 255, 0}});
         stage.integers[3] = 0u - stage.integers[3];
-        costume(3);
+        castPose();
     } else if (signedWord(stage.integers[2]) >= 250 && signedWord(stage.integers[2]) <= 400) {
         if (signedRemainder(stage.integers[2], 10) != 0) return;
         const auto slot = allocate_projectile(projectiles, {BulletKind::LargeOrb, 1, {{255, 255, 0}}, 0, 255, 1});
@@ -172,7 +172,7 @@ void ExtraBoss::rewind() {
         b.clearProtected = 1;
     } else if (stage.integers[2] == 460) {
         effect(EffectKind::BossCharge, {{0, 255, 255}});
-        costume(3);
+        castPose();
     } else if (signedWord(stage.integers[2]) >= 500 && signedWord(stage.integers[2]) <= 548) {
         if (signedRemainder(stage.integers[2], 2) != 0) return;
         if (stage.integers[2] == 500) {
@@ -233,7 +233,7 @@ void ExtraBoss::coldEquations() {
         enemy().contactDisabled = 1;
     } else if (stage.frame == 60) {
         effect(EffectKind::BossCharge, {{255, 255, 255}});
-        costume(3);
+        castPose();
     } else if (stage.frame == 100) {
         s.targetRadius = fp::bits(160.0);
         projectiles.sounds.raise(SoundCue::Bubble);
@@ -297,7 +297,7 @@ void ExtraBoss::layeredGravity() {
         actions.beginAttack(90, stage.bossHpMultiplier * 20000u, spells::LayeredGravity);
     } else if (stage.frame == 180) {
         effect(EffectKind::BossCharge, {{0, 0, 255}});
-        costume(3);
+        castPose();
     } else if (stage.frame == 220) {
         aim();
         stage.reals[1] = fp::bits(1.6);
@@ -410,7 +410,7 @@ void ExtraBoss::rebirthDance() {
     };
     if (step == 0 || step == 900) {
         effectAt(EffectKind::BossCharge, {{255, 255, 255}}, fp::bits(192.0), fp::bits(224.0));
-        costume(3);
+        castPose();
     } else if (step == 40 || step == 940) {
         radial(step == 40 ? 1u : 0u, step == 40 ? 3u : 2u, 127.0);
         for (unsigned i = 0; i < 24; ++i) {
@@ -473,7 +473,7 @@ void ExtraBoss::spaceTimeWeapon() {
             } else
                 stage.integers[2] = 1;
         }
-        costume(3);
+        castPose();
         easeInPlace(stage.reals[0], fp::bits(192.0), stage.reals[4], math.precision);
         easeInPlace(stage.reals[1], fp::bits(-250.0), stage.reals[4], math.precision);
         easeInPlace(stage.reals[4], fp::bits(160.0), fp::bits(50.0), math.precision);

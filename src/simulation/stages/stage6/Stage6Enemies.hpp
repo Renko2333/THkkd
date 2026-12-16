@@ -376,13 +376,11 @@ inline void earlyBoss(BattleWorld& world, Enemy& enemy) {
         };
         if (enemy.age == (behavior == EnemyBehavior::AlternatingSpray ? 40u : 20u)) {
             effect(behavior == EnemyBehavior::DoubleSpray || enemy.parameters.counters[0] == 1);
-            enemy.animation = 3;
-            enemy.animationTicks = 0;
-            enemy.animationFrame = 0;
+            enemy.startPose(BossPose::Cast);
         } else if (behavior == EnemyBehavior::DoubleSpray && enemy.age == 40)
             effect(false);
         else if (enemy.age == 80) {
-            enemy.animation = 0;
+            enemy.pose = BossPose::Idle;
             if (behavior == EnemyBehavior::AlternatingSpray)
                 shot(enemy.parameters.counters[0] == 1, true);
             else {

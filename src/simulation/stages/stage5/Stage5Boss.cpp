@@ -555,9 +555,7 @@ struct Boss final : BossScript {
             rotationSpeed = 0;
             radiusPhase = 0;
             radiusSpeed = 0;
-            enemy().animation = 4;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Loop);
         } else if (signedFrame() >= 181) {
             rain();
             const auto state = stage.integers[0];
@@ -721,9 +719,7 @@ struct Boss final : BossScript {
             projectiles.sounds.raise(SoundCue::Bubble);
             enemy().position.x = fp::bits(192.0);
             enemy().position.y = fp::bits(224.0);
-            enemy().animation = 4;
-            enemy().animationTicks = 0;
-            enemy().animationFrame = 0;
+            enemy().startPose(BossPose::Loop);
             world.boss.animation.ring.x = fp::bits(192.0);
             world.boss.animation.ring.y = fp::bits(-70.0);
             world.boss.actor.opacity = 0;

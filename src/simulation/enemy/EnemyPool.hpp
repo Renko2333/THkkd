@@ -37,7 +37,8 @@ struct Enemy {
     EnemyFacing facing = EnemyFacing::Still;
     std::uint32_t hp = 0, maxHp = 0, drops = 0;
     std::uint32_t sprite = 0, id = 0, contactDisabled = 0;
-    std::uint32_t animation = 0, animationTicks = 0, animationFrame = 0;
+    BossPose pose = BossPose::Idle;
+    std::uint32_t poseTicks = 0, poseFrame = 0;
     Position position, velocity;
     std::uint64_t bossPreviousX = 0, previousX = 0;
     EnemyParameters parameters;
@@ -46,6 +47,16 @@ struct Enemy {
     bool summoned() const { return kind >= EnemyKind::SummonedRed; }
     unsigned color() const { return summoned() ? summonedColor(kind) : unsigned(kind); }
     BossId bossId() const { return static_cast<BossId>(unsigned(kind) - unsigned(EnemyKind::FirstBoss)); }
+
+    void startPose(BossPose next) {
+        pose = next;
+        poseTicks = 0;
+        poseFrame = 0;
+    }
+    bool movingPose() const { return pose == BossPose::MoveRight || pose == BossPose::MoveLeft; }
+    bool castingPose() const {
+        return pose == BossPose::Cast || pose == BossPose::Loop || pose == BossPose::LoopMirrored;
+    }
 
     EnemyMotion motion() {
         auto& values = parameters.values;

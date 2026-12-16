@@ -59,7 +59,7 @@ void ExtraBoss::physicsBubble() {
                                 : BubbleBehavior::ColdEquations;
         s.touching = 0;
         s.phase = BubblePhase::Forming;
-        costume(3);
+        castPose();
     }
     if (compare(math.add(math.load(s.targetRadius), math.constant(1.0)), math.load(s.radius)) > 0 &&
         markBubbleContacts(projectiles, world.player, math.precision)) {
@@ -113,7 +113,7 @@ void ExtraBoss::danceBubbles() {
         s.behavior = BubbleBehavior::CosmicDance;
         s.touching = 0;
         s.phase = BubblePhase::Forming;
-        costume(3);
+        castPose();
     } else if (who == 1 && signedFrame() >= 60 && signedFrame() <= 210 && signedRemainder(stage.frame, 10) == 0) {
         const auto index = stage.frame / 10u - 6u;
         const auto angle = math.store(math.add(math.mul(math.integer(index), math.constant(0.392699081698725)),
@@ -134,7 +134,7 @@ void ExtraBoss::danceBubbles() {
         s.touching = 0;
         s.phase = BubblePhase::Forming;
         s.counters[0] = 0;
-        if (stage.frame == 60) costume(3);
+        if (stage.frame == 60) castPose();
     } else if (who == 2 && signedFrame() >= 60 && signedFrame() <= 198 && signedRemainder(stage.frame, 6) == 0) {
         const auto index = stage.frame / 6u - 10u;
         const auto angle = math.store(math.sub(math.mul(math.integer(index), math.constant(0.26179938779915)),
@@ -184,7 +184,7 @@ void ExtraBoss::danceBubbles() {
         s.behavior = BubbleBehavior::Rebirth;
         s.touching = 0;
         s.phase = BubblePhase::Forming;
-        if (stage.frame == 60) costume(3);
+        if (stage.frame == 60) castPose();
     }
     auto& last = projectiles.bubbles[who == 0 ? 1u : who == 1 ? 15u : 23u];
     if ((who == 0 || signedFrame() >= (who == 1 ? 210 : 198)) &&

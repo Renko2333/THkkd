@@ -13,7 +13,7 @@ void Challenges::finish() {
             if (enemy().kind == bossKind(BossId::Kanpukugu) && stage.loadout.character == 1) {
                 world.enemies.slot(stage.integers[0]).behavior = EnemyBehavior::Idle;
                 world.enemies.slot(stage.integers[0]).contactDisabled = 1;
-                world.enemies.slot(stage.integers[0]).animation = 0;
+                world.enemies.slot(stage.integers[0]).pose = BossPose::Idle;
             }
         } else if (stage.frame == 32) {
             if (enemy().kind == bossKind(BossId::Kanpukugu)) {
@@ -101,7 +101,7 @@ void Challenges::tanukiSlumber() {
     }
     if (stage.phase<ChallengePhase>() != ChallengePhase::Attack || stage.frame != 0) return;
     actions.beginAttack(60, 6000, spells::TanukiSlumber);
-    enemy().animation = 0;
+    enemy().pose = BossPose::Idle;
     enemy().behavior = EnemyBehavior::TanukiSlumber;
     enemy().age = 260;
     stage.integers[0] = 0;

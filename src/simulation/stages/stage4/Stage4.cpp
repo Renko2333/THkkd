@@ -221,9 +221,7 @@ struct Waves final : StageScript {
                 effect(stage.integers.data() + 10);
             else if (stage.frame == 21) {
                 effect(stage.integers.data() + 20);
-                enemy().animation = 3;
-                enemy().animationTicks = 0;
-                enemy().animationFrame = 0;
+                enemy().startPose(BossPose::Cast);
             } else if (stage.frame == 61) {
                 actions.beginAttack(40, 12000);
                 enemy().behavior = EnemyBehavior::FourthMidboss;

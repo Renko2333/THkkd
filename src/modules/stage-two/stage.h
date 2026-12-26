@@ -1,0 +1,35 @@
+#include "../../shared_state.h"
+#include "../../fixtures/player_abi.h"
+#pragma once
+#include "../enemy-lifecycle/abi_fixture.h"
+#include "../bullet-lifecycle/abi_fixture.h"
+#include "../dialogue/dialogue.h"
+extern int sceneFrame, difficulty;
+extern int scratchCounters[40];
+extern double scratchValues[40];
+ // original A7EAB8, next bossDisplayName bounds
+extern int allocateBasicEnemy();
+extern int allocateSpecialEnemy(int kind);
+extern int selectDifficulty(int,int,int,int,int,int);
+extern double selectDifficulty(double,double,double,double,double,double);
+extern void playMusic(int,int);
+extern void startStageTitle();
+extern void clearAllProjectiles(int);
+extern void beginBossIntro();
+extern void beginBossPhase(int,int,int,int);
+extern void removeBoss(int);
+extern int createEffect(int,int,double,double);
+extern int allocateProjectile(int,int,int,int,int,int,int,int,int);
+extern int nextSequenceValue(int);
+extern double nextSequenceValue(double);
+extern double degreesToRadians(double);
+void stageTwoOpening();
+void stageTwoMiddleEncounter();
+void stageTwoLaterWaves();
+void stageTwoFinalEncounter();
+extern int sceneMultiplier;
+extern void awardStageClearBonus();
+extern void loadSceneGraphics(int);
+extern void startSceneMovies(int);
+extern double radiansToDegrees(double);
+extern void createProjectileSpread(int,int,int,int,int,int,int,double,double,int,double,double,double,int,int,int,int);

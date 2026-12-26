@@ -1,0 +1,280 @@
+{
+  "name": "th_kaikeidou",
+  "configuration": "Release",
+  "platform": "Win32",
+  "compiler": "vc/bin/cl.exe",
+  "linker": "vc/bin/link.exe",
+  "includes": [
+    "vc/include",
+    "sdk/include",
+    "dxlib/include"
+  ],
+  "libraries": [
+    "vc/lib",
+    "sdk/lib",
+    "dxlib/lib"
+  ],
+  "compile": [
+    "/c",
+    "/MT",
+    "/GL",
+    "/Od",
+    "/Ob0",
+    "/GS",
+    "/fp:precise"
+  ],
+  "link": [
+    "/subsystem:windows",
+    "/machine:x86",
+    "/incremental:no",
+    "/manifest",
+    "/opt:ref",
+    "/opt:icf",
+    "/ltcg",
+    "/map:game.map",
+    "/out:game.exe",
+    "/debug",
+    "/PDBALTPATH:G:\\東方海恵堂\\proj\\Release\\th_kaikeidou.pdb"
+  ],
+  "sdk": [
+    "kernel32.lib",
+    "user32.lib",
+    "gdi32.lib",
+    "winspool.lib",
+    "comdlg32.lib",
+    "advapi32.lib",
+    "shell32.lib",
+    "ole32.lib",
+    "oleaut32.lib",
+    "uuid.lib",
+    "odbc32.lib",
+    "odbccp32.lib"
+  ],
+  "resource_tools": [
+    "sdk/bin/RC.Exe",
+    "sdk/bin/RcDll.Dll",
+    "sdk/bin/mt.exe"
+  ],
+  "translation_units": [
+    {
+      "source": "modules/scene-loader/candidate.cpp",
+      "object": "modules-scene-loader-candidate.obj"
+    },
+    {
+      "source": "modules/game-viewport/viewport.cpp",
+      "object": "modules-game-viewport-viewport.obj"
+    },
+    {
+      "source": "player/bomb.cpp",
+      "object": "player-bomb.obj"
+    },
+    {
+      "source": "core/check_time.cpp",
+      "object": "core-check_time.obj"
+    },
+    {
+      "source": "effects/shake.cpp",
+      "object": "effects-shake.obj"
+    },
+    {
+      "source": "effects/pool.cpp",
+      "object": "effects-pool.obj"
+    },
+    {
+      "source": "modules/ending/ending.cpp",
+      "object": "modules-ending-ending.obj"
+    },
+    {
+      "source": "core/frame-pacing.cpp",
+      "object": "core-frame-pacing.obj"
+    },
+    {
+      "source": "combat/collisions.cpp",
+      "object": "combat-collisions.obj"
+    },
+    {
+      "source": "geometry/point.cpp",
+      "object": "geometry-point.obj"
+    },
+    {
+      "source": "core/initialize.cpp",
+      "object": "core-initialize.obj"
+    },
+    {
+      "source": "modules/input-state/input.cpp",
+      "object": "modules-input-state-input.obj"
+    },
+    {
+      "source": "modules/resource-loading/resources.cpp",
+      "object": "modules-resource-loading-resources.obj"
+    },
+    {
+      "source": "modules/sequence-table/sequence.cpp",
+      "object": "modules-sequence-table-sequence.obj"
+    },
+    {
+      "source": "core/main.cpp",
+      "object": "core-main.obj"
+    },
+    {
+      "source": "modules/audio-control/audio.cpp",
+      "object": "modules-audio-control-audio.obj"
+    },
+    {
+      "source": "modules/dialogue/dialogue.cpp",
+      "object": "modules-dialogue-dialogue.obj"
+    },
+    {
+      "source": "enemy/lifecycle.cpp",
+      "object": "enemy-lifecycle.obj"
+    },
+    {
+      "source": "enemy/movement.cpp",
+      "object": "enemy-movement.obj"
+    },
+    {
+      "source": "rendering/battle.cpp",
+      "object": "battle-renderer.obj"
+    },
+    {
+      "source": "scene/lifecycle.cpp",
+      "object": "scene-lifecycle.obj"
+    },
+    {
+      "source": "projectile/services.cpp",
+      "object": "projectile-services.obj"
+    },
+    {
+      "source": "projectile/movement.cpp",
+      "object": "projectile-movement.obj"
+    },
+    {
+      "source": "projectile/initialize.cpp",
+      "object": "projectile-initialize.obj"
+    },
+    {
+      "source": "menu/menu.cpp",
+      "object": "menu-menu.obj"
+    },
+    {
+      "source": "modules/ui-mappings/ui.cpp",
+      "object": "modules-ui-mappings-ui.obj"
+    },
+    {
+      "source": "modules/scalar-helpers/approach.cpp",
+      "object": "modules-scalar-helpers-approach.obj"
+    },
+    {
+      "source": "modules/parameter-selection/selection.cpp",
+      "object": "modules-parameter-selection-selection.obj"
+    },
+    {
+      "source": "modules/scalar-helpers/scalar.cpp",
+      "object": "modules-scalar-helpers-scalar.obj"
+    },
+    {
+      "source": "modules/stage-transition/candidate.cpp",
+      "object": "modules-stage-transition-candidate.obj"
+    },
+    {
+      "source": "modules/stage-zero/early.cpp",
+      "object": "modules-stage-zero-early.obj"
+    },
+    {
+      "source": "modules/stage-zero/middle.cpp",
+      "object": "modules-stage-zero-middle.obj"
+    },
+    {
+      "source": "modules/stage-zero/final.cpp",
+      "object": "modules-stage-zero-final.obj"
+    },
+    {
+      "source": "modules/stage-one/stage.cpp",
+      "object": "modules-stage-one-stage.obj"
+    },
+    {
+      "source": "modules/stage-one/middle.cpp",
+      "object": "modules-stage-one-middle.obj"
+    },
+    {
+      "source": "modules/stage-one/final.cpp",
+      "object": "modules-stage-one-final.obj"
+    },
+    {
+      "source": "modules/stage-two/early.cpp",
+      "object": "modules-stage-two-early.obj"
+    },
+    {
+      "source": "modules/stage-two/middle.cpp",
+      "object": "modules-stage-two-middle.obj"
+    },
+    {
+      "source": "modules/stage-two/final.cpp",
+      "object": "modules-stage-two-final.obj"
+    },
+    {
+      "source": "modules/stage-three/early.cpp",
+      "object": "modules-stage-three-early.obj"
+    },
+    {
+      "source": "modules/stage-three/middle.cpp",
+      "object": "modules-stage-three-middle.obj"
+    },
+    {
+      "source": "modules/stage-three/final.cpp",
+      "object": "modules-stage-three-final.obj"
+    },
+    {
+      "source": "modules/stage-four/stage.cpp",
+      "object": "modules-stage-four-stage.obj"
+    },
+    {
+      "source": "modules/stage-four/middle.cpp",
+      "object": "modules-stage-four-middle.obj"
+    },
+    {
+      "source": "modules/stage-four/final.cpp",
+      "object": "modules-stage-four-final.obj"
+    },
+    {
+      "source": "modules/stage-five/opening.cpp",
+      "object": "modules-stage-five-opening.obj"
+    },
+    {
+      "source": "modules/stage-five/middle.cpp",
+      "object": "modules-stage-five-middle.obj"
+    },
+    {
+      "source": "modules/stage-five/final-work/encounter.cpp",
+      "object": "modules-stage-five-final-work-encounter.obj"
+    },
+    {
+      "source": "modules/player-life/player.cpp",
+      "object": "modules-player-life-player.obj"
+    },
+    {
+      "source": "modules/stage-six/opening.cpp",
+      "object": "modules-stage-six-opening.obj"
+    },
+    {
+      "source": "modules/stage-six/middle.cpp",
+      "object": "modules-stage-six-middle.obj"
+    },
+    {
+      "source": "modules/stage-six/later.cpp",
+      "object": "modules-stage-six-later.obj"
+    },
+    {
+      "source": "stage/board.cpp",
+      "object": "stage-board.obj"
+    },
+    {
+      "source": "modules/stage-seven/challenge.cpp",
+      "object": "modules-stage-seven-challenge.obj"
+    },
+    {
+      "source": "player/attacks.cpp",
+      "object": "player-attacks.obj"
+    }
+  ]
+}

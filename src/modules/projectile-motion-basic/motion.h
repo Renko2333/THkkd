@@ -1,0 +1,12 @@
+void moveUpperLeft(int index);
+void moveLowerLeft(int index);
+void moveUpperRight(int index);
+void moveLowerRight(int index);
+void moveScaledUpperLeft(int index);
+void moveScaledLowerLeft(int index);
+void moveScaledUpperRight(int index);
+void moveScaledLowerRight(int index);
+void moveRampUpperLeft(int index);
+void moveRampLowerLeft(int index);
+void moveRampUpperRight(int index);
+void moveRampLowerRight(int index);

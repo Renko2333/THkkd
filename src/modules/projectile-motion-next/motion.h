@@ -1,0 +1,21 @@
+extern double scratchValues[40];
+extern int scratchCounters[40];
+
+void moveBriefTurn(int index);
+void moveOscillatingAngle(int index);
+void moveDownOnly(int index);
+void moveUntilBottom(int index);
+void moveHorizontalFromEnemy(int index);
+void moveVerticalFromEnemy(int index);
+void moveTurningRatePhases(int index);
+void stayStillAlternate(int index);
+extern int difficulty, sequenceIndex, sequenceTable[1024];
+void setBulletColor(int,int,int,int);
+double degreesToRadians(double);
+double nextSequenceValue(double);
+double selectDifficulty(double,double,double,double,double,double);
+void moveBrakeChangeColor(int index);
+void moveBounceAndSignal(int index);
+void moveBounceAndChange(int index);
+void moveChangeDirectionAt40(int index);
+void movePairedOscillation(int index);

@@ -1,0 +1,3 @@
+# Keep CP932 strings and original line endings intact on every checkout.
+* -text
+*.ico binary

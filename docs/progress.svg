@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="147" height="12" viewBox="0 0 147 12">
+  <title>100%</title>
+  <g fill="#2da44e">
+    <rect x="0"   width="12" height="12"/>
+    <rect x="15"  width="12" height="12"/>
+    <rect x="30"  width="12" height="12"/>
+    <rect x="45"  width="12" height="12"/>
+    <rect x="60"  width="12" height="12"/>
+    <rect x="75"  width="12" height="12"/>
+    <rect x="90"  width="12" height="12"/>
+    <rect x="105" width="12" height="12"/>
+    <rect x="120" width="12" height="12"/>
+    <rect x="135" width="12" height="12"/>
+  </g>
+</svg>
